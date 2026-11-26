@@ -243,7 +243,9 @@ def explore_dataset(
                 reason = exploration.reason or "too_few_rows"
                 undefined[reason] = undefined.get(reason, 0) + 1
                 continue
-            if exploration.score <= 0.0:
+            # A score of 0 lists the pair only on request of the settings, after the
+            # others (they are sorted by score): the sample may hide a weak link.
+            if exploration.score <= 0.0 and not settings.list_unassociated:
                 continue
             proposal = PairProposal(
                 category.facts, number.facts, exploration, from_samples=usable.complete

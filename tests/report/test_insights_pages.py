@@ -16,6 +16,7 @@ from typer.testing import CliRunner
 
 from tabalyst import generate_insights, generate_reports
 from tabalyst.cli import app
+from tabalyst.config import DeepSection, InsightsDeep
 from tabalyst.errors import ConfigurationError, TabalystError
 from tabalyst.inspector.choices import choice_lines
 
@@ -64,9 +65,13 @@ def test_insights_profile_is_the_report_profile_with_the_second_pass_forced(tmp_
     assert insights["analyses"]["mode"] == "forced"
     assert insights["analyses"]["outcome"] in ("ran", "reused")
     assert insights["datasets"] == report["datasets"]
-    # Only how the second pass ran differs: the second run reuses the first one's results.
-    del insights["analyses"]["deep"]["run"], report["analyses"]["deep"]["run"]
-    assert insights["analyses"]["deep"] == report["analyses"]["deep"]
+    # The settings differ only by the listing settings of Insights (its design 2.1), and
+    # every result the report computed is the one Insights holds.
+    expected = InsightsDeep().apply(DeepSection()).settings().model_dump(mode="json")
+    assert insights["analyses"]["deep"]["settings"] == expected
+    held = {item["id"]: item for item in insights["analyses"]["deep"]["analyses"]}
+    for item in report["analyses"]["deep"]["analyses"]:
+        assert held[item["id"]]["result"] == item["result"]
 
 
 def test_main_page_shows_the_columns_table_with_a_link_to_each_column(tmp_path):
@@ -82,14 +87,19 @@ def test_main_page_shows_the_columns_table_with_a_link_to_each_column(tmp_path):
     assert re.findall(r'<section class="panel" id="([a-z-]+)"', page) == ["columns"]
 
 
-def test_column_page_holds_the_header_and_the_summary_only(tmp_path):
+def test_column_page_holds_the_header_the_summary_and_the_numbers_by_category(tmp_path):
     assert _insights(tmp_path).exit_code == 0
 
     page = (tmp_path / "contacts.insights" / "col-02-city.html").read_text(encoding="utf-8")
     assert '<meta name="generator" content="Tabalyst Insights column">' in page
     assert "<h1>city</h1>" in page
     assert "Column insights · contacts.csv" in page
-    assert re.findall(r'<section class="panel" id="([a-z-]+)"', page) == ["summary"]
+    # The amount does not depend on the city here: Insights lists the pair all the same
+    # (list_unassociated), so the page shows the amounts by city.
+    assert re.findall(r'<section class="panel" id="([a-z-]+)"', page) == [
+        "summary",
+        "by-category",
+    ]
     assert "What this column holds" in page
     assert 'href="../contacts.insights.html">All columns</a>' in page
     assert 'href="col-01-id.html" rel="prev"' in page

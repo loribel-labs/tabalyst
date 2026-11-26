@@ -10,7 +10,7 @@ contract with two fields:
 {
   "format": "tabalyst.report",
   "format_version": "0.2.0",
-  "format_revision": 6
+  "format_revision": 7
 }
 ```
 
@@ -216,3 +216,12 @@ The report carries the new result `missing_patterns` of the second pass under `a
 `$`, the records by the exact set of columns they lack a value in, with the records that have
 every value, the combinations listed and the records left out. The second pass settings in
 `analyses.deep.settings.missing` gain `max_patterns` and `max_patterns_listed`.
+
+## Version 0.2.0, revision 7
+
+The report carries the new result `date_stats` of the second pass under `analyses`
+(revision 6 of the [second pass format](../scan/deep-format.md)): for a date column and a
+numeric column, the count, extremes, sum, mean, spread and signs of the numbers by year-month
+(or year), day of the week and hour, with the rows left out. The second pass settings in
+`analyses.deep.settings` gain `date_stats` (`max_candidates`, `max_months`,
+`automatic_pairs`) and `stats.list_unassociated`, and the plan gains `relations.date_stats`.

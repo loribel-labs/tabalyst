@@ -72,6 +72,7 @@ from tabalyst.scanner.secondpass.crosstab import (
     CodeFeed,
     CrosstabAccumulator,
 )
+from tabalyst.scanner.secondpass.datestats import DateCoder, DateStatsAccumulator
 from tabalyst.scanner.secondpass.document import analysis_domain, analysis_key
 from tabalyst.scanner.secondpass.drift import DriftAccumulator
 from tabalyst.scanner.secondpass.duplicates import (
@@ -157,6 +158,7 @@ Accumulator = (
     | PairAccumulator
     | CrosstabAccumulator
     | StatsAccumulator
+    | DateStatsAccumulator
     | DriftAccumulator
     | MatrixAccumulator
     | OrderAccumulator
@@ -379,6 +381,50 @@ def _setup_stats(
         number_feed = feeds[where] = ColumnFeed(cells.for_field(column))
     assert isinstance(number_feed, ColumnFeed)
     job.accumulator = StatsAccumulator(left, number_feed, edges)
+    job.reads_pair = True
+
+
+def _setup_date_stats(job: _Job, cells: CellReader, feeds: Feeds) -> None:
+    """The accumulator of the numbers by part of a date. A pair whose rows the
+    complete sample of the Scan holds is counted from them now and reads nothing;
+    the others get the feed of each column, shared with the other pairs that use
+    it (design 20.45)."""
+    candidate, dataset = job.candidate, job.dataset
+    date_field, column = job.field, job.partner
+    assert column is not None
+    temporal = date_field.temporal.value if date_field.temporal.status == "complete" else None
+    if temporal is None or len(temporal.kinds) != 1:
+        raise ScanMismatch("the scan has no single temporal kind for the field")
+    if column.numeric.status != "complete":
+        raise ScanMismatch("the numeric measure of the scan is not complete")
+    parameters = candidate.parameters
+    order = str(parameters.get("date_order", "")) or None
+    kind = temporal.kinds[0].kind
+    by_year = parameters.get("granularity") == "year"
+    coder = DateCoder(cells.for_field(date_field), kind, order)
+    if not candidate.execution.requires_source:
+        sample = dataset.records.sample
+        ids = [date_field.id, column.id]
+        if sample is None or not sample.complete or not sample.covers(ids):
+            raise ScanMismatch("the scan no longer holds every row of the pair")
+        floats, found = column_floats(sample.rows, column, cells, lenient=False)
+        left, right = CodeFeed(coder), ColumnFeed(cells.for_field(column))
+        right.numbers = found
+        table = DateStatsAccumulator(left, right, temporal_kind=kind, by_year=by_year)
+        table.add(code_rows(coder, sample.rows, date_field.id), floats)
+        job.accumulator = table
+        return
+    where = (dataset.id, field_path(date_field.path), f"date:{order or ''}")
+    feed = feeds.get(where)
+    if feed is None:
+        feed = feeds[where] = CodeFeed(coder)
+    assert isinstance(feed, CodeFeed)
+    where = (dataset.id, field_path(column.path), "number")
+    number_feed = feeds.get(where)
+    if number_feed is None:
+        number_feed = feeds[where] = ColumnFeed(cells.for_field(column))
+    assert isinstance(number_feed, ColumnFeed)
+    job.accumulator = DateStatsAccumulator(feed, number_feed, temporal_kind=kind, by_year=by_year)
     job.reads_pair = True
 
 
@@ -867,6 +913,13 @@ def _finish(job: _Job) -> _Finished:
             raise ScanMismatch("the numeric measure of the scan is not complete")
         source = "source" if job.candidate.execution.requires_source else "samples"
         return _Finished("complete", accumulator.result(source, field, partner.numeric.value))
+    if isinstance(accumulator, DateStatsAccumulator):
+        partner = job.partner
+        assert partner is not None
+        if partner.numeric.status != "complete":
+            raise ScanMismatch("the numeric measure of the scan is not complete")
+        source = "source" if job.candidate.execution.requires_source else "samples"
+        return _Finished("complete", accumulator.result(source, field, partner.numeric.value))
     if isinstance(accumulator, MeasureAccumulator):
         source = "source" if job.candidate.execution.requires_source else "samples"
         return _Finished("complete", accumulator.result(field, source))
@@ -1052,7 +1105,11 @@ def _conclude(job: _Job) -> AnalysisResult:
     if isinstance(pair, KeySets) and job.structure is not None and job.structure.failure is not None:
         return _entry(candidate, key, "failed", reason="analysis_error", detail=job.structure.failure)
     if isinstance(
-        pair, PairAccumulator | CrosstabAccumulator | KeyAccumulator | StatsAccumulator
+        pair, PairAccumulator
+        | CrosstabAccumulator
+        | KeyAccumulator
+        | StatsAccumulator
+        | DateStatsAccumulator
     ):
         broken = pair.failure or pair.first.failure or pair.second.failure
         if broken is not None:
@@ -1294,6 +1351,9 @@ def run_second_pass(
                 if job.candidate.analyzer == "category_stats":
                     _setup_stats(job, cells, feeds, stats_cache)
                     continue
+                if job.candidate.analyzer == "date_stats":
+                    _setup_date_stats(job, cells, feeds)
+                    continue
                 if job.candidate.analyzer == "missing_matrix":
                     _setup_matrix(job, cells, matrices)
                     continue
@@ -1385,7 +1445,11 @@ def run_second_pass(
                 for job in read_jobs
                 if isinstance(
                     job.accumulator,
-                    PairAccumulator | CrosstabAccumulator | KeyAccumulator | StatsAccumulator,
+                    PairAccumulator
+        | CrosstabAccumulator
+        | KeyAccumulator
+        | StatsAccumulator
+        | DateStatsAccumulator,
                 )
                 and job.reads_pair
             ]

@@ -229,6 +229,7 @@ ANALYSIS_LABELS = {
     "pearson_correlation": "Correlation between two columns",
     "category_crosstab": "Category against a feature of a column",
     "category_stats": "Numbers of a column by category",
+    "date_stats": "Numbers of a column by part of a date",
     "numeric_shape": "Shape of the numbers",
     "datetime_parts": "Parts of the dates",
     "position_drift": "A column along the file",

@@ -58,6 +58,7 @@ the analyses that concern it:
 | `missing_matrix` | For a column that lacks a value, the records where it lacks one together with each other column. One candidate per column, one counting for the dataset. Asked for, or run with `--deep`, never by itself |
 | `missing_patterns` | For a dataset, the records by the exact set of columns they lack a value in. One candidate for the dataset, named `$`, sharing the counting of `missing_matrix`. Asked for, or run with `--deep`, never by itself |
 | `date_order` | For a pair of date columns where the sample shows one on or before the other, the records where the first date is after the second. One candidate per pair, always reading the source. Chosen by `tabalyst report` by itself |
+| `date_stats` | For a date column and a numeric column, the count, sum, mean and spread of the numbers by year-month (or year), day of the week and hour. One candidate per pair. Asked for, or run with `--deep`, never by itself |
 | `array_profile` | The number of arrays of every length for a JSON field that holds arrays. Asked for, or run with `--deep`, never by itself |
 | `structure_variants` | The sets of keys the objects of a JSON field have, and the records themselves under the field `$`. Asked for, or run with `--deep`, never by itself |
 | `character_profile` | The exact character map of a field with text. Asked for, or run with `--deep`, never by itself |
@@ -202,6 +203,26 @@ reason), the pairs listed and the `work` spent (pairs times rows). It is bounded
 `deep.stats.max_columns` (50) and `deep.stats.max_work` (1,000,000). The planner lists 20 pairs at most
 and picks 2 at most by itself (`automatic_stats`; the others say `stats_budget`). Of two columns that
 could both be the category, only the one with fewer distinct values is the category in the exploration.
+
+## Numbers by part of a date
+
+`date_stats` concerns a date column and a numeric column, whose numbers it describes for each
+year-month (or year), day of the week and hour of the date. The date comes first:
+`column_23>column_26` is the date `column_23` and the number `column_26`.
+
+```json
+{"id": "date_stats:rows:column_23>column_26",
+ "display": "date_debut and prime_annuelle", "partner": "column_26",
+ "method": "period_moments",
+ "parameters": {"max_months": 600, "granularity": "month", "date_order": ""}}
+```
+
+Nothing is explored on the sample: every pair of an eligible date column and an eligible numeric column
+is listed in the order of the columns, 40 at most (`deep.date_stats.max_candidates`). `granularity` is
+`year` when the span of the scan holds more than `max_months` months. The benefit is 40, below the
+automatic threshold, so `tabalyst report` picks none by itself; `--deep` takes them all. The plan's
+`relations.date_stats` member gives, for each dataset with a date and a number, the date and numeric
+columns kept, those left out by reason, the pairs possible and the pairs listed.
 
 ## Stratification advice
 

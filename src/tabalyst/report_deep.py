@@ -43,6 +43,7 @@ from tabalyst.scanner.secondpass.models import (
     CrosstabResult,
     DateOrderResult,
     DateResolution,
+    DateStatsResult,
     DenseHistogram,
     DistinctCount,
     DistinctLimited,
@@ -210,6 +211,8 @@ def result_summary(result: AnalysisOutput) -> tuple[str, str]:
         )
     if isinstance(result, StatsResult):
         return _stats_summary(result), EXACT
+    if isinstance(result, DateStatsResult):
+        return _date_stats_summary(result), EXACT
     if isinstance(result, MeasureResult):
         return _measures_summary(result), EXACT
     if isinstance(result, ShapeResult):
@@ -301,6 +304,20 @@ def _stats_summary(result: StatsResult) -> str:
         f"{head}; the categories explain {found.eta_squared:.1%} of the variance "
         f"({found.epsilon_squared:.1%} once corrected)"
     )
+
+
+def _date_stats_summary(result: DateStatsResult) -> str:
+    unit = "year" if result.granularity == "year" else "month"
+    periods = sum(1 for period in result.periods if period.count)
+    head = f"{result.counted:,} of {result.rows:,} rows"
+    if result.temporal_kind == "time":
+        hours = sum(1 for hour in result.hours if hour.count)
+        return f"{head} described by {hours:,} hours"
+    text = f"{head} described by {periods:,} {unit}s and 7 days of the week"
+    found = result.by_period
+    if found.eta_squared is not None:
+        text += f"; the {unit}s explain {found.eta_squared:.1%} of the variance"
+    return text
 
 
 def _measures_summary(result: MeasureResult) -> str:

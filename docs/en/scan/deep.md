@@ -72,6 +72,7 @@ stored.
 | `pearson_correlation` | Pairs of numeric columns of one dataset | The Pearson correlation over every row where both columns have a number, with the number of those rows and of the rows left out |
 | `category_crosstab` | A column of a few values and another text or integer column | The count of the rows of each category in each pattern, length or prefix of the other column, with the purity of each category, the exceptions, Cramér's V and candidate rules |
 | `category_stats` | A column of a few values and a numeric column | For each category: the count, extremes, sum, mean, spread, signs and a histogram of the numbers, with estimated quantiles, and the share of the variance the categories explain |
+| `date_stats` | A date column and a numeric column | For each year-month (or year), day of the week and hour of the date: the count, extremes, sum, mean, spread and signs of the numbers. Asked for, or run with `--deep` |
 
 A scan always holds the length histogram of a text field unless it was limited
 or turned off, so `length_distribution` is rare. `tabalyst scan --plan --deep`
@@ -594,6 +595,81 @@ partner="premium")`; the category comes first.
 **Small files.** When the scan sampled every row of a CSV file (up to 1,000 rows), the
 sample is the file: the pair is computed from it and the source is not read again
 (`source` is `samples`).
+
+## The numbers of a column by part of a date
+
+A date often explains a number: premiums by month of subscription, claims by day of
+the week. The second pass describes the number for each year-month, each day of the
+week and, for a column of datetimes or times, each hour of the date, over every row:
+how many numbers there are, their smallest and largest, their sum, mean and spread,
+and how many are positive, negative or zero.
+
+```json
+{"kind": "date_stats", "accuracy": "exact_counts", "precision": "float64",
+ "zone": "as_written", "source": "source", "temporal_kind": "date",
+ "granularity": "month", "date": "column_23", "date_display": "date_debut",
+ "rows": 3000, "counted": 2694,
+ "excluded": {"date_missing": 0, "value_missing": 0, "both_missing": 0,
+              "ambiguous": 299, "unplaced": 7},
+ "overall": {"count": 2694, "rows": 2694, "value_missing": 0,
+             "min": -3097.96, "max": 4948.16, "sum": 3282972.2,
+             "mean": 1218.62, "std": 822.46,
+             "positive": 2671, "negative": 23, "zero": 0},
+ "periods": [{"period": "2016-09", "count": 15, "rows": 15,
+              "value_missing": 0, "min": 315.29, "max": 2542.51,
+              "sum": 15962.29, "mean": 1064.15, "std": 620.21,
+              "positive": 15, "negative": 0, "zero": 0}, "..."],
+ "weekdays": [{"value": 0, "count": 384, "sum": 442866.81, "...": "..."},
+              "..."],
+ "hours": [],
+ "by_period": {"defined": true, "n": 2694, "groups": 127,
+               "eta_squared": 0.0532, "epsilon_squared": 0.0067,
+               "score": 0.082},
+ "by_weekday": {"defined": true, "n": 2694, "groups": 7,
+                "eta_squared": 0.0029, "epsilon_squared": 0.0007,
+                "score": 0.0269}}
+```
+
+`periods` lists the year-months that have a row, in order (`YYYY-MM`). When the dates
+span more than 600 months (`deep.date_stats.max_months`), such as dates of birth over a
+century, they are grouped by year instead (`YYYY`) and `granularity` is `year`. The
+counts per year are the sums of the months, so a month result is not repeated by year.
+`weekdays` has the 7 days, Monday being `0`, and `hours` the hours that occur, only for
+datetimes and times (a column of times has hours only). Each group gives its `rows` (with or
+without a number), `count` (with a number) and `value_missing`.
+
+**Which rows count.** A date is placed by the calendar date as it is written: the offset
+of an aware datetime is not converted. `rows` is `counted` plus the rows left out: no
+date (`date_missing`), a date and no number (`value_missing`), neither (`both_missing`),
+a date whose day and month order is unknown (`ambiguous`, never placed, as the scan
+does) and a value that is not a date of the column's kind (`unplaced`). When the column
+proves an order for its ambiguous dates, they are read that way and placed, and
+`resolution` says which order.
+
+**Exact or estimated.** The counts, the smallest and the largest numbers are exact. The
+sum, the mean and the spread (`std`, the population standard deviation) are computed in
+64-bit floats, as for the numbers by category. There is no histogram and no quantile by
+period.
+
+**What the date explains.** `by_period` and `by_weekday` are the share of the variance
+of the number that the periods or the days explain, with the same `eta_squared`,
+`epsilon_squared` and `score` as the numbers by category. They rate a pair; they do not
+choose it.
+
+**What is automatic.** Nothing: `tabalyst report` never picks a pair by itself
+(`deep.date_stats.automatic_pairs` is 0). `--deep`, `--details` and
+`tabalyst insights` take every pair the plan lists: each date column with each numeric
+column of the dataset, in the order of the columns, 40 at most
+(`deep.date_stats.max_candidates`); the plan counts the others in
+`relations.date_stats`. The date follows the rules of the parts of the dates (one
+kind of date, not hidden by exposure) and the number those of the correlations
+(numeric, varies, not an identifier). The API can ask for a pair:
+`tabalyst.AnalysisRequest("date_stats", field="start_date",
+partner="premium")`; the date comes first.
+
+**Small files.** When the scan sampled every row of a CSV file (up to 1,000 rows), the
+pair is computed from the sample and the source is not read again (`source` is
+`samples`).
 
 ## The shape of the numbers
 

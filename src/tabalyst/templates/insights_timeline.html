@@ -1,0 +1,28 @@
+{#- The numbers of a column by part of a date on a Tabalyst Insights column page. Every figure is in a table that reads without JavaScript. ``mode`` says which side the page is on: ``numeric`` (the dates vary) or ``date`` (the numeric columns vary). -#}
+{% macro by_date(timelines, name, number, mode, library) -%}
+<section class="panel" id="by-date" aria-labelledby="by-date-h"><div class="phead"><div><p class="eyebrow">{{ number }} / {% if mode == 'numeric' %}By date{% else %}Numbers over time{% endif %}</p><h2 id="by-date-h">{% if mode == 'numeric' %}{{ name }} by date{% else %}Numbers by {{ name }}{% endif %}</h2><p>{% if mode == 'numeric' %}The numbers of the column for each month, year, day of the week and hour of a date column.{% else %}The numbers of each numeric column for each month, year, day of the week and hour of this column.{% endif %} Counts, minima and maxima are exact; totals and means are 64-bit floats. An association, not a cause.</p></div></div><div class="pbody">
+  {% if timelines %}
+  <div class="toolbar chart-tools" data-time-tools hidden>
+    <label>{% if mode == 'numeric' %}Date{% else %}Numbers{% endif %} <select data-time-dim>{% for t in timelines %}<option value="{{ loop.index0 }}">{{ t.display }}</option>{% endfor %}</select></label>
+    <label>Group <select data-time-view></select></label>
+    <label>Measure <select data-time-metric><option value="sum">Total</option><option value="mean">Mean</option><option value="count">Number of values</option></select></label>
+  </div>
+  <figure class="chart-fig">
+    <div class="chart" data-chart="time-num" style="height:380px" role="img" aria-label="Total, mean or count of {% if mode == 'numeric' %}{{ name }}{% else %}the selected column{% endif %} by part of the date. The tables below hold the same figures."></div>
+    <p class="chart-msg" data-msg role="status">This chart needs JavaScript and a network connection to load {{ library.name }}. The tables below hold the same figures.</p>
+  </figure>
+  {% for t in timelines %}{% set first_timeline = loop.first %}
+  <h3 class="subh"><code>{{ t.display }}</code></h3>
+  <p class="muted sub">{{ t.counted | count }} of {{ t.rows | count }} rows have a date and a number. The periods explain {{ t.eta_period }} of the variance of the numbers{% if t.eta_weekday != '-' %}, the days of the week {{ t.eta_weekday }}{% endif %}.{% for label, value in t.left_out %} {{ label }}: {{ value }}.{% endfor %}</p>
+  {% for table in t.tables %}
+  <details class="ins-more"{% if first_timeline and loop.first %} open{% endif %}><summary>{{ table.title }}<span class="n">({{ table.rows | length }} rows)</span></summary>
+  <div class="tscroll" tabindex="0" role="region" aria-label="{{ t.display }}, {{ table.title | lower }}" style="max-height:360px"><table class="dtable"><thead><tr><th scope="col"><div class="hc"><span class="ht">{% if table.key == 'weekday' %}Day{% elif table.key == 'hour' %}Hour{% else %}Period{% endif %}</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Rows</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Numbers</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Share</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Total</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Mean</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Minimum</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Maximum</span></div></th></tr></thead><tbody>
+  {% for r in table.rows %}<tr><th scope="row">{{ r.label }}</th><td class="num">{{ r.rows }}</td><td class="num">{{ r.count }}</td><td class="num">{{ r.share }}</td><td class="num">{{ r.total }}</td><td class="num">{{ r.mean }}</td><td class="num">{{ r.low }}</td><td class="num">{{ r.high }}</td></tr>{% endfor %}
+  </tbody></table></div></details>
+  {% endfor %}
+  {% endfor %}
+  {% else %}
+  <p class="muted">{% if mode == 'numeric' %}No date column was crossed with this column in the second pass.{% else %}No numeric column was crossed with this column in the second pass.{% endif %}</p>
+  {% endif %}
+</div></section>
+{%- endmacro %}

@@ -88,6 +88,7 @@ SELECTION = {
     "pairs_budget": "enough pairs were already chosen automatically",
     "tables_budget": "enough tables were already chosen automatically",
     "stats_budget": "enough numbers by category were already chosen automatically",
+    "date_stats_budget": "enough numbers by part of a date were already chosen automatically",
     "redundant_feature": "another feature of the same two columns says more",
     "distinct_unknown": "the distinct count of the identifier columns is neither known nor planned, so the count of the copies could not settle their uniqueness",
     "copies_unknown": "the extra copies of rows are neither known exactly nor planned, so the copies of the rows without an ID could not settle the uniqueness",
@@ -143,6 +144,7 @@ UTILITY = {
     "not_explored": "the sample could not score this pair",
     "exploratory_association": "the sample suggests that the category determines the feature",
     "exploratory_correlation_ratio": "the sample suggests that the category explains the number",
+    "numbers_by_date_part": "shows the count, sum and mean of the number by year-month, day of the week and hour of the date",
 }
 
 # The advice on stratified sampling (design 20.14). Kept apart: a code such as

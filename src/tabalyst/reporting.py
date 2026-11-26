@@ -17,6 +17,9 @@ from markupsafe import Markup, escape
 
 from tabalyst._version import get_version
 from tabalyst.errors import InputError
+from tabalyst.insights_categories import category_dashboard
+from tabalyst.insights_dates import date_dashboard
+from tabalyst.insights_numeric import numeric_dashboard
 from tabalyst.models import ReportProfile
 from tabalyst.report_charts import ECHARTS, TOPIC_TITLES, MissingSection
 from tabalyst.report_column_page import Neighbour, column_page
@@ -306,6 +309,10 @@ MACRO_TEMPLATES = (
     "characters.html",
     "report_parts.html",
     "column_parts.html",
+    "insights_numeric.html",
+    "insights_dates.html",
+    "insights_categories.html",
+    "insights_timeline.html",
 )
 
 
@@ -574,7 +581,11 @@ def render_insights_column(
     following: Neighbour | None = None,
 ) -> str:
     """Render the Tabalyst Insights page of one column: the header and the summary of
-    its page in the report. ``index_href`` links back to the main page."""
+    its page in the report, for a numeric column the sections of
+    ``insights_numeric`` (key figures, histograms, categories, tables) for a date
+    column the one of ``insights_dates`` (records per period) and for a category column
+    the one of ``insights_categories`` (the numeric columns by category).
+    ``index_href`` links back to the main page."""
     resources = files("tabalyst")
     template = _environment().from_string(
         resources.joinpath("templates/insights_column.html").read_text(encoding="utf-8")
@@ -586,10 +597,15 @@ def render_insights_column(
         page=column_page(column, previous, following),
         report_href=index_href,
         charts=[],
+        numeric=numeric_dashboard(profile, dataset, column),
+        dates=date_dashboard(profile, dataset, column),
+        categories=category_dashboard(profile, dataset, column),
+        library=ECHARTS,
         tabalyst_version=get_version(),
         family_labels=FAMILY_LABELS,
         theme_css=resources.joinpath("static/theme.css").read_text(encoding="utf-8"),
         report_js=resources.joinpath("static/report.js").read_text(encoding="utf-8"),
+        insights_js=resources.joinpath("static/insights.js").read_text(encoding="utf-8"),
         **_labels(),
     )
     return re.sub(r"(?m)^[ \t]+$", "", rendered)

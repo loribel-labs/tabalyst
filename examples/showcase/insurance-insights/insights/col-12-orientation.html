@@ -1045,9 +1045,20 @@ h3.rcard-title,h4.rcard-title{font-family:var(--f-body)}
 .uq-ev{margin:8px 0 0;padding-left:18px;color:var(--text-2);font-size:13px}
 .uq-near{margin:8px 0 0;padding-top:8px;border-top:1px dashed var(--line)}
 .fnd-link{margin:8px 0 0;font-size:13px;color:var(--text-2)}
+.ins-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.ins-facts{display:flex;flex-wrap:wrap;gap:6px 8px;margin:14px 0 0}
+.ins-facts .chip b{font-family:var(--f-mono);font-weight:500;margin-left:4px;color:var(--text)}
+.ins-more{margin:10px 0 0}
+.ins-more>summary{cursor:pointer;font-size:13.5px;font-weight:500;color:var(--text);padding:6px 0}
+.ins-more>summary .n{margin-left:8px;font-weight:400;color:var(--text-3)}
+.chart-tools .btn[aria-pressed="true"]{background:var(--s3);color:var(--text)}
+@media (max-width:900px){.ins-two{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
+
+
+
 
 <a class="skip" href="#content">Skip to column insights</a>
 <div class="shell">
@@ -1057,6 +1068,7 @@ h3.rcard-title,h4.rcard-title{font-family:var(--f-body)}
   <nav class="rep-nav" data-ds="0" aria-label="Column sections">
     <p class="side-group">Read</p>
     <a class="rep-tab" href="#summary"><small>01</small>Summary</a>
+    <a class="rep-tab" href="#by-category"><small>02</small>By category</a>
     <p class="side-group">Navigation</p>
     <a class="rep-tab" href="../insights.html"><small>↖</small>All columns</a>
   </nav>
@@ -1111,6 +1123,340 @@ h3.rcard-title,h4.rcard-title{font-family:var(--f-body)}
   </div>
 
 </div></section>
+<script type="application/json" data-ins-data>{"dimensions": [{"counted": 271, "display": "appartement", "edges": [1.0, 20.94, 40.88, 60.82, 80.76, 100.7, 120.64, 140.58, 160.52, 180.46, 200.4, 220.34, 240.28, 260.22, 280.16, 300.1, 320.04, 339.98, 359.92, 379.86, 399.8, 419.74, 439.68, 459.62, 479.56, 499.5, 519.44, 539.38, 559.32, 579.26, 599.2, 619.14, 639.08, 659.02, 678.96, 698.9, 718.84, 738.78, 758.72, 778.66, 798.6, 818.54, 838.48, 858.42, 878.36, 898.3, 918.24, 938.18, 958.12, 978.06, 998.0], "eta": 0.024627937685879783, "groups": [{"count": 21, "counts": [0, 1, 0, 1, 0, 0, 0, 0, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 2, 1, 0, 1, 0, 1, 1, 1, 0, 1, 0, 0, 1, 1, 0, 0, 0, 1, 2, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0], "kind": "value", "label": "East", "max": 848.0, "mean": 484.1904761904762, "median": 509.47, "min": 32.0, "sum": 10168.0}, {"count": 45, "counts": [0, 0, 2, 1, 2, 0, 3, 2, 0, 0, 0, 2, 1, 1, 0, 2, 1, 1, 1, 1, 0, 1, 0, 2, 1, 1, 3, 0, 1, 0, 1, 1, 0, 1, 1, 1, 0, 0, 1, 1, 1, 0, 0, 1, 3, 1, 2, 0, 0, 1], "kind": "value", "label": "Est", "max": 981.0, "mean": 478.4222222222222, "median": 474.575, "min": 52.0, "sum": 21529.0}, {"count": 54, "counts": [0, 2, 2, 0, 1, 1, 0, 1, 1, 0, 1, 1, 0, 1, 0, 2, 1, 0, 1, 2, 1, 2, 1, 1, 0, 0, 0, 0, 1, 0, 0, 2, 1, 1, 2, 1, 1, 1, 2, 3, 5, 2, 2, 3, 1, 0, 0, 2, 1, 1], "kind": "value", "label": "Nord", "max": 991.0, "mean": 575.4074074074074, "median": 676.4675, "min": 21.0, "sum": 31072.0}, {"count": 20, "counts": [0, 0, 1, 2, 0, 0, 0, 0, 0, 0, 2, 1, 0, 0, 0, 0, 0, 1, 3, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 2, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 1, 0, 1, 0, 0, 0], "kind": "value", "label": "North", "max": 920.0, "mean": 473.0, "median": 383.18333333333334, "min": 48.0, "sum": 9460.0}, {"count": 46, "counts": [2, 0, 0, 1, 1, 0, 1, 1, 1, 2, 1, 0, 0, 1, 0, 2, 0, 3, 2, 2, 1, 0, 0, 2, 3, 0, 1, 0, 1, 0, 2, 0, 1, 2, 1, 1, 1, 0, 0, 0, 2, 1, 1, 0, 1, 2, 1, 1, 1, 0], "kind": "value", "label": "Ouest", "max": 961.0, "mean": 495.10869565217394, "median": 478.7291666666667, "min": 2.0, "sum": 22775.0}, {"count": 14, "counts": [0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1, 1, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 1, 0, 1, 0, 1, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 1, 0, 1, 0], "kind": "value", "label": "South", "max": 962.0, "mean": 560.3571428571429, "median": 599.2, "min": 76.0, "sum": 7845.0}, {"count": 42, "counts": [0, 1, 2, 0, 0, 0, 1, 0, 1, 0, 1, 0, 0, 1, 1, 0, 0, 0, 2, 1, 1, 4, 0, 0, 3, 0, 0, 0, 0, 0, 0, 2, 0, 1, 1, 1, 3, 0, 0, 2, 2, 1, 2, 2, 1, 0, 2, 2, 0, 1], "kind": "value", "label": "Sud", "max": 996.0, "mean": 584.7857142857143, "median": 651.5425, "min": 40.0, "sum": 24561.0}, {"count": 29, "counts": [0, 0, 1, 1, 0, 0, 1, 0, 2, 0, 0, 0, 1, 0, 1, 0, 2, 0, 1, 0, 1, 1, 0, 0, 1, 1, 1, 0, 2, 1, 0, 0, 0, 0, 1, 1, 0, 0, 0, 1, 0, 0, 2, 0, 2, 0, 1, 0, 2, 1], "kind": "value", "label": "West", "max": 979.0, "mean": 542.4827586206897, "median": 529.4100000000001, "min": 45.0, "sum": 15732.0}]}, {"counted": 720, "display": "numero_voie", "edges": [11.0, 210.76, 410.52, 610.28, 810.04, 1009.8, 1209.56, 1409.32, 1609.08, 1808.84, 2008.6, 2208.36, 2408.12, 2607.88, 2807.64, 3007.4, 3207.16, 3406.92, 3606.68, 3806.44, 4006.2, 4205.96, 4405.72, 4605.48, 4805.24, 5005.0, 5204.76, 5404.52, 5604.28, 5804.04, 6003.8, 6203.56, 6403.32, 6603.08, 6802.84, 7002.6, 7202.36, 7402.12, 7601.88, 7801.64, 8001.4, 8201.16, 8400.92, 8600.68, 8800.44, 9000.2, 9199.96, 9399.72, 9599.48, 9799.24, 9999.0], "eta": 0.01073144233401626, "groups": [{"count": 39, "counts": [3, 0, 0, 2, 0, 1, 4, 3, 0, 0, 0, 2, 0, 1, 0, 1, 0, 0, 1, 0, 0, 2, 1, 1, 0, 0, 1, 0, 1, 1, 0, 0, 0, 1, 2, 1, 1, 1, 0, 1, 1, 0, 0, 1, 3, 0, 0, 0, 1, 1], "kind": "value", "label": "East", "max": 9852.0, "mean": 4498.358974358975, "median": 4355.780000000001, "min": 74.0, "sum": 175436.0}, {"count": 108, "counts": [2, 1, 4, 2, 1, 5, 1, 2, 4, 1, 4, 0, 1, 1, 2, 2, 3, 6, 3, 2, 1, 1, 1, 1, 1, 3, 2, 6, 2, 2, 2, 2, 2, 4, 0, 5, 0, 1, 3, 0, 2, 2, 3, 2, 1, 1, 0, 3, 4, 4], "kind": "value", "label": "Est", "max": 9998.0, "mean": 4953.537037037037, "median": 5138.173333333333, "min": 36.0, "sum": 534982.0}, {"count": 139, "counts": [2, 1, 3, 1, 5, 3, 4, 4, 1, 2, 3, 2, 5, 3, 4, 2, 1, 2, 6, 1, 7, 3, 2, 1, 1, 2, 2, 6, 3, 1, 1, 1, 2, 2, 4, 5, 1, 0, 2, 5, 3, 2, 1, 7, 4, 2, 2, 4, 3, 5], "kind": "value", "label": "Nord", "max": 9972.0, "mean": 5140.827338129497, "median": 5054.9400000000005, "min": 70.0, "sum": 714575.0}, {"count": 54, "counts": [4, 1, 5, 2, 1, 2, 0, 1, 1, 2, 0, 0, 0, 2, 1, 1, 0, 1, 0, 2, 1, 1, 2, 1, 0, 0, 0, 3, 0, 2, 1, 2, 1, 0, 1, 1, 2, 2, 1, 1, 0, 1, 1, 1, 0, 0, 1, 1, 1, 0], "kind": "value", "label": "North", "max": 9631.0, "mean": 4189.314814814815, "median": 4205.96, "min": 43.0, "sum": 226223.0}, {"count": 141, "counts": [1, 5, 1, 4, 2, 3, 4, 4, 6, 4, 2, 3, 3, 4, 3, 1, 0, 5, 2, 3, 3, 2, 4, 3, 3, 3, 4, 6, 1, 3, 2, 5, 3, 3, 3, 3, 4, 0, 4, 3, 1, 3, 0, 2, 2, 2, 4, 3, 0, 2], "kind": "value", "label": "Ouest", "max": 9929.0, "mean": 4675.617021276596, "median": 4705.36, "min": 174.0, "sum": 659262.0}, {"count": 48, "counts": [1, 0, 0, 0, 0, 2, 2, 1, 0, 2, 0, 0, 1, 0, 0, 1, 5, 3, 0, 3, 0, 0, 1, 2, 3, 0, 0, 0, 0, 0, 1, 2, 1, 2, 1, 3, 0, 1, 1, 2, 1, 1, 0, 0, 1, 2, 0, 1, 1, 0], "kind": "value", "label": "South", "max": 9792.0, "mean": 5076.041666666667, "median": 4796.916666666666, "min": 11.0, "sum": 243650.0}, {"count": 130, "counts": [3, 7, 1, 3, 1, 3, 6, 2, 3, 4, 5, 3, 3, 7, 1, 3, 2, 4, 0, 1, 2, 2, 2, 4, 3, 5, 0, 5, 2, 1, 2, 2, 4, 3, 1, 1, 0, 2, 2, 3, 2, 1, 2, 4, 0, 4, 3, 2, 3, 1], "kind": "value", "label": "Sud", "max": 9908.0, "mean": 4472.630769230769, "median": 4305.84, "min": 36.0, "sum": 581442.0}, {"count": 61, "counts": [2, 1, 0, 1, 2, 0, 2, 1, 0, 1, 0, 3, 1, 2, 2, 1, 0, 2, 2, 1, 1, 2, 2, 2, 1, 1, 1, 0, 1, 1, 1, 1, 1, 2, 0, 0, 3, 2, 4, 2, 0, 3, 1, 0, 1, 0, 1, 0, 2, 1], "kind": "value", "label": "West", "max": 9868.0, "mean": 5014.311475409836, "median": 4755.299999999999, "min": 63.0, "sum": 305873.0}]}, {"counted": 720, "display": "prime_annuelle", "edges": [-3097.96, -2937.0376000000006, -2776.1152000000006, -2615.1928000000003, -2454.2704000000003, -2293.3480000000004, -2132.4256000000005, -1971.5032000000003, -1810.5808000000002, -1649.6584000000003, -1488.7360000000003, -1327.8136000000002, -1166.8912000000003, -1005.9688000000002, -845.0464000000002, -684.1240000000001, -523.2016000000001, -362.27920000000006, -201.35680000000005, -40.43440000000001, 120.48800000000001, 281.41040000000004, 442.3328000000001, 603.2552000000001, 764.1776000000001, 925.1000000000001, 1086.0224, 1246.9448000000002, 1407.8672000000001, 1568.7896000000003, 1729.7120000000002, 1890.6344000000004, 2051.5568000000003, 2212.4792, 2373.4016, 2534.3240000000005, 2695.2464000000004, 2856.1688000000004, 3017.0912000000003, 3178.0136000000007, 3338.9360000000006, 3499.8584000000005, 3660.7808000000005, 3821.7032000000004, 3982.6256000000008, 4143.548000000001, 4304.470400000001, 4465.3928000000005, 4626.315200000001, 4787.2376, 4948.16], "eta": 0.006399629275569171, "groups": [{"count": 39, "counts": [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 5, 3, 0, 2, 4, 2, 2, 1, 2, 3, 4, 3, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "kind": "value", "label": "East", "max": 3154.06, "mean": 1237.63358974359, "median": 1226.8295000000003, "min": -3097.96, "sum": 48267.71000000001}, {"count": 108, "counts": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 7, 11, 12, 11, 6, 8, 6, 9, 8, 4, 4, 1, 3, 0, 5, 0, 2, 1, 1, 0, 0, 2, 0, 0, 0, 1, 0, 0, 0], "kind": "value", "label": "Est", "max": 4412.7, "mean": 1281.8565740740742, "median": 1106.1377, "min": 162.47, "sum": 138440.51}, {"count": 139, "counts": [0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 12, 14, 15, 11, 5, 12, 9, 10, 11, 4, 12, 4, 5, 4, 0, 2, 3, 1, 1, 1, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0], "kind": "value", "label": "Nord", "max": 3957.32, "mean": 1166.0825899280574, "median": 1079.3173000000002, "min": -2070.09, "sum": 162085.47999999998}, {"count": 54, "counts": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 3, 5, 6, 3, 3, 2, 9, 5, 3, 1, 1, 1, 2, 4, 1, 3, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "kind": "value", "label": "North", "max": 2925.15, "mean": 1215.1142592592591, "median": 1157.5434666666667, "min": 60.35, "sum": 65616.17}, {"count": 141, "counts": [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 9, 13, 10, 13, 14, 11, 15, 10, 7, 10, 4, 9, 4, 1, 4, 1, 1, 0, 1, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0], "kind": "value", "label": "Ouest", "max": 3900.4, "mean": 1136.4187943262411, "median": 1064.0784363636365, "min": -2452.19, "sum": 160235.05}, {"count": 48, "counts": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 5, 7, 3, 2, 3, 6, 1, 5, 2, 1, 4, 0, 0, 2, 1, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0], "kind": "value", "label": "South", "max": 4549.67, "mean": 1260.023125, "median": 1112.8428000000001, "min": 177.89, "sum": 60481.11}, {"count": 130, "counts": [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 3, 12, 9, 5, 6, 11, 6, 16, 10, 5, 14, 4, 7, 5, 5, 1, 4, 1, 2, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0], "kind": "value", "label": "Sud", "max": 3625.94, "mean": 1233.7956923076924, "median": 1196.6565500000002, "min": -1586.69, "sum": 160393.44}, {"count": 61, "counts": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 10, 6, 3, 4, 5, 4, 1, 5, 5, 5, 3, 1, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "kind": "value", "label": "West", "max": 2288.22, "mean": 1054.9331147540984, "median": 973.3767200000001, "min": 144.4, "sum": 64350.92}]}], "name": "orientation"}</script>
+<section class="panel" id="by-category" aria-labelledby="by-category-h"><div class="phead"><div><p class="eyebrow">02 / By category</p><h2 id="by-category-h">Numbers by orientation</h2><p>The numbers of each numeric column for each value of this column. An association, not a cause.</p></div></div><div class="pbody">
+
+  <div class="toolbar chart-tools" data-cat-tools hidden>
+    <label>Numbers <select data-cat-dim><option value="0">appartement (2.5% of the variance)</option><option value="1">numero_voie (1.1% of the variance)</option><option value="2">prime_annuelle (0.6% of the variance)</option></select></label>
+    <label>Measure <select data-cat-metric><option value="mean">Mean and median</option><option value="sum">Total</option><option value="count">Number of values</option></select></label>
+  </div>
+  <div class="ins-two">
+    <figure class="chart-fig"><figcaption class="subh">Numbers by category</figcaption><div class="chart" data-chart="cat-bar" style="height:360px" role="img" aria-label="Mean, median, total or count of the selected column per category. The tables below hold the same figures."></div></figure>
+    <figure class="chart-fig"><figcaption class="subh">Distribution inside the largest categories (% of the category)</figcaption><div class="chart" data-chart="cat-dist" style="height:360px" role="img" aria-label="Share of each category in each class of the numbers. The tables below hold the same figures."></div></figure>
+  </div>
+  <p class="chart-msg" data-msg role="status">These charts need JavaScript and a network connection to load Apache ECharts. The tables below hold the same figures.</p>
+
+  <h3 class="subh"><code>appartement</code><span class="n">(8 categories)</span></h3>
+  <p class="muted sub">271 of 3,000 rows have a category and a number. The categories explain 2.5% of the variance of <code>appartement</code> (0.0% once corrected for the number of categories). Rows without a category: 801. Rows without a number: 449. Rows with neither: 1,479.</p>
+  <div class="tscroll" tabindex="0" role="region" aria-label="appartement by orientation"><table class="dtable"><thead><tr><th scope="col"><div class="hc"><span class="ht">Category</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Rows</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Numbers</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Share</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Total</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Mean</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Median (est.)</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Minimum</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Maximum</span></div></th></tr></thead><tbody>
+  <tr><th scope="row"><code>East</code></th><td class="num">39</td><td class="num">21</td><td class="num">7.7%</td><td class="num">10,168</td><td class="num">484.19</td><td class="num">509.47</td><td class="num">32.00</td><td class="num">848.00</td></tr><tr><th scope="row"><code>Est</code></th><td class="num">108</td><td class="num">45</td><td class="num">16.6%</td><td class="num">21,529</td><td class="num">478.42</td><td class="num">474.57</td><td class="num">52.00</td><td class="num">981.00</td></tr><tr><th scope="row"><code>Nord</code></th><td class="num">139</td><td class="num">54</td><td class="num">19.9%</td><td class="num">31,072</td><td class="num">575.41</td><td class="num">676.47</td><td class="num">21.00</td><td class="num">991.00</td></tr><tr><th scope="row"><code>North</code></th><td class="num">54</td><td class="num">20</td><td class="num">7.4%</td><td class="num">9,460</td><td class="num">473.00</td><td class="num">383.18</td><td class="num">48.00</td><td class="num">920.00</td></tr><tr><th scope="row"><code>Ouest</code></th><td class="num">141</td><td class="num">46</td><td class="num">17.0%</td><td class="num">22,775</td><td class="num">495.11</td><td class="num">478.73</td><td class="num">2.00</td><td class="num">961.00</td></tr><tr><th scope="row"><code>South</code></th><td class="num">48</td><td class="num">14</td><td class="num">5.2%</td><td class="num">7,845</td><td class="num">560.36</td><td class="num">599.20</td><td class="num">76.00</td><td class="num">962.00</td></tr><tr><th scope="row"><code>Sud</code></th><td class="num">130</td><td class="num">42</td><td class="num">15.5%</td><td class="num">24,561</td><td class="num">584.79</td><td class="num">651.54</td><td class="num">40.00</td><td class="num">996.00</td></tr><tr><th scope="row"><code>West</code></th><td class="num">61</td><td class="num">29</td><td class="num">10.7%</td><td class="num">15,732</td><td class="num">542.48</td><td class="num">529.41</td><td class="num">45.00</td><td class="num">979.00</td></tr>
+  </tbody></table></div>
+
+
+  <h3 class="subh"><code>numero_voie</code><span class="n">(8 categories)</span></h3>
+  <p class="muted sub">720 of 3,000 rows have a category and a number. The categories explain 1.1% of the variance of <code>numero_voie</code> (0.1% once corrected for the number of categories). Rows without a category: 2,280.</p>
+  <div class="tscroll" tabindex="0" role="region" aria-label="numero_voie by orientation"><table class="dtable"><thead><tr><th scope="col"><div class="hc"><span class="ht">Category</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Rows</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Numbers</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Share</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Total</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Mean</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Median (est.)</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Minimum</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Maximum</span></div></th></tr></thead><tbody>
+  <tr><th scope="row"><code>East</code></th><td class="num">39</td><td class="num">39</td><td class="num">5.4%</td><td class="num">175,436</td><td class="num">4,498.36</td><td class="num">4,355.78</td><td class="num">74.00</td><td class="num">9,852</td></tr><tr><th scope="row"><code>Est</code></th><td class="num">108</td><td class="num">108</td><td class="num">15.0%</td><td class="num">534,982</td><td class="num">4,953.54</td><td class="num">5,138.17</td><td class="num">36.00</td><td class="num">9,998</td></tr><tr><th scope="row"><code>Nord</code></th><td class="num">139</td><td class="num">139</td><td class="num">19.3%</td><td class="num">714,575</td><td class="num">5,140.83</td><td class="num">5,054.94</td><td class="num">70.00</td><td class="num">9,972</td></tr><tr><th scope="row"><code>North</code></th><td class="num">54</td><td class="num">54</td><td class="num">7.5%</td><td class="num">226,223</td><td class="num">4,189.31</td><td class="num">4,205.96</td><td class="num">43.00</td><td class="num">9,631</td></tr><tr><th scope="row"><code>Ouest</code></th><td class="num">141</td><td class="num">141</td><td class="num">19.6%</td><td class="num">659,262</td><td class="num">4,675.62</td><td class="num">4,705.36</td><td class="num">174.00</td><td class="num">9,929</td></tr><tr><th scope="row"><code>South</code></th><td class="num">48</td><td class="num">48</td><td class="num">6.7%</td><td class="num">243,650</td><td class="num">5,076.04</td><td class="num">4,796.92</td><td class="num">11.00</td><td class="num">9,792</td></tr><tr><th scope="row"><code>Sud</code></th><td class="num">130</td><td class="num">130</td><td class="num">18.1%</td><td class="num">581,442</td><td class="num">4,472.63</td><td class="num">4,305.84</td><td class="num">36.00</td><td class="num">9,908</td></tr><tr><th scope="row"><code>West</code></th><td class="num">61</td><td class="num">61</td><td class="num">8.5%</td><td class="num">305,873</td><td class="num">5,014.31</td><td class="num">4,755.30</td><td class="num">63.00</td><td class="num">9,868</td></tr>
+  </tbody></table></div>
+
+
+  <h3 class="subh"><code>prime_annuelle</code><span class="n">(8 categories)</span></h3>
+  <p class="muted sub">720 of 3,000 rows have a category and a number. The categories explain 0.6% of the variance of <code>prime_annuelle</code> (0.0% once corrected for the number of categories). Rows without a category: 2,280.</p>
+  <div class="tscroll" tabindex="0" role="region" aria-label="prime_annuelle by orientation"><table class="dtable"><thead><tr><th scope="col"><div class="hc"><span class="ht">Category</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Rows</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Numbers</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Share</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Total</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Mean</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Median (est.)</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Minimum</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Maximum</span></div></th></tr></thead><tbody>
+  <tr><th scope="row"><code>East</code></th><td class="num">39</td><td class="num">39</td><td class="num">5.4%</td><td class="num">48,267.71</td><td class="num">1,237.63</td><td class="num">1,226.83</td><td class="num">-3,097.96</td><td class="num">3,154.06</td></tr><tr><th scope="row"><code>Est</code></th><td class="num">108</td><td class="num">108</td><td class="num">15.0%</td><td class="num">138,440.51</td><td class="num">1,281.86</td><td class="num">1,106.14</td><td class="num">162.47</td><td class="num">4,412.70</td></tr><tr><th scope="row"><code>Nord</code></th><td class="num">139</td><td class="num">139</td><td class="num">19.3%</td><td class="num">162,085.48</td><td class="num">1,166.08</td><td class="num">1,079.32</td><td class="num">-2,070.09</td><td class="num">3,957.32</td></tr><tr><th scope="row"><code>North</code></th><td class="num">54</td><td class="num">54</td><td class="num">7.5%</td><td class="num">65,616.17</td><td class="num">1,215.11</td><td class="num">1,157.54</td><td class="num">60.35</td><td class="num">2,925.15</td></tr><tr><th scope="row"><code>Ouest</code></th><td class="num">141</td><td class="num">141</td><td class="num">19.6%</td><td class="num">160,235.05</td><td class="num">1,136.42</td><td class="num">1,064.08</td><td class="num">-2,452.19</td><td class="num">3,900.40</td></tr><tr><th scope="row"><code>South</code></th><td class="num">48</td><td class="num">48</td><td class="num">6.7%</td><td class="num">60,481.11</td><td class="num">1,260.02</td><td class="num">1,112.84</td><td class="num">177.89</td><td class="num">4,549.67</td></tr><tr><th scope="row"><code>Sud</code></th><td class="num">130</td><td class="num">130</td><td class="num">18.1%</td><td class="num">160,393.44</td><td class="num">1,233.80</td><td class="num">1,196.66</td><td class="num">-1,586.69</td><td class="num">3,625.94</td></tr><tr><th scope="row"><code>West</code></th><td class="num">61</td><td class="num">61</td><td class="num">8.5%</td><td class="num">64,350.92</td><td class="num">1,054.93</td><td class="num">973.38</td><td class="num">144.40</td><td class="num">2,288.22</td></tr>
+  </tbody></table></div>
+
+
+
+</div></section>
+<script src="https://cdn.jsdelivr.net/npm/echarts@6.1.0/dist/echarts.min.js" integrity="sha384-C2iskrW/uPW46KzOjrvJIQo4YkV8lkD+QS0CrDN18IIPIpT/g2USu8bTP3nvmIAD" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script>// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+/* Draws the charts of an Insights column page with ECharts, from the JSON the page
+   inlines (docs/dev/insights/design.md 4.4 to 4.6). It computes nothing the tables do not
+   hold: it groups classes, sorts and draws. */
+(() => {
+  'use strict';
+  const source = document.querySelector('[data-ins-data]');
+  if (!source) return;
+  // Without the library (offline, a blocked CDN, a failed hash) the messages stay and
+  // the tables carry the figures.
+  if (!window.echarts) return;
+  const D = JSON.parse(source.textContent);
+  const root = document.documentElement;
+  const css = (name) => getComputedStyle(root).getPropertyValue(name).trim();
+  const fmt = (n, d = 0) => (n == null ? '-' : Number(n).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }));
+  const pct = (part, whole) => (whole ? (100 * part / whole).toFixed(1) + '%' : '0%');
+  const compact = (v) => {
+    const a = Math.abs(v);
+    if (a >= 1e12) return fmt(v / 1e12, 1) + 'T';
+    if (a >= 1e9) return fmt(v / 1e9, 1) + 'B';
+    if (a >= 1e6) return fmt(v / 1e6, 1) + 'M';
+    if (a >= 1e3) return fmt(v / 1e3, a >= 1e4 ? 0 : 1) + 'k';
+    return fmt(v, a < 10 && !Number.isInteger(v) ? 1 : 0);
+  };
+
+  const palette = () => ({
+    a: css('--tb-viz-family-numeric') || '#4c9ad6',
+    b: css('--orange') || '#f98510',
+    c: css('--tb-viz-family-temporal') || '#45b5a8',
+    d: css('--tb-viz-family-text') || '#a58cdb',
+    e: css('--tb-viz-family-categorical') || '#cbb073',
+    f: css('--tb-viz-family-contact') || '#ca99c0',
+    text: css('--text') || '#ddd',
+    text2: css('--text-2') || '#bbb',
+    faint: css('--text-3') || '#999',
+    line: css('--line') || '#333',
+    strong: css('--line-strong') || '#555',
+    panel: css('--s1') || '#111',
+    font: css('--f-body') || 'sans-serif',
+    mono: css('--f-mono') || 'monospace',
+  });
+  const base = (c) => ({
+    animation: false,
+    textStyle: { fontFamily: c.font },
+    tooltip: { confine: true, backgroundColor: c.panel, borderColor: c.line, textStyle: { color: c.text, fontSize: 12 } },
+  });
+  const axisText = (c) => ({ color: c.faint, fontFamily: c.mono, fontSize: 10 });
+
+  const entries = [];
+  const mount = (selector, build) => {
+    const el = document.querySelector(selector);
+    if (!el) return null;
+    const section = el.closest('section') || el.parentElement;
+    section.querySelectorAll('[data-msg]').forEach((m) => { m.hidden = true; });
+    section.querySelectorAll('[data-hist-tools],[data-cat-tools],[data-time-tools]').forEach((t) => { t.hidden = false; });
+    const entry = { el, build, chart: window.echarts.init(el, null, { renderer: 'svg' }) };
+    entry.draw = () => entry.chart.setOption(entry.build(palette()), true);
+    entry.draw();
+    entries.push(entry);
+    return entry;
+  };
+
+  // Adjacent classes merged so that about ``target`` remain (0 keeps them as counted).
+  const group = (bins, target) => {
+    if (!target || bins.length <= target) return bins;
+    const k = Math.ceil(bins.length / target);
+    const out = [];
+    for (let i = 0; i < bins.length; i += k) {
+      const part = bins.slice(i, i + k);
+      out.push([part[0][0], part[part.length - 1][1], part.reduce((s, b) => s + b[2], 0)]);
+    }
+    return out;
+  };
+
+  // --- Histograms -----------------------------------------------------------------------
+  // The page names the first view; the keys of the JSON come sorted, not in that order.
+  const firstView = document.querySelector('[data-hist]');
+  const hist = { mode: firstView ? firstView.dataset.hist : '', bins: 0, cumul: true, marks: true, ylog: false };
+  const histOption = (c) => {
+    const bins = group(D.histograms[hist.mode].bins, hist.bins);
+    const total = bins.reduce((s, b) => s + b[2], 0);
+    let run = 0;
+    const rows = bins.map((b) => { run += b[2]; return [b[0], b[1], b[2], +(100 * run / total).toFixed(2)]; });
+    const logX = hist.mode === 'log';
+    const color = hist.mode === 'linear' ? c.a : hist.mode === 'log' ? c.c : c.d;
+    const series = [{
+      name: 'Values', type: 'custom', data: rows, encode: { x: [0, 1], y: 2 }, itemStyle: { color },
+      renderItem: (params, api) => {
+        const floor = hist.ylog ? 0.8 : 0;
+        const a = api.coord([api.value(0), Math.max(api.value(2), floor)]);
+        const b = api.coord([api.value(1), floor]);
+        const gap = b[0] - a[0] > 5 ? 1 : 0;
+        return { type: 'rect', shape: { x: a[0] + gap, y: a[1], width: Math.max(1, b[0] - a[0] - 2 * gap), height: Math.max(0, b[1] - a[1]) }, style: { fill: api.visual('color'), opacity: 0.9 } };
+      },
+    }];
+    if (hist.cumul) {
+      series.push({ name: 'Cumulative %', type: 'line', yAxisIndex: 1, symbol: 'none', smooth: true, lineStyle: { color: c.b, width: 2 }, itemStyle: { color: c.b }, data: rows.map((r) => [(r[0] + r[1]) / 2, r[3]]) });
+    }
+    const m = D.marks;
+    if (hist.marks) {
+      const lines = [];
+      const line = (x, name, color, type, position) => { if (x != null) lines.push({ xAxis: x, lineStyle: { color, width: 1.5, type }, label: { formatter: name + ' ' + compact(x), color, fontSize: 10, position } }); };
+      line(m.median, 'Median', c.c, 'solid', 'insideEndTop');
+      line(m.mean, 'Mean', c.b, 'dashed', 'insideMiddleTop');
+      const mild = (m.fences || []).find((f) => f.factor === 1.5);
+      if (mild) line(mild.high, '1.5× IQR', c.e, 'dotted', 'insideEndBottom');
+      series.push({
+        name: 'Marks', type: 'line', data: [], silent: true,
+        markArea: m.q1 != null && m.q3 != null ? { silent: true, itemStyle: { color: c.text, opacity: 0.06 }, data: [[{ xAxis: m.q1 }, { xAxis: m.q3 }]] } : undefined,
+        markLine: { silent: true, symbol: 'none', data: lines },
+      });
+    }
+    const lo = m.min != null ? m.min : bins[0][0];
+    const hi = m.max != null ? m.max : bins[bins.length - 1][1];
+    return {
+      ...base(c),
+      grid: { left: 64, right: hist.cumul ? 54 : 24, top: 40, bottom: 72 },
+      tooltip: { ...base(c).tooltip, trigger: 'item', formatter: (p) => {
+        if (p.seriesType !== 'custom') return '';
+        const [from, to, count, cum] = p.value;
+        return '[' + fmt(from, 2) + ', ' + fmt(to, 2) + ')<br>' + fmt(count) + ' values, ' + pct(count, total) + '<br>Cumulative ' + cum.toFixed(2) + '%';
+      } },
+      legend: { top: 4, textStyle: { color: c.text2 }, data: series.filter((s) => s.name !== 'Marks').map((s) => s.name) },
+      dataZoom: [{ type: 'inside' }, { type: 'slider', bottom: 10, height: 18 }],
+      xAxis: { type: logX ? 'log' : 'value', min: lo, max: hi, axisLabel: { ...axisText(c), formatter: compact, hideOverlap: true }, axisLine: { lineStyle: { color: c.strong } }, splitLine: { show: logX, lineStyle: { color: c.line } } },
+      yAxis: [
+        { type: hist.ylog ? 'log' : 'value', min: hist.ylog ? 1 : 0, name: 'Values', nameTextStyle: { color: c.faint }, axisLabel: { ...axisText(c), formatter: compact }, splitLine: { lineStyle: { color: c.line } } },
+        { type: 'value', min: 0, max: 100, show: hist.cumul, axisLabel: { ...axisText(c), formatter: '{value}%' }, splitLine: { show: false } },
+      ],
+      series,
+    };
+  };
+  const histEntry = D.histograms ? mount('[data-chart="hist"]', histOption) : null;
+  if (histEntry) {
+    const note = document.querySelector('[data-hist-note]');
+    document.querySelectorAll('[data-hist]').forEach((b) => b.addEventListener('click', () => {
+      hist.mode = b.dataset.hist;
+      if (note && b.dataset.note) note.textContent = b.dataset.note;
+      document.querySelectorAll('[data-hist]').forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+      histEntry.draw();
+    }));
+    const toggle = (sel, key) => {
+      const b = document.querySelector(sel);
+      if (b) b.addEventListener('click', () => { hist[key] = !hist[key]; b.setAttribute('aria-pressed', String(hist[key])); histEntry.draw(); });
+    };
+    toggle('[data-hist-cumul]', 'cumul');
+    toggle('[data-hist-marks]', 'marks');
+    toggle('[data-hist-ylog]', 'ylog');
+    const sel = document.querySelector('[data-hist-bins]');
+    if (sel) sel.addEventListener('change', (e) => { hist.bins = Number(e.target.value); histEntry.draw(); });
+  }
+
+  // --- By category ----------------------------------------------------------------------
+  const cat = { idx: 0, metric: 'mean' };
+  const dim = () => D.dimensions[cat.idx];
+  const catBar = (c) => {
+    const d = dim();
+    const groups = d.groups;
+    const metric = cat.metric;
+    const volume = metric === 'sum' || metric === 'count';
+    const names = { sum: 'Total', count: 'Numbers' };
+    return {
+      ...base(c),
+      grid: { left: 72, right: 20, top: 40, bottom: 56 },
+      tooltip: { ...base(c).tooltip, trigger: 'axis', axisPointer: { type: 'shadow' }, formatter: (items) => {
+        const g = groups[items[0].dataIndex];
+        return '<b>' + g.label + '</b><br>' + fmt(g.count) + ' numbers, ' + pct(g.count, d.counted) + '<br>Total ' + fmt(g.sum, 2) + '<br>Mean ' + fmt(g.mean, 2) + '<br>Median (est.) ' + fmt(g.median, 2) + '<br>Min ' + fmt(g.min, 2) + ', max ' + fmt(g.max, 2);
+      } },
+      legend: { top: 4, textStyle: { color: c.text2 } },
+      xAxis: { type: 'category', data: groups.map((g) => g.label), axisLabel: { ...axisText(c), rotate: groups.length > 8 ? 35 : 0, interval: 0 }, axisLine: { lineStyle: { color: c.strong } } },
+      yAxis: { type: 'value', axisLabel: { ...axisText(c), formatter: compact }, splitLine: { lineStyle: { color: c.line } } },
+      series: volume
+        ? [{ name: names[metric], type: 'bar', data: groups.map((g) => (metric === 'sum' ? g.sum : g.count)), itemStyle: { color: c.a, borderRadius: [3, 3, 0, 0] } }]
+        : [
+          { name: 'Mean', type: 'bar', data: groups.map((g) => g.mean), itemStyle: { color: c.a, borderRadius: [3, 3, 0, 0] } },
+          { name: 'Median (est.)', type: 'bar', data: groups.map((g) => g.median), itemStyle: { color: c.c, borderRadius: [3, 3, 0, 0] } },
+        ],
+    };
+  };
+  const catDist = (c) => {
+    const d = dim();
+    const top = d.groups.filter((g) => g.kind === 'value').slice(0, 6);
+    const colors = [c.a, c.b, c.c, c.d, c.e, c.f];
+    let last = 0;
+    top.forEach((g) => g.counts.forEach((n, i) => { if (n > 0 && i > last) last = i; }));
+    const limit = Math.min(d.edges.length - 1, last + 2);
+    const labels = [];
+    for (let i = 0; i < limit; i += 1) labels.push(compact(d.edges[i]) + ' to ' + compact(d.edges[i + 1]));
+    return {
+      ...base(c),
+      grid: { left: 52, right: 16, top: 40, bottom: 64 },
+      tooltip: { ...base(c).tooltip, trigger: 'axis', valueFormatter: (v) => (v == null ? '-' : v.toFixed(2) + '%') },
+      legend: { top: 4, textStyle: { color: c.text2 } },
+      xAxis: { type: 'category', data: labels, axisLabel: { ...axisText(c), rotate: 25, interval: Math.max(0, Math.floor(limit / 8) - 1) }, axisLine: { lineStyle: { color: c.strong } } },
+      yAxis: { type: 'value', axisLabel: { ...axisText(c), formatter: '{value}%' }, splitLine: { lineStyle: { color: c.line } } },
+      series: top.map((g, i) => ({ name: g.label, type: 'line', smooth: true, symbol: 'none', lineStyle: { width: 2, color: colors[i % colors.length] }, itemStyle: { color: colors[i % colors.length] }, data: g.counts.slice(0, limit).map((n) => +(100 * n / g.count).toFixed(2)) })),
+    };
+  };
+  if (D.dimensions && D.dimensions.length) {
+    const bar = mount('[data-chart="cat-bar"]', catBar);
+    const dist = mount('[data-chart="cat-dist"]', catDist);
+    const d = document.querySelector('[data-cat-dim]');
+    const m = document.querySelector('[data-cat-metric]');
+    if (d) d.addEventListener('change', (e) => { cat.idx = Number(e.target.value); if (bar) bar.draw(); if (dist) dist.draw(); });
+    if (m) m.addEventListener('change', (e) => { cat.metric = e.target.value; if (bar) bar.draw(); });
+  }
+
+  // --- Over time ------------------------------------------------------------------------
+  if (D.series && D.series.length) {
+    mount('[data-chart="time"]', (c) => {
+      const periods = Array.from(new Set(D.series.flatMap((s) => s.periods.map((p) => p[0])))).sort();
+      const colors = [c.b, c.a, c.c, c.d, c.e, c.f];
+      return {
+        ...base(c),
+        grid: { left: 56, right: 20, top: 40, bottom: 72 },
+        tooltip: { ...base(c).tooltip, trigger: 'axis', valueFormatter: (v) => (v == null ? '-' : fmt(v) + ' records') },
+        // The column itself is drawn; the other date columns wait in the legend.
+        legend: { top: 4, textStyle: { color: c.text2 }, selected: Object.fromEntries(D.series.map((s, i) => [s.display, i === 0])) },
+        dataZoom: [{ type: 'inside' }, { type: 'slider', bottom: 10, height: 18 }],
+        xAxis: { type: 'category', data: periods, axisLabel: { ...axisText(c), hideOverlap: true }, axisLine: { lineStyle: { color: c.strong } } },
+        yAxis: { type: 'value', name: 'Records', nameTextStyle: { color: c.faint }, axisLabel: { ...axisText(c), formatter: compact }, splitLine: { lineStyle: { color: c.line } } },
+        series: D.series.map((s, i) => {
+          const found = new Map(s.periods);
+          return { name: s.display, type: 'line', smooth: true, symbol: 'none', connectNulls: false, lineStyle: { width: 1.8, color: colors[i % colors.length] }, itemStyle: { color: colors[i % colors.length] }, data: periods.map((p) => (found.has(p) ? found.get(p) : null)) };
+        }),
+      };
+    });
+  }
+
+  // --- Numbers by part of a date --------------------------------------------------------
+  // Each row of a view is [label, count, sum, mean, min, max], in the order of the table.
+  if (D.timelines && D.timelines.length) {
+    const time = { idx: 0, view: 0, metric: 'sum' };
+    const viewSelect = document.querySelector('[data-time-view]');
+    const fillViews = () => {
+      if (!viewSelect) return;
+      const views = D.timelines[time.idx].views;
+      time.view = Math.min(time.view, views.length - 1);
+      viewSelect.innerHTML = '';
+      views.forEach((v, i) => {
+        const option = document.createElement('option');
+        option.value = String(i);
+        option.textContent = v.title;
+        option.selected = i === time.view;
+        viewSelect.appendChild(option);
+      });
+    };
+    fillViews();
+    const timeOption = (c) => {
+      const t = D.timelines[time.idx];
+      const view = t.views[time.view];
+      const rows = view.rows;
+      const column = { count: 1, sum: 2, mean: 3 }[time.metric];
+      const names = { count: 'Numbers', sum: 'Total', mean: 'Mean' };
+      const long = rows.length > 40;
+      return {
+        ...base(c),
+        grid: { left: 72, right: 20, top: 40, bottom: long ? 72 : 48 },
+        tooltip: { ...base(c).tooltip, trigger: 'axis', axisPointer: { type: 'shadow' }, formatter: (items) => {
+          const r = rows[items[0].dataIndex];
+          return '<b>' + r[0] + '</b><br>' + fmt(r[1]) + ' numbers, ' + pct(r[1], t.counted) + '<br>Total ' + fmt(r[2], 2) + '<br>Mean ' + fmt(r[3], 2) + '<br>Min ' + fmt(r[4], 2) + ', max ' + fmt(r[5], 2);
+        } },
+        legend: { top: 4, textStyle: { color: c.text2 } },
+        dataZoom: long ? [{ type: 'inside' }, { type: 'slider', bottom: 10, height: 18 }] : [],
+        xAxis: { type: 'category', data: rows.map((r) => r[0]), axisLabel: { ...axisText(c), hideOverlap: true }, axisLine: { lineStyle: { color: c.strong } } },
+        yAxis: { type: 'value', axisLabel: { ...axisText(c), formatter: compact }, splitLine: { lineStyle: { color: c.line } } },
+        series: [{ name: names[time.metric] + ' of ' + t.display, type: 'bar', data: rows.map((r) => r[column]), itemStyle: { color: time.metric === 'mean' ? c.c : c.a, borderRadius: [3, 3, 0, 0] } }],
+      };
+    };
+    const timeEntry = mount('[data-chart="time-num"]', timeOption);
+    if (timeEntry) {
+      const dimSelect = document.querySelector('[data-time-dim]');
+      const metric = document.querySelector('[data-time-metric]');
+      if (dimSelect) dimSelect.addEventListener('change', (e) => { time.idx = Number(e.target.value); fillViews(); timeEntry.draw(); });
+      if (viewSelect) viewSelect.addEventListener('change', (e) => { time.view = Number(e.target.value); timeEntry.draw(); });
+      if (metric) metric.addEventListener('change', (e) => { time.metric = e.target.value; timeEntry.draw(); });
+    }
+  }
+
+  if (window.ResizeObserver) {
+    entries.forEach((entry) => {
+      let last = entry.el.clientWidth;
+      new ResizeObserver(() => {
+        const width = entry.el.clientWidth;
+        if (width === last) return;
+        last = width;
+        entry.chart.resize();
+      }).observe(entry.el);
+    });
+  }
+  // The theme toggle changes data-theme on <html>: the colours come from the CSS.
+  new MutationObserver(() => entries.forEach((entry) => entry.draw())).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+})();
+</script>
 </main></div>
 <footer class="foot" aria-label="About Tabalyst"><div class="wrap"><div class="foot-in"><div><a class="brand" href="https://tabalyst.com/" target="_blank" rel="noopener noreferrer" aria-label="Tabalyst official website">Tabalyst<span class="ver">v0.8.1</span></a><p>Local-first CSV and JSON profiling.</p></div><nav aria-label="Tabalyst links"><a href="https://tabalyst.com/" target="_blank" rel="noopener noreferrer">Official website <span aria-hidden="true">↗</span></a><a href="https://docs.tabalyst.com/" target="_blank" rel="noopener noreferrer">Documentation <span aria-hidden="true">↗</span></a><a href="https://github.com/loribel-labs/tabalyst" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a></nav></div><div class="foot-meta"><span>Tabalyst © 2026 Gregory Borelli · MPL-2.0 · Open source project by Loribel Labs</span><span>Insights generated locally</span></div></div></footer></div></div>
 <script>// This Source Code Form is subject to the terms of the Mozilla Public

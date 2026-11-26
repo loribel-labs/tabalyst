@@ -278,6 +278,7 @@
                   "character_profile": "#/$defs/CharacterProfileResult",
                   "crosstab": "#/$defs/CrosstabResult",
                   "date_order": "#/$defs/DateOrderResult",
+                  "date_stats": "#/$defs/DateStatsResult",
                   "datetime_parts": "#/$defs/PartsResult",
                   "dense_counts": "#/$defs/DenseHistogram",
                   "distinct": "#/$defs/DistinctCount",
@@ -364,6 +365,9 @@
                 },
                 {
                   "$ref": "#/$defs/StatsResult"
+                },
+                {
+                  "$ref": "#/$defs/DateStatsResult"
                 },
                 {
                   "$ref": "#/$defs/PositionDriftResult"
@@ -2059,6 +2063,211 @@
       "title": "DateResolution",
       "type": "object"
     },
+    "DateStatsExclusions": {
+      "additionalProperties": false,
+      "description": "The rows read that take part in no group: without a date, without a\nnumber, without either, with an ambiguous date (never placed) or a value that\nis not a date of the kind of the column (``unplaced``).",
+      "properties": {
+        "date_missing": {
+          "title": "Date Missing",
+          "type": "integer"
+        },
+        "value_missing": {
+          "title": "Value Missing",
+          "type": "integer"
+        },
+        "both_missing": {
+          "title": "Both Missing",
+          "type": "integer"
+        },
+        "ambiguous": {
+          "title": "Ambiguous",
+          "type": "integer"
+        },
+        "unplaced": {
+          "title": "Unplaced",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "date_missing",
+        "value_missing",
+        "both_missing",
+        "ambiguous",
+        "unplaced"
+      ],
+      "title": "DateStatsExclusions",
+      "type": "object"
+    },
+    "DateStatsResult": {
+      "additionalProperties": false,
+      "description": "The numbers of a column described by part of a date, over every row\n(design 20.45). The counts are exact; the minimum, maximum, sum, mean and\nspread are computed in float64 from the numbers as float64 (``precision``), as\nfor ``category_stats``. A date is placed by the calendar date as written\n(``zone``). ``periods`` lists the non-empty year-months (or years, with\n``granularity`` ``year``) in order, ``weekdays`` the 7 days (none for a column\nof times) and ``hours`` the hours that occur (datetimes and times). ``rows`` is\n``counted`` plus the ``excluded`` rows; the periods, the days and the hours each\nadd up to ``counted``. ``by_period`` and ``by_weekday`` rate how much of the\nvariance of the number the period or the day explains. It shows an\nassociation between two columns, not a cause.",
+      "properties": {
+        "kind": {
+          "const": "date_stats",
+          "default": "date_stats",
+          "title": "Kind",
+          "type": "string"
+        },
+        "accuracy": {
+          "const": "exact_counts",
+          "default": "exact_counts",
+          "title": "Accuracy",
+          "type": "string"
+        },
+        "precision": {
+          "const": "float64",
+          "default": "float64",
+          "title": "Precision",
+          "type": "string"
+        },
+        "zone": {
+          "const": "as_written",
+          "default": "as_written",
+          "title": "Zone",
+          "type": "string"
+        },
+        "source": {
+          "enum": [
+            "source",
+            "samples"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "temporal_kind": {
+          "enum": [
+            "date",
+            "datetime_naive",
+            "datetime_aware",
+            "time"
+          ],
+          "title": "Temporal Kind",
+          "type": "string"
+        },
+        "granularity": {
+          "enum": [
+            "month",
+            "year"
+          ],
+          "title": "Granularity",
+          "type": "string"
+        },
+        "date": {
+          "title": "Date",
+          "type": "string"
+        },
+        "date_display": {
+          "title": "Date Display",
+          "type": "string"
+        },
+        "rows": {
+          "title": "Rows",
+          "type": "integer"
+        },
+        "counted": {
+          "title": "Counted",
+          "type": "integer"
+        },
+        "excluded": {
+          "$ref": "#/$defs/DateStatsExclusions"
+        },
+        "overall": {
+          "$ref": "#/$defs/MomentSummary"
+        },
+        "periods": {
+          "items": {
+            "$ref": "#/$defs/PeriodMoments"
+          },
+          "title": "Periods",
+          "type": "array"
+        },
+        "weekdays": {
+          "items": {
+            "$ref": "#/$defs/PartMoments"
+          },
+          "title": "Weekdays",
+          "type": "array"
+        },
+        "hours": {
+          "items": {
+            "$ref": "#/$defs/PartMoments"
+          },
+          "title": "Hours",
+          "type": "array"
+        },
+        "by_period": {
+          "$ref": "#/$defs/StatsAssociation"
+        },
+        "by_weekday": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StatsAssociation"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "resolution": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DateResolution"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "source",
+        "temporal_kind",
+        "granularity",
+        "date",
+        "date_display",
+        "rows",
+        "counted",
+        "excluded",
+        "overall",
+        "periods",
+        "weekdays",
+        "hours",
+        "by_period"
+      ],
+      "title": "DateStatsResult",
+      "type": "object"
+    },
+    "DateStatsSettings": {
+      "additionalProperties": false,
+      "description": "How the numbers of a column are described by part of a date (design 20.45).\n\nEvery pair of an eligible date column and an eligible numeric column of a\ndataset is a candidate, in document order, ``max_candidates`` of them at most;\n``automatic_pairs`` of them are chosen without being asked (none by default:\na forced or requested second pass runs them). A pair groups its numbers by\nyear-month, or by year when the span of the Scan holds more than\n``max_months`` months. ``max_months`` is part of the key of a result.",
+      "properties": {
+        "max_candidates": {
+          "default": 40,
+          "maximum": 1000,
+          "minimum": 0,
+          "title": "Max Candidates",
+          "type": "integer"
+        },
+        "max_months": {
+          "default": 600,
+          "maximum": 12000,
+          "minimum": 12,
+          "title": "Max Months",
+          "type": "integer"
+        },
+        "automatic_pairs": {
+          "default": 0,
+          "maximum": 1000,
+          "minimum": 0,
+          "title": "Automatic Pairs",
+          "type": "integer"
+        }
+      },
+      "title": "DateStatsSettings",
+      "type": "object"
+    },
     "DatetimeSettings": {
       "additionalProperties": false,
       "description": "How the parts of the dates of a column are counted (design 20.25).\n\n``as_of`` is a calendar date (``YYYY-MM-DD``) after which the dates are\ncounted; it is never the date of the day, so that a result does not change\nwith the clock, and without it nothing is counted. ``infer_order`` (on by\ndefault) reads the ambiguous dates, such as ``03/04/2020``, in the order that\nthe unambiguous dates of the column give when they all give the same one\n(day-month, or month-day), and counts them with the others; off, or with both\norders present, they stay ambiguous and are not placed. ``min_evidence`` is\nthe fewest unambiguous dates that must prove the order (3 by default; below\nit the dates stay ambiguous). An order given by\n``detectors.date.ambiguous_order`` always wins. They are part of the key of a\nresult, and ``infer_order`` and ``min_evidence`` also of the distribution\nover time.",
@@ -2255,6 +2464,9 @@
         },
         "date_order": {
           "$ref": "#/$defs/DateOrderSettings"
+        },
+        "date_stats": {
+          "$ref": "#/$defs/DateStatsSettings"
         },
         "missing": {
           "$ref": "#/$defs/MissingSettings"
@@ -3211,6 +3423,55 @@
         "dataset"
       ],
       "title": "ExploredDataset",
+      "type": "object"
+    },
+    "ExploredDateStats": {
+      "additionalProperties": false,
+      "description": "The candidates of the numbers by part of a date of one dataset (design\n20.45). ``dates`` columns are eligible dates and ``numeric`` columns eligible\nnumbers; those left out are counted by reason in ``excluded_dates`` and\n``excluded_numeric``. Of the ``possible`` pairs, ``listed`` are candidates of\nthe plan, in document order; the others are beyond ``max_candidates``. Nothing\nis scored on the row sample.",
+      "properties": {
+        "dataset": {
+          "title": "Dataset",
+          "type": "string"
+        },
+        "dates": {
+          "default": 0,
+          "title": "Dates",
+          "type": "integer"
+        },
+        "numeric": {
+          "default": 0,
+          "title": "Numeric",
+          "type": "integer"
+        },
+        "excluded_dates": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "title": "Excluded Dates",
+          "type": "object"
+        },
+        "excluded_numeric": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "title": "Excluded Numeric",
+          "type": "object"
+        },
+        "possible": {
+          "default": 0,
+          "title": "Possible",
+          "type": "integer"
+        },
+        "listed": {
+          "default": 0,
+          "title": "Listed",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "dataset"
+      ],
+      "title": "ExploredDateStats",
       "type": "object"
     },
     "ExploredOrders": {
@@ -4840,6 +5101,112 @@
       "title": "MissingSettings",
       "type": "object"
     },
+    "MomentSummary": {
+      "additionalProperties": false,
+      "description": "The numbers of a population of rows without bins: ``count`` numbers, and\nwhen there is one their extremes, ``sum``, ``mean``, population standard\ndeviation and the counts of positive, negative and zero numbers, which add up\nto ``count``. ``rows`` are all the rows of the group: ``count`` of them have a\nnumber, ``value_missing`` do not.",
+      "properties": {
+        "count": {
+          "title": "Count",
+          "type": "integer"
+        },
+        "rows": {
+          "title": "Rows",
+          "type": "integer"
+        },
+        "value_missing": {
+          "title": "Value Missing",
+          "type": "integer"
+        },
+        "min": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Min"
+        },
+        "max": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Max"
+        },
+        "sum": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sum"
+        },
+        "mean": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Mean"
+        },
+        "std": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Std"
+        },
+        "positive": {
+          "default": 0,
+          "title": "Positive",
+          "type": "integer"
+        },
+        "negative": {
+          "default": 0,
+          "title": "Negative",
+          "type": "integer"
+        },
+        "zero": {
+          "default": 0,
+          "title": "Zero",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "count",
+        "rows",
+        "value_missing"
+      ],
+      "title": "MomentSummary",
+      "type": "object"
+    },
     "NotApplicable": {
       "additionalProperties": false,
       "properties": {
@@ -5131,6 +5498,117 @@
         "count"
       ],
       "title": "PartCount",
+      "type": "object"
+    },
+    "PartMoments": {
+      "additionalProperties": false,
+      "description": "The numbers of the rows whose date falls on one day of the week (0 for\nMonday to 6) or in one hour (0 to 23), according to the list that holds it.",
+      "properties": {
+        "count": {
+          "title": "Count",
+          "type": "integer"
+        },
+        "rows": {
+          "title": "Rows",
+          "type": "integer"
+        },
+        "value_missing": {
+          "title": "Value Missing",
+          "type": "integer"
+        },
+        "min": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Min"
+        },
+        "max": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Max"
+        },
+        "sum": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sum"
+        },
+        "mean": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Mean"
+        },
+        "std": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Std"
+        },
+        "positive": {
+          "default": 0,
+          "title": "Positive",
+          "type": "integer"
+        },
+        "negative": {
+          "default": 0,
+          "title": "Negative",
+          "type": "integer"
+        },
+        "zero": {
+          "default": 0,
+          "title": "Zero",
+          "type": "integer"
+        },
+        "value": {
+          "title": "Value",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "count",
+        "rows",
+        "value_missing",
+        "value"
+      ],
+      "title": "PartMoments",
       "type": "object"
     },
     "PartsResult": {
@@ -6094,6 +6572,117 @@
       "title": "PeriodCounts",
       "type": "object"
     },
+    "PeriodMoments": {
+      "additionalProperties": false,
+      "description": "The numbers of the rows whose date falls in one period, ``YYYY-MM`` or\n``YYYY`` according to the granularity.",
+      "properties": {
+        "count": {
+          "title": "Count",
+          "type": "integer"
+        },
+        "rows": {
+          "title": "Rows",
+          "type": "integer"
+        },
+        "value_missing": {
+          "title": "Value Missing",
+          "type": "integer"
+        },
+        "min": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Min"
+        },
+        "max": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Max"
+        },
+        "sum": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sum"
+        },
+        "mean": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Mean"
+        },
+        "std": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Std"
+        },
+        "positive": {
+          "default": 0,
+          "title": "Positive",
+          "type": "integer"
+        },
+        "negative": {
+          "default": 0,
+          "title": "Negative",
+          "type": "integer"
+        },
+        "zero": {
+          "default": 0,
+          "title": "Zero",
+          "type": "integer"
+        },
+        "period": {
+          "title": "Period",
+          "type": "string"
+        }
+      },
+      "required": [
+        "count",
+        "rows",
+        "value_missing",
+        "period"
+      ],
+      "title": "PeriodMoments",
+      "type": "object"
+    },
     "PlacesCount": {
       "additionalProperties": false,
       "description": "Numbers written with ``places`` digits after the decimal point.",
@@ -6555,7 +7144,7 @@
     },
     "Relations": {
       "additionalProperties": false,
-      "description": "What the planner looked at to propose pairs of columns (``datasets``: one\nentry per dataset with at least two numeric columns) and tables of a\ncategory against a feature (``tables``: one per dataset with a category) and\nof the numbers by category (``stats``: one per dataset with a category and a\nnumber) and of the order of two dates (``orders``: one per dataset with two\ncolumns of dates).",
+      "description": "What the planner looked at to propose pairs of columns (``datasets``: one\nentry per dataset with at least two numeric columns) and tables of a\ncategory against a feature (``tables``: one per dataset with a category) and\nof the numbers by category (``stats``: one per dataset with a category and a\nnumber), of the order of two dates (``orders``: one per dataset with two\ncolumns of dates) and of the numbers by part of a date (``date_stats``: one\nper dataset with a date and a number).",
       "properties": {
         "datasets": {
           "items": {
@@ -6583,6 +7172,13 @@
             "$ref": "#/$defs/ExploredOrders"
           },
           "title": "Orders",
+          "type": "array"
+        },
+        "date_stats": {
+          "items": {
+            "$ref": "#/$defs/ExploredDateStats"
+          },
+          "title": "Date Stats",
           "type": "array"
         }
       },
@@ -7739,7 +8335,7 @@
     },
     "StatsSettings": {
       "additionalProperties": false,
-      "description": "How the numbers of a column are described by category (design 20.23).\n\nA table has at most ``max_categories`` category rows (the most frequent\nvalues, the rest is ``other``) and a column with more than ``max_distinct``\ndistinct values is not a category. Every category gets the same ``bins``\nbins, placed as ``deep.bin_strategy`` says. The exploration reads the row\nsample, never the source: ``max_columns`` and ``max_work`` (analyses times\nrows compared) bound its cost, ``max_candidates`` analyses at most are\nwritten in the plan and ``automatic_stats`` of them at most are chosen\nwithout being asked. ``explore_min_rows`` is the smallest number of rows an\nanalysis needs in the sample to be scored.\n\n``max_categories`` and ``bins`` are part of the key of a result; the\nbudgets of the exploration are not.",
+      "description": "How the numbers of a column are described by category (design 20.23).\n\nA table has at most ``max_categories`` category rows (the most frequent\nvalues, the rest is ``other``) and a column with more than ``max_distinct``\ndistinct values is not a category. Every category gets the same ``bins``\nbins, placed as ``deep.bin_strategy`` says. The exploration reads the row\nsample, never the source: ``max_columns`` and ``max_work`` (analyses times\nrows compared) bound its cost, ``max_candidates`` analyses at most are\nwritten in the plan and ``automatic_stats`` of them at most are chosen\nwithout being asked. ``explore_min_rows`` is the smallest number of rows an\nanalysis needs in the sample to be scored. A pair whose score on the sample is\n0 is not listed, unless ``list_unassociated`` is true: it is then listed after\nthe others, for Insights, which describes every pair.\n\n``max_categories`` and ``bins`` are part of the key of a result; the\nbudgets of the exploration and ``list_unassociated`` are not.",
       "properties": {
         "max_categories": {
           "default": 30,
@@ -7794,6 +8390,11 @@
           "minimum": 4,
           "title": "Explore Min Rows",
           "type": "integer"
+        },
+        "list_unassociated": {
+          "default": false,
+          "title": "List Unassociated",
+          "type": "boolean"
         }
       },
       "title": "StatsSettings",
@@ -8979,7 +9580,7 @@
     }
   },
   "additionalProperties": false,
-  "description": "Document tabalyst.scan.deep, format 0.2.0 revision 5: analyses added to a Scan by reading its source again.",
+  "description": "Document tabalyst.scan.deep, format 0.2.0 revision 6: analyses added to a Scan by reading its source again.",
   "properties": {
     "format": {
       "const": "tabalyst.scan.deep",
@@ -8994,7 +9595,7 @@
       "type": "string"
     },
     "format_revision": {
-      "const": 5
+      "const": 6
     },
     "status": {
       "enum": [

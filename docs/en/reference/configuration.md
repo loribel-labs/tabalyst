@@ -270,6 +270,7 @@ It is not part of the `scan` object: changing it never makes a stored scan stale
 | `deep.stats.max_columns`, `deep.stats.max_work` | `50`, `1000000` | Columns explored for numbers by category, and pairs times rows compared by the exploration of the row sample |
 | `deep.stats.max_candidates`, `deep.stats.automatic_stats` | `20`, `2` | Pairs the plan lists at most, and `tabalyst report` picks by itself at most (`0` picks none). A pair is picked when the square root of its corrected correlation ratio is 0.45 or more |
 | `deep.stats.explore_min_rows` | `30` | Rows a pair needs in the sample for the exploration to score it |
+| `deep.stats.list_unassociated` | `false` | List also the pairs whose score on the sample is 0, after the others and within `deep.stats.max_candidates`. With few sample rows per category, a weak link of the whole file scores 0 |
 | `deep.shape.max_values` | `100000` | Different numbers of a column counted exactly by `numeric_shape`. Beyond, the numbers go on in bins: counts, extremes and decimals stay exact, the quartiles and the outliers of Tukey are bracketed. From 1 to 10,000,000. Changing it computes the shape again |
 | `deep.drift.max_tracked` | `1000` | Most different values a column may have for `position_drift` to follow the values themselves along the file; the scan must list all of them with their counts, and it lists 100 by default (`scan.limits.max_listed_frequencies`). Beyond, only the missing values are followed. From 2 to 10,000. Changing it computes the drift again |
 | `deep.drift.max_listed` | `12` | Values listed with their counts in each tenth of the file, the most frequent first; the others are summed up. From 1 to 100. Changing it computes the drift of the columns whose values are followed again |
@@ -283,6 +284,9 @@ It is not part of the `scan` object: changing it never makes a stored scan stale
 | `deep.date_order.automatic_pairs` | `20` | Pairs at most that `tabalyst report` takes by itself. From 0 to 1,000 |
 | `deep.date_order.explore_min_pairs` | `30` | Sampled rows with both dates a pair needs to be scored |
 | `deep.date_order.max_columns`, `deep.date_order.max_work` | `50`, `1000000` | Date columns of a dataset and pairs times rows the exploration of the sample accepts; the least present columns are left out and counted |
+| `deep.date_stats.max_candidates` | `40` | Pairs of a date column and a numeric column that the plan lists for `date_stats`, per dataset, in the order of the columns; the others are counted. From 0 to 1,000 |
+| `deep.date_stats.max_months` | `600` | Months a date column may span for `date_stats` to group its numbers by year-month; beyond, they are grouped by year. From 12 to 12,000. Changing it computes those analyses again |
+| `deep.date_stats.automatic_pairs` | `0` | Pairs at most that `tabalyst report` takes by itself; `--deep` takes every listed pair. From 0 to 1,000 |
 | `deep.arrays.max_lengths` | `10000` | Different lengths `array_profile` counts one by one; a JSON field whose arrays spread over a wider range (longest minus shortest) is left out. From 2 to 100,000. Changing it computes the lengths again |
 | `deep.structure.max_variants` | `1000` | Sets of keys `structure_variants` tracks, each counted exactly from its first object; objects with another set are summed up and the result says it is not complete. From 2 to 10,000. Changing it computes the sets again |
 | `deep.structure.max_listed`, `deep.structure.max_keys` | `10`, `30` | Sets listed, the most frequent first (from 1 to 100), and keys named in a list (from 1 to 200). Changing them computes the sets again |
@@ -311,6 +315,29 @@ It is not part of the `scan` object: changing it never makes a stored scan stale
 | `deep.bin_strategy` | `linear` | `linear`: bins of equal width between the exact minimum and maximum. `sample_quantile`: inner edges at the quantiles of the sample kept by the scan, for a very skewed distribution; it falls back to `linear` when the sample is too small, and says so |
 
 The counts per bin are exact with either strategy.
+
+## Insights settings
+
+The top-level `insights` object holds the settings of the second pass that
+[`tabalyst insights`](../insights/index.md) reads instead of those of `deep`. They decide
+how many pairs of columns the plan lists, so how many a column page can show; no other
+command reads them.
+
+```json
+{"insights": {"deep": {"stats": {"max_candidates": 100}}}}
+```
+
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| `insights.deep.stats.max_candidates` | `200` | Pairs of a category column and a numeric column that Insights lists for `category_stats`, per dataset, the most associated first; `tabalyst report` lists `deep.stats.max_candidates`. From 0 to 1,000 |
+| `insights.deep.stats.max_columns`, `insights.deep.stats.max_work` | `50`, `5000000` | Columns explored for those pairs, and pairs times rows of the row sample compared, at most |
+| `insights.deep.stats.list_unassociated` | `true` | List also the pairs whose score on the row sample is 0, after the others: a category of many values, such as a city, can score 0 on a few hundred rows and still explain a share of the numbers of the whole file |
+| `insights.deep.date_stats.max_candidates` | `200` | Pairs of a date column and a numeric column that Insights lists for `date_stats`, per dataset. From 0 to 1,000 |
+
+Only these settings are there. A setting that changes a result, such as
+`deep.stats.max_categories` or `deep.bins`, is shared by the report and Insights, so
+each reuses the results the other computed: written under `insights.deep`, it is an
+error that names its `deep` path.
 
 ## Smart settings
 

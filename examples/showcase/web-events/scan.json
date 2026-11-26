@@ -27,23 +27,23 @@
   },
   "status": "partial",
   "run": {
-    "started_at": "2026-11-26T02:43:04.298560Z",
-    "duration_seconds": 0.068281,
+    "started_at": "2026-11-26T13:07:55.362851Z",
+    "duration_seconds": 0.05681,
     "timings": {
-      "reading": 0.005572,
-      "analysis": 0.00821,
-      "finalize": 0.048297,
-      "derived": 0.005779,
-      "other": 0.000423
+      "reading": 0.006328,
+      "analysis": 0.007874,
+      "finalize": 0.036004,
+      "derived": 0.006203,
+      "other": 0.000401
     },
     "workers": 1,
-    "peak_memory_bytes": 77496320
+    "peak_memory_bytes": 76365824
   },
   "source": {
     "format": "jsonl",
     "name": "web-events.jsonl",
     "size_bytes": 69631,
-    "modified_at": "2026-11-26T02:22:45.250512Z",
+    "modified_at": "2026-10-16T05:33:33.613600Z",
     "sha256": "fa1008d9afc1f4631bb1e76e963467bd30a15d1a197c2633cc835b46ef3f7d4a",
     "encoding": "utf-8",
     "shape": {

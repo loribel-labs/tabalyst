@@ -332,7 +332,7 @@ def test_the_document_validates_and_the_report_names_and_sums_it_up(tmp_path):
     _, _, outcome = _deep(tmp_path, columns)
     document = json.loads(deep_document(outcome.document))
     jsonschema.validate(document, deep_schema())
-    assert document["format_revision"] == 5
+    assert document["format_revision"] == 6
     summary = result_summary(_patterns(outcome))
     assert summary is not None and "combinations" in summary[0]
     assert ANALYSIS_LABELS["missing_patterns"]

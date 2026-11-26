@@ -17,7 +17,7 @@ exact medians](deep.md) for what the command does.
 {
   "format": "tabalyst.scan.deep",
   "format_version": "0.2.0",
-  "format_revision": 5,
+  "format_revision": 6,
   "status": "complete",
   "base": {
     "format_revision": 4,
@@ -486,6 +486,49 @@ its square root `score`, over the `n` numbers of the `groups` named categories (
 When `defined` is false there is no figure and `reason` is `too_few_rows`, `single_category` or
 `no_variance`. `source` is `samples` when the complete row sample of the scan held every row
 (CSV files of up to 1,000 rows).
+
+**`date_stats`**: the numbers of a column described by part of a date. See
+[The numbers of a column by part of a date](deep.md#the-numbers-of-a-column-by-part-of-a-date).
+
+```json
+{
+  "kind": "date_stats",
+  "accuracy": "exact_counts",
+  "precision": "float64",
+  "zone": "as_written",
+  "source": "source",
+  "temporal_kind": "date",
+  "granularity": "month",
+  "date": "column_23", "date_display": "date_debut",
+  "rows": 3000, "counted": 2694,
+  "excluded": {"date_missing": 0, "value_missing": 0, "both_missing": 0,
+               "ambiguous": 299, "unplaced": 7},
+  "overall": {"count": 2694, "rows": 2694, "value_missing": 0, "min": -3097.96,
+              "max": 4948.16, "sum": 3282972.2, "mean": 1218.62, "std": 822.46,
+              "positive": 2671, "negative": 23, "zero": 0},
+  "periods": [{"period": "2016-09", "count": 15, "rows": 15, "...": "..."}],
+  "weekdays": [{"value": 0, "count": 384, "rows": 384, "...": "..."}],
+  "hours": [],
+  "by_period": {"defined": true, "n": 2694, "groups": 127, "eta_squared": 0.0532,
+                "epsilon_squared": 0.0067, "score": 0.082},
+  "by_weekday": {"defined": true, "n": 2694, "groups": 7, "eta_squared": 0.0029,
+                 "epsilon_squared": 0.0007, "score": 0.0269}
+}
+```
+
+The plan names the analysis `date_stats:<dataset>:<date>><number>`: the date column is the `field`, the
+numeric column the `partner`. `rows = counted + date_missing + value_missing + both_missing + ambiguous +
+unplaced`. Each group of `periods`, `weekdays` and `hours`, and `overall`, is a summary of numbers without
+bins: `count`, `rows`, `value_missing`, `min`, `max`, `sum`, `mean`, `std` (population), `positive`,
+`negative` and `zero` (they add up to `count`); a group with no number has only its counts. `periods` lists
+the non-empty periods in order, `YYYY-MM` with `granularity` `month` or `YYYY` with `year` (when the span of
+the scan holds more than `deep.date_stats.max_months` months). `weekdays` has the 7 days (Monday is `0`),
+empty for a column of times; `hours` the hours that occur, for datetimes and times only, empty for dates.
+The counts of the periods, of the days and of the hours each add up to `counted`. The counts, minima and
+maxima are exact; the sum, mean and spread are 64-bit floats (`precision`). `by_period` and `by_weekday`
+(absent for times) are the shares of the variance explained, as `association` of `category_stats`.
+`resolution` is present when the order of the ambiguous dates of the column was read by its evidence.
+`source` is `samples` when the complete row sample of the scan held every row (CSV files of up to 1,000 rows).
 
 **`numeric_shape`**: the shape of the numbers of a column. See
 [The shape of the numbers](deep.md#the-shape-of-the-numbers).
@@ -1149,6 +1192,15 @@ The package contains the JSON Schema of the document,
 as the writer. It describes what a reader accepts.
 
 ## Changelog
+
+### Version 0.2.0, revision 6
+
+The result `date_stats` of the analyzer `date_stats` (the numbers of a column by year-month or year, day
+of the week and hour of a date column, named `date_stats:<dataset>:<date>><number>`), the settings member
+`deep.date_stats` (`max_candidates`, `max_months`, `automatic_pairs`) and the plan block
+`relations.date_stats`, and the settings member `deep.stats.list_unassociated` (the pairs of
+`category_stats` scored 0 on the row sample listed after the others, set by `tabalyst insights`).
+A document of revision 5 is made again.
 
 ### Version 0.2.0, revision 5
 

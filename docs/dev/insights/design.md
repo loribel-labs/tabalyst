@@ -12,12 +12,95 @@ phases build the column pages by type of column, with several Apache ECharts cha
 
 - `tabalyst insights INPUT...` takes what `tabalyst report` takes (CSV, JSON, JSONL, Excel,
   scan documents with `--scan`) and runs the same chain: scan, second pass, profile.
-- The second pass is always forced (`deep=True`): Insights reads the profile of
-  `tabalyst report --deep`, never another document. The confirmation of a costly pass follows
-  rule R1 (`--yes`, exit code `3`, `ConfirmationRequired`).
+- The second pass is always forced (`deep=True`): Insights writes the profile of
+  `tabalyst report --deep`, with the candidate budgets of 2.1, never another
+  document. The confirmation of a costly pass follows rule R1 (`--yes`, exit code `3`,
+  `ConfirmationRequired`).
 - `deep.mode: off` in the configuration is a `ConfigurationError`: the pages are built on
   the second pass, and silently writing them without it would break the promise above.
 - The pages read the profile alone (`ReportProfile`, `dataset_views`), never the source.
+
+### 2.1 Candidate budgets of Insights
+
+Status: implemented (2026-11-26). ADR
+`2026-11-26-insights-candidate-budgets`.
+
+**Need.** A page shows a column against the other columns only for the pairs the second
+pass computed. A forced pass selects every listed candidate within the memory budget, so
+the listing budgets decide what a page can show. With the defaults, the insurance demo
+lists 19 of the 51 defined category × number pairs (`deep.stats.max_candidates` 20), and
+most numeric pages miss categories that explain them. The Report needs short lists; the
+pages of Insights need every pair.
+
+A second rule hides pairs whatever the budget: the exploration lists a `category_stats` pair
+only when its corrected correlation ratio on the row sample is above 0 (20.23). With few
+rows per group the correction brings it to 0. On the CRM demo (200,000 rows, 297 rows with
+an amount in the sample), `city` (29 groups in the sample) and `province_code` (11) score 0
+and are left out, while they explain 3.1% and 0.6% of the variance of the amount over the
+whole file. Insights sets `list_unassociated`: those pairs are listed after the others,
+within `max_candidates`.
+
+**What changes, and only that.** Insights reads its own values for the settings that
+decide which pairs are listed, never for a setting that changes a result:
+
+| Setting for Insights | Report (`deep.`) | Insights default |
+| --- | --- | --- |
+| `insights.deep.stats.max_candidates` | 20 | 200 |
+| `insights.deep.stats.max_columns` | 50 | 50 |
+| `insights.deep.stats.max_work` | 1,000,000 | 5,000,000 |
+| `insights.deep.stats.list_unassociated` | false | true |
+| `insights.deep.date_stats.max_candidates` | 40 | 200 |
+
+- These are exploration and listing settings: they are not part of the key of any result
+  (design 20.4, CACHE-02). `max_categories`, `max_distinct`, `bins`,
+  `date_stats.max_months` and every other key setting stay in `deep` alone, shared by
+  Report and Insights.
+- The object accepts only the five settings above (`extra="forbid"`). A key setting under
+  `insights.deep` is a `ConfigurationError` that names the `deep` path to use instead,
+  never a value silently ignored.
+- For an Insights run, the effective settings are `deep` with these five values replaced.
+  `tabalyst insights` reads `insights.deep` only; `tabalyst report`, `report --deep`,
+  `report --details` and `tabalyst scan --deep` never read it.
+- No new command-line option: an option for each budget would multiply the flags for a
+  setting few runs change. The configuration file is the place.
+- The cost stays explicit: more pairs feed the estimate, and a pass beyond the thresholds
+  asks for confirmation (rule R1) as before. The `insurance-insights` demo computes 58
+  `category_stats` pairs, all of the 60 possible but the 2 the sample cannot score; its 24
+  `date_stats` pairs are listed under both budgets. The CRM demo goes from 10 to 24 pairs.
+
+**The shared second-pass document.** Report and Insights of one source share
+`<stem>.deep.json` beside the Scan. Checked in the code (2026-11-26):
+
+- The base of a document (`PlanBase`) holds the hash of the Scan configuration, not of
+  `deep`, so a run with other budgets stands on the same base.
+- Results are reused by key (`reusable_results`). Since the four budgets are in no key, a
+  Report run reuses every pair an Insights run computed, and the reverse.
+- `write_deep` keeps the complete results of the stored document that the new plan did not
+  select. A Report run after Insights keeps the extra pairs in the file, and the next
+  Insights run reads nothing again.
+- The profile of a run is built from its own outcome (`AnalysesBlock.deep`), not from the
+  merged file, so `report.json` keeps the pairs of the Report plan whether Insights ran
+  before or not.
+
+A different key setting for each command would break all of this: each run would make the
+other's results stale and replace them, so alternating the two commands would recompute
+the same pairs every time. That is why only budgets differ.
+
+**Not covered.** All the categories of a column: `max_categories` (30, the rest is
+`other`) is a key setting and stays common. Raising it for everyone is a separate choice:
+it lengthens the Report tables and invalidates the stored results once.
+
+**Implementation.**
+
+- `config.py`: `InsightsDeepStats`, `InsightsDeepDateStats`, `InsightsDeep` and
+  `InsightsSettings` (`deep`), then `SettingsFile.insights`.
+- `report_service.run_report_batch` (layout `insights`): `InsightsDeep.apply` puts the four
+  values in the `deep` section the chain is planned and run with.
+- Tests (`tests/report/test_insights_budgets.py`): a key setting under `insights.deep` is
+  refused; a Report run after Insights reuses the shared pairs, lists its own 20 and leaves
+  the others in the shared document.
+- Public pages: `docs/en/reference/configuration.md` (the `insights` object) and
+  `docs/en/insights/index.md`. The `insurance-insights` demo is regenerated.
 
 ## 3. Files
 
@@ -55,6 +138,52 @@ phases build the column pages by type of column, with several Apache ECharts cha
   (`column_summary`), built by `report_column_page.column_page`.
 - `<meta name="generator" content="Tabalyst Insights column">`.
 
+### 4.4 Numeric column page
+
+A column with a histogram in the second pass (and whose exposure is not `mask` or `hide`)
+adds five sections after the Summary, built by `insights_numeric.numeric_dashboard` and
+printed by the macro of `templates/insights_numeric.html`:
+
+| Section | Content | Source in `analyses` |
+| --- | --- | --- |
+| `02 / Key figures` | total, mean and median, quartiles, high outliers, completeness, distinct | Scan numeric block, `numeric_shape` |
+| `03 / Distribution` | histogram by equal widths, logarithmic and equal counts, with cumulative curve, median, mean, quartiles, fence at 1.5 IQR | `numeric_histogram`, `numeric_shape` |
+| `04 / By category` | mean, median, total or count per category, and the distribution inside the largest categories; up to 6 category columns ranked by the share of the variance they explain | `category_stats` (`partner` is the column) |
+| `05 / By date` | total, mean or count of the numbers by month, year, day of the week and hour of a date column, with a table per grouping; up to 6 date columns ranked by the share of the variance the periods explain | `date_stats` (`partner` is the column) |
+| `06 / Detailed tables` | every class of every histogram | same as 03 |
+
+- `05 / By date` is the macro `by_date` of `templates/insights_timeline.html`, built by
+  `insights_timeline.timeline_views`, shared with the date page (4.5) with the sides
+  reversed. The years of a month result are merged there (counts and extremes exact, the
+  sum by `fsum`); a result already grouped by year has no month view.
+- Every figure is in a table that reads without JavaScript. `static/insights.js` draws the
+  charts from the JSON the page inlines once (`data-ins-data`), with the ECharts library
+  pinned in `report_charts.ECHARTS`; without it a message points to the tables.
+- A column or a category column that masks or hides its values is never drawn.
+
+### 4.5 Date column page
+
+A column with `temporal_distribution` in the second pass (and an exposure other than `mask`
+or `hide`) adds `02 / Over time`, built by `insights_dates.date_dashboard`
+(`templates/insights_dates.html`): the dates placed, first, last and periods, a chart of the
+records per period, the same table, and for each numeric column of the dataset the exact
+records shared with it (`missing_matrix`). The other date columns of the dataset are series
+of the chart, unselected in the legend until the reader clicks them.
+
+When `date_stats` crossed the column with numeric columns (its `field`; the number is the
+`partner`), the page adds `03 / Numbers over time`: the `by_date` macro of 4.4 with the date
+fixed and the numeric columns as the choice, ranked the same way.
+
+### 4.6 Category column page
+
+A column that `category_stats` crossed with numeric columns (its `field`; the numeric column
+is the `partner`) adds `02 / By category`, built by `insights_categories.category_dashboard`
+and printed by the `by_category` macro of `templates/insights_numeric.html`, which the numeric
+page uses too (section 04) with the sides reversed: here the category is fixed and the
+numeric columns vary, ranked by the share of their variance the categories explain
+(`insights_numeric.dimension_views`). Categories are ordered by `natural_order`. A category
+column or a numeric column that masks or hides its values is never drawn.
+
 ### 4.3 Shared parts
 
 The report and Insights print the same blocks from the same macros, so that a change of the
@@ -81,10 +210,13 @@ other than blank lines.
 
 ## 6. Next phases
 
-- Column pages by type of column (numeric, date, text, category, identifier), each with
-  several Apache ECharts charts. They will load the library from the CDN pinned in
+- Column pages by type of column (date, text, category, identifier), each with
+  several Apache ECharts charts, as the numeric page has since 4.4. They will load the library from the CDN pinned in
   `report_charts.ECHARTS`, as the chart pages of the report do
   (`docs/dev/report/chart-pages.md`), and keep every figure in a table that reads without
   JavaScript.
 - The data of the charts comes from `analyses` of the profile (histograms, frequencies,
   periods), computed at render time.
+- More pairs per page: the candidate budgets of Insights (2.1). All the
+  categories of a column (`deep.stats.max_categories`, 30) are still open; raising them
+  would apply to the Report too.

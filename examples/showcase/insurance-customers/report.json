@@ -1,7 +1,7 @@
 {
   "format": "tabalyst.report",
   "format_version": "0.2.0",
-  "format_revision": 6,
+  "format_revision": 7,
   "engine": {
     "version": "0.8.1",
     "normalization_version": 1,
@@ -27,23 +27,23 @@
   },
   "status": "complete",
   "run": {
-    "started_at": "2026-11-26T02:41:54.176099Z",
-    "duration_seconds": 2.697964,
+    "started_at": "2026-11-20T00:07:58.195015Z",
+    "duration_seconds": 2.895722,
     "timings": {
-      "reading": 0.366763,
-      "analysis": 0.74018,
-      "finalize": 0.82479,
-      "derived": 0.11911,
-      "other": 0.647121
+      "reading": 0.391682,
+      "analysis": 0.776945,
+      "finalize": 0.908034,
+      "derived": 0.138792,
+      "other": 0.680269
     },
     "workers": 6,
-    "peak_memory_bytes": 170418176
+    "peak_memory_bytes": 190148608
   },
   "source": {
     "format": "csv",
     "name": "insurance-customers-100k.csv",
     "size_bytes": 26315510,
-    "modified_at": "2026-11-26T02:41:52.940956Z",
+    "modified_at": "2026-11-18T20:04:39.153829Z",
     "sha256": "54b95b59720c792f4b1d32cf56073c44f0a6849d44536109b766468b60732327",
     "encoding": "utf-8-sig",
     "shape": {
@@ -69662,18 +69662,18 @@
   },
   "analyses": {
     "mode": "auto",
-    "outcome": "ran",
+    "outcome": "reused",
     "deep": {
       "format": "tabalyst.scan.deep",
       "format_version": "0.2.0",
-      "format_revision": 5,
+      "format_revision": 6,
       "status": "complete",
       "base": {
         "format_revision": 4,
         "engine_version": "0.8.1",
         "source_sha256": "54b95b59720c792f4b1d32cf56073c44f0a6849d44536109b766468b60732327",
         "config_sha256": "5207449bf6401632967c0f84560f9589c4b97c422a4f6be9431fe90325ebeb5e",
-        "facts_sha256": "b3c547ec447293a6d8afd7d571118d26c9e3b5ac2a261673784c3c86677cb1a6"
+        "facts_sha256": "59d2f427811d40d6f1aad6a3f0bb382acb8be7ce06e6607b342df87ca517a6a7"
       },
       "settings": {
         "bins": 100,
@@ -69710,7 +69710,8 @@
           "max_work": 1000000,
           "max_candidates": 20,
           "automatic_stats": 2,
-          "explore_min_rows": 30
+          "explore_min_rows": 30,
+          "list_unassociated": false
         },
         "measures": {
           "max_groups": 20,
@@ -69758,6 +69759,11 @@
           "min_share": 0.99,
           "max_listed": 10
         },
+        "date_stats": {
+          "max_candidates": 40,
+          "max_months": 600,
+          "automatic_pairs": 0
+        },
         "missing": {
           "max_columns": 100,
           "max_listed": 10,
@@ -69783,19 +69789,19 @@
           "max_tracked": 10000
         }
       },
-      "settings_sha256": "234cf6784e550d9c404f867e228e84b3c2e61e9fc90a6cd18ff0c2e4920d3d90",
+      "settings_sha256": "ae2667f50d860707476c396f5f49c67f95a0583205564b5614869d338108ead4",
       "plan": {
         "planner": "tabalyst.planner",
         "planner_version": 1,
         "utility_version": 1,
-        "cost_model_version": 22,
-        "plan_id": "8cf11041b8a4ae09c415bdcb3a9f076710f2bc3cc12437e9a19155ee7b7b75c9",
+        "cost_model_version": 23,
+        "plan_id": "10555a5d40cc23e47a4860bc1f09478d29fc94ad5622674578cd1bd2a0cf0fa3",
         "base": {
           "format_revision": 4,
           "engine_version": "0.8.1",
           "source_sha256": "54b95b59720c792f4b1d32cf56073c44f0a6849d44536109b766468b60732327",
           "config_sha256": "5207449bf6401632967c0f84560f9589c4b97c422a4f6be9431fe90325ebeb5e",
-          "facts_sha256": "b3c547ec447293a6d8afd7d571118d26c9e3b5ac2a261673784c3c86677cb1a6"
+          "facts_sha256": "59d2f427811d40d6f1aad6a3f0bb382acb8be7ce06e6607b342df87ca517a6a7"
         },
         "objective": {
           "automatic": true,
@@ -69819,10 +69825,10 @@
           "cpu": "low"
         },
         "summary": {
-          "candidates": 334,
+          "candidates": 358,
           "selected": 48,
           "already_satisfied": 125,
-          "rejected": 161,
+          "rejected": 185,
           "second_pass_required": true,
           "executable": true,
           "memory": {
@@ -69920,6 +69926,17 @@
               "undefined": 0,
               "listed": 13,
               "work": 13500
+            }
+          ],
+          "date_stats": [
+            {
+              "dataset": "rows",
+              "dates": 6,
+              "numeric": 4,
+              "excluded_dates": {},
+              "excluded_numeric": {},
+              "possible": 24,
+              "listed": 24
             }
           ]
         },
@@ -75385,6 +75402,462 @@
             }
           },
           {
+            "id": "date_stats:rows:column_5>column_8",
+            "analyzer": "date_stats",
+            "dataset": "rows",
+            "field": "column_5",
+            "display": "birth_date and street_number",
+            "partner": "column_8",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "date_stats:rows:column_5>column_12",
+            "analyzer": "date_stats",
+            "dataset": "rows",
+            "field": "column_5",
+            "display": "birth_date and unit_number",
+            "partner": "column_12",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "date_stats:rows:column_5>column_25",
+            "analyzer": "date_stats",
+            "dataset": "rows",
+            "field": "column_5",
+            "display": "birth_date and annual_premium",
+            "partner": "column_25",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "date_stats:rows:column_5>column_32",
+            "analyzer": "date_stats",
+            "dataset": "rows",
+            "field": "column_5",
+            "display": "birth_date and claim_amount",
+            "partner": "column_32",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "date_stats:rows:column_22>column_8",
+            "analyzer": "date_stats",
+            "dataset": "rows",
+            "field": "column_22",
+            "display": "start_date and street_number",
+            "partner": "column_8",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "date_stats:rows:column_22>column_12",
+            "analyzer": "date_stats",
+            "dataset": "rows",
+            "field": "column_22",
+            "display": "start_date and unit_number",
+            "partner": "column_12",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "date_stats:rows:column_22>column_25",
+            "analyzer": "date_stats",
+            "dataset": "rows",
+            "field": "column_22",
+            "display": "start_date and annual_premium",
+            "partner": "column_25",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "date_stats:rows:column_22>column_32",
+            "analyzer": "date_stats",
+            "dataset": "rows",
+            "field": "column_22",
+            "display": "start_date and claim_amount",
+            "partner": "column_32",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "date_stats:rows:column_23>column_8",
+            "analyzer": "date_stats",
+            "dataset": "rows",
+            "field": "column_23",
+            "display": "end_date and street_number",
+            "partner": "column_8",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "date_stats:rows:column_23>column_12",
+            "analyzer": "date_stats",
+            "dataset": "rows",
+            "field": "column_23",
+            "display": "end_date and unit_number",
+            "partner": "column_12",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "date_stats:rows:column_23>column_25",
+            "analyzer": "date_stats",
+            "dataset": "rows",
+            "field": "column_23",
+            "display": "end_date and annual_premium",
+            "partner": "column_25",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "date_stats:rows:column_23>column_32",
+            "analyzer": "date_stats",
+            "dataset": "rows",
+            "field": "column_23",
+            "display": "end_date and claim_amount",
+            "partner": "column_32",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "date_stats:rows:column_29>column_8",
+            "analyzer": "date_stats",
+            "dataset": "rows",
+            "field": "column_29",
+            "display": "creation_date and street_number",
+            "partner": "column_8",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "date_stats:rows:column_29>column_12",
+            "analyzer": "date_stats",
+            "dataset": "rows",
+            "field": "column_29",
+            "display": "creation_date and unit_number",
+            "partner": "column_12",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "date_stats:rows:column_29>column_25",
+            "analyzer": "date_stats",
+            "dataset": "rows",
+            "field": "column_29",
+            "display": "creation_date and annual_premium",
+            "partner": "column_25",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "date_stats:rows:column_29>column_32",
+            "analyzer": "date_stats",
+            "dataset": "rows",
+            "field": "column_29",
+            "display": "creation_date and claim_amount",
+            "partner": "column_32",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "date_stats:rows:column_30>column_8",
+            "analyzer": "date_stats",
+            "dataset": "rows",
+            "field": "column_30",
+            "display": "modification_date and street_number",
+            "partner": "column_8",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "date_stats:rows:column_30>column_12",
+            "analyzer": "date_stats",
+            "dataset": "rows",
+            "field": "column_30",
+            "display": "modification_date and unit_number",
+            "partner": "column_12",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "date_stats:rows:column_30>column_25",
+            "analyzer": "date_stats",
+            "dataset": "rows",
+            "field": "column_30",
+            "display": "modification_date and annual_premium",
+            "partner": "column_25",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "date_stats:rows:column_30>column_32",
+            "analyzer": "date_stats",
+            "dataset": "rows",
+            "field": "column_30",
+            "display": "modification_date and claim_amount",
+            "partner": "column_32",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "date_stats:rows:column_31>column_8",
+            "analyzer": "date_stats",
+            "dataset": "rows",
+            "field": "column_31",
+            "display": "claim_date and street_number",
+            "partner": "column_8",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "date_stats:rows:column_31>column_12",
+            "analyzer": "date_stats",
+            "dataset": "rows",
+            "field": "column_31",
+            "display": "claim_date and unit_number",
+            "partner": "column_12",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "date_stats:rows:column_31>column_25",
+            "analyzer": "date_stats",
+            "dataset": "rows",
+            "field": "column_31",
+            "display": "claim_date and annual_premium",
+            "partner": "column_25",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "date_stats:rows:column_31>column_32",
+            "analyzer": "date_stats",
+            "dataset": "rows",
+            "field": "column_31",
+            "display": "claim_date and claim_amount",
+            "partner": "column_32",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
             "id": "text_profile:rows:column_10",
             "analyzer": "text_profile",
             "dataset": "rows",
@@ -76071,21 +76544,21 @@
         ]
       },
       "run": {
-        "started_at": "2026-11-26T02:41:57.395162Z",
-        "duration_seconds": 4.590119,
+        "started_at": "2026-11-26T13:07:23.878055Z",
+        "duration_seconds": 0.000576,
         "timings": {
-          "reading": 0.416629,
-          "analysis": 2.745477,
-          "other": 1.428012
+          "reading": 0.0,
+          "analysis": 0.0,
+          "other": 0.000576
         },
-        "workers": 6,
-        "peak_memory_bytes": 188207104,
-        "source_read": true,
-        "source_verified": true,
-        "records_read": 100000,
-        "cells_read": 3300000,
-        "executed": 48,
-        "reused": 0,
+        "workers": 1,
+        "peak_memory_bytes": 130625536,
+        "source_read": false,
+        "source_verified": false,
+        "records_read": 0,
+        "cells_read": 0,
+        "executed": 0,
+        "reused": 48,
         "skipped": 0
       },
       "analyses": [
@@ -76101,7 +76574,7 @@
             "distinct": 136
           },
           "domain": "analytical",
-          "key": "cc157338b56f1829fd39128068790d6e4a77df7104bac6610116586dc18f7450",
+          "key": "2cb3866b9a5e2882c46b66e29a699a13f3145f3547492627a11d6d8bed1fc368",
           "status": "complete",
           "result": {
             "kind": "frequencies",
@@ -76811,7 +77284,7 @@
             "distinct": 220
           },
           "domain": "analytical",
-          "key": "67f1f03b43e7f3f5060d618ba41a99c0f5800bcf3ab0ea2314bf3041cdf0fe79",
+          "key": "547bf8406544c2e25201b9deee55f4a961489adfc7e30df7c2ccf54cc9ffa208",
           "status": "complete",
           "result": {
             "kind": "frequencies",
@@ -77941,7 +78414,7 @@
             "distinct": 123
           },
           "domain": "analytical",
-          "key": "76cdf390db0aa948a43755b3985e784da89e44ce0f8ab7300f6da42b312261e2",
+          "key": "cf161726fb1213aab26f05bb99b3c68ac3342f33bf93c039bdb5876f693bd918",
           "status": "complete",
           "result": {
             "kind": "frequencies",
@@ -78586,7 +79059,7 @@
             "distinct": 999
           },
           "domain": "analytical",
-          "key": "eb7b6c7e4d8372042c32a64f0632b31b09ca3250fa8243a22fdca48a882534eb",
+          "key": "7b2497e7a7aaf3a7453fb5e20e34f3830c663d59c30e00115a4b574b0dd99dc3",
           "status": "complete",
           "result": {
             "kind": "frequencies",
@@ -83611,7 +84084,7 @@
             "distinct": 139
           },
           "domain": "analytical",
-          "key": "bfc002a59484ed92631ddfd04b7fdaf80e1b97670678e94dde0ca9108ab8145e",
+          "key": "e6129fdddc4ccb24bd202175af40e8ca0d381b319d6a93b651ab3df0ae8338e4",
           "status": "complete",
           "result": {
             "kind": "frequencies",
@@ -84336,7 +84809,7 @@
             "domain": 9999
           },
           "domain": "analytical",
-          "key": "fdc2aecb5d1b444102dbef79153eb48af13c678b0c24e56863382bad4346d824",
+          "key": "8ac2e6b38fc97fd805edd2999cdb825b919a13556a28a34589dd464c20250325",
           "status": "complete",
           "result": {
             "kind": "dense_counts",
@@ -124392,7 +124865,7 @@
             "domain": 999
           },
           "domain": "analytical",
-          "key": "2f9d1fd86e3efac3b4942acf373ea68b6d5f085377efa8ffb26b284ee9f0cb62",
+          "key": "e824d350c8890ff5bab2bdcf8a6ee0f6e5129a542fed47f0e0af9d3c74c2f090",
           "status": "complete",
           "result": {
             "kind": "dense_counts",
@@ -128449,7 +128922,7 @@
             "strategy": "linear"
           },
           "domain": "analytical",
-          "key": "5af418d86d9b94639d45710132f56d950ac2e6bea8ff7781f9a1ac8fc7c9331b",
+          "key": "09099420bc202b805fd545c7d5a259d4e3dd2705e19f83e3b3ffe72bda49758c",
           "status": "complete",
           "result": {
             "kind": "bins",
@@ -128727,7 +129200,7 @@
             "strategy": "linear"
           },
           "domain": "analytical",
-          "key": "b6d2690ff5fe9e18e141f83823d2a7d2d767fa9f3ee669447142c91c875e12d2",
+          "key": "877018fd00f38f6be20448ad61995f62ced18bf3aca583c9e231cbd010552fb6",
           "status": "complete",
           "result": {
             "kind": "bins",
@@ -129011,7 +129484,7 @@
             "discovery_sha256": "aa00d12b8d965c42f6df97c24ed916a358e1649bc974df62ac6d207c8e51dacd"
           },
           "domain": "original",
-          "key": "f6dbe38036fca77644085d71358976e123fb022933208c61a4dcd0e1e7b7d865",
+          "key": "c9bcbec088447557365f529a5f218a6396ae59b9e45f6be8f4a287296bdb88c5",
           "status": "complete",
           "result": {
             "kind": "pattern_counts",
@@ -129249,7 +129722,7 @@
             "discovery_sha256": "aa00d12b8d965c42f6df97c24ed916a358e1649bc974df62ac6d207c8e51dacd"
           },
           "domain": "original",
-          "key": "3fd100efacda974f3f46295209d30ec07eb991d2eec3ff9f8888d90fc5a2c712",
+          "key": "86793da9e35ac8aad6ec8423407ccfdc89aa1554e9477b981649956f0d9f079d",
           "status": "complete",
           "result": {
             "kind": "pattern_counts",
@@ -129313,7 +129786,7 @@
             "discovery_sha256": "aa00d12b8d965c42f6df97c24ed916a358e1649bc974df62ac6d207c8e51dacd"
           },
           "domain": "original",
-          "key": "dc26fd3f0d317bdf6a6dd2aded74b331f0eebb910311fe04e2d762e793ee9c46",
+          "key": "8c657cc4efa58da101a8a393fe416682c25db27f315f226a167e7e4331ea2f44",
           "status": "complete",
           "result": {
             "kind": "pattern_counts",
@@ -130091,7 +130564,7 @@
             "discovery_sha256": "aa00d12b8d965c42f6df97c24ed916a358e1649bc974df62ac6d207c8e51dacd"
           },
           "domain": "original",
-          "key": "d953a477cf05d31e0b978c01322ea4dd1ad1d59b2a9a17ac0d3e0541f2be93dd",
+          "key": "dfdd3a023df5dd38e7e36a33d015e33a8f64960e872a92a8adac4a4c78a3008d",
           "status": "complete",
           "result": {
             "kind": "pattern_counts",
@@ -131209,7 +131682,7 @@
             "discovery_sha256": "aa00d12b8d965c42f6df97c24ed916a358e1649bc974df62ac6d207c8e51dacd"
           },
           "domain": "original",
-          "key": "d4ba18a23984569eddf7b76d6337e4c85f7238b79933a51cdc386c9933a41daf",
+          "key": "e54926118bb1f3b9ea6b8542be450edb98d20da0bf00e0f105a3f6bb5e004c08",
           "status": "complete",
           "result": {
             "kind": "pattern_counts",
@@ -131610,7 +132083,7 @@
             "discovery_sha256": "aa00d12b8d965c42f6df97c24ed916a358e1649bc974df62ac6d207c8e51dacd"
           },
           "domain": "original",
-          "key": "ce52ada87feda7e46a14e47dc47da5e3f4d8a3119338190c9e0991a0e6d9c954",
+          "key": "8d4d54888b80447a7e28adb79d576559aa0159e520fca219af748aa60ccf39e5",
           "status": "complete",
           "result": {
             "kind": "pattern_counts",
@@ -131949,7 +132422,7 @@
             "discovery_sha256": "aa00d12b8d965c42f6df97c24ed916a358e1649bc974df62ac6d207c8e51dacd"
           },
           "domain": "original",
-          "key": "5d4f242389ec8a4d3517a15e7669f59c22a002001979f68b101b1d48a1c2af52",
+          "key": "49d95e1b712d6dacca15a628e9c7075fa4bd3619cbdbb8055d2af6cb4f98f5a7",
           "status": "complete",
           "result": {
             "kind": "pattern_counts",
@@ -132494,7 +132967,7 @@
             "discovery_sha256": "aa00d12b8d965c42f6df97c24ed916a358e1649bc974df62ac6d207c8e51dacd"
           },
           "domain": "original",
-          "key": "9e6d55cd592cd3b98e7efdb042c26688083bba745ac9bd19592e58158d2cfc1e",
+          "key": "9c702f1092362d5e9cb9112e7af9c10ef5ca79145d75572822312fcf1599568b",
           "status": "complete",
           "result": {
             "kind": "pattern_counts",
@@ -132699,7 +133172,7 @@
             "discovery_sha256": "aa00d12b8d965c42f6df97c24ed916a358e1649bc974df62ac6d207c8e51dacd"
           },
           "domain": "original",
-          "key": "fa6c74f462b3fdf03f9403a008f861754b6e019078ca39054a8ab80ebbc53e24",
+          "key": "cb7973d71140babd6edffc69e159ddd1190c108b7b83700de312b5cdf8e5bded",
           "status": "complete",
           "result": {
             "kind": "pattern_counts",
@@ -133346,7 +133819,7 @@
             "discovery_sha256": "aa00d12b8d965c42f6df97c24ed916a358e1649bc974df62ac6d207c8e51dacd"
           },
           "domain": "original",
-          "key": "63151004802071f3fa7120704c786869428a5e383ca240912e495fd97f5bdeb9",
+          "key": "0d2c51f3ebf16452a7978f54a0688a719fd4a612b61cf16cf396b78f2bd0530d",
           "status": "complete",
           "result": {
             "kind": "pattern_counts",
@@ -133669,7 +134142,7 @@
             "discovery_sha256": "aa00d12b8d965c42f6df97c24ed916a358e1649bc974df62ac6d207c8e51dacd"
           },
           "domain": "original",
-          "key": "69b9908c5c6a963a42481aff67078e2ab8e368c660328a57635a76055705f4b8",
+          "key": "1d3942bf4294b2481c23a1a720ef8648f507eb862feb0248c74e1caa78936748",
           "status": "complete",
           "result": {
             "kind": "pattern_counts",
@@ -133873,7 +134346,7 @@
             "discovery_sha256": "aa00d12b8d965c42f6df97c24ed916a358e1649bc974df62ac6d207c8e51dacd"
           },
           "domain": "original",
-          "key": "d7230e1d339e104326744503db63bd72386073b4eb4d7a3344cf991c47e49246",
+          "key": "48e60f40188eece0117c236b723c14f67feb2f8f174a34cd783a7bc84fb9d306",
           "status": "complete",
           "result": {
             "kind": "pattern_counts",
@@ -134070,7 +134543,7 @@
             "discovery_sha256": "aa00d12b8d965c42f6df97c24ed916a358e1649bc974df62ac6d207c8e51dacd"
           },
           "domain": "original",
-          "key": "fa3f2a2b4c0b22edb81392a09a493192778b228da621ee1967f5e4374c625a5d",
+          "key": "d79c54d0855e26b008074af5c934efc31593c2c680fb8328af8ee1cd5ed4aaa8",
           "status": "complete",
           "result": {
             "kind": "pattern_counts",
@@ -134733,7 +135206,7 @@
             "discovery_sha256": "aa00d12b8d965c42f6df97c24ed916a358e1649bc974df62ac6d207c8e51dacd"
           },
           "domain": "original",
-          "key": "9f6f20d6a5cff5c2884a84e7939cd9295b69d0977a450ca5435cc29bf6390e21",
+          "key": "8f49c8ea5f23726dd293483f376a8cece6897107998c9e1e7770ad4fd212a4be",
           "status": "complete",
           "result": {
             "kind": "pattern_counts",
@@ -135119,7 +135592,7 @@
             "discovery_sha256": "aa00d12b8d965c42f6df97c24ed916a358e1649bc974df62ac6d207c8e51dacd"
           },
           "domain": "original",
-          "key": "6ceb6c7dd74055cd4e044996e29add05e7f31f2bf0f55f604820c7da7c86d525",
+          "key": "39b59b64064da5a9727f1274c23aca5b0ffcface5ddc470c6e54034669b9d71a",
           "status": "complete",
           "result": {
             "kind": "pattern_counts",
@@ -135455,7 +135928,7 @@
             "date_order": ""
           },
           "domain": "analytical",
-          "key": "4acbc6dc44dccd15d695670c722db9acf1be7e6ed638083bf42e69ae0353fc22",
+          "key": "93c595e598b53d0d16fbc950f3bd394b8063491b02f16f22119e26223b81dfea",
           "status": "complete",
           "result": {
             "kind": "periods",
@@ -136004,7 +136477,7 @@
             "date_order": ""
           },
           "domain": "analytical",
-          "key": "ea5a7574ad9e4668b402e4f35230534ce5b19a7ace65d13de81ee14c53afe154",
+          "key": "349c1d9d50f6f848d6a4445051120aef853c270c10e579532b2f6ff3a5f6d8c5",
           "status": "complete",
           "result": {
             "kind": "periods",
@@ -136525,7 +136998,7 @@
             "date_order": ""
           },
           "domain": "analytical",
-          "key": "70091f93c1023d98c31e2a112cc6b0799e3eb465d22ee92e6a1aa3246d7aa2b6",
+          "key": "415ef47248e81e40d1fe14602db4b850b91f9f31edbf33a2aaa19d87d794330f",
           "status": "complete",
           "result": {
             "kind": "periods",
@@ -137046,7 +137519,7 @@
             "date_order": ""
           },
           "domain": "analytical",
-          "key": "af9eec899518af0f6623b8a7fbf447dd93b3128ab109c13ea64cc79be5e6ff09",
+          "key": "4d4a17e1b1593281a286ebef3f767470f73a731da1b51c8a1f99690849ae01ca",
           "status": "complete",
           "result": {
             "kind": "periods",
@@ -137561,7 +138034,7 @@
             "records": 0
           },
           "domain": "mixed",
-          "key": "06f042c3dfe9e5de950233300ee9fe1341ce69231483c80c804b95ce60826c27",
+          "key": "096908b764eb2cbc8804a0b782ea2ea18697806164b0622b3c02ce58f397331b",
           "status": "complete",
           "result": {
             "kind": "residual_values",
@@ -137830,7 +138303,7 @@
             "records": 0
           },
           "domain": "mixed",
-          "key": "ae465832cf4d0b2bf4cb572dfd7015b4d3ed9c726549ccf0098109ff8a4b547b",
+          "key": "6038710d3831e07f21701be301463763334e5d8f72a9e351b82a17090a0afbd5",
           "status": "complete",
           "result": {
             "kind": "residual_values",
@@ -138234,7 +138707,7 @@
             "records": 0
           },
           "domain": "mixed",
-          "key": "61e62e986bce3c35f17af9aff762d18e537c34cc0ccad61b5a22e635605d9ce9",
+          "key": "ed21524c71ea1358e7cf379c4ce854b42e6e500eaf444e53e2a74bff8283beac",
           "status": "complete",
           "result": {
             "kind": "residual_values",
@@ -138287,7 +138760,7 @@
             "records": 0
           },
           "domain": "mixed",
-          "key": "738898b9428a3b71ca27f57dee3749476fcdeba9b303c1f86c56a92f4151dce7",
+          "key": "f8334405b0448d0eaf17481e89543d79d25c42fb71bd625a766d5548f99722e4",
           "status": "complete",
           "result": {
             "kind": "residual_values",
@@ -138393,7 +138866,7 @@
             "records": 0
           },
           "domain": "mixed",
-          "key": "632b7e3d24045366964ffe61d8b1a0db05a4db35e7773705dbb10e6e29ca22eb",
+          "key": "73a88f610ed6aec580e54fd3f15a9119b08877417a05884f13e9915cad9c0580",
           "status": "complete",
           "result": {
             "kind": "residual_values",
@@ -138499,7 +138972,7 @@
             "records": 0
           },
           "domain": "mixed",
-          "key": "b5970519d0d523e13ba31c0c883b31155f294f41b5e9e9fc0d179c2c96bb58c7",
+          "key": "64ab48cbb01761c3f4b4fb104236cb0557f30effe6486103a927ecef4c4b0cfa",
           "status": "complete",
           "result": {
             "kind": "residual_values",
@@ -138610,7 +139083,7 @@
             "records": 0
           },
           "domain": "mixed",
-          "key": "c2ea6c6a989b71d7b400cdbe1441c132b9a22d872f0dafd6449ce9fdcd86295d",
+          "key": "40f029fba9edc13d418802dfd494295ee1b1b88d673db7a38b0b10aedb80ee7f",
           "status": "complete",
           "result": {
             "kind": "residual_values",
@@ -138695,7 +139168,7 @@
             "records": 0
           },
           "domain": "mixed",
-          "key": "1a508783dbb08afec3488a75b61ca3f6ecec6e716521914061340c3c12572f50",
+          "key": "ef5f60b25042c8b431ec7b8abf53579e772864e09e2ab16b87e3c7a1516ddabb",
           "status": "complete",
           "result": {
             "kind": "residual_values",
@@ -138746,7 +139219,7 @@
             "records": 0
           },
           "domain": "analytical",
-          "key": "ecbbbe61d11505438b615886ca277b867714a322c62f088532899199397e3b0e",
+          "key": "04027a7f6c216247fcfe8a72b444839aa8c8f9a36d3a85dc5364c36e4218affa",
           "status": "complete",
           "result": {
             "kind": "duplicates",
@@ -138823,7 +139296,7 @@
             "records": 0
           },
           "domain": "analytical",
-          "key": "0acf0284458814fe15342c09cb39be1e10d6448bdb5e86e4ab457bb139fd5e4a",
+          "key": "be697e048d8d4845612bb5c1bb0dea7ea70c2a8475cef896a1b5740b8028939c",
           "status": "complete",
           "result": {
             "kind": "duplicates",
@@ -138966,7 +139439,7 @@
             "prefix_length": 2
           },
           "domain": "mixed",
-          "key": "947ed6bde02d06520e1d3815c196eef61864a43406ebc5452d254a52fa322c4d",
+          "key": "a06535886d57ffa8689e36f87aa335887fd3a9df7a0b1c6c62b1573ea8ff2ee1",
           "status": "complete",
           "result": {
             "kind": "crosstab",
@@ -139163,7 +139636,7 @@
             "prefix_length": 2
           },
           "domain": "mixed",
-          "key": "850285c2b3a8d8109e42660df91352a9bbea2eaae009b1dd1dc99397f52ae6a7",
+          "key": "389f8185371892b24a04a9012c8393a9a828cbdf04c879fb147ea1c2929c93b7",
           "status": "complete",
           "result": {
             "kind": "crosstab",
@@ -139360,7 +139833,7 @@
             "prefix_length": 2
           },
           "domain": "mixed",
-          "key": "44d5fb5eb33e6cdbb7888ed288fe56b8e505277961e957b92c8a5e244b0a216c",
+          "key": "39ea2fa60902a0fe53a511c7825d51beff486c2cf49d3e5a64b6ca5e7cabeb41",
           "status": "complete",
           "result": {
             "kind": "crosstab",
@@ -139598,7 +140071,7 @@
             "prefix_length": 2
           },
           "domain": "mixed",
-          "key": "74132697dc3f4d8e0e69b9f6ef03623d1c21831250e57d1034e0188e28febf2e",
+          "key": "410af6ce4d11b71d40d5ed1fb9087d6cae522c9de5bd011bd8d382e976c241b1",
           "status": "complete",
           "result": {
             "kind": "crosstab",
@@ -140470,7 +140943,7 @@
             "max_classes": 12
           },
           "domain": "mixed",
-          "key": "95c56b0f068bdc99993a8a8b5e560906e0bf1c057c309c3e072ffbedab765e72",
+          "key": "dde188f39856e7db0d81ac9a12427c66490d79b02520bff87ed00be2ff6d9821",
           "status": "complete",
           "result": {
             "kind": "crosstab",
@@ -141362,7 +141835,7 @@
             "prefix_length": 2
           },
           "domain": "mixed",
-          "key": "f435315f730a273359211e83bbe3593f96d2826c222788c1bbe77f0c0ffcbe04",
+          "key": "3b76cdcfb32b27ed173c74f2ecc20b8b53966d590a87612d8b924e4b2a2869bd",
           "status": "complete",
           "result": {
             "kind": "crosstab",
@@ -142373,7 +142846,7 @@
             "max_classes": 12
           },
           "domain": "mixed",
-          "key": "e8f471eb743c6abe2d97d8c4dafc92788865040417979dd469203936d3a155d7",
+          "key": "7cfd2f72419d8c87422819f417f02592a94e41aac9f3374d2f944e4e3a3a9052",
           "status": "complete",
           "result": {
             "kind": "crosstab",
@@ -143384,7 +143857,7 @@
             "prefix_length": 2
           },
           "domain": "mixed",
-          "key": "889ed47c0136fa4dc1eb1b80a9ec128160d80000c444b687a351100f4b28ef4a",
+          "key": "17c7fcc11db88c17bcf61325e43df8d6964542282b48e8ec060397b4844a8f4c",
           "status": "complete",
           "result": {
             "kind": "crosstab",
@@ -144153,7 +144626,7 @@
             "strategy": "linear"
           },
           "domain": "analytical",
-          "key": "1fa9e5ca8823f01cf1b3eef67274d06d93008bba48f8ab1bd8f1224e4bc0bb5f",
+          "key": "0169beb80e0041285dd2b0e0d8e0fe821cd65ca20fa543f2f3c0245c96240311",
           "status": "complete",
           "result": {
             "kind": "category_stats",
@@ -145457,7 +145930,7 @@
             "columns": "[[\"column_20\", 20]]"
           },
           "domain": "analytical",
-          "key": "5387e036d5682a31fe9143556d9a77196f4ef0d09f38081a35c1bd138f665980",
+          "key": "491adbf8100c62773aa7492aed3316df90b7ffd0c56c2e1942d6411c30e21790",
           "status": "complete",
           "result": {
             "kind": "missing_id_copies",
@@ -145481,12 +145954,12 @@
     }
   },
   "report": {
-    "generated_at": "2026-11-26T02:42:02.684370Z",
+    "generated_at": "2026-11-26T13:07:24.447508Z",
     "generator": {
       "name": "tabalyst",
       "version": "0.8.1"
     },
-    "processing_seconds": 10.9834,
+    "processing_seconds": 3.6164,
     "config": {
       "string_analysis": {
         "length_distribution_max_length": 50,
@@ -145517,7 +145990,7 @@
       "engine_version": "0.8.1",
       "source_sha256": "54b95b59720c792f4b1d32cf56073c44f0a6849d44536109b766468b60732327",
       "config_sha256": "5207449bf6401632967c0f84560f9589c4b97c422a4f6be9431fe90325ebeb5e",
-      "facts_sha256": "b3c547ec447293a6d8afd7d571118d26c9e3b5ac2a261673784c3c86677cb1a6"
+      "facts_sha256": "59d2f427811d40d6f1aad6a3f0bb382acb8be7ce06e6607b342df87ca517a6a7"
     },
     "datasets": [
       {

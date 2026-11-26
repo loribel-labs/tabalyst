@@ -1,0 +1,69 @@
+{#- The numeric sections of a Tabalyst Insights column page. Every figure is in a table that reads without JavaScript. -#}
+{% from 'insights_timeline.html' import by_date with context %}
+{#- The numbers of a column by category: ``dimensions`` are the columns crossed with the one of the page, ``mode`` says which side the page is on. -#}
+{% macro by_category(dimensions, name, number, mode, library) -%}
+<section class="panel" id="by-category" aria-labelledby="by-category-h"><div class="phead"><div><p class="eyebrow">{{ number }} / By category</p><h2 id="by-category-h">{% if mode == 'numeric' %}{{ name }} by category{% else %}Numbers by {{ name }}{% endif %}</h2><p>{% if mode == 'numeric' %}The numbers of the column for each value of a category column.{% else %}The numbers of each numeric column for each value of this column.{% endif %} An association, not a cause.</p></div></div><div class="pbody">
+  {% if dimensions %}
+  <div class="toolbar chart-tools" data-cat-tools hidden>
+    <label>{% if mode == 'numeric' %}Category{% else %}Numbers{% endif %} <select data-cat-dim>{% for d in dimensions %}<option value="{{ loop.index0 }}">{{ d.display }} ({{ d.eta }} of the variance)</option>{% endfor %}</select></label>
+    <label>Measure <select data-cat-metric><option value="mean">Mean and median</option><option value="sum">Total</option><option value="count">Number of values</option></select></label>
+  </div>
+  <div class="ins-two">
+    <figure class="chart-fig"><figcaption class="subh">Numbers by category</figcaption><div class="chart" data-chart="cat-bar" style="height:360px" role="img" aria-label="Mean, median, total or count of {% if mode == 'numeric' %}{{ name }}{% else %}the selected column{% endif %} per category. The tables below hold the same figures."></div></figure>
+    <figure class="chart-fig"><figcaption class="subh">Distribution inside the largest categories (% of the category)</figcaption><div class="chart" data-chart="cat-dist" style="height:360px" role="img" aria-label="Share of each category in each class of the numbers. The tables below hold the same figures."></div></figure>
+  </div>
+  <p class="chart-msg" data-msg role="status">These charts need JavaScript and a network connection to load {{ library.name }}. The tables below hold the same figures.</p>
+  {% for d in dimensions %}
+  <h3 class="subh"><code>{{ d.display }}</code><span class="n">({{ d.groups | length }} categories)</span></h3>
+  <p class="muted sub">{{ d.counted | count }} of {{ d.rows | count }} rows have a category and a number. The categories explain {{ d.eta }} of the variance of {% if mode == 'numeric' %}the numbers{% else %}<code>{{ d.display }}</code>{% endif %} ({{ d.epsilon }} once corrected for the number of categories).{% for label, value in d.left_out %} {{ label }}: {{ value }}.{% endfor %}</p>
+  <div class="tscroll" tabindex="0" role="region" aria-label="{% if mode == 'numeric' %}{{ name }} by {{ d.display }}{% else %}{{ d.display }} by {{ name }}{% endif %}"><table class="dtable"><thead><tr><th scope="col"><div class="hc"><span class="ht">Category</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Rows</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Numbers</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Share</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Total</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Mean</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Median (est.)</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Minimum</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Maximum</span></div></th></tr></thead><tbody>
+  {% for g in d.groups %}<tr><th scope="row"><code>{{ g.label }}</code></th><td class="num">{{ g.rows }}</td><td class="num">{{ g.count }}</td><td class="num">{{ g.share }}</td><td class="num">{{ g.total }}</td><td class="num">{{ g.mean }}</td><td class="num">{{ g.median }}</td><td class="num">{{ g.low }}</td><td class="num">{{ g.high }}</td></tr>{% endfor %}
+  </tbody></table></div>
+  {% if d.more %}<p class="muted sub">{{ d.more | count }} categories with fewer numbers are in the report JSON.</p>{% endif %}
+  {% endfor %}
+  {% else %}
+  <p class="muted">{% if mode == 'numeric' %}No category column was crossed with this column: the second pass found none worth counting.{% else %}No numeric column was crossed with this column: the second pass found none worth counting.{% endif %}</p>
+  {% endif %}
+</div></section>
+{%- endmacro %}
+{% macro numeric_sections(num, library) -%}
+<section class="panel" id="key-figures" aria-labelledby="key-figures-h"><div class="phead"><div><p class="eyebrow">02 / Key figures</p><h2 id="key-figures-h">The numbers at a glance</h2><p>Exact figures of the whole file, read from the Scan and the second pass.</p></div></div><div class="pbody">
+  <dl class="metrics">
+    {% for k in num.kpis %}<div class="metric{% if k.attn %} attn{% endif %}"><dt>{{ k.label }}</dt><dd><span class="v">{{ k.value }}</span><span class="s">{{ k.sub }}</span></dd></div>{% endfor %}
+  </dl>
+  {% if num.facts %}<p class="ins-facts">{% for label, value in num.facts %}<span class="chip">{{ label }} <b>{{ value }}</b></span>{% endfor %}</p>{% endif %}
+</div></section>
+
+<section class="panel" id="distribution" aria-labelledby="distribution-h"><div class="phead"><div><p class="eyebrow">03 / Distribution</p><h2 id="distribution-h">Histograms</h2><p>The same values in three views: equal widths, equal ratios and equal counts. Counts per class are exact.</p></div></div><div class="pbody">
+  <p class="chart-lib">The charts load {{ library.name }} {{ library.version }} from a CDN; no data of the report leaves this page. The tables hold every figure and read without it.</p>
+  <script type="application/json" data-ins-data>{{ num.data | tojson }}</script>
+  <div class="toolbar chart-tools" data-hist-tools hidden>
+    <span class="seg" role="group" aria-label="Histogram view">{% for h in num.histograms %}<button type="button" data-hist="{{ h.key }}" data-note="{{ h.note }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ h.title }}</button>{% endfor %}</span>
+    <label>Classes <select data-hist-bins><option value="0">As counted</option><option value="50">About 50</option><option value="25">About 25</option><option value="10">About 10</option></select></label>
+    <button type="button" class="btn" data-hist-cumul aria-pressed="true">Cumulative %</button>
+    <button type="button" class="btn" data-hist-marks aria-pressed="true">Median, mean, quartiles</button>
+    <button type="button" class="btn" data-hist-ylog aria-pressed="false">Log counts</button>
+  </div>
+  <figure class="chart-fig">
+    <div class="chart" data-chart="hist" style="height:420px" role="img" aria-label="Histogram of {{ num.data.name }}: the count of values per class. The tables below hold the same figures."></div>
+    <p class="chart-msg" data-msg role="status">This chart needs JavaScript and a network connection to load {{ library.name }}. The tables below hold the same figures.</p>
+  </figure>
+  <p class="muted sub" data-hist-note>{{ num.histograms[0].note }}</p>
+</div></section>
+
+{{ by_category(num.dimensions, num.data.name, '04', 'numeric', library) }}
+
+{{ by_date(num.timelines, num.data.name, '05', 'numeric', library) }}
+
+<section class="panel" id="tables" aria-labelledby="tables-h"><div class="phead"><div><p class="eyebrow">06 / Detailed tables</p><h2 id="tables-h">Every class of every histogram</h2><p>The counts the charts draw, class by class.</p></div></div><div class="pbody">
+  {% for h in num.histograms %}
+  <details class="ins-more"{% if loop.first %} open{% endif %}><summary>{{ h.title }}<span class="n">({{ h.rows | length }} classes, {{ h.count | count }} values)</span></summary>
+  {% if h.quantiles %}<p class="ins-facts">{% for label, value in h.quantiles %}<span class="chip">{{ label }} <b>{{ value }}</b></span>{% endfor %} <span class="muted sub">estimated from the classes</span></p>{% endif %}
+  <div class="tscroll" tabindex="0" role="region" aria-label="Classes of the {{ h.title | lower }} histogram" style="max-height:420px"><table class="dtable"><thead><tr><th scope="col" class="r"><div class="hc"><span class="ht">#</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">From</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">To (excluded)</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Width</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Values</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Share</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Cumulative</span></div></th></tr></thead><tbody>
+  {% for r in h.rows %}<tr><td class="num">{{ r.index }}</td><td class="num">{{ r.low }}</td><td class="num">{{ r.high }}</td><td class="num">{{ r.width }}</td><td class="num">{{ r.count }}</td><td class="num">{{ r.share }}</td><td class="num">{{ r.cumulative }}</td></tr>{% endfor %}
+  </tbody></table></div></details>
+  {% endfor %}
+</div></section>
+<script src="{{ library.url }}" integrity="{{ library.integrity }}" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script>{{ insights_js | safe }}</script>
+{%- endmacro %}

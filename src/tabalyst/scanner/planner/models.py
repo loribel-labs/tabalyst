@@ -433,10 +433,31 @@ class ExploredOrders(ScanModel):
         return _omit_none(handler(self), ("scope", "unavailable"))
 
 
+class ExploredDateStats(ScanModel):
+    """The candidates of the numbers by part of a date of one dataset (design
+    20.45). ``dates`` columns are eligible dates and ``numeric`` columns eligible
+    numbers; those left out are counted by reason in ``excluded_dates`` and
+    ``excluded_numeric``. Of the ``possible`` pairs, ``listed`` are candidates of
+    the plan, in document order; the others are beyond ``max_candidates``. Nothing
+    is scored on the row sample."""
+
+    dataset: str
+    dates: int = 0
+    numeric: int = 0
+    excluded_dates: dict[str, int] = Field(default_factory=dict)
+    excluded_numeric: dict[str, int] = Field(default_factory=dict)
+    possible: int = 0
+    listed: int = 0
+
+
 # What an exploration reports for the datasets of a source, by kind of pair: the one type a pair
 # analyzer returns and the planner collects, so a new kind of pair adds a member here only.
 ExploredBlocks = (
-    list[ExploredDataset] | list[ExploredTables] | list[ExploredStats] | list[ExploredOrders]
+    list[ExploredDataset]
+    | list[ExploredTables]
+    | list[ExploredStats]
+    | list[ExploredOrders]
+    | list[ExploredDateStats]
 )
 
 
@@ -445,18 +466,20 @@ class Relations(ScanModel):
     entry per dataset with at least two numeric columns) and tables of a
     category against a feature (``tables``: one per dataset with a category) and
     of the numbers by category (``stats``: one per dataset with a category and a
-    number) and of the order of two dates (``orders``: one per dataset with two
-    columns of dates)."""
+    number), of the order of two dates (``orders``: one per dataset with two
+    columns of dates) and of the numbers by part of a date (``date_stats``: one
+    per dataset with a date and a number)."""
 
     datasets: list[ExploredDataset] = Field(default_factory=list)
     tables: list[ExploredTables] = Field(default_factory=list)
     stats: list[ExploredStats] = Field(default_factory=list)
     orders: list[ExploredOrders] = Field(default_factory=list)
+    date_stats: list[ExploredDateStats] = Field(default_factory=list)
 
     @model_serializer(mode="wrap")
     def _omit_empty(self, handler) -> dict[str, Any]:
         data = handler(self)
-        for name in ("datasets", "tables", "stats", "orders"):
+        for name in ("datasets", "tables", "stats", "orders", "date_stats"):
             if not data.get(name):
                 data.pop(name, None)
         return data

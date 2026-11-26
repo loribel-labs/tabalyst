@@ -1,5 +1,5 @@
-Plan for insurance-customers-100k.csv (plan 8cf11041b8a4, planner 1).
-334 candidates: 48 selected, 125 already answered by the scan, 161 left out.
+Plan for insurance-customers-100k.csv (plan 10555a5d40cc, planner 1).
+358 candidates: 48 selected, 125 already answered by the scan, 185 left out.
 
 Selected:
   1. category_crosstab [contingency_table]: rows / title and gender (prefix) (up to 996.6 KiB, CPU low, automatic)
@@ -152,6 +152,30 @@ Left out:
   date_order [compare]: rows / claim_date and modification_date: its CPU class is above the automatic limit
   date_order [compare]: rows / creation_date and claim_date: its CPU class is above the automatic limit
   date_order [compare]: rows / claim_date and end_date: its CPU class is above the automatic limit
+  date_stats [period_moments]: rows / birth_date and street_number: too little expected benefit for an automatic choice
+  date_stats [period_moments]: rows / birth_date and unit_number: too little expected benefit for an automatic choice
+  date_stats [period_moments]: rows / birth_date and annual_premium: too little expected benefit for an automatic choice
+  date_stats [period_moments]: rows / birth_date and claim_amount: too little expected benefit for an automatic choice
+  date_stats [period_moments]: rows / start_date and street_number: too little expected benefit for an automatic choice
+  date_stats [period_moments]: rows / start_date and unit_number: too little expected benefit for an automatic choice
+  date_stats [period_moments]: rows / start_date and annual_premium: too little expected benefit for an automatic choice
+  date_stats [period_moments]: rows / start_date and claim_amount: too little expected benefit for an automatic choice
+  date_stats [period_moments]: rows / end_date and street_number: too little expected benefit for an automatic choice
+  date_stats [period_moments]: rows / end_date and unit_number: too little expected benefit for an automatic choice
+  date_stats [period_moments]: rows / end_date and annual_premium: too little expected benefit for an automatic choice
+  date_stats [period_moments]: rows / end_date and claim_amount: too little expected benefit for an automatic choice
+  date_stats [period_moments]: rows / creation_date and street_number: too little expected benefit for an automatic choice
+  date_stats [period_moments]: rows / creation_date and unit_number: too little expected benefit for an automatic choice
+  date_stats [period_moments]: rows / creation_date and annual_premium: too little expected benefit for an automatic choice
+  date_stats [period_moments]: rows / creation_date and claim_amount: too little expected benefit for an automatic choice
+  date_stats [period_moments]: rows / modification_date and street_number: too little expected benefit for an automatic choice
+  date_stats [period_moments]: rows / modification_date and unit_number: too little expected benefit for an automatic choice
+  date_stats [period_moments]: rows / modification_date and annual_premium: too little expected benefit for an automatic choice
+  date_stats [period_moments]: rows / modification_date and claim_amount: too little expected benefit for an automatic choice
+  date_stats [period_moments]: rows / claim_date and street_number: too little expected benefit for an automatic choice
+  date_stats [period_moments]: rows / claim_date and unit_number: too little expected benefit for an automatic choice
+  date_stats [period_moments]: rows / claim_date and annual_premium: too little expected benefit for an automatic choice
+  date_stats [period_moments]: rows / claim_date and claim_amount: too little expected benefit for an automatic choice
   text_profile [text_counters]: rows / street_name: too little expected benefit for an automatic choice
   fingerprint_distinct [fingerprints]: rows / street_name: too little expected benefit for an automatic choice
   character_profile [character_census]: rows / customer_id: too little expected benefit for an automatic choice

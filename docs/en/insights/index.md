@@ -30,7 +30,8 @@ executions.json
 ```
 
 Open `customers.insights.html` in a browser. Everything runs on your computer and
-the pages work without a network connection.
+the pages read without a network connection; only the charts of a numeric column
+need one, to load their library.
 
 Tabalyst Insights is new in this release: its first version shows the figures the
 report already holds, and the pages of the columns will grow with charts suited to
@@ -58,13 +59,45 @@ in one sentence, then the number of errors and issues found. Its **Summary** giv
 - for an identifier, whether each value is unique once the copied rows are set
   apart.
 
+A **numeric column** adds five sections, each with its charts and, under them, the
+tables that hold every figure (the pages read without a network connection, but the
+charts need it, see below):
+
+- **Key figures**: the total, the mean and the median, the quartiles, the outliers
+  above 1.5 times the interquartile range, the completeness and the distinct values.
+- **Distribution**: the histogram by equal widths, by equal ratios (logarithmic, for
+  positive numbers) and by equal counts, with the cumulative curve and the median, the
+  mean and the quartiles marked. Counts per class are exact.
+- **By category**: the mean, the median, the total or the count of the numbers for each
+  value of the categories that explain them best, and how the numbers spread inside the
+  largest categories. It shows an association, not a cause.
+- **By date**: the total, the mean or the count of the numbers for each month, year,
+  day of the week and hour of each date column of the file, with a table for each.
+- **Detailed tables**: every class of every histogram.
+
+A **category column** (text, with few distinct values) that the second pass crossed with
+numeric columns adds **By category**: for each of those columns, the mean, the median,
+the total or the count of its numbers for every value of the category, and how much of
+its variance the category explains.
+
+A **date column** adds **Over time**: how many dates fall in each day, month or year,
+the first and last dates, a chart that can also draw the other date columns of the file,
+and how many records have both the date and each numeric column. It also adds
+**Numbers over time**: the total, the mean or the count of each numeric column of the
+file for each month, year, day of the week and hour of the date, with a table for each.
+
+The charts load Apache ECharts from a CDN, pinned to one version and checked by its
+hash; no data of the file leaves the page. Without the library, the tables stay.
+
 Links lead to the previous column, the next one and back to all the columns.
 
 ## The profile
 
 `customers.insights.json` is the [JSON profile](../report/json-profile.md) that
 `tabalyst report --deep` writes for the same file: the same format, with the results
-of the second pass in `analyses`. The pages read it alone, never the source.
+of the second pass in `analyses`. The pages read it alone, never the source. It can
+hold more pairs of columns than the report, because Insights lists more of them (see
+below).
 
 Insights and the report write files with different names, so both can stand beside
 the same source: `customers.html` and `customers.json` belong to
@@ -77,6 +110,15 @@ costly (several minutes, or more memory than the budget), Insights shows the est
 and asks first; `--yes` starts it without asking, and outside a terminal a costly
 pass stops with exit code `3` unless `--yes` is given. A configuration that sets
 `deep.mode` to `off` is an error.
+
+Insights lists up to 200 pairs of a category and a number (the report lists 20) and up
+to 200 pairs of a date and a number (40), so that every page shows the columns that
+explain it. It also keeps the pairs that show no link on the sample the plan reads
+first, after the others: a column of many values, such as a city, can show none on a
+few hundred rows and still explain a share of the numbers of the whole file. The `insights` object of the
+[configuration](../reference/configuration.md#insights-settings) changes these budgets.
+The report and Insights of a file share the results of the second pass: the one that
+runs second reads again only the pairs the first did not compute.
 
 ## Other files
 

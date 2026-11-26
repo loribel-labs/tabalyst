@@ -530,6 +530,10 @@ def run_report_batch(
             "tabalyst insights reads the second pass, and deep.mode is off in the "
             "configuration. Set deep.mode to auto, or use tabalyst report."
         )
+    if layout == "insights":
+        # Wider listing budgets only, never a key setting: Report and Insights
+        # reuse each other's results in the shared second-pass document.
+        deep_section = settings.insights.deep.apply(deep_section)
     deep = deep or details or layout == "insights"
     dedup_option = str(dedup_report) if dedup_report is not None else None
     effective_option = dedup_option if dedup_option is not None else settings.report.dedup_report

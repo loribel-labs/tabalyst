@@ -1044,6 +1044,14 @@ h3.rcard-title,h4.rcard-title{font-family:var(--f-body)}
 .uq-ev{margin:8px 0 0;padding-left:18px;color:var(--text-2);font-size:13px}
 .uq-near{margin:8px 0 0;padding-top:8px;border-top:1px dashed var(--line)}
 .fnd-link{margin:8px 0 0;font-size:13px;color:var(--text-2)}
+.ins-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.ins-facts{display:flex;flex-wrap:wrap;gap:6px 8px;margin:14px 0 0}
+.ins-facts .chip b{font-family:var(--f-mono);font-weight:500;margin-left:4px;color:var(--text)}
+.ins-more{margin:10px 0 0}
+.ins-more>summary{cursor:pointer;font-size:13.5px;font-weight:500;color:var(--text);padding:6px 0}
+.ins-more>summary .n{margin-left:8px;font-weight:400;color:var(--text-3)}
+.chart-tools .btn[aria-pressed="true"]{background:var(--s3);color:var(--text)}
+@media (max-width:900px){.ins-two{grid-template-columns:1fr}}
 
 .sp{padding:32px 0 56px}
 .sp .panel{margin-top:20px}
@@ -1107,7 +1115,7 @@ h3.rcard-title,h4.rcard-title{font-family:var(--f-body)}
 <div class="metric"><dt>Agreed</dt><dd><span class="v">1,183<small> / 1,183</small></span><span class="s">No difference</span></dd></div>
 <div class="metric"><dt>Candidate pool</dt><dd><span class="v">907.2 KB</span><span class="s">3,529 rows held, 0 refused by the budget</span></dd></div>
 <div class="metric"><dt>Readings of the source</dt><dd><span class="v">1</span><span class="s">Selection only; the stored Scan was current</span></dd></div>
-<div class="metric"><dt>Duration</dt><dd><span class="v">6.32</span><span class="s">100,000 records read</span></dd></div>
+<div class="metric"><dt>Duration</dt><dd><span class="v">6.12</span><span class="s">100,000 records read</span></dd></div>
 </dl>
 
 </div>
