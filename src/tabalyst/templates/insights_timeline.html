@@ -6,6 +6,7 @@
     <label>{% if mode == 'numeric' %}Date{% else %}Numbers{% endif %} <select data-time-dim>{% for t in timelines %}<option value="{{ loop.index0 }}">{{ t.display }}</option>{% endfor %}</select></label>
     <label>Group <select data-time-view></select></label>
     <label>Measure <select data-time-metric><option value="sum">Total</option><option value="mean">Mean</option><option value="count">Number of values</option></select></label>
+    <button type="button" class="btn" data-time-ylog aria-pressed="false">Log scale</button>
   </div>
   <figure class="chart-fig">
     <div class="chart" data-chart="time-num" style="height:380px" role="img" aria-label="Total, mean or count of {% if mode == 'numeric' %}{{ name }}{% else %}the selected column{% endif %} by part of the date. The tables below hold the same figures."></div>

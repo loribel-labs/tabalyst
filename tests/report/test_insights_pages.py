@@ -108,6 +108,24 @@ def test_column_page_holds_the_header_the_summary_and_the_numbers_by_category(tm
     assert 'href="#findings"' not in page
 
 
+def test_numeric_page_lists_every_value_of_a_numeric_category(tmp_path):
+    source = tmp_path / "levels.csv"
+    with source.open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.writer(handle)
+        writer.writerow(["level", "amount"])
+        for n in range(2_000):
+            writer.writerow([n % 40, (n % 40) * 10 + n % 7])
+
+    assert generate_insights([source]).succeeded
+    page = (tmp_path / "levels.insights" / "col-02-amount.html").read_text(encoding="utf-8")
+    # Every level has a row, beyond the 30 most frequent values of a text category.
+    assert '<code>level</code><span class="n">(40 categories)</span>' in page
+    assert "<code>39</code>" in page
+    assert "other</code>" not in page
+    # A total far above the others leaves the rest readable on a log scale.
+    assert "data-cat-ylog" in page
+
+
 def test_insights_refuses_to_replace_its_files_without_force(tmp_path):
     assert _insights(tmp_path).exit_code == 0
 

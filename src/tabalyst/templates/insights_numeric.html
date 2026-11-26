@@ -7,6 +7,7 @@
   <div class="toolbar chart-tools" data-cat-tools hidden>
     <label>{% if mode == 'numeric' %}Category{% else %}Numbers{% endif %} <select data-cat-dim>{% for d in dimensions %}<option value="{{ loop.index0 }}">{{ d.display }} ({{ d.eta }} of the variance)</option>{% endfor %}</select></label>
     <label>Measure <select data-cat-metric><option value="mean">Mean and median</option><option value="sum">Total</option><option value="count">Number of values</option></select></label>
+    <button type="button" class="btn" data-cat-ylog aria-pressed="false">Log scale</button>
   </div>
   <div class="ins-two">
     <figure class="chart-fig"><figcaption class="subh">Numbers by category</figcaption><div class="chart" data-chart="cat-bar" style="height:360px" role="img" aria-label="Mean, median, total or count of {% if mode == 'numeric' %}{{ name }}{% else %}the selected column{% endif %} per category. The tables below hold the same figures."></div></figure>
@@ -19,7 +20,6 @@
   <div class="tscroll" tabindex="0" role="region" aria-label="{% if mode == 'numeric' %}{{ name }} by {{ d.display }}{% else %}{{ d.display }} by {{ name }}{% endif %}"><table class="dtable"><thead><tr><th scope="col"><div class="hc"><span class="ht">Category</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Rows</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Numbers</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Share</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Total</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Mean</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Median (est.)</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Minimum</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Maximum</span></div></th></tr></thead><tbody>
   {% for g in d.groups %}<tr><th scope="row"><code>{{ g.label }}</code></th><td class="num">{{ g.rows }}</td><td class="num">{{ g.count }}</td><td class="num">{{ g.share }}</td><td class="num">{{ g.total }}</td><td class="num">{{ g.mean }}</td><td class="num">{{ g.median }}</td><td class="num">{{ g.low }}</td><td class="num">{{ g.high }}</td></tr>{% endfor %}
   </tbody></table></div>
-  {% if d.more %}<p class="muted sub">{{ d.more | count }} categories with fewer numbers are in the report JSON.</p>{% endif %}
   {% endfor %}
   {% else %}
   <p class="muted">{% if mode == 'numeric' %}No category column was crossed with this column: the second pass found none worth counting.{% else %}No numeric column was crossed with this column: the second pass found none worth counting.{% endif %}</p>

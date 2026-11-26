@@ -548,7 +548,8 @@ for them.
 ```
 
 `groups` follow the classes of `categories` (the most frequent values of the category,
-then `other` for the rest), and `rows` is `counted` plus the three exclusions: a row
+then `other` for the rest; a numeric category of at most `deep.stats.max_distinct`
+values keeps every value, and its `other` stays empty), and `rows` is `counted` plus the three exclusions: a row
 with a number and no category (`category_missing`), a row with a category and no number
 (`value_missing`: the cell is empty, is not a number, or does not fit a 64-bit float)
 and a row with neither. A category with no number is listed with its `rows` and a

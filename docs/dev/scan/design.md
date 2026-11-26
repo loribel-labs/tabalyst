@@ -5157,6 +5157,13 @@ times the score (reason `exploratory_correlation_ratio`) and the planner picks b
 `tabalyst insights` sets it (Insights design 2.1): with few sample rows per group, the correction brings a weak link of
 the whole file to 0. It is not part of the key of a result.
 
+**Every value of a numeric category.** A category whose type is `integer` or `number` and whose values the Scan
+lists in full (frequencies not truncated, at most `max_distinct`) keeps every one of them: `stats_categories` gives
+`max(max_categories, distinct)` and the planner writes it in the parameter `max_categories` of the pair, the
+exploration and the estimate use it too. A probability from 0 to 100, a score or a number of children then reads as a
+scale, with no `other`. Any other category keeps its `max_categories` most frequent values. The count is a parameter,
+so part of the key: Report and Insights compute the same groups and share them.
+
 **Executor (`secondpass/stats.py`).** The category goes through the `CodeFeed` of 20.13 (key `category:<max_categories>`,
 shared with the tables) and the number through the `ColumnFeed` of 20.12 (key `number`, shared with the correlations), so
 a column is read once whatever the analyses that use it. `StatsAccumulator.add` groups the numbers of a batch by code

@@ -1129,6 +1129,7 @@ h3.rcard-title,h4.rcard-title{font-family:var(--f-body)}
   <div class="toolbar chart-tools" data-cat-tools hidden>
     <label>Numbers <select data-cat-dim><option value="0">appartement (2.5% of the variance)</option><option value="1">numero_voie (1.1% of the variance)</option><option value="2">prime_annuelle (0.6% of the variance)</option></select></label>
     <label>Measure <select data-cat-metric><option value="mean">Mean and median</option><option value="sum">Total</option><option value="count">Number of values</option></select></label>
+    <button type="button" class="btn" data-cat-ylog aria-pressed="false">Log scale</button>
   </div>
   <div class="ins-two">
     <figure class="chart-fig"><figcaption class="subh">Numbers by category</figcaption><div class="chart" data-chart="cat-bar" style="height:360px" role="img" aria-label="Mean, median, total or count of the selected column per category. The tables below hold the same figures."></div></figure>
@@ -1142,20 +1143,17 @@ h3.rcard-title,h4.rcard-title{font-family:var(--f-body)}
   <tr><th scope="row"><code>East</code></th><td class="num">39</td><td class="num">21</td><td class="num">7.7%</td><td class="num">10,168</td><td class="num">484.19</td><td class="num">509.47</td><td class="num">32.00</td><td class="num">848.00</td></tr><tr><th scope="row"><code>Est</code></th><td class="num">108</td><td class="num">45</td><td class="num">16.6%</td><td class="num">21,529</td><td class="num">478.42</td><td class="num">474.57</td><td class="num">52.00</td><td class="num">981.00</td></tr><tr><th scope="row"><code>Nord</code></th><td class="num">139</td><td class="num">54</td><td class="num">19.9%</td><td class="num">31,072</td><td class="num">575.41</td><td class="num">676.47</td><td class="num">21.00</td><td class="num">991.00</td></tr><tr><th scope="row"><code>North</code></th><td class="num">54</td><td class="num">20</td><td class="num">7.4%</td><td class="num">9,460</td><td class="num">473.00</td><td class="num">383.18</td><td class="num">48.00</td><td class="num">920.00</td></tr><tr><th scope="row"><code>Ouest</code></th><td class="num">141</td><td class="num">46</td><td class="num">17.0%</td><td class="num">22,775</td><td class="num">495.11</td><td class="num">478.73</td><td class="num">2.00</td><td class="num">961.00</td></tr><tr><th scope="row"><code>South</code></th><td class="num">48</td><td class="num">14</td><td class="num">5.2%</td><td class="num">7,845</td><td class="num">560.36</td><td class="num">599.20</td><td class="num">76.00</td><td class="num">962.00</td></tr><tr><th scope="row"><code>Sud</code></th><td class="num">130</td><td class="num">42</td><td class="num">15.5%</td><td class="num">24,561</td><td class="num">584.79</td><td class="num">651.54</td><td class="num">40.00</td><td class="num">996.00</td></tr><tr><th scope="row"><code>West</code></th><td class="num">61</td><td class="num">29</td><td class="num">10.7%</td><td class="num">15,732</td><td class="num">542.48</td><td class="num">529.41</td><td class="num">45.00</td><td class="num">979.00</td></tr>
   </tbody></table></div>
 
-
   <h3 class="subh"><code>numero_voie</code><span class="n">(8 categories)</span></h3>
   <p class="muted sub">720 of 3,000 rows have a category and a number. The categories explain 1.1% of the variance of <code>numero_voie</code> (0.1% once corrected for the number of categories). Rows without a category: 2,280.</p>
   <div class="tscroll" tabindex="0" role="region" aria-label="numero_voie by orientation"><table class="dtable"><thead><tr><th scope="col"><div class="hc"><span class="ht">Category</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Rows</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Numbers</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Share</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Total</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Mean</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Median (est.)</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Minimum</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Maximum</span></div></th></tr></thead><tbody>
   <tr><th scope="row"><code>East</code></th><td class="num">39</td><td class="num">39</td><td class="num">5.4%</td><td class="num">175,436</td><td class="num">4,498.36</td><td class="num">4,355.78</td><td class="num">74.00</td><td class="num">9,852</td></tr><tr><th scope="row"><code>Est</code></th><td class="num">108</td><td class="num">108</td><td class="num">15.0%</td><td class="num">534,982</td><td class="num">4,953.54</td><td class="num">5,138.17</td><td class="num">36.00</td><td class="num">9,998</td></tr><tr><th scope="row"><code>Nord</code></th><td class="num">139</td><td class="num">139</td><td class="num">19.3%</td><td class="num">714,575</td><td class="num">5,140.83</td><td class="num">5,054.94</td><td class="num">70.00</td><td class="num">9,972</td></tr><tr><th scope="row"><code>North</code></th><td class="num">54</td><td class="num">54</td><td class="num">7.5%</td><td class="num">226,223</td><td class="num">4,189.31</td><td class="num">4,205.96</td><td class="num">43.00</td><td class="num">9,631</td></tr><tr><th scope="row"><code>Ouest</code></th><td class="num">141</td><td class="num">141</td><td class="num">19.6%</td><td class="num">659,262</td><td class="num">4,675.62</td><td class="num">4,705.36</td><td class="num">174.00</td><td class="num">9,929</td></tr><tr><th scope="row"><code>South</code></th><td class="num">48</td><td class="num">48</td><td class="num">6.7%</td><td class="num">243,650</td><td class="num">5,076.04</td><td class="num">4,796.92</td><td class="num">11.00</td><td class="num">9,792</td></tr><tr><th scope="row"><code>Sud</code></th><td class="num">130</td><td class="num">130</td><td class="num">18.1%</td><td class="num">581,442</td><td class="num">4,472.63</td><td class="num">4,305.84</td><td class="num">36.00</td><td class="num">9,908</td></tr><tr><th scope="row"><code>West</code></th><td class="num">61</td><td class="num">61</td><td class="num">8.5%</td><td class="num">305,873</td><td class="num">5,014.31</td><td class="num">4,755.30</td><td class="num">63.00</td><td class="num">9,868</td></tr>
   </tbody></table></div>
 
-
   <h3 class="subh"><code>prime_annuelle</code><span class="n">(8 categories)</span></h3>
   <p class="muted sub">720 of 3,000 rows have a category and a number. The categories explain 0.6% of the variance of <code>prime_annuelle</code> (0.0% once corrected for the number of categories). Rows without a category: 2,280.</p>
   <div class="tscroll" tabindex="0" role="region" aria-label="prime_annuelle by orientation"><table class="dtable"><thead><tr><th scope="col"><div class="hc"><span class="ht">Category</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Rows</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Numbers</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Share</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Total</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Mean</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Median (est.)</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Minimum</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Maximum</span></div></th></tr></thead><tbody>
   <tr><th scope="row"><code>East</code></th><td class="num">39</td><td class="num">39</td><td class="num">5.4%</td><td class="num">48,267.71</td><td class="num">1,237.63</td><td class="num">1,226.83</td><td class="num">-3,097.96</td><td class="num">3,154.06</td></tr><tr><th scope="row"><code>Est</code></th><td class="num">108</td><td class="num">108</td><td class="num">15.0%</td><td class="num">138,440.51</td><td class="num">1,281.86</td><td class="num">1,106.14</td><td class="num">162.47</td><td class="num">4,412.70</td></tr><tr><th scope="row"><code>Nord</code></th><td class="num">139</td><td class="num">139</td><td class="num">19.3%</td><td class="num">162,085.48</td><td class="num">1,166.08</td><td class="num">1,079.32</td><td class="num">-2,070.09</td><td class="num">3,957.32</td></tr><tr><th scope="row"><code>North</code></th><td class="num">54</td><td class="num">54</td><td class="num">7.5%</td><td class="num">65,616.17</td><td class="num">1,215.11</td><td class="num">1,157.54</td><td class="num">60.35</td><td class="num">2,925.15</td></tr><tr><th scope="row"><code>Ouest</code></th><td class="num">141</td><td class="num">141</td><td class="num">19.6%</td><td class="num">160,235.05</td><td class="num">1,136.42</td><td class="num">1,064.08</td><td class="num">-2,452.19</td><td class="num">3,900.40</td></tr><tr><th scope="row"><code>South</code></th><td class="num">48</td><td class="num">48</td><td class="num">6.7%</td><td class="num">60,481.11</td><td class="num">1,260.02</td><td class="num">1,112.84</td><td class="num">177.89</td><td class="num">4,549.67</td></tr><tr><th scope="row"><code>Sud</code></th><td class="num">130</td><td class="num">130</td><td class="num">18.1%</td><td class="num">160,393.44</td><td class="num">1,233.80</td><td class="num">1,196.66</td><td class="num">-1,586.69</td><td class="num">3,625.94</td></tr><tr><th scope="row"><code>West</code></th><td class="num">61</td><td class="num">61</td><td class="num">8.5%</td><td class="num">64,350.92</td><td class="num">1,054.93</td><td class="num">973.38</td><td class="num">144.40</td><td class="num">2,288.22</td></tr>
   </tbody></table></div>
-
 
 
 </div></section>
@@ -1210,6 +1208,19 @@ h3.rcard-title,h4.rcard-title{font-family:var(--f-body)}
     tooltip: { confine: true, backgroundColor: c.panel, borderColor: c.line, textStyle: { color: c.text, fontSize: 12 } },
   });
   const axisText = (c) => ({ color: c.faint, fontFamily: c.mono, fontSize: 10 });
+  // A slider under the axis that selects a range of it, with the wheel and a drag inside.
+  const zoom = () => [{ type: 'inside' }, { type: 'slider', bottom: 10, height: 18 }];
+  // Beyond this many categories, bars and labels stop being readable at once.
+  const ZOOM_FROM = 30;
+  // A logarithmic axis cannot place 0 or a negative figure: that bar is left out of the
+  // chart, never of the tooltip or the table.
+  const onScale = (log, values) => (log ? values.map((v) => (v > 0 ? v : null)) : values);
+  // On a log axis the bars start at the power of ten below the smallest one, not at 1.
+  const valueAxis = (c, log) => ({ type: log ? 'log' : 'value', min: log ? (v) => 10 ** Math.floor(Math.log10(v.min)) : undefined, axisLabel: { ...axisText(c), formatter: compact }, splitLine: { lineStyle: { color: c.line } } });
+  const pressToggle = (selector, state, key, redraw) => {
+    const b = document.querySelector(selector);
+    if (b) b.addEventListener('click', () => { state[key] = !state[key]; b.setAttribute('aria-pressed', String(state[key])); redraw(); });
+  };
 
   const entries = [];
   const mount = (selector, build) => {
@@ -1286,7 +1297,7 @@ h3.rcard-title,h4.rcard-title{font-family:var(--f-body)}
         return '[' + fmt(from, 2) + ', ' + fmt(to, 2) + ')<br>' + fmt(count) + ' values, ' + pct(count, total) + '<br>Cumulative ' + cum.toFixed(2) + '%';
       } },
       legend: { top: 4, textStyle: { color: c.text2 }, data: series.filter((s) => s.name !== 'Marks').map((s) => s.name) },
-      dataZoom: [{ type: 'inside' }, { type: 'slider', bottom: 10, height: 18 }],
+      dataZoom: zoom(),
       xAxis: { type: logX ? 'log' : 'value', min: lo, max: hi, axisLabel: { ...axisText(c), formatter: compact, hideOverlap: true }, axisLine: { lineStyle: { color: c.strong } }, splitLine: { show: logX, lineStyle: { color: c.line } } },
       yAxis: [
         { type: hist.ylog ? 'log' : 'value', min: hist.ylog ? 1 : 0, name: 'Values', nameTextStyle: { color: c.faint }, axisLabel: { ...axisText(c), formatter: compact }, splitLine: { lineStyle: { color: c.line } } },
@@ -1316,7 +1327,7 @@ h3.rcard-title,h4.rcard-title{font-family:var(--f-body)}
   }
 
   // --- By category ----------------------------------------------------------------------
-  const cat = { idx: 0, metric: 'mean' };
+  const cat = { idx: 0, metric: 'mean', ylog: false };
   const dim = () => D.dimensions[cat.idx];
   const catBar = (c) => {
     const d = dim();
@@ -1324,27 +1335,30 @@ h3.rcard-title,h4.rcard-title{font-family:var(--f-body)}
     const metric = cat.metric;
     const volume = metric === 'sum' || metric === 'count';
     const names = { sum: 'Total', count: 'Numbers' };
+    const long = groups.length > ZOOM_FROM;
     return {
       ...base(c),
-      grid: { left: 72, right: 20, top: 40, bottom: 56 },
+      grid: { left: 72, right: 20, top: 40, bottom: long ? 84 : 56 },
       tooltip: { ...base(c).tooltip, trigger: 'axis', axisPointer: { type: 'shadow' }, formatter: (items) => {
         const g = groups[items[0].dataIndex];
         return '<b>' + g.label + '</b><br>' + fmt(g.count) + ' numbers, ' + pct(g.count, d.counted) + '<br>Total ' + fmt(g.sum, 2) + '<br>Mean ' + fmt(g.mean, 2) + '<br>Median (est.) ' + fmt(g.median, 2) + '<br>Min ' + fmt(g.min, 2) + ', max ' + fmt(g.max, 2);
       } },
       legend: { top: 4, textStyle: { color: c.text2 } },
-      xAxis: { type: 'category', data: groups.map((g) => g.label), axisLabel: { ...axisText(c), rotate: groups.length > 8 ? 35 : 0, interval: 0 }, axisLine: { lineStyle: { color: c.strong } } },
-      yAxis: { type: 'value', axisLabel: { ...axisText(c), formatter: compact }, splitLine: { lineStyle: { color: c.line } } },
+      dataZoom: long ? zoom() : [],
+      xAxis: { type: 'category', data: groups.map((g) => g.label), axisLabel: { ...axisText(c), rotate: groups.length > 8 ? 35 : 0, interval: long ? 'auto' : 0, hideOverlap: long }, axisLine: { lineStyle: { color: c.strong } } },
+      yAxis: valueAxis(c, cat.ylog),
       series: volume
-        ? [{ name: names[metric], type: 'bar', data: groups.map((g) => (metric === 'sum' ? g.sum : g.count)), itemStyle: { color: c.a, borderRadius: [3, 3, 0, 0] } }]
+        ? [{ name: names[metric], type: 'bar', data: onScale(cat.ylog, groups.map((g) => (metric === 'sum' ? g.sum : g.count))), itemStyle: { color: c.a, borderRadius: [3, 3, 0, 0] } }]
         : [
-          { name: 'Mean', type: 'bar', data: groups.map((g) => g.mean), itemStyle: { color: c.a, borderRadius: [3, 3, 0, 0] } },
-          { name: 'Median (est.)', type: 'bar', data: groups.map((g) => g.median), itemStyle: { color: c.c, borderRadius: [3, 3, 0, 0] } },
+          { name: 'Mean', type: 'bar', data: onScale(cat.ylog, groups.map((g) => g.mean)), itemStyle: { color: c.a, borderRadius: [3, 3, 0, 0] } },
+          { name: 'Median (est.)', type: 'bar', data: onScale(cat.ylog, groups.map((g) => g.median)), itemStyle: { color: c.c, borderRadius: [3, 3, 0, 0] } },
         ],
     };
   };
   const catDist = (c) => {
     const d = dim();
-    const top = d.groups.filter((g) => g.kind === 'value').slice(0, 6);
+    // The groups come in the order of their labels: the largest are found by count.
+    const top = d.groups.filter((g) => g.kind === 'value').slice().sort((x, y) => y.count - x.count).slice(0, 6);
     const colors = [c.a, c.b, c.c, c.d, c.e, c.f];
     let last = 0;
     top.forEach((g) => g.counts.forEach((n, i) => { if (n > 0 && i > last) last = i; }));
@@ -1353,10 +1367,12 @@ h3.rcard-title,h4.rcard-title{font-family:var(--f-body)}
     for (let i = 0; i < limit; i += 1) labels.push(compact(d.edges[i]) + ' to ' + compact(d.edges[i + 1]));
     return {
       ...base(c),
-      grid: { left: 52, right: 16, top: 40, bottom: 64 },
+      grid: { left: 52, right: 16, top: 40, bottom: 92 },
       tooltip: { ...base(c).tooltip, trigger: 'axis', valueFormatter: (v) => (v == null ? '-' : v.toFixed(2) + '%') },
       legend: { top: 4, textStyle: { color: c.text2 } },
-      xAxis: { type: 'category', data: labels, axisLabel: { ...axisText(c), rotate: 25, interval: Math.max(0, Math.floor(limit / 8) - 1) }, axisLine: { lineStyle: { color: c.strong } } },
+      // The classes span the whole range of the column: the slider narrows it to the bulk.
+      dataZoom: zoom(),
+      xAxis: { type: 'category', data: labels, axisLabel: { ...axisText(c), rotate: 25, hideOverlap: true }, axisLine: { lineStyle: { color: c.strong } } },
       yAxis: { type: 'value', axisLabel: { ...axisText(c), formatter: '{value}%' }, splitLine: { lineStyle: { color: c.line } } },
       series: top.map((g, i) => ({ name: g.label, type: 'line', smooth: true, symbol: 'none', lineStyle: { width: 2, color: colors[i % colors.length] }, itemStyle: { color: colors[i % colors.length] }, data: g.counts.slice(0, limit).map((n) => +(100 * n / g.count).toFixed(2)) })),
     };
@@ -1368,6 +1384,7 @@ h3.rcard-title,h4.rcard-title{font-family:var(--f-body)}
     const m = document.querySelector('[data-cat-metric]');
     if (d) d.addEventListener('change', (e) => { cat.idx = Number(e.target.value); if (bar) bar.draw(); if (dist) dist.draw(); });
     if (m) m.addEventListener('change', (e) => { cat.metric = e.target.value; if (bar) bar.draw(); });
+    pressToggle('[data-cat-ylog]', cat, 'ylog', () => { if (bar) bar.draw(); });
   }
 
   // --- Over time ------------------------------------------------------------------------
@@ -1381,7 +1398,7 @@ h3.rcard-title,h4.rcard-title{font-family:var(--f-body)}
         tooltip: { ...base(c).tooltip, trigger: 'axis', valueFormatter: (v) => (v == null ? '-' : fmt(v) + ' records') },
         // The column itself is drawn; the other date columns wait in the legend.
         legend: { top: 4, textStyle: { color: c.text2 }, selected: Object.fromEntries(D.series.map((s, i) => [s.display, i === 0])) },
-        dataZoom: [{ type: 'inside' }, { type: 'slider', bottom: 10, height: 18 }],
+        dataZoom: zoom(),
         xAxis: { type: 'category', data: periods, axisLabel: { ...axisText(c), hideOverlap: true }, axisLine: { lineStyle: { color: c.strong } } },
         yAxis: { type: 'value', name: 'Records', nameTextStyle: { color: c.faint }, axisLabel: { ...axisText(c), formatter: compact }, splitLine: { lineStyle: { color: c.line } } },
         series: D.series.map((s, i) => {
@@ -1395,7 +1412,7 @@ h3.rcard-title,h4.rcard-title{font-family:var(--f-body)}
   // --- Numbers by part of a date --------------------------------------------------------
   // Each row of a view is [label, count, sum, mean, min, max], in the order of the table.
   if (D.timelines && D.timelines.length) {
-    const time = { idx: 0, view: 0, metric: 'sum' };
+    const time = { idx: 0, view: 0, metric: 'sum', ylog: false };
     const viewSelect = document.querySelector('[data-time-view]');
     const fillViews = () => {
       if (!viewSelect) return;
@@ -1417,19 +1434,22 @@ h3.rcard-title,h4.rcard-title{font-family:var(--f-body)}
       const rows = view.rows;
       const column = { count: 1, sum: 2, mean: 3 }[time.metric];
       const names = { count: 'Numbers', sum: 'Total', mean: 'Mean' };
-      const long = rows.length > 40;
+      // The months of a long file get the slider, so that a year opened from its bar fits.
+      const long = rows.length > 40 || (view.key === 'period' && t.granularity === 'month' && rows.length > 12);
+      const opens = view.key === 'year' && t.views.some((v) => v.key === 'period');
       return {
         ...base(c),
         grid: { left: 72, right: 20, top: 40, bottom: long ? 72 : 48 },
         tooltip: { ...base(c).tooltip, trigger: 'axis', axisPointer: { type: 'shadow' }, formatter: (items) => {
           const r = rows[items[0].dataIndex];
-          return '<b>' + r[0] + '</b><br>' + fmt(r[1]) + ' numbers, ' + pct(r[1], t.counted) + '<br>Total ' + fmt(r[2], 2) + '<br>Mean ' + fmt(r[3], 2) + '<br>Min ' + fmt(r[4], 2) + ', max ' + fmt(r[5], 2);
+          return '<b>' + r[0] + '</b><br>' + fmt(r[1]) + ' numbers, ' + pct(r[1], t.counted) + '<br>Total ' + fmt(r[2], 2) + '<br>Mean ' + fmt(r[3], 2) + '<br>Min ' + fmt(r[4], 2) + ', max ' + fmt(r[5], 2) + (opens ? '<br><i>Click to see its months</i>' : '');
         } },
         legend: { top: 4, textStyle: { color: c.text2 } },
-        dataZoom: long ? [{ type: 'inside' }, { type: 'slider', bottom: 10, height: 18 }] : [],
+        dataZoom: long ? zoom() : [],
         xAxis: { type: 'category', data: rows.map((r) => r[0]), axisLabel: { ...axisText(c), hideOverlap: true }, axisLine: { lineStyle: { color: c.strong } } },
-        yAxis: { type: 'value', axisLabel: { ...axisText(c), formatter: compact }, splitLine: { lineStyle: { color: c.line } } },
-        series: [{ name: names[time.metric] + ' of ' + t.display, type: 'bar', data: rows.map((r) => r[column]), itemStyle: { color: time.metric === 'mean' ? c.c : c.a, borderRadius: [3, 3, 0, 0] } }],
+        yAxis: valueAxis(c, time.ylog),
+        // The numbers are the column of a numeric page, the other column of a date page.
+        series: [{ name: names[time.metric] + ' of ' + (D.histograms ? D.name : t.display), type: 'bar', cursor: opens ? 'pointer' : 'default', data: onScale(time.ylog, rows.map((r) => r[column])), itemStyle: { color: time.metric === 'mean' ? c.c : c.a, borderRadius: [3, 3, 0, 0] } }],
       };
     };
     const timeEntry = mount('[data-chart="time-num"]', timeOption);
@@ -1439,6 +1459,24 @@ h3.rcard-title,h4.rcard-title{font-family:var(--f-body)}
       if (dimSelect) dimSelect.addEventListener('change', (e) => { time.idx = Number(e.target.value); fillViews(); timeEntry.draw(); });
       if (viewSelect) viewSelect.addEventListener('change', (e) => { time.view = Number(e.target.value); timeEntry.draw(); });
       if (metric) metric.addEventListener('change', (e) => { time.metric = e.target.value; timeEntry.draw(); });
+      pressToggle('[data-time-ylog]', time, 'ylog', () => timeEntry.draw());
+      // A year opens the view by month, narrowed to the months of that year.
+      timeEntry.chart.on('click', (p) => {
+        const t = D.timelines[time.idx];
+        if (t.views[time.view].key !== 'year') return;
+        const months = t.views.findIndex((v) => v.key === 'period');
+        if (months < 0) return;
+        const year = String(p.name);
+        const labels = t.views[months].rows.map((r) => String(r[0]));
+        const first = labels.findIndex((l) => l.startsWith(year + '-'));
+        if (first < 0) return;
+        let last = first;
+        while (last + 1 < labels.length && labels[last + 1].startsWith(year + '-')) last += 1;
+        time.view = months;
+        if (viewSelect) viewSelect.value = String(months);
+        timeEntry.draw();
+        timeEntry.chart.dispatchAction({ type: 'dataZoom', startValue: first, endValue: last });
+      });
     }
   }
 

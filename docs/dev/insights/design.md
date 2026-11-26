@@ -86,9 +86,11 @@ A different key setting for each command would break all of this: each run would
 other's results stale and replace them, so alternating the two commands would recompute
 the same pairs every time. That is why only budgets differ.
 
-**Not covered.** All the categories of a column: `max_categories` (30, the rest is
+**Not covered.** All the categories of a text column: `max_categories` (30, the rest is
 `other`) is a key setting and stays common. Raising it for everyone is a separate choice:
-it lengthens the Report tables and invalidates the stored results once.
+it lengthens the Report tables and invalidates the stored results once. A numeric
+category (a probability from 0 to 100) keeps every value it has, up to `max_distinct`,
+for both commands (Scan design 20.23).
 
 **Implementation.**
 
@@ -148,7 +150,7 @@ printed by the macro of `templates/insights_numeric.html`:
 | --- | --- | --- |
 | `02 / Key figures` | total, mean and median, quartiles, high outliers, completeness, distinct | Scan numeric block, `numeric_shape` |
 | `03 / Distribution` | histogram by equal widths, logarithmic and equal counts, with cumulative curve, median, mean, quartiles, fence at 1.5 IQR | `numeric_histogram`, `numeric_shape` |
-| `04 / By category` | mean, median, total or count per category, and the distribution inside the largest categories; up to 6 category columns ranked by the share of the variance they explain | `category_stats` (`partner` is the column) |
+| `04 / By category` | mean, median, total or count per category (every group of the result, in the order of the labels), and the distribution inside the 6 largest categories; up to 6 category columns ranked by the share of the variance they explain | `category_stats` (`partner` is the column) |
 | `05 / By date` | total, mean or count of the numbers by month, year, day of the week and hour of a date column, with a table per grouping; up to 6 date columns ranked by the share of the variance the periods explain | `date_stats` (`partner` is the column) |
 | `06 / Detailed tables` | every class of every histogram | same as 03 |
 
@@ -160,6 +162,13 @@ printed by the macro of `templates/insights_numeric.html`:
   charts from the JSON the page inlines once (`data-ins-data`), with the ECharts library
   pinned in `report_charts.ECHARTS`; without it a message points to the tables.
 - A column or a category column that masks or hides its values is never drawn.
+- A range slider under the axis selects part of a chart: always on the histograms, the
+  distribution inside the largest categories and the records per period, and on the
+  bars by category or by period beyond 30 or 40 of them. The table keeps every row.
+- **Log scale** switches the bars by category and by period to a logarithmic axis that
+  starts at the power of ten below the smallest bar; a figure of 0 or below has no bar.
+- A click on a bar of the view by year opens the view by month (it has the slider beyond 12
+  months) narrowed to the months of that year.
 
 ### 4.5 Date column page
 
@@ -218,5 +227,5 @@ other than blank lines.
 - The data of the charts comes from `analyses` of the profile (histograms, frequencies,
   periods), computed at render time.
 - More pairs per page: the candidate budgets of Insights (2.1). All the
-  categories of a column (`deep.stats.max_categories`, 30) are still open; raising them
-  would apply to the Report too.
+  categories of a text column (`deep.stats.max_categories`, 30) are still open; raising
+  them would apply to the Report too. A numeric category keeps all its values.

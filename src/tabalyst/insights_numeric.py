@@ -31,8 +31,6 @@ if TYPE_CHECKING:
 
 # Categories a page offers, ranked by the share of the variance they explain.
 MAX_DIMENSIONS = 6
-# Categories of a dimension the chart and its table list (the most frequent ones).
-MAX_GROUPS = 25
 # Categories whose distribution the second chart draws.
 TOP_GROUPS = 6
 
@@ -204,7 +202,6 @@ class Dimension:
     epsilon: str
     left_out: list[tuple[str, str]]
     groups: list[GroupRow]
-    more: int
 
 
 @dataclass(frozen=True, slots=True)
@@ -366,8 +363,9 @@ def dimension_views(
             for item, group in zip(result.categories.classes, result.groups, strict=False)
             if group.count
         ]
+        # Every group of the result: the chart can be zoomed on a range of them.
         groups.sort(key=lambda pair: -pair[1].count)
-        shown = natural_order(groups[:MAX_GROUPS], lambda pair: pair[0].label, lambda pair: pair[0].kind == "value")
+        shown = natural_order(groups, lambda pair: pair[0].label, lambda pair: pair[0].kind == "value")
         found = result.association
         excluded = result.excluded
         left_out = [
@@ -403,7 +401,6 @@ def dimension_views(
                     )
                     for item, group in shown
                 ],
-                more=len(groups) - len(shown),
             )
         )
         payload.append(

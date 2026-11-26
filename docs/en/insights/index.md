@@ -70,7 +70,9 @@ charts need it, see below):
   mean and the quartiles marked. Counts per class are exact.
 - **By category**: the mean, the median, the total or the count of the numbers for each
   value of the categories that explain them best, and how the numbers spread inside the
-  largest categories. It shows an association, not a cause.
+  six largest categories. A numeric category, such as a probability from 0 to 100, shows
+  every one of its values in order; a text category shows its 30 most frequent values
+  and `other`. It shows an association, not a cause.
 - **By date**: the total, the mean or the count of the numbers for each month, year,
   day of the week and hour of each date column of the file, with a table for each.
 - **Detailed tables**: every class of every histogram.
@@ -85,6 +87,14 @@ the first and last dates, a chart that can also draw the other date columns of t
 and how many records have both the date and each numeric column. It also adds
 **Numbers over time**: the total, the mean or the count of each numeric column of the
 file for each month, year, day of the week and hour of the date, with a table for each.
+
+A slider under a chart selects a range of it: a part of the histogram, of the
+distribution inside the categories, of a long list of categories or periods. The mouse
+wheel over the chart zooms as well. **Log scale** draws the bars by category or by date
+on a logarithmic axis, so that a total ten times larger than the others leaves the
+rest readable; a figure of 0 or below has no bar there, and keeps its row in the table.
+In the view by year, a click on a year opens the view by month on the twelve months of
+that year.
 
 The charts load Apache ECharts from a CDN, pinned to one version and checked by its
 hash; no data of the file leaves the page. Without the library, the tables stay.

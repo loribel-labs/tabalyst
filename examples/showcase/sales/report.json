@@ -12830,15 +12830,15 @@
         ]
       },
       "run": {
-        "started_at": "2026-11-26T13:07:51.901872Z",
-        "duration_seconds": 0.00014,
+        "started_at": "2026-11-26T17:33:21.371461Z",
+        "duration_seconds": 0.000168,
         "timings": {
           "reading": 0.0,
           "analysis": 0.0,
-          "other": 0.00014
+          "other": 0.000168
         },
         "workers": 1,
-        "peak_memory_bytes": 79974400,
+        "peak_memory_bytes": 80330752,
         "source_read": false,
         "source_verified": false,
         "records_read": 0,
@@ -16998,12 +16998,12 @@
     }
   },
   "report": {
-    "generated_at": "2026-11-26T13:07:51.962418Z",
+    "generated_at": "2026-11-26T17:33:21.454588Z",
     "generator": {
       "name": "tabalyst",
       "version": "0.8.1"
     },
-    "processing_seconds": 0.1058,
+    "processing_seconds": 0.136,
     "config": {
       "string_analysis": {
         "length_distribution_max_length": 50,

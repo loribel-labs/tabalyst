@@ -2,20 +2,37 @@
   "schema_version": "1.0",
   "executions": [
     {
-      "timestamp": "2026-11-26T13:07:48.631368Z",
+      "timestamp": "2026-11-26T17:56:47.886312Z",
       "tabalyst_version": "0.8.1",
       "source_file": "insurance-customers.csv",
       "html_file": "insights.html",
       "json_file": "insights.json",
       "rows": 3000,
       "columns": 34,
-      "analysis_seconds": 1.473,
-      "total_seconds": 3.768,
+      "analysis_seconds": 1.1167,
+      "total_seconds": 3.9737,
       "git": {
         "available": true,
-        "commit": "90d699ea109dcfc295cd9c89ff5920ac0efea84d",
+        "commit": "22364e644216c122f1b30fb284a51353b75d1aaa",
         "dirty": true,
-        "state": "90d699ea+working"
+        "state": "22364e64+working"
+      }
+    },
+    {
+      "timestamp": "2026-11-26T18:40:41.046778Z",
+      "tabalyst_version": "0.8.1",
+      "source_file": "insurance-customers.csv",
+      "html_file": "insights.html",
+      "json_file": "insights.json",
+      "rows": 3000,
+      "columns": 34,
+      "analysis_seconds": 1.1587,
+      "total_seconds": 4.0183,
+      "git": {
+        "available": true,
+        "commit": "22364e644216c122f1b30fb284a51353b75d1aaa",
+        "dirty": true,
+        "state": "22364e64+working"
       }
     }
   ]

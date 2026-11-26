@@ -225,3 +225,5 @@ numeric column, the count, extremes, sum, mean, spread and signs of the numbers 
 (or year), day of the week and hour, with the rows left out. The second pass settings in
 `analyses.deep.settings` gain `date_stats` (`max_candidates`, `max_months`,
 `automatic_pairs`) and `stats.list_unassociated`, and the plan gains `relations.date_stats`.
+A `category_stats` result of a numeric category has a group for each of its values, up to
+`deep.stats.max_distinct`, instead of its 30 most frequent values and `other`.

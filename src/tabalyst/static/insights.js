@@ -48,6 +48,19 @@
     tooltip: { confine: true, backgroundColor: c.panel, borderColor: c.line, textStyle: { color: c.text, fontSize: 12 } },
   });
   const axisText = (c) => ({ color: c.faint, fontFamily: c.mono, fontSize: 10 });
+  // A slider under the axis that selects a range of it, with the wheel and a drag inside.
+  const zoom = () => [{ type: 'inside' }, { type: 'slider', bottom: 10, height: 18 }];
+  // Beyond this many categories, bars and labels stop being readable at once.
+  const ZOOM_FROM = 30;
+  // A logarithmic axis cannot place 0 or a negative figure: that bar is left out of the
+  // chart, never of the tooltip or the table.
+  const onScale = (log, values) => (log ? values.map((v) => (v > 0 ? v : null)) : values);
+  // On a log axis the bars start at the power of ten below the smallest one, not at 1.
+  const valueAxis = (c, log) => ({ type: log ? 'log' : 'value', min: log ? (v) => 10 ** Math.floor(Math.log10(v.min)) : undefined, axisLabel: { ...axisText(c), formatter: compact }, splitLine: { lineStyle: { color: c.line } } });
+  const pressToggle = (selector, state, key, redraw) => {
+    const b = document.querySelector(selector);
+    if (b) b.addEventListener('click', () => { state[key] = !state[key]; b.setAttribute('aria-pressed', String(state[key])); redraw(); });
+  };
 
   const entries = [];
   const mount = (selector, build) => {
@@ -124,7 +137,7 @@
         return '[' + fmt(from, 2) + ', ' + fmt(to, 2) + ')<br>' + fmt(count) + ' values, ' + pct(count, total) + '<br>Cumulative ' + cum.toFixed(2) + '%';
       } },
       legend: { top: 4, textStyle: { color: c.text2 }, data: series.filter((s) => s.name !== 'Marks').map((s) => s.name) },
-      dataZoom: [{ type: 'inside' }, { type: 'slider', bottom: 10, height: 18 }],
+      dataZoom: zoom(),
       xAxis: { type: logX ? 'log' : 'value', min: lo, max: hi, axisLabel: { ...axisText(c), formatter: compact, hideOverlap: true }, axisLine: { lineStyle: { color: c.strong } }, splitLine: { show: logX, lineStyle: { color: c.line } } },
       yAxis: [
         { type: hist.ylog ? 'log' : 'value', min: hist.ylog ? 1 : 0, name: 'Values', nameTextStyle: { color: c.faint }, axisLabel: { ...axisText(c), formatter: compact }, splitLine: { lineStyle: { color: c.line } } },
@@ -154,7 +167,7 @@
   }
 
   // --- By category ----------------------------------------------------------------------
-  const cat = { idx: 0, metric: 'mean' };
+  const cat = { idx: 0, metric: 'mean', ylog: false };
   const dim = () => D.dimensions[cat.idx];
   const catBar = (c) => {
     const d = dim();
@@ -162,27 +175,30 @@
     const metric = cat.metric;
     const volume = metric === 'sum' || metric === 'count';
     const names = { sum: 'Total', count: 'Numbers' };
+    const long = groups.length > ZOOM_FROM;
     return {
       ...base(c),
-      grid: { left: 72, right: 20, top: 40, bottom: 56 },
+      grid: { left: 72, right: 20, top: 40, bottom: long ? 84 : 56 },
       tooltip: { ...base(c).tooltip, trigger: 'axis', axisPointer: { type: 'shadow' }, formatter: (items) => {
         const g = groups[items[0].dataIndex];
         return '<b>' + g.label + '</b><br>' + fmt(g.count) + ' numbers, ' + pct(g.count, d.counted) + '<br>Total ' + fmt(g.sum, 2) + '<br>Mean ' + fmt(g.mean, 2) + '<br>Median (est.) ' + fmt(g.median, 2) + '<br>Min ' + fmt(g.min, 2) + ', max ' + fmt(g.max, 2);
       } },
       legend: { top: 4, textStyle: { color: c.text2 } },
-      xAxis: { type: 'category', data: groups.map((g) => g.label), axisLabel: { ...axisText(c), rotate: groups.length > 8 ? 35 : 0, interval: 0 }, axisLine: { lineStyle: { color: c.strong } } },
-      yAxis: { type: 'value', axisLabel: { ...axisText(c), formatter: compact }, splitLine: { lineStyle: { color: c.line } } },
+      dataZoom: long ? zoom() : [],
+      xAxis: { type: 'category', data: groups.map((g) => g.label), axisLabel: { ...axisText(c), rotate: groups.length > 8 ? 35 : 0, interval: long ? 'auto' : 0, hideOverlap: long }, axisLine: { lineStyle: { color: c.strong } } },
+      yAxis: valueAxis(c, cat.ylog),
       series: volume
-        ? [{ name: names[metric], type: 'bar', data: groups.map((g) => (metric === 'sum' ? g.sum : g.count)), itemStyle: { color: c.a, borderRadius: [3, 3, 0, 0] } }]
+        ? [{ name: names[metric], type: 'bar', data: onScale(cat.ylog, groups.map((g) => (metric === 'sum' ? g.sum : g.count))), itemStyle: { color: c.a, borderRadius: [3, 3, 0, 0] } }]
         : [
-          { name: 'Mean', type: 'bar', data: groups.map((g) => g.mean), itemStyle: { color: c.a, borderRadius: [3, 3, 0, 0] } },
-          { name: 'Median (est.)', type: 'bar', data: groups.map((g) => g.median), itemStyle: { color: c.c, borderRadius: [3, 3, 0, 0] } },
+          { name: 'Mean', type: 'bar', data: onScale(cat.ylog, groups.map((g) => g.mean)), itemStyle: { color: c.a, borderRadius: [3, 3, 0, 0] } },
+          { name: 'Median (est.)', type: 'bar', data: onScale(cat.ylog, groups.map((g) => g.median)), itemStyle: { color: c.c, borderRadius: [3, 3, 0, 0] } },
         ],
     };
   };
   const catDist = (c) => {
     const d = dim();
-    const top = d.groups.filter((g) => g.kind === 'value').slice(0, 6);
+    // The groups come in the order of their labels: the largest are found by count.
+    const top = d.groups.filter((g) => g.kind === 'value').slice().sort((x, y) => y.count - x.count).slice(0, 6);
     const colors = [c.a, c.b, c.c, c.d, c.e, c.f];
     let last = 0;
     top.forEach((g) => g.counts.forEach((n, i) => { if (n > 0 && i > last) last = i; }));
@@ -191,10 +207,12 @@
     for (let i = 0; i < limit; i += 1) labels.push(compact(d.edges[i]) + ' to ' + compact(d.edges[i + 1]));
     return {
       ...base(c),
-      grid: { left: 52, right: 16, top: 40, bottom: 64 },
+      grid: { left: 52, right: 16, top: 40, bottom: 92 },
       tooltip: { ...base(c).tooltip, trigger: 'axis', valueFormatter: (v) => (v == null ? '-' : v.toFixed(2) + '%') },
       legend: { top: 4, textStyle: { color: c.text2 } },
-      xAxis: { type: 'category', data: labels, axisLabel: { ...axisText(c), rotate: 25, interval: Math.max(0, Math.floor(limit / 8) - 1) }, axisLine: { lineStyle: { color: c.strong } } },
+      // The classes span the whole range of the column: the slider narrows it to the bulk.
+      dataZoom: zoom(),
+      xAxis: { type: 'category', data: labels, axisLabel: { ...axisText(c), rotate: 25, hideOverlap: true }, axisLine: { lineStyle: { color: c.strong } } },
       yAxis: { type: 'value', axisLabel: { ...axisText(c), formatter: '{value}%' }, splitLine: { lineStyle: { color: c.line } } },
       series: top.map((g, i) => ({ name: g.label, type: 'line', smooth: true, symbol: 'none', lineStyle: { width: 2, color: colors[i % colors.length] }, itemStyle: { color: colors[i % colors.length] }, data: g.counts.slice(0, limit).map((n) => +(100 * n / g.count).toFixed(2)) })),
     };
@@ -206,6 +224,7 @@
     const m = document.querySelector('[data-cat-metric]');
     if (d) d.addEventListener('change', (e) => { cat.idx = Number(e.target.value); if (bar) bar.draw(); if (dist) dist.draw(); });
     if (m) m.addEventListener('change', (e) => { cat.metric = e.target.value; if (bar) bar.draw(); });
+    pressToggle('[data-cat-ylog]', cat, 'ylog', () => { if (bar) bar.draw(); });
   }
 
   // --- Over time ------------------------------------------------------------------------
@@ -219,7 +238,7 @@
         tooltip: { ...base(c).tooltip, trigger: 'axis', valueFormatter: (v) => (v == null ? '-' : fmt(v) + ' records') },
         // The column itself is drawn; the other date columns wait in the legend.
         legend: { top: 4, textStyle: { color: c.text2 }, selected: Object.fromEntries(D.series.map((s, i) => [s.display, i === 0])) },
-        dataZoom: [{ type: 'inside' }, { type: 'slider', bottom: 10, height: 18 }],
+        dataZoom: zoom(),
         xAxis: { type: 'category', data: periods, axisLabel: { ...axisText(c), hideOverlap: true }, axisLine: { lineStyle: { color: c.strong } } },
         yAxis: { type: 'value', name: 'Records', nameTextStyle: { color: c.faint }, axisLabel: { ...axisText(c), formatter: compact }, splitLine: { lineStyle: { color: c.line } } },
         series: D.series.map((s, i) => {
@@ -233,7 +252,7 @@
   // --- Numbers by part of a date --------------------------------------------------------
   // Each row of a view is [label, count, sum, mean, min, max], in the order of the table.
   if (D.timelines && D.timelines.length) {
-    const time = { idx: 0, view: 0, metric: 'sum' };
+    const time = { idx: 0, view: 0, metric: 'sum', ylog: false };
     const viewSelect = document.querySelector('[data-time-view]');
     const fillViews = () => {
       if (!viewSelect) return;
@@ -255,19 +274,22 @@
       const rows = view.rows;
       const column = { count: 1, sum: 2, mean: 3 }[time.metric];
       const names = { count: 'Numbers', sum: 'Total', mean: 'Mean' };
-      const long = rows.length > 40;
+      // The months of a long file get the slider, so that a year opened from its bar fits.
+      const long = rows.length > 40 || (view.key === 'period' && t.granularity === 'month' && rows.length > 12);
+      const opens = view.key === 'year' && t.views.some((v) => v.key === 'period');
       return {
         ...base(c),
         grid: { left: 72, right: 20, top: 40, bottom: long ? 72 : 48 },
         tooltip: { ...base(c).tooltip, trigger: 'axis', axisPointer: { type: 'shadow' }, formatter: (items) => {
           const r = rows[items[0].dataIndex];
-          return '<b>' + r[0] + '</b><br>' + fmt(r[1]) + ' numbers, ' + pct(r[1], t.counted) + '<br>Total ' + fmt(r[2], 2) + '<br>Mean ' + fmt(r[3], 2) + '<br>Min ' + fmt(r[4], 2) + ', max ' + fmt(r[5], 2);
+          return '<b>' + r[0] + '</b><br>' + fmt(r[1]) + ' numbers, ' + pct(r[1], t.counted) + '<br>Total ' + fmt(r[2], 2) + '<br>Mean ' + fmt(r[3], 2) + '<br>Min ' + fmt(r[4], 2) + ', max ' + fmt(r[5], 2) + (opens ? '<br><i>Click to see its months</i>' : '');
         } },
         legend: { top: 4, textStyle: { color: c.text2 } },
-        dataZoom: long ? [{ type: 'inside' }, { type: 'slider', bottom: 10, height: 18 }] : [],
+        dataZoom: long ? zoom() : [],
         xAxis: { type: 'category', data: rows.map((r) => r[0]), axisLabel: { ...axisText(c), hideOverlap: true }, axisLine: { lineStyle: { color: c.strong } } },
-        yAxis: { type: 'value', axisLabel: { ...axisText(c), formatter: compact }, splitLine: { lineStyle: { color: c.line } } },
-        series: [{ name: names[time.metric] + ' of ' + t.display, type: 'bar', data: rows.map((r) => r[column]), itemStyle: { color: time.metric === 'mean' ? c.c : c.a, borderRadius: [3, 3, 0, 0] } }],
+        yAxis: valueAxis(c, time.ylog),
+        // The numbers are the column of a numeric page, the other column of a date page.
+        series: [{ name: names[time.metric] + ' of ' + (D.histograms ? D.name : t.display), type: 'bar', cursor: opens ? 'pointer' : 'default', data: onScale(time.ylog, rows.map((r) => r[column])), itemStyle: { color: time.metric === 'mean' ? c.c : c.a, borderRadius: [3, 3, 0, 0] } }],
       };
     };
     const timeEntry = mount('[data-chart="time-num"]', timeOption);
@@ -277,6 +299,24 @@
       if (dimSelect) dimSelect.addEventListener('change', (e) => { time.idx = Number(e.target.value); fillViews(); timeEntry.draw(); });
       if (viewSelect) viewSelect.addEventListener('change', (e) => { time.view = Number(e.target.value); timeEntry.draw(); });
       if (metric) metric.addEventListener('change', (e) => { time.metric = e.target.value; timeEntry.draw(); });
+      pressToggle('[data-time-ylog]', time, 'ylog', () => timeEntry.draw());
+      // A year opens the view by month, narrowed to the months of that year.
+      timeEntry.chart.on('click', (p) => {
+        const t = D.timelines[time.idx];
+        if (t.views[time.view].key !== 'year') return;
+        const months = t.views.findIndex((v) => v.key === 'period');
+        if (months < 0) return;
+        const year = String(p.name);
+        const labels = t.views[months].rows.map((r) => String(r[0]));
+        const first = labels.findIndex((l) => l.startsWith(year + '-'));
+        if (first < 0) return;
+        let last = first;
+        while (last + 1 < labels.length && labels[last + 1].startsWith(year + '-')) last += 1;
+        time.view = months;
+        if (viewSelect) viewSelect.value = String(months);
+        timeEntry.draw();
+        timeEntry.chart.dispatchAction({ type: 'dataZoom', startValue: first, endValue: last });
+      });
     }
   }
 

@@ -72,6 +72,22 @@ class _Number:
     usable: int = 0
 
 
+def stats_categories(facts: FieldFacts, settings: StatsSettings) -> int:
+    """How many values of a category get a group of their own. A numeric category
+    whose values the Scan lists in full keeps every one of them, so that its numbers
+    read as a scale (a probability from 0 to 100) with no ``other``; any other
+    category keeps its ``max_categories`` most frequent values. The count is a
+    parameter of the pair, so part of the key of its result."""
+    distinct = facts.frequencies_distinct or 0
+    if (
+        facts.technical_type in NUMERIC_TYPES
+        and not facts.frequencies_truncated
+        and distinct <= settings.max_distinct
+    ):
+        return max(settings.max_categories, distinct)
+    return settings.max_categories
+
+
 def explore_pair(
     codes: Sequence[int],
     floats: Sequence[float | None],
@@ -131,7 +147,10 @@ def explore_dataset(
         reason = category_state(item)
         if reason is None:
             coder, reason = category_coder(
-                reader, results[item.field], settings.max_categories, settings.max_distinct
+                reader,
+                results[item.field],
+                stats_categories(item, settings),
+                settings.max_distinct,
             )
             if coder is not None:
                 categories.append(_Category(item, coder))
@@ -285,7 +304,10 @@ def explicit_proposal(
     if reason in (None, IDENTIFIER, NEAR_UNIQUE):
         # A request may name an identifier as category: it is asked for.
         coder, reason = category_coder(
-            reader, results[category.field], settings.max_categories, settings.max_distinct
+            reader,
+            results[category.field],
+            stats_categories(category, settings),
+            settings.max_distinct,
         )
     if reason is None:
         if number.technical_type not in NUMERIC_TYPES:
