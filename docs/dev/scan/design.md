@@ -5157,12 +5157,15 @@ times the score (reason `exploratory_correlation_ratio`) and the planner picks b
 `tabalyst insights` sets it (Insights design 2.1): with few sample rows per group, the correction brings a weak link of
 the whole file to 0. It is not part of the key of a result.
 
-**Every value of a numeric category.** A category whose type is `integer` or `number` and whose values the Scan
-lists in full (frequencies not truncated, at most `max_distinct`) keeps every one of them: `stats_categories` gives
+**Every value of a category listed in full.** A category whose values the Scan lists in full (frequencies not
+truncated, at most `max_distinct`, 100) keeps every one of them, whatever its type: `stats_categories` gives
 `max(max_categories, distinct)` and the planner writes it in the parameter `max_categories` of the pair, the
 exploration and the estimate use it too. A probability from 0 to 100, a score or a number of children then reads as a
-scale, with no `other`. Any other category keeps its `max_categories` most frequent values. The count is a parameter,
-so part of the key: Report and Insights compute the same groups and share them.
+scale, and a city of 70 values has a bar each on the pages of Insights, with no `other`. The bound is that of a
+category (`max_distinct` groups of `bins` counts each, counted by the memory estimate); Report prints at most 25 groups
+of a result, so its tables keep their length. A category the Scan does not list in full keeps its `max_categories`
+most frequent values. The count is a parameter, so part of the key: Report and Insights compute the same groups and
+share them.
 
 **Executor (`secondpass/stats.py`).** The category goes through the `CodeFeed` of 20.13 (key `category:<max_categories>`,
 shared with the tables) and the number through the `ColumnFeed` of 20.12 (key `number`, shared with the correlations), so

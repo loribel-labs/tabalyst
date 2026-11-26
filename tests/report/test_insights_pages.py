@@ -118,7 +118,7 @@ def test_numeric_page_lists_every_value_of_a_numeric_category(tmp_path):
 
     assert generate_insights([source]).succeeded
     page = (tmp_path / "levels.insights" / "col-02-amount.html").read_text(encoding="utf-8")
-    # Every level has a row, beyond the 30 most frequent values of a text category.
+    # Every level has a row, beyond the 30 of `max_categories`.
     assert '<code>level</code><span class="n">(40 categories)</span>' in page
     assert "<code>39</code>" in page
     assert "other</code>" not in page
@@ -128,6 +128,25 @@ def test_numeric_page_lists_every_value_of_a_numeric_category(tmp_path):
     assert "<figcaption class=\"subh\" data-cat-bar-title>Mean and median of amount by level</figcaption>" in page
     assert "Distribution of amount inside each value of level (% of the value)" in page
     assert "The numbers of <code>amount</code> for each value of <code data-cat-other>level</code>" in page
+
+
+def test_text_category_page_lists_every_value_and_offers_the_largest_first(tmp_path):
+    source = tmp_path / "towns.csv"
+    with source.open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.writer(handle)
+        writer.writerow(["town", "amount"])
+        for n in range(2_000):
+            writer.writerow([f"town {n % 40:02d}", (n % 40) * 10 + n % 7])
+
+    assert generate_insights([source]).succeeded
+    page = (tmp_path / "towns.insights" / "col-01-town.html").read_text(encoding="utf-8")
+    # The Scan lists the 40 towns in full: each has its bar and its row, no `other`.
+    assert '<span class="n">(40 categories)</span>' in page
+    assert "<code>town 39</code>" in page
+    assert "other</code>" not in page
+    # The bars come in the order of the names; a button sorts them by the measure.
+    assert 'data-cat-sort aria-pressed="false"' in page
+    assert ">Largest first</button>" in page
 
 
 def test_a_numeric_column_that_is_also_a_category_gets_a_section_of_its_own(tmp_path):

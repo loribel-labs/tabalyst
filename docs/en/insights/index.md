@@ -73,10 +73,16 @@ charts need it, see below):
   value. Up to 20 values, each has a color, the same on both charts; beyond, the bars
   are one color and the spread is drawn for the 20 largest values
   ([`insights.charts`](../reference/configuration.md#insights-settings)). The legend
-  stays when it fits on one line; otherwise the names show on hover. The titles name the
-  columns and the measure shown. A numeric category, such as a probability from 0 to 100, shows
-  every one of its values in order; a text category shows its 30 most frequent values
-  and `other`. The spread of a number with few values, such as a rating from 3.0 to
+  stays when it fits on one line; otherwise **Legend** opens it in a box you can move.
+  Hovering a bar or a legend entry brings out its curve; clicking one hides or shows the
+  curve, and the bars of a hidden curve fade. The titles name the columns and the
+  measure shown. A category with up to 100 values, such as a city or a probability
+  from 0 to 100, has a bar for every value, a numeric one in order; a category with
+  more values shows its 30 most frequent values and `other`. When the names of the
+  bars do not all fit, they are hidden: narrow the slider under the chart until they
+  show, or hover a bar to read its name. The bars come in the order of the names or
+  values; **Largest first** sorts them by the measure shown, the mean for **Mean and
+  median**. The spread of a number with few values, such as a rating from 3.0 to
   5.0, is drawn value by value. It shows an association, not a cause.
 - **By date**: the total, the mean or the count of the numbers for each month, year,
   day of the week and hour of each date column of the file, with a table for each.
@@ -96,7 +102,8 @@ and how many records have both the date and each numeric column. It also adds
 file for each month, year, day of the week and hour of the date, with a table for each.
 
 A slider under a chart selects a range of it: a part of the histogram, of the
-distribution inside the categories, of a long list of categories or periods. The mouse
+distribution inside the categories, of a list of categories too long for their names
+or of a long list of periods. The mouse
 wheel over the chart zooms as well. **Log scale** draws the bars by category or by date
 on a logarithmic axis, so that a total ten times larger than the others leaves the
 rest readable; a figure of 0 or below has no bar there, and keeps its row in the table.

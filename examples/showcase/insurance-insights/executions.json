@@ -2,105 +2,20 @@
   "schema_version": "1.0",
   "executions": [
     {
-      "timestamp": "2026-11-26T17:56:47.886312Z",
+      "timestamp": "2026-11-26T20:04:24.448203Z",
       "tabalyst_version": "0.8.1",
       "source_file": "insurance-customers.csv",
       "html_file": "insights.html",
       "json_file": "insights.json",
       "rows": 3000,
       "columns": 34,
-      "analysis_seconds": 1.1167,
-      "total_seconds": 3.9737,
+      "analysis_seconds": 1.4709,
+      "total_seconds": 4.2324,
       "git": {
         "available": true,
-        "commit": "22364e644216c122f1b30fb284a51353b75d1aaa",
+        "commit": "b14c948e5f9dfd069c55ab730a49ec752707f040",
         "dirty": true,
-        "state": "22364e64+working"
-      }
-    },
-    {
-      "timestamp": "2026-11-26T18:40:41.046778Z",
-      "tabalyst_version": "0.8.1",
-      "source_file": "insurance-customers.csv",
-      "html_file": "insights.html",
-      "json_file": "insights.json",
-      "rows": 3000,
-      "columns": 34,
-      "analysis_seconds": 1.1587,
-      "total_seconds": 4.0183,
-      "git": {
-        "available": true,
-        "commit": "22364e644216c122f1b30fb284a51353b75d1aaa",
-        "dirty": true,
-        "state": "22364e64+working"
-      }
-    },
-    {
-      "timestamp": "2026-11-26T18:51:03.772243Z",
-      "tabalyst_version": "0.8.1",
-      "source_file": "insurance-customers.csv",
-      "html_file": "insights.html",
-      "json_file": "insights.json",
-      "rows": 3000,
-      "columns": 34,
-      "analysis_seconds": 1.1173,
-      "total_seconds": 3.8353,
-      "git": {
-        "available": true,
-        "commit": "d97ce5fd12b1c17bb42d7f3531a77472b77c6a22",
-        "dirty": true,
-        "state": "d97ce5fd+working"
-      }
-    },
-    {
-      "timestamp": "2026-11-26T18:56:45.194979Z",
-      "tabalyst_version": "0.8.1",
-      "source_file": "insurance-customers.csv",
-      "html_file": "insights.html",
-      "json_file": "insights.json",
-      "rows": 3000,
-      "columns": 34,
-      "analysis_seconds": 1.059,
-      "total_seconds": 3.5232,
-      "git": {
-        "available": true,
-        "commit": "d97ce5fd12b1c17bb42d7f3531a77472b77c6a22",
-        "dirty": true,
-        "state": "d97ce5fd+working"
-      }
-    },
-    {
-      "timestamp": "2026-11-26T19:13:23.652843Z",
-      "tabalyst_version": "0.8.1",
-      "source_file": "insurance-customers.csv",
-      "html_file": "insights.html",
-      "json_file": "insights.json",
-      "rows": 3000,
-      "columns": 34,
-      "analysis_seconds": 1.0943,
-      "total_seconds": 3.6902,
-      "git": {
-        "available": true,
-        "commit": "d97ce5fd12b1c17bb42d7f3531a77472b77c6a22",
-        "dirty": true,
-        "state": "d97ce5fd+working"
-      }
-    },
-    {
-      "timestamp": "2026-11-26T19:29:30.749964Z",
-      "tabalyst_version": "0.8.1",
-      "source_file": "insurance-customers.csv",
-      "html_file": "insights.html",
-      "json_file": "insights.json",
-      "rows": 3000,
-      "columns": 34,
-      "analysis_seconds": 1.0479,
-      "total_seconds": 3.4856,
-      "git": {
-        "available": true,
-        "commit": "13796f8108b866f98fb6f17549f63c815550b016",
-        "dirty": true,
-        "state": "13796f81+working"
+        "state": "b14c948e+working"
       }
     }
   ]

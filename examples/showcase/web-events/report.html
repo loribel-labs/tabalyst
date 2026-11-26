@@ -632,7 +632,24 @@ td.ex .tip.show{display:block}
 .chart-tools[hidden]{display:none}
 .chart-tools label{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--text-2)}
 .chart-tools select{font:inherit;color:var(--text);background:var(--s1);border:1px solid var(--line-strong);border-radius:var(--r-sm);padding:6px 8px;min-height:36px;max-width:100%}
-.chart-fig{margin:8px 0 0;min-width:0}
+.chart-fig{position:relative;margin:8px 0 0;min-width:0}
+/* The legend of many curves: a button over the chart and a box the reader can move. */
+.ins-legend-btn{position:absolute;right:8px;z-index:2;min-height:28px;padding:4px 10px;font-size:12px}
+.ins-legend-btn[hidden]{display:none}
+.ins-legend{position:absolute;z-index:3;width:240px;max-width:calc(100% - 16px);display:flex;flex-direction:column;
+  border:1px solid var(--line-strong);border-radius:var(--r-md);background:var(--g-card),var(--s2);box-shadow:var(--hl),0 30px 60px rgba(0,0,0,.35);color:var(--text);font-size:12.5px}
+:root[data-theme="light"] .ins-legend{background:#FFFFFF;box-shadow:var(--hl),0 18px 40px rgba(5,0,50,.14)}
+.ins-legend[hidden]{display:none}
+.ins-legend .fm-handle{justify-content:space-between;padding:0 4px 0 12px}
+.ins-legend-x{border:0;background:none;color:var(--text-2);font-size:16px;line-height:1;cursor:pointer;padding:4px 6px;border-radius:var(--r-xs)}
+.ins-legend-x:hover{color:var(--text);background:var(--s3)}
+.ins-legend ul{list-style:none;margin:0;padding:6px;max-height:260px;overflow:auto}
+.ins-legend li button{display:flex;align-items:center;gap:8px;width:100%;padding:5px 8px;border:0;border-radius:var(--r-xs);background:none;color:var(--text);font:inherit;text-align:left;cursor:pointer}
+.ins-legend li button:hover{background:var(--s3)}
+.ins-legend li button[aria-pressed="false"]{color:var(--text-3);text-decoration:line-through}
+.ins-legend li button[aria-pressed="false"] .sw{opacity:.3}
+.ins-legend .sw{flex:0 0 auto;width:12px;height:12px;border-radius:3px}
+.ins-legend-hint{margin:0;padding:6px 12px 8px;border-top:1px solid var(--line);color:var(--text-3);font-size:11.5px}
 .chart{width:100%;min-height:0}
 .chart-msg{margin:8px 0;padding:12px 14px;border:1px dashed var(--line-strong);border-radius:var(--r-md);font-size:13px;color:var(--text-2)}
 .chart-msg[hidden]{display:none}
@@ -1115,7 +1132,7 @@ h3.rcard-title,h4.rcard-title{font-family:var(--f-body)}
   <div class="main">
     
     <div class="ds" data-ds="0">
-    <header class="rhead"><div class="wrap"><p class="eyebrow">Dataset report</p><div class="rhead-top"><div><h1>web-events<span class="ext">.jsonl</span></h1><ul class="facts"><li><b>JSONL</b></li><li>Dataset <code>$[]</code></li><li><b>300</b> records</li><li><b>14</b> fields</li><li>68.0 KB</li><li>utf-8</li></ul></div><div class="gen"><span class="badge"><i aria-hidden="true"></i>Analysis complete · 0.39 s</span><time datetime="2026-11-26T17:33:24.163374+00:00">2026-11-26 17:33 UTC</time></div></div></div></header>
+    <header class="rhead"><div class="wrap"><p class="eyebrow">Dataset report</p><div class="rhead-top"><div><h1>web-events<span class="ext">.jsonl</span></h1><ul class="facts"><li><b>JSONL</b></li><li>Dataset <code>$[]</code></li><li><b>300</b> records</li><li><b>14</b> fields</li><li>68.0 KB</li><li>utf-8</li></ul></div><div class="gen"><span class="badge"><i aria-hidden="true"></i>Analysis complete · 0.41 s</span><time datetime="2026-11-26T20:04:30.975271+00:00">2026-11-26 20:04 UTC</time></div></div></div></header>
     <main id="content" class="wrap content" tabindex="-1">
 <section class="panel" id="overview" aria-labelledby="overview-h"><div class="phead"><div><p class="eyebrow">01 / Overview</p><h2 id="overview-h">Dataset overview</h2><p>Size, completeness and the main signal to check first.</p></div><button type="button" class="collapse" aria-expanded="true" aria-controls="overview-b" aria-label="Collapse Dataset overview" data-name="Dataset overview"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 5l4 4 4-4"/></svg></button></div><div class="pbody" id="overview-b">
 <dl class="metrics"><div class="metric"><dt>Rows</dt><dd><span class="v">300</span><span class="s">No empty rows</span></dd></div><div class="metric"><dt>Columns</dt><dd><span class="v">14</span><span class="s">4,350 cells analyzed</span></dd></div><div class="metric attn"><dt>Missing cells</dt><dd><span class="v">28.05<small>%</small></span><span class="s">1,220 cells</span></dd></div><div class="metric"><dt>Duplicate rows</dt><dd><span class="v">0</span><span class="s">Beyond the first occurrence</span></dd></div></dl>

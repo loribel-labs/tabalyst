@@ -633,7 +633,24 @@ td.ex .tip.show{display:block}
 .chart-tools[hidden]{display:none}
 .chart-tools label{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--text-2)}
 .chart-tools select{font:inherit;color:var(--text);background:var(--s1);border:1px solid var(--line-strong);border-radius:var(--r-sm);padding:6px 8px;min-height:36px;max-width:100%}
-.chart-fig{margin:8px 0 0;min-width:0}
+.chart-fig{position:relative;margin:8px 0 0;min-width:0}
+/* The legend of many curves: a button over the chart and a box the reader can move. */
+.ins-legend-btn{position:absolute;right:8px;z-index:2;min-height:28px;padding:4px 10px;font-size:12px}
+.ins-legend-btn[hidden]{display:none}
+.ins-legend{position:absolute;z-index:3;width:240px;max-width:calc(100% - 16px);display:flex;flex-direction:column;
+  border:1px solid var(--line-strong);border-radius:var(--r-md);background:var(--g-card),var(--s2);box-shadow:var(--hl),0 30px 60px rgba(0,0,0,.35);color:var(--text);font-size:12.5px}
+:root[data-theme="light"] .ins-legend{background:#FFFFFF;box-shadow:var(--hl),0 18px 40px rgba(5,0,50,.14)}
+.ins-legend[hidden]{display:none}
+.ins-legend .fm-handle{justify-content:space-between;padding:0 4px 0 12px}
+.ins-legend-x{border:0;background:none;color:var(--text-2);font-size:16px;line-height:1;cursor:pointer;padding:4px 6px;border-radius:var(--r-xs)}
+.ins-legend-x:hover{color:var(--text);background:var(--s3)}
+.ins-legend ul{list-style:none;margin:0;padding:6px;max-height:260px;overflow:auto}
+.ins-legend li button{display:flex;align-items:center;gap:8px;width:100%;padding:5px 8px;border:0;border-radius:var(--r-xs);background:none;color:var(--text);font:inherit;text-align:left;cursor:pointer}
+.ins-legend li button:hover{background:var(--s3)}
+.ins-legend li button[aria-pressed="false"]{color:var(--text-3);text-decoration:line-through}
+.ins-legend li button[aria-pressed="false"] .sw{opacity:.3}
+.ins-legend .sw{flex:0 0 auto;width:12px;height:12px;border-radius:3px}
+.ins-legend-hint{margin:0;padding:6px 12px 8px;border-top:1px solid var(--line);color:var(--text-3);font-size:11.5px}
 .chart{width:100%;min-height:0}
 .chart-msg{margin:8px 0;padding:12px 14px;border:1px dashed var(--line-strong);border-radius:var(--r-md);font-size:13px;color:var(--text-2)}
 .chart-msg[hidden]{display:none}
@@ -1130,6 +1147,7 @@ h3.rcard-title,h4.rcard-title{font-family:var(--f-body)}
   <div class="toolbar chart-tools" data-cat-tools hidden>
     <label>Numbers <select data-cat-dim><option value="0">montant_reclamation (1.6% of the variance)</option><option value="1">appartement (0.4% of the variance)</option><option value="2">prime_annuelle (0.2% of the variance)</option><option value="3">numero_voie (0.2% of the variance)</option></select></label>
     <label>Measure <select data-cat-metric><option value="mean">Mean and median</option><option value="sum">Total</option><option value="count">Number of values</option></select></label>
+    <button type="button" class="btn" data-cat-sort aria-pressed="false" title="Bars by the measure, largest first; otherwise by name or value">Largest first</button>
     <button type="button" class="btn" data-cat-ylog aria-pressed="false">Log scale</button>
   </div>
   <div class="ins-two">
@@ -1226,8 +1244,44 @@ h3.rcard-title,h4.rcard-title{font-family:var(--f-body)}
   const axisText = (c) => ({ color: c.faint, fontFamily: c.mono, fontSize: 10 });
   // A slider under the axis that selects a range of it, with the wheel and a drag inside.
   const zoom = () => [{ type: 'inside' }, { type: 'slider', bottom: 10, height: 18 }];
-  // Beyond this many categories, bars and labels stop being readable at once.
-  const ZOOM_FROM = 30;
+  // The names under the bars by category: all of them or none. A name cannot be guessed
+  // from its neighbours as a date can, so a label skipped to avoid an overlap would leave
+  // bars unnamed among named ones. They show when every bar in view has room for its
+  // name, level or at an angle, and the slider narrows the view until it does; the
+  // tooltip names a bar either way.
+  const BAR_GRID = { left: 72, right: 20 };
+  const LABEL_MAX = 120; // A longer name is cut with an ellipsis; the tooltip has it whole.
+  const ANGLE = 35;
+  // At an angle, neighbouring names are slot * sin(angle) apart: 10px text needs 12.
+  const ANGLED_SLOT = 12 / Math.sin(ANGLE * Math.PI / 180);
+  const labelPlan = (el, labels, c) => {
+    const slot = (el.clientWidth - BAR_GRID.left - BAR_GRID.right) / Math.max(1, labels.length);
+    let widest = LABEL_MAX;
+    if (ruler) {
+      ruler.font = '10px ' + c.mono;
+      widest = Math.min(LABEL_MAX, Math.max(0, ...labels.map((l) => ruler.measureText(String(l)).width)));
+    }
+    if (slot >= widest + 8) return { show: true, rotate: 0, depth: 20 };
+    if (slot >= ANGLED_SLOT) return { show: true, rotate: ANGLE, depth: Math.ceil(widest * Math.sin(ANGLE * Math.PI / 180)) + 16 };
+    return { show: false, rotate: 0, depth: 20 };
+  };
+  // The bars in view, as indexes: the whole axis, or the range of its slider.
+  const inView = (chart, count) => {
+    const z = chart ? (chart.getOption().dataZoom || [])[0] : null;
+    if (!z) return [0, count - 1];
+    const from = z.startValue != null ? z.startValue : Math.floor((z.start || 0) / 100 * (count - 1));
+    const to = z.endValue != null ? z.endValue : Math.ceil((z.end == null ? 100 : z.end) / 100 * (count - 1));
+    return [Math.max(0, Math.round(from)), Math.min(count - 1, Math.round(to))];
+  };
+  // The axis and the bottom of the grid for a plan: the slider takes 36 pixels.
+  const labelOption = (plan, zoomed, c) => ({
+    grid: { bottom: plan.depth + (zoomed ? 40 : 8) },
+    xAxis: {
+      name: plan.show || !zoomed ? '' : 'Narrow the slider to read the names',
+      nameLocation: 'middle', nameGap: 6, nameTextStyle: { color: c.faint, fontSize: 10 },
+      axisLabel: { ...axisText(c), show: plan.show, rotate: plan.rotate, interval: 0, hideOverlap: false, width: LABEL_MAX, overflow: 'truncate' },
+    },
+  });
   // Categories drawn in a color of their own (insights.charts.max_colored_categories):
   // all of them up to this count, on the bars and the distribution alike; beyond, the
   // bars are one color and the distribution draws the largest ones.
@@ -1356,8 +1410,19 @@ h3.rcard-title,h4.rcard-title{font-family:var(--f-body)}
   }
 
   // --- By category ----------------------------------------------------------------------
-  const cat = { idx: 0, metric: 'mean', ylog: false };
+  // ``hidden`` holds the categories whose curve the reader has hidden, by label.
+  const cat = { idx: 0, metric: 'mean', ylog: false, sort: false, hidden: new Set() };
   const dim = () => D.dimensions[cat.idx];
+  // The bars in the order of their names or values (as the page lists them), or by the
+  // measure, the largest first: the mean for `Mean and median`. `other` stays last, and
+  // a group without the figure goes after those that have it.
+  const barGroups = () => {
+    const groups = dim().groups;
+    if (!cat.sort) return groups;
+    const key = cat.metric === 'sum' ? 'sum' : cat.metric === 'count' ? 'count' : 'mean';
+    const rank = (g) => (g.kind === 'value' && g[key] != null ? 0 : g.kind === 'value' ? 1 : 2);
+    return groups.slice().sort((x, y) => rank(x) - rank(y) || (y[key] || 0) - (x[key] || 0));
+  };
   // The number and the category of the chosen dimension: a numeric page crosses its own
   // numbers with a category, a category page its own values with a numeric column.
   const sides = (d) => (D.histograms ? { num: D.name, of: d.display } : { num: d.display, of: D.name });
@@ -1374,16 +1439,22 @@ h3.rcard-title,h4.rcard-title{font-family:var(--f-body)}
   };
   const catBar = (c) => {
     const d = dim();
-    const groups = d.groups;
+    const groups = barGroups();
     const metric = cat.metric;
     const volume = metric === 'sum' || metric === 'count';
     const names = { sum: 'Total', count: 'Numbers' };
-    const long = groups.length > ZOOM_FROM;
+    // Every category has its bar; the slider comes when their names do not all fit.
+    const labels = groups.map((g) => g.label);
+    const plan = labelPlan(bar ? bar.el : scope.querySelector('[data-chart="cat-bar"]'), labels, c);
+    const zoomed = !plan.show;
+    if (bar) { bar.zoomed = zoomed; bar.plan = plan; }
+    const fit = labelOption(plan, zoomed, c);
     // Few categories: each bar takes the color of its curve in the distribution, the
     // median a lighter one; the legend of the series is then in gray.
     const { colorOf, colored } = ranking(d, c);
     const paint = (values, opacity) => values.map((v, i) => (colored
-      ? { value: v, itemStyle: { color: colorOf.get(groups[i].label) || c.faint, opacity } }
+      // The bars of a hidden curve fade, so that the reader sees what is left out.
+      ? { value: v, itemStyle: { color: colorOf.get(groups[i].label) || c.faint, opacity: cat.hidden.has(groups[i].label) ? 0.25 : opacity } }
       : v));
     const tone = (color) => (colored ? c.text2 : color);
     const { num, of } = sides(d);
@@ -1391,14 +1462,14 @@ h3.rcard-title,h4.rcard-title{font-family:var(--f-body)}
     say('[data-cat-other]', d.display);
     return {
       ...base(c),
-      grid: { left: 72, right: 20, top: 40, bottom: long ? 84 : 56 },
+      grid: { ...BAR_GRID, top: 40, bottom: fit.grid.bottom },
       tooltip: { ...base(c).tooltip, trigger: 'axis', axisPointer: { type: 'shadow' }, formatter: (items) => {
         const g = groups[items[0].dataIndex];
         return '<b>' + g.label + '</b><br>' + fmt(g.count) + ' numbers, ' + pct(g.count, d.counted) + '<br>Total ' + fmt(g.sum, 2) + '<br>Mean ' + fmt(g.mean, 2) + '<br>Median (est.) ' + fmt(g.median, 2) + '<br>Min ' + fmt(g.min, 2) + ', max ' + fmt(g.max, 2);
       } },
       legend: { top: 4, textStyle: { color: c.text2 } },
-      dataZoom: long ? zoom() : [],
-      xAxis: { type: 'category', data: groups.map((g) => g.label), axisLabel: { ...axisText(c), rotate: groups.length > 8 || groups.some((g) => String(g.label).length > 6) ? 35 : 0, interval: long ? 'auto' : 0, hideOverlap: long }, axisLine: { lineStyle: { color: c.strong } } },
+      dataZoom: zoomed ? zoom() : [],
+      xAxis: { type: 'category', data: labels, ...fit.xAxis, axisLine: { lineStyle: { color: c.strong } } },
       yAxis: valueAxis(c, cat.ylog),
       series: volume
         ? [{ name: names[metric], type: 'bar', data: paint(onScale(cat.ylog, groups.map((g) => (metric === 'sum' ? g.sum : g.count))), 1), itemStyle: { color: tone(c.a), borderRadius: [3, 3, 0, 0] } }]
@@ -1412,8 +1483,9 @@ h3.rcard-title,h4.rcard-title{font-family:var(--f-body)}
     const d = dim();
     // The groups come in the order of their labels: the largest are found by count.
     const { ranked: top, colorOf } = ranking(d, c);
-    const fits = legendFits(dist ? dist.el : scope, top.map((g) => g.label), c);
+    const fits = legendFits(dist ? dist.el : scope.querySelector('[data-chart="cat-dist"]') || scope, top.map((g) => g.label), c);
     if (dist) dist.fits = fits;
+    if (legendBox) legendBox.fill(top, colorOf, fits);
     // A number of few values is drawn value by value: the bins that hold none are left out.
     const byValue = Array.isArray(d.values);
     let shown;
@@ -1450,7 +1522,8 @@ h3.rcard-title,h4.rcard-title{font-family:var(--f-body)}
       grid: { left: 60, right: 16, top: fits ? 40 : 16, bottom: 92 },
       tooltip: { ...base(c).tooltip, trigger: 'axis', valueFormatter: (v) => (v == null ? '-' : share ? v.toFixed(2) + '%' : fmt(v, metric === 'sum' ? 2 : 0)) },
       // On one line when it fits; otherwise the names are read on hover, in the tooltip.
-      legend: { show: fits, top: 4, textStyle: { color: c.text2 } },
+      // On one line when it fits; otherwise in the box the Legend button opens.
+      legend: { show: fits, top: 4, textStyle: { color: c.text2 }, selected: Object.fromEntries(top.map((g) => [g.label, !cat.hidden.has(g.label)])) },
       // The classes span the whole range of the column: the slider narrows it to the bulk.
       dataZoom: zoom(),
       xAxis: { type: 'category', data: labels, axisLabel: { ...axisText(c), rotate: 25, hideOverlap: true }, axisLine: { lineStyle: { color: c.strong } } },
@@ -1459,16 +1532,139 @@ h3.rcard-title,h4.rcard-title{font-family:var(--f-body)}
     };
   };
   let dist = null;
+  let bar = null;
+  // A curve stands out while a bar or a legend entry of its category is hovered.
+  const spotlight = (label) => {
+    if (!dist) return;
+    dist.chart.dispatchAction({ type: 'downplay' });
+    if (label != null && !cat.hidden.has(label)) dist.chart.dispatchAction({ type: 'highlight', seriesName: label });
+  };
+  // Drawn again with the range of the slider kept, so that hiding a curve keeps the zoom.
+  const redraw = (entry) => {
+    if (!entry) return;
+    const kept = (entry.chart.getOption().dataZoom || [])[0];
+    entry.draw();
+    if (kept && (kept.start !== 0 || kept.end !== 100)) entry.chart.dispatchAction({ type: 'dataZoom', start: kept.start, end: kept.end });
+  };
+  const drawn = () => new Set(ranking(dim(), palette()).ranked.map((g) => g.label));
+  // A click on a bar or a legend entry hides or shows the curve of its category.
+  const toggle = (label) => {
+    if (!drawn().has(label)) return;
+    if (cat.hidden.has(label)) cat.hidden.delete(label); else cat.hidden.add(label);
+    redraw(bar);
+    redraw(dist);
+  };
+  // The legend of many categories: a box the Legend button opens, which the reader can
+  // move by its handle. Its entries act as those of the chart legend.
+  let legendBox = null;
+  const makeLegendBox = (entry) => {
+    const figure = entry.el.closest('figure') || entry.el.parentElement;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'btn ins-legend-btn';
+    button.textContent = 'Legend';
+    button.setAttribute('aria-expanded', 'false');
+    const box = document.createElement('div');
+    box.className = 'ins-legend';
+    box.hidden = true;
+    box.setAttribute('role', 'dialog');
+    box.setAttribute('aria-label', 'Legend of the curves');
+    box.innerHTML = '<div class="fm-handle" data-legend-handle>Legend<button type="button" class="ins-legend-x" aria-label="Close the legend">×</button></div><ul></ul><p class="ins-legend-hint">Hover to highlight, click to hide or show.</p>';
+    figure.append(button, box);
+    const list = box.querySelector('ul');
+    const place = () => { button.style.top = (entry.el.offsetTop + 4) + 'px'; };
+    const open = (shown) => {
+      box.hidden = !shown;
+      button.setAttribute('aria-expanded', String(shown));
+      if (shown && !box.style.left) {
+        box.style.top = (entry.el.offsetTop + 40) + 'px';
+        box.style.left = Math.max(0, figure.clientWidth - box.offsetWidth - 8) + 'px';
+      }
+    };
+    button.addEventListener('click', () => open(box.hidden));
+    box.querySelector('.ins-legend-x').addEventListener('click', () => { open(false); button.focus(); });
+    box.addEventListener('keydown', (e) => { if (e.key === 'Escape') { open(false); button.focus(); } });
+    const handle = box.querySelector('[data-legend-handle]');
+    handle.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('button')) return;
+      const startX = e.clientX - box.offsetLeft;
+      const startY = e.clientY - box.offsetTop;
+      handle.setPointerCapture(e.pointerId);
+      const move = (ev) => {
+        const x = Math.min(Math.max(0, ev.clientX - startX), figure.clientWidth - box.offsetWidth);
+        const y = Math.min(Math.max(0, ev.clientY - startY), figure.clientHeight - 30);
+        box.style.left = x + 'px';
+        box.style.top = y + 'px';
+      };
+      const stop = () => { handle.removeEventListener('pointermove', move); handle.removeEventListener('pointerup', stop); };
+      handle.addEventListener('pointermove', move);
+      handle.addEventListener('pointerup', stop);
+    });
+    return {
+      fill: (top, colorOf, fits) => {
+        button.hidden = fits;
+        if (fits) open(false);
+        place();
+        list.innerHTML = '';
+        top.forEach((g) => {
+          const item = document.createElement('li');
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.setAttribute('aria-pressed', String(!cat.hidden.has(g.label)));
+          const swatch = document.createElement('span');
+          swatch.className = 'sw';
+          swatch.style.background = colorOf.get(g.label);
+          b.append(swatch, document.createTextNode(g.label));
+          b.addEventListener('mouseenter', () => spotlight(g.label));
+          b.addEventListener('mouseleave', () => spotlight(null));
+          b.addEventListener('click', () => toggle(g.label));
+          item.append(b);
+          list.append(item);
+        });
+      },
+    };
+  };
   if (D.dimensions && D.dimensions.length) {
-    const bar = mount('[data-chart="cat-bar"]', catBar);
+    bar = mount('[data-chart="cat-bar"]', catBar);
+    const distEl = scope.querySelector('[data-chart="cat-dist"]');
+    // The box exists before the first drawing, which fills it.
+    if (distEl) legendBox = makeLegendBox({ el: distEl });
     dist = mount('[data-chart="cat-dist"]', catDist);
     // Its legend depends on its width: drawn again when the fit changes.
     if (dist) dist.refit = () => legendFits(dist.el, ranking(dim(), palette()).ranked.map((g) => g.label), palette()) !== dist.fits;
+    // The chart legend, when it shows, hides and shows curves too: the bars follow it.
+    if (dist) dist.chart.on('legendselectchanged', (p) => {
+      cat.hidden = new Set(Object.keys(p.selected).filter((name) => !p.selected[name]));
+      redraw(bar);
+      if (legendBox) legendBox.fill(ranking(dim(), palette()).ranked, ranking(dim(), palette()).colorOf, dist.fits);
+    });
+    // A bar points at its curve; a click hides or shows it.
+    if (bar) {
+      // The names show once the slider narrows the view to bars that each have room.
+      bar.relabel = () => {
+        const c = palette();
+        const labels = barGroups().map((g) => g.label);
+        const [from, to] = inView(bar.chart, labels.length);
+        const plan = labelPlan(bar.el, labels.slice(from, to + 1), c);
+        if (bar.plan && plan.show === bar.plan.show && plan.rotate === bar.plan.rotate && plan.depth === bar.plan.depth) return;
+        bar.plan = plan;
+        bar.chart.setOption(labelOption(plan, bar.zoomed, c));
+      };
+      bar.chart.on('datazoom', bar.relabel);
+      // A width where the names all fit, or no longer do, adds or removes the slider.
+      bar.refit = () => labelPlan(bar.el, barGroups().map((g) => g.label), palette()).show === bar.zoomed;
+      const labelAt = (p) => (p && p.dataIndex != null ? barGroups()[p.dataIndex].label : null);
+      bar.chart.on('mouseover', (p) => spotlight(labelAt(p)));
+      bar.chart.on('mouseout', () => spotlight(null));
+      bar.chart.on('click', (p) => { const label = labelAt(p); if (label != null) toggle(label); });
+    }
     const d = scope.querySelector('[data-cat-dim]');
     const m = scope.querySelector('[data-cat-metric]');
-    if (d) d.addEventListener('change', (e) => { cat.idx = Number(e.target.value); if (bar) bar.draw(); if (dist) dist.draw(); });
+    if (d) d.addEventListener('change', (e) => { cat.idx = Number(e.target.value); cat.hidden = new Set(); if (bar) bar.draw(); if (dist) dist.draw(); });
     if (m) m.addEventListener('change', (e) => { cat.metric = e.target.value; if (bar) bar.draw(); if (dist) dist.draw(); });
     pressToggle('[data-cat-ylog]', cat, 'ylog', () => { if (bar) bar.draw(); if (dist) dist.draw(); });
+    // The order changes the bars only: the slider then shows the first of them again.
+    pressToggle('[data-cat-sort]', cat, 'sort', () => { if (bar) bar.draw(); });
   }
 
   // --- Over time ------------------------------------------------------------------------
@@ -1571,8 +1767,9 @@ h3.rcard-title,h4.rcard-title{font-family:var(--f-body)}
         const width = entry.el.clientWidth;
         if (width === last) return;
         last = width;
-        if (entry.refit && entry.refit()) entry.draw();
+        if (entry.refit && entry.refit()) redraw(entry);
         else entry.chart.resize();
+        if (entry.relabel) entry.relabel();
       }).observe(entry.el);
     });
   }

@@ -73,17 +73,17 @@ class _Number:
 
 
 def stats_categories(facts: FieldFacts, settings: StatsSettings) -> int:
-    """How many values of a category get a group of their own. A numeric category
-    whose values the Scan lists in full keeps every one of them, so that its numbers
-    read as a scale (a probability from 0 to 100) with no ``other``; any other
-    category keeps its ``max_categories`` most frequent values. The count is a
-    parameter of the pair, so part of the key of its result."""
+    """How many values of a category get a group of their own. A category whose
+    values the Scan lists in full, ``max_distinct`` of them at most, keeps every one,
+    with no ``other``: a numeric one so that its numbers read as a scale (a
+    probability from 0 to 100), any other so that the charts of Insights can show
+    every value (design 20.23). A category the Scan does not list in full keeps its
+    ``max_categories`` most frequent values. The count is a parameter of the pair, so
+    part of the key of its result."""
     distinct = facts.frequencies_distinct or 0
-    if (
-        facts.technical_type in NUMERIC_TYPES
-        and not facts.frequencies_truncated
-        and distinct <= settings.max_distinct
-    ):
+    # The bound is that of a category: a table of ``max_distinct`` groups of ``bins``
+    # counts each stays small, and the planner's memory estimate counts every group.
+    if not facts.frequencies_truncated and distinct <= settings.max_distinct:
         return max(settings.max_categories, distinct)
     return settings.max_categories
 

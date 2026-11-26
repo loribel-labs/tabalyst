@@ -9,6 +9,7 @@
   <div class="toolbar chart-tools" data-cat-tools hidden>
     <label>{% if mode == 'numeric' %}Category{% else %}Numbers{% endif %} <select data-cat-dim>{% for d in dimensions %}<option value="{{ loop.index0 }}">{{ d.display }} ({{ d.eta }} of the variance)</option>{% endfor %}</select></label>
     <label>Measure <select data-cat-metric><option value="mean">Mean and median</option><option value="sum">Total</option><option value="count">Number of values</option></select></label>
+    <button type="button" class="btn" data-cat-sort aria-pressed="false" title="Bars by the measure, largest first; otherwise by name or value">Largest first</button>
     <button type="button" class="btn" data-cat-ylog aria-pressed="false">Log scale</button>
   </div>
   <div class="ins-two">

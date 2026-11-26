@@ -633,7 +633,24 @@ td.ex .tip.show{display:block}
 .chart-tools[hidden]{display:none}
 .chart-tools label{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--text-2)}
 .chart-tools select{font:inherit;color:var(--text);background:var(--s1);border:1px solid var(--line-strong);border-radius:var(--r-sm);padding:6px 8px;min-height:36px;max-width:100%}
-.chart-fig{margin:8px 0 0;min-width:0}
+.chart-fig{position:relative;margin:8px 0 0;min-width:0}
+/* The legend of many curves: a button over the chart and a box the reader can move. */
+.ins-legend-btn{position:absolute;right:8px;z-index:2;min-height:28px;padding:4px 10px;font-size:12px}
+.ins-legend-btn[hidden]{display:none}
+.ins-legend{position:absolute;z-index:3;width:240px;max-width:calc(100% - 16px);display:flex;flex-direction:column;
+  border:1px solid var(--line-strong);border-radius:var(--r-md);background:var(--g-card),var(--s2);box-shadow:var(--hl),0 30px 60px rgba(0,0,0,.35);color:var(--text);font-size:12.5px}
+:root[data-theme="light"] .ins-legend{background:#FFFFFF;box-shadow:var(--hl),0 18px 40px rgba(5,0,50,.14)}
+.ins-legend[hidden]{display:none}
+.ins-legend .fm-handle{justify-content:space-between;padding:0 4px 0 12px}
+.ins-legend-x{border:0;background:none;color:var(--text-2);font-size:16px;line-height:1;cursor:pointer;padding:4px 6px;border-radius:var(--r-xs)}
+.ins-legend-x:hover{color:var(--text);background:var(--s3)}
+.ins-legend ul{list-style:none;margin:0;padding:6px;max-height:260px;overflow:auto}
+.ins-legend li button{display:flex;align-items:center;gap:8px;width:100%;padding:5px 8px;border:0;border-radius:var(--r-xs);background:none;color:var(--text);font:inherit;text-align:left;cursor:pointer}
+.ins-legend li button:hover{background:var(--s3)}
+.ins-legend li button[aria-pressed="false"]{color:var(--text-3);text-decoration:line-through}
+.ins-legend li button[aria-pressed="false"] .sw{opacity:.3}
+.ins-legend .sw{flex:0 0 auto;width:12px;height:12px;border-radius:3px}
+.ins-legend-hint{margin:0;padding:6px 12px 8px;border-top:1px solid var(--line);color:var(--text-3);font-size:11.5px}
 .chart{width:100%;min-height:0}
 .chart-msg{margin:8px 0;padding:12px 14px;border:1px dashed var(--line-strong);border-radius:var(--r-md);font-size:13px;color:var(--text-2)}
 .chart-msg[hidden]{display:none}

@@ -1200,8 +1200,9 @@ of the week and hour of a date column, named `date_stats:<dataset>:<date>><numbe
 `deep.date_stats` (`max_candidates`, `max_months`, `automatic_pairs`) and the plan block
 `relations.date_stats`, and the settings member `deep.stats.list_unassociated` (the pairs of
 `category_stats` scored 0 on the row sample listed after the others, set by `tabalyst insights`).
-A numeric category of `category_stats` keeps every value up to `deep.stats.max_distinct`: its parameter
-`max_categories` is the number of its values when that is more than the setting.
+A category of `category_stats` whose values the scan lists in full, numeric or text, keeps every value up
+to `deep.stats.max_distinct`: its parameter `max_categories` is the number of its values when that is more
+than the setting.
 A document of revision 5 is made again.
 
 ### Version 0.2.0, revision 5

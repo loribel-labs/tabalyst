@@ -86,11 +86,13 @@ A different key setting for each command would break all of this: each run would
 other's results stale and replace them, so alternating the two commands would recompute
 the same pairs every time. That is why only budgets differ.
 
-**Not covered.** All the categories of a text column: `max_categories` (30, the rest is
-`other`) is a key setting and stays common. Raising it for everyone is a separate choice:
-it lengthens the Report tables and invalidates the stored results once. A numeric
-category (a probability from 0 to 100) keeps every value it has, up to `max_distinct`,
-for both commands (Scan design 20.23).
+**All the categories of a column.** `max_categories` (30, the rest is `other`) is a key
+setting and stays common. A category the Scan lists in full keeps every value instead, up
+to `max_distinct` (100), numeric or text, for both commands (Scan design 20.23): a city of
+70 values gets 70 groups and no `other`. The budget is deterministic (the bound of a
+category, in the memory estimate); Report prints at most 25 groups of a result, so its
+tables keep their length, and stored results of a text category are computed again once.
+A category the Scan lists only in part keeps its 30 most frequent values and `other`.
 
 **Implementation.**
 
@@ -165,8 +167,24 @@ distribution of the 20 largest); the titles name the number, the category and th
   pinned in `report_charts.ECHARTS`; without it a message points to the tables.
 - A column or a category column that masks or hides its values is never drawn.
 - A range slider under the axis selects part of a chart: always on the histograms, the
-  distribution inside the largest categories and the records per period, and on the
-  bars by category or by period beyond 30 or 40 of them. The table keeps every row.
+  distribution inside the largest categories and the records per period, on the bars by
+  period beyond 40 of them, and on the bars by category when their names do not all fit.
+  The table keeps every row.
+- The bars by category show every group of the result, and their names all or none
+  (`labelPlan`): a name cannot be guessed from its neighbours as a date can, so a skipped
+  label would mislead. The width of the plot divided by the bars in view gives each bar a
+  slot; the names show level when the widest (measured with a canvas, cut at 120 pixels
+  with an ellipsis) fits the slot, at 35 degrees when the slot leaves 12 pixels between
+  neighbouring names, and are hidden otherwise, with the slider and a hint under the axis
+  (`Narrow the slider to read the names`). The plan is computed again on each move of the
+  slider (`datazoom`) and each change of width; the tooltip names the bar in every case.
+  The bars come in the order of the table (`natural_order`: the names, or the values of a
+  numeric category); **Largest first** (`data-cat-sort`, `barGroups`) sorts them by the
+  measure, the mean for `Mean and median`, with `other` last; it follows **Measure** and
+  shows the slider from the start again. The table keeps its order.
+  The bars by period and the distribution keep the labels ECharts spaces out
+  (`hideOverlap`): their classes are in order, so a skipped label is read from its
+  neighbours.
 - The distribution inside the largest categories draws a number of few values value by
   value (`insights_numeric.value_classes`): when the Scan lists every value, fewer than
   the bins, each bin that holds one is labelled by it and the empty bins are left out.
@@ -178,7 +196,10 @@ distribution of the 20 largest); the titles name the number, the category and th
   `total, est.`. **Log scale** applies to it too; on that scale the curves are straight and
   break at an empty class.
 - The legend of the distribution stays when it fits on one line of the chart (measured
-  with a canvas); otherwise it is hidden and the tooltip names the curves. The fit is
+  with a canvas); otherwise a **Legend** button opens it in a box the reader drags by its
+  handle. A bar or an entry of either legend highlights its curve on hover and hides or
+  shows it on click (`cat.hidden`, kept until another column is chosen); the bars of a
+  hidden curve fade, and a redraw keeps the range of the slider. The fit is
   measured again when the chart changes width. `max_colored_categories` reaches the page
   as `data-colored` on each `data-ins-scope` block.
 - **Log scale** switches the bars by category and by period to a logarithmic axis that

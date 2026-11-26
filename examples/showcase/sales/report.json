@@ -11118,7 +11118,7 @@
         "planner_version": 1,
         "utility_version": 1,
         "cost_model_version": 23,
-        "plan_id": "8dc227b741b07f5feeef45e9df56f457672e6db26cc71c1ebea3f1d56a64bffb",
+        "plan_id": "41aecba97a2f6a4517ba8cb7e212f21cce66912b00078b765520059bf4e6811c",
         "base": {
           "format_revision": 4,
           "engine_version": "0.8.1",
@@ -12422,12 +12422,12 @@
             }
           },
           {
-            "id": "category_stats:rows:column_5>column_7",
+            "id": "category_stats:rows:column_3>column_8",
             "analyzer": "category_stats",
             "dataset": "rows",
-            "field": "column_5",
-            "display": "region and quantity",
-            "partner": "column_7",
+            "field": "column_3",
+            "display": "customer and unit_price",
+            "partner": "column_8",
             "applicability": {
               "state": "applicable",
               "reasons": []
@@ -12441,12 +12441,12 @@
             }
           },
           {
-            "id": "category_stats:rows:column_3>column_8",
+            "id": "category_stats:rows:column_5>column_7",
             "analyzer": "category_stats",
             "dataset": "rows",
-            "field": "column_3",
-            "display": "customer and unit_price",
-            "partner": "column_8",
+            "field": "column_5",
+            "display": "region and quantity",
+            "partner": "column_7",
             "applicability": {
               "state": "applicable",
               "reasons": []
@@ -12830,15 +12830,15 @@
         ]
       },
       "run": {
-        "started_at": "2026-11-26T17:33:21.371461Z",
-        "duration_seconds": 0.000168,
+        "started_at": "2026-11-26T20:04:28.450739Z",
+        "duration_seconds": 0.000365,
         "timings": {
           "reading": 0.0,
           "analysis": 0.0,
-          "other": 0.000168
+          "other": 0.000365
         },
         "workers": 1,
-        "peak_memory_bytes": 80330752,
+        "peak_memory_bytes": 80125952,
         "source_read": false,
         "source_verified": false,
         "records_read": 0,
@@ -16998,12 +16998,12 @@
     }
   },
   "report": {
-    "generated_at": "2026-11-26T17:33:21.454588Z",
+    "generated_at": "2026-11-26T20:04:28.522653Z",
     "generator": {
       "name": "tabalyst",
       "version": "0.8.1"
     },
-    "processing_seconds": 0.136,
+    "processing_seconds": 0.1192,
     "config": {
       "string_analysis": {
         "length_distribution_max_length": 50,

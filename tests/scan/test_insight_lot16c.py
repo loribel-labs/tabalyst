@@ -252,7 +252,10 @@ def test_G92_sample_quantile_edges_follow_the_shape_of_the_rows(tmp_path):
 
 def test_G93_the_categories_beyond_the_limit_are_other_and_take_no_part_in_the_ratio(tmp_path):
     rows = region_rows(2000)
-    result = scan_csv(tmp_path, "region,price,noise", rows)
+    # A category the Scan lists in full keeps every value: this one lists three.
+    result = scan_csv(
+        tmp_path, "region,price,noise", rows, limits={"max_listed_frequencies": 3}
+    )
     deep = DeepSettings(stats=StatsSettings(max_categories=3))
 
     found = stats_entry(run_stats(result, tmp_path / "data.csv", "region", "price", deep=deep)).result

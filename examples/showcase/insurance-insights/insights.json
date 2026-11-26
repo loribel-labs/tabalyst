@@ -58505,7 +58505,7 @@
   },
   "analyses": {
     "mode": "forced",
-    "outcome": "reused",
+    "outcome": "ran",
     "deep": {
       "format": "tabalyst.scan.deep",
       "format_version": "0.2.0",
@@ -58638,7 +58638,7 @@
         "planner_version": 1,
         "utility_version": 1,
         "cost_model_version": 23,
-        "plan_id": "55e68ed837183f0a5d469744ccb2cb0cf1f6305e4f722e56e58c7d441757218b",
+        "plan_id": "f43719bf09128acae0c8e530215ea68c9fe1b8cf327981486c13ad1375787ba3",
         "base": {
           "format_revision": 4,
           "engine_version": "0.8.1",
@@ -58675,9 +58675,9 @@
           "second_pass_required": true,
           "executable": true,
           "memory": {
-            "min": 42563068,
-            "expected": 54107791,
-            "max": 248385906
+            "min": 42564580,
+            "expected": 54113839,
+            "max": 248398002
           },
           "beyond_automatic": [
             "memory_over_automatic",
@@ -65949,21 +65949,21 @@
         ]
       },
       "run": {
-        "started_at": "2026-11-26T19:29:27.367572Z",
-        "duration_seconds": 0.001432,
+        "started_at": "2026-11-26T20:04:20.357339Z",
+        "duration_seconds": 0.133483,
         "timings": {
-          "reading": 0.0,
-          "analysis": 0.0,
-          "other": 0.001432
+          "reading": 0.076145,
+          "analysis": 0.024658,
+          "other": 0.03268
         },
         "workers": 1,
-        "peak_memory_bytes": 127332352,
-        "source_read": false,
-        "source_verified": false,
-        "records_read": 0,
-        "cells_read": 0,
-        "executed": 0,
-        "reused": 222,
+        "peak_memory_bytes": 128688128,
+        "source_read": true,
+        "source_verified": true,
+        "records_read": 3000,
+        "cells_read": 15000,
+        "executed": 4,
+        "reused": 218,
         "skipped": 0
       },
       "analyses": [
@@ -140174,12 +140174,12 @@
           "display": "type_voie and numero_voie",
           "method": "group_moments",
           "parameters": {
-            "max_categories": 30,
+            "max_categories": 31,
             "bins": 50,
             "strategy": "linear"
           },
           "domain": "analytical",
-          "key": "82b6d4d6d64a3f6eb737d60484bbe29d17db86499c70019ad80e16256c7eed23",
+          "key": "1a17adf2e75561698a3851581e108293c17dda8d7a7dd2ee0df7b82505ead707",
           "status": "complete",
           "result": {
             "kind": "category_stats",
@@ -140339,6 +140339,11 @@
                 {
                   "id": "c30",
                   "label": "Terrace",
+                  "kind": "value"
+                },
+                {
+                  "id": "c31",
+                  "label": "Parkway",
                   "kind": "value"
                 },
                 {
@@ -143899,13 +143904,73 @@
                 ],
                 "rows": 17,
                 "value_missing": 0
+              },
+              {
+                "count": 0,
+                "positive": 0,
+                "negative": 0,
+                "zero": 0,
+                "counts": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "rows": 0,
+                "value_missing": 0
               }
             ],
             "association": {
               "defined": true,
-              "n": 2983,
-              "groups": 30,
-              "eta_squared": 0.0071128729273127935,
+              "n": 3000,
+              "groups": 31,
+              "eta_squared": 0.00918916376565907,
               "epsilon_squared": 0.0,
               "score": 0.0
             }
@@ -143921,12 +143986,12 @@
           "display": "type_voie and prime_annuelle",
           "method": "group_moments",
           "parameters": {
-            "max_categories": 30,
+            "max_categories": 31,
             "bins": 50,
             "strategy": "linear"
           },
           "domain": "analytical",
-          "key": "5c0dd96a541a365110877d2f8a407a573ea3ba2682056446c520b54f18912435",
+          "key": "cb062a915626bee6e1c9526bb41e852d3f848ec3b6431e987391d9b016cc8a51",
           "status": "complete",
           "result": {
             "kind": "category_stats",
@@ -144086,6 +144151,11 @@
                 {
                   "id": "c30",
                   "label": "Terrace",
+                  "kind": "value"
+                },
+                {
+                  "id": "c31",
+                  "label": "Parkway",
                   "kind": "value"
                 },
                 {
@@ -147646,15 +147716,75 @@
                 ],
                 "rows": 17,
                 "value_missing": 0
+              },
+              {
+                "count": 0,
+                "positive": 0,
+                "negative": 0,
+                "zero": 0,
+                "counts": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "rows": 0,
+                "value_missing": 0
               }
             ],
             "association": {
               "defined": true,
-              "n": 2983,
-              "groups": 30,
-              "eta_squared": 0.016804857236437123,
-              "epsilon_squared": 0.007149368194736031,
-              "score": 0.08455393660105974
+              "n": 3000,
+              "groups": 31,
+              "eta_squared": 0.01716066629590481,
+              "epsilon_squared": 0.007229652482795057,
+              "score": 0.08502736314149144
             }
           }
         },
@@ -160074,12 +160204,12 @@
           "display": "type_voie and appartement",
           "method": "group_moments",
           "parameters": {
-            "max_categories": 30,
+            "max_categories": 31,
             "bins": 50,
             "strategy": "linear"
           },
           "domain": "analytical",
-          "key": "cd6f5ebd0b92698ce6f00414a296c30a5152d4e0246247bf8b690b235edc7443",
+          "key": "e585acdf6bb8a5662bf1d5da7e57a6d5186e8828069198287ee2b68014992b3f",
           "status": "complete",
           "result": {
             "kind": "category_stats",
@@ -160239,6 +160369,11 @@
                 {
                   "id": "c30",
                   "label": "Terrace",
+                  "kind": "value"
+                },
+                {
+                  "id": "c31",
+                  "label": "Parkway",
                   "kind": "value"
                 },
                 {
@@ -163799,13 +163934,73 @@
                 ],
                 "rows": 17,
                 "value_missing": 11
+              },
+              {
+                "count": 0,
+                "positive": 0,
+                "negative": 0,
+                "zero": 0,
+                "counts": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "rows": 0,
+                "value_missing": 0
               }
             ],
             "association": {
               "defined": true,
-              "n": 1066,
-              "groups": 30,
-              "eta_squared": 0.01910933710904267,
+              "n": 1072,
+              "groups": 31,
+              "eta_squared": 0.01905544104694845,
               "epsilon_squared": 0.0,
               "score": 0.0
             }
@@ -173128,12 +173323,12 @@
           "display": "type_voie and montant_reclamation",
           "method": "group_moments",
           "parameters": {
-            "max_categories": 30,
+            "max_categories": 31,
             "bins": 50,
             "strategy": "linear"
           },
           "domain": "analytical",
-          "key": "d3bdbbff377eb8c538e21461582d3501274575f1e38047e352cfc9ddea6e5a84",
+          "key": "3aeab83687bb6034786ea29508e02c7f822b37f63c06baf1f5e4347b58c17070",
           "status": "complete",
           "result": {
             "kind": "category_stats",
@@ -173293,6 +173488,11 @@
                 {
                   "id": "c30",
                   "label": "Terrace",
+                  "kind": "value"
+                },
+                {
+                  "id": "c31",
+                  "label": "Parkway",
                   "kind": "value"
                 },
                 {
@@ -176853,13 +177053,73 @@
                 ],
                 "rows": 17,
                 "value_missing": 15
+              },
+              {
+                "count": 0,
+                "positive": 0,
+                "negative": 0,
+                "zero": 0,
+                "counts": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "rows": 0,
+                "value_missing": 0
               }
             ],
             "association": {
               "defined": true,
-              "n": 347,
-              "groups": 30,
-              "eta_squared": 0.052484212191533146,
+              "n": 349,
+              "groups": 31,
+              "eta_squared": 0.059929027861487495,
               "epsilon_squared": 0.0,
               "score": 0.0
             }
@@ -247915,12 +248175,12 @@
     }
   },
   "report": {
-    "generated_at": "2026-11-26T19:29:27.934969Z",
+    "generated_at": "2026-11-26T20:04:21.310044Z",
     "generator": {
       "name": "tabalyst",
       "version": "0.8.1"
     },
-    "processing_seconds": 1.0479,
+    "processing_seconds": 1.4709,
     "config": {
       "string_analysis": {
         "length_distribution_max_length": 50,

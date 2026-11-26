@@ -41,4 +41,7 @@ recomputes the same pairs every time.
   is built from its own plan.
 - `insights.json` holds more `analyses` than the profile of `report --deep` of the same
   source; both validate against the same schema, and no format revision is needed.
-- All the categories of a column (`max_categories`) stay common to both commands.
+- All the categories of a column (`max_categories`) stay common to both commands. Since,
+  a category the Scan lists in full keeps every value up to `max_distinct` for both
+  (Scan design 20.23, Insights design 2.1): the key stays common, only the rule of the
+  planner widened.
