@@ -12,6 +12,7 @@ figure; ``data`` is what ``static/insights.js`` draws, nothing more.
 from __future__ import annotations
 
 import re
+from bisect import bisect_right
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, TypeVar
@@ -28,11 +29,10 @@ from tabalyst.scanner.secondpass.models import (
 
 if TYPE_CHECKING:
     from tabalyst.insights_timeline import Timeline
+    from tabalyst.scanner.models import FieldResult
 
 # Categories a page offers, ranked by the share of the variance they explain.
 MAX_DIMENSIONS = 6
-# Categories whose distribution the second chart draws.
-TOP_GROUPS = 6
 
 _HIDDEN = {"mask", "hide"}
 HISTOGRAM_TITLES = {
@@ -345,13 +345,48 @@ def _kpis(column: ColumnView, shape: ShapeResult | None) -> tuple[list[Kpi], lis
     return kpis, facts
 
 
+def value_classes(field: FieldResult | None, edges: Sequence[float]) -> list[str | None] | None:
+    """The label of each bin by the values of the number it holds (``None`` for an
+    empty bin), when the Scan lists every value and there are fewer values than bins:
+    a rating from 3.0 to 5.0 by tenths then reads value by value, not as 50 classes of
+    which most are empty. ``None`` when the values are not all listed, are too many, or
+    one of them does not read as a plain number (a decimal comma, a thousands
+    separator: the page has no reader of the conventions of the source), and the bins
+    stay as they are."""
+    if field is None or field.values.frequencies.status != "complete" or len(edges) < 2:
+        return None
+    frequencies = field.values.frequencies.value
+    bins = len(edges) - 1
+    if frequencies.truncated or not frequencies.listed or len(frequencies.listed) > bins:
+        return None
+    found: list[tuple[float, str]] = []
+    for entry in frequencies.listed:
+        try:
+            found.append((float(entry.value), entry.value))
+        except ValueError:
+            return None
+    held: list[list[str]] = [[] for _ in range(bins)]
+    for value, text in sorted(found):
+        if not edges[0] <= value <= edges[-1]:
+            return None
+        # The last bin is closed on the right: the maximum belongs to it.
+        held[min(bisect_right(edges, value) - 1, bins - 1)].append(text)
+    return [
+        None if not texts else texts[0] if len(texts) == 1 else f"{texts[0]} to {texts[-1]}"
+        for texts in held
+    ]
+
+
 def dimension_views(
     entries: Sequence[tuple[StatsResult, str, str]],
+    number_of: Callable[[str], FieldResult | None] = lambda _id: None,
 ) -> tuple[list[Dimension], list[dict[str, object]]]:
     """The ``category_stats`` results as dimensions of the page, the ones that explain
     most of the variance first. Each entry is a result with the id and the name of the
     column the page crosses with its own: the category column on a numeric page, the
-    numeric column on a category page. The caller has dropped the hidden ones."""
+    numeric column on a category page. The caller has dropped the hidden ones.
+    ``number_of`` gives the Scan of the numeric column of an entry from that id, for
+    the labels of ``value_classes``."""
     ranked = sorted(
         entries, key=lambda entry: -(entry[0].association.eta_squared or 0.0)
     )[:MAX_DIMENSIONS]
@@ -409,6 +444,9 @@ def dimension_views(
                 "eta": found.eta_squared,
                 "counted": result.counted,
                 "edges": [float(edge) for edge in result.bins.edges],
+                "values": value_classes(
+                    number_of(other_id), [float(edge) for edge in result.bins.edges]
+                ),
                 "groups": [
                     {
                         "label": item.label,
@@ -494,7 +532,7 @@ def numeric_dashboard(
         ]
     marks["min"] = None if stats_summary is None else stats_summary.min
     marks["max"] = None if stats_summary is None else stats_summary.max
-    dimensions, dimension_data = dimension_views(stats)
+    dimensions, dimension_data = dimension_views(stats, lambda _id: column.field)
     # The timelines reuse the formatting of this module, which imports them late.
     from tabalyst.insights_timeline import timeline_views
 

@@ -70,9 +70,10 @@ charts need it, see below):
   mean and the quartiles marked. Counts per class are exact.
 - **By category**: the mean, the median, the total or the count of the numbers for each
   value of the categories that explain them best, and how the numbers spread inside the
-  six largest categories. A numeric category, such as a probability from 0 to 100, shows
+  ten largest categories. A numeric category, such as a probability from 0 to 100, shows
   every one of its values in order; a text category shows its 30 most frequent values
-  and `other`. It shows an association, not a cause.
+  and `other`. The spread of a number with few values, such as a rating from 3.0 to
+  5.0, is drawn value by value. It shows an association, not a cause.
 - **By date**: the total, the mean or the count of the numbers for each month, year,
   day of the week and hour of each date column of the file, with a table for each.
 - **Detailed tables**: every class of every histogram.
@@ -80,7 +81,9 @@ charts need it, see below):
 A **category column** (text, with few distinct values) that the second pass crossed with
 numeric columns adds **By category**: for each of those columns, the mean, the median,
 the total or the count of its numbers for every value of the category, and how much of
-its variance the category explains.
+its variance the category explains. A numeric column with few values, such as a memory
+size, is both: its page has the five numeric sections, then **As a category**, the
+numbers of the other columns for each of its values.
 
 A **date column** adds **Over time**: how many dates fall in each day, month or year,
 the first and last dates, a chart that can also draw the other date columns of the file,
@@ -93,6 +96,9 @@ distribution inside the categories, of a long list of categories or periods. The
 wheel over the chart zooms as well. **Log scale** draws the bars by category or by date
 on a logarithmic axis, so that a total ten times larger than the others leaves the
 rest readable; a figure of 0 or below has no bar there, and keeps its row in the table.
+The distribution inside the categories follows the same choices: the share of each
+category (for **Mean and median**), the number of values or the total in each class,
+estimated from the middle of the class when it holds several values.
 In the view by year, a click on a year opens the view by month on the twelve months of
 that year.
 

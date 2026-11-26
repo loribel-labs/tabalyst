@@ -52,7 +52,9 @@ def category_dashboard(
         entries.append((item.result, partner.id, partner.name))
     if not entries:
         return None
-    dimensions, payload = dimension_views(entries)
+    dimensions, payload = dimension_views(
+        entries, lambda other: by_id[other].field if other in by_id else None
+    )
     return CategoryDashboard(
         dimensions=dimensions, data={"name": column.name, "dimensions": payload}
     )

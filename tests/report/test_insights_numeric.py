@@ -11,11 +11,13 @@ from __future__ import annotations
 import csv
 import json
 import re
+from types import SimpleNamespace
 
 import pytest
 from typer.testing import CliRunner
 
 from tabalyst.cli import app
+from tabalyst.insights_numeric import value_classes
 from tabalyst.report_charts import ECHARTS
 
 runner = CliRunner()
@@ -145,3 +147,44 @@ def test_category_column_page_lists_the_numeric_columns_by_its_values(pages):
     assert data["name"] == "region"
     dimension = next(item for item in data["dimensions"] if item["display"] == "amount")
     assert {group["label"] for group in dimension["groups"]} == {"north", "south", "east", "west"}
+
+
+def _scanned(*values: str, truncated: bool = False) -> SimpleNamespace:
+    """The members of a Scan field that ``value_classes`` reads."""
+    listed = [SimpleNamespace(value=value) for value in values]
+    frequencies = SimpleNamespace(truncated=truncated, listed=listed)
+    return SimpleNamespace(
+        values=SimpleNamespace(frequencies=SimpleNamespace(status="complete", value=frequencies))
+    )
+
+
+def test_a_number_of_few_values_labels_each_bin_by_its_value():
+    edges = [3.0, 3.25, 3.5, 3.75, 4.0]
+    labels = value_classes(_scanned("4", "3.1", "3.6", "3.0"), edges)  # type: ignore[arg-type]
+
+    # The maximum belongs to the last bin, closed on the right.
+    assert labels == ["3.0 to 3.1", None, "3.6", "4"]
+
+
+def test_the_bins_stay_when_a_value_is_not_a_plain_number_or_values_are_missing():
+    edges = [0.0, 1.0, 2.0, 3.0]
+    assert value_classes(_scanned("1,5", "2"), edges) is None  # type: ignore[arg-type]
+    assert value_classes(_scanned("1", "2", truncated=True), edges) is None  # type: ignore[arg-type]
+    # More values than bins: the classes already read as a distribution.
+    assert value_classes(_scanned("0", "1", "2", "2.5"), edges) is None  # type: ignore[arg-type]
+    assert value_classes(None, edges) is None
+
+
+def test_category_page_draws_a_rating_value_by_value(tmp_path):
+    source = tmp_path / "ratings.csv"
+    with source.open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.writer(handle)
+        writer.writerow(["color", "rating"])
+        for n in range(3_000):
+            writer.writerow([("Black", "Silver", "Gold")[n % 3], f"{3 + (n % 21) / 10:.1f}"])
+
+    assert runner.invoke(app, ["insights", str(source)]).exit_code == 0
+    page = (tmp_path / "ratings.insights" / "col-01-color.html").read_text(encoding="utf-8")
+    data = json.loads(re.search(r"<script type=\"application/json\" data-ins-data>(.*?)</script>", page, re.DOTALL).group(1))
+    values = [label for label in data["dimensions"][0]["values"] if label is not None]
+    assert values == [f"{3 + k / 10:.1f}" for k in range(21)]

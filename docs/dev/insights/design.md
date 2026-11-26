@@ -150,7 +150,7 @@ printed by the macro of `templates/insights_numeric.html`:
 | --- | --- | --- |
 | `02 / Key figures` | total, mean and median, quartiles, high outliers, completeness, distinct | Scan numeric block, `numeric_shape` |
 | `03 / Distribution` | histogram by equal widths, logarithmic and equal counts, with cumulative curve, median, mean, quartiles, fence at 1.5 IQR | `numeric_histogram`, `numeric_shape` |
-| `04 / By category` | mean, median, total or count per category (every group of the result, in the order of the labels), and the distribution inside the 6 largest categories; up to 6 category columns ranked by the share of the variance they explain | `category_stats` (`partner` is the column) |
+| `04 / By category` | mean, median, total or count per category (every group of the result, in the order of the labels), and the distribution inside the 10 largest categories; up to 6 category columns ranked by the share of the variance they explain | `category_stats` (`partner` is the column) |
 | `05 / By date` | total, mean or count of the numbers by month, year, day of the week and hour of a date column, with a table per grouping; up to 6 date columns ranked by the share of the variance the periods explain | `date_stats` (`partner` is the column) |
 | `06 / Detailed tables` | every class of every histogram | same as 03 |
 
@@ -165,6 +165,16 @@ printed by the macro of `templates/insights_numeric.html`:
 - A range slider under the axis selects part of a chart: always on the histograms, the
   distribution inside the largest categories and the records per period, and on the
   bars by category or by period beyond 30 or 40 of them. The table keeps every row.
+- The distribution inside the largest categories draws a number of few values value by
+  value (`insights_numeric.value_classes`): when the Scan lists every value, fewer than
+  the bins, each bin that holds one is labelled by it and the empty bins are left out.
+  The page has no reader of the conventions of the source, so a value that is not a plain
+  number (`1,5`) keeps the bins as they are.
+- The distribution follows **Measure**: the share of the category (for `Mean and median`),
+  the count or the total of each class. A class of one value gives an exact total (count
+  times the value); a class of several, an estimate from its middle, and the caption says
+  `total, est.`. **Log scale** applies to it too; on that scale the curves are straight and
+  break at an empty class.
 - **Log scale** switches the bars by category and by period to a logarithmic axis that
   starts at the power of ten below the smallest bar; a figure of 0 or below has no bar.
 - A click on a bar of the view by year opens the view by month (it has the slider beyond 12
@@ -192,6 +202,12 @@ page uses too (section 04) with the sides reversed: here the category is fixed a
 numeric columns vary, ranked by the share of their variance the categories explain
 (`insights_numeric.dimension_views`). Categories are ordered by `natural_order`. A category
 column or a numeric column that masks or hides its values is never drawn.
+
+A column can be both (a numeric column of few values, `memory_gb`): the page then has the
+numeric sections and `07 / As a category` (id `as-category`); after the sections of a date
+column the category view is numbered 03 or 04. Each block (numeric, date, category) sits in
+a `data-ins-scope` element with its data and `static/insights.js`, which reads and draws
+only inside its own block; the page loads the chart library once, before the blocks.
 
 ### 4.3 Shared parts
 

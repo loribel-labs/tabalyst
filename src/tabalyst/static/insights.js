@@ -7,7 +7,11 @@
    hold: it groups classes, sorts and draws. */
 (() => {
   'use strict';
-  const source = document.querySelector('[data-ins-data]');
+  // A column can be numeric and a category at once: each block of the page brings its data
+  // and this script, and reads and draws only inside its own block.
+  const here = document.currentScript;
+  const scope = (here && here.closest('[data-ins-scope]')) || document;
+  const source = scope.querySelector('[data-ins-data]');
   if (!source) return;
   // Without the library (offline, a blocked CDN, a failed hash) the messages stay and
   // the tables carry the figures.
@@ -33,6 +37,10 @@
     d: css('--tb-viz-family-text') || '#a58cdb',
     e: css('--tb-viz-family-categorical') || '#cbb073',
     f: css('--tb-viz-family-contact') || '#ca99c0',
+    g: css('--tb-viz-family-geographic') || '#7fb069',
+    h: css('--tb-viz-family-identifier') || '#e07a5f',
+    i: css('--tb-viz-family-web-network') || '#5fb3d9',
+    j: css('--tb-viz-warning') || '#e6c35c',
     text: css('--text') || '#ddd',
     text2: css('--text-2') || '#bbb',
     faint: css('--text-3') || '#999',
@@ -52,19 +60,21 @@
   const zoom = () => [{ type: 'inside' }, { type: 'slider', bottom: 10, height: 18 }];
   // Beyond this many categories, bars and labels stop being readable at once.
   const ZOOM_FROM = 30;
+  // Categories whose distribution the second chart draws, the largest ones.
+  const TOP_GROUPS = 10;
   // A logarithmic axis cannot place 0 or a negative figure: that bar is left out of the
   // chart, never of the tooltip or the table.
   const onScale = (log, values) => (log ? values.map((v) => (v > 0 ? v : null)) : values);
   // On a log axis the bars start at the power of ten below the smallest one, not at 1.
   const valueAxis = (c, log) => ({ type: log ? 'log' : 'value', min: log ? (v) => 10 ** Math.floor(Math.log10(v.min)) : undefined, axisLabel: { ...axisText(c), formatter: compact }, splitLine: { lineStyle: { color: c.line } } });
   const pressToggle = (selector, state, key, redraw) => {
-    const b = document.querySelector(selector);
+    const b = scope.querySelector(selector);
     if (b) b.addEventListener('click', () => { state[key] = !state[key]; b.setAttribute('aria-pressed', String(state[key])); redraw(); });
   };
 
   const entries = [];
   const mount = (selector, build) => {
-    const el = document.querySelector(selector);
+    const el = scope.querySelector(selector);
     if (!el) return null;
     const section = el.closest('section') || el.parentElement;
     section.querySelectorAll('[data-msg]').forEach((m) => { m.hidden = true; });
@@ -90,7 +100,7 @@
 
   // --- Histograms -----------------------------------------------------------------------
   // The page names the first view; the keys of the JSON come sorted, not in that order.
-  const firstView = document.querySelector('[data-hist]');
+  const firstView = scope.querySelector('[data-hist]');
   const hist = { mode: firstView ? firstView.dataset.hist : '', bins: 0, cumul: true, marks: true, ylog: false };
   const histOption = (c) => {
     const bins = group(D.histograms[hist.mode].bins, hist.bins);
@@ -148,21 +158,21 @@
   };
   const histEntry = D.histograms ? mount('[data-chart="hist"]', histOption) : null;
   if (histEntry) {
-    const note = document.querySelector('[data-hist-note]');
-    document.querySelectorAll('[data-hist]').forEach((b) => b.addEventListener('click', () => {
+    const note = scope.querySelector('[data-hist-note]');
+    scope.querySelectorAll('[data-hist]').forEach((b) => b.addEventListener('click', () => {
       hist.mode = b.dataset.hist;
       if (note && b.dataset.note) note.textContent = b.dataset.note;
-      document.querySelectorAll('[data-hist]').forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+      scope.querySelectorAll('[data-hist]').forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
       histEntry.draw();
     }));
     const toggle = (sel, key) => {
-      const b = document.querySelector(sel);
+      const b = scope.querySelector(sel);
       if (b) b.addEventListener('click', () => { hist[key] = !hist[key]; b.setAttribute('aria-pressed', String(hist[key])); histEntry.draw(); });
     };
     toggle('[data-hist-cumul]', 'cumul');
     toggle('[data-hist-marks]', 'marks');
     toggle('[data-hist-ylog]', 'ylog');
-    const sel = document.querySelector('[data-hist-bins]');
+    const sel = scope.querySelector('[data-hist-bins]');
     if (sel) sel.addEventListener('change', (e) => { hist.bins = Number(e.target.value); histEntry.draw(); });
   }
 
@@ -185,7 +195,7 @@
       } },
       legend: { top: 4, textStyle: { color: c.text2 } },
       dataZoom: long ? zoom() : [],
-      xAxis: { type: 'category', data: groups.map((g) => g.label), axisLabel: { ...axisText(c), rotate: groups.length > 8 ? 35 : 0, interval: long ? 'auto' : 0, hideOverlap: long }, axisLine: { lineStyle: { color: c.strong } } },
+      xAxis: { type: 'category', data: groups.map((g) => g.label), axisLabel: { ...axisText(c), rotate: groups.length > 8 || groups.some((g) => String(g.label).length > 6) ? 35 : 0, interval: long ? 'auto' : 0, hideOverlap: long }, axisLine: { lineStyle: { color: c.strong } } },
       yAxis: valueAxis(c, cat.ylog),
       series: volume
         ? [{ name: names[metric], type: 'bar', data: onScale(cat.ylog, groups.map((g) => (metric === 'sum' ? g.sum : g.count))), itemStyle: { color: c.a, borderRadius: [3, 3, 0, 0] } }]
@@ -198,33 +208,58 @@
   const catDist = (c) => {
     const d = dim();
     // The groups come in the order of their labels: the largest are found by count.
-    const top = d.groups.filter((g) => g.kind === 'value').slice().sort((x, y) => y.count - x.count).slice(0, 6);
-    const colors = [c.a, c.b, c.c, c.d, c.e, c.f];
-    let last = 0;
-    top.forEach((g) => g.counts.forEach((n, i) => { if (n > 0 && i > last) last = i; }));
-    const limit = Math.min(d.edges.length - 1, last + 2);
-    const labels = [];
-    for (let i = 0; i < limit; i += 1) labels.push(compact(d.edges[i]) + ' to ' + compact(d.edges[i + 1]));
+    const top = d.groups.filter((g) => g.kind === 'value').slice().sort((x, y) => y.count - x.count).slice(0, TOP_GROUPS);
+    const colors = [c.a, c.b, c.c, c.d, c.e, c.f, c.g, c.h, c.i, c.j];
+    // A number of few values is drawn value by value: the bins that hold none are left out.
+    const byValue = Array.isArray(d.values);
+    let shown;
+    if (byValue) {
+      shown = d.values.map((v, i) => (v == null ? -1 : i)).filter((i) => i >= 0);
+    } else {
+      let last = 0;
+      top.forEach((g) => g.counts.forEach((n, i) => { if (n > 0 && i > last) last = i; }));
+      shown = [];
+      for (let i = 0; i < Math.min(d.edges.length - 1, last + 2); i += 1) shown.push(i);
+    }
+    const labels = shown.map((i) => (byValue ? d.values[i] : compact(d.edges[i]) + ' to ' + compact(d.edges[i + 1])));
+    // The measure of the bars, read per class: the share of the category (to compare
+    // shapes), the count, or the total, exact for a value, estimated from the middle of a
+    // class of several values.
+    const metric = cat.metric;
+    const middle = (k) => {
+      const value = byValue ? Number(d.values[k]) : NaN;
+      return Number.isFinite(value) ? value : (d.edges[k] + d.edges[k + 1]) / 2;
+    };
+    const exact = byValue && shown.every((k) => Number.isFinite(Number(d.values[k])));
+    const figure = (g, k) => {
+      if (metric === 'count') return g.counts[k];
+      if (metric === 'sum') return g.counts[k] * middle(k);
+      return +(100 * g.counts[k] / g.count).toFixed(2);
+    };
+    const share = metric !== 'count' && metric !== 'sum';
+    const unit = scope.querySelector('[data-cat-dist-unit]');
+    if (unit) unit.textContent = share ? '(% of the category)' : metric === 'count' ? '(number of values)' : exact ? '(total)' : '(total, est.)';
     return {
       ...base(c),
-      grid: { left: 52, right: 16, top: 40, bottom: 92 },
-      tooltip: { ...base(c).tooltip, trigger: 'axis', valueFormatter: (v) => (v == null ? '-' : v.toFixed(2) + '%') },
-      legend: { top: 4, textStyle: { color: c.text2 } },
+      grid: { left: 60, right: 16, top: 40, bottom: 92 },
+      tooltip: { ...base(c).tooltip, trigger: 'axis', valueFormatter: (v) => (v == null ? '-' : share ? v.toFixed(2) + '%' : fmt(v, metric === 'sum' ? 2 : 0)) },
+      // One line, scrolled in a narrow chart, so that it never covers the axis.
+      legend: { type: 'scroll', top: 4, textStyle: { color: c.text2 }, pageIconColor: c.text2, pageTextStyle: { color: c.faint } },
       // The classes span the whole range of the column: the slider narrows it to the bulk.
       dataZoom: zoom(),
       xAxis: { type: 'category', data: labels, axisLabel: { ...axisText(c), rotate: 25, hideOverlap: true }, axisLine: { lineStyle: { color: c.strong } } },
-      yAxis: { type: 'value', axisLabel: { ...axisText(c), formatter: '{value}%' }, splitLine: { lineStyle: { color: c.line } } },
-      series: top.map((g, i) => ({ name: g.label, type: 'line', smooth: true, symbol: 'none', lineStyle: { width: 2, color: colors[i % colors.length] }, itemStyle: { color: colors[i % colors.length] }, data: g.counts.slice(0, limit).map((n) => +(100 * n / g.count).toFixed(2)) })),
+      yAxis: { ...valueAxis(c, cat.ylog), axisLabel: { ...axisText(c), formatter: share ? (v) => compact(v) + '%' : compact } },
+      series: top.map((g, i) => ({ name: g.label, type: 'line', smooth: !byValue && !cat.ylog, symbol: byValue ? 'circle' : 'none', symbolSize: 5, lineStyle: { width: 2, color: colors[i % colors.length] }, itemStyle: { color: colors[i % colors.length] }, data: onScale(cat.ylog, shown.map((k) => figure(g, k))) })),
     };
   };
   if (D.dimensions && D.dimensions.length) {
     const bar = mount('[data-chart="cat-bar"]', catBar);
     const dist = mount('[data-chart="cat-dist"]', catDist);
-    const d = document.querySelector('[data-cat-dim]');
-    const m = document.querySelector('[data-cat-metric]');
+    const d = scope.querySelector('[data-cat-dim]');
+    const m = scope.querySelector('[data-cat-metric]');
     if (d) d.addEventListener('change', (e) => { cat.idx = Number(e.target.value); if (bar) bar.draw(); if (dist) dist.draw(); });
-    if (m) m.addEventListener('change', (e) => { cat.metric = e.target.value; if (bar) bar.draw(); });
-    pressToggle('[data-cat-ylog]', cat, 'ylog', () => { if (bar) bar.draw(); });
+    if (m) m.addEventListener('change', (e) => { cat.metric = e.target.value; if (bar) bar.draw(); if (dist) dist.draw(); });
+    pressToggle('[data-cat-ylog]', cat, 'ylog', () => { if (bar) bar.draw(); if (dist) dist.draw(); });
   }
 
   // --- Over time ------------------------------------------------------------------------
@@ -253,7 +288,7 @@
   // Each row of a view is [label, count, sum, mean, min, max], in the order of the table.
   if (D.timelines && D.timelines.length) {
     const time = { idx: 0, view: 0, metric: 'sum', ylog: false };
-    const viewSelect = document.querySelector('[data-time-view]');
+    const viewSelect = scope.querySelector('[data-time-view]');
     const fillViews = () => {
       if (!viewSelect) return;
       const views = D.timelines[time.idx].views;
@@ -294,8 +329,8 @@
     };
     const timeEntry = mount('[data-chart="time-num"]', timeOption);
     if (timeEntry) {
-      const dimSelect = document.querySelector('[data-time-dim]');
-      const metric = document.querySelector('[data-time-metric]');
+      const dimSelect = scope.querySelector('[data-time-dim]');
+      const metric = scope.querySelector('[data-time-metric]');
       if (dimSelect) dimSelect.addEventListener('change', (e) => { time.idx = Number(e.target.value); fillViews(); timeEntry.draw(); });
       if (viewSelect) viewSelect.addEventListener('change', (e) => { time.view = Number(e.target.value); timeEntry.draw(); });
       if (metric) metric.addEventListener('change', (e) => { time.metric = e.target.value; timeEntry.draw(); });
