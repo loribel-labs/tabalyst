@@ -85,6 +85,23 @@
         "dirty": true,
         "state": "d97ce5fd+working"
       }
+    },
+    {
+      "timestamp": "2026-11-26T19:29:30.749964Z",
+      "tabalyst_version": "0.8.1",
+      "source_file": "insurance-customers.csv",
+      "html_file": "insights.html",
+      "json_file": "insights.json",
+      "rows": 3000,
+      "columns": 34,
+      "analysis_seconds": 1.0479,
+      "total_seconds": 3.4856,
+      "git": {
+        "available": true,
+        "commit": "13796f8108b866f98fb6f17549f63c815550b016",
+        "dirty": true,
+        "state": "13796f81+working"
+      }
     }
   ]
 }

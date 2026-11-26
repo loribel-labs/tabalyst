@@ -598,6 +598,7 @@ def run_report_batch(
                 details=details,
                 on_progress=item.forward,
                 layout=layout,
+                charts=settings.insights.charts,
             )
         except TabalystError as exc:
             fail(item.index, item.job, exc)

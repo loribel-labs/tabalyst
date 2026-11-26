@@ -16,6 +16,7 @@ from jinja2 import DictLoader, Environment, StrictUndefined
 from markupsafe import Markup, escape
 
 from tabalyst._version import get_version
+from tabalyst.config import InsightsCharts
 from tabalyst.errors import InputError
 from tabalyst.insights_categories import category_dashboard
 from tabalyst.insights_dates import date_dashboard
@@ -579,13 +580,15 @@ def render_insights_column(
     index_href: str,
     previous: Neighbour | None = None,
     following: Neighbour | None = None,
+    charts: InsightsCharts | None = None,
 ) -> str:
     """Render the Tabalyst Insights page of one column: the header and the summary of
     its page in the report, for a numeric column the sections of
     ``insights_numeric`` (key figures, histograms, categories, tables) for a date
     column the one of ``insights_dates`` (records per period) and for a category column
     the one of ``insights_categories`` (the numeric columns by category).
-    ``index_href`` links back to the main page."""
+    ``index_href`` links back to the main page; ``charts`` says how the charts draw
+    the categories (the defaults without it)."""
     resources = files("tabalyst")
     template = _environment().from_string(
         resources.joinpath("templates/insights_column.html").read_text(encoding="utf-8")
@@ -601,6 +604,7 @@ def render_insights_column(
         dates=date_dashboard(profile, dataset, column),
         categories=category_dashboard(profile, dataset, column),
         library=ECHARTS,
+        colored=(charts or InsightsCharts()).max_colored_categories,
         tabalyst_version=get_version(),
         family_labels=FAMILY_LABELS,
         theme_css=resources.joinpath("static/theme.css").read_text(encoding="utf-8"),

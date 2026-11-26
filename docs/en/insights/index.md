@@ -69,8 +69,12 @@ charts need it, see below):
   positive numbers) and by equal counts, with the cumulative curve and the median, the
   mean and the quartiles marked. Counts per class are exact.
 - **By category**: the mean, the median, the total or the count of the numbers for each
-  value of the categories that explain them best, and how the numbers spread inside the
-  ten largest categories. A numeric category, such as a probability from 0 to 100, shows
+  value of the categories that explain them best, and how the numbers spread inside each
+  value. Up to 20 values, each has a color, the same on both charts; beyond, the bars
+  are one color and the spread is drawn for the 20 largest values
+  ([`insights.charts`](../reference/configuration.md#insights-settings)). The legend
+  stays when it fits on one line; otherwise the names show on hover. The titles name the
+  columns and the measure shown. A numeric category, such as a probability from 0 to 100, shows
   every one of its values in order; a text category shows its 30 most frequent values
   and `other`. The spread of a number with few values, such as a rating from 3.0 to
   5.0, is drawn value by value. It shows an association, not a cause.

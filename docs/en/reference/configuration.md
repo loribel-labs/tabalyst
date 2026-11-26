@@ -339,6 +339,12 @@ Only these settings are there. A setting that changes a result, such as
 each reuses the results the other computed: written under `insights.deep`, it is an
 error that names its `deep` path.
 
+`insights.charts` changes how the pages draw, never the second pass:
+
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| `insights.charts.max_colored_categories` | `20` | A category column of this many values or fewer gives each value a color, the same on the bars and on the distribution; beyond, the bars are one color and the distribution draws this many of the largest values. From 1 to 20 |
+
 ## Smart settings
 
 The top-level `smart` object configures the plan of a smart sample, in [Plan the

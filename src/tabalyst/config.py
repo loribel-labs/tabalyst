@@ -691,6 +691,19 @@ class InsightsDeep(BaseModel):
         )
 
 
+class InsightsCharts(BaseModel):
+    """How the charts of the Insights pages draw the categories. A category column of
+    ``max_colored_categories`` values or fewer gives each value a color, the same on
+    the bars and the distribution; a column of more values draws its bars in one color
+    and the distribution of its ``max_colored_categories`` largest values. It changes
+    the pages only, never the second pass."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    # Beyond 20, colors stop being told apart at a glance.
+    max_colored_categories: int = Field(default=20, ge=1, le=20)
+
+
 class InsightsSettings(BaseModel):
     """The ``insights`` object of configuration files, read by ``tabalyst insights``
     alone."""
@@ -698,6 +711,7 @@ class InsightsSettings(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
     deep: InsightsDeep = Field(default_factory=InsightsDeep)
+    charts: InsightsCharts = Field(default_factory=InsightsCharts)
 
 
 class SmartBaseWeights(BaseModel):

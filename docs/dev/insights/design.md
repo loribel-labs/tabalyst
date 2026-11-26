@@ -150,7 +150,9 @@ printed by the macro of `templates/insights_numeric.html`:
 | --- | --- | --- |
 | `02 / Key figures` | total, mean and median, quartiles, high outliers, completeness, distinct | Scan numeric block, `numeric_shape` |
 | `03 / Distribution` | histogram by equal widths, logarithmic and equal counts, with cumulative curve, median, mean, quartiles, fence at 1.5 IQR | `numeric_histogram`, `numeric_shape` |
-| `04 / By category` | mean, median, total or count per category (every group of the result, in the order of the labels), and the distribution inside the 10 largest categories; up to 6 category columns ranked by the share of the variance they explain | `category_stats` (`partner` is the column) |
+| `04 / By category` | mean, median, total or count per category (every group of the result, in the order of the labels), and the distribution inside each category (each with its color on both charts up to
+`insights.charts.max_colored_categories`, 20; beyond, bars of one color and the
+distribution of the 20 largest); the titles name the number, the category and the measure; up to 6 category columns ranked by the share of the variance they explain | `category_stats` (`partner` is the column) |
 | `05 / By date` | total, mean or count of the numbers by month, year, day of the week and hour of a date column, with a table per grouping; up to 6 date columns ranked by the share of the variance the periods explain | `date_stats` (`partner` is the column) |
 | `06 / Detailed tables` | every class of every histogram | same as 03 |
 
@@ -175,6 +177,10 @@ printed by the macro of `templates/insights_numeric.html`:
   times the value); a class of several, an estimate from its middle, and the caption says
   `total, est.`. **Log scale** applies to it too; on that scale the curves are straight and
   break at an empty class.
+- The legend of the distribution stays when it fits on one line of the chart (measured
+  with a canvas); otherwise it is hidden and the tooltip names the curves. The fit is
+  measured again when the chart changes width. `max_colored_categories` reaches the page
+  as `data-colored` on each `data-ins-scope` block.
 - **Log scale** switches the bars by category and by period to a logarithmic axis that
   starts at the power of ten below the smallest bar; a figure of 0 or below has no bar.
 - A click on a bar of the view by year opens the view by month (it has the slider beyond 12

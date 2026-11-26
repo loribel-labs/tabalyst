@@ -10,6 +10,7 @@ from __future__ import annotations
 import csv
 import json
 import random
+import re
 
 import pytest
 from pydantic import ValidationError
@@ -118,3 +119,25 @@ def test_a_setting_that_changes_a_result_is_refused_under_insights(insights, nam
 def test_an_unknown_budget_is_refused_under_insights():
     with pytest.raises(ValidationError, match="Extra inputs"):
         SettingsFile.model_validate({"insights": {"deep": {"stats": {"max_pairs": 5}}}})
+
+
+def test_the_colored_categories_of_the_charts_come_from_the_insights_object(source, tmp_path):
+    config = tmp_path / "config.json"
+    config.write_text(
+        json.dumps({"insights": {"charts": {"max_colored_categories": 5}}}), encoding="utf-8"
+    )
+    result = runner.invoke(app, ["insights", str(source), "--yes", "--config", str(config)])
+    assert result.exit_code == 0, result.output
+
+    pages = sorted((tmp_path / "wide.insights").glob("col-*.html"))
+    colored = {
+        value
+        for page in pages
+        for value in re.findall(r'data-colored="(\d+)"', page.read_text(encoding="utf-8"))
+    }
+    assert colored == {"5"}
+
+
+def test_more_than_twenty_colored_categories_is_refused():
+    with pytest.raises(ValidationError, match="less than or equal to 20"):
+        SettingsFile.model_validate({"insights": {"charts": {"max_colored_categories": 21}}})

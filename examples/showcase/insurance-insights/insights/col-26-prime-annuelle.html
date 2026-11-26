@@ -1127,7 +1127,7 @@ h3.rcard-title,h4.rcard-title{font-family:var(--f-body)}
   </div>
 
 </div></section><script src="https://cdn.jsdelivr.net/npm/echarts@6.1.0/dist/echarts.min.js" integrity="sha384-C2iskrW/uPW46KzOjrvJIQo4YkV8lkD+QS0CrDN18IIPIpT/g2USu8bTP3nvmIAD" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-<div data-ins-scope>
+<div data-ins-scope data-colored="20">
 <section class="panel" id="key-figures" aria-labelledby="key-figures-h"><div class="phead"><div><p class="eyebrow">02 / Key figures</p><h2 id="key-figures-h">The numbers at a glance</h2><p>Exact figures of the whole file, read from the Scan and the second pass.</p></div></div><div class="pbody">
   <dl class="metrics">
     <div class="metric"><dt>Total</dt><dd><span class="v">3.67 M</span><span class="s">3,672,281.42 over 3,000 values</span></dd></div><div class="metric"><dt>Mean and median</dt><dd><span class="v">1,224.09 / 1,101.34</span><span class="s">Standard deviation 825.64 · mean / median 1.11×</span></dd></div><div class="metric"><dt>Quartiles</dt><dd><span class="v">598.11 to 1,726.34</span><span class="s">Interquartile range 1,128.23</span></dd></div><div class="metric attn"><dt>High outliers</dt><dd><span class="v">34</span><span class="s">1.13% above 3,418.69 (1.5× IQR) · 0 beyond 3× · skewness 0.58</span></dd></div><div class="metric"><dt>Completeness</dt><dd><span class="v">100.00%</span><span class="s">3,000 filled · 0 missing</span></dd></div><div class="metric"><dt>Distinct values</dt><dd><span class="v">2,975</span><span class="s">99.2% of the values</span></dd></div>
@@ -1152,7 +1152,7 @@ h3.rcard-title,h4.rcard-title{font-family:var(--f-body)}
   <p class="muted sub" data-hist-note>Every class has the same width: the bulk and the long tail of the values.</p>
 </div></section>
 
-<section class="panel" id="by-category" aria-labelledby="by-category-h"><div class="phead"><div><p class="eyebrow">04 / By category</p><h2 id="by-category-h">prime_annuelle by category</h2><p>The numbers of the column for each value of a category column. An association, not a cause.</p></div></div><div class="pbody">
+<section class="panel" id="by-category" aria-labelledby="by-category-h"><div class="phead"><div><p class="eyebrow">04 / By category</p><h2 id="by-category-h">prime_annuelle by category</h2><p>The numbers of <code>prime_annuelle</code> for each value of <code data-cat-other>type_contrat</code>, the category column chosen below. An association, not a cause.</p></div></div><div class="pbody">
 
   <div class="toolbar chart-tools" data-cat-tools hidden>
     <label>Category <select data-cat-dim><option value="0">type_contrat (34.6% of the variance)</option><option value="1">type_voie (1.7% of the variance)</option><option value="2">agence_code (0.7% of the variance)</option><option value="3">orientation (0.6% of the variance)</option><option value="4">reclamation_status (0.5% of the variance)</option><option value="5">province_nom (0.4% of the variance)</option></select></label>
@@ -1160,8 +1160,8 @@ h3.rcard-title,h4.rcard-title{font-family:var(--f-body)}
     <button type="button" class="btn" data-cat-ylog aria-pressed="false">Log scale</button>
   </div>
   <div class="ins-two">
-    <figure class="chart-fig"><figcaption class="subh">Numbers by category</figcaption><div class="chart" data-chart="cat-bar" style="height:360px" role="img" aria-label="Mean, median, total or count of prime_annuelle per category. The tables below hold the same figures."></div></figure>
-    <figure class="chart-fig"><figcaption class="subh">Distribution inside the largest categories <span data-cat-dist-unit>(% of the category)</span></figcaption><div class="chart" data-chart="cat-dist" style="height:360px" role="img" aria-label="Share of each category in each class of the numbers. The tables below hold the same figures."></div></figure>
+    <figure class="chart-fig"><figcaption class="subh" data-cat-bar-title>Mean and median of prime_annuelle by type_contrat</figcaption><div class="chart" data-chart="cat-bar" style="height:360px" role="img" aria-label="Mean, median, total or count of prime_annuelle per category. The tables below hold the same figures."></div></figure>
+    <figure class="chart-fig"><figcaption class="subh" data-cat-dist-title>Distribution of prime_annuelle inside each value of type_contrat (% of the value)</figcaption><div class="chart" data-chart="cat-dist" style="height:360px" role="img" aria-label="Share of each category in each class of the numbers. The tables below hold the same figures."></div></figure>
   </div>
   <p class="chart-msg" data-msg role="status">These charts need JavaScript and a network connection to load Apache ECharts. The tables below hold the same figures.</p>
 
@@ -1387,6 +1387,8 @@ h3.rcard-title,h4.rcard-title{font-family:var(--f-body)}
     h: css('--tb-viz-family-identifier') || '#e07a5f',
     i: css('--tb-viz-family-web-network') || '#5fb3d9',
     j: css('--tb-viz-warning') || '#e6c35c',
+    // Ten more, apart from the first ten and from the gray of `other`.
+    more: ['#8dd3c7', '#fb8072', '#80b1d3', '#fdb462', '#b3de69', '#fccde5', '#bc80bd', '#ccebc5', '#ffed6f', '#9edae5'],
     text: css('--text') || '#ddd',
     text2: css('--text-2') || '#bbb',
     faint: css('--text-3') || '#999',
@@ -1406,8 +1408,19 @@ h3.rcard-title,h4.rcard-title{font-family:var(--f-body)}
   const zoom = () => [{ type: 'inside' }, { type: 'slider', bottom: 10, height: 18 }];
   // Beyond this many categories, bars and labels stop being readable at once.
   const ZOOM_FROM = 30;
-  // Categories whose distribution the second chart draws, the largest ones.
-  const TOP_GROUPS = 10;
+  // Categories drawn in a color of their own (insights.charts.max_colored_categories):
+  // all of them up to this count, on the bars and the distribution alike; beyond, the
+  // bars are one color and the distribution draws the largest ones.
+  const COLORED = Number(scope.dataset && scope.dataset.colored) || 20;
+  // Whether a legend of these names fits on one line of the chart: beyond, the names
+  // are read on hover.
+  const ruler = document.createElement('canvas').getContext('2d');
+  const legendFits = (el, names, c) => {
+    if (!ruler) return true;
+    ruler.font = '12px ' + c.font;
+    const width = names.reduce((sum, name) => sum + ruler.measureText(String(name)).width + 35, 0);
+    return width <= el.clientWidth - 24;
+  };
   // A logarithmic axis cannot place 0 or a negative figure: that bar is left out of the
   // chart, never of the tooltip or the table.
   const onScale = (log, values) => (log ? values.map((v) => (v > 0 ? v : null)) : values);
@@ -1525,6 +1538,20 @@ h3.rcard-title,h4.rcard-title{font-family:var(--f-body)}
   // --- By category ----------------------------------------------------------------------
   const cat = { idx: 0, metric: 'mean', ylog: false };
   const dim = () => D.dimensions[cat.idx];
+  // The number and the category of the chosen dimension: a numeric page crosses its own
+  // numbers with a category, a category page its own values with a numeric column.
+  const sides = (d) => (D.histograms ? { num: D.name, of: d.display } : { num: d.display, of: D.name });
+  const MEASURES = { mean: 'Mean and median', sum: 'Total', count: 'Number of values' };
+  const say = (selector, text) => { const el = scope.querySelector(selector); if (el) el.textContent = text; };
+  // The colors of a dimension: its values by count, the largest first, each with its own.
+  const shades = (c) => [c.a, c.b, c.c, c.d, c.e, c.f, c.g, c.h, c.i, c.j, ...c.more];
+  const ranking = (d, c) => {
+    const values = d.groups.filter((g) => g.kind === 'value');
+    const ranked = values.slice().sort((x, y) => y.count - x.count).slice(0, COLORED);
+    const colors = shades(c);
+    const colorOf = new Map(ranked.map((g, i) => [g.label, colors[i % colors.length]]));
+    return { ranked, colorOf, colored: values.length <= COLORED };
+  };
   const catBar = (c) => {
     const d = dim();
     const groups = d.groups;
@@ -1532,6 +1559,16 @@ h3.rcard-title,h4.rcard-title{font-family:var(--f-body)}
     const volume = metric === 'sum' || metric === 'count';
     const names = { sum: 'Total', count: 'Numbers' };
     const long = groups.length > ZOOM_FROM;
+    // Few categories: each bar takes the color of its curve in the distribution, the
+    // median a lighter one; the legend of the series is then in gray.
+    const { colorOf, colored } = ranking(d, c);
+    const paint = (values, opacity) => values.map((v, i) => (colored
+      ? { value: v, itemStyle: { color: colorOf.get(groups[i].label) || c.faint, opacity } }
+      : v));
+    const tone = (color) => (colored ? c.text2 : color);
+    const { num, of } = sides(d);
+    say('[data-cat-bar-title]', MEASURES[metric] + ' of ' + num + ' by ' + of);
+    say('[data-cat-other]', d.display);
     return {
       ...base(c),
       grid: { left: 72, right: 20, top: 40, bottom: long ? 84 : 56 },
@@ -1544,18 +1581,19 @@ h3.rcard-title,h4.rcard-title{font-family:var(--f-body)}
       xAxis: { type: 'category', data: groups.map((g) => g.label), axisLabel: { ...axisText(c), rotate: groups.length > 8 || groups.some((g) => String(g.label).length > 6) ? 35 : 0, interval: long ? 'auto' : 0, hideOverlap: long }, axisLine: { lineStyle: { color: c.strong } } },
       yAxis: valueAxis(c, cat.ylog),
       series: volume
-        ? [{ name: names[metric], type: 'bar', data: onScale(cat.ylog, groups.map((g) => (metric === 'sum' ? g.sum : g.count))), itemStyle: { color: c.a, borderRadius: [3, 3, 0, 0] } }]
+        ? [{ name: names[metric], type: 'bar', data: paint(onScale(cat.ylog, groups.map((g) => (metric === 'sum' ? g.sum : g.count))), 1), itemStyle: { color: tone(c.a), borderRadius: [3, 3, 0, 0] } }]
         : [
-          { name: 'Mean', type: 'bar', data: onScale(cat.ylog, groups.map((g) => g.mean)), itemStyle: { color: c.a, borderRadius: [3, 3, 0, 0] } },
-          { name: 'Median (est.)', type: 'bar', data: onScale(cat.ylog, groups.map((g) => g.median)), itemStyle: { color: c.c, borderRadius: [3, 3, 0, 0] } },
+          { name: 'Mean', type: 'bar', data: paint(onScale(cat.ylog, groups.map((g) => g.mean)), 1), itemStyle: { color: tone(c.a), borderRadius: [3, 3, 0, 0] } },
+          { name: 'Median (est.)', type: 'bar', data: paint(onScale(cat.ylog, groups.map((g) => g.median)), 0.5), itemStyle: { color: tone(c.c), opacity: colored ? 0.5 : 1, borderRadius: [3, 3, 0, 0] } },
         ],
     };
   };
   const catDist = (c) => {
     const d = dim();
     // The groups come in the order of their labels: the largest are found by count.
-    const top = d.groups.filter((g) => g.kind === 'value').slice().sort((x, y) => y.count - x.count).slice(0, TOP_GROUPS);
-    const colors = [c.a, c.b, c.c, c.d, c.e, c.f, c.g, c.h, c.i, c.j];
+    const { ranked: top, colorOf } = ranking(d, c);
+    const fits = legendFits(dist ? dist.el : scope, top.map((g) => g.label), c);
+    if (dist) dist.fits = fits;
     // A number of few values is drawn value by value: the bins that hold none are left out.
     const byValue = Array.isArray(d.values);
     let shown;
@@ -1583,24 +1621,29 @@ h3.rcard-title,h4.rcard-title{font-family:var(--f-body)}
       return +(100 * g.counts[k] / g.count).toFixed(2);
     };
     const share = metric !== 'count' && metric !== 'sum';
-    const unit = scope.querySelector('[data-cat-dist-unit]');
-    if (unit) unit.textContent = share ? '(% of the category)' : metric === 'count' ? '(number of values)' : exact ? '(total)' : '(total, est.)';
+    const unit = share ? '(% of the value)' : metric === 'count' ? '(number of values)' : exact ? '(total)' : '(total, est.)';
+    const { num, of } = sides(d);
+    const inside = ranking(d, c).colored ? 'inside each value of ' + of : 'inside the ' + top.length + ' largest values of ' + of;
+    say('[data-cat-dist-title]', 'Distribution of ' + num + ' ' + inside + ' ' + unit);
     return {
       ...base(c),
-      grid: { left: 60, right: 16, top: 40, bottom: 92 },
+      grid: { left: 60, right: 16, top: fits ? 40 : 16, bottom: 92 },
       tooltip: { ...base(c).tooltip, trigger: 'axis', valueFormatter: (v) => (v == null ? '-' : share ? v.toFixed(2) + '%' : fmt(v, metric === 'sum' ? 2 : 0)) },
-      // One line, scrolled in a narrow chart, so that it never covers the axis.
-      legend: { type: 'scroll', top: 4, textStyle: { color: c.text2 }, pageIconColor: c.text2, pageTextStyle: { color: c.faint } },
+      // On one line when it fits; otherwise the names are read on hover, in the tooltip.
+      legend: { show: fits, top: 4, textStyle: { color: c.text2 } },
       // The classes span the whole range of the column: the slider narrows it to the bulk.
       dataZoom: zoom(),
       xAxis: { type: 'category', data: labels, axisLabel: { ...axisText(c), rotate: 25, hideOverlap: true }, axisLine: { lineStyle: { color: c.strong } } },
       yAxis: { ...valueAxis(c, cat.ylog), axisLabel: { ...axisText(c), formatter: share ? (v) => compact(v) + '%' : compact } },
-      series: top.map((g, i) => ({ name: g.label, type: 'line', smooth: !byValue && !cat.ylog, symbol: byValue ? 'circle' : 'none', symbolSize: 5, lineStyle: { width: 2, color: colors[i % colors.length] }, itemStyle: { color: colors[i % colors.length] }, data: onScale(cat.ylog, shown.map((k) => figure(g, k))) })),
+      series: top.map((g) => ({ name: g.label, type: 'line', smooth: !byValue && !cat.ylog, symbol: byValue ? 'circle' : 'none', symbolSize: 5, emphasis: { focus: 'series' }, lineStyle: { width: 2, color: colorOf.get(g.label) }, itemStyle: { color: colorOf.get(g.label) }, data: onScale(cat.ylog, shown.map((k) => figure(g, k))) })),
     };
   };
+  let dist = null;
   if (D.dimensions && D.dimensions.length) {
     const bar = mount('[data-chart="cat-bar"]', catBar);
-    const dist = mount('[data-chart="cat-dist"]', catDist);
+    dist = mount('[data-chart="cat-dist"]', catDist);
+    // Its legend depends on its width: drawn again when the fit changes.
+    if (dist) dist.refit = () => legendFits(dist.el, ranking(dim(), palette()).ranked.map((g) => g.label), palette()) !== dist.fits;
     const d = scope.querySelector('[data-cat-dim]');
     const m = scope.querySelector('[data-cat-metric]');
     if (d) d.addEventListener('change', (e) => { cat.idx = Number(e.target.value); if (bar) bar.draw(); if (dist) dist.draw(); });
@@ -1708,7 +1751,8 @@ h3.rcard-title,h4.rcard-title{font-family:var(--f-body)}
         const width = entry.el.clientWidth;
         if (width === last) return;
         last = width;
-        entry.chart.resize();
+        if (entry.refit && entry.refit()) entry.draw();
+        else entry.chart.resize();
       }).observe(entry.el);
     });
   }

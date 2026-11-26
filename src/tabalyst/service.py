@@ -15,6 +15,7 @@ from urllib.parse import quote
 
 from tabalyst.config import (
     DeepSection,
+    InsightsCharts,
     SettingsFile,
     json_indent,
     load_config_layers,
@@ -512,9 +513,11 @@ def write_scanned_report(
     details: bool,
     on_progress: ProgressCallback | None,
     layout: PageLayout = "report",
+    charts: InsightsCharts | None = None,
 ) -> tuple[dict[str, Any], tuple[str, ...]]:
     """Run the second pass of a scanned Report, then build, render and write it
-    with the pages of ``layout``. Returns the profile as a dictionary and the warnings."""
+    with the pages of ``layout``; ``charts`` is how the Insights pages draw the
+    categories. Returns the profile as a dictionary and the warnings."""
     started = perf_counter()
     analyses: AnalysesBlock | None = None
     if chain is not None:
@@ -552,6 +555,7 @@ def write_scanned_report(
         on_progress=on_progress,
         json_indent=scanned.indent,
         layout=layout,
+        charts=charts,
     )
     return written, warnings + notes
 
@@ -570,6 +574,7 @@ def _write_report(
     on_progress: ProgressCallback | None,
     json_indent: bool = False,
     layout: PageLayout = "report",
+    charts: InsightsCharts | None = None,
 ) -> tuple[dict[str, Any], tuple[str, ...]]:
     """Render and write the report artifacts of ``profile``; ``source`` names
     the analyzed file in the execution history, ``progress_source`` the input
@@ -637,6 +642,7 @@ def _write_report(
                         column,
                         f"../{quote(report.name)}",
                         *neighbours[(dataset.id, column.id)],
+                        charts=charts,
                     ),
                 )
                 for page, dataset, column in pages

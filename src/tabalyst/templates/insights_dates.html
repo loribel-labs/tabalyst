@@ -1,7 +1,7 @@
 {#- The time section of a Tabalyst Insights date column page. Every figure is in a table that reads without JavaScript. -#}
 {% from 'insights_timeline.html' import by_date with context %}
 {% macro date_sections(d, library) -%}
-<div data-ins-scope>
+<div data-ins-scope data-colored="{{ colored }}">
 <section class="panel" id="over-time" aria-labelledby="over-time-h"><div class="phead"><div><p class="eyebrow">02 / Over time</p><h2 id="over-time-h">Records per {{ d.granularity }}</h2><p>How many dates of the column fall in each period. Counts are exact.</p></div></div><div class="pbody">
   <dl class="metrics">
     {% for label, value in d.facts %}<div class="metric"><dt>{{ label }}</dt><dd><span class="v">{{ value }}</span></dd></div>{% endfor %}

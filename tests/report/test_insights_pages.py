@@ -124,8 +124,10 @@ def test_numeric_page_lists_every_value_of_a_numeric_category(tmp_path):
     assert "other</code>" not in page
     # A total far above the others leaves the rest readable on a log scale.
     assert "data-cat-ylog" in page
-    # The distribution follows the measure: its caption names what it draws.
-    assert "<span data-cat-dist-unit>(% of the category)</span>" in page
+    # The titles name the columns and the measure; the script follows the choices.
+    assert "<figcaption class=\"subh\" data-cat-bar-title>Mean and median of amount by level</figcaption>" in page
+    assert "Distribution of amount inside each value of level (% of the value)" in page
+    assert "The numbers of <code>amount</code> for each value of <code data-cat-other>level</code>" in page
 
 
 def test_a_numeric_column_that_is_also_a_category_gets_a_section_of_its_own(tmp_path):
@@ -143,7 +145,7 @@ def test_a_numeric_column_that_is_also_a_category_gets_a_section_of_its_own(tmp_
     assert len(ids) == len(set(ids))
     assert '<a class="rep-tab" href="#as-category"><small>07</small>As a category</a>' in page
     # Each block draws only its own charts, with the library loaded once for the page.
-    assert page.count("<div data-ins-scope>") == 2
+    assert page.count("<div data-ins-scope ") == 2
     assert page.count("integrity=") == 1
 
 
