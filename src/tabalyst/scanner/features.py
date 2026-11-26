@@ -42,7 +42,7 @@ MISSING = -1
 UNCLASSIFIED = -2
 
 # The features a column offers, in the order of their precedence in a tie.
-FEATURES = ("pattern", "length", "prefix", "value")
+FEATURES = ("value", "pattern", "prefix", "length")
 FEATURE_VERSION = 1
 OTHER_ID = "other"
 

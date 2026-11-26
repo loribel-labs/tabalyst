@@ -357,15 +357,24 @@ def explore_dataset(
     possible = 0
     widest = 0
     order = 0
+    category_fields = {cat.facts.field for cat in categories}
+    value_fields = {col.facts.field for col in columns if "value" in col.coders}
     for cat in categories:
         assert cat.coder is not None
         for col in columns:
             if col.facts.field == cat.facts.field:
                 continue
+            # When both columns qualify for value, explore only the canonical
+            # direction so the reverse pair never falls back onto length/prefix.
+            if (
+                "value" in col.coders
+                and col.facts.field in category_fields
+                and cat.facts.field in value_fields
+                and not value_direction(cat.facts, col.facts, placed)
+            ):
+                continue
             group: list[tuple[int, float, int, int, PairProposal]] = []
             for feature, coder in col.coders.items():
-                if feature == "value" and not value_direction(cat.facts, col.facts, placed):
-                    continue
                 possible += 1
                 evaluated += 1
                 exploration = explore_table(
@@ -395,7 +404,16 @@ def explore_dataset(
                 # (never out: it stays listed with its caution, REL-11).
                 unstable = int(exploration.stable is False)
                 group.append((unstable, -exploration.score, -exploration.rows, order, proposal))
-            group.sort(key=lambda item: item[:4])
+            # Higher score leads; on a tie, value beats derived proxies even when
+            # unstable so lossy features never displace an exact value relation.
+            group.sort(
+                key=lambda item: (
+                    item[1],
+                    0 if item[4].feature == "value" else item[0],
+                    item[2],
+                    item[3],
+                )
+            )
             for number, (unstable, negative, rows_key, position, proposal) in enumerate(group):
                 if number:
                     proposal = PairProposal(

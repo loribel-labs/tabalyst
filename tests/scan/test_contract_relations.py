@@ -260,3 +260,75 @@ def test_E05_pattern_length_and_prefix_are_measured_but_reported_as_one_relation
     assert (group.category, group.column) == ("branch", "client")
     assert sorted(t.feature for t in group.tables) == ["length", "pattern", "prefix"]
     assert [t.leading for t in group.tables] == [True, False, False]
+
+
+def test_lot1_value_precedence_on_bijections_asymmetric_pairs_and_high_cardinality(tmp_path):
+    """Lot 1 planner contract: 1-1 bijections and low-cardinality asymmetric pairs select value
+    without reverse length/prefix shadows, while high-cardinality targets keep prefix/pattern."""
+    titles = [("Mr", "Male"), ("Ms", "Female")]
+    provinces = [
+        ("QC", "Quebec", "H1"),
+        ("ON", "Ontario", "M5"),
+        ("BC", "British Columbia", "V6"),
+        ("AB", "Alberta", "T2"),
+        ("MB", "Manitoba", "R3"),
+    ]
+    agencies = [
+        ("AG01", "North", "NR"),
+        ("AG02", "South", "ST"),
+        ("AG03", "East", "ES"),
+        ("AG04", "West", "WS"),
+        ("AG05", "Central", "CN"),
+        ("AG06", "Harbour", "HB"),
+        ("AG07", "Valley", "VL"),
+    ]
+    ctypes = ["auto", "home", "life"]
+    statuses = ["open", "hold", "paid", "late"]
+
+    rows = []
+    for n in range(1050):
+        title, gender = titles[n % 2]
+        p_code, p_name, p_pre = provinces[(n // 2) % 5]
+        a_code, branch, c_pre = agencies[(n // 10) % 7]
+        ctype = ctypes[(n // 70) % 3]
+        cstatus = statuses[(n // 70) % 3] if n % 12 != 0 else statuses[3]
+        postal = f"{p_pre}-{1000 + n:04d}"
+        customer = f"{c_pre}{10000 + n:05d}"
+        rows.append(
+            f"{title},{gender},{p_code},{p_name},{a_code},{branch},"
+            f"{cstatus},{ctype},{postal},{customer}"
+        )
+
+    result = scan_csv(
+        tmp_path,
+        "title,gender,province_code,province_name,agency_code,branch,"
+        "contract_status,contract_type,postal_code,customer_id",
+        rows,
+        exposure={"sensitive_values": "show"},
+    )
+    plan = plan_analyses(result, registry=default_registry().runnable())
+    names = {f.id: f.display for f in result.datasets[0].fields}
+    tables = tables_of(plan)
+
+    # No reverse shadow is ever listed for mutual-value pairs.
+    listed_pairs = {(names[c.field], names[c.partner]) for c in tables}
+    for reverse in (
+        ("gender", "title"),
+        ("province_name", "province_code"),
+        ("branch", "agency_code"),
+        ("contract_status", "contract_type"),
+    ):
+        assert reverse not in listed_pairs
+
+    selected = {
+        (names[c.field], names[c.partner]): c.parameters["feature"]
+        for c in tables
+        if c.selection.state == "selected"
+    }
+    assert selected[("title", "gender")] == "value"
+    assert selected[("province_code", "province_name")] == "value"
+    assert selected[("agency_code", "branch")] == "value"
+    assert selected[("contract_type", "contract_status")] == "value"
+    assert selected[("province_code", "postal_code")] in ("prefix", "pattern")
+    assert selected[("agency_code", "customer_id")] in ("prefix", "pattern")
+    assert selected[("branch", "customer_id")] in ("prefix", "pattern")

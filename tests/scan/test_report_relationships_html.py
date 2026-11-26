@@ -19,6 +19,8 @@ from tabalyst.cli import app
 from tabalyst.models import AnalysesBlock
 from tabalyst.report_relations import relations_view, strength_word
 from tabalyst.reporting import load_profile, render_report
+from tabalyst.scanner.planner import AnalysisRequest, default_registry, plan_analyses
+from tabalyst.scanner.secondpass import run_second_pass
 
 runner = CliRunner()
 
@@ -227,12 +229,29 @@ def test_the_strength_word_of_a_score(score, word):
 def test_a_pair_listed_in_both_directions_prints_the_second_one_collapsed(tmp_path):
     rows = [f"{'M' if n % 2 else 'F'}{n % 3},{'H' if n % 2 else 'F'}{n % 3}" for n in range(600)]
     profile = _report(tmp_path, rows, header="civility,sex")
+    # Exploration omits the reverse direction for mutual-value pairs (lot 1).
+    assert [(g.category, g.column) for g in _view(profile).groups] == [("civility", "sex")]
 
-    view = _view(profile)
+    # When both directions are explicitly present in analyses, the weaker one collapses.
+    scanned = scan_csv(tmp_path, "civility,sex", rows)
+    plan = plan_analyses(
+        scanned,
+        requests=[
+            AnalysisRequest("category_crosstab", field="civility", partner="sex", feature="value"),
+            AnalysisRequest("category_crosstab", field="sex", partner="civility", feature="value"),
+        ],
+        automatic=False,
+        registry=default_registry().runnable(),
+    )
+    outcome = run_second_pass(scanned, tmp_path / "data.csv", plan)
+    both = profile.model_copy(
+        update={"analyses": AnalysesBlock(mode="forced", outcome="ran", deep=outcome.document)}
+    )
+    view = _view(both)
 
     pairs = [(g.category, g.column, g.mirror) for g in view.groups]
     assert len(pairs) == 2, pairs
     assert pairs[0][2] is False and pairs[1][2] is True
     assert (pairs[0][0], pairs[0][1]) == (pairs[1][1], pairs[1][0])
-    html = render_report(profile)
+    html = render_report(both)
     assert html.count("The same pair the other way round") == 1
