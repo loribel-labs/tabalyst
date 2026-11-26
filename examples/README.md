@@ -17,6 +17,7 @@ examples/
 |   |-- basic/
 |   |-- insurance-customers/ (report.html, report.json, scan.json; 100,000 rows)
 |   |-- insurance-customers.scan/ (scan, second pass, smart plan and sample; 100,000 rows)
+|   |-- insurance-insights/ (insights.html, a page per column, insights.json; 3,000 rows)
 |   |-- orders/
 |   |-- sales/
 |   `-- web-events/
@@ -68,6 +69,7 @@ fails when it is stale; `regenerate.py` runs it), so it never drifts.
 | `showcase/basic/` | `report` | no | `get-started/examples.md`, `reference/history.md` |
 | `showcase/insurance-customers/` | `report` | yes | `get-started/examples.md` |
 | `showcase/insurance-customers.scan/` | `scan` | no | `get-started/simple-clear-smart.md` |
+| `showcase/insurance-insights/` | `insights` | no | `insights/index.md` |
 | `showcase/orders/` | `report` | yes | `get-started/examples.md` |
 | `showcase/sales/` | `report` | yes | `get-started/examples.md` |
 | `showcase/web-events/` | `report` | yes | `get-started/examples.md` |

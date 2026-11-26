@@ -298,6 +298,17 @@ def column_neighbours(
     }
 
 
+# The macro files the pages import: the insight cards, the tree of patterns, the map of
+# characters, and the parts the report and the column pages share with Tabalyst Insights.
+MACRO_TEMPLATES = (
+    "insights.html",
+    "patterns.html",
+    "characters.html",
+    "report_parts.html",
+    "column_parts.html",
+)
+
+
 @cache
 def _macro_template(name: str) -> str:
     """A shared macro file (the insight cards, the tree of patterns), read once for every page of a run."""
@@ -308,7 +319,7 @@ def _environment() -> Environment:
     environment = Environment(
         autoescape=True,
         undefined=StrictUndefined,
-        loader=DictLoader({name: _macro_template(name) for name in ("insights.html", "patterns.html", "characters.html")}),
+        loader=DictLoader({name: _macro_template(name) for name in MACRO_TEMPLATES}),
     )
     environment.filters["count"] = lambda number: f"{number:,}"
     environment.filters["number"] = format_number
@@ -515,6 +526,68 @@ def render_column_report(
         ],
         family_labels=FAMILY_LABELS,
         no_example=PAGE_NO_EXAMPLE,
+        theme_css=resources.joinpath("static/theme.css").read_text(encoding="utf-8"),
+        report_js=resources.joinpath("static/report.js").read_text(encoding="utf-8"),
+        **_labels(),
+    )
+    return re.sub(r"(?m)^[ \t]+$", "", rendered)
+
+
+def render_insights_report(
+    profile: ReportProfile,
+    *,
+    column_links: dict[tuple[str, str], str],
+    views: list[DatasetView] | None = None,
+) -> str:
+    """Render the main page of Tabalyst Insights from the report profile alone: the
+    Columns table of the report, each column linking to its page in ``column_links``.
+    ``views`` are the ``dataset_views`` of ``profile`` when the caller has them."""
+    resources = files("tabalyst")
+    template = _environment().from_string(
+        resources.joinpath("templates/insights_index.html").read_text(encoding="utf-8")
+    )
+    datasets = views if views is not None else dataset_views(profile)
+    several = len(datasets) > 1
+    return template.render(
+        report=profile,
+        # Element ids are prefixed only when the page shows several datasets, as in the report.
+        views=[
+            {"ds": dataset, "px": f"d{index}-" if several else ""}
+            for index, dataset in enumerate(datasets, start=1)
+        ],
+        tabalyst_version=get_version(),
+        source_stem=Path(profile.source.name).stem,
+        source_suffix=Path(profile.source.name).suffix,
+        **_labels(),
+        theme_css=resources.joinpath("static/theme.css").read_text(encoding="utf-8"),
+        report_js=resources.joinpath("static/report.js").read_text(encoding="utf-8"),
+        column_links=column_links,
+    )
+
+
+def render_insights_column(
+    profile: ReportProfile,
+    dataset: DatasetView,
+    column: ColumnView,
+    index_href: str,
+    previous: Neighbour | None = None,
+    following: Neighbour | None = None,
+) -> str:
+    """Render the Tabalyst Insights page of one column: the header and the summary of
+    its page in the report. ``index_href`` links back to the main page."""
+    resources = files("tabalyst")
+    template = _environment().from_string(
+        resources.joinpath("templates/insights_column.html").read_text(encoding="utf-8")
+    )
+    rendered = template.render(
+        report=profile,
+        ds=dataset,
+        column=column,
+        page=column_page(column, previous, following),
+        report_href=index_href,
+        charts=[],
+        tabalyst_version=get_version(),
+        family_labels=FAMILY_LABELS,
         theme_css=resources.joinpath("static/theme.css").read_text(encoding="utf-8"),
         report_js=resources.joinpath("static/report.js").read_text(encoding="utf-8"),
         **_labels(),

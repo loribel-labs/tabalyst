@@ -12,6 +12,7 @@ from tabalyst import __version__
 from tabalyst.cli.cache import cache_app
 from tabalyst.cli.dedup import dedup_command
 from tabalyst.cli.generate import generate_command
+from tabalyst.cli.insights import insights_command
 from tabalyst.cli.inspect import inspect_command
 from tabalyst.cli.report import report_command
 from tabalyst.cli.sample import sample_command
@@ -47,6 +48,7 @@ def root(
 
 
 app.command("dedup")(dedup_command)
+app.command("insights")(insights_command)
 app.command("inspect")(inspect_command)
 app.command("generate")(generate_command)
 app.command("report")(report_command)

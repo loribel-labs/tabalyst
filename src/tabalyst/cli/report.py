@@ -65,9 +65,9 @@ def second_pass_line(result: dict) -> str | None:
     return f"Second pass ({how}): {plural(total, 'analysis')}, {', '.join(parts)}."
 
 
-def _print_success(success: ReportSuccess, *, verbose: bool) -> None:
+def _print_success(success: ReportSuccess, *, verbose: bool, label: str) -> None:
     typer.echo(f"Analyzed {_describe(success.result)}.", err=True)
-    typer.echo(f"Report: {success.job.output.resolve()}", err=True)
+    typer.echo(f"{label}: {success.job.output.resolve()}", err=True)
     line = second_pass_line(success.result)
     if line is not None:
         typer.echo(line, err=True)
@@ -82,19 +82,24 @@ def _print_success(success: ReportSuccess, *, verbose: bool) -> None:
             typer.echo(f"Delimiter: {source['csv']['delimiter']!r}", err=True)
 
 
-def _print_batch_result(
+def print_batch_result(
     batch: BatchReportResult,
     *,
     quiet: bool,
     verbose: bool,
+    label: str = "Report",
+    command: str = "report",
 ) -> None:
+    """What a batch of ``tabalyst report`` or ``tabalyst insights`` wrote, warned and
+    failed, on standard error. ``label`` names the main page of each source and
+    ``command`` the command the collection choices of an error copy."""
     if not quiet:
         if len(batch.plan.jobs) == 1 and batch.successes:
-            _print_success(batch.successes[0], verbose=verbose)
+            _print_success(batch.successes[0], verbose=verbose, label=label)
         else:
             for success in batch.successes:
                 typer.echo(
-                    f"Report: {success.job.source} -> "
+                    f"{label}: {success.job.source} -> "
                     f"{success.job.output.resolve()}",
                     err=True,
                 )
@@ -124,7 +129,7 @@ def _print_batch_result(
             )
     for failure in batch.failures:
         typer.echo(
-            f"Error [{failure.job.source}]: {error_text(failure.error, 'report')}",
+            f"Error [{failure.job.source}]: {error_text(failure.error, command)}",
             err=True,
         )
 
@@ -317,7 +322,7 @@ def report_command(
         typer.echo(f"Error: {error_text(exc, 'report')}", err=True)
         raise typer.Exit(error_exit_code(exc)) from exc
 
-    _print_batch_result(batch, quiet=quiet, verbose=verbose)
+    print_batch_result(batch, quiet=quiet, verbose=verbose)
     if batch.failures:
         raise typer.Exit(
             batch_exit_code(failure.error for failure in batch.failures)

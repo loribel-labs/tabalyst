@@ -36,6 +36,7 @@ if TYPE_CHECKING:
     from tabalyst.generate_service import (
         validate_generate_package as validate_generate_package,
     )
+    from tabalyst.insights_service import generate_insights as generate_insights
     from tabalyst.inspect_service import InspectResult as InspectResult
     from tabalyst.inspect_service import generate_inspections as generate_inspections
     from tabalyst.inspect_service import inspect as inspect
@@ -95,6 +96,7 @@ _LAZY: dict[str, str] = {
     "generate_datasets": "tabalyst.generate_service",
     "list_available_anomaly_profiles": "tabalyst.generate_service",
     "validate_generate_package": "tabalyst.generate_service",
+    "generate_insights": "tabalyst.insights_service",
     "InspectResult": "tabalyst.inspect_service",
     "generate_inspections": "tabalyst.inspect_service",
     "inspect": "tabalyst.inspect_service",
@@ -186,6 +188,7 @@ __all__ = [
     "generate_datasets",
     "generate_dedups",
     "generate_deep",
+    "generate_insights",
     "generate_inspections",
     "generate_plans",
     "generate_reports",

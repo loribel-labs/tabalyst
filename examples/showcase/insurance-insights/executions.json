@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "executions": [
+    {
+      "timestamp": "2026-11-26T02:42:55.070570Z",
+      "tabalyst_version": "0.8.1",
+      "source_file": "insurance-customers.csv",
+      "html_file": "insights.html",
+      "json_file": "insights.json",
+      "rows": 3000,
+      "columns": 34,
+      "analysis_seconds": 1.1536,
+      "total_seconds": 2.3628,
+      "git": {
+        "available": true,
+        "commit": "d6e1686ce366554aeb1ff67d91cf54dd1cd57ecf",
+        "dirty": true,
+        "state": "d6e1686c+working"
+      }
+    }
+  ]
+}

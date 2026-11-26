@@ -9,6 +9,8 @@ ligne de commande ou depuis Python :
 
 - **[Tabalyst Report](https://docs.tabalyst.com/report/)** transforme un fichier
   CSV, JSON, JSONL ou Excel en rapport HTML interactif et en profil JSON.
+- **[Tabalyst Insights](https://docs.tabalyst.com/insights/)** écrit une page avec
+  toutes les colonnes d'un fichier et une page pour chaque colonne.
 - **[Tabalyst Scan](https://docs.tabalyst.com/scan/)** décrit chaque champ d'un
   fichier dans un seul document JSON.
 - **[Tabalyst Inspect](https://docs.tabalyst.com/inspect/)** trouve comment lire

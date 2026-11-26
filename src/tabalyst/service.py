@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from functools import partial
 from pathlib import Path
 from time import perf_counter
-from typing import Any
+from typing import Any, Literal
 from urllib.parse import quote
 
 from tabalyst.config import (
@@ -61,6 +61,8 @@ from tabalyst.reporting import (
     dataset_views,
     render_chart_page,
     render_column_report,
+    render_insights_column,
+    render_insights_report,
     render_report,
 )
 from tabalyst.scan_reuse import (
@@ -74,6 +76,15 @@ from tabalyst.scanner import ScanResult, scan
 from tabalyst.scanner.identity import source_format_of
 
 ConfigPath = str | Path | Sequence[str | Path]
+# The HTML pages written beside the profile: those of Tabalyst Report, or the main page
+# and the column pages of Tabalyst Insights (``docs/dev/insights/design.md``).
+PageLayout = Literal["report", "insights"]
+# The generator of the pages ``_retire_column_pages`` may remove, by kind of page.
+_GENERATORS = {
+    "chart": '<meta name="generator" content="Tabalyst chart page">',
+    "column": '<meta name="generator" content="Tabalyst column report">',
+    "insights": '<meta name="generator" content="Tabalyst Insights column">',
+}
 
 
 def analyze_csv(
@@ -247,9 +258,9 @@ def _write_text(path: Path, content: str) -> None:
 
 
 def _retire_column_pages(directory: Path, keep: frozenset[str] = frozenset()) -> None:
-    """Remove only generated detail pages (column and chart pages) when a forced
-    report omits details, or the chart pages a forced report no longer writes;
-    ``keep`` names the files of this run."""
+    """Remove only generated detail pages (column and chart pages, and the column
+    pages of Tabalyst Insights) when a forced report omits details, or the pages a
+    forced run no longer writes; ``keep`` names the files of this run."""
     if not directory.is_dir() or directory.is_symlink():
         return
     try:
@@ -265,9 +276,10 @@ def _retire_column_pages(directory: Path, keep: frozenset[str] = frozenset()) ->
             with page.open("r", encoding="utf-8", errors="replace") as stream:
                 header = stream.read(900)
             ours = (
-                '<meta name="generator" content="Tabalyst chart page">' in header
+                _GENERATORS["chart"] in header
                 if chart
-                else '<meta name="generator" content="Tabalyst column report">' in header
+                else _GENERATORS["column"] in header
+                or _GENERATORS["insights"] in header
                 or '<meta name="description" content="Column profile for ' in header
             )
             if ours:
@@ -499,9 +511,10 @@ def write_scanned_report(
     force: bool,
     details: bool,
     on_progress: ProgressCallback | None,
+    layout: PageLayout = "report",
 ) -> tuple[dict[str, Any], tuple[str, ...]]:
-    """Run the second pass of a scanned Report, then build, render and write it.
-    Returns the profile as a dictionary and the warnings."""
+    """Run the second pass of a scanned Report, then build, render and write it
+    with the pages of ``layout``. Returns the profile as a dictionary and the warnings."""
     started = perf_counter()
     analyses: AnalysesBlock | None = None
     if chain is not None:
@@ -538,6 +551,7 @@ def write_scanned_report(
         started=started - scanned.spent - (scan_seconds if scanned.from_scan else 0.0),
         on_progress=on_progress,
         json_indent=scanned.indent,
+        layout=layout,
     )
     return written, warnings + notes
 
@@ -555,21 +569,24 @@ def _write_report(
     started: float,
     on_progress: ProgressCallback | None,
     json_indent: bool = False,
+    layout: PageLayout = "report",
 ) -> tuple[dict[str, Any], tuple[str, ...]]:
     """Render and write the report artifacts of ``profile``; ``source`` names
     the analyzed file in the execution history, ``progress_source`` the input
     in progress events. With ``details``, the column pages and the chart pages
-    (``docs/dev/report/chart-pages.md``) are written beside the report. Returns the
-    profile as a dictionary and the notes that name each dataset a chart page
-    leaves out, and why."""
+    (``docs/dev/report/chart-pages.md``) are written beside the report. The
+    ``insights`` layout writes the main page of Tabalyst Insights at ``report`` and
+    a page for every column beside it, and no chart page. Returns the profile as a
+    dictionary and the notes that name each dataset a chart page leaves out, and why."""
     rendering_started = perf_counter()
+    insights = layout == "insights"
     result = profile.model_dump(mode="json")
     json_text = dump_json(result, indent=json_indent)
     emit_progress(on_progress, progress_source, ProgressPhase.RENDERING)
     views = dataset_views(profile)
-    pages = column_pages(profile, report, views) if details else []
+    pages = column_pages(profile, report, views) if details or insights else []
     page_dir = report.with_suffix("")
-    if details and (
+    if (details or insights) and (
         page_dir.is_symlink() or (page_dir.exists() and not page_dir.is_dir())
     ):
         raise ReportError(f"Column report path is not a regular directory: {page_dir}")
@@ -608,22 +625,38 @@ def _write_report(
             ]
             for section in sections
         }
-        html = render_report(profile, column_links=links, views=views, chart_links=chart_links)
         neighbours = column_neighbours(pages)
-        column_html = [
-            (
-                page,
-                render_column_report(
-                    profile,
-                    dataset,
-                    column,
-                    f"../{quote(report.name)}",
-                    *neighbours[(dataset.id, column.id)],
-                    charts=column_charts(sections, dataset.id, column.id),
-                ),
-            )
-            for page, dataset, column in pages
-        ]
+        if insights:
+            html = render_insights_report(profile, column_links=links, views=views)
+            column_html = [
+                (
+                    page,
+                    render_insights_column(
+                        profile,
+                        dataset,
+                        column,
+                        f"../{quote(report.name)}",
+                        *neighbours[(dataset.id, column.id)],
+                    ),
+                )
+                for page, dataset, column in pages
+            ]
+        else:
+            html = render_report(profile, column_links=links, views=views, chart_links=chart_links)
+            column_html = [
+                (
+                    page,
+                    render_column_report(
+                        profile,
+                        dataset,
+                        column,
+                        f"../{quote(report.name)}",
+                        *neighbours[(dataset.id, column.id)],
+                        charts=column_charts(sections, dataset.id, column.id),
+                    ),
+                )
+                for page, dataset, column in pages
+            ]
         column_html += [
             (path, render_chart_page(profile, "missing", sections, f"../{quote(report.name)}"))
             for path in charted
@@ -639,7 +672,10 @@ def _write_report(
     if force:
         # A forced report without details removes its detail pages; with details,
         # the chart page this run did not write (no dataset has its data any more).
-        if not details:
+        # Insights removes the pages of the columns the source no longer has.
+        if insights:
+            _retire_column_pages(page_dir, keep=frozenset(page.name for page, _, _ in pages))
+        elif not details:
             _retire_column_pages(page_dir)
         elif not charted:
             _retire_column_pages(page_dir, keep=frozenset(page.name for page, _, _ in pages))

@@ -151,6 +151,12 @@ support is not yet required. Record format changes in the relevant changelogs.
   protection and atomic writes shared by the commands.
 - `src/tabalyst/report_service.py`, `sampling_service.py`, `scan_service.py`:
   batch planning and execution of each command.
+- `src/tabalyst/insights_service.py`: Tabalyst Insights (`tabalyst insights`), the profile of
+  `report --deep` written with a main page (`templates/insights_index.html`) and a page per
+  column (`templates/insights_column.html`). It runs `report_service.run_report_batch` with the
+  `insights` layout; the blocks it shares with the report are the macros of
+  `templates/report_parts.html` and `templates/column_parts.html`. The contract is
+  `docs/dev/insights/design.md` (ADR `2026-11-25-insights-reuses-report-chain`).
 - `src/tabalyst/progress.py`: presentation-neutral engine progress events.
 - `src/tabalyst/reporting.py`: JSON-to-HTML rendering without CSV access.
 - `src/tabalyst/inspector/`: Tabalyst Inspect, built in lots (JSON kind first,

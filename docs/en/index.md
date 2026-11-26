@@ -9,6 +9,8 @@ from Python:
 
 - **[Tabalyst Report](report/index.md)** turns a CSV, JSON, JSONL or Excel file into an interactive
   HTML report and a JSON profile.
+- **[Tabalyst Insights](insights/index.md)** writes a page with every column of a file and a page
+  for each column.
 - **[Tabalyst Scan](scan/index.md)** describes every field of a file in one JSON document.
 - **[Tabalyst Inspect](inspect/index.md)** finds how to read a JSON, JSONL or Excel file.
 - **[Tabalyst Sample](sample/index.md)** samples CSV files to create smaller datasets.
@@ -39,6 +41,7 @@ documentation describes the latest release published on PyPI.
 | Report one or many CSV files | [Report CSV files](report/csv.md) |
 | Report a JSON or JSONL file | [Report JSON and JSONL files](report/json.md) |
 | Report an Excel workbook | [Report Excel workbooks](report/excel.md) |
+| Explore the columns of a file one page at a time | [Tabalyst Insights](insights/index.md) |
 | Choose which array of a JSON file is analyzed | [Inspect JSON and JSONL files](inspect/json.md) |
 | Choose which sheet or table of a workbook is analyzed | [Inspect Excel workbooks](inspect/excel.md) |
 | Describe every field of a file as JSON | [Scan CSV and JSON files](scan/files.md) |
@@ -60,6 +63,8 @@ documentation describes the latest release published on PyPI.
 - **Tabalyst Report**: [overview](report/index.md), [CSV](report/csv.md),
   [JSON](report/json.md) and [Excel](report/excel.md) guides, the [JSON profile](report/json-profile.md) and
   its [changelog](report/profile-changelog.md).
+- **[Tabalyst Insights](insights/index.md)**: the main page, the column pages and
+  [CLI options](reference/cli/insights.md).
 - **Tabalyst Inspect**: [overview](inspect/index.md), the
   [JSON](inspect/json.md) and [Excel](inspect/excel.md) guides, the [Inspect format](inspect/format.md) and its
   [changelog](inspect/format-changelog.md).

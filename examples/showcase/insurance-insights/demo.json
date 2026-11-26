@@ -1,0 +1,10 @@
+{
+  "id": "insurance-insights",
+  "title": "Insurance customers insights",
+  "tool": "insights",
+  "datasets": ["insurance-customers.csv"],
+  "steps": [
+    {"command": "tabalyst insights examples/datasets/insurance-customers.csv -o examples/showcase/insurance-insights/insights.html --config examples/config.json --force --yes"}
+  ],
+  "publish": {"site": false, "docs": ["insights/index.md"]}
+}

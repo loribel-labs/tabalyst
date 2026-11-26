@@ -15,10 +15,10 @@
 {% from 'insights.html' import insight_card with context %}
 {% from 'patterns.html' import family_tree %}
 {% from 'characters.html' import character_map %}
+{% from 'report_parts.html' import acc, status with context %}
+{% from 'column_parts.html' import column_header, column_summary with context %}
 {% set ev = column.summary.values %}
 {% set sm = column.summary %}
-{% macro acc(kind) -%}<span class="acc acc-{{ kind }}" title="{{ acc_titles[kind] }}">{{ acc_words[kind] }}</span>{%- endmacro %}
-{% macro status(word, cls, title) -%}<span class="st st-{{ cls }}" title="{{ title }}"><i aria-hidden="true"></i>{{ word }}</span>{%- endmacro %}
 {% macro detail_body(fv) -%}
 {% for note in fv.notes %}<p class="fd-n">{{ note }}</p>{% endfor %}
 <div class="fd-grid">{% for section in fv.sections %}<section class="fd-s"><h4 class="fd-t">{{ section.title }}</h4><ul class="fd-l">{% for row in section.rows %}<li><span class="fd-k"><code class="ws">{{ row.label }}{% if row.spoken %}<span class="vh"> ({{ row.spoken }})</span>{% endif %}</code>{% if row.values %}<span class="fd-ex">{% for value in row.values %}<code class="ws">{{ value }}</code>{% endfor %}</span>{% endif %}</span>{% if row.figure is not none %}<span class="fd-v">{{ row.figure | count }}{% if row.note %}<small>{{ row.note }}</small>{% endif %}</span>{% endif %}</li>{% endfor %}</ul></section>{% endfor %}</div>
@@ -55,58 +55,10 @@
   <div class="side-foot"><div class="row"><button type="button" id="theme-toggle" class="btn btn-icon" aria-label="Theme: auto (system)" title="Theme: auto (system)"><svg data-icon="auto" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2.5" width="12" height="8.5" rx="1"/><path d="M5.5 14h5M8 11v3"/></svg><svg data-icon="light" viewBox="0 0 16 16" aria-hidden="true" hidden><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M3.4 12.6l1-1M11.6 4.4l1-1"/></svg><svg data-icon="dark" viewBox="0 0 16 16" aria-hidden="true" hidden><path d="M13.5 9.5A5.5 5.5 0 0 1 6.5 2.5a5.5 5.5 0 1 0 7 7z"/></svg></button><button type="button" class="btn print" data-print style="flex:1">Print / PDF</button></div></div>
 </aside>
 <div class="main"><div class="ds" data-ds="0">
-<header class="rhead"><div class="wrap">
-  <p class="eyebrow">Column report · {{ report.source.name }}</p>
-  <div class="rhead-top">
-    <div>
-      <h1>{{ column.name or '(unnamed)' }}</h1>
-      <ul class="facts"><li><b>Column {{ column.position }}</b> of {{ ds.summary.column_count }}</li><li><code>{{ column.path }}</code></li><li>{{ ds.summary.row_count | count }} rows</li></ul>
-    </div>
-    <div class="rhead-nav" role="group" aria-label="Neighbouring columns">
-      {% if page.previous %}<a class="btn" href="{{ page.previous.href }}" rel="prev"><span aria-hidden="true">←</span> <span class="vh">Previous column: </span>{{ page.previous.name }}</a>{% endif %}
-      {% if page.next %}<a class="btn" href="{{ page.next.href }}" rel="next"><span class="vh">Next column: </span>{{ page.next.name }} <span aria-hidden="true">→</span></a>{% endif %}
-      <a class="btn" href="{{ report_href }}">Full report</a>
-      {% for title, href in charts %}<a class="btn" href="{{ href }}">{{ title }} chart</a>{% endfor %}
-    </div>
-  </div>
-  <div class="vstrip">
-  {% set type_name = column.type_label %}{% if page.type_name %}{% set type_name = page.type_name %}{% elif column.classification.family == 'identifier' and column.distinct.kind == 'exact' and column.field.values.count %}{% set uniq = 100 * column.distinct.value / column.field.values.count %}{% if uniq >= 100 %}{% set type_name = 'Unique ID' %}{% elif uniq >= 99 %}{% set type_name = 'Probable unique ID' %}{% else %}{% set type_name = 'ID' %}{% endif %}{% endif %}
-    <p class="vs-type"><span class="fam-dot fam-{{ column.classification.family }}" aria-hidden="true"></span><span class="vs-fam">{{ family_labels[column.classification.family] }}</span><span class="vs-sep" aria-hidden="true">/</span><b>{{ type_name }}</b></p>
-    <p class="vs-sentence">{{ page.sentence }}</p>
-    <p class="vs-flags">
-      {% if n_err %}<a class="cst cst-error" href="#findings"><b>{{ n_err }}</b> {{ 'kind' if n_err == 1 else 'kinds' }} of error</a>{% else %}<span class="cst cst-ok">No error detected</span>{% endif %}
-      {% if n_iss %}<a class="cst cst-issue" href="#findings"><b>{{ n_iss }}</b> {{ 'kind' if n_iss == 1 else 'kinds' }} of issue</a>{% endif %}
-      {% if column.exposure in ('mask', 'hide') %}<span class="cst cst-exp">Values {{ 'masked' if column.exposure == 'mask' else 'hidden' }}</span>{% endif %}
-    </p>
-  </div>
-</div></header>
+{{ column_header(report_href, 'Full report') }}
 <main id="content" class="wrap content" tabindex="-1">
 
-<section class="panel" id="summary" aria-labelledby="summary-h"><div class="phead"><div><p class="eyebrow">01 / Summary</p><h2 id="summary-h">What this column holds</h2><p>The figures of the column, and how Tabalyst reads its type.</p></div></div><div class="pbody">
-  <dl class="metrics">
-    <div class="metric"><dt>Analyzable values</dt><dd><span class="v">{{ column.field.values.count | count }}</span><span class="s">in {{ ds.summary.row_count | count }} rows</span></dd></div>
-    <div class="metric{% if column.missing_count %} attn{% endif %}"><dt>Missing</dt><dd><span class="v">{{ column.missing_percent }}<small>%</small></span><span class="s">{{ column.missing_count | count }} values{% set parts = sm.findings.missing.components.model_dump().items() | selectattr(1) | list %}{% if parts %}<br>{% for name, n in parts %}{{ name }} {{ n | count }}{% if not loop.last %} · {% endif %}{% endfor %}{% endif %}</span></dd></div>
-    {% set d = column.distinct %}<div class="metric"><dt>Distinct</dt><dd><span class="v">{% if d.kind == 'exact' %}{{ d.value | count }}{% elif d.kind == 'at_least' %}<small>≥ </small>{{ d.value | count }}{% else %}limited{% endif %}</span><span class="s">{% if d.kind == 'exact' %}{{ acc('exact') }}{% if column.field.values.count %} {{ ((100 * d.value / column.field.values.count) | round(2)) }}% of values{% endif %}{% elif d.kind == 'at_least' %}{{ acc('at_least') }}{% if d.estimate is not none %} {{ acc('estimated') }} ≈ {{ d.estimate | round | int | count }}{% endif %}{% else %}{{ acc('not_computed') }}{% endif %}</span></dd></div>
-    {% if column.numeric and column.numeric.median is not none %}<div class="metric"><dt>Median</dt><dd><span class="v">{{ column.numeric.median | number }}</span><span class="s">from {{ column.numeric.minimum | number }} to {{ column.numeric.maximum | number }}</span></dd></div>{% endif %}
-    <div class="metric{% if n_err %} err{% elif n_iss %} attn{% endif %}"><dt>Findings</dt><dd><span class="v">{{ n_err + n_iss }}</span><span class="s">{{ n_err }} {{ 'error' if n_err == 1 else 'errors' }} · {{ n_iss }} {{ 'issue' if n_iss == 1 else 'issues' }}{% if n_rem %} · {{ n_rem }} {{ 'remark' if n_rem == 1 else 'remarks' }}{% endif %}</span></dd></div>
-  </dl>
-  <div class="ident">
-    <p class="ident-type"><span class="pill">{{ type_name }}</span> <small class="sub-n">{{ column.classification.state }} · {{ column.classification.basis }}</small>{% if column.exposure in ('mask', 'hide') %} <span class="pill attn">{{ 'Masked' if column.exposure == 'mask' else 'Hidden' }}</span>{% endif %}</p>
-    <p class="ident-why">{{ page.sentence }}</p>
-    <p class="ident-meta">{% if column.classification.traits %}<span class="ident-k">Traits</span>{% for t in column.classification.traits %}<span class="chip">{{ t | replace('_',' ') }}</span>{% endfor %}{% endif %}{% if column.classification.alternatives %}<span class="ident-k">Could also be</span>{% for alt in column.classification.alternatives %}<span class="chip">{{ type_labels.get(alt.family ~ '/' ~ alt.type, alt.type | replace('_',' ')) }}</span>{% endfor %}{% endif %}</p>
-  </div>
-{% set uq = page.uniqueness %}{% if uq %}
-  <div class="uqb uq-{{ uq.case }}" id="uniqueness">
-    <h3 class="subh">Identifier uniqueness <span class="st st-{{ 'ok' if uq.status == 'complete' else 'warn' }}"><i aria-hidden="true"></i>{{ uq.status_word }}</span></h3>
-    <p class="uq-t"><b>{{ uq.title }}</b></p>
-    <p>{{ uq.text }}</p>
-    {% if uq.caveat %}<p class="muted">{{ uq.caveat }}</p>{% endif %}
-    {% if uq.rows %}<dl class="column-list">{% for r in uq.rows %}<div class="column-line"><span>{{ r.label }}</span><b>{% if r.figure is none %}not established{% else %}{{ r.figure | count }}{% endif %}</b></div>{% endfor %}</dl>{% endif %}
-    {% if uq.near %}<p class="uq-near uq-near-{{ uq.near.signal }}"><b>{{ uq.near.title }}.</b> {{ uq.near.text }}{% if uq.near.caveat %} <span class="muted">{{ uq.near.caveat }}</span>{% endif %}</p>{% endif %}
-    {% if uq.evidence or uq.rejected %}<ul class="uq-ev">{% for line in uq.evidence %}<li>{{ line }}</li>{% endfor %}{% for line in uq.rejected %}<li>{{ line }}</li>{% endfor %}</ul>{% endif %}
-  </div>
-{% endif %}
-</div></section>
+{{ column_summary() }}
 
 <section class="panel" id="findings" aria-labelledby="findings-h"><div class="phead"><div><p class="eyebrow">02 / Findings</p><h2 id="findings-h">Findings<span class="n">({{ n_err + n_iss + n_rem }})</span></h2><p>What Tabalyst found in this column, each with what it counts, how sure it is and the evidence behind it. Errors first, then issues, then remarks.</p></div></div><div class="pbody">
 {% if not (n_err + n_iss + n_rem) %}<p class="empty">{{ acc('exact') }} Nothing was found in this column.</p>{% endif %}

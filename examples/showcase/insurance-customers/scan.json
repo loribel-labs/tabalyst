@@ -27,23 +27,23 @@
   },
   "status": "complete",
   "run": {
-    "started_at": "2026-11-20T00:08:10.396605Z",
-    "duration_seconds": 3.02421,
+    "started_at": "2026-11-26T02:42:04.707492Z",
+    "duration_seconds": 2.721877,
     "timings": {
-      "reading": 0.419126,
-      "analysis": 0.845059,
-      "finalize": 0.937384,
-      "derived": 0.15998,
-      "other": 0.662662
+      "reading": 0.369755,
+      "analysis": 0.736701,
+      "finalize": 0.878594,
+      "derived": 0.110433,
+      "other": 0.626395
     },
     "workers": 6,
-    "peak_memory_bytes": 167882752
+    "peak_memory_bytes": 169132032
   },
   "source": {
     "format": "csv",
     "name": "insurance-customers-100k.csv",
     "size_bytes": 26315510,
-    "modified_at": "2026-11-18T20:04:39.153829Z",
+    "modified_at": "2026-11-26T02:41:52.940956Z",
     "sha256": "54b95b59720c792f4b1d32cf56073c44f0a6849d44536109b766468b60732327",
     "encoding": "utf-8-sig",
     "shape": {
