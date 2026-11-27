@@ -217,7 +217,7 @@ GenerateProgressCallback = Callable[[GenerateProgress], None]
 
 
 def _example_path(example: str) -> Path:
-    if example not in {"crm", "insurance", "computer"}:
+    if example not in {"crm", "insurance", "computer", "ecommerce"}:
         raise ConfigurationError(f"Unknown Generate example: {example}")
     return Path(str(files("tabalyst").joinpath("generate_examples", example)))
 
@@ -275,7 +275,7 @@ def list_available_anomaly_profiles(
         pkg_id = src_path.stem if src_path.is_file() else src_path.name
         targets[pkg_id] = src_path
     else:
-        for ex in ("computer", "crm", "insurance"):
+        for ex in ("computer", "crm", "ecommerce", "insurance"):
             targets[ex] = _example_path(ex)
 
     result: dict[str, list[dict[str, object]]] = {}

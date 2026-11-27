@@ -1,0 +1,468 @@
+columns:
+- name: customer_id
+  type: string
+  generate:
+    kind: sequence
+    prefix: CUST-
+    width: 5
+- name: customer_segment
+  type: string
+  generate:
+    kind: choice
+    weights:
+      New: 30
+      Returning: 55
+      VIP: 15
+- name: country
+  type: string
+  generate:
+    kind: choice
+    weights:
+      US: 80
+      CA: 20
+- name: state_province
+  type: string
+  depends_on:
+  - country
+  generate:
+    kind: choice
+    weights:
+      'ON': 1
+    by_case:
+      from: country
+      cases:
+        CA:
+          weights:
+            'ON': 390
+            QC: 221
+            BC: 138
+            AB: 118
+            MB: 36
+            SK: 30
+            NS: 26
+            NB: 21
+            NL: 13
+            PE: 4
+            NT: 1
+            YT: 1
+            NU: 1
+        US:
+          weights:
+            CA: 390
+            TX: 305
+            FL: 226
+            NY: 196
+            PA: 130
+            IL: 125
+            OH: 118
+            GA: 110
+            NC: 108
+            MI: 100
+            NJ: 93
+            VA: 87
+            WA: 78
+            AZ: 74
+            TN: 71
+            MA: 70
+            IN: 69
+            MO: 62
+            MD: 62
+            WI: 59
+            CO: 59
+            MN: 57
+            SC: 54
+            AL: 51
+            LA: 46
+            KY: 45
+            OR: 42
+            OK: 41
+            CT: 36
+            UT: 34
+            IA: 32
+            NV: 32
+            AR: 31
+            MS: 29
+            KS: 29
+            NM: 21
+            NE: 20
+            ID: 20
+            WV: 18
+            HI: 14
+            NH: 14
+            ME: 14
+            MT: 11
+            RI: 11
+            DE: 10
+            SD: 9
+            ND: 8
+            AK: 7
+            DC: 7
+            VT: 6
+            WY: 6
+- name: city
+  type: string
+  depends_on:
+  - state_province
+  generate:
+    kind: choice
+    weights:
+      Toronto: 1
+    by_case:
+      from: state_province
+      cases:
+        'ON':
+          weights:
+            Toronto: 55
+            Ottawa: 18
+            Mississauga: 12
+            Hamilton: 9
+            London: 6
+        QC:
+          weights:
+            Montréal: 50
+            Québec: 18
+            Laval: 12
+            Gatineau: 10
+            Sherbrooke: 10
+        BC:
+          weights:
+            Vancouver: 52
+            Surrey: 18
+            Victoria: 15
+            Burnaby: 9
+            Kelowna: 6
+        AB:
+          weights:
+            Calgary: 48
+            Edmonton: 40
+            Red Deer: 6
+            Lethbridge: 6
+        MB:
+          weights:
+            Winnipeg: 84
+            Brandon: 10
+            Steinbach: 6
+        SK:
+          weights:
+            Saskatoon: 52
+            Regina: 40
+            Prince Albert: 8
+        NS:
+          weights:
+            Halifax: 76
+            Sydney: 14
+            Truro: 10
+        NB:
+          weights:
+            Moncton: 42
+            Saint John: 32
+            Fredericton: 26
+        NL:
+          weights:
+            St. John's: 74
+            Corner Brook: 14
+            Mount Pearl: 12
+        PE:
+          weights:
+            Charlottetown: 68
+            Summerside: 32
+        NT:
+          weights:
+            Yellowknife: 80
+            Hay River: 20
+        YT:
+          weights:
+            Whitehorse: 85
+            Dawson City: 15
+        NU:
+          weights:
+            Iqaluit: 75
+            Rankin Inlet: 25
+        CA:
+          weights:
+            Los Angeles: 42
+            San Diego: 16
+            San Jose: 14
+            San Francisco: 14
+            Sacramento: 14
+        TX:
+          weights:
+            Houston: 32
+            Dallas: 24
+            San Antonio: 20
+            Austin: 14
+            Fort Worth: 10
+        FL:
+          weights:
+            Miami: 28
+            Tampa: 22
+            Orlando: 22
+            Jacksonville: 18
+            Tallahassee: 10
+        NY:
+          weights:
+            New York: 65
+            Buffalo: 12
+            Rochester: 11
+            Syracuse: 6
+            Albany: 6
+        PA:
+          weights:
+            Philadelphia: 56
+            Pittsburgh: 26
+            Allentown: 10
+            Erie: 8
+        IL:
+          weights:
+            Chicago: 74
+            Aurora: 10
+            Naperville: 8
+            Rockford: 8
+        OH:
+          weights:
+            Columbus: 34
+            Cleveland: 24
+            Cincinnati: 22
+            Toledo: 12
+            Akron: 8
+        GA:
+          weights:
+            Atlanta: 54
+            Augusta: 16
+            Columbus: 15
+            Savannah: 15
+        NC:
+          weights:
+            Charlotte: 38
+            Raleigh: 24
+            Greensboro: 16
+            Durham: 14
+            Winston-Salem: 8
+        MI:
+          weights:
+            Detroit: 48
+            Grand Rapids: 22
+            Ann Arbor: 15
+            Lansing: 15
+        NJ:
+          weights:
+            Newark: 38
+            Jersey City: 32
+            Paterson: 16
+            Edison: 14
+        VA:
+          weights:
+            Virginia Beach: 32
+            Norfolk: 22
+            Richmond: 24
+            Arlington: 22
+        WA:
+          weights:
+            Seattle: 54
+            Spokane: 18
+            Tacoma: 16
+            Bellevue: 12
+        AZ:
+          weights:
+            Phoenix: 56
+            Tucson: 20
+            Mesa: 14
+            Scottsdale: 10
+        TN:
+          weights:
+            Nashville: 42
+            Memphis: 32
+            Knoxville: 14
+            Chattanooga: 12
+        MA:
+          weights:
+            Boston: 60
+            Worcester: 18
+            Springfield: 12
+            Cambridge: 10
+        IN:
+          weights:
+            Indianapolis: 58
+            Fort Wayne: 20
+            Evansville: 12
+            South Bend: 10
+        MO:
+          weights:
+            Kansas City: 38
+            St. Louis: 36
+            Springfield: 16
+            Columbia: 10
+        MD:
+          weights:
+            Baltimore: 58
+            Columbia: 16
+            Germantown: 14
+            Annapolis: 12
+        WI:
+          weights:
+            Milwaukee: 48
+            Madison: 28
+            Green Bay: 14
+            Kenosha: 10
+        CO:
+          weights:
+            Denver: 48
+            Colorado Springs: 28
+            Aurora: 14
+            Boulder: 10
+        MN:
+          weights:
+            Minneapolis: 46
+            Saint Paul: 30
+            Rochester: 14
+            Duluth: 10
+        SC:
+          weights:
+            Charleston: 36
+            Columbia: 34
+            Greenville: 20
+            Myrtle Beach: 10
+        AL:
+          weights:
+            Birmingham: 34
+            Huntsville: 26
+            Mobile: 22
+            Montgomery: 18
+        LA:
+          weights:
+            New Orleans: 44
+            Baton Rouge: 28
+            Shreveport: 18
+            Lafayette: 10
+        KY:
+          weights:
+            Louisville: 52
+            Lexington: 32
+            Bowling Green: 16
+        OR:
+          weights:
+            Portland: 58
+            Eugene: 18
+            Salem: 14
+            Bend: 10
+        OK:
+          weights:
+            Oklahoma City: 52
+            Tulsa: 34
+            Norman: 14
+        CT:
+          weights:
+            Bridgeport: 30
+            New Haven: 28
+            Stamford: 22
+            Hartford: 20
+        UT:
+          weights:
+            Salt Lake City: 48
+            West Valley City: 22
+            Provo: 18
+            Ogden: 12
+        IA:
+          weights:
+            Des Moines: 46
+            Cedar Rapids: 28
+            Davenport: 16
+            Sioux City: 10
+        NV:
+          weights:
+            Las Vegas: 58
+            Henderson: 20
+            Reno: 22
+        AR:
+          weights:
+            Little Rock: 48
+            Fayetteville: 28
+            Fort Smith: 24
+        MS:
+          weights:
+            Jackson: 50
+            Gulfport: 28
+            Hattiesburg: 22
+        KS:
+          weights:
+            Wichita: 50
+            Overland Park: 28
+            Kansas City: 22
+        NM:
+          weights:
+            Albuquerque: 62
+            Las Cruces: 20
+            Santa Fe: 18
+        NE:
+          weights:
+            Omaha: 62
+            Lincoln: 30
+            Grand Island: 8
+        ID:
+          weights:
+            Boise: 58
+            Meridian: 22
+            Idaho Falls: 20
+        WV:
+          weights:
+            Charleston: 46
+            Huntington: 34
+            Morgantown: 20
+        HI:
+          weights:
+            Honolulu: 74
+            Hilo: 14
+            Kailua: 12
+        NH:
+          weights:
+            Manchester: 48
+            Nashua: 32
+            Concord: 20
+        ME:
+          weights:
+            Portland: 54
+            Lewiston: 24
+            Bangor: 22
+        MT:
+          weights:
+            Billings: 48
+            Missoula: 30
+            Bozeman: 22
+        RI:
+          weights:
+            Providence: 60
+            Warwick: 22
+            Cranston: 18
+        DE:
+          weights:
+            Wilmington: 56
+            Dover: 26
+            Newark: 18
+        SD:
+          weights:
+            Sioux Falls: 66
+            Rapid City: 24
+            Aberdeen: 10
+        ND:
+          weights:
+            Fargo: 56
+            Bismarck: 26
+            Grand Forks: 18
+        AK:
+          weights:
+            Anchorage: 74
+            Fairbanks: 14
+            Juneau: 12
+        DC:
+          weights:
+            Washington: 100
+        VT:
+          weights:
+            Burlington: 58
+            South Burlington: 22
+            Rutland: 20
+        WY:
+          weights:
+            Cheyenne: 55
+            Casper: 30
+            Laramie: 15

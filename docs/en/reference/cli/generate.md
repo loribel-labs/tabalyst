@@ -18,13 +18,13 @@ tabalyst generate [PACKAGE | --example NAME] --list-profiles
 ```
 
 Provide exactly one source: a package directory or its `dataset.yaml`, or
-`--example crm`, `--example insurance` or `--example computer`. Exactly one
+`--example crm`, `--example ecommerce`, `--example insurance` or `--example computer`. Exactly one
 destination is required, except with `--validate-only` and `--list-profiles`. A
 `definition_version: 1` YAML file stops the command with `PACKAGE_FORMAT`.
 
 | Option | Meaning |
 | --- | --- |
-| `--example NAME` | Use the packaged `crm`, `insurance` or `computer` example. |
+| `--example NAME` | Use the packaged `crm`, `ecommerce`, `insurance` or `computer` example. |
 | `-o`, `--output FILE` | Write one CSV. Computer: one locale (English unless `--locales fr`); with `--anomaly-profile`, the CSV holds the errors and `FILE.changes.csv` lists the changed cells, with no clean copy, summary or metadata. |
 | `-d`, `--output-dir DIR` | Write all planned artifacts to a directory. |
 | `--rows N` | Override the generated row count; for insurance, allocate the combined total across its branches. |

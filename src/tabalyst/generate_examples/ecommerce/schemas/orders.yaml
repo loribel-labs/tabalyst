@@ -1,0 +1,196 @@
+columns:
+- name: order_id
+  type: string
+  generate:
+    kind: sequence
+    prefix: ORD-
+    width: 6
+- name: order_date
+  type: date
+  depends_on:
+  - order_status
+  generate:
+    kind: date
+    min: '2022-01-01'
+    max: '2026-09-24'
+    growth: 0.25
+    by_case:
+      from: order_status
+      cases:
+        Shipped:
+          min: '2026-09-25'
+          max: '2026-09-29'
+- name: ship_date
+  type: date
+  depends_on:
+  - order_date
+  - order_status
+  generate:
+    kind: relative_date
+    from: order_date
+    offset: 1
+  missing_by:
+    from: order_status
+    cases:
+      Cancelled: 1.0
+- name: delivery_date
+  type: date
+  depends_on:
+  - ship_date
+  - order_status
+  generate:
+    kind: relative_date
+    from: ship_date
+    offset: 4
+  missing_by:
+    from: order_status
+    cases:
+      Cancelled: 1.0
+      Shipped: 1.0
+- name: customer_id
+  type: string
+  generate:
+    kind: reference
+    entity: customers
+    field: customer_id
+- name: customer_segment
+  type: string
+  generate:
+    kind: reference
+    entity: customers
+    field: customer_segment
+- name: country
+  type: string
+  generate:
+    kind: reference
+    entity: customers
+    field: country
+- name: state_province
+  type: string
+  generate:
+    kind: reference
+    entity: customers
+    field: state_province
+- name: city
+  type: string
+  generate:
+    kind: reference
+    entity: customers
+    field: city
+- name: currency
+  type: string
+  depends_on:
+  - country
+  generate:
+    kind: conditional
+    from: country
+    cases:
+      US: USD
+      CA: CAD
+    default: USD
+- name: channel
+  type: string
+  generate:
+    kind: choice
+    weights:
+      Web: 62
+      Mobile App: 38
+- name: payment_method
+  type: string
+  depends_on:
+  - channel
+  generate:
+    kind: choice
+    weights:
+      Credit Card: 58
+      Debit Card: 18
+      PayPal: 18
+      Gift Card: 6
+    by_case:
+      from: channel
+      cases:
+        Web:
+          weights:
+            Credit Card: 58
+            Debit Card: 18
+            PayPal: 18
+            Gift Card: 6
+        Mobile App:
+          weights:
+            Apple Pay: 34
+            Credit Card: 38
+            PayPal: 16
+            Debit Card: 8
+            Gift Card: 4
+- name: category
+  type: string
+  generate:
+    kind: choice
+    weights:
+      Apparel: 26
+      Home & Kitchen: 22
+      Electronics: 20
+      Beauty & Health: 14
+      Sports & Outdoors: 10
+      Books & Media: 8
+- name: order_amount
+  type: decimal
+  depends_on:
+  - category
+  - order_date
+  generate:
+    kind: decimal
+    min: 15
+    max: 1200
+    scale: 2
+    distribution: lognormal
+    median: 65
+    sigma: 0.7
+    by_month:
+      from: order_date
+      factors:
+        january: 0.9
+        february: 0.85
+        november: 1.25
+        december: 1.35
+    by_value:
+      from: category
+      factors:
+        Electronics: 2.6
+        Home & Kitchen: 1.3
+        Sports & Outdoors: 1.2
+        Apparel: 0.9
+        Beauty & Health: 0.7
+        Books & Media: 0.45
+- name: order_status
+  type: string
+  depends_on:
+  - category
+  generate:
+    kind: choice
+    weights:
+      Delivered: 84
+      Shipped: 5
+      Returned: 7
+      Cancelled: 4
+    by_case:
+      from: category
+      cases:
+        Apparel:
+          weights:
+            Delivered: 77
+            Shipped: 5
+            Returned: 14
+            Cancelled: 4
+        Electronics:
+          weights:
+            Delivered: 82
+            Shipped: 5
+            Returned: 7
+            Cancelled: 6
+        Books & Media:
+          weights:
+            Delivered: 90
+            Shipped: 5
+            Returned: 2
+            Cancelled: 3

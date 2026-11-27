@@ -51,7 +51,7 @@ plan = tabalyst.build_generate_plan(
 | Parameter | Type | Default | Meaning |
 | --- | --- | --- | --- |
 | `definition_path` | `str \| Path \| None` | `None` | Path to a package directory or its `dataset.yaml`. |
-| `example` | `str \| None` | `None` | Packaged example: `"crm"`, `"insurance"`, or `"computer"`. |
+| `example` | `str \| None` | `None` | Packaged example: `"crm"`, `"ecommerce"`, `"insurance"`, or `"computer"`. |
 | `output` | `str \| Path \| None` | `None` | One CSV file destination (requires single clean CSV or single altered file with changes). |
 | `output_dir` | `str \| Path \| None` | `None` | Directory for all planned artifacts. |
 | `rows` | `int \| None` | `None` | Number of generated rows. |

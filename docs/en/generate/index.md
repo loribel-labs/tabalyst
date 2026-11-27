@@ -1,6 +1,6 @@
 ---
 title: Tabalyst Generate
-description: How to create synthetic CSV datasets from the packaged CRM, insurance and computer examples or from a Generate package.
+description: How to create synthetic CSV datasets from the packaged CRM, e-commerce, insurance and computer examples or from a Generate package.
 ---
 
 Tabalyst Generate creates synthetic CSV datasets for tests, demonstrations and
@@ -21,6 +21,7 @@ defects:
 | Example | What it creates | Page |
 | --- | --- | --- |
 | `crm` | One CSV of 20,000 sales contacts with companies, lifecycle stages and opportunities. | [Generate CRM contacts](crm.md) |
+| `ecommerce` | One CSV of 20,000 US and Canada e-commerce orders with shipping dates, categories and amounts. | [Generate e-commerce orders](ecommerce.md) |
 | `insurance` | Three branch CSVs and one combined CSV of insurance customers, with contracts and claims, in French. | [Generate insurance customers](insurance.md) |
 | `computer` | Offers of computers in English and in French, with parts, prices and stock, from 40 to 111 columns. | [Generate computer offers](computer.md) |
 
@@ -57,9 +58,9 @@ tabalyst generate --example insurance --rows 3000 --anomaly-profile dirty_realis
 
 Insurance offers `dirty_realistic` and `dirty_stress`, which gives each of 45
 kinds of defect a fixed number of rows ([insurance page](insurance.md)). CRM
-offers `dirty_realistic` ([CRM page](crm.md)) and Computer offers four more
-profiles ([Computer page](computer.md)). Each example also offers
-`rule_breaks`, which leaves the formats alone and breaks the rules between
+and e-commerce offer `dirty_realistic` ([CRM page](crm.md),
+[e-commerce page](ecommerce.md)), and Computer offers four more profiles
+([Computer page](computer.md)). Each example also offers `rule_breaks`, which leaves the formats alone and breaks the rules between
 columns on purpose, each change named by a `class` in the change log.
 An insurance profile whose operations declare scenarios also writes the
 ground truth of the run: see
@@ -142,9 +143,9 @@ equals the text. With `rate`, a request that cannot apply, such as
 summary reports the rows requested, applied and skipped for every operation.
 
 Choose `-o` when the result is one CSV. Only Computer accepts an anomaly
-profile with `-o` (it adds a `.changes.csv` file beside the CSV); the CRM and
-insurance examples need `-d` for that. Use `-d` for several CSVs, the clean
-copy and the summary. Existing output files require `--force`. Nothing is
+profile with `-o` (it adds a `.changes.csv` file beside the CSV); the CRM,
+e-commerce and insurance examples need `-d` for that. Use `-d` for several CSVs,
+the clean copy and the summary. Existing output files require `--force`. Nothing is
 written beside the package or into the current directory by default.
 
 Use `--seed` and `--as-of-date YYYY-MM-DD` to override the package defaults.

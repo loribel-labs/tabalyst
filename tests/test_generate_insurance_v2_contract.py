@@ -4193,7 +4193,7 @@ def test_lot17_list_available_profiles_api_and_cli(tmp_path: Path) -> None:
 
     # 2. Global listing
     all_profiles = list_available_anomaly_profiles()
-    assert set(all_profiles.keys()) == {"crm", "insurance", "mini_computer"}
+    assert set(all_profiles.keys()) == {"crm", "ecommerce", "insurance", "mini_computer"}
 
     # 3. CLI --list-profiles
     runner = CliRunner()
