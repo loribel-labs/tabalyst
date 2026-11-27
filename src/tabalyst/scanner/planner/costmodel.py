@@ -17,7 +17,7 @@ from __future__ import annotations
 
 from tabalyst.scanner.planner.models import CPU_ORDER, CpuClass
 
-COST_MODEL_VERSION = 22
+COST_MODEL_VERSION = 23
 
 # Sizes in bytes -------------------------------------------------------------
 
@@ -87,6 +87,9 @@ CODER_BYTES = 8_192
 # each); the batch of floats of the numeric column and the codes of the category
 # are shared with the pairs and the tables that read them.
 STATS_GROUP_BYTES = 1_024
+# The numbers of a column by part of a date (design 20.45): a period, a day of the
+# week or an hour keeps the moments and the partial sums of a category, without bins.
+DATE_STATS_GROUP_BYTES = 1_024
 # Reading the source once: the readers hold at most 8 MiB of batch (a CSV batch
 # is closed by size); the worst measured peak is 19 MB (60,000 rows of texts
 # up to 8,000 characters), 7 to 8 MB for the other files.
@@ -316,6 +319,10 @@ NS_PER_CELL = {
     "parts_few": 600,
     "parts": 2_400,
     "parts_wide": 2_400,
+    # The numbers of a column by part of a date (design 20.45): the date detector and
+    # the number detector of a pair, each string read once per batch. Not measured yet:
+    # declared at the top of ``moderate`` as the parts of the dates are.
+    "date_stats": 2_400,
     # A column followed by position (lot 19), measured on the executor
     # (`lot19/measure_costs.py`, 1 million rows, one process, the reading of the cell
     # included): whether a record has a value, and so only the content test and the

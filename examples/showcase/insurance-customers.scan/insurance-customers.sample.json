@@ -103,14 +103,14 @@
     "order": "source"
   },
   "run": {
-    "started_at": "2026-11-20T00:08:59.106171Z",
-    "duration_seconds": 7.953186,
+    "started_at": "2026-11-26T20:04:12.128783Z",
+    "duration_seconds": 6.834046,
     "timings": {
-      "reading": 7.843541,
-      "selection": 0.050069,
-      "other": 0.059576
+      "reading": 6.740324,
+      "selection": 0.040486,
+      "other": 0.053236
     },
-    "peak_memory_bytes": 170340352,
+    "peak_memory_bytes": 177209344,
     "records_read": 100000,
     "cells_read": 3300000,
     "source_verified": true,
@@ -124,7 +124,7 @@
     "planner": "tabalyst.smart",
     "planner_version": 1,
     "weights_version": 1,
-    "plan_id": "ac3ae0bb8b1dfe730388c6814127913db992c9402098b5fc4b188a49b824654f",
+    "plan_id": "d6432a6f251af1734401164dbc72a2496dd41127debf55860e76116ee0cc8c9f",
     "base": {
       "format_revision": 4,
       "engine_version": "0.8.1",
@@ -197,7 +197,7 @@
     },
     "enrichment": {
       "deep": "current",
-      "used": 169,
+      "used": 193,
       "requested": false,
       "awaiting": []
     },

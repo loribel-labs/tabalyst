@@ -408,5 +408,5 @@ By default (English), this publishes `customers.csv` (22 columns), `contracts.cs
 - The [CLI reference](../reference/cli/generate.md) lists every option.
 - [Tabalyst Report](../report/index.md) analyzes a generated file, with its
   gaps and duplicates.
-- [Generate CRM contacts](crm.md) and
+- [Generate CRM contacts](crm.md), [Generate e-commerce orders](ecommerce.md) and
   [Generate computer offers](computer.md) describe the other examples.

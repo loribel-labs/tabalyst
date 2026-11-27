@@ -72,6 +72,22 @@ class _Number:
     usable: int = 0
 
 
+def stats_categories(facts: FieldFacts, settings: StatsSettings) -> int:
+    """How many values of a category get a group of their own. A category whose
+    values the Scan lists in full, ``max_distinct`` of them at most, keeps every one,
+    with no ``other``: a numeric one so that its numbers read as a scale (a
+    probability from 0 to 100), any other so that the charts of Insights can show
+    every value (design 20.23). A category the Scan does not list in full keeps its
+    ``max_categories`` most frequent values. The count is a parameter of the pair, so
+    part of the key of its result."""
+    distinct = facts.frequencies_distinct or 0
+    # The bound is that of a category: a table of ``max_distinct`` groups of ``bins``
+    # counts each stays small, and the planner's memory estimate counts every group.
+    if not facts.frequencies_truncated and distinct <= settings.max_distinct:
+        return max(settings.max_categories, distinct)
+    return settings.max_categories
+
+
 def explore_pair(
     codes: Sequence[int],
     floats: Sequence[float | None],
@@ -131,7 +147,10 @@ def explore_dataset(
         reason = category_state(item)
         if reason is None:
             coder, reason = category_coder(
-                reader, results[item.field], settings.max_categories, settings.max_distinct
+                reader,
+                results[item.field],
+                stats_categories(item, settings),
+                settings.max_distinct,
             )
             if coder is not None:
                 categories.append(_Category(item, coder))
@@ -243,7 +262,9 @@ def explore_dataset(
                 reason = exploration.reason or "too_few_rows"
                 undefined[reason] = undefined.get(reason, 0) + 1
                 continue
-            if exploration.score <= 0.0:
+            # A score of 0 lists the pair only on request of the settings, after the
+            # others (they are sorted by score): the sample may hide a weak link.
+            if exploration.score <= 0.0 and not settings.list_unassociated:
                 continue
             proposal = PairProposal(
                 category.facts, number.facts, exploration, from_samples=usable.complete
@@ -283,7 +304,10 @@ def explicit_proposal(
     if reason in (None, IDENTIFIER, NEAR_UNIQUE):
         # A request may name an identifier as category: it is asked for.
         coder, reason = category_coder(
-            reader, results[category.field], settings.max_categories, settings.max_distinct
+            reader,
+            results[category.field],
+            stats_categories(category, settings),
+            settings.max_distinct,
         )
     if reason is None:
         if number.technical_type not in NUMERIC_TYPES:

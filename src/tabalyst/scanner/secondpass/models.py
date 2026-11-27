@@ -35,7 +35,7 @@ from tabalyst.scanner.planner.models import AnalysisPlan, PlanBase
 # values are JSON data, as in ``scanner/models.py``.
 FORMAT = "tabalyst.scan.deep"
 FORMAT_VERSION = "0.2.0"
-FORMAT_REVISION = 5
+FORMAT_REVISION = 6
 
 # Quantile levels of every histogram, as (numerator, denominator) of the rank
 # fraction: 5%, 25%, 50% (the median), 75% and 95%.
@@ -1412,6 +1412,94 @@ class StatsResult(ScanModel):
     association: StatsAssociation
 
 
+class MomentSummary(ScanModel):
+    """The numbers of a population of rows without bins: ``count`` numbers, and
+    when there is one their extremes, ``sum``, ``mean``, population standard
+    deviation and the counts of positive, negative and zero numbers, which add up
+    to ``count``. ``rows`` are all the rows of the group: ``count`` of them have a
+    number, ``value_missing`` do not."""
+
+    count: int
+    rows: int
+    value_missing: int
+    min: Number | None = None
+    max: Number | None = None
+    sum: float | None = None
+    mean: float | None = None
+    std: float | None = None
+    positive: int = 0
+    negative: int = 0
+    zero: int = 0
+
+    @model_serializer(mode="wrap")
+    def _omit_unknown(self, handler) -> dict[str, Any]:
+        return _omit_none(handler(self), ("min", "max", "sum", "mean", "std"))
+
+
+class PeriodMoments(MomentSummary):
+    """The numbers of the rows whose date falls in one period, ``YYYY-MM`` or
+    ``YYYY`` according to the granularity."""
+
+    period: str
+
+
+class PartMoments(MomentSummary):
+    """The numbers of the rows whose date falls on one day of the week (0 for
+    Monday to 6) or in one hour (0 to 23), according to the list that holds it."""
+
+    value: int
+
+
+class DateStatsExclusions(ScanModel):
+    """The rows read that take part in no group: without a date, without a
+    number, without either, with an ambiguous date (never placed) or a value that
+    is not a date of the kind of the column (``unplaced``)."""
+
+    date_missing: int
+    value_missing: int
+    both_missing: int
+    ambiguous: int
+    unplaced: int
+
+
+class DateStatsResult(ScanModel):
+    """The numbers of a column described by part of a date, over every row
+    (design 20.45). The counts are exact; the minimum, maximum, sum, mean and
+    spread are computed in float64 from the numbers as float64 (``precision``), as
+    for ``category_stats``. A date is placed by the calendar date as written
+    (``zone``). ``periods`` lists the non-empty year-months (or years, with
+    ``granularity`` ``year``) in order, ``weekdays`` the 7 days (none for a column
+    of times) and ``hours`` the hours that occur (datetimes and times). ``rows`` is
+    ``counted`` plus the ``excluded`` rows; the periods, the days and the hours each
+    add up to ``counted``. ``by_period`` and ``by_weekday`` rate how much of the
+    variance of the number the period or the day explains. It shows an
+    association between two columns, not a cause."""
+
+    kind: Literal["date_stats"] = "date_stats"
+    accuracy: Literal["exact_counts"] = "exact_counts"
+    precision: Literal["float64"] = "float64"
+    zone: Literal["as_written"] = "as_written"
+    source: Literal["source", "samples"]
+    temporal_kind: Literal["date", "datetime_naive", "datetime_aware", "time"]
+    granularity: Literal["month", "year"]
+    date: str
+    date_display: str
+    rows: int
+    counted: int
+    excluded: DateStatsExclusions
+    overall: MomentSummary
+    periods: list[PeriodMoments]
+    weekdays: list[PartMoments]
+    hours: list[PartMoments]
+    by_period: StatsAssociation
+    by_weekday: StatsAssociation | None = None
+    resolution: DateResolution | None = None
+
+    @model_serializer(mode="wrap")
+    def _omit_unknown(self, handler) -> dict[str, Any]:
+        return _omit_none(handler(self), ("by_weekday", "resolution"))
+
+
 class DriftSlice(ScanModel):
     """One tenth of the records, in file order. ``records`` of them start at
     ``first_record``; ``values`` have a value for the field and ``missing`` do not
@@ -1800,6 +1888,7 @@ AnalysisOutput = Annotated[
     | PearsonResult
     | CrosstabResult
     | StatsResult
+    | DateStatsResult
     | PositionDriftResult
     | MissingMatrixResult
     | MissingPatternsResult

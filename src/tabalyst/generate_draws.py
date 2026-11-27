@@ -25,6 +25,15 @@ def truncated_lognormal(rng: random.Random, median: float, sigma: float,
     return math.exp(normal.inv_cdf(share))
 
 
+def truncated_normal(rng: random.Random, mean: float, sigma: float,
+                     low: float, high: float) -> float:
+    """Draw a normal value truncated to [low, high], with one random number and no rejection."""
+    normal = NormalDist(mean, sigma)
+    lower, upper = normal.cdf(low), normal.cdf(high)
+    share = min(max(lower + rng.random() * (upper - lower), 1e-15), 1 - 1e-15)
+    return min(max(normal.inv_cdf(share), low), high)
+
+
 def truncated_pareto(rng: random.Random, alpha: float, low: float, high: float) -> float:
     """Draw a heavy-tail Pareto value truncated to [low, high] (D04, D13).
 

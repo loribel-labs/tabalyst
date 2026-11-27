@@ -40,6 +40,7 @@ from tabalyst.scanner.secondpass.accumulators import (
 from tabalyst.scanner.secondpass.analytical import AnalyticalSet
 from tabalyst.scanner.secondpass.characters import CharacterAccumulator
 from tabalyst.scanner.secondpass.crosstab import CodeFeed, CrosstabAccumulator
+from tabalyst.scanner.secondpass.datestats import DateStatsAccumulator
 from tabalyst.scanner.secondpass.drift import DriftAccumulator
 from tabalyst.scanner.secondpass.duplicates import (
     DuplicateAccumulator,
@@ -74,7 +75,13 @@ if TYPE_CHECKING:
 # The columns of the pairs and tables, converted once whatever the number of
 # analyses that read them, and the analyses that read two of them.
 Feed = ColumnFeed | CodeFeed | RawFeed
-PairLike = PairAccumulator | CrosstabAccumulator | KeyAccumulator | StatsAccumulator
+PairLike = (
+    PairAccumulator
+    | CrosstabAccumulator
+    | KeyAccumulator
+    | StatsAccumulator
+    | DateStatsAccumulator
+)
 # The aligned rows of a column: floats, codes or strings.
 Rows = Sequence[float | None] | Sequence[int] | Sequence[str | None]
 

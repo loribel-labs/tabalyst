@@ -656,6 +656,7 @@ def plan_analyses(
                 tables=explored.get("tables", []),
                 stats=explored.get("stats", []),
                 orders=explored.get("orders", []),
+                date_stats=explored.get("date_stats", []),
             )
             if any(explored.values())
             else None

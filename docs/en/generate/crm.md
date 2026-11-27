@@ -34,8 +34,25 @@ generated companies.
 Rules tie the values together, so the file can serve to test analyses
 across columns. The clean file holds no exception to them:
 
-- Names are English or French in about equal parts, and the cities, province
-  codes and postal codes belong to Canada.
+- The cities, province codes and postal codes belong to Canada. Each city
+  keeps its own province.
+- `person_language` follows the province of the company: about 65% `fr` in
+  Quebec, 20% in Ontario and 1% to 6% in the other provinces (6% in New
+  Brunswick), the rest `en`. The first and family names follow the language.
+- The 400 companies are spread over the cities in proportion to their size
+  within their province, without the noise of a random draw: Montréal holds
+  about 48 of them and Québec about 31. Quebec holds about 80% of the
+  companies, then Ontario, then each of the other provinces. Each company
+  has the same number of contacts, so the contacts and the opportunities of a
+  city follow its size too.
+- `industry` depends on the city. Software, finance and professional
+  services lead in Montréal, Toronto and Vancouver; health care, education
+  and professional services in Québec, Ottawa, Victoria and Halifax;
+  manufacturing and logistics in Alberta, Saskatchewan and Manitoba;
+  hospitality, retail and health care in the Atlantic provinces and the
+  North; manufacturing and retail in the other cities. `company_size`
+  depends on the industry: hotels and consulting firms are mostly small,
+  schools, banks and factories larger.
 - About two thirds of the contacts have no opportunity: their
   `opportunity_stage` reads `None` and the other opportunity columns are
   empty. The others have a stage (`Discovery`, `Proposal`, `Negotiation`,
@@ -46,11 +63,15 @@ across columns. The clean file holds no exception to them:
   `lifecycle_stage`: `New`, `Working`, `Negotiating` or `Converted`.
 - `opportunity_probability` follows the stage: 10 to 25 in `Discovery`, 30 to
   50 in `Proposal`, 60 to 85 in `Negotiation`, 100 when won and 0 when lost.
+  Within a stage it follows a bell curve around 17, 40 and 72, with a
+  standard deviation of 4, 5 and 6 points (a normal draw cut at the bounds).
 - The dates follow each other. `created_at` runs from 2019 to mid-2026, with
   25% more contacts each year. `last_activity_at` is never before
   `created_at`, never after 2026-09-30 and never on a weekend. An open
   opportunity closes from 2026-10-01 to 2027-09-30, a closed one from 2024 to
-  2026-09-30 and never before the contact was created.
+  2026-09-30 and never before the contact was created. About 3% of the close
+  dates fall on a Saturday and about 1% on a Sunday; the other weekend dates
+  move to the Friday or the Monday next to them.
 - `opportunity_amount` is drawn from 1,500 to 175,000 with many small deals
   and few large ones: the median is about 18,000 and about 3% of the amounts
   pass 100,000 (a log-normal draw). Two factors then apply. The month of
@@ -60,10 +81,23 @@ across columns. The clean file holds no exception to them:
   therefore fall a little under 1,500 or reach about 525,000. Last, about 60%
   of the amounts are rounded to the hundred, like a figure typed by hand, and
   the others keep their cents, like a computed quote.
-- `owner` follows `province_code`, like sales territories: Jordan Tremblay,
-  Taylor Roy and Morgan Lee in Quebec, Alex Chen and Morgan Lee in Ontario,
-  Sam Patel in the West and the North, Alex Chen in the Atlantic provinces.
-- `marketing_opt_in` is `true` for about 35% of the contacts.
+- `owner` follows sales territories, 20 people in all, by the first rule
+  that applies:
+  1. A deal of 75,000 or more goes to a key account manager: Avery Bouchard
+     or Riley Thompson, in any province.
+  2. Montréal goes to Jordan Tremblay or Camille Gagnon, Toronto to Alex Chen
+     or Priya Sharma.
+  3. The rest of Quebec goes to one of ten people (Taylor Roy, Morgan Lee,
+     Maxime Côté, Émilie Lavoie, Olivier Pelletier, Sophie Bergeron, Gabriel
+     Leblanc, Julie Fortin, Mathieu Gauthier, Isabelle Morin), the rest of
+     Ontario to Ryan Mitchell, Emma Wilson or Kevin Nguyen.
+  4. Every other province goes to Sam Patel.
+- `lead_source` has ten values and depends on `company_size`. Small
+  companies come mostly from `Website`, `Organic Search`, `Referral` and
+  `Paid Search`; large ones from `Outbound`, `Partner`, `Event` and
+  `Trade Show`. `LinkedIn` and `Webinar` fill the rest. Over the file,
+  `Website` leads with about 23%.
+- `marketing_opt_in` is `true` for about 30% of the contacts.
 - Missing values depend on other columns. `phone` is empty for about 60% of
   the contacts without an `email`, against 3% of the others.
   `last_activity_at` is empty for about 22% of the leads but 2% of the
@@ -139,7 +173,7 @@ names the rule it breaks. With the default 20,000 rows:
 | `status_vs_lifecycle` | `lead_status` set to `Converted` for a `Lead` | 77 |
 | `closed_in_future` | `opportunity_close_date` set to `2027-03-15` on a won deal | 19 |
 | `activity_before_creation` | `last_activity_at` set to `2018-06-01`, before every `created_at` | 100 |
-| `owner_vs_territory` | `owner` set to `Sam Patel` in Quebec | 87 |
+| `owner_vs_territory` | `owner` set to `Sam Patel` in Quebec | 74 |
 | `company_name_variant` | One letter dropped from `company_name`, so a company has two names | 40 |
 
 A rule applies only to the rows it targets, such as the lost deals, so the
@@ -151,5 +185,5 @@ operation.
 - [Tabalyst Generate](index.md) explains packages and how to write your own
   anomaly profile.
 - The [CLI reference](../reference/cli/generate.md) lists every option.
-- [Generate computer offers](computer.md) and
+- [Generate computer offers](computer.md), [Generate e-commerce orders](ecommerce.md) and
   [Generate insurance customers](insurance.md) describe the other examples.

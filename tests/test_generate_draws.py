@@ -21,6 +21,18 @@ from tabalyst.generate_draws import (
 )
 
 
+def test_truncated_normal_stays_within_its_bounds_with_one_draw_per_value() -> None:
+    from tabalyst.generate_draws import truncated_normal
+    rng, twin = random.Random(3), random.Random(3)
+    values = [truncated_normal(rng, 40, 5, 30, 50) for _ in range(2000)]
+    assert all(30 <= value <= 50 for value in values)
+    twin.random()
+    assert rng.getstate() != twin.getstate()
+    for _ in range(1999):
+        twin.random()
+    assert rng.getstate() == twin.getstate()
+
+
 def test_truncated_lognormal_bounds() -> None:
     rng = random.Random(42)
     for _ in range(500):

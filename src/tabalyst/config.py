@@ -27,6 +27,7 @@ from pydantic import (
     Field,
     ValidationError,
     field_validator,
+    model_validator,
 )
 
 from tabalyst.errors import ConfigurationError
@@ -228,10 +229,12 @@ class StatsSettings(BaseModel):
     rows compared) bound its cost, ``max_candidates`` analyses at most are
     written in the plan and ``automatic_stats`` of them at most are chosen
     without being asked. ``explore_min_rows`` is the smallest number of rows an
-    analysis needs in the sample to be scored.
+    analysis needs in the sample to be scored. A pair whose score on the sample is
+    0 is not listed, unless ``list_unassociated`` is true: it is then listed after
+    the others, for Insights, which describes every pair.
 
     ``max_categories`` and ``bins`` are part of the key of a result; the
-    budgets of the exploration are not.
+    budgets of the exploration and ``list_unassociated`` are not.
     """
 
     model_config = ConfigDict(extra="forbid", frozen=True)
@@ -244,6 +247,7 @@ class StatsSettings(BaseModel):
     max_candidates: int = Field(default=20, ge=0, le=1_000)
     automatic_stats: int = Field(default=2, ge=0, le=1_000)
     explore_min_rows: int = Field(default=30, ge=4)
+    list_unassociated: bool = False
 
 
 class MeasureSettings(BaseModel):
@@ -413,6 +417,24 @@ class DateOrderSettings(BaseModel):
     max_listed: int = Field(default=10, ge=1, le=1_000)
 
 
+class DateStatsSettings(BaseModel):
+    """How the numbers of a column are described by part of a date (design 20.45).
+
+    Every pair of an eligible date column and an eligible numeric column of a
+    dataset is a candidate, in document order, ``max_candidates`` of them at most;
+    ``automatic_pairs`` of them are chosen without being asked (none by default:
+    a forced or requested second pass runs them). A pair groups its numbers by
+    year-month, or by year when the span of the Scan holds more than
+    ``max_months`` months. ``max_months`` is part of the key of a result.
+    """
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    max_candidates: int = Field(default=40, ge=0, le=1_000)
+    max_months: int = Field(default=600, ge=12, le=12_000)
+    automatic_pairs: int = Field(default=0, ge=0, le=1_000)
+
+
 class DriftSettings(BaseModel):
     """How a column is followed by position in the file (design 20.30).
 
@@ -548,6 +570,7 @@ class DeepSettings(BaseModel):
     copies: CopySettings = Field(default_factory=CopySettings)
     drift: DriftSettings = Field(default_factory=DriftSettings)
     date_order: DateOrderSettings = Field(default_factory=DateOrderSettings)
+    date_stats: DateStatsSettings = Field(default_factory=DateStatsSettings)
     missing: MissingSettings = Field(default_factory=MissingSettings)
     arrays: ArraySettings = Field(default_factory=ArraySettings)
     structure: StructureSettings = Field(default_factory=StructureSettings)
@@ -583,6 +606,112 @@ class DeepSection(DeepSettings):
     def settings(self) -> DeepSettings:
         """What the second pass computes with: the section without its mode."""
         return DeepSettings.model_validate(self.model_dump(exclude={"mode"}))
+
+
+def _refuse_shared_settings(
+    value: object, budgets: type[BaseModel], shared: type[BaseModel], path: str
+) -> object:
+    """Name the ``deep`` path of a setting that changes a result: Report and
+    Insights share their results, so such a setting has one value for both."""
+    if isinstance(value, dict):
+        for key in value:
+            if key not in budgets.model_fields and key in shared.model_fields:
+                raise ValueError(
+                    f"{key} changes the results, which Report and Insights share: "
+                    f"set deep.{path}.{key} instead"
+                )
+    return value
+
+
+class InsightsStatsBudgets(BaseModel):
+    """The budgets that decide how many ``category_stats`` pairs a run of
+    Insights lists (design of Insights 2.1). None is part of a result key."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    max_candidates: int = Field(default=200, ge=0, le=1_000)
+    max_columns: int = Field(default=50, ge=2, le=200)
+    max_work: int = Field(default=5_000_000, ge=1)
+    # On a sample of a few hundred rows, a category of many groups gets a score of 0
+    # even when it explains a share of the numbers over the whole file: a page lists it.
+    list_unassociated: bool = True
+
+    @model_validator(mode="before")
+    @classmethod
+    def _budgets_only(cls, value: object) -> object:
+        return _refuse_shared_settings(value, cls, StatsSettings, "stats")
+
+
+class InsightsDateStatsBudgets(BaseModel):
+    """The budget that decides how many ``date_stats`` pairs a run of Insights
+    lists (design of Insights 2.1)."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    max_candidates: int = Field(default=200, ge=0, le=1_000)
+
+    @model_validator(mode="before")
+    @classmethod
+    def _budgets_only(cls, value: object) -> object:
+        return _refuse_shared_settings(value, cls, DateStatsSettings, "date_stats")
+
+
+class InsightsDeep(BaseModel):
+    """The second-pass budgets that ``tabalyst insights`` reads instead of those of
+    ``deep``. Only listing budgets are here: the settings that change a result stay
+    in ``deep``, so Report and Insights reuse each other's results in the shared
+    second-pass document."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    stats: InsightsStatsBudgets = Field(default_factory=InsightsStatsBudgets)
+    date_stats: InsightsDateStatsBudgets = Field(default_factory=InsightsDateStatsBudgets)
+
+    @model_validator(mode="before")
+    @classmethod
+    def _budgets_only(cls, value: object) -> object:
+        if isinstance(value, dict):
+            for key in value:
+                if key not in cls.model_fields and key in DeepSection.model_fields:
+                    raise ValueError(
+                        f"{key} is not a budget of Insights: Report and Insights "
+                        f"share it, set deep.{key} instead"
+                    )
+        return value
+
+    def apply(self, section: DeepSection) -> DeepSection:
+        """``section`` with these budgets in place of its own."""
+        return section.model_copy(
+            update={
+                "stats": section.stats.model_copy(update=self.stats.model_dump()),
+                "date_stats": section.date_stats.model_copy(
+                    update=self.date_stats.model_dump()
+                ),
+            }
+        )
+
+
+class InsightsCharts(BaseModel):
+    """How the charts of the Insights pages draw the categories. A category column of
+    ``max_colored_categories`` values or fewer gives each value a color, the same on
+    the bars and the distribution; a column of more values draws its bars in one color
+    and the distribution of its ``max_colored_categories`` largest values. It changes
+    the pages only, never the second pass."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    # Beyond 20, colors stop being told apart at a glance.
+    max_colored_categories: int = Field(default=20, ge=1, le=20)
+
+
+class InsightsSettings(BaseModel):
+    """The ``insights`` object of configuration files, read by ``tabalyst insights``
+    alone."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    deep: InsightsDeep = Field(default_factory=InsightsDeep)
+    charts: InsightsCharts = Field(default_factory=InsightsCharts)
 
 
 class SmartBaseWeights(BaseModel):
@@ -690,8 +819,8 @@ class SettingsFile(BaseModel):
     """Settings of a configuration file besides its ``scan`` object: ``csv``
     for ``tabalyst sample`` and ``tabalyst dedup``, the ``report`` presentation
     settings, the ``output`` settings, the ``deep`` settings of the second pass,
-    the ``smart`` settings of the plan of a smart sample and the ``dedup``
-    settings."""
+    the budgets of that pass for ``tabalyst insights`` (``insights``), the
+    ``smart`` settings of the plan of a smart sample and the ``dedup`` settings."""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -699,6 +828,7 @@ class SettingsFile(BaseModel):
     report: PresentationSettings = Field(default_factory=PresentationSettings)
     output: OutputSettings = Field(default_factory=OutputSettings)
     deep: DeepSection = Field(default_factory=DeepSection)
+    insights: InsightsSettings = Field(default_factory=InsightsSettings)
     smart: SmartSettings = Field(default_factory=SmartSettings)
     dedup: DedupFileSettings = Field(default_factory=DedupFileSettings)
 

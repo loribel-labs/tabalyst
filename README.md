@@ -39,6 +39,7 @@ Update before each new test.
 | Tool | Purpose |
 | --- | --- |
 | [**Tabalyst Report**](https://docs.tabalyst.com/report/) | Generate interactive HTML profiling reports and JSON profiles |
+| [**Tabalyst Insights**](https://docs.tabalyst.com/insights/) | Explore every column of a dataset, one HTML page per column |
 | [**Tabalyst Scan**](https://docs.tabalyst.com/scan/) | Profile datasets and generate JSON and HTML scan summaries |
 | [**Tabalyst Inspect**](https://docs.tabalyst.com/inspect/) | Discover and configure JSON collections and Excel tables |
 | [**Tabalyst Sample**](https://docs.tabalyst.com/sample/) | Create random, stratified and smart CSV samples |
@@ -130,6 +131,31 @@ only the chart pages of `--details` load Apache ECharts from a CDN to draw.
 The JSON profile contains the same canonical analysis result for scripts and
 future Tabalyst tools. See
 [how to read the report](https://docs.tabalyst.com/report/read-report/).
+
+## Tabalyst Insights
+
+Write a page with the table of every column of a file, and a page for each column:
+
+```console
+tabalyst insights customers.csv
+```
+
+```text
+customers.insights.html
+customers.insights.json
+customers.insights/col-01-filiale.html
+...
+```
+
+The main page shows the Columns table of the report; each column links to its
+page, which gives its type, its missing and distinct values and its findings.
+Insights always runs the second pass, as `tabalyst report --deep`, and asks first
+when it is costly; `customers.insights.json` is the same profile. Its file names
+never collide with those of `tabalyst report`. It takes the options of
+`tabalyst report`, such as `-d`, `--collection` and `--all-collections`.
+
+Details: [Tabalyst Insights](https://docs.tabalyst.com/insights/) and the
+[`insights` command reference](https://docs.tabalyst.com/reference/cli/insights/).
 
 ## Tabalyst Scan
 
@@ -265,6 +291,7 @@ import tabalyst
 
 result = tabalyst.analyze("customers.csv", "customers.html")
 batch = tabalyst.generate_reports(["*.csv"], output_dir="reports")
+insights = tabalyst.generate_insights(["customers.csv"])
 sample = tabalyst.sample_csv("customers.csv", method="random", rows=1000, seed=42)
 dedup = tabalyst.dedup_csv("customers.csv")
 scan = tabalyst.scan("orders.json")

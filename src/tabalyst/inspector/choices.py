@@ -98,6 +98,8 @@ def choice_lines(
     )
     if command == "report":
         lines.append(f"Or report every {noun}: tabalyst report {name} --all-collections")
+    elif command == "insights":
+        lines.append(f"Or every {noun}: tabalyst insights {name} --all-collections")
     return lines
 
 

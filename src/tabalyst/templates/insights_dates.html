@@ -1,0 +1,30 @@
+{#- The time section of a Tabalyst Insights date column page. Every figure is in a table that reads without JavaScript. -#}
+{% from 'insights_timeline.html' import by_date with context %}
+{% macro date_sections(d, library) -%}
+<div data-ins-scope data-colored="{{ colored }}">
+<section class="panel" id="over-time" aria-labelledby="over-time-h"><div class="phead"><div><p class="eyebrow">02 / Over time</p><h2 id="over-time-h">Records per {{ d.granularity }}</h2><p>How many dates of the column fall in each period. Counts are exact.</p></div></div><div class="pbody">
+  <dl class="metrics">
+    {% for label, value in d.facts %}<div class="metric"><dt>{{ label }}</dt><dd><span class="v">{{ value }}</span></dd></div>{% endfor %}
+  </dl>
+  <p class="chart-lib">The chart loads {{ library.name }} {{ library.version }} from a CDN; no data of the report leaves this page. The tables hold every figure and read without it.</p>
+  <script type="application/json" data-ins-data>{{ d.data | tojson }}</script>
+  <figure class="chart-fig">
+    <div class="chart" data-chart="time" style="height:380px" role="img" aria-label="Records per {{ d.granularity }} of {{ d.data.name }}. The table below holds the same figures."></div>
+    <p class="chart-msg" data-msg role="status">This chart needs JavaScript and a network connection to load {{ library.name }}. The table below holds the same figures.</p>
+  </figure>
+  {% if d.others %}<p class="muted sub">Click a name in the legend to compare with the other date columns of the dataset: {% for name in d.others %}<code>{{ name }}</code>{% if not loop.last %}, {% endif %}{% endfor %}.</p>{% endif %}
+  <details class="ins-more"><summary>Records per {{ d.granularity }}<span class="n">({{ d.periods | length }}{% if d.more %} of {{ d.periods | length + d.more }}{% endif %} periods)</span></summary>
+  <div class="tscroll" tabindex="0" role="region" aria-label="Records per {{ d.granularity }} of {{ d.data.name }}" style="max-height:360px"><table class="dtable"><thead><tr><th scope="col"><div class="hc"><span class="ht">Period</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Records</span></div></th></tr></thead><tbody>
+  {% for period, count in d.periods %}<tr><th scope="row">{{ period }}</th><td class="num">{{ count }}</td></tr>{% endfor %}
+  </tbody></table></div>
+  {% if d.more %}<p class="muted sub">{{ d.more | count }} more periods are in the report JSON.</p>{% endif %}
+  </details>
+  {% for name, rows in d.together %}
+  <h3 class="subh">With <code>{{ name }}</code></h3>
+  <dl class="column-list">{% for label, value in rows %}<div class="column-line"><span>{{ label }}</span><b>{{ value }}</b></div>{% endfor %}</dl>
+  {% endfor %}
+</div></section>
+{% if d.timelines %}{{ by_date(d.timelines, d.data.name, '03', 'date', library) }}{% endif %}
+<script>{{ insights_js | safe }}</script>
+</div>
+{%- endmacro %}

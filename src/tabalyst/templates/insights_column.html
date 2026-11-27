@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ column.name or '(unnamed)' }} | {{ report.source.name }} | Tabalyst Insights</title>
+<meta name="description" content="Insights for the column {{ column.name or '(unnamed)' }} in {{ report.source.name }}">
+<meta name="generator" content="Tabalyst Insights column">
+<meta name="theme-color" content="#00051A">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='14'%20fill='%2300051a'/%3E%3Cpath%20d='M14%2015h36v10H37v25H27V25H14z'%20fill='%23f98510'/%3E%3C/svg%3E">
+<script>(()=>{let m="auto";try{const s=localStorage.getItem("tabalyst-theme");if(s==="light"||s==="dark")m=s}catch(e){}const r=document.documentElement;r.dataset.themeMode=m;r.dataset.theme=m==="auto"?(window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"):m})();</script>
+<style>{{ theme_css | safe }}</style>
+</head>
+<body>
+{% from 'column_parts.html' import column_header, column_summary with context %}
+{% from 'insights_numeric.html' import numeric_sections with context %}
+{% from 'insights_dates.html' import date_sections with context %}
+{% from 'insights_categories.html' import category_sections with context %}
+{#- After the sections of a date column, when it is also a category. -#}
+{% set category_number = ('04' if dates.timelines else '03') if dates else '02' %}
+<a class="skip" href="#content">Skip to column insights</a>
+<div class="shell">
+<aside class="side" aria-label="Column navigation">
+  <a class="brand" href="https://tabalyst.com/" target="_blank" rel="noopener noreferrer" aria-label="Tabalyst official website"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" d="M10 10h44v12H38v32H26V22H10z"/><path fill="#F98510" d="M43 29h11v25H43z"/></svg><span class="word">Tabalyst<span class="sub">Insights</span></span></a>
+  <p class="side-label">Explore the column</p>
+  <nav class="rep-nav" data-ds="0" aria-label="Column sections">
+    <p class="side-group">Read</p>
+    <a class="rep-tab" href="#summary"><small>01</small>Summary</a>
+{% if numeric %}    <a class="rep-tab" href="#key-figures"><small>02</small>Key figures</a>
+    <a class="rep-tab" href="#distribution"><small>03</small>Distribution</a>
+    <a class="rep-tab" href="#by-category"><small>04</small>By category</a>
+    <a class="rep-tab" href="#by-date"><small>05</small>By date</a>
+    <a class="rep-tab" href="#tables"><small>06</small>Detailed tables</a>
+{% endif %}{% if dates %}    <a class="rep-tab" href="#over-time"><small>02</small>Over time</a>
+{% if dates.timelines %}    <a class="rep-tab" href="#by-date"><small>03</small>Numbers over time</a>
+{% endif %}{% endif %}{% if categories %}{% if numeric %}    <a class="rep-tab" href="#as-category"><small>07</small>As a category</a>
+{% else %}    <a class="rep-tab" href="#by-category"><small>{{ category_number }}</small>By category</a>
+{% endif %}{% endif %}    <p class="side-group">Navigation</p>
+    <a class="rep-tab" href="{{ report_href }}"><small>↖</small>All columns</a>
+  </nav>
+  <div class="side-foot"><div class="row"><button type="button" id="theme-toggle" class="btn btn-icon" aria-label="Theme: auto (system)" title="Theme: auto (system)"><svg data-icon="auto" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2.5" width="12" height="8.5" rx="1"/><path d="M5.5 14h5M8 11v3"/></svg><svg data-icon="light" viewBox="0 0 16 16" aria-hidden="true" hidden><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M3.4 12.6l1-1M11.6 4.4l1-1"/></svg><svg data-icon="dark" viewBox="0 0 16 16" aria-hidden="true" hidden><path d="M13.5 9.5A5.5 5.5 0 0 1 6.5 2.5a5.5 5.5 0 1 0 7 7z"/></svg></button><button type="button" class="btn print" data-print style="flex:1">Print / PDF</button></div></div>
+</aside>
+<div class="main"><div class="ds" data-ds="0">
+{{ column_header(report_href, 'All columns', 'Column insights', false) }}
+<main id="content" class="wrap content" tabindex="-1">
+
+{{ column_summary() }}
+{#- Loaded once, before the blocks that draw with it: a page can hold several. -#}
+{% if numeric or dates or categories %}<script src="{{ library.url }}" integrity="{{ library.integrity }}" crossorigin="anonymous" referrerpolicy="no-referrer"></script>{% endif %}
+{% if numeric %}{{ numeric_sections(numeric, library) }}{% endif %}{% if dates %}{{ date_sections(dates, library) }}{% endif %}{% if categories %}{% if numeric %}{{ category_sections(categories, library, '07', 'as-category', 'As a category') }}{% else %}{{ category_sections(categories, library, category_number) }}{% endif %}{% endif %}
+</main></div>
+<footer class="foot" aria-label="About Tabalyst"><div class="wrap"><div class="foot-in"><div><a class="brand" href="https://tabalyst.com/" target="_blank" rel="noopener noreferrer" aria-label="Tabalyst official website">Tabalyst<span class="ver">v{{ tabalyst_version }}</span></a><p>Local-first CSV and JSON profiling.</p></div><nav aria-label="Tabalyst links"><a href="https://tabalyst.com/" target="_blank" rel="noopener noreferrer">Official website <span aria-hidden="true">↗</span></a><a href="https://docs.tabalyst.com/" target="_blank" rel="noopener noreferrer">Documentation <span aria-hidden="true">↗</span></a><a href="https://github.com/loribel-labs/tabalyst" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a></nav></div><div class="foot-meta"><span>Tabalyst © 2026 Gregory Borelli · MPL-2.0 · Open source project by Loribel Labs</span><span>Insights generated locally</span></div></div></footer></div></div>
+<script>{{ report_js | safe }}</script>
+</body></html>

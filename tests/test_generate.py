@@ -402,6 +402,163 @@ def test_missing_by_rejects_invalid_declarations(tmp_path: Path, old: str, new: 
         validate_generate_package(definition(tmp_path, MISSING_BY.replace(old, new, 1)))
 
 
+CONDITIONS = """\
+definition_version: 1
+id: conditions
+defaults: {seed: 5, as_of_date: '2025-12-31'}
+datasets:
+  - id: deals
+    rows: 6000
+    columns:
+      - {name: region, type: string, generate: {kind: choice, weights: {east: 1, west: 1}}}
+      - {name: city, type: string, generate: {kind: choice, weights: {big: 1, small: 3}}}
+      - {name: amount, type: integer, generate: {kind: integer, min: 0, max: 100}}
+      - name: owner
+        type: string
+        depends_on: [region, city, amount]
+        generate:
+          kind: choice
+          weights: {Rest: 1}
+          by_case: {from: region, cases: {east: {weights: {East: 1}}}}
+          by_condition:
+            - {when: {amount: {min: 90}}, weights: {Key: 1}}
+            - {when: {region: east, city: big}, weights: {EastBig: 1}}
+            - {when: {city: [big]}, weights: {Big: 1}}
+      - name: score
+        type: integer
+        depends_on: [region]
+        generate:
+          kind: integer
+          min: 0
+          max: 100
+          distribution: normal
+          mean: 50
+          sigma: 10
+          by_case: {from: region, cases: {west: {min: 10, max: 30, mean: 20, sigma: 3}}}
+      - name: closed
+        type: date
+        generate:
+          kind: date
+          min: '2020-01-01'
+          max: '2025-12-31'
+          weekend: {saturday: 0.03, sunday: 0.01}
+"""
+
+
+def test_by_condition_takes_the_first_matching_rule_before_by_case(tmp_path: Path) -> None:
+    import csv
+    output = tmp_path / "deals.csv"
+    generate_datasets(build_generate_plan(definition(tmp_path, CONDITIONS), output=output))
+    with output.open(encoding="utf-8", newline="") as stream:
+        rows = list(csv.DictReader(stream))
+    for row in rows:
+        if int(row["amount"]) >= 90:
+            expected = "Key"
+        elif row["city"] == "big":
+            expected = "EastBig" if row["region"] == "east" else "Big"
+        else:
+            expected = "East" if row["region"] == "east" else "Rest"
+        assert row["owner"] == expected
+
+
+def test_integer_normal_centres_on_its_mean_within_the_bounds(tmp_path: Path) -> None:
+    import csv
+    import statistics
+    from statistics import NormalDist
+    output = tmp_path / "deals.csv"
+    generate_datasets(build_generate_plan(definition(tmp_path, CONDITIONS), output=output))
+    with output.open(encoding="utf-8", newline="") as stream:
+        rows = list(csv.DictReader(stream))
+    for region, (low, high, mean, sigma) in {"east": (0, 100, 50, 10), "west": (10, 30, 20, 3)}.items():
+        scores = [int(row["score"]) for row in rows if row["region"] == region]
+        assert all(low <= score <= high for score in scores)
+        assert abs(statistics.mean(scores) - mean) < 0.5
+        assert 0.85 * sigma <= statistics.pstdev(scores) <= 1.15 * sigma
+        # The integers within one sigma of the mean gather the normal mass of half a unit more.
+        within = NormalDist().cdf((sigma + 0.5) / sigma) * 2 - 1
+        assert abs(sum(abs(score - mean) <= sigma for score in scores) / len(scores) - within) < 0.04
+
+
+def test_weekend_keeps_its_share_of_saturdays_and_sundays(tmp_path: Path) -> None:
+    import csv
+    from collections import Counter
+    from datetime import date
+    output = tmp_path / "deals.csv"
+    generate_datasets(build_generate_plan(definition(tmp_path, CONDITIONS), output=output))
+    with output.open(encoding="utf-8", newline="") as stream:
+        days = Counter(date.fromisoformat(row["closed"]).weekday() for row in csv.DictReader(stream))
+    total = sum(days.values())
+    assert 0.02 <= days[5] / total <= 0.04
+    assert 0.003 <= days[6] / total <= 0.018
+    assert days[6] < days[5]
+
+
+@pytest.mark.parametrize("old, new, message", [
+    ("{when: {amount: {min: 90}}, weights: {Key: 1}}", "{when: {amount: {min: 90}}}", "changes nothing"),
+    ("{when: {amount: {min: 90}}, weights: {Key: 1}}", "{when: {}, weights: {Key: 1}}", "when requires"),
+    ("{when: {amount: {min: 90}}, weights: {Key: 1}}", "{when: {amount: {above: 90}}, weights: {Key: 1}}",
+     "when requires"),
+    ("{when: {amount: {min: 90}}, weights: {Key: 1}}", "{when: {amount: {min: 90}}, min: 1}", "unknown key 'min'"),
+    ("{when: {city: [big]}, weights: {Big: 1}}", "{when: {other: big}, weights: {Big: 1}}",
+     "must be declared in depends_on"),
+    ("distribution: normal", "distribution: lognormal", "uniform or normal"),
+    ("mean: 50\n", "mean: 150\n", "mean from min to max"),
+    ("sigma: 10\n", "sigma: 0\n", "sigma above 0"),
+    ("          distribution: normal\n", "", "require distribution normal"),
+    ("saturday: 0.03", "saturday: 0.2", "shares from 0 to 1/7"),
+    ("weekend: {saturday: 0.03, sunday: 0.01}", "weekend: {friday: 0.01}", "unknown key 'friday'"),
+    ("weekend: {saturday: 0.03, sunday: 0.01}", "weekend: {saturday: 0.03}\n          weekdays: true",
+     "cannot be combined"),
+])
+def test_conditions_and_draws_reject_invalid_declarations(tmp_path: Path, old: str, new: str,
+                                                          message: str) -> None:
+    assert old in CONDITIONS
+    with pytest.raises(ConfigurationError, match=message):
+        validate_generate_package(definition(tmp_path, CONDITIONS.replace(old, new, 1)))
+
+
+@pytest.mark.parametrize("generator, message", [
+    ("{kind: provider, name: common.person, field: first_name, group: p, language: lang, profile: fr}",
+     "without profile"),
+    ("{kind: provider, name: common.person, field: first_name, group: p, language: lang}",
+     "must be declared in depends_on"),
+])
+def test_person_language_must_name_a_declared_column(tmp_path: Path, generator: str, message: str) -> None:
+    source = SIMPLE.replace("{kind: sequence, prefix: C, width: 3}", generator)
+    with pytest.raises(ConfigurationError, match=message):
+        validate_generate_package(definition(tmp_path, source))
+
+
+def test_person_language_reads_the_language_of_the_row(tmp_path: Path) -> None:
+    import csv
+
+    from tabalyst.generate_references import CommonReferences
+    source = SIMPLE.replace("rows: 3", "rows: 300").replace(
+        "      - name: id\n        type: string\n        generate: {kind: sequence, prefix: C, width: 3}\n",
+        "      - {name: lang, type: string, generate: {kind: choice, weights: {fr: 1, en: 1}}}\n"
+        "      - name: first\n        type: string\n        depends_on: [lang]\n"
+        "        generate: {kind: provider, name: common.person, field: first_name, group: p, language: lang}\n",
+    )
+    output = tmp_path / "people.csv"
+    generate_datasets(build_generate_plan(definition(tmp_path, source), output=output))
+    tables = CommonReferences().tables
+    french = {row["first_name"] for row in tables["people/first_names_fr_qc.csv"]}
+    english = {row["first_name"] for row in tables["people/first_names_en_ca.csv"]}
+    with output.open(encoding="utf-8", newline="") as stream:
+        rows = list(csv.DictReader(stream))
+    assert {row["lang"] for row in rows} == {"fr", "en"}
+    assert all(row["first"] in (french if row["lang"] == "fr" else english) for row in rows)
+
+
+def test_address_allocation_must_be_random_or_proportional(tmp_path: Path) -> None:
+    source = SIMPLE.replace(
+        "{kind: sequence, prefix: C, width: 3}",
+        "{kind: provider, name: common.address, field: city, group: a, allocation: evenly}",
+    )
+    with pytest.raises(ConfigurationError, match="allocation must be random or proportional"):
+        validate_generate_package(definition(tmp_path, source))
+
+
 def test_decimal_round_to_rounds_a_share_and_keeps_the_other_values(tmp_path: Path) -> None:
     import csv
     from decimal import Decimal

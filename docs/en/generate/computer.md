@@ -258,5 +258,5 @@ total time, the rate, the changed cells and where the time went.
 - [Tabalyst Generate](index.md) explains packages and how to write your own
   anomaly profile.
 - The [CLI reference](../reference/cli/generate.md) lists every option.
-- [Generate CRM contacts](crm.md) and
+- [Generate CRM contacts](crm.md), [Generate e-commerce orders](ecommerce.md) and
   [Generate insurance customers](insurance.md) describe the other examples.

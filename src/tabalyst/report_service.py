@@ -37,6 +37,7 @@ from tabalyst.scanner.identity import source_format_of
 from tabalyst.scanner.planner import Confirmation, combine_confirmations
 from tabalyst.service import (
     ConfigPath,
+    PageLayout,
     ScannedReport,
     _config_paths,
     _scan_document_resolved,
@@ -119,6 +120,24 @@ def collection_report_name(source: Path, slug: str) -> str:
     return f"{source.stem}.{slug}.html"
 
 
+def insights_name(source: Path) -> str:
+    """``data.insights.html`` for ``data.csv`` or ``data.json``: its profile
+    ``data.insights.json`` replaces neither the source nor the files of ``tabalyst report``."""
+    return f"{source.stem}.insights.html"
+
+
+def collection_insights_name(source: Path, slug: str) -> str:
+    """``shop.costs.insights.html`` for the collection ``costs`` of ``shop.xlsx``."""
+    return f"{source.stem}.{slug}.insights.html"
+
+
+def _names(layout: PageLayout) -> tuple[Callable[[Path], str], Callable[[Path, str], str]]:
+    """The name of the HTML page of a source, and of one of its collections."""
+    if layout == "insights":
+        return insights_name, collection_insights_name
+    return report_name, collection_report_name
+
+
 def _reportable(document: InspectDocument) -> tuple[list[str], list[str]]:
     """The paths of the collections that ``all_collections`` reports, and the
     hidden sheets it leaves out: the eligible candidates, visible ones only."""
@@ -150,14 +169,15 @@ def _nothing_to_report(source: Path, hidden: Sequence[str]) -> ConfigurationErro
 
 
 def _collection_jobs(
-    source: Path, directory: Path, scan_layer: dict
+    source: Path, directory: Path, scan_layer: dict, layout: PageLayout = "report"
 ) -> tuple[list[ReportJob], list[tuple[Path, str]]]:
     """One job per collection of a JSON file or workbook, named
     ``<stem>.<slug>``; a source with one dataset keeps its usual name.
 
     A source that cannot be inspected, or holds nothing to report, gives one
     job that fails alone."""
-    usual = directory / report_name(source)
+    named, collection_named = _names(layout)
+    usual = directory / named(source)
     if source_format_of(source) not in ("json", "excel"):
         return [ReportJob(source=source, output=usual)], []
     try:
@@ -195,7 +215,7 @@ def _collection_jobs(
         jobs.append(
             ReportJob(
                 source=source,
-                output=directory / collection_report_name(source, slug),
+                output=directory / collection_named(source, slug),
                 collection=path,
             )
         )
@@ -208,6 +228,7 @@ def _plan_all_collections(
     output: str | Path | None,
     output_dir: str | Path | None,
     scan_layer: dict,
+    layout: PageLayout = "report",
 ) -> tuple[tuple[ReportJob, ...], tuple[tuple[Path, str], ...]]:
     if output is not None:
         raise ConfigurationError(
@@ -229,6 +250,7 @@ def _plan_all_collections(
             source,
             destination if destination is not None else source.parent,
             scan_layer,
+            layout,
         )
         jobs.extend(found)
         warnings.extend(notes)
@@ -244,6 +266,7 @@ def build_report_plan(
     from_scan: bool = False,
     all_collections: bool = False,
     scan_layer: dict | None = None,
+    layout: PageLayout = "report",
 ) -> ReportPlan:
     """Resolve all report paths and reject the whole batch on unsafe plans.
 
@@ -254,15 +277,20 @@ def build_report_plan(
     With ``all_collections``, a JSON file or workbook is inspected (with
     ``scan_layer``, the ``scan`` section of the configuration) and gets one job
     per visible, eligible collection, named ``<stem>.<slug>.html``.
+
+    The ``insights`` layout names the pages of Tabalyst Insights instead
+    (``data.insights.html``, ``shop.costs.insights.html``).
     """
+    named, _ = _names(layout)
     if all_collections:
         jobs, warnings = _plan_all_collections(
             input_specs,
             output=output,
             output_dir=output_dir,
             scan_layer=scan_layer or {},
+            layout=layout,
         )
-        _validate_report_plan(jobs, force=force)
+        _validate_report_plan(jobs, force=force, layout=layout)
         return ReportPlan(jobs=jobs, warnings=warnings)
     names: dict[str, str | TabalystError] = {}
 
@@ -278,9 +306,9 @@ def build_report_plan(
     def scan_report_name(scan_path: Path) -> str:
         name = recorded(scan_path)
         if isinstance(name, str):
-            return report_name(Path(name))
+            return named(Path(name))
         stem = scan_path.name.removesuffix(".json").removesuffix(".scan")
-        return f"{stem}.html"
+        return named(Path(f"{stem}.csv"))
 
     def scan_job(source: Path, target: Path) -> ReportJob:
         name = recorded(source)
@@ -296,14 +324,16 @@ def build_report_plan(
             input_specs,
             output=output,
             output_dir=output_dir,
-            output_name=scan_report_name if from_scan else report_name,
+            output_name=scan_report_name if from_scan else named,
         )
     )
-    _validate_report_plan(jobs, force=force)
+    _validate_report_plan(jobs, force=force, layout=layout)
     return ReportPlan(jobs=jobs)
 
 
-def _validate_report_plan(jobs: tuple[ReportJob, ...], *, force: bool) -> None:
+def _validate_report_plan(
+    jobs: tuple[ReportJob, ...], *, force: bool, layout: PageLayout = "report"
+) -> None:
     for job in jobs:
         if job.output.suffix.lower() != ".html":
             raise InputError("--output must be a complete filename ending in .html")
@@ -326,7 +356,7 @@ def _validate_report_plan(jobs: tuple[ReportJob, ...], *, force: bool) -> None:
             if path is not None
         ),
         force=force,
-        label="Report",
+        label="Insights" if layout == "insights" else "Report",
     )
 
 
@@ -391,6 +421,56 @@ def generate_reports(
     that is not a CSV, or a path that does not exist, is an error, not a silence. Without it a
     ``<stem>.dedup.json`` beside the source is tried.
     """
+    return run_report_batch(
+        input_specs,
+        layout="report",
+        output=output,
+        output_dir=output_dir,
+        separator=separator,
+        encoding=encoding,
+        collections=collections,
+        config_path=config_path,
+        force=force,
+        details=details,
+        on_progress=on_progress,
+        from_scan=from_scan,
+        workers=workers,
+        all_collections=all_collections,
+        deep=deep,
+        confirmed=confirmed,
+        confirm=confirm,
+        dedup_report=dedup_report,
+    )
+
+
+def run_report_batch(
+    input_specs: Sequence[str | Path],
+    *,
+    layout: PageLayout,
+    output: str | Path | None = None,
+    output_dir: str | Path | None = None,
+    separator: str | None = None,
+    encoding: str | None = None,
+    collections: Sequence[str] | None = None,
+    config_path: ConfigPath | None = None,
+    force: bool = False,
+    details: bool = False,
+    on_progress: ProgressCallback | None = None,
+    from_scan: bool = False,
+    workers: int | None = None,
+    all_collections: bool = False,
+    deep: bool = False,
+    confirmed: bool = False,
+    confirm: Callable[[Confirmation], bool] | None = None,
+    dedup_report: str | Path | None = None,
+) -> BatchReportResult:
+    """The batch of ``generate_reports`` and ``generate_insights``, which write the
+    same profile with the pages of ``layout``. Insights forces the second pass and
+    refuses a configuration that turns it off.
+
+    Raises ``ConfirmationRequired`` and the errors of planning; the failure of one
+    source is in the result.
+    """
     if from_scan and (separator is not None or encoding is not None):
         raise ConfigurationError(
             "--delimiter and --encoding cannot be used with --scan: the scan "
@@ -425,6 +505,7 @@ def generate_reports(
         from_scan=from_scan,
         all_collections=all_collections,
         scan_layer=load_config_layers(config_paths)[1] if all_collections else None,
+        layout=layout,
     )
     if not from_scan:
         sources = dict.fromkeys(job.source for job in plan.jobs)
@@ -444,7 +525,16 @@ def generate_reports(
     settings = settings_from_layer(top_level)
     deep_section = settings.deep
     check_details(details, deep_section)
-    deep = deep or details
+    if layout == "insights" and deep_section.mode == "off":
+        raise ConfigurationError(
+            "tabalyst insights reads the second pass, and deep.mode is off in the "
+            "configuration. Set deep.mode to auto, or use tabalyst report."
+        )
+    if layout == "insights":
+        # Wider listing budgets only, never a key setting: Report and Insights
+        # reuse each other's results in the shared second-pass document.
+        deep_section = settings.insights.deep.apply(deep_section)
+    deep = deep or details or layout == "insights"
     dedup_option = str(dedup_report) if dedup_report is not None else None
     effective_option = dedup_option if dedup_option is not None else settings.report.dedup_report
     if effective_option is not None and not Path(effective_option).is_dir() and len(plan.jobs) > 1:
@@ -507,6 +597,8 @@ def generate_reports(
                 force=force,
                 details=details,
                 on_progress=item.forward,
+                layout=layout,
+                charts=settings.insights.charts,
             )
         except TabalystError as exc:
             fail(item.index, item.job, exc)

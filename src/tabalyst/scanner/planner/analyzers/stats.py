@@ -19,7 +19,11 @@ from tabalyst.scanner.planner.analyzer import (
     memory,
 )
 from tabalyst.scanner.planner.analyzers.common import replay_state
-from tabalyst.scanner.planner.categorystats import explicit_proposal, explore_dataset
+from tabalyst.scanner.planner.categorystats import (
+    explicit_proposal,
+    explore_dataset,
+    stats_categories,
+)
 from tabalyst.scanner.planner.costmodel import (
     CODE_FEED_ENTRY_BYTES,
     CODER_BYTES,
@@ -140,7 +144,7 @@ class CategoryStats(PairAnalyzer):
             "applicable",
             method="group_moments",
             parameters={
-                "max_categories": stats.max_categories,
+                "max_categories": stats_categories(proposal.first, stats),
                 "bins": stats.bins,
                 "strategy": self.settings.bin_strategy,
             },
@@ -153,7 +157,7 @@ class CategoryStats(PairAnalyzer):
         moments and the bins of each category."""
         category, number = proposal.first, proposal.second
         stats = self.settings.stats
-        groups = min(stats.max_categories, category.frequencies_distinct or 0) + 1
+        groups = min(stats_categories(category, stats), category.frequencies_distinct or 0) + 1
         size = groups * (STATS_GROUP_BYTES + stats.bins * RANK_CELL_BYTES)
         key = f"{category.where}{STATS_SEPARATOR}{number.field}"
         states = [

@@ -91,7 +91,7 @@ def generate_command(
     ] = None,
     example: Annotated[
         str | None,
-        typer.Option("--example", help="Packaged example: crm, insurance, or computer."),
+        typer.Option("--example", help="Packaged example: crm, ecommerce, insurance, or computer."),
     ] = None,
     output: Annotated[
         Path | None,

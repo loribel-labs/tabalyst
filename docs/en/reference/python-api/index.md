@@ -1,6 +1,6 @@
 ---
 title: Python API
-description: The public Python functions of Tabalyst for reports, scans, Inspect, sampling and deduplication, with the conventions they share - batch results, errors, configuration files and progress callbacks.
+description: The public Python functions of Tabalyst for reports, Insights, scans, Inspect, sampling and deduplication, with the conventions they share - batch results, errors, configuration files and progress callbacks.
 ---
 
 Everything the command line does is available from Python. Import `tabalyst`
@@ -19,6 +19,7 @@ batch = tabalyst.generate_reports(["*.csv"], output_dir="reports")
 | --- | --- | --- |
 | Write the report and profile of one CSV file | `tabalyst.analyze()` | [Python API: reports](report.md) |
 | Write reports for CSV, JSON, JSONL or Excel files | `tabalyst.generate_reports()` | [Python API: reports](report.md) |
+| Write the pages of Tabalyst Insights | `tabalyst.generate_insights()` | [Python API: Insights](insights.md) |
 | Get a profile or its HTML without writing files | `tabalyst.analyze_csv()`, `tabalyst.analyze_scan()`, `tabalyst.render_report()` | [Python API: reports](report.md) |
 | Scan one source in memory | `tabalyst.scan()` | [Python API: scans](scan.md) |
 | Write scan documents | `tabalyst.generate_scans()` | [Python API: scans](scan.md) |

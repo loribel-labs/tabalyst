@@ -1,0 +1,116 @@
+format: tabalyst.generate.package
+format_version: 0.1.0
+id: ecommerce
+package_version: 0.1.0
+catalog: catalog.yaml
+defaults:
+  rows: 20000
+  seed: 42
+  as_of_date: '2026-09-30'
+entities:
+- id: customers
+  count: 2000
+  generator: person
+  schema: schemas/customers.yaml
+datasets:
+- id: ecommerce-orders
+  mode: generated
+  row_source: columns
+  rows: 20000
+  schema: schemas/orders.yaml
+anomaly_profiles:
+  dirty_realistic:
+    targets:
+    - ecommerce-orders
+    operations:
+    - kind: duplicate
+      column: order_id
+      rate: 0.005
+    - kind: format
+      column: order_date
+      value: date_dmy
+      rate: 0.02
+    - kind: replace
+      column: country
+      value: USA
+      rate: 0.04
+      when:
+        country: US
+    - kind: replace
+      column: country
+      value: Canada
+      rate: 0.04
+      when:
+        country: CA
+    - kind: format
+      column: city
+      value: upper
+      rate: 0.03
+    - kind: format
+      column: city
+      value: trailing_space
+      rate: 0.03
+    - kind: format
+      column: category
+      value: lower
+      rate: 0.04
+    - kind: set_missing
+      column: payment_method
+      rate: 0.02
+    - kind: format
+      column: order_amount
+      value: currency_prefix
+      rate: 0.025
+    - kind: format
+      column: order_amount
+      value: decimal_comma
+      rate: 0.015
+    - kind: set_missing
+      column: order_amount
+      rate: 0.01
+  rule_breaks:
+    targets:
+    - ecommerce-orders
+    operations:
+    - kind: replace
+      column: delivery_date
+      value: '2021-01-15'
+      rate: 0.015
+      when:
+        order_status: Delivered
+      class: delivery_before_order
+    - kind: replace
+      column: delivery_date
+      value: '2026-06-15'
+      rate: 0.1
+      when:
+        order_status: Cancelled
+      class: delivered_when_cancelled
+    - kind: replace
+      column: currency
+      value: CAD
+      rate: 0.01
+      when:
+        country: US
+      class: currency_vs_country
+    - kind: replace
+      column: state_province
+      value: QC
+      rate: 0.01
+      when:
+        country: US
+      class: state_vs_country
+    - kind: replace
+      column: payment_method
+      value: Apple Pay
+      rate: 0.015
+      when:
+        channel: Web
+      class: apple_pay_on_web
+    - kind: format
+      column: order_amount
+      value: negate
+      rate: 0.01
+      when:
+        order_status: Delivered
+      class: negative_amount

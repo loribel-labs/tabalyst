@@ -1,0 +1,9 @@
+{#- The By category section of a Tabalyst Insights category column page. -#}
+{% from 'insights_numeric.html' import by_category with context %}
+{% macro category_sections(c, library, number='02', ident='by-category', title='By category') -%}
+<div data-ins-scope data-colored="{{ colored }}">
+<script type="application/json" data-ins-data>{{ c.data | tojson }}</script>
+{{ by_category(c.dimensions, c.data.name, number, 'category', library, ident, title) }}
+<script>{{ insights_js | safe }}</script>
+</div>
+{%- endmacro %}

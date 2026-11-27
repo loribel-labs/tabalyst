@@ -5159,7 +5159,20 @@ square root. The class `other` (the categories beyond `max_categories`) is count
 the ratio. Undefined, never 0: `too_few_rows` (fewer than `explore_min_rows`, or no more rows than groups),
 `single_category`, `no_variance` (all the numbers equal). The exploration rounds to six decimals; the utility is 100
 times the score (reason `exploratory_correlation_ratio`) and the planner picks by itself the pairs of 45 or more,
-`automatic_stats` (8 until lot 20, then 2; 20.29) at most (`stats_budget`).
+`automatic_stats` (8 until lot 20, then 2; 20.29) at most (`stats_budget`). A pair of score 0 is not listed, unless
+`list_unassociated` is true: it then comes after the others (the list is sorted by score) within `max_candidates`.
+`tabalyst insights` sets it (Insights design 2.1): with few sample rows per group, the correction brings a weak link of
+the whole file to 0. It is not part of the key of a result.
+
+**Every value of a category listed in full.** A category whose values the Scan lists in full (frequencies not
+truncated, at most `max_distinct`, 100) keeps every one of them, whatever its type: `stats_categories` gives
+`max(max_categories, distinct)` and the planner writes it in the parameter `max_categories` of the pair, the
+exploration and the estimate use it too. A probability from 0 to 100, a score or a number of children then reads as a
+scale, and a city of 70 values has a bar each on the pages of Insights, with no `other`. The bound is that of a
+category (`max_distinct` groups of `bins` counts each, counted by the memory estimate); Report prints at most 25 groups
+of a result, so its tables keep their length. A category the Scan does not list in full keeps its `max_categories`
+most frequent values. The count is a parameter, so part of the key: Report and Insights compute the same groups and
+share them.
 
 **Executor (`secondpass/stats.py`).** The category goes through the `CodeFeed` of 20.13 (key `category:<max_categories>`,
 shared with the tables) and the number through the `ColumnFeed` of 20.12 (key `number`, shared with the correlations), so
@@ -5937,6 +5950,97 @@ a table of the first patterns with their exact counts, and a link to the chart p
 
 **Left out.** Why values are missing; repeated fields; telling an absent key from a null in JSON (both lack a value, as the Scan counts them); the patterns crossed with a category or
 followed by position in the file (20.30).
+
+### 20.45 The numbers of a column by part of a date
+
+Status: the analysis of the second pass is implemented (2026-11-25: `planner/analyzers/datestats.py` `DateStats`,
+`secondpass/datestats.py` `DateCoder` and `DateStatsAccumulator`, second-pass revision 6, Report revision 7) and so are the Insights
+sections (`insights_timeline.py`, `templates/insights_timeline.html`). ADR `2026-11-25-numbers-by-date-part-second-pass`.
+
+A date explains a number when the numbers of its periods differ: premiums by month of subscription, claims by day of the week.
+`datetime_parts` (20.25) counts the dates by year-month, day of the week and hour, but no analysis sums or describes a number
+by those parts, so a page cannot say "total premium in 2024-03" or "mean amount on Mondays". `date_stats`
+(`planner/analyzers/datestats.py`, `secondpass/datestats.py`) does: for a pair of a date column and a numeric column of the same
+dataset, over every row, the count, sum, mean, spread, extremes and signs of the number for each year-month (or year), each day
+of the week and, for datetimes and times, each hour. It is a directed `PairAnalyzer`: the date is the `field` of the candidate,
+the number its `partner`, the id `date_stats:dataset:date>number`, `relations: date_stats`, `budget_reason: date_stats_budget`.
+
+**Why the second pass.** The Scan reads each column alone and keeps a sample, so it cannot give an exact sum by period (16.8,
+`tabalyst scan` stays the fast first pass). Insights reads the profile alone, never the source (`docs/dev/insights/design.md` 2),
+so it can only print what an analysis wrote. The figures are an analysis of the second pass, like `category_stats`, of which it
+reuses the arithmetic.
+
+**Eligibility.** The date follows `DatetimeParts.relevant` and `assess` (one temporal kind, not `mixed` without a complete temporal
+block, exposure neither `mask` nor `hide`); the number follows `column_state` of 20.12 (`integer` or `number`, complete numeric
+measure, varies, not an identifier, not exposed, not repeated). The two columns differ. Every exclusion is counted in
+`relations.date_stats[]` (`excluded_dates`, `excluded_numeric`), as are the pairs `possible`, `listed` and `unavailable`, as 20.23
+does. A column of years the Scan already counts (`years_counted`) is a date like another: its parts are its years.
+
+**Candidates without exploration.** The pairs are listed in document order, the date first, at most `deep.date_stats.max_candidates`
+(default 40) per dataset; the others are counted with the reason `candidates_budget`. There is no score on the row sample: the
+utility is 40, below `AUTOMATIC_MIN_UTILITY`, and `deep.date_stats.automatic_pairs` is 0, so `tabalyst report` never picks a pair by itself; a
+request, `report --deep`, `report --details` and `tabalyst insights` (which force the second pass) do, within the hard memory budget.
+A request may name a pair beyond the listed ones (REL-06).
+
+**One reading.** The number goes through the `ColumnFeed` of 20.12 (key `pearson_feed:<number>`, shared with the correlations and
+`category_stats`). The date goes through the `CodeFeed` of 20.13 with a `DateCoder` (key `date:<order>`, shared by every pair of that date): for each
+distinct string of a batch, the classification of the date detector of the Scan's configuration on the analytical text, as
+`FieldRoute.parts` reads it (`CellReader.cells(dates=True)`, `date_order` of the plan when the evidence of 20.26 chose one), turned
+into one code per row: the month key `year * 12 + month - 1`, the day of the week and the hour, or a state `missing`, `ambiguous`
+(never placed, as in 20.10 and 20.25) or `unplaced` (not a date, invalid, or of another kind). The codes of a string are remembered
+as the periods remember theirs (`PERIOD_MEMO_ENTRIES`). A date is placed by the calendar date as written (`zone: as_written`).
+
+**Groups.** `DateStatsAccumulator.add` groups the numbers of a batch by month key, by day of the week and by hour, and each group
+keeps the `GroupMoments` and the partial `fsum` sums of `_Group` in `secondpass/stats.py` (20.23), without bins: a histogram per
+month would cost `bins` counters for each of hundreds of months, and the page draws sums and means, not distributions. The month
+groups are created as they appear; their number is bounded by the span of the Scan (`span_days // 28 + 3`, as `datetime_parts`
+sizes them). When that bound passes `deep.date_stats.max_months` (default 600, 50 years), the analysis groups by year instead
+(`granularity: year`) and says so; birth dates over a century stay readable. The years of a month result are not stored: the page
+merges the months (counts and extremes exactly, sums by `fsum`, spread by the update of Chan et al.), within float64 rounding of
+the single-pass figures.
+
+**Result.** `DateStatsResult` (`kind: date_stats`, `accuracy: exact_counts`, `precision: float64`, `source`, `zone: as_written`,
+`temporal_kind`, `granularity: month | year`):
+
+- `rows`, `counted` (a placed date and a number), and `excluded`: `date_missing`, `value_missing`, `both_missing`, `ambiguous`,
+  `unplaced`. `rows = counted + excluded` is checked.
+- `overall`: a `MomentSummary` (`count`, `min`, `max`, `sum`, `mean`, `std`, `positive`, `negative`, `zero`), the fields of
+  `StatsSummary` without `counts` and quantiles.
+- `periods[]`: the non-empty periods in order, `period` (`YYYY-MM` or `YYYY`), a `MomentSummary`, `rows` and `value_missing`.
+- `weekdays[]`: the 7 days (Monday is 0), each with `value`, a `MomentSummary`, `rows` and `value_missing`; absent for a time.
+- `hours[]`: the hours that occur, for datetimes and times only.
+- `association`: the correlation ratio of the number by period (`ratio` of `scanner/correlation_ratio.py`, as 20.23), and the same
+  by day of the week; undefined with a reason, never 0. It rates, it does not choose.
+
+**Checks.** The values of the number against the Scan (`ColumnFeed.numbers`, `scan_mismatch`); the dates placed against
+`temporal.kinds` (plus `resolved` with a resolution) and `ambiguous` against `temporal.ambiguous`, as 20.25; the counts of the
+periods, of the days of the week and of the hours each add up to `counted`; the extremes of the groups plus the numbers of the
+excluded rows against the Scan's minimum and maximum when no number was lost to float64, as 20.23.
+
+**Complete sample.** When the Scan holds every row of a CSV dataset and covers both columns, the pair is `requires_source: false` and
+computed from the rows of the sample with the same arithmetic (`source: samples`), as 20.23.
+
+**Key.** Both fields, the method `period_moments` and its parameters (`max_months`, `granularity`, decided from the span of
+the Scan, `date_order`), not the
+budgets or the order of the reading.
+
+**Costs.** To measure on the executor before the cost model takes it (a script of `tabalyst-lab/benchmarks/`, 1 million rows, one process).
+The estimate starts at `NS_PER_CELL["date_stats"]` 2,400 (the top of `moderate`, as `parts`), the date detector and the number
+detector dominating. Memory: per group `DATE_STATS_GROUP_BYTES` (1,024, `STATS_GROUP_BYTES` without bins) times `months + 7 + 24`, the
+`code_feed:<date>:date` and `pearson_feed:` states charged once. `COST_MODEL_VERSION` becomes 23.
+
+**Format.** A new kind in `analyses`: the second-pass `FORMAT_REVISION` becomes 6 and `tabalyst.scan.deep.schema.json` changes; the
+Report profile embeds `analyses` (20.29), so `tabalyst.report.schema.json` changes and its `format_revision` becomes 7. The settings
+`deep.date_stats.max_candidates` (40), `deep.date_stats.max_months` (600) and `deep.date_stats.automatic_pairs` (0) are new.
+
+**Report and Insights.** One label and one summary line in the Second pass section (`report_labels.py`, `report_deep.py`). Insights
+prints it: the date column page gains `03 / Numbers over time` (each numeric column by month, year, day of the week and hour) and
+the numeric column page `05 / By date` (each date column the same way), ranked by `by_period`; see `docs/dev/insights/design.md`
+4.4 and 4.5.
+
+**Left out.** Quantiles and histograms by period; minutes and seconds; a conversion to UTC; periods of a fiscal year or of weeks
+(ISO weeks); a score on the row sample to let `tabalyst report` pick a pair by itself; a date crossed with a category (a table of
+counts by period and category); the numbers of a JSON array or of a value with a unit (20.19) by period.
 
 ## 21. Original value domain (O32)
 

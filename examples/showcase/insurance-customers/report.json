@@ -1,7 +1,7 @@
 {
   "format": "tabalyst.report",
   "format_version": "0.2.0",
-  "format_revision": 6,
+  "format_revision": 7,
   "engine": {
     "version": "0.8.1",
     "normalization_version": 1,
@@ -69662,11 +69662,11 @@
   },
   "analyses": {
     "mode": "auto",
-    "outcome": "ran",
+    "outcome": "reused",
     "deep": {
       "format": "tabalyst.scan.deep",
       "format_version": "0.2.0",
-      "format_revision": 5,
+      "format_revision": 6,
       "status": "complete",
       "base": {
         "format_revision": 4,
@@ -69710,7 +69710,8 @@
           "max_work": 1000000,
           "max_candidates": 20,
           "automatic_stats": 2,
-          "explore_min_rows": 30
+          "explore_min_rows": 30,
+          "list_unassociated": false
         },
         "measures": {
           "max_groups": 20,
@@ -69758,6 +69759,11 @@
           "min_share": 0.99,
           "max_listed": 10
         },
+        "date_stats": {
+          "max_candidates": 40,
+          "max_months": 600,
+          "automatic_pairs": 0
+        },
         "missing": {
           "max_columns": 100,
           "max_listed": 10,
@@ -69783,13 +69789,13 @@
           "max_tracked": 10000
         }
       },
-      "settings_sha256": "234cf6784e550d9c404f867e228e84b3c2e61e9fc90a6cd18ff0c2e4920d3d90",
+      "settings_sha256": "ae2667f50d860707476c396f5f49c67f95a0583205564b5614869d338108ead4",
       "plan": {
         "planner": "tabalyst.planner",
         "planner_version": 1,
         "utility_version": 1,
-        "cost_model_version": 22,
-        "plan_id": "2289399502d25f7260de573e698fc0a5b026c1ef83cfee08e262091c67f2be5a",
+        "cost_model_version": 23,
+        "plan_id": "10555a5d40cc23e47a4860bc1f09478d29fc94ad5622674578cd1bd2a0cf0fa3",
         "base": {
           "format_revision": 4,
           "engine_version": "0.8.1",
@@ -69819,10 +69825,10 @@
           "cpu": "low"
         },
         "summary": {
-          "candidates": 334,
+          "candidates": 358,
           "selected": 48,
           "already_satisfied": 125,
-          "rejected": 161,
+          "rejected": 185,
           "second_pass_required": true,
           "executable": true,
           "memory": {
@@ -69920,6 +69926,17 @@
               "undefined": 0,
               "listed": 13,
               "work": 13500
+            }
+          ],
+          "date_stats": [
+            {
+              "dataset": "rows",
+              "dates": 6,
+              "numeric": 4,
+              "excluded_dates": {},
+              "excluded_numeric": {},
+              "possible": 24,
+              "listed": 24
             }
           ]
         },
@@ -75385,6 +75402,462 @@
             }
           },
           {
+            "id": "date_stats:rows:column_5>column_8",
+            "analyzer": "date_stats",
+            "dataset": "rows",
+            "field": "column_5",
+            "display": "birth_date and street_number",
+            "partner": "column_8",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "date_stats:rows:column_5>column_12",
+            "analyzer": "date_stats",
+            "dataset": "rows",
+            "field": "column_5",
+            "display": "birth_date and unit_number",
+            "partner": "column_12",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "date_stats:rows:column_5>column_25",
+            "analyzer": "date_stats",
+            "dataset": "rows",
+            "field": "column_5",
+            "display": "birth_date and annual_premium",
+            "partner": "column_25",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "date_stats:rows:column_5>column_32",
+            "analyzer": "date_stats",
+            "dataset": "rows",
+            "field": "column_5",
+            "display": "birth_date and claim_amount",
+            "partner": "column_32",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "date_stats:rows:column_22>column_8",
+            "analyzer": "date_stats",
+            "dataset": "rows",
+            "field": "column_22",
+            "display": "start_date and street_number",
+            "partner": "column_8",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "date_stats:rows:column_22>column_12",
+            "analyzer": "date_stats",
+            "dataset": "rows",
+            "field": "column_22",
+            "display": "start_date and unit_number",
+            "partner": "column_12",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "date_stats:rows:column_22>column_25",
+            "analyzer": "date_stats",
+            "dataset": "rows",
+            "field": "column_22",
+            "display": "start_date and annual_premium",
+            "partner": "column_25",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "date_stats:rows:column_22>column_32",
+            "analyzer": "date_stats",
+            "dataset": "rows",
+            "field": "column_22",
+            "display": "start_date and claim_amount",
+            "partner": "column_32",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "date_stats:rows:column_23>column_8",
+            "analyzer": "date_stats",
+            "dataset": "rows",
+            "field": "column_23",
+            "display": "end_date and street_number",
+            "partner": "column_8",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "date_stats:rows:column_23>column_12",
+            "analyzer": "date_stats",
+            "dataset": "rows",
+            "field": "column_23",
+            "display": "end_date and unit_number",
+            "partner": "column_12",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "date_stats:rows:column_23>column_25",
+            "analyzer": "date_stats",
+            "dataset": "rows",
+            "field": "column_23",
+            "display": "end_date and annual_premium",
+            "partner": "column_25",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "date_stats:rows:column_23>column_32",
+            "analyzer": "date_stats",
+            "dataset": "rows",
+            "field": "column_23",
+            "display": "end_date and claim_amount",
+            "partner": "column_32",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "date_stats:rows:column_29>column_8",
+            "analyzer": "date_stats",
+            "dataset": "rows",
+            "field": "column_29",
+            "display": "creation_date and street_number",
+            "partner": "column_8",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "date_stats:rows:column_29>column_12",
+            "analyzer": "date_stats",
+            "dataset": "rows",
+            "field": "column_29",
+            "display": "creation_date and unit_number",
+            "partner": "column_12",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "date_stats:rows:column_29>column_25",
+            "analyzer": "date_stats",
+            "dataset": "rows",
+            "field": "column_29",
+            "display": "creation_date and annual_premium",
+            "partner": "column_25",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "date_stats:rows:column_29>column_32",
+            "analyzer": "date_stats",
+            "dataset": "rows",
+            "field": "column_29",
+            "display": "creation_date and claim_amount",
+            "partner": "column_32",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "date_stats:rows:column_30>column_8",
+            "analyzer": "date_stats",
+            "dataset": "rows",
+            "field": "column_30",
+            "display": "modification_date and street_number",
+            "partner": "column_8",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "date_stats:rows:column_30>column_12",
+            "analyzer": "date_stats",
+            "dataset": "rows",
+            "field": "column_30",
+            "display": "modification_date and unit_number",
+            "partner": "column_12",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "date_stats:rows:column_30>column_25",
+            "analyzer": "date_stats",
+            "dataset": "rows",
+            "field": "column_30",
+            "display": "modification_date and annual_premium",
+            "partner": "column_25",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "date_stats:rows:column_30>column_32",
+            "analyzer": "date_stats",
+            "dataset": "rows",
+            "field": "column_30",
+            "display": "modification_date and claim_amount",
+            "partner": "column_32",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "date_stats:rows:column_31>column_8",
+            "analyzer": "date_stats",
+            "dataset": "rows",
+            "field": "column_31",
+            "display": "claim_date and street_number",
+            "partner": "column_8",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "date_stats:rows:column_31>column_12",
+            "analyzer": "date_stats",
+            "dataset": "rows",
+            "field": "column_31",
+            "display": "claim_date and unit_number",
+            "partner": "column_12",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "date_stats:rows:column_31>column_25",
+            "analyzer": "date_stats",
+            "dataset": "rows",
+            "field": "column_31",
+            "display": "claim_date and annual_premium",
+            "partner": "column_25",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "date_stats:rows:column_31>column_32",
+            "analyzer": "date_stats",
+            "dataset": "rows",
+            "field": "column_31",
+            "display": "claim_date and claim_amount",
+            "partner": "column_32",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
             "id": "text_profile:rows:column_10",
             "analyzer": "text_profile",
             "dataset": "rows",
@@ -76071,21 +76544,21 @@
         ]
       },
       "run": {
-        "started_at": "2026-11-20T00:08:01.698937Z",
-        "duration_seconds": 5.832227,
+        "started_at": "2026-11-26T20:03:57.317687Z",
+        "duration_seconds": 0.000544,
         "timings": {
-          "reading": 0.737311,
-          "analysis": 3.579368,
-          "other": 1.515547
+          "reading": 0.0,
+          "analysis": 0.0,
+          "other": 0.000544
         },
-        "workers": 6,
-        "peak_memory_bytes": 208326656,
-        "source_read": true,
-        "source_verified": true,
-        "records_read": 100000,
-        "cells_read": 3300000,
-        "executed": 48,
-        "reused": 0,
+        "workers": 1,
+        "peak_memory_bytes": 131883008,
+        "source_read": false,
+        "source_verified": false,
+        "records_read": 0,
+        "cells_read": 0,
+        "executed": 0,
+        "reused": 48,
         "skipped": 0
       },
       "analyses": [
@@ -145481,12 +145954,12 @@
     }
   },
   "report": {
-    "generated_at": "2026-11-20T00:08:08.369232Z",
+    "generated_at": "2026-11-26T20:03:57.923133Z",
     "generator": {
       "name": "tabalyst",
       "version": "0.8.1"
     },
-    "processing_seconds": 13.0655,
+    "processing_seconds": 3.6451,
     "config": {
       "string_analysis": {
         "length_distribution_max_length": 50,
