@@ -12,6 +12,7 @@ current arithmetic helpers without modifying production code. The contract is
 
 from __future__ import annotations
 
+import json
 from collections.abc import Callable
 from pathlib import Path
 from typing import TypeVar, cast
@@ -19,6 +20,11 @@ from typing import TypeVar, cast
 import pytest
 
 from tabalyst.config import CrosstabSettings
+from tabalyst.models import FORMAT_REVISION, AnalysesBlock
+from tabalyst.report_config import ReportConfig
+from tabalyst.report_profile import build_profile
+from tabalyst.report_relations_deduction import LOW_LIFT_THRESHOLD, dataset_relations
+from tabalyst.report_schema import report_schema
 from tabalyst.scanner import ScanConfig, scan
 from tabalyst.scanner.config import ExposureSettings
 from tabalyst.scanner.crosstab import baseline_share, purity_forward
@@ -32,6 +38,7 @@ from tabalyst.scanner.secondpass.replay import CellReader
 ENABLED_LOTS: set[str] = {
     "0",  # lot 0: baseline invariants (pure arithmetic already present)
     "1",  # lot 1: planner & features (FEATURES precedence, value_direction)
+    "2",  # lot 2: JSON deductions (DatasetRelations, format_revision 8)
 }
 
 F = TypeVar("F", bound=Callable[..., object])
@@ -239,64 +246,422 @@ def test_explicit_request_allows_non_canonical_direction(tmp_path: Path) -> None
 # ------------------------------------------------------------------ lot 2: JSON deductions
 
 
-@contract("2")
-def test_report_format_revision_is_7_and_schema_includes_relations() -> None:
-    """ReportProfile emits format_revision 7 and DatasetProfile.relations."""
-    _to_implement("2")
+def _build_profile_with_deep(
+    tmp_path: Path,
+    header: str,
+    rows: list[str],
+    *,
+    requests: list[AnalysisRequest] | None = None,
+    forced: bool = True,
+    exposure: str = "show",
+):
+    csv_path = tmp_path / "data.csv"
+    csv_path.write_text(header + "\n" + "\n".join(rows) + "\n", encoding="utf-8")
+    scan_config = ScanConfig.model_validate(
+        {"exposure": {"sensitive_values": exposure}}
+    )
+    result = scan(csv_path, config=scan_config, workers=1)
+    plan = plan_analyses(
+        result,
+        requests=requests or (),
+        automatic=requests is None,
+        forced=forced and requests is None,
+        registry=default_registry().runnable(),
+    )
+    outcome = run_second_pass(result, csv_path, plan)
+    analyses = AnalysesBlock(
+        mode="forced" if forced else "auto",
+        outcome="ran",
+        deep=outcome.document,
+    )
+    profile = build_profile(
+        result,
+        ReportConfig(scan=result.config),
+        analyses=analyses,
+    )
+    return result, profile
+
+
+def _col_ids(profile) -> dict[str, str]:
+    return {col.name: col.id for col in profile.report.datasets[0].columns}
+
+
+def _find_cat(relations, col_ids: dict[str, str], cat: str, col: str, feature: str | None = None):
+    cat_id, col_id = col_ids[cat], col_ids[col]
+    matches = [
+        item
+        for item in relations.categorical
+        if item.category_id == cat_id
+        and item.column_id == col_id
+        and (feature is None or item.feature == feature)
+    ]
+    assert matches, f"Missing relation {cat} -> {col} ({feature})"
+    return matches[0]
 
 
 @contract("2")
-def test_lift_formula_and_low_signal_threshold() -> None:
+def test_report_format_revision_is_7_and_schema_includes_relations(tmp_path: Path) -> None:
+    """ReportProfile emits format_revision 8 (bumped after date_stats took 7) and DatasetProfile.relations."""
+    jsonschema = pytest.importorskip("jsonschema")
+    rows = ["Mr,Male" if i % 2 == 0 else "Ms,Female" for i in range(120)]
+    _, profile = _build_profile_with_deep(tmp_path, "title,gender", rows)
+
+    assert FORMAT_REVISION == 8
+    assert profile.format_revision == 8
+    rel = profile.report.datasets[0].relations
+    assert rel is not None
+    assert rel.status == "complete"
+    assert rel.available is True
+    payload = profile.model_dump(mode="json")
+    jsonschema.Draft202012Validator(report_schema()).validate(payload)
+
+
+@contract("2")
+def test_lift_formula_and_low_signal_threshold(tmp_path: Path) -> None:
     """lift = purity_forward - baseline; lift < 0.02 or unstable without rules sets low_signal."""
-    _to_implement("2")
+    # High-baseline low-lift pair: 91% of targets are "A001" regardless of category.
+    low_lift_rows: list[str] = []
+    for i in range(400):
+        cat = f"C{i % 4}"
+        target = "A001" if (i % 10 != 0 or cat == "C0") else "B002"
+        low_lift_rows.append(f"{cat},{target}")
+    dir_low = tmp_path / "low_lift"
+    dir_low.mkdir()
+    _, prof_low = _build_profile_with_deep(
+        dir_low,
+        "cat,target",
+        low_lift_rows,
+        requests=[
+            AnalysisRequest("category_crosstab", field="cat", partner="target", feature="value")
+        ],
+    )
+    ids_low = _col_ids(prof_low)
+    rel_low = prof_low.report.datasets[0].relations
+    assert rel_low is not None
+    item_low = _find_cat(rel_low, ids_low, "cat", "target", "value")
+    assert item_low.purity_forward is not None and item_low.baseline is not None
+    assert item_low.lift == pytest.approx(item_low.purity_forward - item_low.baseline)
+    assert item_low.lift < LOW_LIFT_THRESHOLD
+    assert item_low.low_signal is True
+    assert item_low.tier == "secondary"
+    assert "low_lift" in item_low.tier_reasons
+
+    # Unstable table with zero candidate rules -> low_signal=True and unstable_no_rule.
+    dir_unstable = tmp_path / "unstable"
+    dir_unstable.mkdir()
+    unstable_rows = [
+        f"c{i % 12},t{(i * 7 + i // 12) % 6}" for i in range(48)
+    ]
+    _, prof_unstable = _build_profile_with_deep(
+        dir_unstable,
+        "cat,target",
+        unstable_rows,
+        requests=[
+            AnalysisRequest("category_crosstab", field="cat", partner="target", feature="value")
+        ],
+    )
+    ids_u = _col_ids(prof_unstable)
+    rel_u = prof_unstable.report.datasets[0].relations
+    assert rel_u is not None
+    item_u = _find_cat(rel_u, ids_u, "cat", "target", "value")
+    assert item_u.stable is False
+    assert item_u.rules == []
+    assert item_u.low_signal is True
+    assert "unstable_no_rule" in item_u.tier_reasons
+    assert item_u.tier == "secondary"
+
+    # Undefined score (all 300 rows share one pattern -> single_class) -> low_signal=True and undefined_score.
+    dir_undef = tmp_path / "undef"
+    dir_undef.mkdir()
+    undef_rows = [f"c{i % 3},{i:06d}" for i in range(300)]
+    _, prof_undef = _build_profile_with_deep(
+        dir_undef,
+        "cat,target",
+        undef_rows,
+        requests=[
+            AnalysisRequest("category_crosstab", field="cat", partner="target", feature="pattern")
+        ],
+    )
+    ids_ud = _col_ids(prof_undef)
+    rel_ud = prof_undef.report.datasets[0].relations
+    assert rel_ud is not None
+    item_ud = _find_cat(rel_ud, ids_ud, "cat", "target", "pattern")
+    assert item_ud.corrected_cramers_v is None
+    assert item_ud.low_signal is True
+    assert "undefined_score" in item_ud.tier_reasons
 
 
 @contract("2")
-def test_equivalence_classes_detect_bijections_and_canonical_representative() -> None:
+def test_equivalence_classes_detect_bijections_and_canonical_representative(tmp_path: Path) -> None:
     """1-1 bijections with empty other axes form an equivalence class with a deterministic canonical column."""
-    _to_implement("2")
+    # gender (pos 1, 5 missing) vs title (pos 2, 0 missing) vs salutation (pos 3, 0 missing)
+    # Canonical representative must be title (most present values, then lowest position).
+    rows = []
+    for i in range(180):
+        title = ("Mr", "Ms", "Dr")[i % 3]
+        sal = ("M", "F", "X")[i % 3]
+        gender = "" if i < 6 else ("Male", "Female", "Other")[i % 3]
+        rows.append(f"{gender},{title},{sal}")
+    _, profile = _build_profile_with_deep(
+        tmp_path,
+        "gender,title,salutation",
+        rows,
+        requests=[
+            AnalysisRequest("category_crosstab", field="title", partner="gender", feature="value"),
+            AnalysisRequest("category_crosstab", field="title", partner="salutation", feature="value"),
+            AnalysisRequest("category_crosstab", field="gender", partner="salutation", feature="value"),
+        ],
+    )
+    ids = _col_ids(profile)
+    rel = profile.report.datasets[0].relations
+    assert rel is not None
+    assert rel.summary.equivalence_class_count == 1
+    [eq] = rel.equivalence_classes
+    assert eq.id == "eq:01"
+    assert eq.canonical_column_id == ids["title"]
+    assert eq.member_column_ids == [ids["title"], ids["salutation"], ids["gender"]]
+    assert eq.cardinality == 3
+    t_to_s = _find_cat(rel, ids, "title", "salutation", "value")
+    assert t_to_s.relation_kind == "equivalence"
+    assert t_to_s.tier == "primary"
+    assert t_to_s.other_class is False
+    for row in t_to_s.rows:
+        assert sum(cell.share or 0.0 for cell in row.cells) == pytest.approx(1.0)
 
 
 @contract("2")
-def test_equivalent_member_marks_redundant_third_column_relations_secondary() -> None:
+def test_equivalent_member_marks_redundant_third_column_relations_secondary(tmp_path: Path) -> None:
     """Relations on a non-canonical member shadowed by the canonical column get equivalent_via and tier=secondary."""
-    _to_implement("2")
+    prefixes = ["H1A", "M5V", "V6B", "T2P"]
+    rows = []
+    for i in range(320):
+        code = ("QC", "ON", "BC", "AB")[i % 4]
+        name = ("Quebec", "Ontario", "British Columbia", "Alberta")[i % 4]
+        postal = f"{prefixes[i % 4]}-{100 + (i % 50):03d}"
+        rows.append(f"{code},{name},{postal}")
+    _, profile = _build_profile_with_deep(
+        tmp_path,
+        "province_code,province_name,postal_code",
+        rows,
+        requests=[
+            AnalysisRequest("category_crosstab", field="province_code", partner="province_name", feature="value"),
+            AnalysisRequest("category_crosstab", field="province_code", partner="postal_code", feature="prefix"),
+            AnalysisRequest("category_crosstab", field="province_name", partner="postal_code", feature="prefix"),
+        ],
+    )
+    ids = _col_ids(profile)
+    rel = profile.report.datasets[0].relations
+    assert rel is not None
+    canon_edge = _find_cat(rel, ids, "province_code", "postal_code", "prefix")
+    shadow_edge = _find_cat(rel, ids, "province_name", "postal_code", "prefix")
+    assert canon_edge.tier == "primary"
+    assert canon_edge.equivalent_via is None
+    assert shadow_edge.equivalent_via == canon_edge.id
+    assert "equivalent_member" in shadow_edge.tier_reasons
+    assert shadow_edge.tier == "secondary"
 
 
 @contract("2")
-def test_functional_dependencies_and_direct_transitivity_reduction() -> None:
+def test_functional_dependencies_and_direct_transitivity_reduction(tmp_path: Path) -> None:
     """A->B exact functional + B->C => A->C gets transitive_via and tier=secondary when lift adds <= 0.01."""
-    _to_implement("2")
+    # agency_code (4 values) -> branch (2 values): N->1 functional dependency.
+    # branch (2 values) -> region (2 values, 95% pure)
+    # agency_code -> region has the same/no extra lift => transitive via [agency->branch, branch->region].
+    agencies = [
+        ("A1", "East"),
+        ("A2", "East"),
+        ("A3", "West"),
+        ("A4", "West"),
+    ]
+    rows = []
+    for i in range(400):
+        ag, br = agencies[i % 4]
+        reg = br if i % 20 != 0 else ("West" if br == "East" else "East")
+        rows.append(f"{ag},{br},{reg}")
+    _, profile = _build_profile_with_deep(
+        tmp_path,
+        "agency_code,branch,region",
+        rows,
+        requests=[
+            AnalysisRequest("category_crosstab", field="agency_code", partner="branch", feature="value"),
+            AnalysisRequest("category_crosstab", field="branch", partner="region", feature="value"),
+            AnalysisRequest("category_crosstab", field="agency_code", partner="region", feature="value"),
+        ],
+    )
+    ids = _col_ids(profile)
+    rel = profile.report.datasets[0].relations
+    assert rel is not None
+    ab = _find_cat(rel, ids, "agency_code", "branch", "value")
+    bc = _find_cat(rel, ids, "branch", "region", "value")
+    ac = _find_cat(rel, ids, "agency_code", "region", "value")
+    assert ab.relation_kind == "functional_dependency"
+    assert ab.tier == "primary"
+    assert bc.tier == "primary"
+    assert ac.transitive_via == [ab.id, bc.id]
+    assert "transitive_relation" in ac.tier_reasons
+    assert ac.tier == "secondary"
 
 
 @contract("2")
-def test_mirror_pairing_marks_weaker_direction_secondary() -> None:
+def test_mirror_pairing_marks_weaker_direction_secondary(tmp_path: Path) -> None:
     """Weaker reverse direction gets mirror_of and tier_reasons=['redundant_mirror']."""
-    _to_implement("2")
+    rows = [
+        f"{'M' if n % 2 else 'F'}{n % 3},{'H' if n % 2 else 'F'}{n % 3}"
+        for n in range(240)
+    ]
+    _, profile = _build_profile_with_deep(
+        tmp_path,
+        "civility,sex",
+        rows,
+        requests=[
+            AnalysisRequest("category_crosstab", field="civility", partner="sex", feature="value"),
+            AnalysisRequest("category_crosstab", field="sex", partner="civility", feature="value"),
+        ],
+    )
+    ids = _col_ids(profile)
+    rel = profile.report.datasets[0].relations
+    assert rel is not None
+    forward = _find_cat(rel, ids, "civility", "sex", "value")
+    reverse = _find_cat(rel, ids, "sex", "civility", "value")
+    assert forward.mirror_of is None
+    assert forward.tier == "primary"
+    assert reverse.mirror_of == forward.id
+    assert reverse.tier_reasons == ["redundant_mirror"]
+    assert reverse.tier == "secondary"
 
 
 @contract("2")
-def test_relations_json_contains_no_free_text_sentences() -> None:
+def test_relations_json_contains_no_free_text_sentences(tmp_path: Path) -> None:
     """report.datasets[].relations holds codes, IDs, counts, booleans, and numbers only."""
-    _to_implement("2")
+    rows = [
+        f"{'Mr' if i % 2 == 0 else 'Ms'},{'Male' if i % 2 == 0 else 'Female'},{i % 10},{2 * (i % 10) + 1}"
+        for i in range(200)
+    ]
+    _, profile = _build_profile_with_deep(tmp_path, "title,gender,x,y", rows)
+    rel = profile.report.datasets[0].relations
+    assert rel is not None
+    data = rel.model_dump(mode="json")
+
+    assert data["status"] in {"complete", "empty", "unavailable"}
+    assert rel.summary.primary_count + rel.summary.secondary_count == rel.summary.categorical_count
+    assert rel.summary.categorical_count == len(rel.categorical)
+    assert rel.summary.correlation_count == len(rel.correlations)
+    for item in rel.categorical:
+        assert item.relation_kind in {
+            "equivalence",
+            "functional_dependency",
+            "near_functional",
+            "association",
+        }
+        assert item.tier in {"primary", "secondary"}
+        assert set(item.tier_reasons) <= {
+            "redundant_feature",
+            "redundant_mirror",
+            "equivalent_member",
+            "transitive_relation",
+            "low_lift",
+            "unstable_no_rule",
+            "undefined_score",
+        }
+        if item.strength_code is not None:
+            assert item.strength_code in {"negligible", "weak", "moderate", "strong", "unstable"}
+        if item.association_reason is not None:
+            assert " " not in item.association_reason
+    for corr in rel.correlations:
+        assert corr.tier in {"primary", "secondary"}
+        if corr.strength_code is not None:
+            assert corr.strength_code in {"negligible", "weak", "moderate", "strong"}
+        if corr.reason is not None:
+            assert " " not in corr.reason
 
 
 @contract("2")
-def test_mask_and_hide_exposure_never_leak_into_relations() -> None:
+def test_mask_and_hide_exposure_never_leak_into_relations(tmp_path: Path) -> None:
     """Columns with exposure mask/hide are omitted from relations and counted in withheld_count."""
-    _to_implement("2")
+    rows = [
+        f"{'Mr' if i % 2 == 0 else 'Ms'},secret{i % 2}@example.com,{'Male' if i % 2 == 0 else 'Female'}"
+        for i in range(200)
+    ]
+    # First compute analyses on an exposed scan, then evaluate relations with exposure="mask" and "hide".
+    show_dir = tmp_path / "show"
+    show_dir.mkdir()
+    _, show_profile = _build_profile_with_deep(
+        show_dir,
+        "title,email,gender",
+        rows,
+        requests=[
+            AnalysisRequest("category_crosstab", field="title", partner="email", feature="value"),
+            AnalysisRequest("category_crosstab", field="title", partner="gender", feature="value"),
+        ],
+        exposure="show",
+    )
+    assert show_profile.analyses is not None
+    dataset_show = show_profile.report.datasets[0]
+    ids = {col.name: col.id for col in dataset_show.columns}
+
+    for mode in ("mask", "hide"):
+        masked_cols = [
+            col.model_copy(update={"exposure": mode}) if col.name == "email" else col
+            for col in dataset_show.columns
+        ]
+        masked_dataset = dataset_show.model_copy(update={"columns": masked_cols})
+        rel = dataset_relations(masked_dataset, show_profile.analyses)
+        assert rel.summary.withheld_count == 1
+        assert all(
+            ids["email"] not in (item.category_id, item.column_id)
+            for item in rel.categorical
+        )
+        assert all(
+            ids["email"] not in eq.member_column_ids
+            for eq in rel.equivalence_classes
+        )
+        serialized = json.dumps(rel.model_dump(mode="json"))
+        assert "secret0@example.com" not in serialized
+        assert "secret1@example.com" not in serialized
 
 
 @contract("2")
-def test_relations_json_is_deterministic() -> None:
+def test_relations_json_is_deterministic(tmp_path: Path) -> None:
     """Repeated builds on the same scan/analyses produce identical relations JSON."""
-    _to_implement("2")
+    rows = [
+        f"{'A' if i % 2 == 0 else 'B'},{'X' if i % 2 == 0 else 'Y'},{i % 5},{i % 5 * 3}"
+        for i in range(200)
+    ]
+    result, profile1 = _build_profile_with_deep(tmp_path, "c1,c2,n1,n2", rows)
+    profile2 = build_profile(result, ReportConfig(scan=result.config), analyses=profile1.analyses)
+
+    rel1 = profile1.report.datasets[0].relations
+    rel2 = profile2.report.datasets[0].relations
+    assert rel1 is not None and rel2 is not None
+    assert rel1.model_dump(mode="json") == rel2.model_dump(mode="json")
 
 
 @contract("2")
-def test_relations_when_analyses_is_none_or_disabled() -> None:
-    """When analyses is None or empty, DatasetRelations is still attached with available=False."""
-    _to_implement("2")
+def test_relations_when_analyses_is_none_or_disabled(tmp_path: Path) -> None:
+    """When analyses is None or disabled, DatasetRelations is still attached with available=False."""
+    csv_path = tmp_path / "data.csv"
+    csv_path.write_text("a,b\n1,x\n2,y\n", encoding="utf-8")
+    result = scan(csv_path, workers=1)
+
+    prof_none = build_profile(result, ReportConfig(scan=result.config), analyses=None)
+    rel_none = prof_none.report.datasets[0].relations
+    assert rel_none is not None
+    assert rel_none.status == "unavailable"
+    assert rel_none.available is False
+    assert rel_none.categorical == []
+    assert rel_none.correlations == []
+    assert rel_none.summary.categorical_count == 0
+    assert rel_none.summary.withheld_count == 0
+
+    prof_off = build_profile(
+        result,
+        ReportConfig(scan=result.config),
+        analyses=AnalysesBlock(mode="off", outcome="disabled"),
+    )
+    rel_off = prof_off.report.datasets[0].relations
+    assert rel_off is not None
+    assert rel_off.status == "unavailable"
+    assert rel_off.available is False
 
 
 # ------------------------------------------------------------------ lot 3: passive HTML

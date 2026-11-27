@@ -1560,6 +1560,338 @@
       "title": "Cases",
       "type": "object"
     },
+    "CategoricalRelation": {
+      "additionalProperties": false,
+      "description": "One completed category-against-feature analysis with graph deductions.",
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "category_id": {
+          "title": "Category Id",
+          "type": "string"
+        },
+        "column_id": {
+          "title": "Column Id",
+          "type": "string"
+        },
+        "feature": {
+          "enum": [
+            "value",
+            "pattern",
+            "prefix",
+            "length"
+          ],
+          "title": "Feature",
+          "type": "string"
+        },
+        "prefix_length": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Prefix Length"
+        },
+        "source": {
+          "enum": [
+            "source",
+            "samples"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "relation_kind": {
+          "enum": [
+            "equivalence",
+            "functional_dependency",
+            "near_functional",
+            "association"
+          ],
+          "title": "Relation Kind",
+          "type": "string"
+        },
+        "tier": {
+          "enum": [
+            "primary",
+            "secondary"
+          ],
+          "title": "Tier",
+          "type": "string"
+        },
+        "tier_reasons": {
+          "items": {
+            "enum": [
+              "redundant_feature",
+              "redundant_mirror",
+              "equivalent_member",
+              "transitive_relation",
+              "low_lift",
+              "unstable_no_rule",
+              "undefined_score"
+            ],
+            "type": "string"
+          },
+          "title": "Tier Reasons",
+          "type": "array"
+        },
+        "strength_code": {
+          "anyOf": [
+            {
+              "enum": [
+                "negligible",
+                "weak",
+                "moderate",
+                "strong",
+                "unstable"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Strength Code"
+        },
+        "low_signal": {
+          "title": "Low Signal",
+          "type": "boolean"
+        },
+        "mirror_of": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Mirror Of"
+        },
+        "equivalent_via": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Equivalent Via"
+        },
+        "transitive_via": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Transitive Via",
+          "type": "array"
+        },
+        "redundant_feature_of": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Redundant Feature Of"
+        },
+        "rows_examined": {
+          "title": "Rows Examined",
+          "type": "integer"
+        },
+        "counted": {
+          "title": "Counted",
+          "type": "integer"
+        },
+        "excluded": {
+          "$ref": "#/$defs/TableExclusions"
+        },
+        "baseline": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Baseline"
+        },
+        "purity_forward": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Purity Forward"
+        },
+        "purity_reverse": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Purity Reverse"
+        },
+        "lift": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Lift"
+        },
+        "cramers_v": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cramers V"
+        },
+        "corrected_cramers_v": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Corrected Cramers V"
+        },
+        "stable": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Stable"
+        },
+        "low_share": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Low Share"
+        },
+        "association_reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Association Reason"
+        },
+        "classes": {
+          "items": {
+            "$ref": "#/$defs/RelationAxisClass"
+          },
+          "title": "Classes",
+          "type": "array"
+        },
+        "other_class": {
+          "title": "Other Class",
+          "type": "boolean"
+        },
+        "column_totals": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "Column Totals",
+          "type": "array"
+        },
+        "rows": {
+          "items": {
+            "$ref": "#/$defs/RelationMatrixRow"
+          },
+          "title": "Rows",
+          "type": "array"
+        },
+        "exceptions": {
+          "$ref": "#/$defs/RelationExceptionsSummary"
+        },
+        "rules": {
+          "items": {
+            "$ref": "#/$defs/RelationRuleSummary"
+          },
+          "title": "Rules",
+          "type": "array"
+        },
+        "provided_rules": {
+          "items": {
+            "$ref": "#/$defs/RelationProvidedRuleSummary"
+          },
+          "title": "Provided Rules",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "category_id",
+        "column_id",
+        "feature",
+        "source",
+        "relation_kind",
+        "tier",
+        "tier_reasons",
+        "low_signal",
+        "rows_examined",
+        "counted",
+        "excluded",
+        "classes",
+        "other_class",
+        "column_totals",
+        "rows",
+        "exceptions",
+        "rules",
+        "provided_rules"
+      ],
+      "title": "CategoricalRelation",
+      "type": "object"
+    },
     "CategorySummary": {
       "additionalProperties": false,
       "description": "A category against the classes. ``rows`` are all its rows, ``classified``\nthose in the table, and ``coverage`` their share: a category whose values are\nmostly missing says little. ``dominant`` is the index of the class that holds\nmost of it (a tie goes to the first class listed) and ``purity`` its share of\nthe classified rows; the other rows are its ``exceptions`` (REL-13).",
@@ -3593,6 +3925,17 @@
             }
           ],
           "default": null
+        },
+        "relations": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DatasetRelations"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         }
       },
       "required": [
@@ -3602,6 +3945,67 @@
         "columns"
       ],
       "title": "DatasetProfile",
+      "type": "object"
+    },
+    "DatasetRelations": {
+      "additionalProperties": false,
+      "description": "Deterministic mathematical deductions and tables for one dataset.",
+      "properties": {
+        "status": {
+          "enum": [
+            "complete",
+            "empty",
+            "unavailable"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "available": {
+          "title": "Available",
+          "type": "boolean"
+        },
+        "summary": {
+          "$ref": "#/$defs/RelationsSummary"
+        },
+        "equivalence_classes": {
+          "items": {
+            "$ref": "#/$defs/EquivalenceClass"
+          },
+          "title": "Equivalence Classes",
+          "type": "array"
+        },
+        "categorical": {
+          "items": {
+            "$ref": "#/$defs/CategoricalRelation"
+          },
+          "title": "Categorical",
+          "type": "array"
+        },
+        "correlations": {
+          "items": {
+            "$ref": "#/$defs/NumericCorrelation"
+          },
+          "title": "Correlations",
+          "type": "array"
+        },
+        "exploration": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ExplorationSummary"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "status",
+        "available",
+        "summary"
+      ],
+      "title": "DatasetRelations",
       "type": "object"
     },
     "DatasetResult": {
@@ -6310,6 +6714,47 @@
       "title": "EnumerationSettings",
       "type": "object"
     },
+    "EquivalenceClass": {
+      "additionalProperties": false,
+      "description": "Connected component of exact 1-1 value bijections between columns.",
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "canonical_column_id": {
+          "title": "Canonical Column Id",
+          "type": "string"
+        },
+        "member_column_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Member Column Ids",
+          "type": "array"
+        },
+        "cardinality": {
+          "title": "Cardinality",
+          "type": "integer"
+        },
+        "relation_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Relation Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "canonical_column_id",
+        "member_column_ids",
+        "cardinality",
+        "relation_ids"
+      ],
+      "title": "EquivalenceClass",
+      "type": "object"
+    },
     "ErrorSettings": {
       "additionalProperties": false,
       "properties": {
@@ -6634,6 +7079,28 @@
       "title": "ExceptionExample",
       "type": "object"
     },
+    "ExplorationSummary": {
+      "additionalProperties": false,
+      "description": "Planner exploration counts for one dataset, without sentences.",
+      "properties": {
+        "tables": {
+          "items": {
+            "$ref": "#/$defs/ExploredTableSummary"
+          },
+          "title": "Tables",
+          "type": "array"
+        },
+        "pairs": {
+          "items": {
+            "$ref": "#/$defs/ExploredPairSummary"
+          },
+          "title": "Pairs",
+          "type": "array"
+        }
+      },
+      "title": "ExplorationSummary",
+      "type": "object"
+    },
     "ExploredDataset": {
       "additionalProperties": false,
       "description": "The exploration of the pairs of one dataset (design 20.12, REL-06).\n\n``rows`` are the rows of the sample the pairs were scored on, ``scope`` which\nrows they are. ``numeric`` columns were looked at; those left out are counted\nby reason in ``excluded`` (``constant``, ``sensitive_exposure``,\n``repeated_path``, ``identifier_like``, ``not_in_sample``, ``too_few_values``,\n``column_budget``) and ``columns`` were kept. Of the ``possible`` pairs,\n``evaluated`` were scored, ``undefined`` of them have no coefficient (their\nreasons counted in ``undefined_reasons``) and ``listed`` are candidates of\nthe plan. ``work`` is the pairs times the rows compared, the post-processing\nbudget (COST-05). ``unavailable`` says why the dataset was not explored.",
@@ -6870,6 +7337,65 @@
       "title": "ExploredOrders",
       "type": "object"
     },
+    "ExploredPairSummary": {
+      "additionalProperties": false,
+      "description": "Structured planner summary for numeric pair exploration.",
+      "properties": {
+        "scope": {
+          "anyOf": [
+            {
+              "enum": [
+                "interior_rows",
+                "all_rows"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Scope"
+        },
+        "rows": {
+          "title": "Rows",
+          "type": "integer"
+        },
+        "possible": {
+          "title": "Possible",
+          "type": "integer"
+        },
+        "evaluated": {
+          "title": "Evaluated",
+          "type": "integer"
+        },
+        "listed": {
+          "title": "Listed",
+          "type": "integer"
+        },
+        "undefined": {
+          "title": "Undefined",
+          "type": "integer"
+        },
+        "undefined_reasons": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "title": "Undefined Reasons",
+          "type": "object"
+        }
+      },
+      "required": [
+        "rows",
+        "possible",
+        "evaluated",
+        "listed",
+        "undefined",
+        "undefined_reasons"
+      ],
+      "title": "ExploredPairSummary",
+      "type": "object"
+    },
     "ExploredStats": {
       "additionalProperties": false,
       "description": "The exploration of the numbers by category of one dataset (design 20.23).\n\n``categories`` columns are eligible categories and ``numeric`` columns\neligible numbers; those left out are counted by reason in\n``excluded_categories`` and ``excluded_numeric``. Of the ``possible``\nanalyses, ``evaluated`` were scored on ``rows`` rows of the sample (``scope``\nsays which), ``undefined`` have no score (reasons in ``undefined_reasons``)\nand ``listed`` are candidates of the plan. ``work`` is the analyses times the\nrows compared, the post-processing budget (COST-05). ``unavailable`` says why\nthe dataset was not explored.",
@@ -6972,6 +7498,65 @@
         "dataset"
       ],
       "title": "ExploredStats",
+      "type": "object"
+    },
+    "ExploredTableSummary": {
+      "additionalProperties": false,
+      "description": "Structured planner summary for categorical crosstab exploration.",
+      "properties": {
+        "scope": {
+          "anyOf": [
+            {
+              "enum": [
+                "interior_rows",
+                "all_rows"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Scope"
+        },
+        "rows": {
+          "title": "Rows",
+          "type": "integer"
+        },
+        "possible": {
+          "title": "Possible",
+          "type": "integer"
+        },
+        "evaluated": {
+          "title": "Evaluated",
+          "type": "integer"
+        },
+        "listed": {
+          "title": "Listed",
+          "type": "integer"
+        },
+        "undefined": {
+          "title": "Undefined",
+          "type": "integer"
+        },
+        "undefined_reasons": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "title": "Undefined Reasons",
+          "type": "object"
+        }
+      },
+      "required": [
+        "rows",
+        "possible",
+        "evaluated",
+        "listed",
+        "undefined",
+        "undefined_reasons"
+      ],
+      "title": "ExploredTableSummary",
       "type": "object"
     },
     "ExploredTables": {
@@ -11119,6 +11704,162 @@
       "title": "NumberSettings",
       "type": "object"
     },
+    "NumericCorrelation": {
+      "additionalProperties": false,
+      "description": "One completed numeric correlation pair with signal classification.",
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "field_id": {
+          "title": "Field Id",
+          "type": "string"
+        },
+        "partner_id": {
+          "title": "Partner Id",
+          "type": "string"
+        },
+        "source": {
+          "enum": [
+            "source",
+            "samples"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "defined": {
+          "title": "Defined",
+          "type": "boolean"
+        },
+        "coefficient": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Coefficient"
+        },
+        "r_squared": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "R Squared"
+        },
+        "slope": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Slope"
+        },
+        "intercept": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Intercept"
+        },
+        "rank": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RankEstimate"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "pairs": {
+          "title": "Pairs",
+          "type": "integer"
+        },
+        "rows": {
+          "title": "Rows",
+          "type": "integer"
+        },
+        "excluded": {
+          "$ref": "#/$defs/PearsonExclusions"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reason"
+        },
+        "strength_code": {
+          "anyOf": [
+            {
+              "enum": [
+                "negligible",
+                "weak",
+                "moderate",
+                "strong"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Strength Code"
+        },
+        "low_signal": {
+          "title": "Low Signal",
+          "type": "boolean"
+        },
+        "tier": {
+          "enum": [
+            "primary",
+            "secondary"
+          ],
+          "title": "Tier",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "field_id",
+        "partner_id",
+        "source",
+        "defined",
+        "pairs",
+        "rows",
+        "excluded",
+        "low_signal",
+        "tier"
+      ],
+      "title": "NumericCorrelation",
+      "type": "object"
+    },
     "NumericCoverage": {
       "additionalProperties": false,
       "description": "The values of the field that the numeric block describes: ``count`` of\nthe block out of ``of``, the analyzable values (``values.count``).",
@@ -14543,6 +15284,378 @@
       "title": "RejectedProof",
       "type": "object"
     },
+    "RelationAxisClass": {
+      "additionalProperties": false,
+      "description": "One column class in a pre-structured contingency table.",
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "value",
+            "other"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "type": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Type"
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "kind"
+      ],
+      "title": "RelationAxisClass",
+      "type": "object"
+    },
+    "RelationExceptionExample": {
+      "additionalProperties": false,
+      "description": "Record index and feature value illustrating an exception cell.",
+      "properties": {
+        "record": {
+          "title": "Record",
+          "type": "integer"
+        },
+        "value": {
+          "title": "Value",
+          "type": "string"
+        }
+      },
+      "required": [
+        "record",
+        "value"
+      ],
+      "title": "RelationExceptionExample",
+      "type": "object"
+    },
+    "RelationExceptionItem": {
+      "additionalProperties": false,
+      "description": "One non-dominant contingency cell with its exact count and examples.",
+      "properties": {
+        "category_label": {
+          "title": "Category Label",
+          "type": "string"
+        },
+        "class_label": {
+          "title": "Class Label",
+          "type": "string"
+        },
+        "count": {
+          "title": "Count",
+          "type": "integer"
+        },
+        "examples": {
+          "items": {
+            "$ref": "#/$defs/RelationExceptionExample"
+          },
+          "title": "Examples",
+          "type": "array"
+        }
+      },
+      "required": [
+        "category_label",
+        "class_label",
+        "count",
+        "examples"
+      ],
+      "title": "RelationExceptionItem",
+      "type": "object"
+    },
+    "RelationExceptionsSummary": {
+      "additionalProperties": false,
+      "description": "Aggregate and listed exceptions of a categorical relation.",
+      "properties": {
+        "count": {
+          "title": "Count",
+          "type": "integer"
+        },
+        "cells": {
+          "title": "Cells",
+          "type": "integer"
+        },
+        "complete": {
+          "title": "Complete",
+          "type": "boolean"
+        },
+        "listed": {
+          "items": {
+            "$ref": "#/$defs/RelationExceptionItem"
+          },
+          "title": "Listed",
+          "type": "array"
+        }
+      },
+      "required": [
+        "count",
+        "cells",
+        "complete",
+        "listed"
+      ],
+      "title": "RelationExceptionsSummary",
+      "type": "object"
+    },
+    "RelationMatrixCell": {
+      "additionalProperties": false,
+      "description": "One cell of a pre-structured contingency matrix.",
+      "properties": {
+        "count": {
+          "title": "Count",
+          "type": "integer"
+        },
+        "share": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Share"
+        },
+        "dominant": {
+          "title": "Dominant",
+          "type": "boolean"
+        },
+        "exception": {
+          "title": "Exception",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "count",
+        "share",
+        "dominant",
+        "exception"
+      ],
+      "title": "RelationMatrixCell",
+      "type": "object"
+    },
+    "RelationMatrixRow": {
+      "additionalProperties": false,
+      "description": "One category row of a pre-structured contingency matrix.",
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "value",
+            "other"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "type": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Type"
+        },
+        "classified": {
+          "title": "Classified",
+          "type": "integer"
+        },
+        "rows": {
+          "title": "Rows",
+          "type": "integer"
+        },
+        "coverage": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Coverage"
+        },
+        "dominant_class_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Dominant Class Id"
+        },
+        "dominant_label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Dominant Label"
+        },
+        "purity": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Purity"
+        },
+        "exceptions": {
+          "title": "Exceptions",
+          "type": "integer"
+        },
+        "cells": {
+          "items": {
+            "$ref": "#/$defs/RelationMatrixCell"
+          },
+          "title": "Cells",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "kind",
+        "classified",
+        "rows",
+        "coverage",
+        "dominant_class_id",
+        "dominant_label",
+        "purity",
+        "exceptions",
+        "cells"
+      ],
+      "title": "RelationMatrixRow",
+      "type": "object"
+    },
+    "RelationProvidedRuleSummary": {
+      "additionalProperties": false,
+      "description": "User-provided rule evaluated against the contingency table.",
+      "properties": {
+        "status": {
+          "enum": [
+            "holds",
+            "violated",
+            "no_rows",
+            "unknown_category",
+            "unknown_class"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "category_label": {
+          "title": "Category Label",
+          "type": "string"
+        },
+        "class_label": {
+          "title": "Class Label",
+          "type": "string"
+        },
+        "support": {
+          "title": "Support",
+          "type": "integer"
+        },
+        "confidence": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Confidence"
+        },
+        "exceptions": {
+          "title": "Exceptions",
+          "type": "integer"
+        },
+        "counter_examples": {
+          "items": {
+            "$ref": "#/$defs/RelationExceptionItem"
+          },
+          "title": "Counter Examples",
+          "type": "array"
+        }
+      },
+      "required": [
+        "status",
+        "category_label",
+        "class_label",
+        "support",
+        "exceptions"
+      ],
+      "title": "RelationProvidedRuleSummary",
+      "type": "object"
+    },
+    "RelationRuleSummary": {
+      "additionalProperties": false,
+      "description": "Candidate rule learned from the contingency table, without prose.",
+      "properties": {
+        "category_label": {
+          "title": "Category Label",
+          "type": "string"
+        },
+        "class_label": {
+          "title": "Class Label",
+          "type": "string"
+        },
+        "support": {
+          "title": "Support",
+          "type": "integer"
+        },
+        "confidence": {
+          "title": "Confidence",
+          "type": "number"
+        },
+        "exceptions": {
+          "title": "Exceptions",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "category_label",
+        "class_label",
+        "support",
+        "confidence",
+        "exceptions"
+      ],
+      "title": "RelationRuleSummary",
+      "type": "object"
+    },
     "Relations": {
       "additionalProperties": false,
       "description": "What the planner looked at to propose pairs of columns (``datasets``: one\nentry per dataset with at least two numeric columns) and tables of a\ncategory against a feature (``tables``: one per dataset with a category) and\nof the numbers by category (``stats``: one per dataset with a category and a\nnumber), of the order of two dates (``orders``: one per dataset with two\ncolumns of dates) and of the numbers by part of a date (``date_stats``: one\nper dataset with a date and a number).",
@@ -14584,6 +15697,51 @@
         }
       },
       "title": "Relations",
+      "type": "object"
+    },
+    "RelationsSummary": {
+      "additionalProperties": false,
+      "description": "Aggregate counters of the relationships deduced for one dataset.",
+      "properties": {
+        "equivalence_class_count": {
+          "title": "Equivalence Class Count",
+          "type": "integer"
+        },
+        "categorical_count": {
+          "title": "Categorical Count",
+          "type": "integer"
+        },
+        "primary_count": {
+          "title": "Primary Count",
+          "type": "integer"
+        },
+        "secondary_count": {
+          "title": "Secondary Count",
+          "type": "integer"
+        },
+        "correlation_count": {
+          "title": "Correlation Count",
+          "type": "integer"
+        },
+        "primary_correlation_count": {
+          "title": "Primary Correlation Count",
+          "type": "integer"
+        },
+        "withheld_count": {
+          "title": "Withheld Count",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "equivalence_class_count",
+        "categorical_count",
+        "primary_count",
+        "secondary_count",
+        "correlation_count",
+        "primary_correlation_count",
+        "withheld_count"
+      ],
+      "title": "RelationsSummary",
       "type": "object"
     },
     "RepeatedText": {
@@ -20126,7 +21284,7 @@
     }
   },
   "additionalProperties": false,
-  "description": "Document tabalyst.report, format 0.2.0 revision 7: the Scan base at the same paths, plus the report block.",
+  "description": "Document tabalyst.report, format 0.2.0 revision 8: the Scan base at the same paths, plus the report block.",
   "properties": {
     "format": {
       "const": "tabalyst.report",
@@ -20141,7 +21299,7 @@
       "type": "string"
     },
     "format_revision": {
-      "const": 7
+      "const": 8
     },
     "engine": {
       "$ref": "#/$defs/EngineInfo"

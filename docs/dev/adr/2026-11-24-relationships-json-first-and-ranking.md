@@ -83,3 +83,9 @@ This amends decisions `O41`, `O45`, and `O51` in `docs/dev/scan/design.md` (sect
   automatic-table budgets (`max_candidates = 20`, `automatic_tables = 8`).
 - **Adding narrative explanations in JSON**: would couple the schema to English prose and blur the
   boundary between deterministic mathematics and domain interpretation.
+
+## Revision note (2026-11-27)
+
+Before lot 2 landed, `date_stats` claimed `format_revision: 7` on `main`. Lot 2 therefore
+assigns `format_revision: 8` (`format_version: "0.2.0"` unchanged) to the introduction of
+`report.datasets[].relations`.

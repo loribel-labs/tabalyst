@@ -10,7 +10,7 @@ contract with two fields:
 {
   "format": "tabalyst.report",
   "format_version": "0.2.0",
-  "format_revision": 7
+  "format_revision": 8
 }
 ```
 
@@ -227,3 +227,31 @@ numeric column, the count, extremes, sum, mean, spread and signs of the numbers 
 `automatic_pairs`) and `stats.list_unassociated`, and the plan gains `relations.date_stats`.
 A `category_stats` result of a numeric category has a group for each of its values, up to
 `deep.stats.max_distinct`, instead of its 30 most frequent values and `other`.
+
+## Version 0.2.0, revision 8
+
+Each dataset projection in `report.datasets[]` gains `relations` (`DatasetRelations`), holding
+the deterministic mathematical deductions built from `analyses.deep` (`category_crosstab` and
+`pearson_correlation`) and column exposure settings (`mask`/`hide`) when `build_profile` /
+`attach_summaries` runs:
+
+- `status` (`complete`, `empty`, `unavailable`), `available` (`bool`), and `summary` counters
+  (`equivalence_class_count`, `categorical_count`, `primary_count`, `secondary_count`,
+  `correlation_count`, `primary_correlation_count`, `withheld_count`);
+- `equivalence_classes`: connected components of exact `1-1` value bijections (`0` exceptions,
+  `purity_forward == 1.0`, `purity_reverse == 1.0`, non-empty axes >= 2, empty `other` axes),
+  with deterministic `canonical_column_id`, ordered `member_column_ids`, `cardinality`, and
+  `relation_ids`;
+- `categorical`: pre-structured contingency tables (`classes`, `rows` with cell `share`,
+  `dominant`, `exception`, `exceptions`, `rules`, `provided_rules`), exact metrics (`baseline`,
+  `purity_forward`, `purity_reverse`, `lift = purity_forward - baseline`, `cramers_v`,
+  `corrected_cramers_v`, `stable`, `low_share`, `strength_code`, `low_signal`), relation kind
+  (`equivalence`, `functional_dependency`, `near_functional`, `association`), graph redundancy
+  links (`redundant_feature_of`, `mirror_of`, `equivalent_via`, `transitive_via`), and `tier`
+  (`primary` | `secondary`) with closed `tier_reasons` codes and no free-text sentences;
+- `correlations`: completed `pearson_correlation` pairs with `strength_code`, `low_signal`, and
+  `tier` (`primary` | `secondary`);
+- `exploration`: structured planner exploration counts (`tables`, `pairs`) for the dataset.
+
+Any analysis involving a column with `exposure` set to `mask` or `hide` is omitted from
+`equivalence_classes`, `categorical`, and `correlations` and counted in `summary.withheld_count`.

@@ -229,7 +229,11 @@ def build_dataset_views(profile: ReportProfile) -> list[DatasetView]:
             )
         views.append(
             DatasetView(
-                **{**dict(projection), "columns": columns},
+                **{
+                    **dict(projection),
+                    "columns": columns,
+                    "relations": relations_view(profile.analyses, projection.id),
+                },
                 quality=quality,
                 limits=limits,
                 rows=rows_view(base),
@@ -237,7 +241,6 @@ def build_dataset_views(profile: ReportProfile) -> list[DatasetView]:
                 quality_issue_column_count=sum(c.has_quality_issues for c in columns),
                 observation_column_count=sum(c.has_observations for c in columns),
                 second_pass=second_pass_view(profile.analyses, projection.id),
-                relations=relations_view(profile.analyses, projection.id),
                 insights=[card for card in insights if card.scope != "column"],
             )
         )

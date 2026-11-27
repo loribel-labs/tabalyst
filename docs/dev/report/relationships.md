@@ -24,7 +24,7 @@ This contract defines:
    domain/causal interpretation (outside the engine);
 2. the planner fixes for `category_crosstab` feature precedence and `value_direction` (lot 1);
 3. the deterministic mathematical deductions and exact JSON schema of `report.datasets[].relations`
-   at `format_revision: 7` (lot 2);
+   at `format_revision: 8` (lot 2; bumped from 7 after `date_stats` claimed revision 7 on `main`);
 4. the passive, reduced HTML presentation of section `12 / Relationships` and behavior when
    `relations` is absent (lot 3).
 
@@ -272,11 +272,11 @@ For each completed `pearson_correlation` analysis whose two columns are not with
 - `tier`: `"primary"` when `defined and not low_signal`, else `"secondary"`.
 - Sorted by `(tier != "primary", -max(abs(coefficient or 0.0), abs(rank.coefficient or 0.0) if rank else 0.0), field_id, partner_id)`.
 
-## 5. Target JSON schema (`report.datasets[].relations`, `format_revision: 7`)
+## 5. Target JSON schema (`report.datasets[].relations`, `format_revision: 8`)
 
-Attached to `DatasetProfile.relations` (`DatasetRelations`, non-null in every revision 7 document
+Attached to `DatasetProfile.relations` (`DatasetRelations`, non-null in every revision 8 document
 written by `build_profile` / `attach_summaries`, optional `None` only when loading older
-revisions <= 6):
+revisions <= 7):
 
 ```text
 DatasetRelations
@@ -370,7 +370,7 @@ Strict invariants:
    `templates/report.html`. `report_relations.py` retains only pure label lookup / display
    formatting (no grouping, no scoring, no mirror matching, no re-sorting).
 2. **When `relations` is absent or unavailable**:
-   - If `projection.relations is None` (e.g., an older `format_revision <= 6` document passed to
+   - If `projection.relations is None` (e.g., an older `format_revision <= 7` document passed to
      `render_report`) or `not projection.relations.available`, neither the navigation tab nor the
      `#relationships` section is rendered. The renderer never recomputes relationships from
      `analyses` on the fly.

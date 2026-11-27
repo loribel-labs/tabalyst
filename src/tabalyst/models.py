@@ -18,6 +18,7 @@ from pydantic import ConfigDict, Field, FiniteFloat, field_validator, model_seri
 from pydantic.json_schema import SkipJsonSchema
 
 from tabalyst.config import PresentationSettings
+from tabalyst.relations_models import DatasetRelations
 from tabalyst.report_plan import ReportDeep, shorten_deep
 from tabalyst.result_model import ResultModel
 from tabalyst.scanner.classify.models import Classification
@@ -40,7 +41,7 @@ from tabalyst.summary_models import ColumnSummary, TableSummary
 
 FORMAT = "tabalyst.report"
 FORMAT_VERSION = "0.2.0"
-FORMAT_REVISION = 7
+FORMAT_REVISION = 8
 
 
 MeasureStatus = Literal["complete", "limited", "not_applicable", "disabled", "failed"]
@@ -273,6 +274,10 @@ class DatasetProfile(ResultModel):
     # The counts and KPIs above the Summary table (contract 20); ``None`` until
     # ``report_summary`` fills it.
     table: TableSummary | None = None
+    # Deterministic relationship deductions and pre-structured tables (contract
+    # relationships.md 5); ``None`` only on older revisions (<= 6) or before
+    # ``report_summary`` fills it.
+    relations: DatasetRelations | None = None
 
 
 class ReportGenerator(ResultModel):
@@ -359,7 +364,7 @@ class ReportProfile(ResultModel):
 
     format: Literal["tabalyst.report"] = FORMAT
     format_version: Literal["0.2.0"] = FORMAT_VERSION
-    format_revision: Literal[7] = FORMAT_REVISION
+    format_revision: Literal[8] = FORMAT_REVISION
     engine: EngineInfo
     status: Literal["complete", "partial"]
     run: RunInfo

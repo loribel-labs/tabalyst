@@ -762,5 +762,5 @@ class DatasetView(DatasetProfile):
     quality_issue_column_count: int
     observation_column_count: int
     second_pass: SecondPassView = Field(default_factory=SecondPassView)
-    relations: RelationsView = Field(default_factory=RelationsView)
+    relations: RelationsView = Field(default_factory=RelationsView)  # type: ignore[assignment]
     insights: list[InsightCard] = Field(default_factory=list)

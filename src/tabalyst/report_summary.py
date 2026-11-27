@@ -25,6 +25,7 @@ from tabalyst.report_finding_details import ExampleSource, finding_details
 from tabalyst.report_findings import column_findings
 from tabalyst.report_overview import overview_for
 from tabalyst.report_preview import expose_examples
+from tabalyst.report_relations_deduction import dataset_relations
 from tabalyst.report_signals import quality_view, signals_view
 from tabalyst.report_views import ColumnView
 from tabalyst.scanner.models import ScanResult
@@ -154,4 +155,5 @@ def attach_summaries(
         for column, summary in zip(dataset.columns, summaries, strict=True):
             column.summary = summary
         dataset.table = table_summary(view.columns, summaries)
+        dataset.relations = dataset_relations(dataset, profile.analyses)
     return profile
