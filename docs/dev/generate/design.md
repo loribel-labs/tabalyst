@@ -177,6 +177,13 @@ Further options tie a value to its row (all declared in `depends_on`):
   (choice) or `min` and `max` (the others); a value without a case uses the
   declared generator. Every case is validated as a column of its own, without
   the options that read another column, so the rules of a kind exist once.
+- **`by_condition: [{when, ...}]`** on the same kinds: an ordered list of
+  rules (at most 64), each with a `when` of 1 to 8 columns and the same
+  parameters as a `by_case` entry. A condition is a text (equal), a list of
+  texts (one of them) or `{min, max}` (a number within, either bound
+  optional); an empty value meets none. The first rule whose conditions all
+  hold wins over `by_case`; without one, `by_case` then the declared generator
+  apply. Each rule is validated as a column of its own, like a case.
 - **`after: <column>`** on `date` and `datetime` raises `min` to the value of
   that column (same type, ISO, no `format`); an empty source changes nothing.
   When the source passes `max`, the value is the source date, so the order
@@ -186,6 +193,23 @@ Further options tie a value to its row (all declared in `depends_on`):
   one random number per value, as without it.
 - **`weekdays: true`** on `date` and `datetime` moves a Saturday to Friday and
   a Sunday to Monday, or the other way when that step leaves the bounds.
+- **`weekend: {saturday, sunday}`** on `date` and `datetime` (each share from 0
+  to 1/7, not with `weekdays`) keeps that share of the dates on the day: a date
+  drawn on it stays with probability 7 times the share, else moves as with
+  `weekdays`. A day left out keeps all its dates. The draw comes from a stream
+  of its own (operation `weekend`), one number per value.
+- **`distribution: normal`** on `integer`, with `mean` (from `min` to `max`)
+  and `sigma` (above 0): a normal draw truncated to [`min` - 0.5, `max` + 0.5]
+  by the inverse CDF, then rounded, so every integer of the bounds keeps its
+  mass and one random number is drawn per value. `by_case` and `by_condition`
+  may replace `mean` and `sigma` with the bounds.
+- **`allocation: proportional`** on the `common.address` provider (on every
+  column of the group) replaces the random draw of the province and the city
+  by the position `(u + i × 0.618...) mod 1` in their joint weights, the
+  province weight times the city weight within it, with `u` drawn once per
+  group (operation `allocation`). The golden-ratio sequence spreads evenly, so
+  each city receives its share of the rows within about one row, in a random
+  looking order and without memory. The rest of the address keeps its draw.
 - **`true_share: <share>`** on `boolean` (from 0 to 1) sets the share of `true`.
 - **`missing_by: {from, cases, empty}`** on a column (beside `missing`) sets the
   missing rate by the text of `from`, or by `empty` when `from` is empty; any
@@ -198,8 +222,14 @@ None of them changes a declaration that does not use it. CRM also ships a
 `class` that break those rules on purpose, so a cross-column analysis has known
 exceptions to find. CRM uses them for the probability and
 the lifecycle stage by opportunity stage, the close date by stage and after
-the creation, the last activity after the creation on weekdays, contacts that
-grow by 25% a year, the owner by province and a 35% opt-in. Scan and Report
+the creation, the last activity after the creation on weekdays, close dates
+rarely on a weekend, a normal probability within each stage, contacts that
+grow by 25% a year, the owner by amount, city then province (`by_condition`),
+the companies spread over the cities by weight (`allocation: proportional`),
+the industry by city, the company size by industry, the language of the
+person by province (the `common.person` provider reads it with `language:
+<column>`, which replaces `profile`), the lead source by company size and a 30%
+opt-in. Scan and Report
 still do not evaluate these rules (see Lot 5).
 
 `combine` reads its generated inputs in declared order and preserves their

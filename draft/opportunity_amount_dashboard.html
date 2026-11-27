@@ -1,0 +1,1585 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard opportunity_amount — crm-contacts.csv</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f3f4f6;
+  --surface: #ffffff;
+  --surface-alt: #f8fafc;
+  --border: #e2e8f0;
+  --grid: #eef2f6;
+  --text: #0f172a;
+  --text-2: #475569;
+  --muted: #64748b;
+  --accent: #2563eb;
+  --accent-soft: rgba(37, 99, 235, 0.12);
+  --s1: #2563eb;
+  --s2: #ea580c;
+  --s3: #0d9488;
+  --s4: #7c3aed;
+  --warn-bg: #fffbeb;
+  --warn-border: #f59e0b;
+  --warn-text: #92400e;
+  --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #0b1120;
+    --surface: #111827;
+    --surface-alt: #1e293b;
+    --border: #263144;
+    --grid: #1f2937;
+    --text: #f1f5f9;
+    --text-2: #cbd5e1;
+    --muted: #94a3b8;
+    --accent: #3b82f6;
+    --accent-soft: rgba(59, 130, 246, 0.18);
+    --s1: #3b82f6;
+    --s2: #f97316;
+    --s3: #14b8a6;
+    --s4: #a78bfa;
+    --warn-bg: rgba(245, 158, 11, 0.12);
+    --warn-border: #d97706;
+    --warn-text: #fcd34d;
+    --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0b1120;
+  --surface: #111827;
+  --surface-alt: #1e293b;
+  --border: #263144;
+  --grid: #1f2937;
+  --text: #f1f5f9;
+  --text-2: #cbd5e1;
+  --muted: #94a3b8;
+  --accent: #3b82f6;
+  --accent-soft: rgba(59, 130, 246, 0.18);
+  --s1: #3b82f6;
+  --s2: #f97316;
+  --s3: #14b8a6;
+  --s4: #a78bfa;
+  --warn-bg: rgba(245, 158, 11, 0.12);
+  --warn-border: #d97706;
+  --warn-text: #fcd34d;
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 14px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+.container {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 24px 20px 56px;
+}
+header.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+h1 {
+  margin: 0 0 4px;
+  font-size: 1.65rem;
+  letter-spacing: -0.02em;
+}
+.subtitle {
+  margin: 0;
+  color: var(--text-2);
+  max-width: 80ch;
+}
+.meta-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-2);
+  font-size: 0.78rem;
+}
+.pill b { color: var(--text); }
+button, select {
+  font: inherit;
+  font-size: 0.85rem;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+button:hover, select:hover { border-color: var(--accent); }
+button.active, button[aria-pressed="true"] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 600;
+}
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+  gap: 12px;
+  margin-bottom: 24px;
+}
+.kpi {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 16px;
+  box-shadow: var(--shadow);
+}
+.kpi .label {
+  font-size: 0.78rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.kpi .value {
+  font-size: 1.42rem;
+  font-weight: 700;
+  margin: 4px 0 2px;
+  font-variant-numeric: tabular-nums;
+}
+.kpi .sub {
+  font-size: 0.8rem;
+  color: var(--text-2);
+}
+section.block {
+  margin-top: 26px;
+}
+.section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.section-head h2 {
+  margin: 0;
+  font-size: 1.18rem;
+}
+.section-head p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: var(--shadow);
+}
+.card h3 {
+  margin: 0 0 4px;
+  font-size: 0.98rem;
+}
+.card .card-sub {
+  margin: 0 0 12px;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+.toolbar .sep {
+  width: 1px;
+  height: 22px;
+  background: var(--border);
+  margin: 0 4px;
+}
+.toolbar label {
+  font-size: 0.82rem;
+  color: var(--text-2);
+}
+.segmented {
+  display: inline-flex;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.segmented button {
+  border: 0;
+  border-right: 1px solid var(--border);
+  border-radius: 0;
+}
+.segmented button:last-child { border-right: 0; }
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+@media (max-width: 1080px) {
+  .grid-3 { grid-template-columns: 1fr; }
+}
+@media (max-width: 900px) {
+  .grid-2 { grid-template-columns: 1fr; }
+}
+.chart-box { width: 100%; height: 430px; }
+.chart-sm { width: 100%; height: 300px; }
+.chart-md { width: 100%; height: 360px; }
+.notice {
+  border: 1px solid var(--warn-border);
+  background: var(--warn-bg);
+  color: var(--warn-text);
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 0.86rem;
+  margin-bottom: 14px;
+}
+.stat-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+  font-size: 0.8rem;
+  color: var(--text-2);
+}
+.stat-badge {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-variant-numeric: tabular-nums;
+}
+.table-wrap {
+  overflow-x: auto;
+  max-height: 420px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.83rem;
+  font-variant-numeric: tabular-nums;
+}
+th, td {
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  white-space: nowrap;
+}
+th {
+  position: sticky;
+  top: 0;
+  background: var(--surface-alt);
+  color: var(--text-2);
+  font-weight: 600;
+  z-index: 1;
+}
+td.num, th.num { text-align: right; }
+footer {
+  margin-top: 32px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.6.0/dist/echarts.min.js"></script>
+</head>
+<body>
+<div class="container">
+  <header class="top">
+    <div>
+      <h1>Dashboard analytique — <code>opportunity_amount</code></h1>
+      <p class="subtitle">
+        Exploration complète de la distribution, des classes (linéaire, logarithmique, quantiles),
+        des facteurs explicatifs et de la qualité de <code>opportunity_amount</code> à partir du seul profil JSON Tabalyst.
+      </p>
+      <div class="meta-pills">
+        <span class="pill">Source JSON : <b>crm-contacts.json</b></span>
+        <span class="pill">Dataset : <b>crm-contacts.csv</b> (300 000 lignes × 26 cols)</span>
+        <span class="pill">Moteur : <b>tabalyst 0.8.1</b></span>
+        <span class="pill">Généré le : <b>2026-11-26T00:47:01.569386Z</b></span>
+      </div>
+    </div>
+    <button id="theme-toggle" type="button">Thème sombre</button>
+  </header>
+
+  <section class="kpi-grid">
+    <div class="kpi">
+      <div class="label">Montant total (exact)</div>
+      <div class="value">2,601 Md</div>
+      <div class="sub">2 601 335 933,03 sur 98 468 opportunités</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Moyenne vs Médiane exacte</div>
+      <div class="value">26 418 / 15 700</div>
+      <div class="sub">Ratio moyenne/médiane : 1,68× · σ = 32 245</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Quartiles exacts (Tukey)</div>
+      <div class="value">7 678 – 32 247</div>
+      <div class="sub">IQR = 24 569,17 · Min 572,04 · Max 524 490,30</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Asymétrie &amp; Outliers</div>
+      <div class="value">7 737 (7,86 %)</div>
+      <div class="sub">&gt; 1,5×IQR (69 101) · dont 3 113 &gt; 3×IQR · Skew 3,55</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Complétude</div>
+      <div class="value">32,82 %</div>
+      <div class="sub">98 468 renseignés · 201 532 vides (empty)</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Cardinalité &amp; Format</div>
+      <div class="value">41 247 distincts</div>
+      <div class="sub">59 469 entiers .00 (60,4 %) · 63991 finissent par 0</div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="section-head">
+      <h2>1. Histogrammes de répartition (Normal, Logarithmique et Quantiles)</h2>
+      <p>100 classes calculées en seconde passe par Tabalyst (<code>numeric_histogram</code> &amp; <code>numeric_shape</code>)</p>
+    </div>
+    <div class="card">
+      <div class="toolbar">
+        <div class="segmented" role="group" aria-label="Mode d'histogramme">
+          <button type="button" data-hist-mode="linear" class="active">Normal (Linéaire)</button>
+          <button type="button" data-hist-mode="log">Logarithmique (Log)</button>
+          <button type="button" data-hist-mode="equal_count">Bins Quantiles (Equal-count)</button>
+        </div>
+        <div class="segmented" id="eq-view-wrap" style="display:none">
+          <button type="button" data-eq-view="index" class="active">100 Tranches (indexées)</button>
+          <button type="button" data-eq-view="density">Densité sur axe valeur</button>
+        </div>
+        <span class="sep"></span>
+        <label for="hist-bins">Regroupement :</label>
+        <select id="hist-bins">
+          <option value="100" selected>100 classes (détail max)</option>
+          <option value="50">50 classes</option>
+          <option value="25">25 classes</option>
+          <option value="20">20 classes</option>
+          <option value="10">10 classes</option>
+        </select>
+        <button type="button" id="btn-ylog" aria-pressed="false">Axe Y log</button>
+        <button type="button" id="btn-cumul" aria-pressed="true">Courbe cumulée (%)</button>
+        <button type="button" id="btn-markers" aria-pressed="true">Repères (Médiane, Moyenne, IQR, Tukey)</button>
+      </div>
+      <div id="chart-main-hist" class="chart-box"></div>
+      <div class="stat-badges">
+        <span class="stat-badge">Skewness : <b>3,553</b></span>
+        <span class="stat-badge">Kurtosis excès : <b>20,499</b></span>
+        <span class="stat-badge">Seuil 1,5×IQR : <b>69 100,73</b> (7 737 opp.)</span>
+        <span class="stat-badge">Seuil 3,0×IQR : <b>105 954,49</b> (3 113 opp.)</span>
+        <span class="stat-badge">1ʳᵉ valeur (ligne 5) : <b>13908.04</b></span>
+        <span class="stat-badge">Dernière (ligne 300000) : <b>7000.00</b></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="grid-3">
+      <div class="card">
+        <h3>Vue comparative — Linéaire (100 bins)</h3>
+        <p class="card-sub">Pas constant de 5 239,18 : met en évidence la forte concentration sous 30 k et la longue traîne.</p>
+        <div id="chart-mini-linear" class="chart-sm"></div>
+      </div>
+      <div class="card">
+        <h3>Vue comparative — Logarithmique (100 bins)</h3>
+        <p class="card-sub">Largeur géométrique constante : révèle la structure quasi log-normale centrée autour de 15,7 k.</p>
+        <div id="chart-mini-log" class="chart-sm"></div>
+      </div>
+      <div class="card">
+        <h3>Vue comparative — Bins Quantiles (100 tranches)</h3>
+        <p class="card-sub">Bornes issues de <code>equal_count</code> : chaque pic reflète les valeurs rondes fréquentes aux frontières.</p>
+        <div id="chart-mini-equal" class="chart-sm"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="section-head">
+      <h2>2. Quantiles comparés &amp; Facteurs explicatifs (<code>category_stats</code>)</h2>
+      <p>5 analyses croisées de <code>opportunity_amount</code> avec 50 bins linéaires par sous-groupe</p>
+    </div>
+    <div class="card" style="margin-bottom:14px">
+      <h3>Précision des quantiles selon la méthode (échelle logarithmique)</h3>
+      <p class="card-sub">Comparaison entre les valeurs exactes (médiane exacte, Q1/Q3 Tukey) et les estimations issues des 3 histogrammes.</p>
+      <div id="chart-quantiles" class="chart-sm"></div>
+    </div>
+    <div class="card">
+      <div class="toolbar">
+        <label for="cat-dim">Dimension :</label>
+        <select id="cat-dim"><option value="0">company_size (η² = 0,1474)</option><option value="1">opportunity_probability (η² = 0,0005)</option><option value="2">job_title (η² = 0,0001)</option><option value="3">lead_source (η² = 0,0001)</option><option value="4">marketing_opt_in (η² = 0,0000)</option></select>
+        <label for="cat-metric">Mesure barres :</label>
+        <select id="cat-metric">
+          <option value="mean" selected>Moyenne &amp; Médiane</option>
+          <option value="sum">Montant total (somme)</option>
+          <option value="count">Nombre d'opportunités</option>
+        </select>
+        <span id="cat-assoc-meta" class="pill"></span>
+      </div>
+      <div class="grid-2">
+        <div>
+          <h3>Montants par catégorie</h3>
+          <p class="card-sub">La taille d'entreprise (<code>company_size</code>, η² = 0,1474) est le seul facteur structurant fort.</p>
+          <div id="chart-cat-bar" class="chart-md"></div>
+        </div>
+        <div>
+          <h3>Profil de distribution par groupe (50 bins, % du groupe)</h3>
+          <p class="card-sub">Décalage des courbes de distribution entre les principaux sous-groupes.</p>
+          <div id="chart-cat-dist" class="chart-md"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="section-head">
+      <h2>3. Valeurs fréquentes, Format, Stabilité positionnelle &amp; Co-absence</h2>
+      <p>Données issues de <code>values.frequencies</code>, <code>string_lengths</code>, <code>position_drift</code>, <code>missing_patterns</code></p>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <h3>Top 25 des montants exacts les plus fréquents</h3>
+        <p class="card-sub">Sur 41 247 valeurs distinctes, les montants ronds par centaines dominent (mode = 4300.00 ×290).</p>
+        <div id="chart-top-values" class="chart-md"></div>
+      </div>
+      <div class="card">
+        <h3>Structure textuelle &amp; précision décimale</h3>
+        <p class="card-sub">Longueurs de chaîne (6 à 9 car., moy. 7,70, 11 caractères distincts) et part des entiers <code>.00</code>.</p>
+        <div id="chart-structure" class="chart-md"></div>
+      </div>
+      <div class="card">
+        <h3>Stabilité de présence sur le fichier (<code>position_drift</code>)</h3>
+        <p class="card-sub">Taux de présence par tranches de 30 000 lignes (Cramér's V = 0,0067 — répartition homogène).</p>
+        <div id="chart-drift" class="chart-sm"></div>
+      </div>
+      <div class="card">
+        <h3>Top combinaisons de valeurs manquantes impliquant <code>opportunity_amount</code></h3>
+        <p class="card-sub">Co-absence forte avec <code>opportunity_probability</code> et <code>opportunity_close_date</code> (contacts sans opportunité).</p>
+        <div id="chart-missing" class="chart-sm"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="section-head">
+      <h2>4. Dimension temporelle (données disponibles dans le JSON)</h2>
+      <p>Distribution mensuelle des dates CRM et co-présence avec <code>opportunity_amount</code></p>
+    </div>
+    <div class="card">
+      <div class="notice"><strong>Information sur « opportunity_amount par date » :</strong> Le rapport JSON <code>crm-contacts.json</code> ne contient pas de croisement <code>date × opportunity_amount</code> (ni somme ni moyenne des montants par mois). Il fournit toutefois les séries mensuelles exactes des 3 colonnes temporelles (<code>opportunity_close_date</code>, <code>created_at</code>, <code>last_activity_at</code>) ainsi que la co-présence exacte avec <code>opportunity_amount</code>, présentées ci-dessous.</div>
+      <h3>Volume mensuel des dates CRM (<code>opportunity_close_date</code>, <code>created_at</code>, <code>last_activity_at</code>)</h3>
+      <p class="card-sub">104 069 dates de clôture (2024-01 à 2027-09) · 300 000 créations · 269 274 dernières activités.</p>
+      <div id="chart-temporal" class="chart-md"></div>
+      <div class="stat-badges"><span class="stat-badge">Montant + Date clôture présents : <b>94 610</b></span><span class="stat-badge">Date clôture sans montant : <b>9 459</b></span><span class="stat-badge">Montant sans date clôture : <b>3 858</b></span><span class="stat-badge">Absents tous deux : <b>192 073</b></span></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="section-head">
+      <h2>5. Tables détaillées</h2>
+      <p>Consultation complète des 100 classes, des segments et du top 100 fréquences</p>
+    </div>
+    <div class="card">
+      <div class="toolbar">
+        <div class="segmented">
+          <button type="button" data-table-tab="linear" class="active">Bins Linéaire (100)</button>
+          <button type="button" data-table-tab="log">Bins Log (100)</button>
+          <button type="button" data-table-tab="equal_count">Bins Quantiles (100)</button>
+          <button type="button" data-table-tab="segments">Segments actifs</button>
+          <button type="button" data-table-tab="top">Top 100 valeurs</button>
+        </div>
+      </div>
+      <div class="table-wrap" id="data-table-wrap"></div>
+    </div>
+  </section>
+
+  <footer>
+    Généré à partir de <code>crm-contacts.json</code> (SHA-256 source : <code>042a435ae3bd6d8d…</code>) · Apache ECharts 5.6.0
+  </footer>
+</div>
+
+<script>
+
+const D = {"meta":{"json_file":"crm-contacts.json","source_file":"crm-contacts.csv","source_sha256":"042a435ae3bd6d8dcf6410cf3863f9e917b73c2307f0e7d42eb56bd514aba365","generator":"tabalyst 0.8.1","generated_at":"2026-11-26T00:47:01.569386Z","records":300000,"columns":26},"overview":{"records":300000,"present":98468,"missing":201532,"missing_components":{"absent":0,"null":0,"empty":201532,"blank":0,"marker":0},"distinct":41247,"min":572.04,"max":524490.3,"sum":2601335933.03,"mean":26418.0843830483,"std":32245.027801616034,"variance":1039741817.9269909,"median":15700.0,"positive":98468,"negative":0,"zero":0,"integral_decimals":59469,"fractional_decimals":38999,"first":{"value":"13908.04","type":"string","record":5},"last":{"value":"7000.00","type":"string","record":300000}},"shape":{"moments":{"precision":"float64","skewness":3.552955,"excess_kurtosis":20.499381},"tukey":{"accuracy":"exact","q1":{"level":0.25,"value":7677.7975,"accuracy":"exact"},"q3":{"level":0.75,"value":32246.97,"accuracy":"exact"},"iqr":24569.1725,"fences":[{"factor":1.5,"low":-29175.96125,"high":69100.72875,"below":{"certain":0,"possible":0},"above":{"certain":7737,"possible":7737}},{"factor":3.0,"low":-66029.72,"high":105954.4875,"below":{"certain":0,"possible":0},"above":{"certain":3113,"possible":3113}}]},"scale":{"places":[{"places":2,"count":98468}],"max_places":2,"trailing_zero":63991,"mixed":false}},"histograms":{"linear":{"strategy":"linear","count":98468,"min":572.04,"max":524490.3,"outside":{"below":0,"above":0},"median":{"level":0.5,"value":15808.617329848306,"accuracy":"estimated","lower":11050.405200000003,"upper":16289.587800000005},"quantiles":[{"level":0.05,"value":2070.81697217116,"accuracy":"estimated","lower":572.0399999999998,"upper":5811.222600000002},{"level":0.25,"value":7824.583105897771,"accuracy":"estimated","lower":5811.222600000002,"upper":11050.405200000003},{"level":0.5,"value":15808.617329848306,"accuracy":"estimated","lower":11050.405200000003,"upper":16289.587800000005},{"level":0.75,"value":32271.070382170645,"accuracy":"estimated","lower":32007.13560000001,"upper":37246.31820000001},{"level":0.95,"value":86533.7779582759,"accuracy":"estimated","lower":84398.96160000002,"upper":89638.14420000002}],"bins":[{"from":572.04,"to":5811.222600000002,"count":17212},{"from":5811.222600000002,"to":11050.405200000003,"count":19270},{"from":11050.405200000003,"to":16289.587800000005,"count":14041},{"from":16289.587800000005,"to":21528.770400000005,"count":10232},{"from":21528.770400000005,"to":26767.95300000001,"count":7309},{"from":26767.95300000001,"to":32007.13560000001,"count":5573},{"from":32007.13560000001,"to":37246.31820000001,"count":4243},{"from":37246.31820000001,"to":42485.500800000016,"count":3469},{"from":42485.500800000016,"to":47724.683400000016,"count":2766},{"from":47724.683400000016,"to":52963.866000000016,"count":2160},{"from":52963.866000000016,"to":58203.04860000002,"count":1702},{"from":58203.04860000002,"to":63442.23120000002,"count":1415},{"from":63442.23120000002,"to":68681.41380000002,"count":1244},{"from":68681.41380000002,"to":73920.59640000002,"count":1051},{"from":73920.59640000002,"to":79159.77900000002,"count":879},{"from":79159.77900000002,"to":84398.96160000002,"count":730},{"from":84398.96160000002,"to":89638.14420000002,"count":609},{"from":89638.14420000002,"to":94877.32680000002,"count":529},{"from":94877.32680000002,"to":100116.50940000002,"count":457},{"from":100116.50940000002,"to":105355.69200000004,"count":421},{"from":105355.69200000004,"to":110594.87460000004,"count":340},{"from":110594.87460000004,"to":115834.05720000004,"count":311},{"from":115834.05720000004,"to":121073.23980000004,"count":279},{"from":121073.23980000004,"to":126312.42240000004,"count":263},{"from":126312.42240000004,"to":131551.60500000004,"count":210},{"from":131551.60500000004,"to":136790.78760000004,"count":195},{"from":136790.78760000004,"to":142029.97020000004,"count":176},{"from":142029.97020000004,"to":147269.15280000004,"count":122},{"from":147269.15280000004,"to":152508.33540000004,"count":130},{"from":152508.33540000004,"to":157747.51800000004,"count":127},{"from":157747.51800000004,"to":162986.70060000004,"count":101},{"from":162986.70060000004,"to":168225.88320000004,"count":92},{"from":168225.88320000004,"to":173465.06580000004,"count":79},{"from":173465.06580000004,"to":178704.24840000007,"count":66},{"from":178704.24840000007,"to":183943.43100000007,"count":62},{"from":183943.43100000007,"to":189182.61360000007,"count":48},{"from":189182.61360000007,"to":194421.79620000007,"count":44},{"from":194421.79620000007,"to":199660.97880000007,"count":37},{"from":199660.97880000007,"to":204900.16140000007,"count":43},{"from":204900.16140000007,"to":210139.34400000007,"count":29},{"from":210139.34400000007,"to":215378.52660000007,"count":39},{"from":215378.52660000007,"to":220617.70920000007,"count":31},{"from":220617.70920000007,"to":225856.89180000007,"count":32},{"from":225856.89180000007,"to":231096.07440000007,"count":23},{"from":231096.07440000007,"to":236335.25700000007,"count":31},{"from":236335.25700000007,"to":241574.43960000007,"count":15},{"from":241574.43960000007,"to":246813.62220000007,"count":20},{"from":246813.62220000007,"to":252052.80480000007,"count":22},{"from":252052.80480000007,"to":257291.98740000007,"count":23},{"from":257291.98740000007,"to":262531.1700000001,"count":17},{"from":262531.1700000001,"to":267770.3526000001,"count":13},{"from":267770.3526000001,"to":273009.5352000001,"count":28},{"from":273009.5352000001,"to":278248.7178000001,"count":6},{"from":278248.7178000001,"to":283487.9004000001,"count":7},{"from":283487.9004000001,"to":288727.0830000001,"count":7},{"from":288727.0830000001,"to":293966.2656000001,"count":3},{"from":293966.2656000001,"to":299205.4482000001,"count":5},{"from":299205.4482000001,"to":304444.6308000001,"count":5},{"from":304444.6308000001,"to":309683.8134000001,"count":9},{"from":309683.8134000001,"to":314922.9960000001,"count":4},{"from":314922.9960000001,"to":320162.1786000001,"count":1},{"from":320162.1786000001,"to":325401.3612000001,"count":2},{"from":325401.3612000001,"to":330640.5438000001,"count":6},{"from":330640.5438000001,"to":335879.7264000001,"count":5},{"from":335879.7264000001,"to":341118.9090000001,"count":4},{"from":341118.9090000001,"to":346358.0916000001,"count":2},{"from":346358.0916000001,"to":351597.2742000001,"count":3},{"from":351597.2742000001,"to":356836.4568000001,"count":5},{"from":356836.4568000001,"to":362075.6394000001,"count":3},{"from":362075.6394000001,"to":367314.8220000001,"count":1},{"from":367314.8220000001,"to":372554.0046000001,"count":4},{"from":372554.0046000001,"to":377793.1872000001,"count":2},{"from":377793.1872000001,"to":383032.3698000001,"count":2},{"from":383032.3698000001,"to":388271.5524000001,"count":1},{"from":388271.5524000001,"to":393510.7350000001,"count":4},{"from":393510.7350000001,"to":398749.9176000001,"count":4},{"from":398749.9176000001,"to":403989.1002000001,"count":1},{"from":403989.1002000001,"to":409228.2828000001,"count":1},{"from":409228.2828000001,"to":414467.4654000001,"count":2},{"from":414467.4654000001,"to":419706.6480000001,"count":1},{"from":419706.6480000001,"to":424945.8306000001,"count":1},{"from":424945.8306000001,"to":430185.01320000016,"count":2},{"from":430185.01320000016,"to":435424.19580000016,"count":2},{"from":435424.19580000016,"to":440663.37840000016,"count":0},{"from":440663.37840000016,"to":445902.56100000016,"count":0},{"from":445902.56100000016,"to":451141.74360000016,"count":0},{"from":451141.74360000016,"to":456380.92620000016,"count":0},{"from":456380.92620000016,"to":461620.10880000016,"count":0},{"from":461620.10880000016,"to":466859.29140000016,"count":0},{"from":466859.29140000016,"to":472098.47400000016,"count":0},{"from":472098.47400000016,"to":477337.65660000016,"count":0},{"from":477337.65660000016,"to":482576.83920000016,"count":1},{"from":482576.83920000016,"to":487816.02180000016,"count":0},{"from":487816.02180000016,"to":493055.20440000016,"count":0},{"from":493055.20440000016,"to":498294.38700000016,"count":0},{"from":498294.38700000016,"to":503533.56960000016,"count":0},{"from":503533.56960000016,"to":508772.75220000016,"count":0},{"from":508772.75220000016,"to":514011.93480000016,"count":0},{"from":514011.93480000016,"to":519251.11740000016,"count":1},{"from":519251.11740000016,"to":524490.3,"count":1}]},"log":{"strategy":"log","count":98468,"min":572.04,"max":524490.3,"outside":{"below":0,"above":0},"median":{"level":0.5,"value":15728.700312567165,"accuracy":"estimated","lower":15112.478919958166,"upper":16179.266130245383},"quantiles":[{"level":0.05,"value":2827.804315183976,"accuracy":"estimated","lower":2746.363018446677,"upper":2940.2282974920277},{"level":0.25,"value":7656.357977022274,"accuracy":"estimated","lower":7640.1977907234295,"upper":8179.517999563844},{"level":0.5,"value":15728.700312567165,"accuracy":"estimated","lower":15112.478919958166,"upper":16179.266130245383},{"level":0.75,"value":32251.721876862,"accuracy":"estimated","lower":32002.943514185463,"upper":34262.02562859558},{"level":0.95,"value":86583.97139762755,"accuracy":"estimated","lower":83159.80719670256,"upper":89030.04325772589}],"bins":[{"from":572.04,"to":612.4202022821535,"count":3},{"from":612.4202022821535,"to":655.6508358913954,"count":1},{"from":655.6508358913954,"to":701.9331122702458,"count":14},{"from":701.9331122702458,"to":751.4824463413145,"count":4},{"from":751.4824463413145,"to":804.5294591284446,"count":53},{"from":804.5294591284446,"to":861.3210511527054,"count":9},{"from":861.3210511527054,"to":922.1215515992177,"count":57},{"from":922.1215515992177,"to":987.2139486034652,"count":21},{"from":987.2139486034652,"to":1056.9012063832909,"count":88},{"from":1056.9012063832909,"to":1131.5076753470162,"count":87},{"from":1131.5076753470162,"to":1211.3806017408378,"count":96},{"from":1211.3806017408378,"to":1296.8917438619692,"count":60},{"from":1296.8917438619692,"to":1388.4391023599783,"count":144},{"from":1388.4391023599783,"to":1486.4487726797945,"count":175},{"from":1486.4487726797945,"to":1591.3769282683354,"count":216},{"from":1591.3769282683354,"to":1703.711943775341,"count":396},{"from":1703.711943775341,"to":1823.9766681305773,"count":270},{"from":1823.9766681305773,"to":1952.7308580771548,"count":307},{"from":1952.7308580771548,"to":2090.5737834875454,"count":323},{"from":2090.5737834875454,"to":2238.147016588365,"count":543},{"from":2238.147016588365,"to":2396.1374180760877,"count":355},{"from":2396.1374180760877,"to":2565.280334022087,"count":665},{"from":2565.280334022087,"to":2746.363018446677,"count":718},{"from":2746.363018446677,"to":2940.2282974920277,"count":759},{"from":2940.2282974920277,"to":3147.7784922484057,"count":752},{"from":3147.7784922484057,"to":3369.9796184920333,"count":803},{"from":3369.9796184920333,"to":3607.8658828816647,"count":1060},{"from":3607.8658828816647,"to":3862.544496540919,"count":862},{"from":3862.544496540919,"to":4135.200828430541,"count":1237},{"from":4135.200828430541,"to":4427.103922496264,"count":1313},{"from":4427.103922496264,"to":4739.612404271162,"count":1305},{"from":4739.612404271162,"to":5074.1808044240815,"count":1348},{"from":5074.1808044240815,"to":5432.36632868613,"count":1592},{"from":5432.36632868613,"to":5815.836105665203,"count":1590},{"from":5815.836105665203,"to":6226.37494628231,"count":1673},{"from":6226.37494628231,"to":6665.893650945286,"count":1727},{"from":6665.893650945286,"to":7136.437903124325,"count":1993},{"from":7136.437903124325,"to":7640.1977907234295,"count":1940},{"from":7640.1977907234295,"to":8179.517999563844,"count":1944},{"from":8179.517999563844,"to":8756.908726423679,"count":2201},{"from":8756.908726423679,"to":9375.057362427015,"count":2148},{"from":9375.057362427015,"to":10036.841001161352,"count":2315},{"from":10036.841001161352,"to":10745.33982974102,"count":2367},{"from":10745.33982974102,"to":11503.851465143121,"count":2334},{"from":11503.851465143121,"to":12315.906302543188,"count":2416},{"from":12315.906302543188,"to":13185.283947086817,"count":2382},{"from":13185.283947086817,"to":14116.03080557749,"count":2623},{"from":14116.03080557749,"to":15112.478919958166,"count":2524},{"from":15112.478919958166,"to":16179.266130245383,"count":2460},{"from":16179.266130245383,"to":17321.3576607609,"count":2653},{"from":17321.3576607609,"to":18544.069230132,"count":2422},{"from":18544.069230132,"to":19853.09179262239,"count":2431},{"from":19853.09179262239,"to":21254.51802594919,"count":2453},{"from":21254.51802594919,"to":22754.870688870484,"count":2504},{"from":22754.870688870484,"to":24361.132980529852,"count":2300},{"from":24361.132980529852,"to":26080.781042861596,"count":2181},{"from":26080.781042861596,"to":27921.81875733487,"count":2248},{"from":27921.81875733487,"to":29892.814997994312,"count":2061},{"from":29892.814997994312,"to":32002.943514185463,"count":2111},{"from":32002.943514185463,"to":34262.02562859558,"count":1941},{"from":34262.02562859558,"to":36680.57594934063,"count":1842},{"from":36680.57594934063,"to":39269.85130886138,"count":1895},{"from":39269.85130886138,"to":42041.90315740683,"count":1780},{"from":42041.90315740683,"to":45009.633654964375,"count":1697},{"from":45009.633654964375,"to":48186.85572270975,"count":1516},{"from":48186.85572270975,"to":51588.357333478125,"count":1412},{"from":51588.357333478125,"to":55229.97034048794,"count":1361},{"from":55229.97034048794,"to":59128.64416467204,"count":1171},{"from":59128.64416467204,"to":63302.52468358488,"count":1114},{"from":63302.52468358488,"to":67771.03868906376,"count":1068},{"from":67771.03868906376,"to":72554.984306741,"count":954},{"from":72554.984306741,"to":77676.6277982532,"count":940},{"from":77676.6277982532,"to":83159.80719670256,"count":809},{"from":83159.80719670256,"to":89030.04325772589,"count":698},{"from":89030.04325772589,"to":95314.65824257993,"count":638},{"from":95314.65824257993,"to":102042.90308610426,"count":572},{"from":102042.90308610426,"to":109246.09354144832,"count":530},{"from":109246.09354144832,"to":116957.7559352299,"count":446},{"from":116957.7559352299,"to":125213.7832115242,"count":437},{"from":125213.7832115242,"to":134052.60199097145,"count":355},{"from":134052.60199097145,"to":143515.35142255732,"count":310},{"from":143515.35142255732,"to":153646.07466050796,"count":252},{"from":153646.07466050796,"to":164491.92385750514,"count":215},{"from":164491.92385750514,"to":176103.37962833652,"count":184},{"from":176103.37962833652,"to":188534.48600544862,"count":131},{"from":188534.48600544862,"to":201843.10197996433,"count":112},{"from":201843.10197996433,"to":216091.17079894236,"count":90},{"from":216091.17079894236,"to":231345.0082722809,"count":87},{"from":231345.0082722809,"to":247675.6114311532,"count":67},{"from":247675.6114311532,"to":265158.9889745875,"count":66},{"from":265158.9889745875,"to":283876.51504221396,"count":46},{"from":283876.51504221396,"to":303915.30795976735,"count":19},{"from":303915.30795976735,"to":325368.6357201662,"count":17},{"from":325368.6357201662,"to":348336.35008742864,"count":18},{"from":348336.35008742864,"to":372925.3513439094,"count":15},{"from":372925.3513439094,"to":399250.08584396186,"count":13},{"from":399250.08584396186,"to":427433.0786898233,"count":7},{"from":427433.0786898233,"to":457605.50400899415,"count":3},{"from":457605.50400899415,"to":489907.79548740434,"count":1},{"from":489907.79548740434,"to":524490.3,"count":2}]},"equal_count":{"strategy":"sample_quantile","count":98468,"min":572.04,"max":524490.3,"outside":{"below":0,"above":0},"median":{"level":0.5,"value":15739.890801479654,"accuracy":"estimated","lower":15300,"upper":15978.88},"quantiles":[{"level":0.05,"value":2814.4068686868686,"accuracy":"estimated","lower":2709.52,"upper":2933.52},{"level":0.25,"value":7692.341220423412,"accuracy":"estimated","lower":7500,"upper":7700},{"level":0.5,"value":15739.890801479654,"accuracy":"estimated","lower":15300,"upper":15978.88},{"level":0.75,"value":32275.93790426908,"accuracy":"estimated","lower":31500,"upper":32300},{"level":0.95,"value":86641.8471827957,"accuracy":"estimated","lower":82752.4,"upper":86700}],"bins":[{"from":572.04,"to":1900.0,"count":1787},{"from":1900.0,"to":2400.0,"count":1443},{"from":2400.0,"to":2600.0,"count":711},{"from":2600.0,"to":2709.52,"count":612},{"from":2709.52,"to":2933.52,"count":792},{"from":2933.52,"to":3100.0,"count":473},{"from":3100.0,"to":3207.9,"count":625},{"from":3207.9,"to":3400.0,"count":520},{"from":3400.0,"to":3758.66,"count":1490},{"from":3758.66,"to":4276.74,"count":2135},{"from":4276.74,"to":4333.63,"count":390},{"from":4333.63,"to":4500.0,"count":529},{"from":4500.0,"to":4800.0,"count":1279},{"from":4800.0,"to":4900.0,"count":432},{"from":4900.0,"to":5181.47,"count":1251},{"from":5181.47,"to":5500.0,"count":1269},{"from":5500.0,"to":5635.14,"count":724},{"from":5635.14,"to":5723.41,"count":386},{"from":5723.41,"to":5900.0,"count":520},{"from":5900.0,"to":6071.99,"count":783},{"from":6071.99,"to":6200.0,"count":432},{"from":6200.0,"to":6400.0,"count":864},{"from":6400.0,"to":6600.0,"count":820},{"from":6600.0,"to":6670.64,"count":370},{"from":6670.64,"to":6800.0,"count":445},{"from":6800.0,"to":7000.0,"count":842},{"from":7000.0,"to":7100.0,"count":413},{"from":7100.0,"to":7500.0,"count":1508},{"from":7500.0,"to":7700.0,"count":803},{"from":7700.0,"to":8100.0,"count":1512},{"from":8100.0,"to":8200.0,"count":378},{"from":8200.0,"to":8400.0,"count":740},{"from":8400.0,"to":9000.0,"count":2206},{"from":9000.0,"to":9500.0,"count":1774},{"from":9500.0,"to":9700.0,"count":688},{"from":9700.0,"to":9829.27,"count":589},{"from":9829.27,"to":10100.0,"count":719},{"from":10100.0,"to":10329.34,"count":925},{"from":10329.34,"to":10800.0,"count":1428},{"from":10800.0,"to":11600.0,"count":2381},{"from":11600.0,"to":11752.59,"count":545},{"from":11752.59,"to":11853.15,"count":280},{"from":11853.15,"to":12700.0,"count":2448},{"from":12700.0,"to":13000.0,"count":879},{"from":13000.0,"to":13400.0,"count":1093},{"from":13400.0,"to":13900.0,"count":1362},{"from":13900.0,"to":14100.0,"count":500},{"from":14100.0,"to":14484.3,"count":1055},{"from":14484.3,"to":14600.0,"count":294},{"from":14600.0,"to":15100.0,"count":1214},{"from":15100.0,"to":15200.0,"count":252},{"from":15200.0,"to":15300.0,"count":273},{"from":15300.0,"to":15978.88,"count":1622},{"from":15978.88,"to":16400.0,"count":971},{"from":16400.0,"to":16836.16,"count":1045},{"from":16836.16,"to":17200.0,"count":749},{"from":17200.0,"to":17547.63,"count":768},{"from":17547.63,"to":18100.0,"count":1042},{"from":18100.0,"to":18300.0,"count":410},{"from":18300.0,"to":18968.18,"count":1360},{"from":18968.18,"to":19532.39,"count":1093},{"from":19532.39,"to":20354.42,"count":1473},{"from":20354.42,"to":21300.0,"count":1546},{"from":21300.0,"to":21900.0,"count":1035},{"from":21900.0,"to":22477.79,"count":948},{"from":22477.79,"to":22666.6,"count":346},{"from":22666.6,"to":23100.0,"count":582},{"from":23100.0,"to":23997.1,"count":1320},{"from":23997.1,"to":26700.0,"count":3463},{"from":26700.0,"to":27615.69,"count":1170},{"from":27615.69,"to":27900.0,"count":255},{"from":27900.0,"to":28800.0,"count":991},{"from":28800.0,"to":30054.61,"count":1341},{"from":30054.61,"to":30900.0,"count":775},{"from":30900.0,"to":31500.0,"count":613},{"from":31500.0,"to":32300.0,"count":773},{"from":32300.0,"to":32787.73,"count":443},{"from":32787.73,"to":35300.0,"count":2006},{"from":35300.0,"to":37300.0,"count":1572},{"from":37300.0,"to":39800.0,"count":1755},{"from":39800.0,"to":41300.0,"count":992},{"from":41300.0,"to":42000.0,"count":402},{"from":42000.0,"to":44317.94,"count":1344},{"from":44317.94,"to":46100.0,"count":928},{"from":46100.0,"to":46600.0,"count":239},{"from":46600.0,"to":47600.0,"count":476},{"from":47600.0,"to":52500.0,"count":2045},{"from":52500.0,"to":56200.0,"count":1290},{"from":56200.0,"to":56715.54,"count":195},{"from":56715.54,"to":58214.89,"count":417},{"from":58214.89,"to":64500.0,"count":1669},{"from":64500.0,"to":75295.62,"count":2291},{"from":75295.62,"to":82752.4,"count":1148},{"from":82752.4,"to":86700.0,"count":465},{"from":86700.0,"to":96264.58,"count":990},{"from":96264.58,"to":99600.0,"count":306},{"from":99600.0,"to":102902.66,"count":270},{"from":102902.66,"to":122000.0,"count":1179},{"from":122000.0,"to":138967.51,"count":707},{"from":138967.51,"to":524490.3,"count":1465}]}},"category_stats":[{"field":"company_size","field_id":"column_8","counted":98468,"rows":300000,"excluded":{"category_missing":0,"value_missing":201532,"both_missing":0},"association":{"defined":true,"n":98468,"groups":5,"eta_squared":0.14742404583190377,"epsilon_squared":0.14738941044788467,"score":0.3839132850630265},"edges":[572.04,11050.405200000003,21528.770400000005,32007.13560000001,42485.500800000016,52963.866000000016,63442.23120000002,73920.59640000002,84398.96160000002,94877.32680000002,105355.69200000004,115834.05720000004,126312.42240000004,136790.78760000004,147269.15280000004,157747.51800000004,168225.88320000004,178704.24840000007,189182.61360000007,199660.97880000007,210139.34400000007,220617.70920000007,231096.07440000007,241574.43960000007,252052.80480000007,262531.1700000001,273009.5352000001,283487.9004000001,293966.2656000001,304444.6308000001,314922.9960000001,325401.3612000001,335879.7264000001,346358.0916000001,356836.4568000001,367314.8220000001,377793.1872000001,388271.5524000001,398749.9176000001,409228.2828000001,419706.6480000001,430185.01320000016,440663.37840000016,451141.74360000016,461620.10880000016,472098.47400000016,482576.83920000016,493055.20440000016,503533.56960000016,514011.93480000016,524490.3],"groups":[{"label":"11-50","kind":"value","rows":101250,"count":32986,"missing":68264,"min":864.22,"max":167690.5,"sum":702696501.29,"mean":21302.870954041107,"std":21584.11343453484,"median":14837.47824571885,"quantiles":[{"level":0.05,"value":2125.546955918337,"accuracy":"estimated","lower":864.22,"upper":11050.405200000003},{"level":0.25,"value":7169.325666749232,"accuracy":"estimated","lower":864.22,"upper":11050.405200000003},{"level":0.5,"value":14837.47824571885,"accuracy":"estimated","lower":11050.405200000003,"upper":21528.770400000005},{"level":0.75,"value":27930.13195780601,"accuracy":"estimated","lower":21528.770400000005,"upper":32007.13560000001},{"level":0.95,"value":66413.1253067881,"accuracy":"estimated","lower":63442.23120000002,"upper":73920.59640000002}],"counts":[13323,8771,4330,2426,1445,870,604,364,272,212,126,108,82,37,11,5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"label":"51-200","kind":"value","rows":84750,"count":28049,"missing":56701,"min":1100.0,"max":209300.0,"sum":737887128.6,"mean":26307.074355592,"std":26999.737740629567,"median":17938.19718375814,"quantiles":[{"level":0.05,"value":2621.2972379119446,"accuracy":"estimated","lower":1100,"upper":11050.405200000003},{"level":0.25,"value":8704.31740028335,"accuracy":"estimated","lower":1100,"upper":11050.405200000003},{"level":0.5,"value":17938.19718375814,"accuracy":"estimated","lower":11050.405200000003,"upper":21528.770400000005},{"level":0.75,"value":33648.14394310346,"accuracy":"estimated","lower":32007.13560000001,"upper":42485.500800000016},{"level":0.95,"value":82218.04789071431,"accuracy":"estimated","lower":73920.59640000002,"upper":84398.96160000002}],"counts":[9176,7376,4103,2436,1528,950,678,504,322,235,187,157,120,89,81,49,40,10,5,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"label":"1-10","kind":"value","rows":56250,"count":18376,"missing":37874,"min":572.04,"max":103200.0,"sum":243443535.01999998,"mean":13247.906781671745,"std":13472.579676744961,"median":9314.001269190958,"quantiles":[{"level":0.05,"value":1446.664281312994,"accuracy":"estimated","lower":572.04,"upper":11050.405200000003},{"level":0.25,"value":4943.258498147645,"accuracy":"estimated","lower":572.04,"upper":11050.405200000003},{"level":0.5,"value":9314.001269190958,"accuracy":"estimated","lower":572.04,"upper":11050.405200000003},{"level":0.75,"value":18078.49959135175,"accuracy":"estimated","lower":11050.405200000003,"upper":21528.770400000005},{"level":0.95,"value":42097.017192244915,"accuracy":"estimated","lower":32007.13560000001,"upper":42485.500800000016}],"counts":[11013,4128,1608,735,413,238,140,81,15,5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"label":"201-1000","kind":"value","rows":44250,"count":14602,"missing":29648,"min":1800.0,"max":335500.0,"sum":619114875.6800001,"mean":42399.3203451582,"std":43627.14565616017,"median":28074.826303614464,"quantiles":[{"level":0.05,"value":4390.219823250288,"accuracy":"estimated","lower":1800,"upper":11050.405200000003},{"level":0.25,"value":14366.273045413127,"accuracy":"estimated","lower":11050.405200000003,"upper":21528.770400000005},{"level":0.5,"value":28074.826303614464,"accuracy":"estimated","lower":21528.770400000005,"upper":32007.13560000001},{"level":0.75,"value":53545.6237598203,"accuracy":"estimated","lower":52963.866000000016,"upper":63442.23120000002},{"level":0.95,"value":132965.79037849628,"accuracy":"estimated","lower":126312.42240000004,"upper":136790.78760000004}],"counts":[2609,3292,2241,1605,1161,779,612,445,345,301,226,171,133,109,107,80,56,59,42,36,44,33,28,24,28,21,5,3,2,3,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"label":"1001+","kind":"value","rows":13500,"count":4455,"missing":9045,"min":3000.0,"max":524490.3,"sum":298193892.44,"mean":66934.65599102133,"std":67578.54808829875,"median":43881.694579947245,"quantiles":[{"level":0.05,"value":7977.425043324101,"accuracy":"estimated","lower":3000,"upper":11050.405200000003},{"level":0.25,"value":22349.575674000007,"accuracy":"estimated","lower":21528.770400000005,"upper":32007.13560000001},{"level":0.5,"value":43881.694579947245,"accuracy":"estimated","lower":42485.500800000016,"upper":52963.866000000016},{"level":0.75,"value":86050.44307173915,"accuracy":"estimated","lower":84398.96160000002,"upper":94877.32680000002},{"level":0.95,"value":205630.47170181826,"accuracy":"estimated","lower":199660.97880000007,"upper":210139.34400000007}],"counts":[361,706,600,510,379,280,261,215,184,125,112,106,70,63,58,59,49,41,34,33,26,22,18,18,12,20,8,7,8,10,3,9,6,8,4,6,3,8,2,3,3,2,0,0,0,1,0,0,0,2]}]},{"field":"opportunity_probability","field_id":"column_25","counted":95521,"rows":300000,"excluded":{"category_missing":2947,"value_missing":9575,"both_missing":191957},"association":{"defined":true,"n":63109,"groups":30,"eta_squared":0.0005074371456419919,"epsilon_squared":4.792947553345512e-05,"score":0.0069231116944229},"edges":[572.04,11050.405200000003,21528.770400000005,32007.13560000001,42485.500800000016,52963.866000000016,63442.23120000002,73920.59640000002,84398.96160000002,94877.32680000002,105355.69200000004,115834.05720000004,126312.42240000004,136790.78760000004,147269.15280000004,157747.51800000004,168225.88320000004,178704.24840000007,189182.61360000007,199660.97880000007,210139.34400000007,220617.70920000007,231096.07440000007,241574.43960000007,252052.80480000007,262531.1700000001,273009.5352000001,283487.9004000001,293966.2656000001,304444.6308000001,314922.9960000001,325401.3612000001,335879.7264000001,346358.0916000001,356836.4568000001,367314.8220000001,377793.1872000001,388271.5524000001,398749.9176000001,409228.2828000001,419706.6480000001,430185.01320000016,440663.37840000016,451141.74360000016,461620.10880000016,472098.47400000016,482576.83920000016,493055.20440000016,503533.56960000016,514011.93480000016,524490.3],"groups":[{"label":"100","kind":"value","rows":11834,"count":11834,"missing":0,"min":700.0,"max":356000.0,"sum":311153133.03,"mean":26293.14965607571,"std":30963.874149222447,"median":16544.505497107864,"quantiles":[{"level":0.05,"value":2100.592422116088,"accuracy":"estimated","lower":700,"upper":11050.405200000003},{"level":0.25,"value":7698.231578039307,"accuracy":"estimated","lower":700,"upper":11050.405200000003},{"level":0.5,"value":16544.505497107864,"accuracy":"estimated","lower":11050.405200000003,"upper":21528.770400000005},{"level":0.75,"value":32249.954858996738,"accuracy":"estimated","lower":32007.13560000001,"upper":42485.500800000016},{"level":0.95,"value":87973.32499223687,"accuracy":"estimated","lower":84398.96160000002,"upper":94877.32680000002}],"counts":[4376,2939,1539,917,568,383,278,190,152,113,72,84,56,41,25,25,14,11,6,9,7,8,2,4,4,4,2,1,0,2,0,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"label":"0","kind":"value","rows":5858,"count":5580,"missing":278,"min":700.0,"max":331227.92,"sum":146730135.45999998,"mean":26295.723200716842,"std":31850.58592099606,"median":16498.24460159305,"quantiles":[{"level":0.05,"value":2095.9559522876452,"accuracy":"estimated","lower":700,"upper":11050.405200000003},{"level":0.25,"value":7669.789022828188,"accuracy":"estimated","lower":700,"upper":11050.405200000003},{"level":0.5,"value":16498.24460159305,"accuracy":"estimated","lower":11050.405200000003,"upper":21528.770400000005},{"level":0.75,"value":32521.592582167053,"accuracy":"estimated","lower":32007.13560000001,"upper":42485.500800000016},{"level":0.95,"value":85616.06401938463,"accuracy":"estimated","lower":84398.96160000002,"upper":94877.32680000002}],"counts":[2072,1381,710,443,303,163,133,88,65,49,31,28,26,14,12,8,12,8,5,4,5,5,4,1,3,2,1,1,1,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"label":"24","kind":"value","rows":2269,"count":1837,"missing":432,"min":900.0,"max":336600.0,"sum":49450214.87,"mean":26919.006461622208,"std":34531.06829441637,"median":16426.55989411765,"quantiles":[{"level":0.05,"value":2271.716544597365,"accuracy":"estimated","lower":900,"upper":11050.405200000003},{"level":0.25,"value":7728.859720937045,"accuracy":"estimated","lower":900,"upper":11050.405200000003},{"level":0.5,"value":16426.55989411765,"accuracy":"estimated","lower":11050.405200000003,"upper":21528.770400000005},{"level":0.75,"value":31940.8168329114,"accuracy":"estimated","lower":21528.770400000005,"upper":32007.13560000001},{"level":0.95,"value":83959.54628516131,"accuracy":"estimated","lower":73920.59640000002,"upper":84398.96160000002}],"counts":[683,459,237,127,85,65,59,31,17,11,14,9,8,6,5,3,2,3,1,0,2,0,0,1,2,2,0,1,0,0,0,3,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"label":"15","kind":"value","rows":2258,"count":1806,"missing":452,"min":801.06,"max":324000.0,"sum":46970772.730000004,"mean":26008.17980620155,"std":31395.497367740783,"median":16759.77085384616,"quantiles":[{"level":0.05,"value":2236.4428347222224,"accuracy":"estimated","lower":801.06,"upper":11050.405200000003},{"level":0.25,"value":7946.340392129631,"accuracy":"estimated","lower":801.06,"upper":11050.405200000003},{"level":0.5,"value":16759.77085384616,"accuracy":"estimated","lower":11050.405200000003,"upper":21528.770400000005},{"level":0.75,"value":31974.253700836827,"accuracy":"estimated","lower":21528.770400000005,"upper":32007.13560000001},{"level":0.95,"value":84006.02290500002,"accuracy":"estimated","lower":73920.59640000002,"upper":84398.96160000002}],"counts":[648,468,239,158,76,62,45,20,22,13,9,10,6,8,5,5,3,1,1,0,0,0,2,1,1,0,0,1,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"label":"12","kind":"value","rows":2231,"count":1761,"missing":470,"min":843.8,"max":302300.0,"sum":45971701.57,"mean":26105.452339579784,"std":32803.883716947224,"median":16085.307744495416,"quantiles":[{"level":0.05,"value":2189.976691803279,"accuracy":"estimated","lower":843.8,"upper":11050.405200000003},{"level":0.25,"value":7544.261386885248,"accuracy":"estimated","lower":843.8,"upper":11050.405200000003},{"level":0.5,"value":16085.307744495416,"accuracy":"estimated","lower":11050.405200000003,"upper":21528.770400000005},{"level":0.75,"value":31008.13891779662,"accuracy":"estimated","lower":21528.770400000005,"upper":32007.13560000001},{"level":0.95,"value":83837.62060714288,"accuracy":"estimated","lower":73920.59640000002,"upper":84398.96160000002}],"counts":[671,436,236,118,86,59,40,28,15,12,16,9,6,5,2,2,3,2,1,1,4,3,2,0,1,1,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"label":"23","kind":"value","rows":2230,"count":1784,"missing":446,"min":900.0,"max":481200.0,"sum":44976681.43,"mean":25211.144299327356,"std":34546.415734627524,"median":15152.78402830189,"quantiles":[{"level":0.05,"value":2153.4212481818186,"accuracy":"estimated","lower":900,"upper":11050.405200000003},{"level":0.25,"value":7139.143692148762,"accuracy":"estimated","lower":900,"upper":11050.405200000003},{"level":0.5,"value":15152.78402830189,"accuracy":"estimated","lower":11050.405200000003,"upper":21528.770400000005},{"level":0.75,"value":29936.091196153855,"accuracy":"estimated","lower":21528.770400000005,"upper":32007.13560000001},{"level":0.95,"value":84115.17254250002,"accuracy":"estimated","lower":73920.59640000002,"upper":84398.96160000002}],"counts":[726,424,234,128,72,53,34,24,20,17,6,7,4,4,4,7,5,5,1,0,1,0,1,2,1,1,0,0,0,0,0,0,0,1,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0]},{"label":"25","kind":"value","rows":2224,"count":1806,"missing":418,"min":800.0,"max":250000.0,"sum":47370515.65,"mean":26229.521400885937,"std":30781.607894793367,"median":16356.187578813564,"quantiles":[{"level":0.05,"value":2200.940168524097,"accuracy":"estimated","lower":800,"upper":11050.405200000003},{"level":0.25,"value":7773.826128162653,"accuracy":"estimated","lower":800,"upper":11050.405200000003},{"level":0.5,"value":16356.187578813564,"accuracy":"estimated","lower":11050.405200000003,"upper":21528.770400000005},{"level":0.75,"value":32408.67879197081,"accuracy":"estimated","lower":32007.13560000001,"upper":42485.500800000016},{"level":0.95,"value":88000.89963750003,"accuracy":"estimated","lower":84398.96160000002,"upper":94877.32680000002}],"counts":[664,472,213,137,94,60,39,28,24,13,15,10,9,1,7,5,4,3,4,1,1,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"label":"19","kind":"value","rows":2222,"count":1768,"missing":454,"min":961.72,"max":400400.0,"sum":46347562.63,"mean":26214.684745475115,"std":33504.77174546761,"median":16728.10969162996,"quantiles":[{"level":0.05,"value":2366.703824482759,"accuracy":"estimated","lower":961.72,"upper":11050.405200000003},{"level":0.25,"value":7955.013150000002,"accuracy":"estimated","lower":961.72,"upper":11050.405200000003},{"level":0.5,"value":16728.10969162996,"accuracy":"estimated","lower":11050.405200000003,"upper":21528.770400000005},{"level":0.75,"value":31133.938500000007,"accuracy":"estimated","lower":21528.770400000005,"upper":32007.13560000001},{"level":0.95,"value":89233.2982718182,"accuracy":"estimated","lower":84398.96160000002,"upper":94877.32680000002}],"counts":[638,454,255,130,89,46,35,22,22,20,8,9,6,6,8,5,3,3,1,0,0,0,1,4,0,0,1,0,0,0,0,0,0,0,0,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0]},{"label":"14","kind":"value","rows":2217,"count":1760,"missing":457,"min":800.0,"max":308321.32,"sum":45423346.910000004,"mean":25808.719835227275,"std":31957.492170468766,"median":16218.467674208148,"quantiles":[{"level":0.05,"value":2169.5594258912392,"accuracy":"estimated","lower":800,"upper":11050.405200000003},{"level":0.25,"value":7616.82913791541,"accuracy":"estimated","lower":800,"upper":11050.405200000003},{"level":0.5,"value":16218.467674208148,"accuracy":"estimated","lower":11050.405200000003,"upper":21528.770400000005},{"level":0.75,"value":31148.80142936171,"accuracy":"estimated","lower":21528.770400000005,"upper":32007.13560000001},{"level":0.95,"value":87168.2438314286,"accuracy":"estimated","lower":84398.96160000002,"upper":94877.32680000002}],"counts":[662,442,235,144,80,47,34,22,21,20,9,10,5,3,3,6,2,1,4,4,0,0,0,2,1,1,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"label":"22","kind":"value","rows":2213,"count":1744,"missing":469,"min":700.0,"max":242400.0,"sum":48279226.67,"mean":27683.042815366975,"std":33411.59731920852,"median":16726.186350000004,"quantiles":[{"level":0.05,"value":2093.56838061444,"accuracy":"estimated","lower":700,"upper":11050.405200000003},{"level":0.25,"value":7636.043423195087,"accuracy":"estimated","lower":700,"upper":11050.405200000003},{"level":0.5,"value":16726.186350000004,"accuracy":"estimated","lower":11050.405200000003,"upper":21528.770400000005},{"level":0.75,"value":34566.27479307693,"accuracy":"estimated","lower":32007.13560000001,"upper":42485.500800000016},{"level":0.95,"value":91751.88338689657,"accuracy":"estimated","lower":84398.96160000002,"upper":94877.32680000002}],"counts":[651,408,217,130,96,48,44,42,29,19,10,8,10,7,2,1,4,3,2,2,3,4,3,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"label":"17","kind":"value","rows":2208,"count":1765,"missing":443,"min":900.0,"max":430136.08,"sum":43868339.75,"mean":24854.583427762038,"std":32774.89880130604,"median":15452.773912500004,"quantiles":[{"level":0.05,"value":2184.36653529244,"accuracy":"estimated","lower":900,"upper":11050.405200000003},{"level":0.25,"value":7292.872889871614,"accuracy":"estimated","lower":900,"upper":11050.405200000003},{"level":0.5,"value":15452.773912500004,"accuracy":"estimated","lower":11050.405200000003,"upper":21528.770400000005},{"level":0.75,"value":30400.45293600001,"accuracy":"estimated","lower":21528.770400000005,"upper":32007.13560000001},{"level":0.95,"value":80246.42428000002,"accuracy":"estimated","lower":73920.59640000002,"upper":84398.96160000002}],"counts":[701,432,225,137,88,44,33,27,14,17,8,10,5,5,6,1,1,3,0,0,0,1,0,1,1,1,0,0,0,1,0,0,1,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0]},{"label":"13","kind":"value","rows":2197,"count":1756,"missing":441,"min":792.22,"max":518300.0,"sum":49214481.95,"mean":28026.470358769933,"std":36814.28651898586,"median":17231.314292658233,"quantiles":[{"level":0.05,"value":2195.762393643411,"accuracy":"estimated","lower":792.22,"upper":11050.405200000003},{"level":0.25,"value":7778.1236420155055,"accuracy":"estimated","lower":792.22,"upper":11050.405200000003},{"level":0.5,"value":17231.314292658233,"accuracy":"estimated","lower":11050.405200000003,"upper":21528.770400000005},{"level":0.75,"value":34373.80084344828,"accuracy":"estimated","lower":32007.13560000001,"upper":42485.500800000016},{"level":0.95,"value":88983.24637500002,"accuracy":"estimated","lower":84398.96160000002,"upper":94877.32680000002}],"counts":[645,395,244,145,97,57,49,27,20,10,14,8,9,3,5,4,5,1,2,1,4,2,3,0,0,1,0,2,0,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1]},{"label":"10","kind":"value","rows":2188,"count":1749,"missing":439,"min":700.0,"max":426400.0,"sum":45573352.43,"mean":26056.805277301315,"std":33678.0880084783,"median":16277.515950691248,"quantiles":[{"level":0.05,"value":2082.675709848025,"accuracy":"estimated","lower":700,"upper":11050.405200000003},{"level":0.25,"value":7581.918351063831,"accuracy":"estimated","lower":700,"upper":11050.405200000003},{"level":0.5,"value":16277.515950691248,"accuracy":"estimated","lower":11050.405200000003,"upper":21528.770400000005},{"level":0.75,"value":31274.538033050856,"accuracy":"estimated","lower":21528.770400000005,"upper":32007.13560000001},{"level":0.95,"value":84062.15700428573,"accuracy":"estimated","lower":73920.59640000002,"upper":84398.96160000002}],"counts":[658,434,236,118,104,50,34,28,21,15,11,3,5,4,8,6,2,2,0,3,1,0,1,0,0,2,0,0,0,0,0,0,1,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0]},{"label":"11","kind":"value","rows":2187,"count":1746,"missing":441,"min":845.81,"max":272846.42,"sum":44576462.35,"mean":25530.619902634593,"std":30157.49861024699,"median":16234.205320084571,"quantiles":[{"level":0.05,"value":2247.1452563380285,"accuracy":"estimated","lower":845.81,"upper":11050.405200000003},{"level":0.25,"value":7820.547016588422,"accuracy":"estimated","lower":845.81,"upper":11050.405200000003},{"level":0.5,"value":16234.205320084571,"accuracy":"estimated","lower":11050.405200000003,"upper":21528.770400000005},{"level":0.75,"value":31513.589413043486,"accuracy":"estimated","lower":21528.770400000005,"upper":32007.13560000001},{"level":0.95,"value":84522.66452250002,"accuracy":"estimated","lower":81779.37030000002,"upper":92257.73550000002}],"counts":[639,473,207,150,84,46,41,18,20,18,11,4,5,9,2,5,4,1,1,3,2,1,0,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"label":"20","kind":"value","rows":2187,"count":1773,"missing":414,"min":800.0,"max":393300.0,"sum":46750340.83,"mean":26367.930530174843,"std":33337.39854165521,"median":16302.492190640398,"quantiles":[{"level":0.05,"value":2137.2051293118598,"accuracy":"estimated","lower":800,"upper":11050.405200000003},{"level":0.25,"value":7456.009818740851,"accuracy":"estimated","lower":800,"upper":11050.405200000003},{"level":0.5,"value":16302.492190640398,"accuracy":"estimated","lower":11050.405200000003,"upper":21528.770400000005},{"level":0.75,"value":31649.440402409648,"accuracy":"estimated","lower":21528.770400000005,"upper":32007.13560000001},{"level":0.95,"value":87342.88325142859,"accuracy":"estimated","lower":84398.96160000002,"upper":94877.32680000002}],"counts":[683,406,249,132,87,55,35,31,21,20,12,8,2,3,8,6,1,1,4,2,0,1,0,0,1,2,1,0,0,0,0,0,1,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0]},{"label":"18","kind":"value","rows":2183,"count":1768,"missing":415,"min":900.0,"max":432600.0,"sum":49143890.78,"mean":27796.31831447964,"std":35267.266690037184,"median":17038.04245714286,"quantiles":[{"level":0.05,"value":2309.1617219062505,"accuracy":"estimated","lower":900,"upper":11050.405200000003},{"level":0.25,"value":7914.088593281252,"accuracy":"estimated","lower":900,"upper":11050.405200000003},{"level":0.5,"value":17038.04245714286,"accuracy":"estimated","lower":11050.405200000003,"upper":21528.770400000005},{"level":0.75,"value":33462.46410000001,"accuracy":"estimated","lower":32007.13560000001,"upper":42485.500800000016},{"level":0.95,"value":90871.88719935487,"accuracy":"estimated","lower":84398.96160000002,"upper":94877.32680000002}],"counts":[640,427,240,135,86,60,39,33,31,15,12,6,10,5,6,6,3,0,2,1,1,1,5,0,1,0,0,0,0,0,0,1,0,0,0,1,0,0,0,0,0,1,0,0,0,0,0,0,0,0]},{"label":"16","kind":"value","rows":2181,"count":1755,"missing":426,"min":800.0,"max":347043.22,"sum":45794623.53,"mean":26093.80258119658,"std":31300.242487931187,"median":16380.365716336637,"quantiles":[{"level":0.05,"value":2145.3656825000003,"accuracy":"estimated","lower":800,"upper":11050.405200000003},{"level":0.25,"value":7496.321254166669,"accuracy":"estimated","lower":800,"upper":11050.405200000003},{"level":0.5,"value":16380.365716336637,"accuracy":"estimated","lower":11050.405200000003,"upper":21528.770400000005},{"level":0.75,"value":32670.323270886085,"accuracy":"estimated","lower":32007.13560000001,"upper":42485.500800000016},{"level":0.95,"value":86130.16976347829,"accuracy":"estimated","lower":84398.96160000002,"upper":94877.32680000002}],"counts":[672,404,230,158,75,59,40,25,23,11,16,7,9,6,4,4,2,2,1,1,2,2,0,0,0,0,0,0,0,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"label":"21","kind":"value","rows":2130,"count":1731,"missing":399,"min":687.47,"max":278000.0,"sum":45690122.120000005,"mean":26395.217862507223,"std":30912.59466142506,"median":16452.528885645937,"quantiles":[{"level":0.05,"value":2074.5090190769233,"accuracy":"estimated","lower":687.47,"upper":11050.405200000003},{"level":0.25,"value":7590.779140923079,"accuracy":"estimated","lower":687.47,"upper":11050.405200000003},{"level":0.5,"value":16452.528885645937,"accuracy":"estimated","lower":11050.405200000003,"upper":21528.770400000005},{"level":0.75,"value":32924.948610218984,"accuracy":"estimated","lower":32007.13560000001,"upper":42485.500800000016},{"level":0.95,"value":86780.40823636366,"accuracy":"estimated","lower":84398.96160000002,"upper":94877.32680000002}],"counts":[650,418,218,137,91,50,52,23,22,16,13,8,5,6,6,1,5,4,0,1,2,0,0,1,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"label":"43","kind":"value","rows":1572,"count":1475,"missing":97,"min":700.0,"max":353000.0,"sum":37245402.4,"mean":25251.12027118644,"std":29602.901713981042,"median":15719.441458235298,"quantiles":[{"level":0.05,"value":2010.580317133106,"accuracy":"estimated","lower":700,"upper":11050.405200000003},{"level":0.25,"value":7217.575970648466,"accuracy":"estimated","lower":700,"upper":11050.405200000003},{"level":0.5,"value":15719.441458235298,"accuracy":"estimated","lower":11050.405200000003,"upper":21528.770400000005},{"level":0.75,"value":31102.911191878182,"accuracy":"estimated","lower":21528.770400000005,"upper":32007.13560000001},{"level":0.95,"value":85577.77768500002,"accuracy":"estimated","lower":84398.96160000002,"upper":94877.32680000002}],"counts":[586,340,197,98,71,53,34,20,16,19,11,8,3,8,3,3,0,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"label":"37","kind":"value","rows":1569,"count":1462,"missing":107,"min":796.3,"max":355030.38,"sum":39269480.14,"mean":26860.109534883723,"std":31431.833977889477,"median":17402.574777202077,"quantiles":[{"level":0.05,"value":2313.7837775855137,"accuracy":"estimated","lower":796.3,"upper":11050.405200000003},{"level":0.25,"value":8342.454883098593,"accuracy":"estimated","lower":796.3,"upper":11050.405200000003},{"level":0.5,"value":17402.574777202077,"accuracy":"estimated","lower":11050.405200000003,"upper":21528.770400000005},{"level":0.75,"value":34383.043988372105,"accuracy":"estimated","lower":32007.13560000001,"upper":42485.500800000016},{"level":0.95,"value":82539.05177700003,"accuracy":"estimated","lower":73920.59640000002,"upper":84398.96160000002}],"counts":[497,386,184,129,82,51,43,20,17,12,7,10,4,3,1,5,3,1,0,2,1,0,1,0,0,1,0,0,0,0,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"label":"45","kind":"value","rows":1549,"count":1463,"missing":86,"min":900.0,"max":386900.0,"sum":38156504.15,"mean":26081.000786056047,"std":33204.3082883583,"median":16394.634067669176,"quantiles":[{"level":0.05,"value":2314.904967272728,"accuracy":"estimated","lower":900,"upper":11050.405200000003},{"level":0.25,"value":7936.0763318181835,"accuracy":"estimated","lower":900,"upper":11050.405200000003},{"level":0.5,"value":16394.634067669176,"accuracy":"estimated","lower":11050.405200000003,"upper":21528.770400000005},{"level":0.75,"value":31105.770851612913,"accuracy":"estimated","lower":21528.770400000005,"upper":32007.13560000001},{"level":0.95,"value":82303.28856000003,"accuracy":"estimated","lower":73920.59640000002,"upper":84398.96160000002}],"counts":[528,399,186,115,64,42,37,23,13,9,6,8,7,2,4,5,1,2,2,0,2,3,2,0,1,0,1,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"label":"47","kind":"value","rows":1547,"count":1468,"missing":79,"min":850.01,"max":409355.92,"sum":40090627.85,"mean":27309.691995912806,"std":33992.010926007046,"median":16735.47568085107,"quantiles":[{"level":0.05,"value":2271.3292179622645,"accuracy":"estimated","lower":850.01,"upper":11050.405200000003},{"level":0.25,"value":7918.114032452832,"accuracy":"estimated","lower":850.01,"upper":11050.405200000003},{"level":0.5,"value":16735.47568085107,"accuracy":"estimated","lower":11050.405200000003,"upper":21528.770400000005},{"level":0.75,"value":32825.75788125001,"accuracy":"estimated","lower":32007.13560000001,"upper":42485.500800000016},{"level":0.95,"value":91471.85811000003,"accuracy":"estimated","lower":84398.96160000002,"upper":94877.32680000002}],"counts":[530,376,186,112,68,49,36,25,18,21,14,3,6,4,5,2,1,2,2,0,0,2,1,0,1,1,0,0,1,1,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0]},{"label":"30","kind":"value","rows":1542,"count":1450,"missing":92,"min":800.0,"max":416200.0,"sum":39286279.78,"mean":27093.986055172416,"std":31455.20235167192,"median":17187.733388571432,"quantiles":[{"level":0.05,"value":2238.0135756538466,"accuracy":"estimated","lower":800,"upper":11050.405200000003},{"level":0.25,"value":7950.643242884617,"accuracy":"estimated","lower":800,"upper":11050.405200000003},{"level":0.5,"value":17187.733388571432,"accuracy":"estimated","lower":11050.405200000003,"upper":21528.770400000005},{"level":0.75,"value":34605.25484016394,"accuracy":"estimated","lower":32007.13560000001,"upper":42485.500800000016},{"level":0.95,"value":84605.81898196554,"accuracy":"estimated","lower":79683.69726000003,"upper":90162.06246000003}],"counts":[520,350,187,122,81,53,35,29,10,20,5,9,5,6,7,2,3,2,1,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0]},{"label":"40","kind":"value","rows":1542,"count":1442,"missing":100,"min":800.0,"max":286500.0,"sum":37768180.800000004,"mean":26191.526213592235,"std":31653.602573779655,"median":16428.92776276596,"quantiles":[{"level":0.05,"value":2208.460032689394,"accuracy":"estimated","lower":800,"upper":11050.405200000003},{"level":0.25,"value":7803.472871022729,"accuracy":"estimated","lower":800,"upper":11050.405200000003},{"level":0.5,"value":16428.92776276596,"accuracy":"estimated","lower":11050.405200000003,"upper":21528.770400000005},{"level":0.75,"value":31407.97376010639,"accuracy":"estimated","lower":21528.770400000005,"upper":32007.13560000001},{"level":0.95,"value":85198.6263126316,"accuracy":"estimated","lower":84398.96160000002,"upper":94877.32680000002}],"counts":[528,376,188,103,71,41,37,24,19,11,5,7,13,4,3,0,1,2,1,1,1,1,1,0,3,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"label":"32","kind":"value","rows":1539,"count":1435,"missing":104,"min":800.0,"max":378100.0,"sum":37087169.300000004,"mean":25844.71728222997,"std":31343.65397468733,"median":16004.677567975834,"quantiles":[{"level":0.05,"value":2119.2143590730843,"accuracy":"estimated","lower":800,"upper":11050.405200000003},{"level":0.25,"value":7359.528461319075,"accuracy":"estimated","lower":800,"upper":11050.405200000003},{"level":0.5,"value":16004.677567975834,"accuracy":"estimated","lower":11050.405200000003,"upper":21528.770400000005},{"level":0.75,"value":31894.46500645162,"accuracy":"estimated","lower":21528.770400000005,"upper":32007.13560000001},{"level":0.95,"value":83852.26428521742,"accuracy":"estimated","lower":73920.59640000002,"upper":84398.96160000002}],"counts":[561,331,186,112,72,39,40,23,20,9,12,7,5,3,4,2,1,1,0,1,1,2,0,1,0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"label":"44","kind":"value","rows":1539,"count":1450,"missing":89,"min":701.42,"max":288300.0,"sum":38347383.61,"mean":26446.471455172414,"std":30969.190176612454,"median":16681.020982758626,"quantiles":[{"level":0.05,"value":2104.688532230484,"accuracy":"estimated","lower":701.42,"upper":11050.405200000003},{"level":0.25,"value":7679.290597211898,"accuracy":"estimated","lower":701.42,"upper":11050.405200000003},{"level":0.5,"value":16681.020982758626,"accuracy":"estimated","lower":11050.405200000003,"upper":21528.770400000005},{"level":0.75,"value":33627.73021779662,"accuracy":"estimated","lower":32007.13560000001,"upper":42485.500800000016},{"level":0.95,"value":88361.09344125002,"accuracy":"estimated","lower":84398.96160000002,"upper":94877.32680000002}],"counts":[538,348,183,118,81,45,39,19,16,14,11,15,6,3,2,2,1,1,3,1,1,0,0,0,1,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"label":"33","kind":"value","rows":1537,"count":1435,"missing":102,"min":1020.48,"max":270700.0,"sum":38547866.12,"mean":26862.624473867592,"std":30091.014515529758,"median":17140.005845217394,"quantiles":[{"level":0.05,"value":2421.1774844100582,"accuracy":"estimated","lower":1020.48,"upper":11050.405200000003},{"level":0.25,"value":7985.166937717603,"accuracy":"estimated","lower":1020.48,"upper":11050.405200000003},{"level":0.5,"value":17140.005845217394,"accuracy":"estimated","lower":11050.405200000003,"upper":21528.770400000005},{"level":0.75,"value":33982.565104918045,"accuracy":"estimated","lower":32007.13560000001,"upper":42485.500800000016},{"level":0.95,"value":89252.09916631582,"accuracy":"estimated","lower":84398.96160000002,"upper":94877.32680000002}],"counts":[517,345,191,122,63,52,27,37,19,19,11,3,12,5,2,4,1,1,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"label":"41","kind":"value","rows":1525,"count":1438,"missing":87,"min":800.0,"max":302000.0,"sum":39440827.809999995,"mean":27427.557586926283,"std":33304.0272452411,"median":16833.54664918033,"quantiles":[{"level":0.05,"value":2234.461926924565,"accuracy":"estimated","lower":800,"upper":11050.405200000003},{"level":0.25,"value":7932.656229593813,"accuracy":"estimated","lower":800,"upper":11050.405200000003},{"level":0.5,"value":16833.54664918033,"accuracy":"estimated","lower":11050.405200000003,"upper":21528.770400000005},{"level":0.75,"value":33857.481835714294,"accuracy":"estimated","lower":32007.13560000001,"upper":42485.500800000016},{"level":0.95,"value":98064.49621500004,"accuracy":"estimated","lower":94877.32680000002,"upper":105355.69200000004}],"counts":[517,366,173,126,68,44,36,20,12,12,15,15,6,4,8,3,1,4,2,1,1,0,2,0,0,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"label":"36","kind":"value","rows":1522,"count":1432,"missing":90,"min":800.0,"max":319600.0,"sum":37353141.98,"mean":26084.596354748603,"std":32382.21345230229,"median":15897.075748534206,"quantiles":[{"level":0.05,"value":2086.658004634147,"accuracy":"estimated","lower":800,"upper":11050.405200000003},{"level":0.25,"value":7197.574325609758,"accuracy":"estimated","lower":800,"upper":11050.405200000003},{"level":0.5,"value":15897.075748534206,"accuracy":"estimated","lower":11050.405200000003,"upper":21528.770400000005},{"level":0.75,"value":32840.641922727285,"accuracy":"estimated","lower":32007.13560000001,"upper":42485.500800000016},{"level":0.95,"value":82630.73747250003,"accuracy":"estimated","lower":73920.59640000002,"upper":84398.96160000002}],"counts":[574,307,184,110,85,39,41,24,12,11,10,13,3,5,1,1,2,1,1,0,1,0,0,2,1,2,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"label":"48","kind":"value","rows":1517,"count":1436,"missing":81,"min":732.7,"max":253924.83,"sum":35122786.05,"mean":24458.764658774373,"std":27958.267071436825,"median":15856.482038400003,"quantiles":[{"level":0.05,"value":2098.0007338827845,"accuracy":"estimated","lower":732.7,"upper":11050.405200000003},{"level":0.25,"value":7521.409877472529,"accuracy":"estimated","lower":732.7,"upper":11050.405200000003},{"level":0.5,"value":15856.482038400003,"accuracy":"estimated","lower":11050.405200000003,"upper":21528.770400000005},{"level":0.75,"value":31017.173771511636,"accuracy":"estimated","lower":21528.770400000005,"upper":32007.13560000001},{"level":0.95,"value":75629.02550869567,"accuracy":"estimated","lower":73920.59640000002,"upper":84398.96160000002}],"counts":[546,375,172,118,61,50,38,23,11,9,8,5,4,3,3,1,1,3,1,2,0,0,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"label":"other","kind":"other","rows":33579,"count":32412,"missing":1167,"min":572.04,"max":524490.3,"sum":863453472.03,"mean":26639.931878008145,"std":32455.060962043983,"median":16756.34180540541,"quantiles":[{"level":0.05,"value":2004.9701423536362,"accuracy":"estimated","lower":572.04,"upper":11050.405200000003},{"level":0.25,"value":7734.922808073226,"accuracy":"estimated","lower":572.04,"upper":11050.405200000003},{"level":0.5,"value":16756.34180540541,"accuracy":"estimated","lower":11050.405200000003,"upper":21528.770400000005},{"level":0.75,"value":32691.719372920783,"accuracy":"estimated","lower":32007.13560000001,"upper":42485.500800000016},{"level":0.95,"value":86851.12998495871,"accuracy":"estimated","lower":84398.96160000002,"upper":94877.32680000002}],"counts":[11854,7992,4297,2537,1669,1063,723,571,363,283,227,186,132,100,86,57,52,33,27,27,24,15,12,16,13,16,4,2,3,4,0,4,1,3,4,3,0,7,1,0,0,0,0,0,0,0,0,0,0,1]}]},{"field":"job_title","field_id":"column_15","counted":98468,"rows":300000,"excluded":{"category_missing":0,"value_missing":201532,"both_missing":0},"association":{"defined":true,"n":98468,"groups":6,"eta_squared":0.00010056962557282422,"epsilon_squared":4.979372063617723e-05,"score":0.007056466582942006},"edges":[572.04,11050.405200000003,21528.770400000005,32007.13560000001,42485.500800000016,52963.866000000016,63442.23120000002,73920.59640000002,84398.96160000002,94877.32680000002,105355.69200000004,115834.05720000004,126312.42240000004,136790.78760000004,147269.15280000004,157747.51800000004,168225.88320000004,178704.24840000007,189182.61360000007,199660.97880000007,210139.34400000007,220617.70920000007,231096.07440000007,241574.43960000007,252052.80480000007,262531.1700000001,273009.5352000001,283487.9004000001,293966.2656000001,304444.6308000001,314922.9960000001,325401.3612000001,335879.7264000001,346358.0916000001,356836.4568000001,367314.8220000001,377793.1872000001,388271.5524000001,398749.9176000001,409228.2828000001,419706.6480000001,430185.01320000016,440663.37840000016,451141.74360000016,461620.10880000016,472098.47400000016,482576.83920000016,493055.20440000016,503533.56960000016,514011.93480000016,524490.3],"groups":[{"label":"Manager","kind":"value","rows":74834,"count":24619,"missing":50215,"min":600.0,"max":481200.0,"sum":645121248.82,"mean":26204.20199114505,"std":32068.395079879967,"median":16362.36625847528,"quantiles":[{"level":0.05,"value":1992.1061189182176,"accuracy":"estimated","lower":600,"upper":11050.405200000003},{"level":0.25,"value":7558.269580917354,"accuracy":"estimated","lower":600,"upper":11050.405200000003},{"level":0.5,"value":16362.36625847528,"accuracy":"estimated","lower":11050.405200000003,"upper":21528.770400000005},{"level":0.75,"value":31860.607808203862,"accuracy":"estimated","lower":21528.770400000005,"upper":32007.13560000001},{"level":0.95,"value":86216.18857174828,"accuracy":"estimated","lower":84398.96160000002,"upper":94877.32680000002}],"counts":[9244,6047,3218,1885,1228,744,569,403,286,208,159,132,102,78,69,44,38,24,20,19,18,14,10,11,8,11,8,2,3,4,2,3,1,3,1,2,0,0,0,0,0,0,0,0,0,1,0,0,0,0]},{"label":"Coordinator","kind":"value","rows":53941,"count":17793,"missing":36148,"min":572.04,"max":518300.0,"sum":479480514.40999997,"mean":26947.704963187767,"std":32937.33526322203,"median":16901.568660151763,"quantiles":[{"level":0.05,"value":2014.0302387940635,"accuracy":"estimated","lower":572.04,"upper":11050.405200000003},{"level":0.25,"value":7778.751130519482,"accuracy":"estimated","lower":572.04,"upper":11050.405200000003},{"level":0.5,"value":16901.568660151763,"accuracy":"estimated","lower":11050.405200000003,"upper":21528.770400000005},{"level":0.75,"value":33408.815126409914,"accuracy":"estimated","lower":32007.13560000001,"upper":42485.500800000016},{"level":0.95,"value":87649.28944601944,"accuracy":"estimated","lower":84398.96160000002,"upper":94877.32680000002}],"counts":[6468,4349,2333,1454,918,593,407,317,206,161,119,92,75,62,55,35,19,20,18,15,12,11,8,9,6,7,1,4,3,2,0,4,1,1,0,4,0,2,0,0,0,1,0,0,0,0,0,0,0,1]},{"label":"Analyst","kind":"value","rows":50824,"count":16678,"missing":34146,"min":687.47,"max":433835.8,"sum":439841427.43,"mean":26372.552310229046,"std":31978.56549332271,"median":16726.508562952033,"quantiles":[{"level":0.05,"value":2096.353002137853,"accuracy":"estimated","lower":687.47,"upper":11050.405200000003},{"level":0.25,"value":7728.50781166694,"accuracy":"estimated","lower":687.47,"upper":11050.405200000003},{"level":0.5,"value":16726.508562952033,"accuracy":"estimated","lower":11050.405200000003,"upper":21528.770400000005},{"level":0.75,"value":32662.519614922057,"accuracy":"estimated","lower":32007.13560000001,"upper":42485.500800000016},{"level":0.95,"value":84486.28131000002,"accuracy":"estimated","lower":84398.96160000002,"upper":94877.32680000002}],"counts":[6137,4065,2222,1347,847,549,414,261,198,147,98,83,68,38,43,30,27,14,14,10,15,4,6,7,9,6,1,0,2,3,0,2,1,0,1,0,0,3,0,2,3,1,0,0,0,0,0,0,0,0]},{"label":"Director","kind":"value","rows":45504,"count":14786,"missing":30718,"min":700.0,"max":413241.82,"sum":389000426.65999997,"mean":26308.699219531987,"std":32352.88464952201,"median":16390.42324716726,"quantiles":[{"level":0.05,"value":2088.8467706693273,"accuracy":"estimated","lower":700,"upper":11050.405200000003},{"level":0.25,"value":7640.47894487575,"accuracy":"estimated","lower":700,"upper":11050.405200000003},{"level":0.5,"value":16390.42324716726,"accuracy":"estimated","lower":11050.405200000003,"upper":21528.770400000005},{"level":0.75,"value":31855.29505989557,"accuracy":"estimated","lower":21528.770400000005,"upper":32007.13560000001},{"level":0.95,"value":87362.37425812503,"accuracy":"estimated","lower":84398.96160000002,"upper":94877.32680000002}],"counts":[5513,3689,1915,1150,706,450,314,264,160,133,104,91,60,45,37,31,27,15,9,11,11,9,8,7,7,6,0,2,0,3,0,0,1,3,0,0,0,2,2,1,0,0,0,0,0,0,0,0,0,0]},{"label":"Specialist","kind":"value","rows":45293,"count":14811,"missing":30482,"min":700.0,"max":524490.3,"sum":394960868.15,"mean":26666.725281885083,"std":32549.308219003407,"median":16532.20862320894,"quantiles":[{"level":0.05,"value":2098.295397119417,"accuracy":"estimated","lower":700,"upper":11050.405200000003},{"level":0.25,"value":7687.702908951688,"accuracy":"estimated","lower":700,"upper":11050.405200000003},{"level":0.5,"value":16532.20862320894,"accuracy":"estimated","lower":11050.405200000003,"upper":21528.770400000005},{"level":0.75,"value":32561.546457142867,"accuracy":"estimated","lower":32007.13560000001,"upper":42485.500800000016},{"level":0.95,"value":89858.74136210528,"accuracy":"estimated","lower":84398.96160000002,"upper":94877.32680000002}],"counts":[5485,3671,1892,1134,765,439,367,218,190,147,103,90,63,46,34,35,23,28,12,11,8,11,10,5,7,5,3,0,1,0,1,2,1,1,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,1]},{"label":"Executive","kind":"value","rows":29604,"count":9781,"missing":19823,"min":638.0,"max":386900.0,"sum":252931447.56,"mean":25859.467085165117,"std":31208.72320925861,"median":16415.65296044046,"quantiles":[{"level":0.05,"value":2040.1657071251723,"accuracy":"estimated","lower":638,"upper":11050.405200000003},{"level":0.25,"value":7643.099564401653,"accuracy":"estimated","lower":638,"upper":11050.405200000003},{"level":0.5,"value":16415.65296044046,"accuracy":"estimated","lower":11050.405200000003,"upper":21528.770400000005},{"level":0.75,"value":31576.572974654388,"accuracy":"estimated","lower":21528.770400000005,"upper":32007.13560000001},{"level":0.95,"value":83430.07166712331,"accuracy":"estimated","lower":73920.59640000002,"upper":84398.96160000002}],"counts":[3635,2452,1302,742,462,342,224,146,98,82,68,54,37,29,19,18,11,9,8,6,6,6,4,3,3,6,0,2,1,1,0,0,1,0,1,0,3,0,0,0,0,0,0,0,0,0,0,0,0,0]}]},{"field":"lead_source","field_id":"column_16","counted":98468,"rows":300000,"excluded":{"category_missing":0,"value_missing":201532,"both_missing":0},"association":{"defined":true,"n":98468,"groups":5,"eta_squared":5.9516377239324614e-05,"epsilon_squared":1.889439807465319e-05,"score":0.004346768693484068},"edges":[572.04,11050.405200000003,21528.770400000005,32007.13560000001,42485.500800000016,52963.866000000016,63442.23120000002,73920.59640000002,84398.96160000002,94877.32680000002,105355.69200000004,115834.05720000004,126312.42240000004,136790.78760000004,147269.15280000004,157747.51800000004,168225.88320000004,178704.24840000007,189182.61360000007,199660.97880000007,210139.34400000007,220617.70920000007,231096.07440000007,241574.43960000007,252052.80480000007,262531.1700000001,273009.5352000001,283487.9004000001,293966.2656000001,304444.6308000001,314922.9960000001,325401.3612000001,335879.7264000001,346358.0916000001,356836.4568000001,367314.8220000001,377793.1872000001,388271.5524000001,398749.9176000001,409228.2828000001,419706.6480000001,430185.01320000016,440663.37840000016,451141.74360000016,461620.10880000016,472098.47400000016,482576.83920000016,493055.20440000016,503533.56960000016,514011.93480000016,524490.3],"groups":[{"label":"Website","kind":"value","rows":99050,"count":32512,"missing":66538,"min":572.04,"max":524490.3,"sum":855748019.74,"mean":26320.98978038878,"std":32243.078887378117,"median":16550.266518160173,"quantiles":[{"level":0.05,"value":1983.9015954143192,"accuracy":"estimated","lower":572.04,"upper":11050.405200000003},{"level":0.25,"value":7629.611423342726,"accuracy":"estimated","lower":572.04,"upper":11050.405200000003},{"level":0.5,"value":16550.266518160173,"accuracy":"estimated","lower":11050.405200000003,"upper":21528.770400000005},{"level":0.75,"value":32203.152600575602,"accuracy":"estimated","lower":32007.13560000001,"upper":42485.500800000016},{"level":0.95,"value":85804.21085079454,"accuracy":"estimated","lower":84398.96160000002,"upper":94877.32680000002}],"counts":[12068,7979,4288,2606,1589,1018,770,519,365,286,212,163,141,108,74,68,44,34,27,16,21,21,13,13,15,15,4,4,3,4,2,5,2,3,2,2,1,2,0,1,1,1,0,0,0,0,0,0,0,2]},{"label":"Referral","kind":"value","rows":80931,"count":26598,"missing":54333,"min":700.0,"max":433835.8,"sum":698974361.87,"mean":26279.207529513496,"std":31835.473464280516,"median":16527.26275029586,"quantiles":[{"level":0.05,"value":2097.367724560585,"accuracy":"estimated","lower":700,"upper":11050.405200000003},{"level":0.25,"value":7684.7378707834405,"accuracy":"estimated","lower":700,"upper":11050.405200000003},{"level":0.5,"value":16527.26275029586,"accuracy":"estimated","lower":11050.405200000003,"upper":21528.770400000005},{"level":0.75,"value":32008.691647460655,"accuracy":"estimated","lower":29387.54430000001,"upper":39865.909500000016},{"level":0.95,"value":86201.85678882356,"accuracy":"estimated","lower":84398.96160000002,"upper":94877.32680000002}],"counts":[9854,6591,3503,2036,1324,841,610,456,306,227,192,153,99,74,69,47,51,24,25,22,16,11,14,10,6,12,3,2,2,2,0,4,1,3,1,1,0,3,1,0,1,1,0,0,0,0,0,0,0,0]},{"label":"Event","kind":"value","rows":47789,"count":15793,"missing":31996,"min":687.47,"max":424800.0,"sum":415417252.6,"mean":26303.88479706199,"std":32081.89623151506,"median":16555.10050918864,"quantiles":[{"level":0.05,"value":2088.5232343463385,"accuracy":"estimated","lower":687.47,"upper":11050.405200000003},{"level":0.25,"value":7689.189650444902,"accuracy":"estimated","lower":687.47,"upper":11050.405200000003},{"level":0.5,"value":16555.10050918864,"accuracy":"estimated","lower":11050.405200000003,"upper":21528.770400000005},{"level":0.75,"value":32112.003146036837,"accuracy":"estimated","lower":32007.13560000001,"upper":42485.500800000016},{"level":0.95,"value":86333.85549142859,"accuracy":"estimated","lower":84398.96160000002,"upper":94877.32680000002}],"counts":[5844,3907,2081,1249,790,488,364,245,189,133,105,92,63,43,47,29,16,23,9,14,10,7,6,10,3,6,1,2,3,4,0,2,1,2,0,1,1,1,0,1,1,0,0,0,0,0,0,0,0,0]},{"label":"Partner","kind":"value","rows":42122,"count":13786,"missing":28336,"min":638.0,"max":481200.0,"sum":365974567.73,"mean":26546.827776730017,"std":32428.33492592031,"median":16609.087982238016,"quantiles":[{"level":0.05,"value":2045.9506933346406,"accuracy":"estimated","lower":638,"upper":11050.405200000003},{"level":0.25,"value":7673.6709710056875,"accuracy":"estimated","lower":638,"upper":11050.405200000003},{"level":0.5,"value":16609.087982238016,"accuracy":"estimated","lower":11050.405200000003,"upper":21528.770400000005},{"level":0.75,"value":32639.033316543446,"accuracy":"estimated","lower":32007.13560000001,"upper":42485.500800000016},{"level":0.95,"value":87485.74115732487,"accuracy":"estimated","lower":84398.96160000002,"upper":94877.32680000002}],"counts":[5101,3378,1795,1082,705,479,311,199,157,139,90,76,54,38,36,26,22,17,12,11,9,8,8,4,10,4,3,1,1,2,1,0,0,0,1,1,1,1,1,1,0,0,0,0,0,1,0,0,0,0]},{"label":"Outbound","kind":"value","rows":30108,"count":9779,"missing":20329,"min":690.96,"max":390800.0,"sum":265221731.09,"mean":27121.559575621228,"std":33333.97123590976,"median":16573.431026054594,"quantiles":[{"level":0.05,"value":2093.4254165643156,"accuracy":"estimated","lower":690.96,"upper":11050.405200000003},{"level":0.25,"value":7697.5557161825745,"accuracy":"estimated","lower":690.96,"upper":11050.405200000003},{"level":0.5,"value":16573.431026054594,"accuracy":"estimated","lower":11050.405200000003,"upper":21528.770400000005},{"level":0.75,"value":33226.539398646826,"accuracy":"estimated","lower":32007.13560000001,"upper":42485.500800000016},{"level":0.95,"value":89906.59818446284,"accuracy":"estimated","lower":84398.96160000002,"upper":94877.32680000002}],"counts":[3615,2418,1215,739,518,291,240,190,121,93,52,58,48,35,31,23,12,12,8,9,14,8,5,5,6,4,2,1,1,1,0,0,2,0,0,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0]}]},{"field":"marketing_opt_in","field_id":"column_20","counted":98468,"rows":300000,"excluded":{"category_missing":0,"value_missing":201532,"both_missing":0},"association":{"defined":true,"n":98468,"groups":2,"eta_squared":2.982260532074469e-05,"epsilon_squared":1.9667118377082113e-05,"score":0.004434762493875192},"edges":[572.04,11050.405200000003,21528.770400000005,32007.13560000001,42485.500800000016,52963.866000000016,63442.23120000002,73920.59640000002,84398.96160000002,94877.32680000002,105355.69200000004,115834.05720000004,126312.42240000004,136790.78760000004,147269.15280000004,157747.51800000004,168225.88320000004,178704.24840000007,189182.61360000007,199660.97880000007,210139.34400000007,220617.70920000007,231096.07440000007,241574.43960000007,252052.80480000007,262531.1700000001,273009.5352000001,283487.9004000001,293966.2656000001,304444.6308000001,314922.9960000001,325401.3612000001,335879.7264000001,346358.0916000001,356836.4568000001,367314.8220000001,377793.1872000001,388271.5524000001,398749.9176000001,409228.2828000001,419706.6480000001,430185.01320000016,440663.37840000016,451141.74360000016,461620.10880000016,472098.47400000016,482576.83920000016,493055.20440000016,503533.56960000016,514011.93480000016,524490.3],"groups":[{"label":"false","kind":"value","rows":194702,"count":63863,"missing":130839,"min":605.97,"max":518300.0,"sum":1695416203.1799998,"mean":26547.706859684007,"std":32565.950973044928,"median":16575.803639061312,"quantiles":[{"level":0.05,"value":2016.9407383553303,"accuracy":"estimated","lower":605.97,"upper":11050.405200000003},{"level":0.25,"value":7659.940067817261,"accuracy":"estimated","lower":605.97,"upper":11050.405200000003},{"level":0.5,"value":16575.803639061312,"accuracy":"estimated","lower":11050.405200000003,"upper":21528.770400000005},{"level":0.75,"value":32549.831552658536,"accuracy":"estimated","lower":32007.13560000001,"upper":42485.500800000016},{"level":0.95,"value":86961.27117024003,"accuracy":"estimated","lower":84398.96160000002,"upper":94877.32680000002}],"counts":[23640,15724,8270,5078,3174,2033,1494,1073,750,555,406,378,250,189,184,124,88,72,54,55,44,39,31,26,25,31,8,6,9,10,1,8,4,5,3,3,3,7,2,2,2,1,0,0,0,1,0,0,0,1]},{"label":"true","kind":"value","rows":105298,"count":34605,"missing":70693,"min":572.04,"max":524490.3,"sum":905919729.85,"mean":26178.868078312382,"std":31642.830338115135,"median":16517.564864826298,"quantiles":[{"level":0.05,"value":1984.1959454633238,"accuracy":"estimated","lower":572.04,"upper":11050.405200000003},{"level":0.25,"value":7631.187837392931,"accuracy":"estimated","lower":572.04,"upper":11050.405200000003},{"level":0.5,"value":16517.564864826298,"accuracy":"estimated","lower":11050.405200000003,"upper":21528.770400000005},{"level":0.75,"value":31894.67266040764,"accuracy":"estimated","lower":21528.770400000005,"upper":32007.13560000001},{"level":0.95,"value":86135.45356484539,"accuracy":"estimated","lower":84398.96160000002,"upper":94877.32680000002}],"counts":[12842,8549,4612,2634,1752,1084,801,536,388,323,245,164,155,109,73,69,57,38,27,17,26,16,15,16,15,10,5,4,1,3,2,3,2,3,1,3,0,1,0,1,1,1,0,0,0,0,0,0,0,1]}]}],"frequencies":{"distinct":41247,"listed":[{"value":"4300.00","type":"string","count":290},{"value":"4900.00","type":"string","count":276},{"value":"6200.00","type":"string","count":274},{"value":"4500.00","type":"string","count":270},{"value":"6300.00","type":"string","count":266},{"value":"6000.00","type":"string","count":264},{"value":"4400.00","type":"string","count":262},{"value":"3900.00","type":"string","count":261},{"value":"4000.00","type":"string","count":260},{"value":"3600.00","type":"string","count":259},{"value":"5000.00","type":"string","count":258},{"value":"5500.00","type":"string","count":258},{"value":"5400.00","type":"string","count":257},{"value":"4600.00","type":"string","count":256},{"value":"4200.00","type":"string","count":254},{"value":"5200.00","type":"string","count":254},{"value":"4800.00","type":"string","count":253},{"value":"3700.00","type":"string","count":251},{"value":"5300.00","type":"string","count":249},{"value":"6500.00","type":"string","count":248},{"value":"5600.00","type":"string","count":247},{"value":"5900.00","type":"string","count":247},{"value":"6600.00","type":"string","count":247},{"value":"5100.00","type":"string","count":244},{"value":"6700.00","type":"string","count":244},{"value":"7600.00","type":"string","count":244},{"value":"7500.00","type":"string","count":243},{"value":"7700.00","type":"string","count":242},{"value":"6900.00","type":"string","count":241},{"value":"4100.00","type":"string","count":240},{"value":"7000.00","type":"string","count":240},{"value":"3800.00","type":"string","count":239},{"value":"5700.00","type":"string","count":238},{"value":"6800.00","type":"string","count":238},{"value":"4700.00","type":"string","count":237},{"value":"7200.00","type":"string","count":237},{"value":"3200.00","type":"string","count":235},{"value":"8200.00","type":"string","count":233},{"value":"8700.00","type":"string","count":233},{"value":"2800.00","type":"string","count":232},{"value":"6400.00","type":"string","count":232},{"value":"2900.00","type":"string","count":228},{"value":"3100.00","type":"string","count":228},{"value":"5800.00","type":"string","count":228},{"value":"8600.00","type":"string","count":228},{"value":"2700.00","type":"string","count":227},{"value":"8800.00","type":"string","count":227},{"value":"3000.00","type":"string","count":226},{"value":"8500.00","type":"string","count":225},{"value":"8000.00","type":"string","count":224},{"value":"8100.00","type":"string","count":222},{"value":"7100.00","type":"string","count":220},{"value":"7400.00","type":"string","count":220},{"value":"3500.00","type":"string","count":219},{"value":"7800.00","type":"string","count":218},{"value":"9400.00","type":"string","count":218},{"value":"3300.00","type":"string","count":216},{"value":"9500.00","type":"string","count":216},{"value":"9300.00","type":"string","count":215},{"value":"8400.00","type":"string","count":214},{"value":"2600.00","type":"string","count":213},{"value":"6100.00","type":"string","count":213},{"value":"2500.00","type":"string","count":212},{"value":"9200.00","type":"string","count":212},{"value":"10100.00","type":"string","count":211},{"value":"10700.00","type":"string","count":211},{"value":"3400.00","type":"string","count":210},{"value":"12200.00","type":"string","count":209},{"value":"9100.00","type":"string","count":208},{"value":"7900.00","type":"string","count":207},{"value":"2400.00","type":"string","count":206},{"value":"8300.00","type":"string","count":206},{"value":"12400.00","type":"string","count":203},{"value":"10200.00","type":"string","count":202},{"value":"9000.00","type":"string","count":202},{"value":"7300.00","type":"string","count":201},{"value":"10600.00","type":"string","count":199},{"value":"12900.00","type":"string","count":199},{"value":"9800.00","type":"string","count":199},{"value":"10400.00","type":"string","count":198},{"value":"9700.00","type":"string","count":198},{"value":"10300.00","type":"string","count":196},{"value":"8900.00","type":"string","count":195},{"value":"11500.00","type":"string","count":194},{"value":"10500.00","type":"string","count":193},{"value":"11200.00","type":"string","count":192},{"value":"10900.00","type":"string","count":190},{"value":"12000.00","type":"string","count":190},{"value":"9900.00","type":"string","count":189},{"value":"10800.00","type":"string","count":187},{"value":"2200.00","type":"string","count":186},{"value":"11000.00","type":"string","count":185},{"value":"11700.00","type":"string","count":184},{"value":"10000.00","type":"string","count":183},{"value":"9600.00","type":"string","count":180},{"value":"15200.00","type":"string","count":179},{"value":"12800.00","type":"string","count":177},{"value":"11300.00","type":"string","count":176},{"value":"12300.00","type":"string","count":175},{"value":"14100.00","type":"string","count":175}],"samples":[{"value":"24251.06","type":"string","count":1,"id":0,"count_accuracy":"exact","identity_accuracy":"exact"},{"value":"5295.83","type":"string","count":1,"id":1,"count_accuracy":"exact","identity_accuracy":"exact"},{"value":"3494.12","type":"string","count":1,"id":2,"count_accuracy":"exact","identity_accuracy":"exact"},{"value":"1413.62","type":"string","count":1,"id":3,"count_accuracy":"exact","identity_accuracy":"exact"},{"value":"11831.56","type":"string","count":1,"id":4,"count_accuracy":"exact","identity_accuracy":"exact"},{"value":"16496.53","type":"string","count":1,"id":5,"count_accuracy":"exact","identity_accuracy":"exact"},{"value":"126700.00","type":"string","count":2,"id":6,"count_accuracy":"exact","identity_accuracy":"exact"},{"value":"8387.86","type":"string","count":1,"id":7,"count_accuracy":"exact","identity_accuracy":"exact"},{"value":"17213.36","type":"string","count":1,"id":8,"count_accuracy":"exact","identity_accuracy":"exact"},{"value":"68690.55","type":"string","count":1,"id":9,"count_accuracy":"exact","identity_accuracy":"exact"},{"value":"42803.02","type":"string","count":1,"id":10,"count_accuracy":"exact","identity_accuracy":"exact"},{"value":"1915.21","type":"string","count":1,"id":11,"count_accuracy":"exact","identity_accuracy":"exact"},{"value":"36685.72","type":"string","count":1,"id":12,"count_accuracy":"exact","identity_accuracy":"exact"},{"value":"40900.00","type":"string","count":35,"id":13,"count_accuracy":"exact","identity_accuracy":"exact"},{"value":"3041.91","type":"string","count":1,"id":14,"count_accuracy":"exact","identity_accuracy":"exact"},{"value":"28039.00","type":"string","count":1,"id":15,"count_accuracy":"exact","identity_accuracy":"exact"},{"value":"17626.46","type":"string","count":1,"id":16,"count_accuracy":"exact","identity_accuracy":"exact"},{"value":"13984.83","type":"string","count":1,"id":17,"count_accuracy":"exact","identity_accuracy":"exact"},{"value":"37270.94","type":"string","count":1,"id":18,"count_accuracy":"exact","identity_accuracy":"exact"},{"value":"3938.74","type":"string","count":1,"id":19,"count_accuracy":"exact","identity_accuracy":"exact"},{"value":"10270.89","type":"string","count":1,"id":20,"count_accuracy":"exact","identity_accuracy":"exact"},{"value":"3880.64","type":"string","count":1,"id":21,"count_accuracy":"exact","identity_accuracy":"exact"},{"value":"17556.25","type":"string","count":1,"id":22,"count_accuracy":"exact","identity_accuracy":"exact"},{"value":"16305.46","type":"string","count":1,"id":23,"count_accuracy":"exact","identity_accuracy":"exact"},{"value":"3619.10","type":"string","count":1,"id":24,"count_accuracy":"exact","identity_accuracy":"exact"},{"value":"1586.50","type":"string","count":1,"id":25,"count_accuracy":"exact","identity_accuracy":"exact"},{"value":"20186.37","type":"string","count":1,"id":26,"count_accuracy":"exact","identity_accuracy":"exact"},{"value":"16170.09","type":"string","count":1,"id":27,"count_accuracy":"exact","identity_accuracy":"exact"},{"value":"2482.20","type":"string","count":1,"id":28,"count_accuracy":"exact","identity_accuracy":"exact"},{"value":"7187.86","type":"string","count":1,"id":29,"count_accuracy":"exact","identity_accuracy":"exact"},{"value":"2657.95","type":"string","count":1,"id":30,"count_accuracy":"exact","identity_accuracy":"exact"},{"value":"48080.49","type":"string","count":1,"id":31,"count_accuracy":"exact","identity_accuracy":"exact"},{"value":"4277.02","type":"string","count":1,"id":32,"count_accuracy":"exact","identity_accuracy":"exact"},{"value":"15400.50","type":"string","count":1,"id":33,"count_accuracy":"exact","identity_accuracy":"exact"},{"value":"1802.47","type":"string","count":1,"id":34,"count_accuracy":"exact","identity_accuracy":"exact"},{"value":"73427.95","type":"string","count":1,"id":35,"count_accuracy":"exact","identity_accuracy":"exact"},{"value":"5029.10","type":"string","count":1,"id":36,"count_accuracy":"exact","identity_accuracy":"exact"},{"value":"2031.48","type":"string","count":1,"id":37,"count_accuracy":"exact","identity_accuracy":"exact"},{"value":"20055.46","type":"string","count":1,"id":38,"count_accuracy":"exact","identity_accuracy":"exact"},{"value":"8850.26","type":"string","count":1,"id":39,"count_accuracy":"exact","identity_accuracy":"exact"},{"value":"18874.43","type":"string","count":1,"id":40,"count_accuracy":"exact","identity_accuracy":"exact"},{"value":"11722.98","type":"string","count":1,"id":41,"count_accuracy":"exact","identity_accuracy":"exact"},{"value":"16700.08","type":"string","count":1,"id":42,"count_accuracy":"exact","identity_accuracy":"exact"},{"value":"50746.74","type":"string","count":1,"id":43,"count_accuracy":"exact","identity_accuracy":"exact"},{"value":"8881.48","type":"string","count":1,"id":44,"count_accuracy":"exact","identity_accuracy":"exact"},{"value":"9453.28","type":"string","count":1,"id":45,"count_accuracy":"exact","identity_accuracy":"exact"},{"value":"17262.14","type":"string","count":1,"id":46,"count_accuracy":"exact","identity_accuracy":"exact"},{"value":"3083.56","type":"string","count":1,"id":47,"count_accuracy":"exact","identity_accuracy":"exact"},{"value":"14809.84","type":"string","count":1,"id":48,"count_accuracy":"exact","identity_accuracy":"exact"},{"value":"6819.18","type":"string","count":1,"id":49,"count_accuracy":"exact","identity_accuracy":"exact"},{"value":"54771.85","type":"string","count":1,"id":50,"count_accuracy":"exact","identity_accuracy":"exact"},{"value":"10196.02","type":"string","count":1,"id":51,"count_accuracy":"exact","identity_accuracy":"exact"},{"value":"7992.87","type":"string","count":1,"id":52,"count_accuracy":"exact","identity_accuracy":"exact"},{"value":"11422.90","type":"string","count":1,"id":53,"count_accuracy":"exact","identity_accuracy":"exact"},{"value":"10170.06","type":"string","count":1,"id":54,"count_accuracy":"exact","identity_accuracy":"exact"},{"value":"24729.18","type":"string","count":1,"id":55,"count_accuracy":"exact","identity_accuracy":"exact"},{"value":"6902.57","type":"string","count":1,"id":56,"count_accuracy":"exact","identity_accuracy":"exact"},{"value":"8678.98","type":"string","count":1,"id":57,"count_accuracy":"exact","identity_accuracy":"exact"},{"value":"14074.92","type":"string","count":1,"id":58,"count_accuracy":"exact","identity_accuracy":"exact"},{"value":"4839.08","type":"string","count":1,"id":59,"count_accuracy":"exact","identity_accuracy":"exact"},{"value":"26661.53","type":"string","count":1,"id":60,"count_accuracy":"exact","identity_accuracy":"exact"},{"value":"34585.69","type":"string","count":1,"id":61,"count_accuracy":"exact","identity_accuracy":"exact"},{"value":"244700.00","type":"string","count":1,"id":62,"count_accuracy":"exact","identity_accuracy":"exact"},{"value":"7543.84","type":"string","count":1,"id":63,"count_accuracy":"exact","identity_accuracy":"exact"},{"value":"14822.57","type":"string","count":1,"id":64,"count_accuracy":"exact","identity_accuracy":"exact"},{"value":"58398.64","type":"string","count":1,"id":65,"count_accuracy":"exact","identity_accuracy":"exact"},{"value":"7749.34","type":"string","count":1,"id":66,"count_accuracy":"exact","identity_accuracy":"exact"},{"value":"18416.22","type":"string","count":1,"id":67,"count_accuracy":"exact","identity_accuracy":"exact"},{"value":"2137.54","type":"string","count":1,"id":68,"count_accuracy":"exact","identity_accuracy":"exact"},{"value":"16377.75","type":"string","count":1,"id":69,"count_accuracy":"exact","identity_accuracy":"exact"},{"value":"4338.79","type":"string","count":1,"id":70,"count_accuracy":"exact","identity_accuracy":"exact"},{"value":"4790.84","type":"string","count":1,"id":71,"count_accuracy":"exact","identity_accuracy":"exact"},{"value":"19269.57","type":"string","count":1,"id":72,"count_accuracy":"exact","identity_accuracy":"exact"},{"value":"27131.39","type":"string","count":1,"id":73,"count_accuracy":"exact","identity_accuracy":"exact"},{"value":"46920.36","type":"string","count":1,"id":74,"count_accuracy":"exact","identity_accuracy":"exact"},{"value":"12686.96","type":"string","count":1,"id":75,"count_accuracy":"exact","identity_accuracy":"exact"},{"value":"15483.24","type":"string","count":1,"id":76,"count_accuracy":"exact","identity_accuracy":"exact"},{"value":"17681.56","type":"string","count":1,"id":77,"count_accuracy":"exact","identity_accuracy":"exact"},{"value":"850.01","type":"string","count":1,"id":78,"count_accuracy":"exact","identity_accuracy":"exact"},{"value":"6570.60","type":"string","count":1,"id":79,"count_accuracy":"exact","identity_accuracy":"exact"},{"value":"8041.60","type":"string","count":1,"id":80,"count_accuracy":"exact","identity_accuracy":"exact"},{"value":"8759.95","type":"string","count":1,"id":81,"count_accuracy":"exact","identity_accuracy":"exact"},{"value":"46261.05","type":"string","count":1,"id":82,"count_accuracy":"exact","identity_accuracy":"exact"},{"value":"33044.87","type":"string","count":1,"id":83,"count_accuracy":"exact","identity_accuracy":"exact"},{"value":"11868.59","type":"string","count":1,"id":84,"count_accuracy":"exact","identity_accuracy":"exact"},{"value":"7293.37","type":"string","count":1,"id":85,"count_accuracy":"exact","identity_accuracy":"exact"},{"value":"41893.02","type":"string","count":1,"id":86,"count_accuracy":"exact","identity_accuracy":"exact"},{"value":"18724.05","type":"string","count":1,"id":87,"count_accuracy":"exact","identity_accuracy":"exact"},{"value":"6951.17","type":"string","count":1,"id":88,"count_accuracy":"exact","identity_accuracy":"exact"},{"value":"17843.86","type":"string","count":1,"id":89,"count_accuracy":"exact","identity_accuracy":"exact"},{"value":"4617.50","type":"string","count":1,"id":90,"count_accuracy":"exact","identity_accuracy":"exact"},{"value":"21718.92","type":"string","count":1,"id":91,"count_accuracy":"exact","identity_accuracy":"exact"},{"value":"3065.74","type":"string","count":1,"id":92,"count_accuracy":"exact","identity_accuracy":"exact"},{"value":"14404.10","type":"string","count":1,"id":93,"count_accuracy":"exact","identity_accuracy":"exact"},{"value":"5179.95","type":"string","count":1,"id":94,"count_accuracy":"exact","identity_accuracy":"exact"},{"value":"19499.80","type":"string","count":1,"id":95,"count_accuracy":"exact","identity_accuracy":"exact"},{"value":"7663.19","type":"string","count":1,"id":96,"count_accuracy":"exact","identity_accuracy":"exact"},{"value":"16147.42","type":"string","count":1,"id":97,"count_accuracy":"exact","identity_accuracy":"exact"},{"value":"14702.08","type":"string","count":1,"id":98,"count_accuracy":"exact","identity_accuracy":"exact"},{"value":"16445.95","type":"string","count":1,"id":99,"count_accuracy":"exact","identity_accuracy":"exact"}]},"strings":{"lengths":{"count":98468,"min_length":6,"max_length":9,"mean_length":7.700237640654832,"median_length":8,"length_histogram":[{"length":6,"count":170},{"length":7,"count":32771},{"length":8,"count":61933},{"length":9,"count":3594}]},"characters":{"basis":"exact","values":98468,"characters":758227,"distinct":11,"top":[{"char":"0","codepoint":48,"occurrence_count":271557},{"char":".","codepoint":46,"occurrence_count":98468},{"char":"1","codepoint":49,"occurrence_count":63139},{"char":"2","codepoint":50,"occurrence_count":52116},{"char":"3","codepoint":51,"occurrence_count":44341},{"char":"4","codepoint":52,"occurrence_count":42852},{"char":"5","codepoint":53,"occurrence_count":39641},{"char":"6","codepoint":54,"occurrence_count":38435},{"char":"8","codepoint":56,"occurrence_count":37107},{"char":"7","codepoint":55,"occurrence_count":36096},{"char":"9","codepoint":57,"occurrence_count":34475}],"scripts":[],"categories":[{"name":"Nd","occurrence_count":659759},{"name":"Po","occurrence_count":98468}],"ends_uppercase":0,"ends_lowercase":0,"title_case":0,"with_emoji":0,"emoji_sequences":0,"emoji":[],"kind":"character_profile"}},"position_drift":{"kind":"position_drift","accuracy":"exact","records":300000,"values":98468,"missing":201532,"slices":[{"first_record":1,"records":30000,"values":9823,"missing":20177},{"first_record":30001,"records":30000,"values":9919,"missing":20081},{"first_record":60001,"records":30000,"values":9703,"missing":20297},{"first_record":90001,"records":30000,"values":9927,"missing":20073},{"first_record":120001,"records":30000,"values":9892,"missing":20108},{"first_record":150001,"records":30000,"values":9980,"missing":20020},{"first_record":180001,"records":30000,"values":9846,"missing":20154},{"first_record":210001,"records":30000,"values":9917,"missing":20083},{"first_record":240001,"records":30000,"values":9688,"missing":20312},{"first_record":270001,"records":30000,"values":9773,"missing":20227}],"missing_association":{"defined":true,"n":300000,"effective_categories":2,"effective_classes":10,"chi_square":13.343920354985551,"degrees":9,"cramers_v":0.006669312896889642,"corrected":0.00380521783634726,"low_share":0.0,"stable":true,"sparse":0}},"missing":{"complete_records":83473,"matrix":[{"field_id":"column_25","field":"opportunity_probability","partner_missing":194904,"both_missing":191957},{"field_id":"column_26","field":"opportunity_close_date","partner_missing":195931,"both_missing":192073},{"field_id":"column_22","field":"last_activity_at","partner_missing":30726,"both_missing":27408},{"field_id":"column_14","field":"phone","partner_missing":12417,"both_missing":8350},{"field_id":"column_13","field":"email","partner_missing":6009,"both_missing":4079},{"field_id":"column_19","field":"owner","partner_missing":3138,"both_missing":2092}],"patterns":[{"columns":["opportunity_amount","opportunity_probability","opportunity_close_date"],"count":154906,"includes_amount":true},{"columns":["last_activity_at","opportunity_amount","opportunity_probability","opportunity_close_date"],"count":25422,"includes_amount":true},{"columns":["opportunity_amount"],"count":8352,"includes_amount":true},{"columns":["phone","opportunity_amount","opportunity_probability","opportunity_close_date"],"count":4745,"includes_amount":true},{"columns":["email","phone","opportunity_amount","opportunity_probability","opportunity_close_date"],"count":1972,"includes_amount":true},{"columns":["owner","opportunity_amount","opportunity_probability","opportunity_close_date"],"count":1586,"includes_amount":true},{"columns":["email","opportunity_amount","opportunity_probability","opportunity_close_date"],"count":1314,"includes_amount":true},{"columns":["phone","last_activity_at","opportunity_amount","opportunity_probability","opportunity_close_date"],"count":831,"includes_amount":true},{"columns":["opportunity_amount","opportunity_close_date"],"count":337,"includes_amount":true},{"columns":["email","phone","last_activity_at","opportunity_amount","opportunity_probability","opportunity_close_date"],"count":310,"includes_amount":true},{"columns":["owner","last_activity_at","opportunity_amount","opportunity_probability","opportunity_close_date"],"count":286,"includes_amount":true},{"columns":["last_activity_at","opportunity_amount"],"count":277,"includes_amount":true},{"columns":["phone","opportunity_amount"],"count":259,"includes_amount":true},{"columns":["email","last_activity_at","opportunity_amount","opportunity_probability","opportunity_close_date"],"count":230,"includes_amount":true},{"columns":["opportunity_amount","opportunity_probability"],"count":225,"includes_amount":true},{"columns":["owner","opportunity_amount"],"count":106,"includes_amount":true},{"columns":["email","phone","opportunity_amount"],"count":106,"includes_amount":true},{"columns":["email","opportunity_amount"],"count":81,"includes_amount":true},{"columns":["phone","owner","opportunity_amount","opportunity_probability","opportunity_close_date"],"count":56,"includes_amount":true},{"columns":["email","phone","owner","opportunity_amount","opportunity_probability","opportunity_close_date"],"count":17,"includes_amount":true},{"columns":["email","owner","opportunity_amount","opportunity_probability","opportunity_close_date"],"count":14,"includes_amount":true},{"columns":["phone","opportunity_amount","opportunity_close_date"],"count":13,"includes_amount":true},{"columns":["last_activity_at","opportunity_amount","opportunity_probability"],"count":13,"includes_amount":true},{"columns":["last_activity_at","opportunity_amount","opportunity_close_date"],"count":9,"includes_amount":true},{"columns":["phone","opportunity_amount","opportunity_probability"],"count":9,"includes_amount":true},{"columns":["email","opportunity_amount","opportunity_close_date"],"count":8,"includes_amount":true},{"columns":["phone","last_activity_at","opportunity_amount"],"count":6,"includes_amount":true},{"columns":["email","phone","opportunity_amount","opportunity_probability"],"count":5,"includes_amount":true},{"columns":["phone","owner","last_activity_at","opportunity_amount","opportunity_probability","opportunity_close_date"],"count":5,"includes_amount":true},{"columns":["email","phone","owner","last_activity_at","opportunity_amount","opportunity_probability","opportunity_close_date"],"count":5,"includes_amount":true},{"columns":["email","last_activity_at","opportunity_amount"],"count":4,"includes_amount":true},{"columns":["email","phone","owner","opportunity_amount"],"count":4,"includes_amount":true},{"columns":["owner","last_activity_at","opportunity_amount"],"count":3,"includes_amount":true},{"columns":["email","opportunity_amount","opportunity_probability"],"count":2,"includes_amount":true},{"columns":["owner","opportunity_amount","opportunity_close_date"],"count":2,"includes_amount":true},{"columns":["phone","owner","opportunity_amount"],"count":2,"includes_amount":true},{"columns":["owner","opportunity_amount","opportunity_probability"],"count":2,"includes_amount":true},{"columns":["email","phone","last_activity_at","opportunity_amount"],"count":2,"includes_amount":true},{"columns":["email","owner","last_activity_at","opportunity_amount","opportunity_probability","opportunity_close_date"],"count":2,"includes_amount":true},{"columns":["email","phone","opportunity_amount","opportunity_close_date"],"count":1,"includes_amount":true},{"columns":["owner","last_activity_at","opportunity_amount","opportunity_close_date"],"count":1,"includes_amount":true},{"columns":["email","phone","owner","last_activity_at","opportunity_amount"],"count":1,"includes_amount":true},{"columns":["email","phone","last_activity_at","opportunity_amount","opportunity_close_date"],"count":1,"includes_amount":true}]},"temporal":{"has_amount_by_date":false,"series":[{"field_id":"column_21","field":"created_at","granularity":"month","first":"2019-01","last":"2026-06","count":300000,"periods":[{"period":"2019-01","count":1272},{"period":"2019-02","count":1226},{"period":"2019-03","count":1345},{"period":"2019-04","count":1413},{"period":"2019-05","count":1415},{"period":"2019-06","count":1391},{"period":"2019-07","count":1559},{"period":"2019-08","count":1492},{"period":"2019-09","count":1556},{"period":"2019-10","count":1568},{"period":"2019-11","count":1501},{"period":"2019-12","count":1599},{"period":"2020-01","count":1699},{"period":"2020-02","count":1582},{"period":"2020-03","count":1751},{"period":"2020-04","count":1681},{"period":"2020-05","count":1758},{"period":"2020-06","count":1679},{"period":"2020-07","count":1944},{"period":"2020-08","count":1834},{"period":"2020-09","count":1851},{"period":"2020-10","count":1965},{"period":"2020-11","count":1890},{"period":"2020-12","count":1993},{"period":"2021-01","count":2039},{"period":"2021-02","count":1808},{"period":"2021-03","count":2220},{"period":"2021-04","count":2145},{"period":"2021-05","count":2246},{"period":"2021-06","count":2213},{"period":"2021-07","count":2337},{"period":"2021-08","count":2419},{"period":"2021-09","count":2273},{"period":"2021-10","count":2444},{"period":"2021-11","count":2343},{"period":"2021-12","count":2540},{"period":"2022-01","count":2636},{"period":"2022-02","count":2278},{"period":"2022-03","count":2697},{"period":"2022-04","count":2688},{"period":"2022-05","count":2822},{"period":"2022-06","count":2728},{"period":"2022-07","count":2963},{"period":"2022-08","count":2992},{"period":"2022-09","count":2864},{"period":"2022-10","count":2982},{"period":"2022-11","count":2974},{"period":"2022-12","count":3111},{"period":"2023-01","count":3327},{"period":"2023-02","count":2995},{"period":"2023-03","count":3278},{"period":"2023-04","count":3291},{"period":"2023-05","count":3513},{"period":"2023-06","count":3326},{"period":"2023-07","count":3610},{"period":"2023-08","count":3589},{"period":"2023-09","count":3567},{"period":"2023-10","count":3917},{"period":"2023-11","count":3686},{"period":"2023-12","count":3917},{"period":"2024-01","count":4141},{"period":"2024-02","count":3892},{"period":"2024-03","count":4243},{"period":"2024-04","count":4146},{"period":"2024-05","count":4465},{"period":"2024-06","count":4211},{"period":"2024-07","count":4672},{"period":"2024-08","count":4621},{"period":"2024-09","count":4613},{"period":"2024-10","count":4759},{"period":"2024-11","count":4666},{"period":"2024-12","count":5015},{"period":"2025-01","count":5057},{"period":"2025-02","count":4657},{"period":"2025-03","count":5175},{"period":"2025-04","count":5148},{"period":"2025-05","count":5457},{"period":"2025-06","count":5506},{"period":"2025-07","count":5606},{"period":"2025-08","count":5809},{"period":"2025-09","count":5667},{"period":"2025-10","count":5931},{"period":"2025-11","count":5982},{"period":"2025-12","count":6277},{"period":"2026-01","count":6466},{"period":"2026-02","count":5744},{"period":"2026-03","count":6465},{"period":"2026-04","count":6469},{"period":"2026-05","count":6875},{"period":"2026-06","count":6523}]},{"field_id":"column_22","field":"last_activity_at","granularity":"month","first":"2021-01","last":"2026-09","count":269274,"periods":[{"period":"2021-01","count":499},{"period":"2021-02","count":503},{"period":"2021-03","count":572},{"period":"2021-04","count":626},{"period":"2021-05","count":620},{"period":"2021-06","count":672},{"period":"2021-07","count":743},{"period":"2021-08","count":697},{"period":"2021-09","count":729},{"period":"2021-10","count":791},{"period":"2021-11","count":874},{"period":"2021-12","count":975},{"period":"2022-01","count":877},{"period":"2022-02","count":877},{"period":"2022-03","count":1045},{"period":"2022-04","count":1034},{"period":"2022-05","count":1178},{"period":"2022-06","count":1149},{"period":"2022-07","count":1195},{"period":"2022-08","count":1323},{"period":"2022-09","count":1287},{"period":"2022-10","count":1325},{"period":"2022-11","count":1428},{"period":"2022-12","count":1469},{"period":"2023-01","count":1579},{"period":"2023-02","count":1544},{"period":"2023-03","count":1740},{"period":"2023-04","count":1588},{"period":"2023-05","count":1880},{"period":"2023-06","count":1884},{"period":"2023-07","count":1893},{"period":"2023-08","count":2044},{"period":"2023-09","count":2095},{"period":"2023-10","count":2285},{"period":"2023-11","count":2213},{"period":"2023-12","count":2436},{"period":"2024-01","count":2709},{"period":"2024-02","count":2482},{"period":"2024-03","count":2818},{"period":"2024-04","count":2862},{"period":"2024-05","count":3105},{"period":"2024-06","count":2879},{"period":"2024-07","count":3475},{"period":"2024-08","count":3569},{"period":"2024-09","count":3614},{"period":"2024-10","count":3876},{"period":"2024-11","count":3944},{"period":"2024-12","count":4360},{"period":"2025-01","count":4709},{"period":"2025-02","count":4260},{"period":"2025-03","count":4806},{"period":"2025-04","count":4999},{"period":"2025-05","count":5466},{"period":"2025-06","count":5593},{"period":"2025-07","count":6073},{"period":"2025-08","count":6371},{"period":"2025-09","count":6921},{"period":"2025-10","count":7546},{"period":"2025-11","count":7049},{"period":"2025-12","count":8706},{"period":"2026-01","count":9158},{"period":"2026-02","count":8843},{"period":"2026-03","count":10829},{"period":"2026-04","count":11098},{"period":"2026-05","count":12372},{"period":"2026-06","count":14122},{"period":"2026-07","count":15699},{"period":"2026-08","count":14706},{"period":"2026-09","count":14586}]},{"field_id":"column_26","field":"opportunity_close_date","granularity":"month","first":"2024-01","last":"2027-09","count":104069,"periods":[{"period":"2024-01","count":253},{"period":"2024-02","count":252},{"period":"2024-03","count":251},{"period":"2024-04","count":310},{"period":"2024-05","count":281},{"period":"2024-06","count":293},{"period":"2024-07","count":305},{"period":"2024-08","count":348},{"period":"2024-09","count":320},{"period":"2024-10","count":364},{"period":"2024-11","count":324},{"period":"2024-12","count":377},{"period":"2025-01","count":386},{"period":"2025-02","count":334},{"period":"2025-03","count":401},{"period":"2025-04","count":399},{"period":"2025-05","count":463},{"period":"2025-06","count":482},{"period":"2025-07","count":510},{"period":"2025-08","count":497},{"period":"2025-09","count":502},{"period":"2025-10","count":575},{"period":"2025-11","count":603},{"period":"2025-12","count":605},{"period":"2026-01","count":736},{"period":"2026-02","count":693},{"period":"2026-03","count":745},{"period":"2026-04","count":778},{"period":"2026-05","count":882},{"period":"2026-06","count":996},{"period":"2026-07","count":1067},{"period":"2026-08","count":1072},{"period":"2026-09","count":1054},{"period":"2026-10","count":7359},{"period":"2026-11","count":7252},{"period":"2026-12","count":7365},{"period":"2027-01","count":7243},{"period":"2027-02","count":6682},{"period":"2027-03","count":7408},{"period":"2027-04","count":7152},{"period":"2027-05","count":7367},{"period":"2027-06","count":7124},{"period":"2027-07","count":7346},{"period":"2027-08","count":7268},{"period":"2027-09","count":7045}]}],"copresence_with_close_date":{"total_records":300000,"both_present":94610,"amount_only":3858,"close_date_only":9459,"both_missing":192073}}};
+const root = document.documentElement;
+const charts = [];
+
+const fmtInt = n => n == null ? '–' : Math.round(Number(n)).toLocaleString('fr-FR');
+const fmtDec = (n, d = 2) => n == null ? '–' : Number(n).toLocaleString('fr-FR', {
+  minimumFractionDigits: d, maximumFractionDigits: d
+});
+const fmtPct = (x, d = 2) => x == null ? '–' : (Number(x) * 100).toLocaleString('fr-FR', {
+  minimumFractionDigits: d, maximumFractionDigits: d
+}) + ' %';
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const compactNum = v => {
+  const a = Math.abs(v);
+  if (a >= 1e9) return fmtDec(v / 1e9, 2) + ' Md';
+  if (a >= 1e6) return fmtDec(v / 1e6, 2) + ' M';
+  if (a >= 1e3) return fmtDec(v / 1e3, a >= 1e4 ? 0 : 1) + ' k';
+  return fmtDec(v, 0);
+};
+
+function css(name) {
+  return getComputedStyle(root).getPropertyValue(name).trim();
+}
+function tokens() {
+  return {
+    bg: css('--bg'),
+    surface: css('--surface'),
+    border: css('--border'),
+    grid: css('--grid'),
+    text: css('--text'),
+    text2: css('--text-2'),
+    muted: css('--muted'),
+    accent: css('--accent'),
+    s1: css('--s1'),
+    s2: css('--s2'),
+    s3: css('--s3'),
+    s4: css('--s4'),
+    font: getComputedStyle(document.body).fontFamily,
+  };
+}
+function baseTooltip(t) {
+  return {
+    backgroundColor: t.surface,
+    borderColor: t.border,
+    borderWidth: 1,
+    textStyle: { color: t.text, fontFamily: t.font, fontSize: 12 },
+    extraCssText: 'border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,0.16);',
+  };
+}
+function registerChart(elId, builder) {
+  const el = document.getElementById(elId);
+  const instance = echarts.init(el, null, { renderer: 'canvas' });
+  const entry = { instance, builder };
+  charts.push(entry);
+  instance.setOption(builder(tokens()), true);
+  return entry;
+}
+function refreshChart(entry) {
+  entry.instance.setOption(entry.builder(tokens()), true);
+}
+function refreshAll() {
+  const t = tokens();
+  charts.forEach(c => c.instance.setOption(c.builder(t), true));
+}
+window.addEventListener('resize', () => charts.forEach(c => c.instance.resize()));
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', refreshAll);
+
+// Theme toggle
+(function initTheme() {
+  const btn = document.getElementById('theme-toggle');
+  try {
+    const saved = localStorage.getItem('oa-dash-theme');
+    if (saved) root.dataset.theme = saved;
+  } catch (e) {}
+  const isDark = () => root.dataset.theme
+    ? root.dataset.theme === 'dark'
+    : window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const sync = () => { btn.textContent = isDark() ? 'Thème clair' : 'Thème sombre'; };
+  sync();
+  btn.addEventListener('click', () => {
+    root.dataset.theme = isDark() ? 'light' : 'dark';
+    try { localStorage.setItem('oa-dash-theme', root.dataset.theme); } catch (e) {}
+    sync();
+    refreshAll();
+  });
+})();
+
+// =========================================================================
+// Helpers histogrammes
+// =========================================================================
+function groupBins(bins, targetCount) {
+  const k = Math.max(1, Math.floor(bins.length / targetCount));
+  if (k <= 1) return bins;
+  const out = [];
+  for (let i = 0; i < bins.length; i += k) {
+    const slice = bins.slice(i, i + k);
+    out.push({
+      from: slice[0].from,
+      to: slice[slice.length - 1].to,
+      count: slice.reduce((acc, b) => acc + b.count, 0),
+    });
+  }
+  return out;
+}
+
+function makeMarkers(t, includeTukey) {
+  const ov = D.overview;
+  const tukey = D.shape.tukey;
+  const q1 = tukey.q1.value;
+  const q3 = tukey.q3.value;
+  const fence15 = tukey.fences.find(f => f.factor === 1.5);
+  const fence30 = tukey.fences.find(f => f.factor === 3.0);
+
+  const lines = [
+    {
+      xAxis: ov.median,
+      lineStyle: { color: t.s3, width: 2, type: 'solid' },
+      label: { formatter: 'Médiane ' + fmtInt(ov.median), color: t.s3, fontSize: 11, position: 'insideEndTop' },
+    },
+    {
+      xAxis: ov.mean,
+      lineStyle: { color: t.s2, width: 2, type: 'dashed' },
+      label: { formatter: 'Moyenne ' + fmtInt(ov.mean), color: t.s2, fontSize: 11, position: 'insideMiddleTop' },
+    },
+  ];
+  if (includeTukey && fence15) {
+    lines.push({
+      xAxis: fence15.high,
+      lineStyle: { color: '#eab308', width: 1.5, type: 'dotted' },
+      label: { formatter: '1,5×IQR (' + fmtInt(fence15.high) + ')', color: '#eab308', fontSize: 10, position: 'insideEndBottom' },
+    });
+  }
+  if (includeTukey && fence30) {
+    lines.push({
+      xAxis: fence30.high,
+      lineStyle: { color: '#ef4444', width: 1.5, type: 'dotted' },
+      label: { formatter: '3×IQR (' + fmtInt(fence30.high) + ')', color: '#ef4444', fontSize: 10, position: 'insideStartBottom' },
+    });
+  }
+  return {
+    lines,
+    iqrArea: [[{ xAxis: q1 }, { xAxis: q3 }]],
+  };
+}
+
+// =========================================================================
+// 1. Explorateur principal d'histogrammes (Linear / Log / Equal-count)
+// =========================================================================
+const histState = {
+  mode: 'linear',      // 'linear' | 'log' | 'equal_count'
+  bins: 100,           // 100 | 50 | 25 | 20 | 10
+  yScale: 'value',     // 'value' | 'log'
+  eqView: 'index',     // 'index' (100 tranches de quantiles) | 'density' (densité sur axe valeur)
+  cumul: true,
+  markers: true,
+};
+
+function buildMainHistOption(t) {
+  const total = D.overview.present;
+  const mode = histState.mode;
+  const rawBins = D.histograms[mode].bins;
+  const B = groupBins(rawBins, histState.bins);
+
+  // Cas 1 : equal_count en mode "index" (chaque barre = 1 tranche quantile lisible)
+  if (mode === 'equal_count' && histState.eqView === 'index') {
+    const labels = B.map((b, idx) => '#' + (idx + 1) + ' [' + compactNum(b.from) + ' ; ' + compactNum(b.to) + '[');
+    const counts = B.map(b => b.count);
+    let cum = 0;
+    const cumPct = counts.map(c => { cum += c; return +(cum * 100 / total).toFixed(2); });
+
+    const series = [{
+      name: 'Opportunités',
+      type: 'bar',
+      data: counts,
+      itemStyle: { color: t.s4, borderRadius: [3, 3, 0, 0] },
+      barMaxWidth: 26,
+    }];
+    if (histState.cumul) {
+      series.push({
+        name: 'Cumul (%)',
+        type: 'line',
+        yAxisIndex: 1,
+        smooth: true,
+        symbol: 'none',
+        lineStyle: { color: t.s2, width: 2 },
+        data: cumPct,
+      });
+    }
+    return {
+      animationDuration: 250,
+      textStyle: { fontFamily: t.font },
+      grid: { left: 56, right: histState.cumul ? 54 : 20, top: 44, bottom: 72 },
+      tooltip: {
+        ...baseTooltip(t),
+        trigger: 'axis',
+        axisPointer: { type: 'shadow' },
+        formatter: items => {
+          const i = items[0].dataIndex;
+          const b = B[i];
+          const w = b.to - b.from;
+          const dens = w > 0 ? (b.count / (w / 1000)) : 0;
+          return '<b>Tranche quantile #' + (i + 1) + ' / ' + B.length + '</b><br>'
+            + 'Intervalle : [' + fmtDec(b.from, 2) + ' ; ' + fmtDec(b.to, 2) + '[<br>'
+            + 'Largeur : ' + fmtDec(w, 2) + '<br>'
+            + 'Effectif : <b>' + fmtInt(b.count) + '</b> (' + fmtPct(b.count / total, 2) + ')<br>'
+            + 'Densité : ' + fmtDec(dens, 1) + ' opp. / 1 000<br>'
+            + 'Cumul : ' + fmtDec(cumPct[i], 2) + ' %';
+        },
+      },
+      legend: { top: 4, textStyle: { color: t.text2 } },
+      dataZoom: [{ type: 'inside' }, { type: 'slider', bottom: 10, height: 20 }],
+      xAxis: {
+        type: 'category',
+        data: labels,
+        axisLabel: { color: t.muted, interval: Math.max(0, Math.floor(B.length / 10) - 1), rotate: 18 },
+        axisLine: { lineStyle: { color: t.border } },
+      },
+      yAxis: [
+        {
+          type: histState.yScale === 'log' ? 'log' : 'value',
+          min: histState.yScale === 'log' ? 1 : 0,
+          name: 'Effectif',
+          nameTextStyle: { color: t.muted },
+          axisLabel: { color: t.muted, formatter: v => fmtInt(v) },
+          splitLine: { lineStyle: { color: t.grid } },
+        },
+        {
+          type: 'value',
+          min: 0,
+          max: 100,
+          show: histState.cumul,
+          name: 'Cumul %',
+          nameTextStyle: { color: t.muted },
+          axisLabel: { color: t.muted, formatter: '{value} %' },
+          splitLine: { show: false },
+        },
+      ],
+      series,
+    };
+  }
+
+  // Cas 2 : Barres géométriques exactes [from, to] sur axe valeur ou log
+  const isLogX = mode === 'log';
+  const isDensity = mode === 'equal_count' && histState.eqView === 'density';
+  let cum = 0;
+  const dataRows = B.map(b => {
+    const w = Math.max(1e-9, b.to - b.from);
+    const val = isDensity ? (b.count / (w / 1000)) : b.count;
+    cum += b.count;
+    return [b.from, b.to, val, b.count, +(cum * 100 / total).toFixed(2)];
+  });
+  const linePts = dataRows.map(r => [(r[0] + r[1]) / 2, r[4]]);
+  const minPosVal = Math.max(0.01, Math.min(...dataRows.map(r => r[2] > 0 ? r[2] : 1)));
+  const yType = (histState.yScale === 'log' && !isDensity) ? 'log' : 'value';
+  const barColor = mode === 'linear' ? t.s1 : (mode === 'log' ? t.s3 : t.s4);
+
+  const series = [{
+    name: isDensity ? 'Densité (opp. / 1 000)' : 'Opportunités',
+    type: 'custom',
+    data: dataRows,
+    encode: { x: [0, 1], y: 2 },
+    itemStyle: { color: barColor },
+    renderItem: (params, api) => {
+      const yVal = api.value(2);
+      const yBase = yType === 'log' ? 0.8 : 0;
+      const a = api.coord([api.value(0), Math.max(yVal, yBase)]);
+      const b = api.coord([api.value(1), yBase]);
+      const rawW = b[0] - a[0];
+      const gap = rawW > 5 ? 1 : 0;
+      const h = Math.max(0, b[1] - a[1]);
+      return {
+        type: 'rect',
+        shape: { x: a[0] + gap, y: a[1], width: Math.max(1, rawW - 2 * gap), height: h, r: [2, 2, 0, 0] },
+        style: { fill: api.visual('color'), opacity: 0.9 },
+        emphasis: { style: { opacity: 1 } },
+      };
+    },
+  }];
+
+  if (histState.cumul) {
+    series.push({
+      name: 'Cumul (%)',
+      type: 'line',
+      yAxisIndex: 1,
+      smooth: true,
+      symbol: 'none',
+      lineStyle: { color: t.s2, width: 2 },
+      data: linePts,
+    });
+  }
+
+  if (histState.markers) {
+    const mk = makeMarkers(t, true);
+    series.push({
+      name: 'Repères',
+      type: 'line',
+      data: [],
+      silent: true,
+      markArea: {
+        silent: true,
+        itemStyle: { color: t.text, opacity: 0.06 },
+        label: { show: true, position: 'insideTop', color: t.text2, fontSize: 10, formatter: 'IQR [Q1–Q3]' },
+        data: mk.iqrArea,
+      },
+      markLine: { silent: true, symbol: 'none', data: mk.lines },
+    });
+  }
+
+  return {
+    animationDuration: 250,
+    textStyle: { fontFamily: t.font },
+    grid: { left: 62, right: histState.cumul ? 54 : 24, top: 44, bottom: 72 },
+    tooltip: {
+      ...baseTooltip(t),
+      trigger: 'item',
+      formatter: p => {
+        if (p.seriesType !== 'custom') return '';
+        const [from, to, val, count, cpct] = p.value;
+        return '<b>[' + fmtDec(from, 2) + ' ; ' + fmtDec(to, 2) + '[</b><br>'
+          + 'Largeur : ' + fmtDec(to - from, 2) + '<br>'
+          + 'Effectif : <b>' + fmtInt(count) + '</b> (' + fmtPct(count / total, 2) + ')<br>'
+          + (isDensity ? 'Densité : <b>' + fmtDec(val, 2) + '</b> opp. / 1 000<br>' : '')
+          + 'Cumul à cette classe : ' + fmtDec(cpct, 2) + ' %';
+      },
+    },
+    legend: { top: 4, textStyle: { color: t.text2 } },
+    dataZoom: [{ type: 'inside' }, { type: 'slider', bottom: 10, height: 20 }],
+    xAxis: {
+      type: isLogX ? 'log' : 'value',
+      logBase: 10,
+      min: D.overview.min,
+      max: D.overview.max,
+      name: isLogX ? 'Montant (échelle logarithmique)' : 'Montant',
+      nameLocation: 'middle',
+      nameGap: 28,
+      nameTextStyle: { color: t.muted },
+      axisLabel: { color: t.muted, formatter: compactNum, hideOverlap: true },
+      axisLine: { lineStyle: { color: t.border } },
+      splitLine: { show: isLogX, lineStyle: { color: t.grid } },
+    },
+    yAxis: [
+      {
+        type: yType,
+        min: yType === 'log' ? Math.min(1, minPosVal) : 0,
+        name: isDensity ? 'Densité / 1 000' : 'Opportunités',
+        nameTextStyle: { color: t.muted },
+        axisLabel: { color: t.muted, formatter: v => fmtInt(v) },
+        splitLine: { lineStyle: { color: t.grid } },
+      },
+      {
+        type: 'value',
+        min: 0,
+        max: 100,
+        show: histState.cumul,
+        name: 'Cumul %',
+        nameTextStyle: { color: t.muted },
+        axisLabel: { color: t.muted, formatter: '{value} %' },
+        splitLine: { show: false },
+      },
+    ],
+    series,
+  };
+}
+
+// =========================================================================
+// 2. Trois mini-vues comparatives (Normal, Log, Bins Quantiles)
+// =========================================================================
+function buildMiniCustomHist(t, key, color, logX) {
+  const bins = D.histograms[key].bins;
+  const total = D.overview.present;
+  return {
+    animationDuration: 250,
+    textStyle: { fontFamily: t.font },
+    grid: { left: 48, right: 14, top: 22, bottom: 38 },
+    tooltip: {
+      ...baseTooltip(t),
+      trigger: 'item',
+      formatter: p => {
+        const [f, to, c] = p.value;
+        return '<b>[' + fmtDec(f, 0) + ' ; ' + fmtDec(to, 0) + '[</b><br>'
+          + fmtInt(c) + ' (' + fmtPct(c / total, 2) + ')';
+      },
+    },
+    xAxis: {
+      type: logX ? 'log' : 'value',
+      min: D.overview.min,
+      max: D.overview.max,
+      axisLabel: { color: t.muted, fontSize: 10, formatter: compactNum, hideOverlap: true },
+      axisLine: { lineStyle: { color: t.border } },
+      splitLine: { show: false },
+    },
+    yAxis: {
+      type: 'value',
+      axisLabel: { color: t.muted, fontSize: 10, formatter: compactNum },
+      splitLine: { lineStyle: { color: t.grid } },
+    },
+    series: [{
+      type: 'custom',
+      data: bins.map(b => [b.from, b.to, b.count]),
+      encode: { x: [0, 1], y: 2 },
+      itemStyle: { color },
+      renderItem: (params, api) => {
+        const a = api.coord([api.value(0), api.value(2)]);
+        const b = api.coord([api.value(1), 0]);
+        return {
+          type: 'rect',
+          shape: { x: a[0], y: a[1], width: Math.max(1, b[0] - a[0]), height: Math.max(0, b[1] - a[1]) },
+          style: { fill: api.visual('color'), opacity: 0.9 },
+        };
+      },
+    }],
+  };
+}
+
+function buildMiniEqualCount(t) {
+  const bins = D.histograms.equal_count.bins;
+  const total = D.overview.present;
+  return {
+    animationDuration: 250,
+    textStyle: { fontFamily: t.font },
+    grid: { left: 46, right: 14, top: 22, bottom: 38 },
+    tooltip: {
+      ...baseTooltip(t),
+      trigger: 'axis',
+      formatter: items => {
+        const i = items[0].dataIndex;
+        const b = bins[i];
+        return '<b>Bin quantile #' + (i + 1) + '</b><br>[' + fmtDec(b.from, 0) + ' ; ' + fmtDec(b.to, 0) + '[<br>'
+          + fmtInt(b.count) + ' (' + fmtPct(b.count / total, 2) + ')';
+      },
+    },
+    xAxis: {
+      type: 'category',
+      data: bins.map((_, i) => '#' + (i + 1)),
+      axisLabel: { color: t.muted, fontSize: 10, interval: 19 },
+      axisLine: { lineStyle: { color: t.border } },
+    },
+    yAxis: {
+      type: 'value',
+      axisLabel: { color: t.muted, fontSize: 10, formatter: compactNum },
+      splitLine: { lineStyle: { color: t.grid } },
+    },
+    series: [{
+      type: 'bar',
+      data: bins.map(b => b.count),
+      itemStyle: { color: t.s4 },
+    }],
+  };
+}
+
+// =========================================================================
+// 3. Boîte à moustaches & Quantiles (linéaire vs log vs exact Tukey)
+// =========================================================================
+function buildQuantileComparisonOption(t) {
+  const tukey = D.shape.tukey;
+  const ov = D.overview;
+  const extractQ = h => {
+    const m = Object.fromEntries(h.quantiles.map(q => [q.level, q.value]));
+    return [m[0.05], m[0.25], m[0.5], m[0.75], m[0.95]];
+  };
+  const lin = extractQ(D.histograms.linear);
+  const log = extractQ(D.histograms.log);
+  const eq = extractQ(D.histograms.equal_count);
+  const labels = ['P05', 'Q1 (P25)', 'Médiane (P50)', 'Q3 (P75)', 'P95'];
+  return {
+    animationDuration: 250,
+    textStyle: { fontFamily: t.font },
+    grid: { left: 72, right: 20, top: 44, bottom: 32 },
+    tooltip: {
+      ...baseTooltip(t),
+      trigger: 'axis',
+      axisPointer: { type: 'shadow' },
+      valueFormatter: v => fmtDec(v, 2),
+    },
+    legend: { top: 4, textStyle: { color: t.text2 } },
+    xAxis: {
+      type: 'category',
+      data: labels,
+      axisLabel: { color: t.muted },
+      axisLine: { lineStyle: { color: t.border } },
+    },
+    yAxis: {
+      type: 'log',
+      logBase: 10,
+      name: 'Montant (log)',
+      nameTextStyle: { color: t.muted },
+      axisLabel: { color: t.muted, formatter: compactNum },
+      splitLine: { lineStyle: { color: t.grid } },
+    },
+    series: [
+      { name: 'Exact (JSON/Tukey)', type: 'bar', data: [null, tukey.q1.value, ov.median, tukey.q3.value, null], itemStyle: { color: t.text2 } },
+      { name: 'Estimé (Linéaire)', type: 'bar', data: lin, itemStyle: { color: t.s1 } },
+      { name: 'Estimé (Log)', type: 'bar', data: log, itemStyle: { color: t.s3 } },
+      { name: 'Estimé (Equal-count)', type: 'bar', data: eq, itemStyle: { color: t.s4 } },
+    ],
+  };
+}
+
+// =========================================================================
+// 4. Segments (category_stats)
+// =========================================================================
+const catState = { idx: 0, metric: 'mean' };
+
+function getActiveCategoryDim() {
+  return D.category_stats[catState.idx] || D.category_stats[0];
+}
+
+function buildCategoryBarOption(t) {
+  const dim = getActiveCategoryDim();
+  const groups = [...dim.groups];
+  const metric = catState.metric;
+  if (dim.field !== 'company_size' && dim.field !== 'opportunity_probability') {
+    groups.sort((a, b) => (b[metric] || 0) - (a[metric] || 0));
+  } else if (dim.field === 'opportunity_probability') {
+    groups.sort((a, b) => {
+      const na = Number(a.label), nb = Number(b.label);
+      if (Number.isNaN(na) && Number.isNaN(nb)) return 0;
+      if (Number.isNaN(na)) return 1;
+      if (Number.isNaN(nb)) return -1;
+      return na - nb;
+    });
+  } else {
+    const order = ['1-10', '11-50', '51-200', '201-1000', '1001+'];
+    groups.sort((a, b) => order.indexOf(a.label) - order.indexOf(b.label));
+  }
+
+  const labels = groups.map(g => g.label);
+  const seriesMean = groups.map(g => g.mean);
+  const seriesMed = groups.map(g => g.median);
+  const seriesSum = groups.map(g => g.sum);
+  const seriesCount = groups.map(g => g.count);
+
+  const isVolume = metric === 'sum' || metric === 'count';
+  return {
+    animationDuration: 250,
+    textStyle: { fontFamily: t.font },
+    grid: { left: 72, right: 20, top: 44, bottom: 52 },
+    tooltip: {
+      ...baseTooltip(t),
+      trigger: 'axis',
+      axisPointer: { type: 'shadow' },
+      formatter: items => {
+        const g = groups[items[0].dataIndex];
+        return '<b>' + dim.field + ' = ' + g.label + '</b><br>'
+          + 'Effectif : <b>' + fmtInt(g.count) + '</b> (' + fmtPct(g.count / dim.counted, 1) + ')<br>'
+          + 'Somme : <b>' + compactNum(g.sum) + '</b> (' + fmtPct(g.sum / D.overview.sum, 1) + ')<br>'
+          + 'Moyenne : <b>' + fmtDec(g.mean, 2) + '</b><br>'
+          + 'Médiane est. : ' + fmtDec(g.median, 2) + '<br>'
+          + 'Min / Max : ' + fmtDec(g.min, 2) + ' / ' + fmtDec(g.max, 2);
+      },
+    },
+    legend: { top: 4, textStyle: { color: t.text2 } },
+    xAxis: {
+      type: 'category',
+      data: labels,
+      axisLabel: { color: t.muted, rotate: labels.length > 10 ? 35 : 0 },
+      axisLine: { lineStyle: { color: t.border } },
+    },
+    yAxis: {
+      type: 'value',
+      axisLabel: { color: t.muted, formatter: compactNum },
+      splitLine: { lineStyle: { color: t.grid } },
+    },
+    series: isVolume
+      ? [{
+          name: metric === 'sum' ? 'Montant total' : 'Nombre d\'opportunités',
+          type: 'bar',
+          data: metric === 'sum' ? seriesSum : seriesCount,
+          itemStyle: { color: t.s1, borderRadius: [4, 4, 0, 0] },
+        }]
+      : [
+          {
+            name: 'Moyenne',
+            type: 'bar',
+            data: seriesMean,
+            itemStyle: { color: t.s1, borderRadius: [4, 4, 0, 0] },
+          },
+          {
+            name: 'Médiane estimée',
+            type: 'bar',
+            data: seriesMed,
+            itemStyle: { color: t.s3, borderRadius: [4, 4, 0, 0] },
+          },
+        ],
+  };
+}
+
+function buildCategoryDistOption(t) {
+  const dim = getActiveCategoryDim();
+  const edges = dim.edges;
+  const midpoints = [];
+  for (let i = 0; i < edges.length - 1; i++) {
+    midpoints.push([edges[i], edges[i + 1]]);
+  }
+  const topGroups = [...dim.groups]
+    .filter(g => g.kind === 'value')
+    .sort((a, b) => b.count - a.count)
+    .slice(0, 6);
+  const palette = [t.s1, t.s2, t.s3, t.s4, '#eab308', '#ec4899'];
+
+  // Limite l'affichage aux tranches ayant au moins 1 observation sur les top groupes
+  let lastNonZero = 0;
+  topGroups.forEach(g => {
+    g.counts.forEach((c, idx) => { if (c > 0 && idx > lastNonZero) lastNonZero = idx; });
+  });
+  const limit = Math.min(midpoints.length, lastNonZero + 2);
+  const xLabels = midpoints.slice(0, limit).map(m => compactNum(m[0]) + '–' + compactNum(m[1]));
+
+  return {
+    animationDuration: 250,
+    textStyle: { fontFamily: t.font },
+    grid: { left: 52, right: 16, top: 44, bottom: 56 },
+    tooltip: {
+      ...baseTooltip(t),
+      trigger: 'axis',
+      valueFormatter: v => fmtDec(v, 2) + ' %',
+    },
+    legend: { top: 4, textStyle: { color: t.text2 } },
+    xAxis: {
+      type: 'category',
+      data: xLabels,
+      axisLabel: { color: t.muted, interval: Math.max(0, Math.floor(limit / 8) - 1), rotate: 20 },
+      axisLine: { lineStyle: { color: t.border } },
+    },
+    yAxis: {
+      type: 'value',
+      name: 'Part du groupe (%)',
+      nameTextStyle: { color: t.muted },
+      axisLabel: { color: t.muted, formatter: '{value} %' },
+      splitLine: { lineStyle: { color: t.grid } },
+    },
+    series: topGroups.map((g, idx) => ({
+      name: g.label,
+      type: 'line',
+      smooth: true,
+      symbol: 'none',
+      lineStyle: { width: 2, color: palette[idx % palette.length] },
+      itemStyle: { color: palette[idx % palette.length] },
+      data: g.counts.slice(0, limit).map(c => +(c * 100 / g.count).toFixed(2)),
+    })),
+  };
+}
+
+// =========================================================================
+// 5. Top valeurs fréquentes & format texte
+// =========================================================================
+function buildTopValuesOption(t) {
+  const items = D.frequencies.listed.slice(0, 25).slice().reverse();
+  return {
+    animationDuration: 250,
+    textStyle: { fontFamily: t.font },
+    grid: { left: 82, right: 24, top: 16, bottom: 28 },
+    tooltip: {
+      ...baseTooltip(t),
+      trigger: 'axis',
+      axisPointer: { type: 'shadow' },
+      formatter: p => {
+        const it = items[p[0].dataIndex];
+        return '<b>' + it.value + '</b><br>' + fmtInt(it.count) + ' occurrences ('
+          + fmtPct(it.count / D.overview.present, 3) + ')';
+      },
+    },
+    xAxis: {
+      type: 'value',
+      axisLabel: { color: t.muted, formatter: fmtInt },
+      splitLine: { lineStyle: { color: t.grid } },
+    },
+    yAxis: {
+      type: 'category',
+      data: items.map(x => x.value),
+      axisLabel: { color: t.text2, fontSize: 11 },
+      axisLine: { lineStyle: { color: t.border } },
+    },
+    series: [{
+      type: 'bar',
+      data: items.map(x => x.count),
+      itemStyle: { color: t.s1, borderRadius: [0, 3, 3, 0] },
+    }],
+  };
+}
+
+function buildStructureOption(t) {
+  const ov = D.overview;
+  const lens = D.strings.lengths.length_histogram;
+  return {
+    animationDuration: 250,
+    textStyle: { fontFamily: t.font },
+    grid: [
+      { left: 54, right: 24, top: 38, height: '38%' },
+      { left: 54, right: 24, top: '58%', bottom: 32 },
+    ],
+    tooltip: { ...baseTooltip(t), trigger: 'item' },
+    xAxis: [
+      {
+        type: 'category',
+        gridIndex: 0,
+        data: lens.map(l => l.length + ' car.'),
+        axisLabel: { color: t.muted },
+        axisLine: { lineStyle: { color: t.border } },
+      },
+      {
+        type: 'value',
+        gridIndex: 1,
+        max: ov.present,
+        axisLabel: { color: t.muted, formatter: compactNum },
+        splitLine: { lineStyle: { color: t.grid } },
+      },
+    ],
+    yAxis: [
+      {
+        type: 'value',
+        gridIndex: 0,
+        axisLabel: { color: t.muted, formatter: compactNum },
+        splitLine: { lineStyle: { color: t.grid } },
+      },
+      {
+        type: 'category',
+        gridIndex: 1,
+        data: ['Entiers (.00) vs Décimaux'],
+        axisLabel: { color: t.muted },
+        axisLine: { lineStyle: { color: t.border } },
+      },
+    ],
+    series: [
+      {
+        name: 'Longueur chaîne',
+        type: 'bar',
+        xAxisIndex: 0,
+        yAxisIndex: 0,
+        data: lens.map(l => l.count),
+        itemStyle: { color: t.s3, borderRadius: [4, 4, 0, 0] },
+        label: { show: true, position: 'top', color: t.text2, formatter: p => fmtInt(p.value) },
+      },
+      {
+        name: 'Entiers (.00)',
+        type: 'bar',
+        stack: 'dec',
+        xAxisIndex: 1,
+        yAxisIndex: 1,
+        data: [ov.integral_decimals],
+        itemStyle: { color: t.s1 },
+        label: { show: true, position: 'inside', formatter: () => 'Entiers .00 : ' + fmtPct(ov.integral_decimals / ov.present, 1) },
+      },
+      {
+        name: 'Centimes non nuls',
+        type: 'bar',
+        stack: 'dec',
+        xAxisIndex: 1,
+        yAxisIndex: 1,
+        data: [ov.fractional_decimals],
+        itemStyle: { color: t.s2 },
+        label: { show: true, position: 'inside', formatter: () => 'Centimes : ' + fmtPct(ov.fractional_decimals / ov.present, 1) },
+      },
+    ],
+  };
+}
+
+// =========================================================================
+// 6. Dérive positionnelle & Co-absence
+// =========================================================================
+function buildDriftOption(t) {
+  const slices = D.position_drift.slices;
+  const labels = slices.map(s => compactNum(s.first_record) + '–' + compactNum(s.first_record + s.records - 1));
+  const rates = slices.map(s => +(s.values * 100 / s.records).toFixed(2));
+  return {
+    animationDuration: 250,
+    textStyle: { fontFamily: t.font },
+    grid: { left: 54, right: 20, top: 38, bottom: 42 },
+    tooltip: {
+      ...baseTooltip(t),
+      trigger: 'axis',
+      formatter: items => {
+        const s = slices[items[0].dataIndex];
+        return '<b>Lignes ' + fmtInt(s.first_record) + ' à ' + fmtInt(s.first_record + s.records - 1) + '</b><br>'
+          + 'Présents : <b>' + fmtInt(s.values) + '</b> (' + fmtPct(s.values / s.records, 2) + ')<br>'
+          + 'Manquants : ' + fmtInt(s.missing);
+      },
+    },
+    xAxis: {
+      type: 'category',
+      data: labels,
+      axisLabel: { color: t.muted, rotate: 20 },
+      axisLine: { lineStyle: { color: t.border } },
+    },
+    yAxis: {
+      type: 'value',
+      min: 28,
+      max: 36,
+      axisLabel: { color: t.muted, formatter: '{value} %' },
+      splitLine: { lineStyle: { color: t.grid } },
+    },
+    series: [{
+      name: 'Taux de présence',
+      type: 'line',
+      smooth: false,
+      data: rates,
+      lineStyle: { color: t.s1, width: 2.5 },
+      itemStyle: { color: t.s1 },
+      areaStyle: { color: t.s1, opacity: 0.12 },
+      markLine: {
+        silent: true,
+        symbol: 'none',
+        lineStyle: { color: t.s2, type: 'dashed' },
+        data: [{ type: 'average', name: 'Moyenne' }],
+      },
+    }],
+  };
+}
+
+function buildMissingPatternsOption(t) {
+  const pats = D.missing.patterns.slice(0, 10).slice().reverse();
+  return {
+    animationDuration: 250,
+    textStyle: { fontFamily: t.font },
+    grid: { left: 230, right: 28, top: 20, bottom: 28 },
+    tooltip: {
+      ...baseTooltip(t),
+      trigger: 'axis',
+      axisPointer: { type: 'shadow' },
+      formatter: items => {
+        const p = pats[items[0].dataIndex];
+        return '<b>' + p.columns.join(' + ') + '</b><br>'
+          + fmtInt(p.count) + ' lignes (' + fmtPct(p.count / D.overview.records, 2) + ' du dataset)';
+      },
+    },
+    xAxis: {
+      type: 'value',
+      axisLabel: { color: t.muted, formatter: compactNum },
+      splitLine: { lineStyle: { color: t.grid } },
+    },
+    yAxis: {
+      type: 'category',
+      data: pats.map(p => p.columns.map(c => c.replace('opportunity_', 'opp.')).join(' + ')),
+      axisLabel: { color: t.text2, fontSize: 11 },
+      axisLine: { lineStyle: { color: t.border } },
+    },
+    series: [{
+      type: 'bar',
+      data: pats.map(p => p.count),
+      itemStyle: { color: t.s2, borderRadius: [0, 4, 4, 0] },
+      label: { show: true, position: 'right', color: t.muted, fontSize: 11, formatter: p => compactNum(p.value) },
+    }],
+  };
+}
+
+// =========================================================================
+// 7. Contexte temporel disponible dans le JSON (volume mensuel)
+// =========================================================================
+function buildTemporalOption(t) {
+  const seriesList = D.temporal.series;
+  const allPeriods = Array.from(
+    new Set(seriesList.flatMap(s => s.periods.map(p => p.period)))
+  ).sort();
+  const colors = {
+    opportunity_close_date: t.s2,
+    created_at: t.s1,
+    last_activity_at: t.s3,
+  };
+  return {
+    animationDuration: 250,
+    textStyle: { fontFamily: t.font },
+    grid: { left: 54, right: 20, top: 44, bottom: 72 },
+    tooltip: {
+      ...baseTooltip(t),
+      trigger: 'axis',
+      valueFormatter: v => v == null ? '–' : fmtInt(v) + ' enregistrements',
+    },
+    legend: { top: 4, textStyle: { color: t.text2 } },
+    dataZoom: [{ type: 'inside' }, { type: 'slider', bottom: 10, height: 20 }],
+    xAxis: {
+      type: 'category',
+      data: allPeriods,
+      axisLabel: { color: t.muted, interval: 5 },
+      axisLine: { lineStyle: { color: t.border } },
+    },
+    yAxis: {
+      type: 'value',
+      name: 'Volume mensuel',
+      nameTextStyle: { color: t.muted },
+      axisLabel: { color: t.muted, formatter: compactNum },
+      splitLine: { lineStyle: { color: t.grid } },
+    },
+    series: seriesList.map(s => {
+      const lookup = Object.fromEntries(s.periods.map(p => [p.period, p.count]));
+      return {
+        name: s.field,
+        type: 'line',
+        smooth: true,
+        symbol: 'none',
+        lineStyle: { width: s.field === 'opportunity_close_date' ? 2.5 : 1.7, color: colors[s.field] || t.s4 },
+        itemStyle: { color: colors[s.field] || t.s4 },
+        areaStyle: s.field === 'opportunity_close_date' ? { color: colors[s.field], opacity: 0.14 } : undefined,
+        data: allPeriods.map(p => lookup[p] ?? null),
+      };
+    }),
+  };
+}
+
+// =========================================================================
+// Tables & interactions
+// =========================================================================
+function renderDataTable(tab) {
+  const wrap = document.getElementById('data-table-wrap');
+  const total = D.overview.present;
+  if (tab === 'linear' || tab === 'log' || tab === 'equal_count') {
+    const bins = D.histograms[tab].bins;
+    let cum = 0;
+    const rows = bins.map((b, idx) => {
+      cum += b.count;
+      const w = b.to - b.from;
+      return `<tr>
+        <td class="num">${idx + 1}</td>
+        <td class="num">${fmtDec(b.from, 2)}</td>
+        <td class="num">${fmtDec(b.to, 2)}</td>
+        <td class="num">${fmtDec(w, 2)}</td>
+        <td class="num">${fmtInt(b.count)}</td>
+        <td class="num">${fmtPct(b.count / total, 2)}</td>
+        <td class="num">${fmtPct(cum / total, 2)}</td>
+      </tr>`;
+    }).join('');
+    wrap.innerHTML = `<table><thead><tr>
+      <th class="num">#</th><th class="num">De</th><th class="num">À (exclu)</th>
+      <th class="num">Largeur</th><th class="num">Effectif</th><th class="num">Part</th><th class="num">Cumul</th>
+    </tr></thead><tbody>${rows}</tbody></table>`;
+  } else if (tab === 'segments') {
+    const dim = getActiveCategoryDim();
+    const rows = dim.groups.map(g => `<tr>
+      <td>${esc(g.label)}</td>
+      <td class="num">${fmtInt(g.rows)}</td>
+      <td class="num">${fmtInt(g.count)}</td>
+      <td class="num">${fmtInt(g.missing)}</td>
+      <td class="num">${fmtDec(g.sum, 2)}</td>
+      <td class="num">${fmtDec(g.mean, 2)}</td>
+      <td class="num">${fmtDec(g.median, 2)}</td>
+      <td class="num">${fmtDec(g.min, 2)}</td>
+      <td class="num">${fmtDec(g.max, 2)}</td>
+    </tr>`).join('');
+    wrap.innerHTML = `<table><thead><tr>
+      <th>${esc(dim.field)}</th><th class="num">Lignes</th><th class="num">Montants</th>
+      <th class="num">Vides</th><th class="num">Somme</th><th class="num">Moyenne</th>
+      <th class="num">Médiane est.</th><th class="num">Min</th><th class="num">Max</th>
+    </tr></thead><tbody>${rows}</tbody></table>`;
+  } else {
+    const rows = D.frequencies.listed.map((it, idx) => `<tr>
+      <td class="num">${idx + 1}</td>
+      <td class="num">${esc(it.value)}</td>
+      <td class="num">${fmtInt(it.count)}</td>
+      <td class="num">${fmtPct(it.count / total, 3)}</td>
+    </tr>`).join('');
+    wrap.innerHTML = `<table><thead><tr>
+      <th class="num">Rang</th><th class="num">Valeur</th><th class="num">Occurrences</th><th class="num">Part</th>
+    </tr></thead><tbody>${rows}</tbody></table>`;
+  }
+}
+
+function updateSegmentMeta() {
+  const dim = getActiveCategoryDim();
+  const a = dim.association || {};
+  document.getElementById('cat-assoc-meta').textContent =
+    `Dimension : ${dim.field} · ${dim.groups.length} groupes · η² = ${fmtDec(a.eta_squared, 4)} · ε² = ${fmtDec(a.epsilon_squared, 4)} · score = ${fmtDec(a.score, 4)}`;
+}
+
+// Montage des graphiques
+const mainHistEntry = registerChart('chart-main-hist', buildMainHistOption);
+registerChart('chart-mini-linear', t => buildMiniCustomHist(t, 'linear', t.s1, false));
+registerChart('chart-mini-log', t => buildMiniCustomHist(t, 'log', t.s3, true));
+registerChart('chart-mini-equal', buildMiniEqualCount);
+registerChart('chart-quantiles', buildQuantileComparisonOption);
+const catBarEntry = registerChart('chart-cat-bar', buildCategoryBarOption);
+const catDistEntry = registerChart('chart-cat-dist', buildCategoryDistOption);
+registerChart('chart-top-values', buildTopValuesOption);
+registerChart('chart-structure', buildStructureOption);
+registerChart('chart-drift', buildDriftOption);
+registerChart('chart-missing', buildMissingPatternsOption);
+registerChart('chart-temporal', buildTemporalOption);
+
+// Contrôles histogramme principal
+function syncHistControls() {
+  document.querySelectorAll('[data-hist-mode]').forEach(b => {
+    b.classList.toggle('active', b.dataset.histMode === histState.mode);
+  });
+  document.getElementById('eq-view-wrap').style.display = histState.mode === 'equal_count' ? 'inline-flex' : 'none';
+  document.getElementById('btn-cumul').setAttribute('aria-pressed', String(histState.cumul));
+  document.getElementById('btn-markers').setAttribute('aria-pressed', String(histState.markers));
+  document.getElementById('btn-ylog').setAttribute('aria-pressed', String(histState.yScale === 'log'));
+  document.querySelectorAll('[data-eq-view]').forEach(b => {
+    b.classList.toggle('active', b.dataset.eqView === histState.eqView);
+  });
+}
+
+document.querySelectorAll('[data-hist-mode]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    histState.mode = btn.dataset.histMode;
+    syncHistControls();
+    refreshChart(mainHistEntry);
+  });
+});
+document.querySelectorAll('[data-eq-view]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    histState.eqView = btn.dataset.eqView;
+    syncHistControls();
+    refreshChart(mainHistEntry);
+  });
+});
+document.getElementById('hist-bins').addEventListener('change', e => {
+  histState.bins = Number(e.target.value);
+  refreshChart(mainHistEntry);
+});
+document.getElementById('btn-ylog').addEventListener('click', () => {
+  histState.yScale = histState.yScale === 'log' ? 'value' : 'log';
+  syncHistControls();
+  refreshChart(mainHistEntry);
+});
+document.getElementById('btn-cumul').addEventListener('click', () => {
+  histState.cumul = !histState.cumul;
+  syncHistControls();
+  refreshChart(mainHistEntry);
+});
+document.getElementById('btn-markers').addEventListener('click', () => {
+  histState.markers = !histState.markers;
+  syncHistControls();
+  refreshChart(mainHistEntry);
+});
+
+// Contrôles segments
+document.getElementById('cat-dim').addEventListener('change', e => {
+  catState.idx = Number(e.target.value);
+  updateSegmentMeta();
+  refreshChart(catBarEntry);
+  refreshChart(catDistEntry);
+  if (document.querySelector('[data-table-tab].active')?.dataset.tableTab === 'segments') {
+    renderDataTable('segments');
+  }
+});
+document.getElementById('cat-metric').addEventListener('change', e => {
+  catState.metric = e.target.value;
+  refreshChart(catBarEntry);
+});
+
+// Contrôles tableaux
+document.querySelectorAll('[data-table-tab]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('[data-table-tab]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderDataTable(btn.dataset.tableTab);
+  });
+});
+
+syncHistControls();
+updateSegmentMeta();
+renderDataTable('linear');
+
+</script>
+</body>
+</html>

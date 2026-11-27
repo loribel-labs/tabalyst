@@ -11,14 +11,18 @@ import math
 import random
 import string
 from datetime import date, datetime, timedelta
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 from typing import Any
 
 from tabalyst.errors import ConfigurationError
 from tabalyst.generate_definition import MONTHS
-from tabalyst.generate_draws import truncated_lognormal
+from tabalyst.generate_draws import truncated_lognormal, truncated_normal
 from tabalyst.generate_insurance import InsuranceProvider
 from tabalyst.generate_references import CommonProvider, CommonReferences
+
+# The golden ratio conjugate: its multiples modulo 1 spread over [0, 1) with the
+# smallest gaps a sequence can keep, so `allocation: proportional` needs no memory.
+GOLDEN_STEP = (math.sqrt(5) - 1) / 2
 
 
 def _stream(seed: int, dataset: str, column: str, operation: str) -> random.Random:
@@ -71,6 +75,41 @@ def _weekday(picked: date, lower: date, upper: date) -> date:
     return picked
 
 
+def _weekend(picked: date, shares: dict, draw: float, lower: date, upper: date) -> date:
+    """Keep a Saturday or a Sunday for its share of the dates, else move it like `weekdays`.
+
+    A day holds 1/7 of uniform dates, so a draw on it stays with probability 7 times its
+    share; the dates moved go to the Friday or the Monday next to them.
+    """
+    day = {5: "saturday", 6: "sunday"}.get(picked.weekday())
+    if day is None or draw < 7 * shares.get(day, 1 / 7):
+        return picked
+    return _weekday(picked, lower, upper)
+
+
+def _matches(when: dict, row: dict[str, str]) -> bool:
+    """Whether a row meets every condition of a `by_condition` rule; an empty value meets none."""
+    for column, condition in when.items():
+        value = row[column]
+        if not value:
+            return False
+        if isinstance(condition, str):
+            if value != condition:
+                return False
+        elif isinstance(condition, list):
+            if value not in condition:
+                return False
+        else:
+            try:
+                number = Decimal(value)
+            except InvalidOperation:
+                return False
+            if ("min" in condition and number < Decimal(str(condition["min"]))
+                    or "max" in condition and number > Decimal(str(condition["max"]))):
+                return False
+    return True
+
+
 def _after(generator: dict, source: str, as_of_date: str, timestamp: bool) -> dict:
     """Raise the lower bound of a date to the source date; past `max`, the source wins.
 
@@ -83,7 +122,7 @@ def _after(generator: dict, source: str, as_of_date: str, timestamp: bool) -> di
 
 
 def _value(kind: str, config: dict, index: int, rng: random.Random,
-           as_of_date: str) -> str:
+           as_of_date: str, weekend_rng: random.Random | None = None) -> str:
     if kind == "constant":
         value = config["value"]
         return str(value).lower() if type(value) is bool else str(value)
@@ -94,7 +133,12 @@ def _value(kind: str, config: dict, index: int, rng: random.Random,
         weights = config["weights"]
         return rng.choices(list(weights), weights=list(weights.values()), k=1)[0]
     if kind == "integer":
-        return str(rng.randint(config["min"], config["max"]))
+        lower, upper = config["min"], config["max"]
+        if config.get("distribution", "uniform") == "normal":
+            # Half a unit beyond each bound, so the bounds weigh as much as the values within.
+            drawn = truncated_normal(rng, config["mean"], config["sigma"], lower - 0.5, upper + 0.5)
+            return str(min(max(round(drawn), lower), upper))
+        return str(rng.randint(lower, upper))
     if kind == "decimal":
         scale = config.get("scale", 2)
         factor = 10 ** scale
@@ -127,6 +171,10 @@ def _value(kind: str, config: dict, index: int, rng: random.Random,
             picked_date = date_lower + timedelta(days=_offset(rng, span, config.get("growth"), 1))
         if config.get("weekdays"):
             picked_date = _weekday(picked_date, date_lower, date_upper)
+        if "weekend" in config:
+            assert weekend_rng is not None
+            picked_date = _weekend(picked_date, config["weekend"], weekend_rng.random(),
+                                   date_lower, date_upper)
         return picked_date.strftime(config["format"]) if "format" in config else picked_date.isoformat()
     if kind == "text":
         alphabet = string.ascii_letters + string.digits
@@ -229,6 +277,19 @@ def generate_rows(dataset: str, columns: list[dict], count: int, seed: int,
         column["name"]: _stream(seed, dataset, column["name"], "round")
         for column in columns if "round_to" in column["generate"]
     }
+    # A stream of its own, so that keeping some weekend days never shifts the dates drawn.
+    weekends = {
+        column["name"]: _stream(seed, dataset, column["name"], "weekend")
+        for column in columns if "weekend" in column["generate"]
+    }
+    # Ordered rules merged once with their generator; the first match wins over `by_case`.
+    condition_generators = {
+        column["name"]: [
+            (rule["when"], column["generate"] | {key: value for key, value in rule.items() if key != "when"})
+            for rule in column["generate"]["by_condition"]
+        ]
+        for column in columns if "by_condition" in column["generate"]
+    }
     # Each case merged once with its generator; a value without a case keeps the declared one.
     case_generators = {
         column["name"]: {
@@ -246,6 +307,12 @@ def generate_rows(dataset: str, columns: list[dict], count: int, seed: int,
     group_streams = {
         c["generate"]["group"]: _stream(seed, dataset, c["generate"]["group"], "common")
         for c in columns if c["generate"]["kind"] == "common"
+    }
+    # The start of the low-discrepancy sequence of each proportional address group.
+    allocations = {
+        c["generate"]["group"]: _stream(seed, dataset, c["generate"]["group"], "allocation").random()
+        for c in columns
+        if c["generate"]["kind"] == "common" and c["generate"].get("allocation") == "proportional"
     }
     insurance_streams = {
         c["generate"]["group"]: _stream(seed, dataset, c["generate"]["group"], "insurance")
@@ -281,7 +348,11 @@ def generate_rows(dataset: str, columns: list[dict], count: int, seed: int,
             value_rng, missing_rng = streams[name]
             generator = column["generate"]
             kind = generator["kind"]
-            if name in case_generators:
+            matched = next((rule for when, rule in condition_generators.get(name, ())
+                            if _matches(when, row)), None)
+            if matched is not None:
+                generator = matched
+            elif name in case_generators:
                 generator = case_generators[name].get(row[generator["by_case"]["from"]], generator)
             if "after" in generator and row[generator["after"]]:
                 generator = _after(generator, row[generator["after"]], as_of_date, kind == "datetime")
@@ -293,7 +364,17 @@ def generate_rows(dataset: str, columns: list[dict], count: int, seed: int,
                     args = (generator, row, group_streams[group]) if provider == "contact" else (
                         generator, group_streams[group]
                     )
-                    group_values[group] = method(*args)
+                    if provider == "person" and "language" in generator:
+                        assert common is not None
+                        group_values[group] = common.person(
+                            generator, group_streams[group], row[generator["language"]],
+                        )
+                    elif group in allocations:
+                        assert common is not None
+                        share = (allocations[group] + index * GOLDEN_STEP) % 1
+                        group_values[group] = common.address(generator, group_streams[group], share)
+                    else:
+                        group_values[group] = method(*args)
                 value = group_values[group][generator["field"]]
             elif kind == "insurance":
                 assert insurance is not None
@@ -322,7 +403,7 @@ def generate_rows(dataset: str, columns: list[dict], count: int, seed: int,
                 else:
                     value = ""
             else:
-                value = _value(kind, generator, index, value_rng, as_of_date)
+                value = _value(kind, generator, index, value_rng, as_of_date, weekends.get(name))
                 if kind == "decimal" and "by_month" in generator:
                     value = _by_month(value, generator, row[generator["by_month"]["from"]])
                 if kind == "decimal" and "by_value" in generator:

@@ -26,7 +26,7 @@ from tabalyst.generate_service import (
 )
 
 PACKAGE = Path(str(files("tabalyst").joinpath("generate_examples", "crm")))
-BASELINE_CSV_SHA256 = "bb99a3736d762a03f7b1be81781df404d454a55e783eaed01cf4f4b4e203dfcf"
+BASELINE_CSV_SHA256 = "97c4d1fb69ca2238bf2140beab20dfa1783af7d46927be56a4429cc5e388a056"
 
 
 def test_package_matches_v1_scenario_at_same_seed_and_volume(tmp_path: Path) -> None:

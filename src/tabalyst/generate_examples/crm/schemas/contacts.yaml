@@ -7,28 +7,76 @@ columns:
     width: 6
 - name: first_name
   type: string
+  depends_on:
+  - person_language
   generate:
     kind: provider
     group: person
     field: first_name
-    profile: mixed
+    language: person_language
     name: common.person
 - name: family_name
   type: string
+  depends_on:
+  - person_language
   generate:
     kind: provider
     group: person
     field: family_name
-    profile: mixed
+    language: person_language
     name: common.person
 - name: person_language
   type: string
+  depends_on:
+  - province_code
   generate:
-    kind: provider
-    group: person
-    field: language
-    profile: mixed
-    name: common.person
+    kind: choice
+    weights:
+      en: 97
+      fr: 3
+    by_case:
+      from: province_code
+      cases:
+        QC:
+          weights:
+            fr: 65
+            en: 35
+        'ON':
+          weights:
+            fr: 20
+            en: 80
+        NB:
+          weights:
+            fr: 6
+            en: 94
+        MB:
+          weights:
+            fr: 4
+            en: 96
+        YT:
+          weights:
+            fr: 4
+            en: 96
+        AB:
+          weights:
+            fr: 2
+            en: 98
+        BC:
+          weights:
+            fr: 2
+            en: 98
+        SK:
+          weights:
+            fr: 2
+            en: 98
+        NL:
+          weights:
+            fr: 1
+            en: 99
+        NU:
+          weights:
+            fr: 1
+            en: 99
 - name: company_id
   type: string
   generate:
@@ -128,14 +176,60 @@ columns:
       Executive: 10
 - name: lead_source
   type: string
+  depends_on:
+  - company_size
   generate:
     kind: choice
     weights:
-      Website: 33
-      Referral: 27
-      Event: 16
-      Partner: 14
+      Website: 24
+      Organic Search: 14
+      Referral: 13
+      Paid Search: 10
       Outbound: 10
+      Event: 8
+      Partner: 7
+      LinkedIn: 6
+      Webinar: 5
+      Trade Show: 3
+    by_case:
+      from: company_size
+      cases:
+        1-10:
+          weights:
+            Website: 30
+            Organic Search: 20
+            Referral: 18
+            Paid Search: 14
+            LinkedIn: 6
+            Outbound: 4
+            Event: 3
+            Partner: 2
+            Webinar: 2
+            Trade Show: 1
+        201-1000:
+          weights:
+            Outbound: 18
+            Website: 16
+            Event: 12
+            Partner: 11
+            Referral: 10
+            Organic Search: 9
+            LinkedIn: 8
+            Webinar: 7
+            Trade Show: 5
+            Paid Search: 4
+        1001+:
+          weights:
+            Outbound: 24
+            Partner: 16
+            Event: 14
+            Trade Show: 10
+            Referral: 9
+            Website: 9
+            LinkedIn: 8
+            Webinar: 5
+            Organic Search: 3
+            Paid Search: 2
 - name: lifecycle_stage
   type: string
   depends_on:
@@ -188,65 +282,54 @@ columns:
   type: string
   depends_on:
   - province_code
+  - city
+  - opportunity_amount
   generate:
     kind: choice
     weights:
-      Alex Chen: 1
-      Morgan Lee: 1
       Sam Patel: 1
-      Taylor Roy: 1
-      Jordan Tremblay: 1
-    by_case:
-      from: province_code
-      cases:
-        QC:
-          weights:
-            Jordan Tremblay: 2
-            Taylor Roy: 2
-            Morgan Lee: 1
-        'ON':
-          weights:
-            Alex Chen: 3
-            Morgan Lee: 1
-        AB:
-          weights:
-            Sam Patel: 1
-        BC:
-          weights:
-            Sam Patel: 1
-        SK:
-          weights:
-            Sam Patel: 1
-        MB:
-          weights:
-            Sam Patel: 1
-        NT:
-          weights:
-            Sam Patel: 1
-        NU:
-          weights:
-            Sam Patel: 1
-        YT:
-          weights:
-            Sam Patel: 1
-        NB:
-          weights:
-            Alex Chen: 1
-        NS:
-          weights:
-            Alex Chen: 1
-        NL:
-          weights:
-            Alex Chen: 1
-        PE:
-          weights:
-            Alex Chen: 1
+    by_condition:
+    - when:
+        opportunity_amount:
+          min: 75000
+      weights:
+        Avery Bouchard: 1
+        Riley Thompson: 1
+    - when:
+        city: Montréal
+      weights:
+        Jordan Tremblay: 1
+        Camille Gagnon: 1
+    - when:
+        city: Toronto
+      weights:
+        Alex Chen: 1
+        Priya Sharma: 1
+    - when:
+        province_code: QC
+      weights:
+        Taylor Roy: 14
+        Morgan Lee: 13
+        Maxime Côté: 12
+        Émilie Lavoie: 11
+        Olivier Pelletier: 10
+        Sophie Bergeron: 10
+        Gabriel Leblanc: 9
+        Julie Fortin: 8
+        Mathieu Gauthier: 7
+        Isabelle Morin: 6
+    - when:
+        province_code: 'ON'
+      weights:
+        Ryan Mitchell: 3
+        Emma Wilson: 2
+        Kevin Nguyen: 2
   missing: 0.01
 - name: marketing_opt_in
   type: boolean
   generate:
     kind: boolean
-    true_share: 0.35
+    true_share: 0.3
 - name: created_at
   type: date
   generate:
@@ -334,24 +417,37 @@ columns:
     kind: integer
     min: 0
     max: 100
+    distribution: normal
+    mean: 50
+    sigma: 20
     by_case:
       from: opportunity_stage
       cases:
         Discovery:
           min: 10
           max: 25
+          mean: 17
+          sigma: 4
         Proposal:
           min: 30
           max: 50
+          mean: 40
+          sigma: 5
         Negotiation:
           min: 60
           max: 85
+          mean: 72
+          sigma: 6
         Closed Won:
           min: 100
           max: 100
+          mean: 100
+          sigma: 1
         Closed Lost:
           min: 0
           max: 0
+          mean: 0
+          sigma: 1
   missing: 0.03
 - name: opportunity_close_date
   type: date
@@ -364,6 +460,9 @@ columns:
     min: '2024-01-01'
     max: '2027-09-30'
     after: created_at
+    weekend:
+      saturday: 0.03
+      sunday: 0.012
     by_case:
       from: opportunity_stage
       cases:

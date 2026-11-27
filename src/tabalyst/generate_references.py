@@ -134,9 +134,16 @@ class CommonProvider:
         self.refs = refs
         self.used_emails: set[str] = set()
 
-    def person(self, config: dict, rng: random.Random) -> dict[str, str]:
-        profile = config.get("profile", "mixed")
-        language = rng.choice(("fr", "en")) if profile == "mixed" else profile
+    def person(self, config: dict, rng: random.Random, language: str | None = None) -> dict[str, str]:
+        """A person; `language` (read from the column `config["language"]`) replaces the profile.
+
+        Raises ConfigurationError when that column holds anything but `fr` or `en`.
+        """
+        if language is None:
+            profile = config.get("profile", "mixed")
+            language = rng.choice(("fr", "en")) if profile == "mixed" else profile
+        elif language not in {"fr", "en"}:
+            raise ConfigurationError(f"A person language must be fr or en, not {language!r}")
         first = self.refs.select(
             f"people/first_names_{'fr_qc' if language == 'fr' else 'en_ca'}.csv", rng,
         )
@@ -152,11 +159,40 @@ class CommonProvider:
                 "M." if language == "fr" else "Ms" if first["sex"] == "F" else "Mr",
                 "language": language}
 
-    def address(self, config: dict, rng: random.Random) -> dict[str, str]:
-        province = self.refs.select("geography/provinces_ca.csv", rng, **(
-            {"province_code": config["province"]} if "province" in config else {}
-        ))
-        city = self.refs.select("geography/cities_ca.csv", rng, province_code=province["province_code"])
+    def _allocated(self, config: dict, share: float) -> tuple[dict[str, str], dict[str, str]]:
+        """The province and city at `share` of their joint weights, each city a contiguous span.
+
+        Fed with evenly spread shares, the cities receive rows in proportion to their weight
+        within their province, times the weight of the province, without sampling noise.
+        """
+        provinces = [row for row in self.refs.tables["geography/provinces_ca.csv"]
+                     if "province" not in config or row["province_code"] == config["province"]]
+        total = sum(int(row["weight"]) for row in provinces)
+        position = share * total
+        for province in provinces:
+            cities = [row for row in self.refs.tables["geography/cities_ca.csv"]
+                      if row["province_code"] == province["province_code"]]
+            weight = int(province["weight"])
+            if position >= weight and province is not provinces[-1]:
+                position -= weight
+                continue
+            inner = min(position / weight, 1.0) * sum(int(row["weight"]) for row in cities)
+            for city in cities:
+                if inner < int(city["weight"]):
+                    return province, city
+                inner -= int(city["weight"])
+            return province, cities[-1]
+        raise ConfigurationError("No Generate province matches the address")
+
+    def address(self, config: dict, rng: random.Random, share: float | None = None) -> dict[str, str]:
+        """An address; with `share`, its province and city come from `_allocated`, not from `rng`."""
+        if share is None:
+            province = self.refs.select("geography/provinces_ca.csv", rng, **(
+                {"province_code": config["province"]} if "province" in config else {}
+            ))
+            city = self.refs.select("geography/cities_ca.csv", rng, province_code=province["province_code"])
+        else:
+            province, city = self._allocated(config, share)
         profile = config.get("profile", "mixed")
         language = (rng.choice(("fr", "en")) if city["language_profile"] in {"bilingual", "multilingual"}
                     else city["language_profile"]) if profile == "mixed" else profile

@@ -51,32 +51,39 @@ MONTHS = ("january", "february", "march", "april", "may", "june", "july",
           "august", "september", "october", "november", "december")
 MAX_MONTH_FACTOR = 10
 DISTRIBUTIONS = {"uniform", "lognormal"}
+INTEGER_DISTRIBUTIONS = {"uniform", "normal"}
 MAX_SIGMA = 5
 MAX_GROWTH = 10
 MAX_CASES = 256
+MAX_CONDITIONS = 64
+# A day of the week holds 1/7 of uniform dates: `weekend` can only keep fewer.
+MAX_WEEKEND_SHARE = 1 / 7
+ALLOCATIONS = {"random", "proportional"}
 # What a `by_case` entry may replace, by generator kind.
 CASE_KEYS = {
-    "choice": {"weights"}, "integer": {"min", "max"}, "decimal": {"min", "max"},
+    "choice": {"weights"}, "integer": {"min", "max", "mean", "sigma"}, "decimal": {"min", "max"},
     "date": {"min", "max"}, "datetime": {"min", "max"},
 }
 # The options that read another column: a `by_case` entry is checked without them.
-ROW_OPTIONS = {"by_case", "by_month", "by_value", "after"}
+ROW_OPTIONS = {"by_case", "by_condition", "by_month", "by_value", "after"}
 GENERATOR_KEYS = {
     "constant": {"value"},
     "sequence": {"prefix", "width", "start"},
-    "choice": {"weights", "by_case"},
-    "integer": {"min", "max", "by_case"},
+    "choice": {"weights", "by_case", "by_condition"},
+    "integer": {"min", "max", "distribution", "mean", "sigma", "by_case", "by_condition"},
     "decimal": {"min", "max", "scale", "by_month", "by_value", "distribution", "median", "sigma",
-                "round_to", "by_case"},
+                "round_to", "by_case", "by_condition"},
     "boolean": {"true_share"},
-    "date": {"min", "max", "format", "by_case", "after", "growth", "weekdays"},
-    "datetime": {"min", "max", "format", "by_case", "after", "growth", "weekdays"},
+    "date": {"min", "max", "format", "by_case", "by_condition", "after", "growth", "weekdays",
+             "weekend"},
+    "datetime": {"min", "max", "format", "by_case", "by_condition", "after", "growth", "weekdays",
+                 "weekend"},
     "text": {"length"},
     "reference": {"entity", "field"},
     "relative_date": {"from", "offset", "format"},
     "conditional": {"from", "cases", "default"},
     "common": {"provider", "field", "group", "profile", "province", "first", "last",
-               "unit_probability", "direction_probability", "language"},
+               "unit_probability", "direction_probability", "language", "allocation"},
     "insurance": {"field", "group"},
 }
 
@@ -219,6 +226,72 @@ def _distribution(source: Path, generator: dict, lower: float, upper: float) -> 
         _fail(source, generator, f"decimal lognormal requires a sigma above 0 and at most {MAX_SIGMA}")
 
 
+def _integer_distribution(source: Path, generator: dict, lower: float, upper: float) -> None:
+    """Check the draw of an integer: `mean` and `sigma` belong to `normal` only."""
+    distribution = generator.get("distribution", "uniform")
+    if distribution not in INTEGER_DISTRIBUTIONS:
+        _fail(source, generator, "integer.distribution must be uniform or normal")
+    if distribution == "uniform":
+        if "mean" in generator or "sigma" in generator:
+            _fail(source, generator, "integer.mean and integer.sigma require distribution normal")
+        return
+    mean, sigma = generator.get("mean"), generator.get("sigma")
+    if not _bounded_number(mean) or not lower <= mean <= upper:
+        _fail(source, generator, "integer normal requires a mean from min to max")
+    if not _bounded_number(sigma) or sigma <= 0:
+        _fail(source, generator, "integer normal requires a sigma above 0")
+
+
+def _weekend(source: Path, generator: dict, kind: str) -> None:
+    """Check the shares of the dates kept on a Saturday and on a Sunday."""
+    weekend = _mapping(source, generator["weekend"], f"{kind}.weekend", {"saturday", "sunday"})
+    if not weekend or any(not _bounded_number(share) or not 0 <= share <= MAX_WEEKEND_SHARE
+                          for share in weekend.values()):
+        _fail(source, weekend, f"{kind}.weekend requires saturday or sunday shares from 0 to 1/7")
+    if "weekdays" in generator:
+        _fail(source, generator, f"{kind}.weekend and {kind}.weekdays cannot be combined")
+
+
+def _condition_value(value: object) -> bool:
+    """A condition is a value, a list of values, or a numeric range with `min` or `max`."""
+    if isinstance(value, str):
+        return bool(value)
+    if isinstance(value, list):
+        return bool(value) and all(isinstance(item, str) and item for item in value)
+    if isinstance(value, dict):
+        return (bool(value) and set(value) <= {"min", "max"}
+                and all(_bounded_number(bound) for bound in value.values())
+                and value.get("min", -MAX_NUMBER) <= value.get("max", MAX_NUMBER))
+    return False
+
+
+def _by_condition(source: Path, item: dict, dependencies: list, where: str) -> None:
+    """Check `by_condition`: ordered rules whose first match replaces some parameters.
+
+    Each rule is validated as a column of its own, like a `by_case` entry, and every
+    column a rule reads must be declared in `depends_on`.
+    """
+    generator = item["generate"]
+    kind = generator["kind"]
+    rules = _list(source, generator["by_condition"], f"{kind}.by_condition", MAX_CONDITIONS,
+                  nonempty=True)
+    base = {key: value for key, value in generator.items() if key not in ROW_OPTIONS}
+    for number, rule in enumerate(rules, 1):
+        rule = _mapping(source, rule, f"{kind}.by_condition[{number}]", {"when"} | CASE_KEYS[kind])
+        when = rule.get("when")
+        if (not isinstance(when, dict) or not when or len(when) > 8
+                or any(not _condition_value(value) for value in when.values())):
+            _fail(source, rule, f"{kind}.by_condition[{number}].when requires 1 to 8 columns, "
+                  "each with a value, a list of values or a min/max range")
+        if not set(when) <= set(dependencies):
+            _fail(source, when, f"{kind}.by_condition[{number}].when columns must be declared in depends_on")
+        override = {key: value for key, value in rule.items() if key != "when"}
+        if not override:
+            _fail(source, rule, f"{kind}.by_condition[{number}] changes nothing")
+        alone = {"name": item["name"], "type": item["type"], "generate": base | override}
+        _columns(source, [alone], f"{where}.by_condition[{number}]")
+
+
 def _probability(value: object) -> bool:
     return _bounded_number(value) and 0 <= value <= 1
 
@@ -323,6 +396,7 @@ def _columns(source: Path, value: Any, where: str) -> None:
             "first", "last", "language", "unit_probability", "direction_probability",
             "by_month", "distribution", "median", "sigma", "round_to",
             "by_case", "by_value", "after", "growth", "weekdays", "true_share",
+            "mean", "weekend", "by_condition", "allocation",
         })
         kind = generator.get("kind")
         if not isinstance(kind, str) or kind not in KINDS:
@@ -339,7 +413,7 @@ def _columns(source: Path, value: Any, where: str) -> None:
             _id(source, generator.get("group"), "common.group")
             if item["type"] != "string":
                 _fail(source, generator, "common fields require string type")
-            permitted = {"person": {"profile"}, "address": {"profile", "province", "unit_probability", "direction_probability", "language"},
+            permitted = {"person": {"profile", "language"}, "address": {"profile", "province", "unit_probability", "direction_probability", "language", "allocation"},
                          "contact": {"first", "last", "province", "language"}}[provider]
             if set(generator) - {"kind", "provider", "field", "group"} - permitted:
                 _fail(source, generator, "common provider has invalid parameters")
@@ -350,10 +424,15 @@ def _columns(source: Path, value: Any, where: str) -> None:
                 generator["province"] not in {"QC", "ON", "BC", "AB", "NB", "NS", "MB", "SK", "NL", "PE", "YT", "NT", "NU"}
             ):
                 _fail(source, generator, "common address province is unknown")
+            if "allocation" in generator and generator["allocation"] not in ALLOCATIONS:
+                _fail(source, generator, "common.allocation must be random or proportional")
             for probability in ("unit_probability", "direction_probability"):
                 if probability in generator and (type(generator[probability]) not in (int, float)
                     or not math.isfinite(generator[probability]) or not 0 <= generator[probability] <= 1):
                     _fail(source, generator, f"common.{probability} must be from 0 to 1")
+            if provider == "person" and "language" in generator and (
+                    not isinstance(generator["language"], str) or "profile" in generator):
+                _fail(source, generator, "common person language must name a column, without profile")
             if provider == "contact" and (any(not isinstance(generator.get(key), str) for key in ("first", "last", "province"))):
                 _fail(source, generator, "common contact needs first, last and province columns")
         if kind == "insurance":
@@ -389,6 +468,8 @@ def _columns(source: Path, value: Any, where: str) -> None:
                 _fail(source, generator, f"{kind} requires min <= max")
             if kind == "integer" and (type(lower) is not int or type(upper) is not int):
                 _fail(source, generator, "integer bounds must be integers")
+            if kind == "integer":
+                _integer_distribution(source, generator, lower, upper)
             if kind == "decimal":
                 scale = generator.get("scale", 2)
                 if type(scale) is not int or not 0 <= scale <= 9:
@@ -427,6 +508,8 @@ def _columns(source: Path, value: Any, where: str) -> None:
                 _fail(source, generator, f"{kind}.growth must be above 0 and at most {MAX_GROWTH}")
             if "weekdays" in generator and generator["weekdays"] is not True:
                 _fail(source, generator, f"{kind}.weekdays must be true when present")
+            if "weekend" in generator:
+                _weekend(source, generator, kind)
             if "after" in generator and not isinstance(generator["after"], str):
                 _fail(source, generator, f"{kind}.after must name a column")
         if kind == "boolean" and "true_share" in generator and (
@@ -479,6 +562,9 @@ def _columns(source: Path, value: Any, where: str) -> None:
             not {generator[key] for key in ("first", "last", "province", "language") if key in generator}.issubset(dependencies)
         ):
             _fail(source, generator, "common contact inputs must be declared in depends_on")
+        if kind == "common" and generator["provider"] == "person" and "language" in generator and (
+                generator["language"] not in dependencies):
+            _fail(source, generator, "common person language must be declared in depends_on")
         if kind in {"relative_date", "conditional"} and generator["from"] not in dependencies:
             _fail(source, generator, f"{kind}.from must be declared in depends_on")
         if kind == "decimal" and "by_month" in generator and generator["by_month"]["from"] not in dependencies:
@@ -489,6 +575,8 @@ def _columns(source: Path, value: Any, where: str) -> None:
             _fail(source, generator, f"{kind}.after must be declared in depends_on")
         if "by_case" in generator:
             _by_case(source, item, dependencies, f"{where}.{name}")
+        if "by_condition" in generator:
+            _by_condition(source, item, dependencies, f"{where}.{name}")
         missing = item.get("missing")
         if missing is not None and (type(missing) not in (float, int)
                                     or not math.isfinite(missing) or not 0 <= missing <= 1):
@@ -533,6 +621,9 @@ def _columns(source: Path, value: Any, where: str) -> None:
                     continue
                 if generator[key] not in by_name or by_name[generator[key]]["type"] != "string":
                     _fail(source, generator, "common contact needs declared string input columns")
+        if generator["provider"] == "person" and "language" in generator and (
+                generator["language"] not in by_name or by_name[generator["language"]]["type"] != "string"):
+            _fail(source, generator, "common person language needs a declared string column")
 
     for item in columns:
         generator = item["generate"]
