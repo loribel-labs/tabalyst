@@ -302,13 +302,13 @@ def _find_cat(relations, col_ids: dict[str, str], cat: str, col: str, feature: s
 
 @contract("2")
 def test_report_format_revision_is_7_and_schema_includes_relations(tmp_path: Path) -> None:
-    """ReportProfile emits format_revision 8 (bumped after date_stats took 7) and DatasetProfile.relations."""
+    """ReportProfile emits format_revision 9 (>= 8 for DatasetProfile.relations) and passes schema."""
     jsonschema = pytest.importorskip("jsonschema")
     rows = ["Mr,Male" if i % 2 == 0 else "Ms,Female" for i in range(120)]
     _, profile = _build_profile_with_deep(tmp_path, "title,gender", rows)
 
-    assert FORMAT_REVISION == 8
-    assert profile.format_revision == 8
+    assert FORMAT_REVISION == 9
+    assert profile.format_revision == 9
     rel = profile.report.datasets[0].relations
     assert rel is not None
     assert rel.status == "complete"

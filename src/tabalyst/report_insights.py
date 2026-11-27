@@ -1523,15 +1523,21 @@ def _is_form(text: str) -> bool:
     return mask(text) == text
 
 
+def is_valid_forms_result(result: FormsResult) -> bool:
+    """Whether ``result`` lists only valid masks and allowed detector classes."""
+    classes = result.classes
+    if not all(_is_form(item.form) for item in result.listed):
+        return False
+    allowed = _CLASSES.get(classes.detector, ()) if classes is not None else ()
+    return classes is None or all(item.form in allowed for item in classes.listed)
+
+
 def _forms_card(
     base: str, display: str, fields: list[str], result: FormsResult
 ) -> InsightCard | None:
+    if not is_valid_forms_result(result):
+        return None
     classes = result.classes
-    if not all(_is_form(item.form) for item in result.listed):
-        return None
-    allowed = _CLASSES.get(classes.detector, ()) if classes is not None else ()
-    if classes is not None and not all(item.form in allowed for item in classes.listed):
-        return None
     facts = [
         InsightFact(label="Values", value=_count(result.values)),
         InsightFact(

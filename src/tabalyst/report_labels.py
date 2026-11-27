@@ -1063,3 +1063,69 @@ UNIQUENESS_ACCURACY = {
     "estimated": "estimated",
     "limited": "limited",
 }
+
+# Closed labels for DatasetInsightsSummary codes (contract docs/dev/report/insights-section.md).
+INSIGHT_FAMILY_LABELS = {
+    "measures": "Values with a unit",
+    "shape": "Shape of the numbers",
+    "parts": "Parts of the dates",
+    "residuals": "Values left out",
+    "duplicates": "Repeated values",
+    "categories": "Numbers by category",
+    "drift": "Drift along the file",
+    "missing": "Missing together",
+    "structure": "Structure of the JSON",
+    "texts": "Long texts",
+    "forms": "Sensitive columns without a value",
+}
+INSIGHT_METRIC_LABELS = {
+    "missing_record_share": "Records with missing values",
+    "variant_share": "Non-dominant structure share",
+    "epsilon_squared": "Variance explained (ε²)",
+    "eta_squared": "Variance explained (η²)",
+    "undefined": "Association undefined",
+    "cramers_v": "Drift association (Cramér's V)",
+    "outlier_share": "Tukey outliers (1.5× IQR)",
+    "residual_share": "Largest residual share",
+    "redundant_share": "Redundant value share",
+    "unparsed_or_mixed_share": "Ambiguous / unparsed share",
+    "invalid_or_ambiguous_share": "Invalid / ambiguous dates",
+    "multiline_or_digit_share": "Multiline / digit share",
+    "mask_diversity": "Non-dominant mask share",
+    "array_variation": "Array length / empty variation",
+}
+
+
+def format_insight_metric(
+    metric_code: str,
+    metric_value: float,
+    count: int,
+    secondary_count: int | None,
+) -> tuple[str, str]:
+    """Format a closed insight summary metric code into ``(value_text, detail_text)``."""
+    if metric_code == "undefined":
+        value_text = "–"
+    elif metric_code == "cramers_v":
+        value_text = f"{metric_value:.3f}"
+    else:
+        value_text = f"{metric_value * 100:.1f}%"
+
+    if secondary_count is None:
+        detail_text = f"{count:,}"
+    elif metric_code in ("epsilon_squared", "eta_squared", "undefined"):
+        detail_text = f"{secondary_count:,} groups · {count:,} rows"
+    elif metric_code == "cramers_v":
+        detail_text = (
+            f"{secondary_count:,} missing of {count:,}"
+            if secondary_count > 0
+            else f"{count:,} records"
+        )
+    elif metric_code == "variant_share":
+        detail_text = f"{secondary_count:,} variants · {count:,} objects"
+    elif metric_code == "mask_diversity":
+        detail_text = f"{secondary_count:,} forms · {count:,} values"
+    elif metric_code == "array_variation":
+        detail_text = f"{secondary_count:,} empty of {count:,}"
+    else:
+        detail_text = f"{secondary_count:,} of {count:,}"
+    return value_text, detail_text

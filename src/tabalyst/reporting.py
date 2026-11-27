@@ -33,7 +33,6 @@ from tabalyst.report_insights import (
     dataset_insights,
     family_title,
     scan_insight,
-    shown_cards,
 )
 from tabalyst.report_labels import (
     ACCURACY_TITLES,
@@ -42,6 +41,8 @@ from tabalyst.report_labels import (
     DETAILS_STATES,
     DETAILS_TITLES,
     FAMILY_LABELS,
+    INSIGHT_FAMILY_LABELS,
+    INSIGHT_METRIC_LABELS,
     MODE_WORDS,
     ORIGIN_WORDS,
     OUTCOME_WORDS,
@@ -51,6 +52,7 @@ from tabalyst.report_labels import (
     TABLE_AT_LEAST,
     TABLE_MORE,
     TYPE_LABELS,
+    format_insight_metric,
     format_number,
 )
 from tabalyst.report_profile import build_views
@@ -73,6 +75,10 @@ from tabalyst.report_views import (
     ColumnView,
     DatasetView,
     InsightCard,
+    InsightColumnRef,
+    InsightFeaturedCardView,
+    InsightsPresentation,
+    InsightSummaryRowView,
     LimitView,
     PatternRow,
     QualityItem,
@@ -392,6 +398,112 @@ def _pattern_rows(
     return rows
 
 
+def _insights_presentation(
+    dataset: DatasetView,
+    column_links: dict[tuple[str, str], str],
+) -> InsightsPresentation:
+    """Build passive HTML presentation objects directly from ``dataset.insights_summary``.
+
+    Never recomputes salience, ranking, or truncation rules from ``analyses``: when
+    ``insights_summary`` is absent (older revision <= 8) or unavailable, returns an
+    unavailable presentation so ``#insights`` is omitted cleanly.
+    """
+    summary = dataset.insights_summary
+    if summary is None or not summary.available:
+        return InsightsPresentation(available=False)
+
+    columns_by_id = {
+        column.id: (column.name or column.path or column.id)
+        for column in dataset.columns
+    }
+    cards_by_id = {card.id: card for card in dataset.insights}
+
+    def _col_refs(column_ids: list[str], card_id: str) -> list[InsightColumnRef]:
+        refs: list[InsightColumnRef] = []
+        for cid in column_ids:
+            base_href = column_links.get((dataset.id, cid))
+            href = f"{base_href}#c-{card_id}" if base_href else None
+            refs.append(
+                InsightColumnRef(
+                    column_id=cid,
+                    name=columns_by_id.get(cid, cid),
+                    href=href,
+                )
+            )
+        return refs
+
+    dataset_cards = [
+        cards_by_id[item.card_id]
+        for item in summary.dataset_items
+        if item.card_id in cards_by_id
+    ]
+    featured_cards = [
+        InsightFeaturedCardView(
+            card=cards_by_id[item.card_id],
+            column_refs=_col_refs(item.column_ids, item.card_id),
+        )
+        for item in summary.column_items
+        if item.featured and item.card_id in cards_by_id
+    ]
+
+    summary_rows: list[InsightSummaryRowView] = []
+    for item in summary.column_items:
+        col_refs = _col_refs(item.column_ids, item.card_id)
+        value_text, detail_text = format_insight_metric(
+            item.metric_code,
+            item.metric_value,
+            item.count,
+            item.secondary_count,
+        )
+        summary_rows.append(
+            InsightSummaryRowView(
+                rank=item.rank,
+                card_id=item.card_id,
+                family=item.family,
+                family_label=INSIGHT_FAMILY_LABELS.get(item.family, item.family),
+                columns=col_refs,
+                column_search_text=" ".join(ref.name.lower() for ref in col_refs),
+                metric_label=INSIGHT_METRIC_LABELS.get(item.metric_code, item.metric_code),
+                metric_display=value_text,
+                metric_detail=detail_text,
+                salience=item.salience,
+                salience_display=f"{item.salience:.3f}",
+                accuracy=item.accuracy,
+                featured=item.featured,
+                withheld_exposure=item.withheld_exposure,
+            )
+        )
+
+    more_cards: list[InsightCard] = []
+    more_omitted_count = 0
+    if not column_links:
+        remaining = [
+            cards_by_id[item.card_id]
+            for item in summary.column_items
+            if not item.featured and item.card_id in cards_by_id
+        ]
+        cap = max(0, DISPLAY_LIMITS["insights"])
+        more_cards = remaining[:cap]
+        more_omitted_count = max(0, len(remaining) - len(more_cards))
+
+    metrics = summary.summary
+    return InsightsPresentation(
+        available=True,
+        total_cards=metrics.total_cards,
+        dataset_cards_count=metrics.dataset_cards,
+        column_cards_count=metrics.column_cards,
+        featured_cards_count=metrics.featured_cards,
+        families_count=metrics.families_count,
+        columns_covered=metrics.columns_covered,
+        withheld_count=metrics.withheld_count,
+        dataset_cards=dataset_cards,
+        featured_cards=featured_cards,
+        summary_rows=summary_rows,
+        more_cards=more_cards,
+        more_omitted_count=more_omitted_count,
+    )
+
+
 def _page_view(
     dataset: DatasetView,
     prefix: str,
@@ -420,7 +532,7 @@ def _page_view(
             and column.summary.finding_details.variants is not None
         },
         "finding_views": finding_detail_views(dataset),
-        "insight_cards": shown_cards(dataset.insights, DISPLAY_LIMITS["insights"]),
+        "insights": _insights_presentation(dataset, column_links),
         "rel": relations_presentation(dataset.relations, dataset.columns),
         "charts": charts,
         # The card of a topic in the dataset panel links to its chart page.

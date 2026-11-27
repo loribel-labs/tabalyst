@@ -23,6 +23,7 @@ from tabalyst.models import ColumnProfile, ReportProfile
 from tabalyst.report_details import STATES, details_for, exposed_values
 from tabalyst.report_finding_details import ExampleSource, finding_details
 from tabalyst.report_findings import column_findings
+from tabalyst.report_insights_summary import dataset_insights_summary
 from tabalyst.report_overview import overview_for
 from tabalyst.report_preview import expose_examples
 from tabalyst.report_relations_deduction import dataset_relations
@@ -156,4 +157,5 @@ def attach_summaries(
             column.summary = summary
         dataset.table = table_summary(view.columns, summaries)
         dataset.relations = dataset_relations(dataset, profile.analyses)
+        dataset.insights_summary = dataset_insights_summary(dataset, profile.analyses)
     return profile

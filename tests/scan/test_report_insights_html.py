@@ -161,6 +161,7 @@ def test_a_report_without_analyses_has_no_insights(rich):
     _, path, _ = rich
     document = json.loads(path.read_text(encoding="utf-8"))
     del document["analyses"]
+    document["report"]["datasets"][0]["insights_summary"] = None
     older = write_json(path.parent, "older.json", document)
 
     profile = load_profile(older)
@@ -240,6 +241,12 @@ def test_the_panel_says_when_it_shows_fewer_cards_than_it_holds(rich, monkeypatc
     monkeypatch.setitem(reporting.DISPLAY_LIMITS, "insights", 1)
 
     html = render_report(profile)
+    section = html.split('id="insights"')[1].split("</section>")[0]
+    summary = profile.report.datasets[0].insights_summary
+    assert summary is not None
+    remaining = len([item for item in summary.column_items if not item.featured])
 
-    assert "at most 1 of each family" in html
-    assert html.count('class="ins"') == len({c.family for c in dataset_views(profile)[0].insights})
+    assert f"Showing 1 of {remaining} remaining cards (cap 1)" in section
+    assert section.count('<article class="ins"') == (
+        summary.summary.dataset_cards + summary.summary.featured_cards + 1
+    )

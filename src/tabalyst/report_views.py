@@ -14,6 +14,7 @@ from typing import Literal
 
 from pydantic import Field, FiniteFloat
 
+from tabalyst.insights_models import InsightSummaryAccuracy
 from tabalyst.models import ColumnProfile, DatasetProfile, ResultModel
 from tabalyst.report_labels import family_type_label
 from tabalyst.scanner.models import (
@@ -643,3 +644,55 @@ class DatasetView(DatasetProfile):
     observation_column_count: int
     second_pass: SecondPassView = Field(default_factory=SecondPassView)
     insights: list[InsightCard] = Field(default_factory=list)
+
+
+class InsightColumnRef(ResultModel):
+    """Display name and optional column-page anchor link for an insight item."""
+
+    column_id: str
+    name: str
+    href: str | None = None
+
+
+class InsightFeaturedCardView(ResultModel):
+    """A featured ``both``-scoped card paired with optional column-page anchor links."""
+
+    card: InsightCard
+    column_refs: list[InsightColumnRef] = Field(default_factory=list)
+
+
+class InsightSummaryRowView(ResultModel):
+    """One passive row of the compact ``13 / Insights`` summary table."""
+
+    rank: int
+    card_id: str
+    family: str
+    family_label: str
+    columns: list[InsightColumnRef] = Field(default_factory=list)
+    column_search_text: str = ""
+    metric_label: str
+    metric_display: str
+    metric_detail: str
+    salience: float
+    salience_display: str
+    accuracy: InsightSummaryAccuracy
+    featured: bool
+    withheld_exposure: bool
+
+
+class InsightsPresentation(ResultModel):
+    """Passive HTML view built solely from ``DatasetProfile.insights_summary``."""
+
+    available: bool = False
+    total_cards: int = 0
+    dataset_cards_count: int = 0
+    column_cards_count: int = 0
+    featured_cards_count: int = 0
+    families_count: int = 0
+    columns_covered: int = 0
+    withheld_count: int = 0
+    dataset_cards: list[InsightCard] = Field(default_factory=list)
+    featured_cards: list[InsightFeaturedCardView] = Field(default_factory=list)
+    summary_rows: list[InsightSummaryRowView] = Field(default_factory=list)
+    more_cards: list[InsightCard] = Field(default_factory=list)
+    more_omitted_count: int = 0

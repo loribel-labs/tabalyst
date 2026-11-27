@@ -10,7 +10,7 @@ contract with two fields:
 {
   "format": "tabalyst.report",
   "format_version": "0.2.0",
-  "format_revision": 8
+  "format_revision": 9
 }
 ```
 
@@ -260,3 +260,32 @@ Any analysis involving a column with `exposure` set to `mask` or `hide` is omitt
 The HTML `12 / Relationships` section reads `report.datasets[].relations` directly without
 recomputing scores or groupings, and omits the section when rendering profiles from revision `7`
 or earlier.
+
+## Version 0.2.0, revision 9
+
+Each dataset projection in `report.datasets[]` gains `insights_summary` (`DatasetInsightsSummary`),
+holding deterministic salience scores, global ranking, and featured card selection built from
+`analyses.deep` and column exposure settings (`mask`/`hide`) when `build_profile` /
+`attach_summaries` runs:
+
+- `status` (`complete`, `empty`, `unavailable`), `available` (`bool`), `max_featured` (`5`),
+  `max_featured_per_family` (`2`), and `summary` counters (`total_cards`, `dataset_cards`,
+  `column_cards`, `featured_cards`, `families_count`, `columns_covered`, `withheld_count`,
+  `by_family` with `family`, `count`, `featured_count`, and `max_salience`);
+- `dataset_items`: dataset-scoped insight items (`missing`, root `structure`) ordered by
+  `FAMILY_ORDER` and `card_id` (`rank = 0`, `featured = true`);
+- `column_items`: column-scoped (`scope = "both"`) insight items sorted deterministically by
+  `(-salience, family_order, min_column_position, card_id)` with `rank = 1..N` and `featured`
+  capped at `max_featured` (`5`) globally and `max_featured_per_family` (`2`) per family;
+- closed machine-readable `metric_code` (`missing_record_share`, `variant_share`,
+  `epsilon_squared`, `eta_squared`, `undefined`, `cramers_v`, `outlier_share`, `residual_share`,
+  `redundant_share`, `unparsed_or_mixed_share`, `invalid_or_ambiguous_share`,
+  `multiline_or_digit_share`, `mask_diversity`, `array_variation`), `metric_value`, normalized
+  `salience` in `[0.0, 1.0]`, `accuracy`, `count`, `secondary_count`, and `withheld_exposure`,
+  with zero natural-language sentences.
+
+Exposure rules (`mask`/`hide`) match `dataset_insights`: withheld columns set
+`withheld_exposure = true` (counted in `summary.withheld_count`), raw values and digests are
+never emitted, `forms` (`sensitive_forms`) is omitted and counted in `withheld_count` when
+`exposure == "hide"` (decision O61) or validated when `exposure == "mask"`, and `missing` items
+omit withheld `missing_patterns` / `missing_matrix` members.

@@ -3866,6 +3866,59 @@
       "title": "DatasetDateSummary",
       "type": "object"
     },
+    "DatasetInsightsSummary": {
+      "additionalProperties": false,
+      "description": "Deterministic salience ranking and summary for ``13 / Insights``.",
+      "properties": {
+        "status": {
+          "enum": [
+            "complete",
+            "empty",
+            "unavailable"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "available": {
+          "title": "Available",
+          "type": "boolean"
+        },
+        "max_featured": {
+          "title": "Max Featured",
+          "type": "integer"
+        },
+        "max_featured_per_family": {
+          "title": "Max Featured Per Family",
+          "type": "integer"
+        },
+        "summary": {
+          "$ref": "#/$defs/InsightsSummaryMetrics"
+        },
+        "dataset_items": {
+          "items": {
+            "$ref": "#/$defs/InsightSummaryItem"
+          },
+          "title": "Dataset Items",
+          "type": "array"
+        },
+        "column_items": {
+          "items": {
+            "$ref": "#/$defs/InsightSummaryItem"
+          },
+          "title": "Column Items",
+          "type": "array"
+        }
+      },
+      "required": [
+        "status",
+        "available",
+        "max_featured",
+        "max_featured_per_family",
+        "summary"
+      ],
+      "title": "DatasetInsightsSummary",
+      "type": "object"
+    },
     "DatasetProfile": {
       "additionalProperties": false,
       "description": "One scan dataset: the rows of a CSV, or the records of a JSON document\nor collection (design 5).",
@@ -3930,6 +3983,17 @@
           "anyOf": [
             {
               "$ref": "#/$defs/DatasetRelations"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "insights_summary": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DatasetInsightsSummary"
             },
             {
               "type": "null"
@@ -9191,6 +9255,236 @@
         "evidence"
       ],
       "title": "IdentifierUniqueness",
+      "type": "object"
+    },
+    "InsightFamilyCount": {
+      "additionalProperties": false,
+      "description": "Per-family counts and peak salience across report-eligible insights.",
+      "properties": {
+        "family": {
+          "enum": [
+            "measures",
+            "shape",
+            "parts",
+            "residuals",
+            "duplicates",
+            "categories",
+            "drift",
+            "missing",
+            "structure",
+            "texts",
+            "forms"
+          ],
+          "title": "Family",
+          "type": "string"
+        },
+        "count": {
+          "title": "Count",
+          "type": "integer"
+        },
+        "featured_count": {
+          "title": "Featured Count",
+          "type": "integer"
+        },
+        "max_salience": {
+          "title": "Max Salience",
+          "type": "number"
+        }
+      },
+      "required": [
+        "family",
+        "count",
+        "featured_count",
+        "max_salience"
+      ],
+      "title": "InsightFamilyCount",
+      "type": "object"
+    },
+    "InsightSummaryItem": {
+      "additionalProperties": false,
+      "description": "Deterministic salience summary of one report-eligible insight card.",
+      "properties": {
+        "card_id": {
+          "title": "Card Id",
+          "type": "string"
+        },
+        "analysis_id": {
+          "title": "Analysis Id",
+          "type": "string"
+        },
+        "family": {
+          "enum": [
+            "measures",
+            "shape",
+            "parts",
+            "residuals",
+            "duplicates",
+            "categories",
+            "drift",
+            "missing",
+            "structure",
+            "texts",
+            "forms"
+          ],
+          "title": "Family",
+          "type": "string"
+        },
+        "scope": {
+          "enum": [
+            "dataset",
+            "both"
+          ],
+          "title": "Scope",
+          "type": "string"
+        },
+        "column_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Column Ids",
+          "type": "array"
+        },
+        "analyzer": {
+          "title": "Analyzer",
+          "type": "string"
+        },
+        "salience": {
+          "title": "Salience",
+          "type": "number"
+        },
+        "featured": {
+          "title": "Featured",
+          "type": "boolean"
+        },
+        "rank": {
+          "title": "Rank",
+          "type": "integer"
+        },
+        "metric_code": {
+          "enum": [
+            "missing_record_share",
+            "variant_share",
+            "epsilon_squared",
+            "eta_squared",
+            "undefined",
+            "cramers_v",
+            "outlier_share",
+            "residual_share",
+            "redundant_share",
+            "unparsed_or_mixed_share",
+            "invalid_or_ambiguous_share",
+            "multiline_or_digit_share",
+            "mask_diversity",
+            "array_variation"
+          ],
+          "title": "Metric Code",
+          "type": "string"
+        },
+        "metric_value": {
+          "title": "Metric Value",
+          "type": "number"
+        },
+        "accuracy": {
+          "enum": [
+            "exact",
+            "estimated",
+            "sample",
+            "at_least",
+            "fingerprint"
+          ],
+          "title": "Accuracy",
+          "type": "string"
+        },
+        "count": {
+          "title": "Count",
+          "type": "integer"
+        },
+        "secondary_count": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Secondary Count"
+        },
+        "withheld_exposure": {
+          "title": "Withheld Exposure",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "card_id",
+        "analysis_id",
+        "family",
+        "scope",
+        "column_ids",
+        "analyzer",
+        "salience",
+        "featured",
+        "rank",
+        "metric_code",
+        "metric_value",
+        "accuracy",
+        "count",
+        "secondary_count",
+        "withheld_exposure"
+      ],
+      "title": "InsightSummaryItem",
+      "type": "object"
+    },
+    "InsightsSummaryMetrics": {
+      "additionalProperties": false,
+      "description": "Aggregate counters of ``DatasetInsightsSummary``.",
+      "properties": {
+        "total_cards": {
+          "title": "Total Cards",
+          "type": "integer"
+        },
+        "dataset_cards": {
+          "title": "Dataset Cards",
+          "type": "integer"
+        },
+        "column_cards": {
+          "title": "Column Cards",
+          "type": "integer"
+        },
+        "featured_cards": {
+          "title": "Featured Cards",
+          "type": "integer"
+        },
+        "families_count": {
+          "title": "Families Count",
+          "type": "integer"
+        },
+        "columns_covered": {
+          "title": "Columns Covered",
+          "type": "integer"
+        },
+        "withheld_count": {
+          "title": "Withheld Count",
+          "type": "integer"
+        },
+        "by_family": {
+          "items": {
+            "$ref": "#/$defs/InsightFamilyCount"
+          },
+          "title": "By Family",
+          "type": "array"
+        }
+      },
+      "required": [
+        "total_cards",
+        "dataset_cards",
+        "column_cards",
+        "featured_cards",
+        "families_count",
+        "columns_covered",
+        "withheld_count"
+      ],
+      "title": "InsightsSummaryMetrics",
       "type": "object"
     },
     "InterpretationCandidate": {
@@ -21284,7 +21578,7 @@
     }
   },
   "additionalProperties": false,
-  "description": "Document tabalyst.report, format 0.2.0 revision 8: the Scan base at the same paths, plus the report block.",
+  "description": "Document tabalyst.report, format 0.2.0 revision 9: the Scan base at the same paths, plus the report block.",
   "properties": {
     "format": {
       "const": "tabalyst.report",
@@ -21299,7 +21593,7 @@
       "type": "string"
     },
     "format_revision": {
-      "const": 8
+      "const": 9
     },
     "engine": {
       "$ref": "#/$defs/EngineInfo"

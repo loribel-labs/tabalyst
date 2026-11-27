@@ -12,12 +12,13 @@ read from the base, never copied into the projections.
 """
 
 from datetime import datetime
-from typing import Any, Literal
+from typing import Any, Final, Literal
 
 from pydantic import ConfigDict, Field, FiniteFloat, field_validator, model_serializer
 from pydantic.json_schema import SkipJsonSchema
 
 from tabalyst.config import PresentationSettings
+from tabalyst.insights_models import DatasetInsightsSummary
 from tabalyst.relations_models import DatasetRelations
 from tabalyst.report_plan import ReportDeep, shorten_deep
 from tabalyst.result_model import ResultModel
@@ -39,9 +40,9 @@ from tabalyst.scanner.models import SourceInfo as ScanSource
 from tabalyst.scanner.secondpass.models import DeepResult
 from tabalyst.summary_models import ColumnSummary, TableSummary
 
-FORMAT = "tabalyst.report"
-FORMAT_VERSION = "0.2.0"
-FORMAT_REVISION = 8
+FORMAT: Final = "tabalyst.report"
+FORMAT_VERSION: Final = "0.2.0"
+FORMAT_REVISION: Final = 9
 
 
 MeasureStatus = Literal["complete", "limited", "not_applicable", "disabled", "failed"]
@@ -278,6 +279,10 @@ class DatasetProfile(ResultModel):
     # relationships.md 5); ``None`` only on older revisions (<= 6) or before
     # ``report_summary`` fills it.
     relations: DatasetRelations | None = None
+    # Deterministic salience ranking and summary for 13 / Insights (contract
+    # insights-section.md 5-6); ``None`` only on older revisions (<= 8) or before
+    # ``report_summary`` fills it.
+    insights_summary: DatasetInsightsSummary | None = None
 
 
 class ReportGenerator(ResultModel):
@@ -364,7 +369,7 @@ class ReportProfile(ResultModel):
 
     format: Literal["tabalyst.report"] = FORMAT
     format_version: Literal["0.2.0"] = FORMAT_VERSION
-    format_revision: Literal[8] = FORMAT_REVISION
+    format_revision: Literal[9] = FORMAT_REVISION
     engine: EngineInfo
     status: Literal["complete", "partial"]
     run: RunInfo
