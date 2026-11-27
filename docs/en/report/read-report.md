@@ -495,11 +495,34 @@ Columns whose `exposure` is `mask` or `hide` are never shown in Relationships.
 
 ## Insights
 
-**Purpose:** show what the later analyses of the second pass found, one card per
-analysis and column, with the accuracy of each figure. The section appears when the
-second pass computed at least one of them, and sits before the Second pass section.
-The page of each column (`--details`) shows the cards that concern it, and what the
-report reads from the Scan for that column.
+**Purpose:** surface the strongest findings from the later analyses of the
+second pass in a compact overview, with the accuracy of each figure. The section
+reads `report.datasets[].insights_summary`, appears when the second pass
+computed at least one report-eligible insight, and sits before the Second pass
+section.
+
+The main report keeps `13 / Insights` bounded so large datasets remain easy to
+scan:
+
+- **Summary strip**: counts of total `Insights` (dataset and column cards),
+  `Families covered` (out of 11 report families), `Columns covered`, `Featured`
+  cards, and `Withheld` items when masked or hidden columns are involved.
+- **Dataset insights**: dataset-scoped cards (`Missing together` and root JSON
+  `Structure of the JSON`) are rendered in full. Under `--details`, `Missing
+  together` links to `charts-missing.html`.
+- **Most salient column insights**: up to 5 featured column cards (at most 2
+  per family), selected deterministically by normalized salience score in
+  `[0, 1]`. Under `--details`, each featured card links directly to its card on
+  the column page.
+- **All column insights by salience**: a searchable, filterable summary table
+  (`All` / `Featured`) listing every column insight in rank order (`#`,
+  `Family`, `Column(s)`, `Key metric`, `Salience`, `Accuracy`, `Featured`),
+  linking to the column pages when `--details` is present.
+- **Standalone fallback without `--details`**: when `--details` is omitted, a
+  single collapsed block holds up to 25 remaining cards in salience order, with
+  a note pointing to `--details`, `tabalyst insights`, or the JSON profile when
+  more exist. Under `--details` and in `tabalyst insights`, every column page
+  shows all of its cards in full, along with `Read from the Scan`.
 
 | Family | What a card tells | What to check |
 | --- | --- | --- |

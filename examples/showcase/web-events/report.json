@@ -1,7 +1,7 @@
 {
   "format": "tabalyst.report",
   "format_version": "0.2.0",
-  "format_revision": 8,
+  "format_revision": 9,
   "engine": {
     "version": "0.8.1",
     "normalization_version": 1,
@@ -27,17 +27,17 @@
   },
   "status": "partial",
   "run": {
-    "started_at": "2026-11-26T03:34:42.040523Z",
-    "duration_seconds": 0.057674,
+    "started_at": "2026-11-27T20:48:50.342702Z",
+    "duration_seconds": 0.05825,
     "timings": {
-      "reading": 0.005022,
-      "analysis": 0.00751,
-      "finalize": 0.039409,
-      "derived": 0.00532,
-      "other": 0.000412
+      "reading": 0.005313,
+      "analysis": 0.007641,
+      "finalize": 0.03747,
+      "derived": 0.007345,
+      "other": 0.000481
     },
     "workers": 1,
-    "peak_memory_bytes": 79826944
+    "peak_memory_bytes": 82739200
   },
   "source": {
     "format": "jsonl",
@@ -15526,7 +15526,7 @@
   },
   "analyses": {
     "mode": "auto",
-    "outcome": "reused",
+    "outcome": "ran",
     "deep": {
       "format": "tabalyst.scan.deep",
       "format_version": "0.2.0",
@@ -18561,21 +18561,21 @@
         ]
       },
       "run": {
-        "started_at": "2026-11-27T17:28:22.031599Z",
-        "duration_seconds": 0.000201,
+        "started_at": "2026-11-27T20:48:50.469233Z",
+        "duration_seconds": 0.021431,
         "timings": {
-          "reading": 0.0,
-          "analysis": 0.0,
-          "other": 0.000201
+          "reading": 0.005319,
+          "analysis": 0.00826,
+          "other": 0.007852
         },
         "workers": 1,
-        "peak_memory_bytes": 82784256,
-        "source_read": false,
-        "source_verified": false,
-        "records_read": 0,
-        "cells_read": 0,
-        "executed": 0,
-        "reused": 11,
+        "peak_memory_bytes": 88313856,
+        "source_read": true,
+        "source_verified": true,
+        "records_read": 300,
+        "cells_read": 876,
+        "executed": 11,
+        "reused": 0,
         "skipped": 0
       },
       "analyses": [
@@ -23055,12 +23055,12 @@
     }
   },
   "report": {
-    "generated_at": "2026-11-27T17:28:22.317546Z",
+    "generated_at": "2026-11-27T20:48:50.793911Z",
     "generator": {
       "name": "tabalyst",
       "version": "0.8.1"
     },
-    "processing_seconds": 0.3794,
+    "processing_seconds": 0.5106,
     "config": {
       "string_analysis": {
         "length_distribution_max_length": 50,
@@ -29346,6 +29346,70 @@
               }
             ]
           }
+        },
+        "insights_summary": {
+          "status": "complete",
+          "available": true,
+          "max_featured": 5,
+          "max_featured_per_family": 2,
+          "summary": {
+            "total_cards": 2,
+            "dataset_cards": 0,
+            "column_cards": 2,
+            "featured_cards": 2,
+            "families_count": 1,
+            "columns_covered": 2,
+            "withheld_count": 0,
+            "by_family": [
+              {
+                "family": "residuals",
+                "count": 2,
+                "featured_count": 2,
+                "max_salience": 0.0
+              }
+            ]
+          },
+          "dataset_items": [],
+          "column_items": [
+            {
+              "card_id": "i-1-residual-values-residuals",
+              "analysis_id": "residual_values:$[]:f1",
+              "family": "residuals",
+              "scope": "both",
+              "column_ids": [
+                "f1"
+              ],
+              "analyzer": "residual_values",
+              "salience": 0.0,
+              "featured": true,
+              "rank": 1,
+              "metric_code": "residual_share",
+              "metric_value": 0.0,
+              "accuracy": "exact",
+              "count": 300,
+              "secondary_count": 0,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-2-residual-values-residuals",
+              "analysis_id": "residual_values:$[]:f2",
+              "family": "residuals",
+              "scope": "both",
+              "column_ids": [
+                "f2"
+              ],
+              "analyzer": "residual_values",
+              "salience": 0.0,
+              "featured": true,
+              "rank": 2,
+              "metric_code": "residual_share",
+              "metric_value": 0.0,
+              "accuracy": "exact",
+              "count": 300,
+              "secondary_count": 0,
+              "withheld_exposure": false
+            }
+          ]
         }
       }
     ]

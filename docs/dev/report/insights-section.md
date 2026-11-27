@@ -1,7 +1,7 @@
 # Insights Section in Tabalyst Report (JSON-first and Lightweight HTML)
 
-Status: contract written at lot 0 (2026-11-27) of the Insights section lightweighting plan
-(`tabalyst-gb`, `KANBAN/05-PROGRESS/2026-11-27-tabalyst-report-insights-lightweight-plan.md`).
+Status: contract completed through lots 0–3 (2026-11-27) of the Insights section lightweighting plan
+(`tabalyst-gb`, `KANBAN/06-DONE/2026-11-27-tabalyst-report-insights-lightweight-plan.md`).
 Decision record: ADR `2026-11-27-report-insights-summary`.
 Contract tests: `tests/report/test_insights_section_contract.py` (enabled lot by lot via `ENABLED_LOTS`).
 Maintainer documentation, never published.
@@ -310,3 +310,24 @@ Strict invariants:
 4. **Column pages & `tabalyst insights` unchanged**:
    - `column.html` (`_column_insights`) and `insights_column.html` remain completely unaffected and
      continue to render every card of their column (`scope in ("both", "column")` plus `scan_insight`).
+
+## 8. Final verification and measured impact (lots 2–3)
+
+Measured on `D:\GIT.test\tabalyst\artifacts\insights-lot2\` against the lot 0 baseline:
+
+- **`insurance-customers-100k.csv` (`--deep --details`, 166 second-pass analyses, 65 insights)**:
+  - Before (lot 0 baseline): `#insights` = `293,933` bytes (`19.1%` of `1,541,585`), `546` `<tr>`,
+    `69` `<article class="ins">`, `322` `.ins-bar`.
+  - After (lots 2–3, revision 9): `#insights` = `91,164` bytes (`6.4%` of `1,419,444`, **`-69.0%`**
+    on `#insights`), `144` `<tr>` (**`-73.6%`**), `6` `<article class="ins">` (`1` dataset + `5`
+    featured, **`-91.3%`**), `15` `.ins-bar` (**`-95.3%`**), `ins-more-cards` absent.
+- **`insurance-customers-100k.csv` (`auto` with `examples/config.json`, 48 analyses, 11 insights)**:
+  - `#insights` = `45,424` bytes (`3.7%` of `1,232,501`), `129` `<tr>`, `11` `<article class="ins">`
+    (`5` visible + `6` in collapsed `<details class="ins-more-cards">`), `0` `.ins-bar`.
+- **`examples/datasets/insurance-customers.csv` (3k rows, `--deep --details`)**:
+  - `#insights` = `88,869` bytes (`6.7%` of `1,333,362`), `121` `<tr>`, `6` `<article class="ins">`,
+    `15` `.ins-bar`, `ins-more-cards` absent.
+- **Contract, regression, and browser suites**:
+  - `tests/report/test_insights_section_contract.py` (`ENABLED_LOTS = {"0", "1", "2"}`, `13 passed`),
+    `tests/scan/test_report_insights_html.py` (`11 passed`), and `tests/browser/report.cjs`
+    (desktop `1440×1050` and mobile `390×844` in dark and light themes, zero horizontal overflow).

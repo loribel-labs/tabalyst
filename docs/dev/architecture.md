@@ -549,7 +549,13 @@ builds the views of the `analyses` member (the Second pass section, the exact di
 median, the validated patterns, the periods) and reads no source.
 `report_insights.py` (lot 20, design 20.29) builds from the same member the insight cards of the Report
 (`InsightCard`: facts, bars and tables, each with its own accuracy) and the figures derived from the Scan
-(`report_measures.py`); `templates/insights.html` is the macro the report and the column pages share. A card has a
+(`report_measures.py`); `templates/insights.html` is the macro the report and the column pages share.
+`insights_models.py` and `report_insights_summary.py` (Report revision 9, `docs/dev/report/insights-section.md`)
+pre-compute `DatasetInsightsSummary` (`report.datasets[].insights_summary`) with deterministic `[0, 1]`
+salience scoring, global ranking, and featured caps (`5` total, `2` per family); `reporting.py` reads it
+passively for `13 / Insights` in `report.html` (summary strip, `dataset` cards, top featured cards,
+compact summary table, and a collapsed `<details>` fallback capped at `25` only when `--details` is absent),
+while `column.html` and `insights_column.html` retain all column cards unchanged. A card has a
 `scope` (the dataset panel, the pages of its columns or both): the drift and the columns missing together (lot 19, design 20.32)
 print one card for the dataset and one for each column. The card of the dataset also names the blocks of columns missing together, read from `missing_patterns` (`missing_blocks`, `docs/dev/report/chart-pages.md` 6.1), as sentences (`InsightCard.lines`, whose parts mark the names of columns), and lists the first combinations. The lot 18 cards (design 20.36) add the families `structure`, `texts`
 and `forms`; the card of the sets of keys of the records has the scope `dataset` and no column, a card of masks is printed only

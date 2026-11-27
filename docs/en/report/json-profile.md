@@ -22,7 +22,7 @@ documents reads the profile too: see [Reading the base](#reading-the-base).
 
 The format is **experimental**: it can change incompatibly between releases.
 Always check `format_version` and `format_revision` first. This page describes
-format `0.2.0`, revision `8`.
+format `0.2.0`, revision `9`.
 
 ## Example
 
@@ -32,7 +32,7 @@ A shortened profile for a five-row `orders.csv`:
 {
   "format": "tabalyst.report",
   "format_version": "0.2.0",
-  "format_revision": 8,
+  "format_revision": 9,
   "engine": { "...": "versions of the engine and the detectors" },
   "status": "complete",
   "run": { "...": "start, duration and timings of the scan" },
@@ -120,7 +120,8 @@ A shortened profile for a five-row `orders.csv`:
           }
         ],
         "structure": null,
-        "relations": { "...": "deduced relationships" }
+        "relations": { "...": "deduced relationships" },
+        "insights_summary": { "...": "ranked insights summary" }
       }
     ]
   }
@@ -178,8 +179,10 @@ value](../scan/deep.md#sensitive-columns-without-a-value)), which never holds a 
 
 A report built with `--scan` reads no source: the analyses that need it are
 `skipped` with the reason `source_not_read`. A report written before the second
-pass existed has no `analyses`, and its HTML has no Insights or Second pass section. The
-Insights cards are derived from `analyses` when the HTML is rendered; they are not stored.
+pass existed has no `analyses`, and its HTML has no Insights or Second pass
+section. Each dataset's `insights_summary` block pre-computes salience scores,
+ranking, and summary counters from `analyses`, while the full Insight cards
+rendered in HTML are derived from `analyses` at render time and are not stored.
 
 ## `report`
 
@@ -259,6 +262,7 @@ built by the commands have no `$` dataset for the rest of the document. See the
 | `structure` | object or `null` | Paths of a JSON dataset, containers included (see below); `null` for CSV files |
 | `table` | object | What the Summary table and the overview cards print for the dataset: `error_count`, `issue_count`, `observation_count` (columns by flag), `signals` (one entry per finding code and unit, with the columns behind its total) and `quality` (columns with Errors, with Issues only and with no finding) |
 | `relations` | object or `null` | Pre-computed mathematical deductions and contingency tables built from `analyses.deep` and column exposure settings (see [`relations`](#relations)); `null` only in profiles from revision `7` or earlier |
+| `insights_summary` | object or `null` | Pre-computed salience scores, ranking, and featured card selection built from `analyses.deep` and column exposure settings (see [`insights_summary`](#insights_summary)); `null` only in profiles from revision `8` or earlier |
 
 In a JSON dataset, a column is a field that holds strings, numbers, booleans
 or nulls, named by its path: `email`, `address.city`, `orders[].total`.
@@ -505,6 +509,79 @@ A `categorical` relation gets `low_signal: true` when `lift < 0.02`, when
 Any `category_crosstab` or `pearson_correlation` involving a column whose
 `exposure` is `mask` or `hide` is omitted from `equivalence_classes`,
 `categorical`, and `correlations` and counted in `summary.withheld_count`.
+
+## `insights_summary`
+
+Deterministic salience scores, global ranking, and featured card selection built
+for each dataset from `analyses.deep` and column exposure settings
+(`mask`/`hide`). It holds closed codes, identifiers, counts, and normalized
+salience scores in `[0.0, 1.0]`, never natural-language prose. The HTML
+`13 / Insights` section reads this block directly without recomputing salience
+or re-ranking cards.
+
+```json
+{
+  "status": "complete",
+  "available": true,
+  "max_featured": 5,
+  "max_featured_per_family": 2,
+  "summary": {
+    "total_cards": 12,
+    "dataset_cards": 1,
+    "column_cards": 11,
+    "featured_cards": 5,
+    "families_count": 4,
+    "columns_covered": 8,
+    "withheld_count": 0,
+    "by_family": [
+      {
+        "family": "drift",
+        "count": 4,
+        "featured_count": 2,
+        "max_salience": 0.771751
+      }
+    ]
+  },
+  "dataset_items": [ { "card_id": "...", "rank": 0 } ],
+  "column_items": [
+    {
+      "card_id": "...",
+      "family": "drift",
+      "scope": "both",
+      "column_ids": ["column_1"],
+      "salience": 0.771751,
+      "featured": true,
+      "rank": 1,
+      "metric_code": "cramers_v",
+      "metric_value": 0.771751,
+      "accuracy": "exact",
+      "count": 100000,
+      "secondary_count": 1240,
+      "withheld_exposure": false
+    }
+  ]
+}
+```
+
+| Field | Content |
+| --- | --- |
+| `status` | `complete` when items are present, `empty` when no report-eligible insight was produced, or `unavailable` when `analyses.deep` did not run |
+| `available` | `true` when `summary.total_cards > 0` |
+| `max_featured`, `max_featured_per_family` | Selection caps applied to `column_items` (`5` globally, `2` per family) |
+| `summary` | Dataset counters: `total_cards`, `dataset_cards`, `column_cards`, `featured_cards`, `families_count`, `columns_covered`, `withheld_count`, and `by_family` (`family`, `count`, `featured_count`, `max_salience`) |
+| `dataset_items` | Dataset-scoped insight items (`missing`, root `structure`) ordered by family order and `card_id`, with `rank: 0` and `featured: true` |
+| `column_items` | Column-scoped (`scope: "both"`) items sorted deterministically by `(-salience, family_order, min_column_position, card_id)` with `rank` `1..N` |
+
+Each item in `dataset_items` and `column_items` carries `card_id` (matching
+the rendered insight card ID), `analysis_id`, `family`, `scope`, `column_ids`,
+`analyzer`, `salience`, `featured`, `rank`, closed `metric_code`,
+`metric_value`, `accuracy`, `count`, `secondary_count`, and `withheld_exposure`.
+
+Exposure rules match the rendered cards: withheld columns (`mask` or `hide`)
+never emit raw values or digests and set `withheld_exposure: true` (counted in
+`summary.withheld_count`); `sensitive_forms` (`forms`) is omitted and counted
+in `withheld_count` when `exposure` is `hide`, and `missing` items omit
+withheld members.
 
 ## Large integers
 

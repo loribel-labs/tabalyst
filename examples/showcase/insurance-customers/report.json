@@ -1,7 +1,7 @@
 {
   "format": "tabalyst.report",
   "format_version": "0.2.0",
-  "format_revision": 8,
+  "format_revision": 9,
   "engine": {
     "version": "0.8.1",
     "normalization_version": 1,
@@ -76544,15 +76544,15 @@
         ]
       },
       "run": {
-        "started_at": "2026-11-27T17:27:48.010987Z",
-        "duration_seconds": 0.000523,
+        "started_at": "2026-11-27T20:48:15.791958Z",
+        "duration_seconds": 0.000556,
         "timings": {
           "reading": 0.0,
           "analysis": 0.0,
-          "other": 0.000523
+          "other": 0.000556
         },
         "workers": 1,
-        "peak_memory_bytes": 130846720,
+        "peak_memory_bytes": 131870720,
         "source_read": false,
         "source_verified": false,
         "records_read": 0,
@@ -145484,12 +145484,12 @@
     }
   },
   "report": {
-    "generated_at": "2026-11-27T17:27:48.599460Z",
+    "generated_at": "2026-11-27T20:48:16.383487Z",
     "generator": {
       "name": "tabalyst",
       "version": "0.8.1"
     },
-    "processing_seconds": 3.6474,
+    "processing_seconds": 3.6451,
     "config": {
       "string_analysis": {
         "length_distribution_max_length": 50,
@@ -173484,6 +173484,254 @@
               }
             ]
           }
+        },
+        "insights_summary": {
+          "status": "complete",
+          "available": true,
+          "max_featured": 5,
+          "max_featured_per_family": 2,
+          "summary": {
+            "total_cards": 11,
+            "dataset_cards": 0,
+            "column_cards": 11,
+            "featured_cards": 5,
+            "families_count": 3,
+            "columns_covered": 12,
+            "withheld_count": 0,
+            "by_family": [
+              {
+                "family": "residuals",
+                "count": 8,
+                "featured_count": 2,
+                "max_salience": 9.3e-05
+              },
+              {
+                "family": "duplicates",
+                "count": 2,
+                "featured_count": 2,
+                "max_salience": 0.42458
+              },
+              {
+                "family": "categories",
+                "count": 1,
+                "featured_count": 1,
+                "max_salience": 0.330496
+              }
+            ]
+          },
+          "dataset_items": [],
+          "column_items": [
+            {
+              "card_id": "i-10-duplicates-report-duplicates",
+              "analysis_id": "duplicates_report:rows:column_16",
+              "family": "duplicates",
+              "scope": "both",
+              "column_ids": [
+                "column_16"
+              ],
+              "analyzer": "duplicates_report",
+              "salience": 0.42458,
+              "featured": true,
+              "rank": 1,
+              "metric_code": "redundant_share",
+              "metric_value": 0.42458,
+              "accuracy": "exact",
+              "count": 100000,
+              "secondary_count": 42458,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-11-category-stats-categories",
+              "analysis_id": "category_stats:rows:column_21>column_25",
+              "family": "categories",
+              "scope": "both",
+              "column_ids": [
+                "column_21",
+                "column_25"
+              ],
+              "analyzer": "category_stats",
+              "salience": 0.330496,
+              "featured": true,
+              "rank": 2,
+              "metric_code": "epsilon_squared",
+              "metric_value": 0.330496,
+              "accuracy": "estimated",
+              "count": 99981,
+              "secondary_count": 9,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-5-residual-values-residuals",
+              "analysis_id": "residual_values:rows:column_23",
+              "family": "residuals",
+              "scope": "both",
+              "column_ids": [
+                "column_23"
+              ],
+              "analyzer": "residual_values",
+              "salience": 9.3e-05,
+              "featured": true,
+              "rank": 3,
+              "metric_code": "residual_share",
+              "metric_value": 9.3e-05,
+              "accuracy": "exact",
+              "count": 86250,
+              "secondary_count": 8,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-6-residual-values-residuals",
+              "analysis_id": "residual_values:rows:column_29",
+              "family": "residuals",
+              "scope": "both",
+              "column_ids": [
+                "column_29"
+              ],
+              "analyzer": "residual_values",
+              "salience": 9e-05,
+              "featured": true,
+              "rank": 4,
+              "metric_code": "residual_share",
+              "metric_value": 9e-05,
+              "accuracy": "exact",
+              "count": 100000,
+              "secondary_count": 9,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-4-residual-values-residuals",
+              "analysis_id": "residual_values:rows:column_22",
+              "family": "residuals",
+              "scope": "both",
+              "column_ids": [
+                "column_22"
+              ],
+              "analyzer": "residual_values",
+              "salience": 8e-05,
+              "featured": false,
+              "rank": 5,
+              "metric_code": "residual_share",
+              "metric_value": 8e-05,
+              "accuracy": "exact",
+              "count": 100000,
+              "secondary_count": 8,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-9-duplicates-report-duplicates",
+              "analysis_id": "duplicates_report:rows:column_1",
+              "family": "duplicates",
+              "scope": "both",
+              "column_ids": [
+                "column_1"
+              ],
+              "analyzer": "duplicates_report",
+              "salience": 8e-05,
+              "featured": true,
+              "rank": 6,
+              "metric_code": "redundant_share",
+              "metric_value": 8e-05,
+              "accuracy": "exact",
+              "count": 100000,
+              "secondary_count": 8,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-7-residual-values-residuals",
+              "analysis_id": "residual_values:rows:column_30",
+              "family": "residuals",
+              "scope": "both",
+              "column_ids": [
+                "column_30"
+              ],
+              "analyzer": "residual_values",
+              "salience": 2e-05,
+              "featured": false,
+              "rank": 7,
+              "metric_code": "residual_share",
+              "metric_value": 2e-05,
+              "accuracy": "exact",
+              "count": 100000,
+              "secondary_count": 2,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-1-residual-values-residuals",
+              "analysis_id": "residual_values:rows:column_3",
+              "family": "residuals",
+              "scope": "both",
+              "column_ids": [
+                "column_3"
+              ],
+              "analyzer": "residual_values",
+              "salience": 0.0,
+              "featured": false,
+              "rank": 8,
+              "metric_code": "residual_share",
+              "metric_value": 0.0,
+              "accuracy": "exact",
+              "count": 99993,
+              "secondary_count": 0,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-2-residual-values-residuals",
+              "analysis_id": "residual_values:rows:column_4",
+              "family": "residuals",
+              "scope": "both",
+              "column_ids": [
+                "column_4"
+              ],
+              "analyzer": "residual_values",
+              "salience": 0.0,
+              "featured": false,
+              "rank": 9,
+              "metric_code": "residual_share",
+              "metric_value": 0.0,
+              "accuracy": "exact",
+              "count": 99996,
+              "secondary_count": 0,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-3-residual-values-residuals",
+              "analysis_id": "residual_values:rows:column_19",
+              "family": "residuals",
+              "scope": "both",
+              "column_ids": [
+                "column_19"
+              ],
+              "analyzer": "residual_values",
+              "salience": 0.0,
+              "featured": false,
+              "rank": 10,
+              "metric_code": "residual_share",
+              "metric_value": 0.0,
+              "accuracy": "exact",
+              "count": 100000,
+              "secondary_count": 0,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-8-residual-values-residuals",
+              "analysis_id": "residual_values:rows:column_31",
+              "family": "residuals",
+              "scope": "both",
+              "column_ids": [
+                "column_31"
+              ],
+              "analyzer": "residual_values",
+              "salience": 0.0,
+              "featured": false,
+              "rank": 11,
+              "metric_code": "residual_share",
+              "metric_value": 0.0,
+              "accuracy": "exact",
+              "count": 14085,
+              "secondary_count": 0,
+              "withheld_exposure": false
+            }
+          ]
         }
       }
     ]

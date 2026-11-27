@@ -2,20 +2,20 @@
   "schema_version": "1.0",
   "executions": [
     {
-      "timestamp": "2026-11-27T17:28:22.595807Z",
+      "timestamp": "2026-11-27T20:48:51.093873Z",
       "tabalyst_version": "0.8.1",
       "source_file": "web-events.jsonl",
       "html_file": "report.html",
       "json_file": "report.json",
       "rows": 300,
       "columns": 14,
-      "analysis_seconds": 0.3794,
-      "total_seconds": 0.5949,
+      "analysis_seconds": 0.5106,
+      "total_seconds": 0.748,
       "git": {
         "available": true,
-        "commit": "288e8ff16a9fdac0824058ef671b921c3fedf1fa",
+        "commit": "23452d6abd5e9bde427cdc15207e39bc26d804af",
         "dirty": true,
-        "state": "288e8ff1+working"
+        "state": "23452d6a+working"
       }
     }
   ]

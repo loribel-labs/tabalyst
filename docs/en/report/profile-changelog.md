@@ -288,4 +288,6 @@ Exposure rules (`mask`/`hide`) match `dataset_insights`: withheld columns set
 `withheld_exposure = true` (counted in `summary.withheld_count`), raw values and digests are
 never emitted, `forms` (`sensitive_forms`) is omitted and counted in `withheld_count` when
 `exposure == "hide"` (decision O61) or validated when `exposure == "mask"`, and `missing` items
-omit withheld `missing_patterns` / `missing_matrix` members.
+omit withheld `missing_patterns` / `missing_matrix` members. The HTML `13 / Insights` section
+reads `report.datasets[].insights_summary` directly without recomputing salience or ranking,
+and omits the section when rendering profiles from revision `8` or earlier.

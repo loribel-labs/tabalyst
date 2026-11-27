@@ -1,7 +1,7 @@
 {
   "format": "tabalyst.report",
   "format_version": "0.2.0",
-  "format_revision": 8,
+  "format_revision": 9,
   "engine": {
     "version": "0.8.1",
     "normalization_version": 1,
@@ -65949,15 +65949,15 @@
         ]
       },
       "run": {
-        "started_at": "2026-11-27T17:28:12.721906Z",
-        "duration_seconds": 0.00161,
+        "started_at": "2026-11-27T20:48:40.007499Z",
+        "duration_seconds": 0.001412,
         "timings": {
           "reading": 0.0,
           "analysis": 0.0,
-          "other": 0.00161
+          "other": 0.001412
         },
         "workers": 1,
-        "peak_memory_bytes": 127754240,
+        "peak_memory_bytes": 127463424,
         "source_read": false,
         "source_verified": false,
         "records_read": 0,
@@ -247757,12 +247757,12 @@
     }
   },
   "report": {
-    "generated_at": "2026-11-27T17:28:13.365028Z",
+    "generated_at": "2026-11-27T20:48:40.636393Z",
     "generator": {
       "name": "tabalyst",
       "version": "0.8.1"
     },
-    "processing_seconds": 1.1586,
+    "processing_seconds": 1.1164,
     "config": {
       "string_analysis": {
         "length_distribution_max_length": 50,
@@ -284625,6 +284625,2158 @@
               }
             ]
           }
+        },
+        "insights_summary": {
+          "status": "complete",
+          "available": true,
+          "max_featured": 5,
+          "max_featured_per_family": 2,
+          "summary": {
+            "total_cards": 107,
+            "dataset_cards": 1,
+            "column_cards": 106,
+            "featured_cards": 5,
+            "families_count": 7,
+            "columns_covered": 32,
+            "withheld_count": 0,
+            "by_family": [
+              {
+                "family": "shape",
+                "count": 4,
+                "featured_count": 1,
+                "max_salience": 0.397312
+              },
+              {
+                "family": "parts",
+                "count": 6,
+                "featured_count": 0,
+                "max_salience": 0.116667
+              },
+              {
+                "family": "residuals",
+                "count": 11,
+                "featured_count": 0,
+                "max_salience": 0.007
+              },
+              {
+                "family": "duplicates",
+                "count": 4,
+                "featured_count": 0,
+                "max_salience": 0.011667
+              },
+              {
+                "family": "categories",
+                "count": 58,
+                "featured_count": 2,
+                "max_salience": 0.504584
+              },
+              {
+                "family": "drift",
+                "count": 23,
+                "featured_count": 2,
+                "max_salience": 0.771751
+              },
+              {
+                "family": "missing",
+                "count": 1,
+                "featured_count": 0,
+                "max_salience": 1.0
+              }
+            ]
+          },
+          "dataset_items": [
+            {
+              "card_id": "i-119-missing-patterns",
+              "analysis_id": "missing_patterns:rows:$",
+              "family": "missing",
+              "scope": "dataset",
+              "column_ids": [],
+              "analyzer": "missing_patterns",
+              "salience": 1.0,
+              "featured": true,
+              "rank": 0,
+              "metric_code": "missing_record_share",
+              "metric_value": 0.990667,
+              "accuracy": "exact",
+              "count": 3000,
+              "secondary_count": 2972,
+              "withheld_exposure": false
+            }
+          ],
+          "column_items": [
+            {
+              "card_id": "i-84-position-drift-drift",
+              "analysis_id": "position_drift:rows:column_1",
+              "family": "drift",
+              "scope": "both",
+              "column_ids": [
+                "column_1"
+              ],
+              "analyzer": "position_drift",
+              "salience": 0.771751,
+              "featured": true,
+              "rank": 1,
+              "metric_code": "cramers_v",
+              "metric_value": 0.771751,
+              "accuracy": "exact",
+              "count": 3000,
+              "secondary_count": 0,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-16-category-stats-categories",
+              "analysis_id": "category_stats:rows:column_22>column_33",
+              "family": "categories",
+              "scope": "both",
+              "column_ids": [
+                "column_22",
+                "column_33"
+              ],
+              "analyzer": "category_stats",
+              "salience": 0.504584,
+              "featured": true,
+              "rank": 2,
+              "metric_code": "epsilon_squared",
+              "metric_value": 0.504584,
+              "accuracy": "estimated",
+              "count": 348,
+              "secondary_count": 4,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-77-numeric-shape-shape",
+              "analysis_id": "numeric_shape:rows:column_33",
+              "family": "shape",
+              "scope": "both",
+              "column_ids": [
+                "column_33"
+              ],
+              "analyzer": "numeric_shape",
+              "salience": 0.397312,
+              "featured": true,
+              "rank": 3,
+              "metric_code": "outlier_share",
+              "metric_value": 0.088825,
+              "accuracy": "exact",
+              "count": 349,
+              "secondary_count": 31,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-17-category-stats-categories",
+              "analysis_id": "category_stats:rows:column_22>column_26",
+              "family": "categories",
+              "scope": "both",
+              "column_ids": [
+                "column_22",
+                "column_26"
+              ],
+              "analyzer": "category_stats",
+              "salience": 0.34536,
+              "featured": true,
+              "rank": 4,
+              "metric_code": "epsilon_squared",
+              "metric_value": 0.34536,
+              "accuracy": "estimated",
+              "count": 2998,
+              "secondary_count": 6,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-90-position-drift-drift",
+              "analysis_id": "position_drift:rows:column_8",
+              "family": "drift",
+              "scope": "both",
+              "column_ids": [
+                "column_8"
+              ],
+              "analyzer": "position_drift",
+              "salience": 0.161718,
+              "featured": true,
+              "rank": 5,
+              "metric_code": "cramers_v",
+              "metric_value": 0.161718,
+              "accuracy": "exact",
+              "count": 3000,
+              "secondary_count": 0,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-83-datetime-parts-parts",
+              "analysis_id": "datetime_parts:rows:column_32",
+              "family": "parts",
+              "scope": "both",
+              "column_ids": [
+                "column_32"
+              ],
+              "analyzer": "datetime_parts",
+              "salience": 0.116667,
+              "featured": false,
+              "rank": 6,
+              "metric_code": "invalid_or_ambiguous_share",
+              "metric_value": 0.116667,
+              "accuracy": "exact",
+              "count": 420,
+              "secondary_count": 49,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-78-datetime-parts-parts",
+              "analysis_id": "datetime_parts:rows:column_6",
+              "family": "parts",
+              "scope": "both",
+              "column_ids": [
+                "column_6"
+              ],
+              "analyzer": "datetime_parts",
+              "salience": 0.108216,
+              "featured": false,
+              "rank": 7,
+              "metric_code": "invalid_or_ambiguous_share",
+              "metric_value": 0.108216,
+              "accuracy": "exact",
+              "count": 2994,
+              "secondary_count": 324,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-79-datetime-parts-parts",
+              "analysis_id": "datetime_parts:rows:column_23",
+              "family": "parts",
+              "scope": "both",
+              "column_ids": [
+                "column_23"
+              ],
+              "analyzer": "datetime_parts",
+              "salience": 0.102,
+              "featured": false,
+              "rank": 8,
+              "metric_code": "invalid_or_ambiguous_share",
+              "metric_value": 0.102,
+              "accuracy": "exact",
+              "count": 3000,
+              "secondary_count": 306,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-80-datetime-parts-parts",
+              "analysis_id": "datetime_parts:rows:column_24",
+              "family": "parts",
+              "scope": "both",
+              "column_ids": [
+                "column_24"
+              ],
+              "analyzer": "datetime_parts",
+              "salience": 0.10048,
+              "featured": false,
+              "rank": 9,
+              "metric_code": "invalid_or_ambiguous_share",
+              "metric_value": 0.10048,
+              "accuracy": "exact",
+              "count": 2498,
+              "secondary_count": 251,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-82-datetime-parts-parts",
+              "analysis_id": "datetime_parts:rows:column_31",
+              "family": "parts",
+              "scope": "both",
+              "column_ids": [
+                "column_31"
+              ],
+              "analyzer": "datetime_parts",
+              "salience": 0.096333,
+              "featured": false,
+              "rank": 10,
+              "metric_code": "invalid_or_ambiguous_share",
+              "metric_value": 0.096333,
+              "accuracy": "exact",
+              "count": 3000,
+              "secondary_count": 289,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-81-datetime-parts-parts",
+              "analysis_id": "datetime_parts:rows:column_30",
+              "family": "parts",
+              "scope": "both",
+              "column_ids": [
+                "column_30"
+              ],
+              "analyzer": "datetime_parts",
+              "salience": 0.091667,
+              "featured": false,
+              "rank": 11,
+              "metric_code": "invalid_or_ambiguous_share",
+              "metric_value": 0.091667,
+              "accuracy": "exact",
+              "count": 3000,
+              "secondary_count": 275,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-21-category-stats-categories",
+              "analysis_id": "category_stats:rows:column_34>column_13",
+              "family": "categories",
+              "scope": "both",
+              "column_ids": [
+                "column_34",
+                "column_13"
+              ],
+              "analyzer": "category_stats",
+              "salience": 0.064137,
+              "featured": false,
+              "rank": 12,
+              "metric_code": "epsilon_squared",
+              "metric_value": 0.064137,
+              "accuracy": "estimated",
+              "count": 170,
+              "secondary_count": 4,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-76-numeric-shape-shape",
+              "analysis_id": "numeric_shape:rows:column_26",
+              "family": "shape",
+              "scope": "both",
+              "column_ids": [
+                "column_26"
+              ],
+              "analyzer": "numeric_shape",
+              "salience": 0.037391,
+              "featured": false,
+              "rank": 13,
+              "metric_code": "outlier_share",
+              "metric_value": 0.015333,
+              "accuracy": "exact",
+              "count": 3000,
+              "secondary_count": 46,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-85-position-drift-drift",
+              "analysis_id": "position_drift:rows:column_3",
+              "family": "drift",
+              "scope": "both",
+              "column_ids": [
+                "column_3"
+              ],
+              "analyzer": "position_drift",
+              "salience": 0.032597,
+              "featured": false,
+              "rank": 14,
+              "metric_code": "cramers_v",
+              "metric_value": 0.032597,
+              "accuracy": "exact",
+              "count": 3000,
+              "secondary_count": 0,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-89-position-drift-drift",
+              "analysis_id": "position_drift:rows:column_7",
+              "family": "drift",
+              "scope": "both",
+              "column_ids": [
+                "column_7"
+              ],
+              "analyzer": "position_drift",
+              "salience": 0.032597,
+              "featured": false,
+              "rank": 15,
+              "metric_code": "cramers_v",
+              "metric_value": 0.032597,
+              "accuracy": "exact",
+              "count": 3000,
+              "secondary_count": 0,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-101-position-drift-drift",
+              "analysis_id": "position_drift:rows:column_27",
+              "family": "drift",
+              "scope": "both",
+              "column_ids": [
+                "column_27"
+              ],
+              "analyzer": "position_drift",
+              "salience": 0.032461,
+              "featured": false,
+              "rank": 16,
+              "metric_code": "cramers_v",
+              "metric_value": 0.032461,
+              "accuracy": "exact",
+              "count": 3000,
+              "secondary_count": 0,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-68-category-stats-categories",
+              "analysis_id": "category_stats:rows:column_15>column_33",
+              "family": "categories",
+              "scope": "both",
+              "column_ids": [
+                "column_15",
+                "column_33"
+              ],
+              "analyzer": "category_stats",
+              "salience": 0.019363,
+              "featured": false,
+              "rank": 17,
+              "metric_code": "epsilon_squared",
+              "metric_value": 0.019363,
+              "accuracy": "estimated",
+              "count": 349,
+              "secondary_count": 13,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-73-category-stats-categories",
+              "analysis_id": "category_stats:rows:column_34>column_33",
+              "family": "categories",
+              "scope": "both",
+              "column_ids": [
+                "column_34",
+                "column_33"
+              ],
+              "analyzer": "category_stats",
+              "salience": 0.011687,
+              "featured": false,
+              "rank": 18,
+              "metric_code": "epsilon_squared",
+              "metric_value": 0.011687,
+              "accuracy": "estimated",
+              "count": 346,
+              "secondary_count": 4,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-13-duplicates-report-duplicates",
+              "analysis_id": "duplicates_report:rows:column_17",
+              "family": "duplicates",
+              "scope": "both",
+              "column_ids": [
+                "column_17"
+              ],
+              "analyzer": "duplicates_report",
+              "salience": 0.011667,
+              "featured": false,
+              "rank": 19,
+              "metric_code": "redundant_share",
+              "metric_value": 0.011667,
+              "accuracy": "exact",
+              "count": 3000,
+              "secondary_count": 35,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-100-position-drift-drift",
+              "analysis_id": "position_drift:rows:column_25",
+              "family": "drift",
+              "scope": "both",
+              "column_ids": [
+                "column_25"
+              ],
+              "analyzer": "position_drift",
+              "salience": 0.011631,
+              "featured": false,
+              "rank": 20,
+              "metric_code": "cramers_v",
+              "metric_value": 0.011631,
+              "accuracy": "exact",
+              "count": 3000,
+              "secondary_count": 0,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-18-category-stats-categories",
+              "analysis_id": "category_stats:rows:column_3>column_33",
+              "family": "categories",
+              "scope": "both",
+              "column_ids": [
+                "column_3",
+                "column_33"
+              ],
+              "analyzer": "category_stats",
+              "salience": 0.010019,
+              "featured": false,
+              "rank": 21,
+              "metric_code": "epsilon_squared",
+              "metric_value": 0.010019,
+              "accuracy": "estimated",
+              "count": 349,
+              "secondary_count": 2,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-19-category-stats-categories",
+              "analysis_id": "category_stats:rows:column_7>column_33",
+              "family": "categories",
+              "scope": "both",
+              "column_ids": [
+                "column_7",
+                "column_33"
+              ],
+              "analyzer": "category_stats",
+              "salience": 0.010019,
+              "featured": false,
+              "rank": 22,
+              "metric_code": "epsilon_squared",
+              "metric_value": 0.010019,
+              "accuracy": "estimated",
+              "count": 349,
+              "secondary_count": 2,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-20-category-stats-categories",
+              "analysis_id": "category_stats:rows:column_27>column_33",
+              "family": "categories",
+              "scope": "both",
+              "column_ids": [
+                "column_27",
+                "column_33"
+              ],
+              "analyzer": "category_stats",
+              "salience": 0.007442,
+              "featured": false,
+              "rank": 23,
+              "metric_code": "epsilon_squared",
+              "metric_value": 0.007442,
+              "accuracy": "estimated",
+              "count": 349,
+              "secondary_count": 4,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-46-category-stats-categories",
+              "analysis_id": "category_stats:rows:column_10>column_26",
+              "family": "categories",
+              "scope": "both",
+              "column_ids": [
+                "column_10",
+                "column_26"
+              ],
+              "analyzer": "category_stats",
+              "salience": 0.00723,
+              "featured": false,
+              "rank": 24,
+              "metric_code": "epsilon_squared",
+              "metric_value": 0.00723,
+              "accuracy": "estimated",
+              "count": 3000,
+              "secondary_count": 31,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-3-residual-values-residuals",
+              "analysis_id": "residual_values:rows:column_17",
+              "family": "residuals",
+              "scope": "both",
+              "column_ids": [
+                "column_17"
+              ],
+              "analyzer": "residual_values",
+              "salience": 0.007,
+              "featured": false,
+              "rank": 25,
+              "metric_code": "residual_share",
+              "metric_value": 0.007,
+              "accuracy": "exact",
+              "count": 3000,
+              "secondary_count": 21,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-37-category-stats-categories",
+              "analysis_id": "category_stats:rows:column_15>column_13",
+              "family": "categories",
+              "scope": "both",
+              "column_ids": [
+                "column_15",
+                "column_13"
+              ],
+              "analyzer": "category_stats",
+              "salience": 0.004479,
+              "featured": false,
+              "rank": 26,
+              "metric_code": "epsilon_squared",
+              "metric_value": 0.004479,
+              "accuracy": "estimated",
+              "count": 1070,
+              "secondary_count": 13,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-31-category-stats-categories",
+              "analysis_id": "category_stats:rows:column_29>column_9",
+              "family": "categories",
+              "scope": "both",
+              "column_ids": [
+                "column_29",
+                "column_9"
+              ],
+              "analyzer": "category_stats",
+              "salience": 0.004423,
+              "featured": false,
+              "rank": 27,
+              "metric_code": "epsilon_squared",
+              "metric_value": 0.004423,
+              "accuracy": "estimated",
+              "count": 3000,
+              "secondary_count": 27,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-4-residual-values-residuals",
+              "analysis_id": "residual_values:rows:column_19",
+              "family": "residuals",
+              "scope": "both",
+              "column_ids": [
+                "column_19"
+              ],
+              "analyzer": "residual_values",
+              "salience": 0.004,
+              "featured": false,
+              "rank": 28,
+              "metric_code": "residual_share",
+              "metric_value": 0.004,
+              "accuracy": "exact",
+              "count": 3000,
+              "secondary_count": 12,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-71-category-stats-categories",
+              "analysis_id": "category_stats:rows:column_28>column_33",
+              "family": "categories",
+              "scope": "both",
+              "column_ids": [
+                "column_28",
+                "column_33"
+              ],
+              "analyzer": "category_stats",
+              "salience": 0.003744,
+              "featured": false,
+              "rank": 29,
+              "metric_code": "epsilon_squared",
+              "metric_value": 0.003744,
+              "accuracy": "estimated",
+              "count": 349,
+              "secondary_count": 5,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-8-residual-values-residuals",
+              "analysis_id": "residual_values:rows:column_24",
+              "family": "residuals",
+              "scope": "both",
+              "column_ids": [
+                "column_24"
+              ],
+              "analyzer": "residual_values",
+              "salience": 0.003203,
+              "featured": false,
+              "rank": 30,
+              "metric_code": "residual_share",
+              "metric_value": 0.003203,
+              "accuracy": "exact",
+              "count": 2498,
+              "secondary_count": 8,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-2-residual-values-residuals",
+              "analysis_id": "residual_values:rows:column_6",
+              "family": "residuals",
+              "scope": "both",
+              "column_ids": [
+                "column_6"
+              ],
+              "analyzer": "residual_values",
+              "salience": 0.003006,
+              "featured": false,
+              "rank": 31,
+              "metric_code": "residual_share",
+              "metric_value": 0.003006,
+              "accuracy": "exact",
+              "count": 2994,
+              "secondary_count": 9,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-15-duplicates-report-duplicates",
+              "analysis_id": "duplicates_report:rows:column_21",
+              "family": "duplicates",
+              "scope": "both",
+              "column_ids": [
+                "column_21"
+              ],
+              "analyzer": "duplicates_report",
+              "salience": 0.002675,
+              "featured": false,
+              "rank": 32,
+              "metric_code": "redundant_share",
+              "metric_value": 0.002675,
+              "accuracy": "exact",
+              "count": 2991,
+              "secondary_count": 8,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-7-residual-values-residuals",
+              "analysis_id": "residual_values:rows:column_23",
+              "family": "residuals",
+              "scope": "both",
+              "column_ids": [
+                "column_23"
+              ],
+              "analyzer": "residual_values",
+              "salience": 0.002667,
+              "featured": false,
+              "rank": 33,
+              "metric_code": "residual_share",
+              "metric_value": 0.002667,
+              "accuracy": "exact",
+              "count": 3000,
+              "secondary_count": 8,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-9-residual-values-residuals",
+              "analysis_id": "residual_values:rows:column_30",
+              "family": "residuals",
+              "scope": "both",
+              "column_ids": [
+                "column_30"
+              ],
+              "analyzer": "residual_values",
+              "salience": 0.002667,
+              "featured": false,
+              "rank": 34,
+              "metric_code": "residual_share",
+              "metric_value": 0.002667,
+              "accuracy": "exact",
+              "count": 3000,
+              "secondary_count": 8,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-12-duplicates-report-duplicates",
+              "analysis_id": "duplicates_report:rows:column_2",
+              "family": "duplicates",
+              "scope": "both",
+              "column_ids": [
+                "column_2"
+              ],
+              "analyzer": "duplicates_report",
+              "salience": 0.002667,
+              "featured": false,
+              "rank": 35,
+              "metric_code": "redundant_share",
+              "metric_value": 0.002667,
+              "accuracy": "exact",
+              "count": 3000,
+              "secondary_count": 8,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-14-duplicates-report-duplicates",
+              "analysis_id": "duplicates_report:rows:column_19",
+              "family": "duplicates",
+              "scope": "both",
+              "column_ids": [
+                "column_19"
+              ],
+              "analyzer": "duplicates_report",
+              "salience": 0.002667,
+              "featured": false,
+              "rank": 36,
+              "metric_code": "redundant_share",
+              "metric_value": 0.002667,
+              "accuracy": "exact",
+              "count": 3000,
+              "secondary_count": 8,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-11-residual-values-residuals",
+              "analysis_id": "residual_values:rows:column_32",
+              "family": "residuals",
+              "scope": "both",
+              "column_ids": [
+                "column_32"
+              ],
+              "analyzer": "residual_values",
+              "salience": 0.002381,
+              "featured": false,
+              "rank": 37,
+              "metric_code": "residual_share",
+              "metric_value": 0.002381,
+              "accuracy": "exact",
+              "count": 420,
+              "secondary_count": 1,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-29-category-stats-categories",
+              "analysis_id": "category_stats:rows:column_16>column_13",
+              "family": "categories",
+              "scope": "both",
+              "column_ids": [
+                "column_16",
+                "column_13"
+              ],
+              "analyzer": "category_stats",
+              "salience": 0.00231,
+              "featured": false,
+              "rank": 38,
+              "metric_code": "epsilon_squared",
+              "metric_value": 0.00231,
+              "accuracy": "estimated",
+              "count": 1072,
+              "secondary_count": 14,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-36-category-stats-categories",
+              "analysis_id": "category_stats:rows:column_18>column_13",
+              "family": "categories",
+              "scope": "both",
+              "column_ids": [
+                "column_18",
+                "column_13"
+              ],
+              "analyzer": "category_stats",
+              "salience": 0.002019,
+              "featured": false,
+              "rank": 39,
+              "metric_code": "epsilon_squared",
+              "metric_value": 0.002019,
+              "accuracy": "estimated",
+              "count": 1072,
+              "secondary_count": 2,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-27-category-stats-categories",
+              "analysis_id": "category_stats:rows:column_28>column_9",
+              "family": "categories",
+              "scope": "both",
+              "column_ids": [
+                "column_28",
+                "column_9"
+              ],
+              "analyzer": "category_stats",
+              "salience": 0.001883,
+              "featured": false,
+              "rank": 40,
+              "metric_code": "epsilon_squared",
+              "metric_value": 0.001883,
+              "accuracy": "estimated",
+              "count": 3000,
+              "secondary_count": 9,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-41-category-stats-categories",
+              "analysis_id": "category_stats:rows:column_22>column_9",
+              "family": "categories",
+              "scope": "both",
+              "column_ids": [
+                "column_22",
+                "column_9"
+              ],
+              "analyzer": "category_stats",
+              "salience": 0.001549,
+              "featured": false,
+              "rank": 41,
+              "metric_code": "epsilon_squared",
+              "metric_value": 0.001549,
+              "accuracy": "estimated",
+              "count": 2998,
+              "secondary_count": 6,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-23-category-stats-categories",
+              "analysis_id": "category_stats:rows:column_27>column_13",
+              "family": "categories",
+              "scope": "both",
+              "column_ids": [
+                "column_27",
+                "column_13"
+              ],
+              "analyzer": "category_stats",
+              "salience": 0.001456,
+              "featured": false,
+              "rank": 42,
+              "metric_code": "epsilon_squared",
+              "metric_value": 0.001456,
+              "accuracy": "estimated",
+              "count": 1072,
+              "secondary_count": 4,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-64-category-stats-categories",
+              "analysis_id": "category_stats:rows:column_34>column_9",
+              "family": "categories",
+              "scope": "both",
+              "column_ids": [
+                "column_34",
+                "column_9"
+              ],
+              "analyzer": "category_stats",
+              "salience": 0.001234,
+              "featured": false,
+              "rank": 43,
+              "metric_code": "epsilon_squared",
+              "metric_value": 0.001234,
+              "accuracy": "estimated",
+              "count": 440,
+              "secondary_count": 4,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-32-category-stats-categories",
+              "analysis_id": "category_stats:rows:column_25>column_9",
+              "family": "categories",
+              "scope": "both",
+              "column_ids": [
+                "column_25",
+                "column_9"
+              ],
+              "analyzer": "category_stats",
+              "salience": 0.001221,
+              "featured": false,
+              "rank": 44,
+              "metric_code": "epsilon_squared",
+              "metric_value": 0.001221,
+              "accuracy": "estimated",
+              "count": 3000,
+              "secondary_count": 6,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-39-category-stats-categories",
+              "analysis_id": "category_stats:rows:column_18>column_9",
+              "family": "categories",
+              "scope": "both",
+              "column_ids": [
+                "column_18",
+                "column_9"
+              ],
+              "analyzer": "category_stats",
+              "salience": 0.001084,
+              "featured": false,
+              "rank": 45,
+              "metric_code": "epsilon_squared",
+              "metric_value": 0.001084,
+              "accuracy": "estimated",
+              "count": 3000,
+              "secondary_count": 2,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-74-numeric-shape-shape",
+              "analysis_id": "numeric_shape:rows:column_9",
+              "family": "shape",
+              "scope": "both",
+              "column_ids": [
+                "column_9"
+              ],
+              "analyzer": "numeric_shape",
+              "salience": 0.001081,
+              "featured": false,
+              "rank": 46,
+              "metric_code": "outlier_share",
+              "metric_value": 0.0,
+              "accuracy": "exact",
+              "count": 3000,
+              "secondary_count": 0,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-26-category-stats-categories",
+              "analysis_id": "category_stats:rows:column_12>column_9",
+              "family": "categories",
+              "scope": "both",
+              "column_ids": [
+                "column_12",
+                "column_9"
+              ],
+              "analyzer": "category_stats",
+              "salience": 0.001005,
+              "featured": false,
+              "rank": 47,
+              "metric_code": "epsilon_squared",
+              "metric_value": 0.001005,
+              "accuracy": "estimated",
+              "count": 720,
+              "secondary_count": 8,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-10-residual-values-residuals",
+              "analysis_id": "residual_values:rows:column_31",
+              "family": "residuals",
+              "scope": "both",
+              "column_ids": [
+                "column_31"
+              ],
+              "analyzer": "residual_values",
+              "salience": 0.001,
+              "featured": false,
+              "rank": 48,
+              "metric_code": "residual_share",
+              "metric_value": 0.001,
+              "accuracy": "exact",
+              "count": 3000,
+              "secondary_count": 3,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-75-numeric-shape-shape",
+              "analysis_id": "numeric_shape:rows:column_13",
+              "family": "shape",
+              "scope": "both",
+              "column_ids": [
+                "column_13"
+              ],
+              "analyzer": "numeric_shape",
+              "salience": 0.000904,
+              "featured": false,
+              "rank": 49,
+              "metric_code": "outlier_share",
+              "metric_value": 0.0,
+              "accuracy": "exact",
+              "count": 1072,
+              "secondary_count": 0,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-33-category-stats-categories",
+              "analysis_id": "category_stats:rows:column_8>column_26",
+              "family": "categories",
+              "scope": "both",
+              "column_ids": [
+                "column_8",
+                "column_26"
+              ],
+              "analyzer": "category_stats",
+              "salience": 0.000753,
+              "featured": false,
+              "rank": 50,
+              "metric_code": "epsilon_squared",
+              "metric_value": 0.000753,
+              "accuracy": "estimated",
+              "count": 3000,
+              "secondary_count": 2,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-50-category-stats-categories",
+              "analysis_id": "category_stats:rows:column_27>column_26",
+              "family": "categories",
+              "scope": "both",
+              "column_ids": [
+                "column_27",
+                "column_26"
+              ],
+              "analyzer": "category_stats",
+              "salience": 0.000689,
+              "featured": false,
+              "rank": 51,
+              "metric_code": "epsilon_squared",
+              "metric_value": 0.000689,
+              "accuracy": "estimated",
+              "count": 3000,
+              "secondary_count": 6,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-38-category-stats-categories",
+              "analysis_id": "category_stats:rows:column_1>column_26",
+              "family": "categories",
+              "scope": "both",
+              "column_ids": [
+                "column_1",
+                "column_26"
+              ],
+              "analyzer": "category_stats",
+              "salience": 0.000325,
+              "featured": false,
+              "rank": 52,
+              "metric_code": "epsilon_squared",
+              "metric_value": 0.000325,
+              "accuracy": "estimated",
+              "count": 3000,
+              "secondary_count": 3,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-30-category-stats-categories",
+              "analysis_id": "category_stats:rows:column_1>column_9",
+              "family": "categories",
+              "scope": "both",
+              "column_ids": [
+                "column_1",
+                "column_9"
+              ],
+              "analyzer": "category_stats",
+              "salience": 0.000313,
+              "featured": false,
+              "rank": 53,
+              "metric_code": "epsilon_squared",
+              "metric_value": 0.000313,
+              "accuracy": "estimated",
+              "count": 3000,
+              "secondary_count": 3,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-55-category-stats-categories",
+              "analysis_id": "category_stats:rows:column_3>column_13",
+              "family": "categories",
+              "scope": "both",
+              "column_ids": [
+                "column_3",
+                "column_13"
+              ],
+              "analyzer": "category_stats",
+              "salience": 9.9e-05,
+              "featured": false,
+              "rank": 54,
+              "metric_code": "epsilon_squared",
+              "metric_value": 9.9e-05,
+              "accuracy": "estimated",
+              "count": 1072,
+              "secondary_count": 2,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-56-category-stats-categories",
+              "analysis_id": "category_stats:rows:column_7>column_13",
+              "family": "categories",
+              "scope": "both",
+              "column_ids": [
+                "column_7",
+                "column_13"
+              ],
+              "analyzer": "category_stats",
+              "salience": 9.9e-05,
+              "featured": false,
+              "rank": 55,
+              "metric_code": "epsilon_squared",
+              "metric_value": 9.9e-05,
+              "accuracy": "estimated",
+              "count": 1072,
+              "secondary_count": 2,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-60-category-stats-categories",
+              "analysis_id": "category_stats:rows:column_25>column_13",
+              "family": "categories",
+              "scope": "both",
+              "column_ids": [
+                "column_25",
+                "column_13"
+              ],
+              "analyzer": "category_stats",
+              "salience": 5.6e-05,
+              "featured": false,
+              "rank": 56,
+              "metric_code": "epsilon_squared",
+              "metric_value": 5.6e-05,
+              "accuracy": "estimated",
+              "count": 1072,
+              "secondary_count": 4,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-1-residual-values-residuals",
+              "analysis_id": "residual_values:rows:column_2",
+              "family": "residuals",
+              "scope": "both",
+              "column_ids": [
+                "column_2"
+              ],
+              "analyzer": "residual_values",
+              "salience": 0.0,
+              "featured": false,
+              "rank": 57,
+              "metric_code": "residual_share",
+              "metric_value": 0.0,
+              "accuracy": "exact",
+              "count": 3000,
+              "secondary_count": 0,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-5-residual-values-residuals",
+              "analysis_id": "residual_values:rows:column_20",
+              "family": "residuals",
+              "scope": "both",
+              "column_ids": [
+                "column_20"
+              ],
+              "analyzer": "residual_values",
+              "salience": 0.0,
+              "featured": false,
+              "rank": 58,
+              "metric_code": "residual_share",
+              "metric_value": 0.0,
+              "accuracy": "exact",
+              "count": 3000,
+              "secondary_count": 0,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-6-residual-values-residuals",
+              "analysis_id": "residual_values:rows:column_21",
+              "family": "residuals",
+              "scope": "both",
+              "column_ids": [
+                "column_21"
+              ],
+              "analyzer": "residual_values",
+              "salience": 0.0,
+              "featured": false,
+              "rank": 59,
+              "metric_code": "residual_share",
+              "metric_value": 0.0,
+              "accuracy": "exact",
+              "count": 2991,
+              "secondary_count": 0,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-24-category-stats-categories",
+              "analysis_id": "category_stats:rows:column_1>column_33",
+              "family": "categories",
+              "scope": "both",
+              "column_ids": [
+                "column_1",
+                "column_33"
+              ],
+              "analyzer": "category_stats",
+              "salience": 0.0,
+              "featured": false,
+              "rank": 60,
+              "metric_code": "epsilon_squared",
+              "metric_value": 0.0,
+              "accuracy": "estimated",
+              "count": 349,
+              "secondary_count": 3,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-54-category-stats-categories",
+              "analysis_id": "category_stats:rows:column_1>column_13",
+              "family": "categories",
+              "scope": "both",
+              "column_ids": [
+                "column_1",
+                "column_13"
+              ],
+              "analyzer": "category_stats",
+              "salience": 0.0,
+              "featured": false,
+              "rank": 61,
+              "metric_code": "epsilon_squared",
+              "metric_value": 0.0,
+              "accuracy": "estimated",
+              "count": 1072,
+              "secondary_count": 3,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-34-category-stats-categories",
+              "analysis_id": "category_stats:rows:column_3>column_26",
+              "family": "categories",
+              "scope": "both",
+              "column_ids": [
+                "column_3",
+                "column_26"
+              ],
+              "analyzer": "category_stats",
+              "salience": 0.0,
+              "featured": false,
+              "rank": 62,
+              "metric_code": "epsilon_squared",
+              "metric_value": 0.0,
+              "accuracy": "estimated",
+              "count": 3000,
+              "secondary_count": 2,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-42-category-stats-categories",
+              "analysis_id": "category_stats:rows:column_3>column_9",
+              "family": "categories",
+              "scope": "both",
+              "column_ids": [
+                "column_3",
+                "column_9"
+              ],
+              "analyzer": "category_stats",
+              "salience": 0.0,
+              "featured": false,
+              "rank": 63,
+              "metric_code": "epsilon_squared",
+              "metric_value": 0.0,
+              "accuracy": "estimated",
+              "count": 3000,
+              "secondary_count": 2,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-35-category-stats-categories",
+              "analysis_id": "category_stats:rows:column_7>column_26",
+              "family": "categories",
+              "scope": "both",
+              "column_ids": [
+                "column_7",
+                "column_26"
+              ],
+              "analyzer": "category_stats",
+              "salience": 0.0,
+              "featured": false,
+              "rank": 64,
+              "metric_code": "epsilon_squared",
+              "metric_value": 0.0,
+              "accuracy": "estimated",
+              "count": 3000,
+              "secondary_count": 2,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-43-category-stats-categories",
+              "analysis_id": "category_stats:rows:column_7>column_9",
+              "family": "categories",
+              "scope": "both",
+              "column_ids": [
+                "column_7",
+                "column_9"
+              ],
+              "analyzer": "category_stats",
+              "salience": 0.0,
+              "featured": false,
+              "rank": 65,
+              "metric_code": "epsilon_squared",
+              "metric_value": 0.0,
+              "accuracy": "estimated",
+              "count": 3000,
+              "secondary_count": 2,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-44-category-stats-categories",
+              "analysis_id": "category_stats:rows:column_8>column_9",
+              "family": "categories",
+              "scope": "both",
+              "column_ids": [
+                "column_8",
+                "column_9"
+              ],
+              "analyzer": "category_stats",
+              "salience": 0.0,
+              "featured": false,
+              "rank": 66,
+              "metric_code": "epsilon_squared",
+              "metric_value": 0.0,
+              "accuracy": "estimated",
+              "count": 3000,
+              "secondary_count": 2,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-57-category-stats-categories",
+              "analysis_id": "category_stats:rows:column_8>column_13",
+              "family": "categories",
+              "scope": "both",
+              "column_ids": [
+                "column_8",
+                "column_13"
+              ],
+              "analyzer": "category_stats",
+              "salience": 0.0,
+              "featured": false,
+              "rank": 67,
+              "metric_code": "epsilon_squared",
+              "metric_value": 0.0,
+              "accuracy": "estimated",
+              "count": 1072,
+              "secondary_count": 2,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-66-category-stats-categories",
+              "analysis_id": "category_stats:rows:column_8>column_33",
+              "family": "categories",
+              "scope": "both",
+              "column_ids": [
+                "column_8",
+                "column_33"
+              ],
+              "analyzer": "category_stats",
+              "salience": 0.0,
+              "featured": false,
+              "rank": 68,
+              "metric_code": "epsilon_squared",
+              "metric_value": 0.0,
+              "accuracy": "estimated",
+              "count": 349,
+              "secondary_count": 2,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-28-category-stats-categories",
+              "analysis_id": "category_stats:rows:column_27>column_9",
+              "family": "categories",
+              "scope": "both",
+              "column_ids": [
+                "column_27",
+                "column_9"
+              ],
+              "analyzer": "category_stats",
+              "salience": 0.0,
+              "featured": false,
+              "rank": 69,
+              "metric_code": "epsilon_squared",
+              "metric_value": 0.0,
+              "accuracy": "estimated",
+              "count": 3000,
+              "secondary_count": 6,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-45-category-stats-categories",
+              "analysis_id": "category_stats:rows:column_10>column_9",
+              "family": "categories",
+              "scope": "both",
+              "column_ids": [
+                "column_10",
+                "column_9"
+              ],
+              "analyzer": "category_stats",
+              "salience": 0.0,
+              "featured": false,
+              "rank": 70,
+              "metric_code": "epsilon_squared",
+              "metric_value": 0.0,
+              "accuracy": "estimated",
+              "count": 3000,
+              "secondary_count": 31,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-47-category-stats-categories",
+              "analysis_id": "category_stats:rows:column_16>column_9",
+              "family": "categories",
+              "scope": "both",
+              "column_ids": [
+                "column_16",
+                "column_9"
+              ],
+              "analyzer": "category_stats",
+              "salience": 0.0,
+              "featured": false,
+              "rank": 71,
+              "metric_code": "epsilon_squared",
+              "metric_value": 0.0,
+              "accuracy": "estimated",
+              "count": 3000,
+              "secondary_count": 18,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-52-category-stats-categories",
+              "analysis_id": "category_stats:rows:column_15>column_9",
+              "family": "categories",
+              "scope": "both",
+              "column_ids": [
+                "column_15",
+                "column_9"
+              ],
+              "analyzer": "category_stats",
+              "salience": 0.0,
+              "featured": false,
+              "rank": 72,
+              "metric_code": "epsilon_squared",
+              "metric_value": 0.0,
+              "accuracy": "estimated",
+              "count": 2997,
+              "secondary_count": 16,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-58-category-stats-categories",
+              "analysis_id": "category_stats:rows:column_10>column_13",
+              "family": "categories",
+              "scope": "both",
+              "column_ids": [
+                "column_10",
+                "column_13"
+              ],
+              "analyzer": "category_stats",
+              "salience": 0.0,
+              "featured": false,
+              "rank": 73,
+              "metric_code": "epsilon_squared",
+              "metric_value": 0.0,
+              "accuracy": "estimated",
+              "count": 1072,
+              "secondary_count": 31,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-67-category-stats-categories",
+              "analysis_id": "category_stats:rows:column_10>column_33",
+              "family": "categories",
+              "scope": "both",
+              "column_ids": [
+                "column_10",
+                "column_33"
+              ],
+              "analyzer": "category_stats",
+              "salience": 0.0,
+              "featured": false,
+              "rank": 74,
+              "metric_code": "epsilon_squared",
+              "metric_value": 0.0,
+              "accuracy": "estimated",
+              "count": 349,
+              "secondary_count": 31,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-22-category-stats-categories",
+              "analysis_id": "category_stats:rows:column_12>column_13",
+              "family": "categories",
+              "scope": "both",
+              "column_ids": [
+                "column_12",
+                "column_13"
+              ],
+              "analyzer": "category_stats",
+              "salience": 0.0,
+              "featured": false,
+              "rank": 75,
+              "metric_code": "epsilon_squared",
+              "metric_value": 0.0,
+              "accuracy": "estimated",
+              "count": 271,
+              "secondary_count": 8,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-63-category-stats-categories",
+              "analysis_id": "category_stats:rows:column_12>column_26",
+              "family": "categories",
+              "scope": "both",
+              "column_ids": [
+                "column_12",
+                "column_26"
+              ],
+              "analyzer": "category_stats",
+              "salience": 0.0,
+              "featured": false,
+              "rank": 76,
+              "metric_code": "epsilon_squared",
+              "metric_value": 0.0,
+              "accuracy": "estimated",
+              "count": 720,
+              "secondary_count": 8,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-59-category-stats-categories",
+              "analysis_id": "category_stats:rows:column_22>column_13",
+              "family": "categories",
+              "scope": "both",
+              "column_ids": [
+                "column_22",
+                "column_13"
+              ],
+              "analyzer": "category_stats",
+              "salience": 0.0,
+              "featured": false,
+              "rank": 77,
+              "metric_code": "epsilon_squared",
+              "metric_value": 0.0,
+              "accuracy": "estimated",
+              "count": 1072,
+              "secondary_count": 5,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-61-category-stats-categories",
+              "analysis_id": "category_stats:rows:column_28>column_13",
+              "family": "categories",
+              "scope": "both",
+              "column_ids": [
+                "column_28",
+                "column_13"
+              ],
+              "analyzer": "category_stats",
+              "salience": 0.0,
+              "featured": false,
+              "rank": 78,
+              "metric_code": "epsilon_squared",
+              "metric_value": 0.0,
+              "accuracy": "estimated",
+              "count": 1072,
+              "secondary_count": 7,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-62-category-stats-categories",
+              "analysis_id": "category_stats:rows:column_29>column_13",
+              "family": "categories",
+              "scope": "both",
+              "column_ids": [
+                "column_29",
+                "column_13"
+              ],
+              "analyzer": "category_stats",
+              "salience": 0.0,
+              "featured": false,
+              "rank": 79,
+              "metric_code": "epsilon_squared",
+              "metric_value": 0.0,
+              "accuracy": "estimated",
+              "count": 1072,
+              "secondary_count": 23,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-53-category-stats-categories",
+              "analysis_id": "category_stats:rows:column_15>column_26",
+              "family": "categories",
+              "scope": "both",
+              "column_ids": [
+                "column_15",
+                "column_26"
+              ],
+              "analyzer": "category_stats",
+              "salience": 0.0,
+              "featured": false,
+              "rank": 80,
+              "metric_code": "epsilon_squared",
+              "metric_value": 0.0,
+              "accuracy": "estimated",
+              "count": 2997,
+              "secondary_count": 16,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-25-category-stats-categories",
+              "analysis_id": "category_stats:rows:column_16>column_26",
+              "family": "categories",
+              "scope": "both",
+              "column_ids": [
+                "column_16",
+                "column_26"
+              ],
+              "analyzer": "category_stats",
+              "salience": 0.0,
+              "featured": false,
+              "rank": 81,
+              "metric_code": "epsilon_squared",
+              "metric_value": 0.0,
+              "accuracy": "estimated",
+              "count": 3000,
+              "secondary_count": 18,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-69-category-stats-categories",
+              "analysis_id": "category_stats:rows:column_16>column_33",
+              "family": "categories",
+              "scope": "both",
+              "column_ids": [
+                "column_16",
+                "column_33"
+              ],
+              "analyzer": "category_stats",
+              "salience": 0.0,
+              "featured": false,
+              "rank": 82,
+              "metric_code": "epsilon_squared",
+              "metric_value": 0.0,
+              "accuracy": "estimated",
+              "count": 349,
+              "secondary_count": 12,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-48-category-stats-categories",
+              "analysis_id": "category_stats:rows:column_18>column_26",
+              "family": "categories",
+              "scope": "both",
+              "column_ids": [
+                "column_18",
+                "column_26"
+              ],
+              "analyzer": "category_stats",
+              "salience": 0.0,
+              "featured": false,
+              "rank": 83,
+              "metric_code": "epsilon_squared",
+              "metric_value": 0.0,
+              "accuracy": "estimated",
+              "count": 3000,
+              "secondary_count": 2,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-49-category-stats-categories",
+              "analysis_id": "category_stats:rows:column_25>column_26",
+              "family": "categories",
+              "scope": "both",
+              "column_ids": [
+                "column_25",
+                "column_26"
+              ],
+              "analyzer": "category_stats",
+              "salience": 0.0,
+              "featured": false,
+              "rank": 84,
+              "metric_code": "epsilon_squared",
+              "metric_value": 0.0,
+              "accuracy": "estimated",
+              "count": 3000,
+              "secondary_count": 6,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-70-category-stats-categories",
+              "analysis_id": "category_stats:rows:column_25>column_33",
+              "family": "categories",
+              "scope": "both",
+              "column_ids": [
+                "column_25",
+                "column_33"
+              ],
+              "analyzer": "category_stats",
+              "salience": 0.0,
+              "featured": false,
+              "rank": 85,
+              "metric_code": "epsilon_squared",
+              "metric_value": 0.0,
+              "accuracy": "estimated",
+              "count": 349,
+              "secondary_count": 4,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-40-category-stats-categories",
+              "analysis_id": "category_stats:rows:column_29>column_26",
+              "family": "categories",
+              "scope": "both",
+              "column_ids": [
+                "column_29",
+                "column_26"
+              ],
+              "analyzer": "category_stats",
+              "salience": 0.0,
+              "featured": false,
+              "rank": 86,
+              "metric_code": "epsilon_squared",
+              "metric_value": 0.0,
+              "accuracy": "estimated",
+              "count": 3000,
+              "secondary_count": 27,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-51-category-stats-categories",
+              "analysis_id": "category_stats:rows:column_28>column_26",
+              "family": "categories",
+              "scope": "both",
+              "column_ids": [
+                "column_28",
+                "column_26"
+              ],
+              "analyzer": "category_stats",
+              "salience": 0.0,
+              "featured": false,
+              "rank": 87,
+              "metric_code": "epsilon_squared",
+              "metric_value": 0.0,
+              "accuracy": "estimated",
+              "count": 3000,
+              "secondary_count": 9,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-65-category-stats-categories",
+              "analysis_id": "category_stats:rows:column_34>column_26",
+              "family": "categories",
+              "scope": "both",
+              "column_ids": [
+                "column_34",
+                "column_26"
+              ],
+              "analyzer": "category_stats",
+              "salience": 0.0,
+              "featured": false,
+              "rank": 88,
+              "metric_code": "epsilon_squared",
+              "metric_value": 0.0,
+              "accuracy": "estimated",
+              "count": 440,
+              "secondary_count": 4,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-72-category-stats-categories",
+              "analysis_id": "category_stats:rows:column_29>column_33",
+              "family": "categories",
+              "scope": "both",
+              "column_ids": [
+                "column_29",
+                "column_33"
+              ],
+              "analyzer": "category_stats",
+              "salience": 0.0,
+              "featured": false,
+              "rank": 89,
+              "metric_code": "epsilon_squared",
+              "metric_value": 0.0,
+              "accuracy": "estimated",
+              "count": 349,
+              "secondary_count": 22,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-86-position-drift-drift",
+              "analysis_id": "position_drift:rows:column_4",
+              "family": "drift",
+              "scope": "both",
+              "column_ids": [
+                "column_4"
+              ],
+              "analyzer": "position_drift",
+              "salience": 0.0,
+              "featured": false,
+              "rank": 90,
+              "metric_code": "cramers_v",
+              "metric_value": 0.0,
+              "accuracy": "exact",
+              "count": 3000,
+              "secondary_count": 7,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-87-position-drift-drift",
+              "analysis_id": "position_drift:rows:column_5",
+              "family": "drift",
+              "scope": "both",
+              "column_ids": [
+                "column_5"
+              ],
+              "analyzer": "position_drift",
+              "salience": 0.0,
+              "featured": false,
+              "rank": 91,
+              "metric_code": "cramers_v",
+              "metric_value": 0.0,
+              "accuracy": "exact",
+              "count": 3000,
+              "secondary_count": 4,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-88-position-drift-drift",
+              "analysis_id": "position_drift:rows:column_6",
+              "family": "drift",
+              "scope": "both",
+              "column_ids": [
+                "column_6"
+              ],
+              "analyzer": "position_drift",
+              "salience": 0.0,
+              "featured": false,
+              "rank": 92,
+              "metric_code": "cramers_v",
+              "metric_value": 0.0,
+              "accuracy": "exact",
+              "count": 3000,
+              "secondary_count": 6,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-91-position-drift-drift",
+              "analysis_id": "position_drift:rows:column_10",
+              "family": "drift",
+              "scope": "both",
+              "column_ids": [
+                "column_10"
+              ],
+              "analyzer": "position_drift",
+              "salience": 0.0,
+              "featured": false,
+              "rank": 93,
+              "metric_code": "cramers_v",
+              "metric_value": 0.0,
+              "accuracy": "exact",
+              "count": 3000,
+              "secondary_count": 0,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-92-position-drift-drift",
+              "analysis_id": "position_drift:rows:column_12",
+              "family": "drift",
+              "scope": "both",
+              "column_ids": [
+                "column_12"
+              ],
+              "analyzer": "position_drift",
+              "salience": 0.0,
+              "featured": false,
+              "rank": 94,
+              "metric_code": "cramers_v",
+              "metric_value": 0.0,
+              "accuracy": "exact",
+              "count": 3000,
+              "secondary_count": 2280,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-93-position-drift-drift",
+              "analysis_id": "position_drift:rows:column_13",
+              "family": "drift",
+              "scope": "both",
+              "column_ids": [
+                "column_13"
+              ],
+              "analyzer": "position_drift",
+              "salience": 0.0,
+              "featured": false,
+              "rank": 95,
+              "metric_code": "cramers_v",
+              "metric_value": 0.0,
+              "accuracy": "exact",
+              "count": 3000,
+              "secondary_count": 1928,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-94-position-drift-drift",
+              "analysis_id": "position_drift:rows:column_15",
+              "family": "drift",
+              "scope": "both",
+              "column_ids": [
+                "column_15"
+              ],
+              "analyzer": "position_drift",
+              "salience": 0.0,
+              "featured": false,
+              "rank": 96,
+              "metric_code": "cramers_v",
+              "metric_value": 0.0,
+              "accuracy": "exact",
+              "count": 3000,
+              "secondary_count": 3,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-95-position-drift-drift",
+              "analysis_id": "position_drift:rows:column_16",
+              "family": "drift",
+              "scope": "both",
+              "column_ids": [
+                "column_16"
+              ],
+              "analyzer": "position_drift",
+              "salience": 0.0,
+              "featured": false,
+              "rank": 97,
+              "metric_code": "cramers_v",
+              "metric_value": 0.0,
+              "accuracy": "exact",
+              "count": 3000,
+              "secondary_count": 0,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-96-position-drift-drift",
+              "analysis_id": "position_drift:rows:column_18",
+              "family": "drift",
+              "scope": "both",
+              "column_ids": [
+                "column_18"
+              ],
+              "analyzer": "position_drift",
+              "salience": 0.0,
+              "featured": false,
+              "rank": 98,
+              "metric_code": "cramers_v",
+              "metric_value": 0.0,
+              "accuracy": "exact",
+              "count": 3000,
+              "secondary_count": 0,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-97-position-drift-drift",
+              "analysis_id": "position_drift:rows:column_21",
+              "family": "drift",
+              "scope": "both",
+              "column_ids": [
+                "column_21"
+              ],
+              "analyzer": "position_drift",
+              "salience": 0.0,
+              "featured": false,
+              "rank": 99,
+              "metric_code": "cramers_v",
+              "metric_value": 0.0,
+              "accuracy": "exact",
+              "count": 3000,
+              "secondary_count": 9,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-98-position-drift-drift",
+              "analysis_id": "position_drift:rows:column_22",
+              "family": "drift",
+              "scope": "both",
+              "column_ids": [
+                "column_22"
+              ],
+              "analyzer": "position_drift",
+              "salience": 0.0,
+              "featured": false,
+              "rank": 100,
+              "metric_code": "cramers_v",
+              "metric_value": 0.0,
+              "accuracy": "exact",
+              "count": 3000,
+              "secondary_count": 2,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-99-position-drift-drift",
+              "analysis_id": "position_drift:rows:column_24",
+              "family": "drift",
+              "scope": "both",
+              "column_ids": [
+                "column_24"
+              ],
+              "analyzer": "position_drift",
+              "salience": 0.0,
+              "featured": false,
+              "rank": 101,
+              "metric_code": "cramers_v",
+              "metric_value": 0.0,
+              "accuracy": "exact",
+              "count": 3000,
+              "secondary_count": 502,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-102-position-drift-drift",
+              "analysis_id": "position_drift:rows:column_28",
+              "family": "drift",
+              "scope": "both",
+              "column_ids": [
+                "column_28"
+              ],
+              "analyzer": "position_drift",
+              "salience": 0.0,
+              "featured": false,
+              "rank": 102,
+              "metric_code": "cramers_v",
+              "metric_value": 0.0,
+              "accuracy": "exact",
+              "count": 3000,
+              "secondary_count": 0,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-103-position-drift-drift",
+              "analysis_id": "position_drift:rows:column_29",
+              "family": "drift",
+              "scope": "both",
+              "column_ids": [
+                "column_29"
+              ],
+              "analyzer": "position_drift",
+              "salience": 0.0,
+              "featured": false,
+              "rank": 103,
+              "metric_code": "cramers_v",
+              "metric_value": 0.0,
+              "accuracy": "exact",
+              "count": 3000,
+              "secondary_count": 0,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-104-position-drift-drift",
+              "analysis_id": "position_drift:rows:column_32",
+              "family": "drift",
+              "scope": "both",
+              "column_ids": [
+                "column_32"
+              ],
+              "analyzer": "position_drift",
+              "salience": 0.0,
+              "featured": false,
+              "rank": 104,
+              "metric_code": "cramers_v",
+              "metric_value": 0.0,
+              "accuracy": "exact",
+              "count": 3000,
+              "secondary_count": 2580,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-105-position-drift-drift",
+              "analysis_id": "position_drift:rows:column_33",
+              "family": "drift",
+              "scope": "both",
+              "column_ids": [
+                "column_33"
+              ],
+              "analyzer": "position_drift",
+              "salience": 0.0,
+              "featured": false,
+              "rank": 105,
+              "metric_code": "cramers_v",
+              "metric_value": 0.0,
+              "accuracy": "exact",
+              "count": 3000,
+              "secondary_count": 2651,
+              "withheld_exposure": false
+            },
+            {
+              "card_id": "i-106-position-drift-drift",
+              "analysis_id": "position_drift:rows:column_34",
+              "family": "drift",
+              "scope": "both",
+              "column_ids": [
+                "column_34"
+              ],
+              "analyzer": "position_drift",
+              "salience": 0.0,
+              "featured": false,
+              "rank": 106,
+              "metric_code": "cramers_v",
+              "metric_value": 0.0,
+              "accuracy": "exact",
+              "count": 3000,
+              "secondary_count": 2560,
+              "withheld_exposure": false
+            }
+          ]
         }
       }
     ]
