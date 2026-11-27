@@ -248,10 +248,15 @@ the deterministic mathematical deductions built from `analyses.deep` (`category_
   `corrected_cramers_v`, `stable`, `low_share`, `strength_code`, `low_signal`), relation kind
   (`equivalence`, `functional_dependency`, `near_functional`, `association`), graph redundancy
   links (`redundant_feature_of`, `mirror_of`, `equivalent_via`, `transitive_via`), and `tier`
-  (`primary` | `secondary`) with closed `tier_reasons` codes and no free-text sentences;
+  (`primary` | `secondary`) with closed `tier_reasons` codes (`redundant_feature`,
+  `redundant_mirror`, `equivalent_member`, `transitive_relation`, `low_lift`,
+  `unstable_no_rule`, `undefined_score`) and no free-text sentences;
 - `correlations`: completed `pearson_correlation` pairs with `strength_code`, `low_signal`, and
   `tier` (`primary` | `secondary`);
 - `exploration`: structured planner exploration counts (`tables`, `pairs`) for the dataset.
 
 Any analysis involving a column with `exposure` set to `mask` or `hide` is omitted from
 `equivalence_classes`, `categorical`, and `correlations` and counted in `summary.withheld_count`.
+The HTML `12 / Relationships` section reads `report.datasets[].relations` directly without
+recomputing scores or groupings, and omits the section when rendering profiles from revision `7`
+or earlier.

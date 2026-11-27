@@ -1,7 +1,7 @@
 {
   "format": "tabalyst.report",
   "format_version": "0.2.0",
-  "format_revision": 7,
+  "format_revision": 8,
   "engine": {
     "version": "0.8.1",
     "normalization_version": 1,
@@ -11118,7 +11118,7 @@
         "planner_version": 1,
         "utility_version": 1,
         "cost_model_version": 23,
-        "plan_id": "41aecba97a2f6a4517ba8cb7e212f21cce66912b00078b765520059bf4e6811c",
+        "plan_id": "58ebdbab8902317a606cbee7f045153e4599715327bdb93b87412a1d58cca7fb",
         "base": {
           "format_revision": 4,
           "engine_version": "0.8.1",
@@ -11148,10 +11148,10 @@
           "cpu": "very_low"
         },
         "summary": {
-          "candidates": 86,
+          "candidates": 81,
           "selected": 10,
           "already_satisfied": 35,
-          "rejected": 41,
+          "rejected": 36,
           "second_pass_required": true,
           "executable": true,
           "memory": {
@@ -11197,14 +11197,14 @@
                 "not_text": 3,
                 "too_many_categories": 2
               },
-              "possible": 49,
-              "evaluated": 49,
+              "possible": 39,
+              "evaluated": 39,
               "undefined": 5,
               "undefined_reasons": {
                 "single_class": 5
               },
-              "listed": 20,
-              "work": 5880,
+              "listed": 15,
+              "work": 4680,
               "cells": 279
             }
           ],
@@ -12080,25 +12080,6 @@
             }
           },
           {
-            "id": "category_crosstab:rows:column_5>column_6:length",
-            "analyzer": "category_crosstab",
-            "dataset": "rows",
-            "field": "column_5",
-            "display": "region and channel (length)",
-            "partner": "column_6",
-            "applicability": {
-              "state": "applicable",
-              "reasons": []
-            },
-            "selection": {
-              "state": "rejected",
-              "reason": "low_utility",
-              "requested": false,
-              "priority": null,
-              "satisfied_by": null
-            }
-          },
-          {
             "id": "category_crosstab:rows:column_9>column_6:length",
             "analyzer": "category_crosstab",
             "dataset": "rows",
@@ -12118,11 +12099,11 @@
             }
           },
           {
-            "id": "category_crosstab:rows:column_6>column_5:prefix",
+            "id": "category_crosstab:rows:column_6>column_5:value",
             "analyzer": "category_crosstab",
             "dataset": "rows",
             "field": "column_6",
-            "display": "channel and region (prefix)",
+            "display": "channel and region (value)",
             "partner": "column_5",
             "applicability": {
               "state": "applicable",
@@ -12175,25 +12156,6 @@
             }
           },
           {
-            "id": "category_crosstab:rows:column_7>column_5:length",
-            "analyzer": "category_crosstab",
-            "dataset": "rows",
-            "field": "column_7",
-            "display": "quantity and region (length)",
-            "partner": "column_5",
-            "applicability": {
-              "state": "applicable",
-              "reasons": []
-            },
-            "selection": {
-              "state": "rejected",
-              "reason": "low_utility",
-              "requested": false,
-              "priority": null,
-              "satisfied_by": null
-            }
-          },
-          {
             "id": "category_crosstab:rows:column_9>column_3:value",
             "analyzer": "category_crosstab",
             "dataset": "rows",
@@ -12219,25 +12181,6 @@
             "field": "column_6",
             "display": "channel and quantity (value)",
             "partner": "column_7",
-            "applicability": {
-              "state": "applicable",
-              "reasons": []
-            },
-            "selection": {
-              "state": "rejected",
-              "reason": "low_utility",
-              "requested": false,
-              "priority": null,
-              "satisfied_by": null
-            }
-          },
-          {
-            "id": "category_crosstab:rows:column_7>column_6:prefix",
-            "analyzer": "category_crosstab",
-            "dataset": "rows",
-            "field": "column_7",
-            "display": "quantity and channel (prefix)",
-            "partner": "column_6",
             "applicability": {
               "state": "applicable",
               "reasons": []
@@ -12308,30 +12251,11 @@
             }
           },
           {
-            "id": "category_crosstab:rows:column_5>column_6:prefix",
-            "analyzer": "category_crosstab",
-            "dataset": "rows",
-            "field": "column_5",
-            "display": "region and channel (prefix)",
-            "partner": "column_6",
-            "applicability": {
-              "state": "applicable",
-              "reasons": []
-            },
-            "selection": {
-              "state": "rejected",
-              "reason": "low_utility",
-              "requested": false,
-              "priority": null,
-              "satisfied_by": null
-            }
-          },
-          {
-            "id": "category_crosstab:rows:column_6>column_5:value",
+            "id": "category_crosstab:rows:column_6>column_5:prefix",
             "analyzer": "category_crosstab",
             "dataset": "rows",
             "field": "column_6",
-            "display": "channel and region (value)",
+            "display": "channel and region (prefix)",
             "partner": "column_5",
             "applicability": {
               "state": "applicable",
@@ -12390,25 +12314,6 @@
             "field": "column_9",
             "display": "paid and customer (length)",
             "partner": "column_3",
-            "applicability": {
-              "state": "applicable",
-              "reasons": []
-            },
-            "selection": {
-              "state": "rejected",
-              "reason": "low_utility",
-              "requested": false,
-              "priority": null,
-              "satisfied_by": null
-            }
-          },
-          {
-            "id": "category_crosstab:rows:column_7>column_5:prefix",
-            "analyzer": "category_crosstab",
-            "dataset": "rows",
-            "field": "column_7",
-            "display": "quantity and region (prefix)",
-            "partner": "column_5",
             "applicability": {
               "state": "applicable",
               "reasons": []
@@ -12830,15 +12735,15 @@
         ]
       },
       "run": {
-        "started_at": "2026-11-26T20:04:28.450739Z",
-        "duration_seconds": 0.000365,
+        "started_at": "2026-11-27T17:28:19.654034Z",
+        "duration_seconds": 0.000148,
         "timings": {
           "reading": 0.0,
           "analysis": 0.0,
-          "other": 0.000365
+          "other": 0.000148
         },
         "workers": 1,
-        "peak_memory_bytes": 80125952,
+        "peak_memory_bytes": 80592896,
         "source_read": false,
         "source_verified": false,
         "records_read": 0,
@@ -16998,12 +16903,12 @@
     }
   },
   "report": {
-    "generated_at": "2026-11-26T20:04:28.522653Z",
+    "generated_at": "2026-11-27T17:28:19.723729Z",
     "generator": {
       "name": "tabalyst",
       "version": "0.8.1"
     },
-    "processing_seconds": 0.1192,
+    "processing_seconds": 0.1207,
     "config": {
       "string_analysis": {
         "length_distribution_max_length": 50,
@@ -21239,6 +21144,2200 @@
                 }
               ]
             }
+          }
+        },
+        "relations": {
+          "status": "complete",
+          "available": true,
+          "summary": {
+            "equivalence_class_count": 0,
+            "categorical_count": 1,
+            "primary_count": 0,
+            "secondary_count": 1,
+            "correlation_count": 0,
+            "primary_correlation_count": 0,
+            "withheld_count": 0
+          },
+          "equivalence_classes": [],
+          "categorical": [
+            {
+              "id": "category_crosstab:rows:column_3>column_4:prefix",
+              "category_id": "column_3",
+              "column_id": "column_4",
+              "feature": "prefix",
+              "prefix_length": 2,
+              "source": "source",
+              "relation_kind": "association",
+              "tier": "secondary",
+              "tier_reasons": [
+                "unstable_no_rule"
+              ],
+              "strength_code": "unstable",
+              "low_signal": true,
+              "mirror_of": null,
+              "equivalent_via": null,
+              "transitive_via": [],
+              "redundant_feature_of": null,
+              "rows_examined": 120,
+              "counted": 120,
+              "excluded": {
+                "category_missing": 0,
+                "feature_missing": 0,
+                "both_missing": 0,
+                "unclassified": 0
+              },
+              "baseline": 0.18333333333333332,
+              "purity_forward": 0.8416666666666667,
+              "purity_reverse": 0.3416666666666667,
+              "lift": 0.6583333333333333,
+              "cramers_v": 0.8808610351809553,
+              "corrected_cramers_v": 0.74602532172117,
+              "stable": false,
+              "low_share": 1.0,
+              "association_reason": null,
+              "classes": [
+                {
+                  "id": "x1",
+                  "label": "br",
+                  "kind": "value",
+                  "type": null
+                },
+                {
+                  "id": "x2",
+                  "label": "em",
+                  "kind": "value",
+                  "type": null
+                },
+                {
+                  "id": "x3",
+                  "label": "hu",
+                  "kind": "value",
+                  "type": null
+                },
+                {
+                  "id": "x4",
+                  "label": "da",
+                  "kind": "value",
+                  "type": null
+                },
+                {
+                  "id": "x5",
+                  "label": "an",
+                  "kind": "value",
+                  "type": null
+                },
+                {
+                  "id": "x6",
+                  "label": "ga",
+                  "kind": "value",
+                  "type": null
+                },
+                {
+                  "id": "x7",
+                  "label": "fa",
+                  "kind": "value",
+                  "type": null
+                },
+                {
+                  "id": "x8",
+                  "label": "ch",
+                  "kind": "value",
+                  "type": null
+                }
+              ],
+              "other_class": false,
+              "column_totals": [
+                22,
+                19,
+                17,
+                15,
+                13,
+                12,
+                11,
+                11
+              ],
+              "rows": [
+                {
+                  "id": "c1",
+                  "label": "Emma Laurent",
+                  "kind": "value",
+                  "type": null,
+                  "classified": 6,
+                  "rows": 6,
+                  "coverage": 1.0,
+                  "dominant_class_id": "x2",
+                  "dominant_label": "em",
+                  "purity": 1.0,
+                  "exceptions": 0,
+                  "cells": [
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 6,
+                      "share": 1.0,
+                      "dominant": true,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    }
+                  ]
+                },
+                {
+                  "id": "c2",
+                  "label": "Hugo Laurent",
+                  "kind": "value",
+                  "type": null,
+                  "classified": 6,
+                  "rows": 6,
+                  "coverage": 1.0,
+                  "dominant_class_id": "x3",
+                  "dominant_label": "hu",
+                  "purity": 1.0,
+                  "exceptions": 0,
+                  "cells": [
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 6,
+                      "share": 1.0,
+                      "dominant": true,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    }
+                  ]
+                },
+                {
+                  "id": "c3",
+                  "label": "Ana Martin",
+                  "kind": "value",
+                  "type": null,
+                  "classified": 4,
+                  "rows": 4,
+                  "coverage": 1.0,
+                  "dominant_class_id": "x5",
+                  "dominant_label": "an",
+                  "purity": 1.0,
+                  "exceptions": 0,
+                  "cells": [
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 4,
+                      "share": 1.0,
+                      "dominant": true,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    }
+                  ]
+                },
+                {
+                  "id": "c4",
+                  "label": "Bruno Bernard",
+                  "kind": "value",
+                  "type": null,
+                  "classified": 4,
+                  "rows": 4,
+                  "coverage": 1.0,
+                  "dominant_class_id": "x1",
+                  "dominant_label": "br",
+                  "purity": 1.0,
+                  "exceptions": 0,
+                  "cells": [
+                    {
+                      "count": 4,
+                      "share": 1.0,
+                      "dominant": true,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    }
+                  ]
+                },
+                {
+                  "id": "c5",
+                  "label": "Bruno Laurent",
+                  "kind": "value",
+                  "type": null,
+                  "classified": 4,
+                  "rows": 4,
+                  "coverage": 1.0,
+                  "dominant_class_id": "x1",
+                  "dominant_label": "br",
+                  "purity": 1.0,
+                  "exceptions": 0,
+                  "cells": [
+                    {
+                      "count": 4,
+                      "share": 1.0,
+                      "dominant": true,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    }
+                  ]
+                },
+                {
+                  "id": "c6",
+                  "label": "Bruno Martin",
+                  "kind": "value",
+                  "type": null,
+                  "classified": 4,
+                  "rows": 4,
+                  "coverage": 1.0,
+                  "dominant_class_id": "x1",
+                  "dominant_label": "br",
+                  "purity": 1.0,
+                  "exceptions": 0,
+                  "cells": [
+                    {
+                      "count": 4,
+                      "share": 1.0,
+                      "dominant": true,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    }
+                  ]
+                },
+                {
+                  "id": "c7",
+                  "label": "David Bernard",
+                  "kind": "value",
+                  "type": null,
+                  "classified": 4,
+                  "rows": 4,
+                  "coverage": 1.0,
+                  "dominant_class_id": "x4",
+                  "dominant_label": "da",
+                  "purity": 1.0,
+                  "exceptions": 0,
+                  "cells": [
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 4,
+                      "share": 1.0,
+                      "dominant": true,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    }
+                  ]
+                },
+                {
+                  "id": "c8",
+                  "label": "Emma Martin",
+                  "kind": "value",
+                  "type": null,
+                  "classified": 4,
+                  "rows": 4,
+                  "coverage": 1.0,
+                  "dominant_class_id": "x2",
+                  "dominant_label": "em",
+                  "purity": 1.0,
+                  "exceptions": 0,
+                  "cells": [
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 4,
+                      "share": 1.0,
+                      "dominant": true,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    }
+                  ]
+                },
+                {
+                  "id": "c9",
+                  "label": "Farid Bernard",
+                  "kind": "value",
+                  "type": null,
+                  "classified": 4,
+                  "rows": 4,
+                  "coverage": 1.0,
+                  "dominant_class_id": "x7",
+                  "dominant_label": "fa",
+                  "purity": 1.0,
+                  "exceptions": 0,
+                  "cells": [
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 4,
+                      "share": 1.0,
+                      "dominant": true,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    }
+                  ]
+                },
+                {
+                  "id": "c10",
+                  "label": "Gaelle Moreau",
+                  "kind": "value",
+                  "type": null,
+                  "classified": 4,
+                  "rows": 4,
+                  "coverage": 1.0,
+                  "dominant_class_id": "x6",
+                  "dominant_label": "ga",
+                  "purity": 1.0,
+                  "exceptions": 0,
+                  "cells": [
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 4,
+                      "share": 1.0,
+                      "dominant": true,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    }
+                  ]
+                },
+                {
+                  "id": "c11",
+                  "label": "Hugo Martin",
+                  "kind": "value",
+                  "type": null,
+                  "classified": 4,
+                  "rows": 4,
+                  "coverage": 1.0,
+                  "dominant_class_id": "x3",
+                  "dominant_label": "hu",
+                  "purity": 1.0,
+                  "exceptions": 0,
+                  "cells": [
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 4,
+                      "share": 1.0,
+                      "dominant": true,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    }
+                  ]
+                },
+                {
+                  "id": "c12",
+                  "label": "Ana Dubois",
+                  "kind": "value",
+                  "type": null,
+                  "classified": 3,
+                  "rows": 3,
+                  "coverage": 1.0,
+                  "dominant_class_id": "x5",
+                  "dominant_label": "an",
+                  "purity": 1.0,
+                  "exceptions": 0,
+                  "cells": [
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 3,
+                      "share": 1.0,
+                      "dominant": true,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    }
+                  ]
+                },
+                {
+                  "id": "c13",
+                  "label": "Bruno Michel",
+                  "kind": "value",
+                  "type": null,
+                  "classified": 3,
+                  "rows": 3,
+                  "coverage": 1.0,
+                  "dominant_class_id": "x1",
+                  "dominant_label": "br",
+                  "purity": 1.0,
+                  "exceptions": 0,
+                  "cells": [
+                    {
+                      "count": 3,
+                      "share": 1.0,
+                      "dominant": true,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    }
+                  ]
+                },
+                {
+                  "id": "c14",
+                  "label": "Bruno Moreau",
+                  "kind": "value",
+                  "type": null,
+                  "classified": 3,
+                  "rows": 3,
+                  "coverage": 1.0,
+                  "dominant_class_id": "x1",
+                  "dominant_label": "br",
+                  "purity": 1.0,
+                  "exceptions": 0,
+                  "cells": [
+                    {
+                      "count": 3,
+                      "share": 1.0,
+                      "dominant": true,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    }
+                  ]
+                },
+                {
+                  "id": "c15",
+                  "label": "Bruno Simon",
+                  "kind": "value",
+                  "type": null,
+                  "classified": 3,
+                  "rows": 3,
+                  "coverage": 1.0,
+                  "dominant_class_id": "x1",
+                  "dominant_label": "br",
+                  "purity": 1.0,
+                  "exceptions": 0,
+                  "cells": [
+                    {
+                      "count": 3,
+                      "share": 1.0,
+                      "dominant": true,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    }
+                  ]
+                },
+                {
+                  "id": "c16",
+                  "label": "Chloe Laurent",
+                  "kind": "value",
+                  "type": null,
+                  "classified": 3,
+                  "rows": 3,
+                  "coverage": 1.0,
+                  "dominant_class_id": "x8",
+                  "dominant_label": "ch",
+                  "purity": 1.0,
+                  "exceptions": 0,
+                  "cells": [
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 3,
+                      "share": 1.0,
+                      "dominant": true,
+                      "exception": false
+                    }
+                  ]
+                },
+                {
+                  "id": "c17",
+                  "label": "David Michel",
+                  "kind": "value",
+                  "type": null,
+                  "classified": 3,
+                  "rows": 3,
+                  "coverage": 1.0,
+                  "dominant_class_id": "x4",
+                  "dominant_label": "da",
+                  "purity": 1.0,
+                  "exceptions": 0,
+                  "cells": [
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 3,
+                      "share": 1.0,
+                      "dominant": true,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    }
+                  ]
+                },
+                {
+                  "id": "c18",
+                  "label": "David Simon",
+                  "kind": "value",
+                  "type": null,
+                  "classified": 3,
+                  "rows": 3,
+                  "coverage": 1.0,
+                  "dominant_class_id": "x4",
+                  "dominant_label": "da",
+                  "purity": 1.0,
+                  "exceptions": 0,
+                  "cells": [
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 3,
+                      "share": 1.0,
+                      "dominant": true,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    }
+                  ]
+                },
+                {
+                  "id": "c19",
+                  "label": "Gaelle Dubois",
+                  "kind": "value",
+                  "type": null,
+                  "classified": 3,
+                  "rows": 3,
+                  "coverage": 1.0,
+                  "dominant_class_id": "x6",
+                  "dominant_label": "ga",
+                  "purity": 1.0,
+                  "exceptions": 0,
+                  "cells": [
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 3,
+                      "share": 1.0,
+                      "dominant": true,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    }
+                  ]
+                },
+                {
+                  "id": "c20",
+                  "label": "Ana Bernard",
+                  "kind": "value",
+                  "type": null,
+                  "classified": 2,
+                  "rows": 2,
+                  "coverage": 1.0,
+                  "dominant_class_id": "x5",
+                  "dominant_label": "an",
+                  "purity": 1.0,
+                  "exceptions": 0,
+                  "cells": [
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 2,
+                      "share": 1.0,
+                      "dominant": true,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    }
+                  ]
+                },
+                {
+                  "id": "c21",
+                  "label": "Ana Laurent",
+                  "kind": "value",
+                  "type": null,
+                  "classified": 2,
+                  "rows": 2,
+                  "coverage": 1.0,
+                  "dominant_class_id": "x5",
+                  "dominant_label": "an",
+                  "purity": 1.0,
+                  "exceptions": 0,
+                  "cells": [
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 2,
+                      "share": 1.0,
+                      "dominant": true,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    }
+                  ]
+                },
+                {
+                  "id": "c22",
+                  "label": "Ana Simon",
+                  "kind": "value",
+                  "type": null,
+                  "classified": 2,
+                  "rows": 2,
+                  "coverage": 1.0,
+                  "dominant_class_id": "x5",
+                  "dominant_label": "an",
+                  "purity": 1.0,
+                  "exceptions": 0,
+                  "cells": [
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 2,
+                      "share": 1.0,
+                      "dominant": true,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    }
+                  ]
+                },
+                {
+                  "id": "c23",
+                  "label": "Chloe Dubois",
+                  "kind": "value",
+                  "type": null,
+                  "classified": 2,
+                  "rows": 2,
+                  "coverage": 1.0,
+                  "dominant_class_id": "x8",
+                  "dominant_label": "ch",
+                  "purity": 1.0,
+                  "exceptions": 0,
+                  "cells": [
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 2,
+                      "share": 1.0,
+                      "dominant": true,
+                      "exception": false
+                    }
+                  ]
+                },
+                {
+                  "id": "c24",
+                  "label": "Chloe Martin",
+                  "kind": "value",
+                  "type": null,
+                  "classified": 2,
+                  "rows": 2,
+                  "coverage": 1.0,
+                  "dominant_class_id": "x8",
+                  "dominant_label": "ch",
+                  "purity": 1.0,
+                  "exceptions": 0,
+                  "cells": [
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 2,
+                      "share": 1.0,
+                      "dominant": true,
+                      "exception": false
+                    }
+                  ]
+                },
+                {
+                  "id": "c25",
+                  "label": "David Dubois",
+                  "kind": "value",
+                  "type": null,
+                  "classified": 2,
+                  "rows": 2,
+                  "coverage": 1.0,
+                  "dominant_class_id": "x4",
+                  "dominant_label": "da",
+                  "purity": 1.0,
+                  "exceptions": 0,
+                  "cells": [
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 2,
+                      "share": 1.0,
+                      "dominant": true,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    }
+                  ]
+                },
+                {
+                  "id": "c26",
+                  "label": "David Laurent",
+                  "kind": "value",
+                  "type": null,
+                  "classified": 2,
+                  "rows": 2,
+                  "coverage": 1.0,
+                  "dominant_class_id": "x4",
+                  "dominant_label": "da",
+                  "purity": 1.0,
+                  "exceptions": 0,
+                  "cells": [
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 2,
+                      "share": 1.0,
+                      "dominant": true,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    }
+                  ]
+                },
+                {
+                  "id": "c27",
+                  "label": "Emma Bernard",
+                  "kind": "value",
+                  "type": null,
+                  "classified": 2,
+                  "rows": 2,
+                  "coverage": 1.0,
+                  "dominant_class_id": "x2",
+                  "dominant_label": "em",
+                  "purity": 1.0,
+                  "exceptions": 0,
+                  "cells": [
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 2,
+                      "share": 1.0,
+                      "dominant": true,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    }
+                  ]
+                },
+                {
+                  "id": "c28",
+                  "label": "Emma Michel",
+                  "kind": "value",
+                  "type": null,
+                  "classified": 2,
+                  "rows": 2,
+                  "coverage": 1.0,
+                  "dominant_class_id": "x2",
+                  "dominant_label": "em",
+                  "purity": 1.0,
+                  "exceptions": 0,
+                  "cells": [
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 2,
+                      "share": 1.0,
+                      "dominant": true,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    }
+                  ]
+                },
+                {
+                  "id": "c29",
+                  "label": "Emma Moreau",
+                  "kind": "value",
+                  "type": null,
+                  "classified": 2,
+                  "rows": 2,
+                  "coverage": 1.0,
+                  "dominant_class_id": "x2",
+                  "dominant_label": "em",
+                  "purity": 1.0,
+                  "exceptions": 0,
+                  "cells": [
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 2,
+                      "share": 1.0,
+                      "dominant": true,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    }
+                  ]
+                },
+                {
+                  "id": "c30",
+                  "label": "Emma Simon",
+                  "kind": "value",
+                  "type": null,
+                  "classified": 2,
+                  "rows": 2,
+                  "coverage": 1.0,
+                  "dominant_class_id": "x2",
+                  "dominant_label": "em",
+                  "purity": 1.0,
+                  "exceptions": 0,
+                  "cells": [
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 2,
+                      "share": 1.0,
+                      "dominant": true,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    }
+                  ]
+                },
+                {
+                  "id": "other",
+                  "label": "other",
+                  "kind": "other",
+                  "type": null,
+                  "classified": 26,
+                  "rows": 26,
+                  "coverage": 1.0,
+                  "dominant_class_id": "x3",
+                  "dominant_label": "hu",
+                  "purity": 0.2692307692307692,
+                  "exceptions": 19,
+                  "cells": [
+                    {
+                      "count": 1,
+                      "share": 0.038461538461538464,
+                      "dominant": false,
+                      "exception": true
+                    },
+                    {
+                      "count": 1,
+                      "share": 0.038461538461538464,
+                      "dominant": false,
+                      "exception": true
+                    },
+                    {
+                      "count": 7,
+                      "share": 0.2692307692307692,
+                      "dominant": true,
+                      "exception": false
+                    },
+                    {
+                      "count": 1,
+                      "share": 0.038461538461538464,
+                      "dominant": false,
+                      "exception": true
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 5,
+                      "share": 0.19230769230769232,
+                      "dominant": false,
+                      "exception": true
+                    },
+                    {
+                      "count": 7,
+                      "share": 0.2692307692307692,
+                      "dominant": false,
+                      "exception": true
+                    },
+                    {
+                      "count": 4,
+                      "share": 0.15384615384615385,
+                      "dominant": false,
+                      "exception": true
+                    }
+                  ]
+                }
+              ],
+              "exceptions": {
+                "count": 19,
+                "cells": 6,
+                "complete": true,
+                "listed": [
+                  {
+                    "category_label": "other",
+                    "class_label": "fa",
+                    "count": 7,
+                    "examples": [
+                      {
+                        "record": 6,
+                        "value": "farid.laurent6@shop.example"
+                      },
+                      {
+                        "record": 59,
+                        "value": "farid.michel59@shop.example"
+                      },
+                      {
+                        "record": 61,
+                        "value": "farid.dubois61@shop.example"
+                      }
+                    ]
+                  },
+                  {
+                    "category_label": "other",
+                    "class_label": "ga",
+                    "count": 5,
+                    "examples": [
+                      {
+                        "record": 7,
+                        "value": "gaelle.martin7@shop.example"
+                      },
+                      {
+                        "record": 38,
+                        "value": "gaelle.martin38@shop.example"
+                      },
+                      {
+                        "record": 65,
+                        "value": "gaelle.laurent65@shop.example"
+                      }
+                    ]
+                  },
+                  {
+                    "category_label": "other",
+                    "class_label": "ch",
+                    "count": 4,
+                    "examples": [
+                      {
+                        "record": 5,
+                        "value": "chloe.bernard5@shop.example"
+                      },
+                      {
+                        "record": 20,
+                        "value": "chloe.moreau20@shop.example"
+                      },
+                      {
+                        "record": 73,
+                        "value": "chloe.simon73@shop.example"
+                      }
+                    ]
+                  },
+                  {
+                    "category_label": "other",
+                    "class_label": "br",
+                    "count": 1,
+                    "examples": [
+                      {
+                        "record": 57,
+                        "value": "bruno.dubois57@shop.example"
+                      }
+                    ]
+                  },
+                  {
+                    "category_label": "other",
+                    "class_label": "em",
+                    "count": 1,
+                    "examples": [
+                      {
+                        "record": 103,
+                        "value": "emma.dubois103@shop.example"
+                      }
+                    ]
+                  },
+                  {
+                    "category_label": "other",
+                    "class_label": "da",
+                    "count": 1,
+                    "examples": [
+                      {
+                        "record": 43,
+                        "value": "david.moreau43@shop.example"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "rules": [],
+              "provided_rules": []
+            }
+          ],
+          "correlations": [],
+          "exploration": {
+            "tables": [
+              {
+                "scope": "all_rows",
+                "rows": 120,
+                "possible": 39,
+                "evaluated": 39,
+                "listed": 15,
+                "undefined": 5,
+                "undefined_reasons": {
+                  "single_class": 5
+                }
+              }
+            ],
+            "pairs": [
+              {
+                "scope": "all_rows",
+                "rows": 120,
+                "possible": 1,
+                "evaluated": 1,
+                "listed": 0,
+                "undefined": 0,
+                "undefined_reasons": {}
+              }
+            ]
           }
         }
       }

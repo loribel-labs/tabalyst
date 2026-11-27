@@ -103,14 +103,14 @@
     "order": "source"
   },
   "run": {
-    "started_at": "2026-11-26T20:04:12.128783Z",
-    "duration_seconds": 6.834046,
+    "started_at": "2026-11-27T17:28:04.426896Z",
+    "duration_seconds": 6.94567,
     "timings": {
-      "reading": 6.740324,
-      "selection": 0.040486,
-      "other": 0.053236
+      "reading": 6.855514,
+      "selection": 0.03716,
+      "other": 0.052996
     },
-    "peak_memory_bytes": 177209344,
+    "peak_memory_bytes": 178020352,
     "records_read": 100000,
     "cells_read": 3300000,
     "source_verified": true,
@@ -124,7 +124,7 @@
     "planner": "tabalyst.smart",
     "planner_version": 1,
     "weights_version": 1,
-    "plan_id": "d6432a6f251af1734401164dbc72a2496dd41127debf55860e76116ee0cc8c9f",
+    "plan_id": "d5f551063ca628a337700f9ee1155d11dde3c1870fa661e7f555afd7360971df",
     "base": {
       "format_revision": 4,
       "engine_version": "0.8.1",
@@ -171,7 +171,7 @@
     "size": {
       "requested": 3000,
       "mandatory_bound": 132,
-      "useful_maximum": 1505,
+      "useful_maximum": 1630,
       "records": 100000
     },
     "reserve": {
@@ -183,9 +183,9 @@
     "candidates": {
       "per_target": 2,
       "per_target_effective": 2,
-      "rows": 3008,
+      "rows": 3208,
       "row_bytes": 263,
-      "bytes_expected": 791104,
+      "bytes_expected": 843704,
       "budget_bytes": 67108864,
       "fits": true
     },
@@ -197,7 +197,7 @@
     },
     "enrichment": {
       "deep": "current",
-      "used": 193,
+      "used": 200,
       "requested": false,
       "awaiting": []
     },
@@ -225,12 +225,12 @@
       ]
     },
     "summary": {
-      "targets": 1204,
+      "targets": 1304,
       "mandatory": 132,
-      "optional": 1072,
+      "optional": 1172,
       "not_evaluable": 0,
       "dropped": 104,
-      "total_weight": 5675.385374,
+      "total_weight": 6439.54775,
       "families": [
         {
           "family": "low_cardinality",
@@ -274,11 +274,11 @@
         },
         {
           "family": "relations",
-          "targets": 101,
+          "targets": 201,
           "mandatory": 0,
           "not_evaluable": 0,
           "dropped": 0,
-          "total_weight": 760.938199
+          "total_weight": 1525.100575
         }
       ]
     },
@@ -8526,6 +8526,141 @@
         ]
       },
       {
+        "id": "relations:rows:column_2+column_21:relation_exception:category_crosstab:rows:column_2>column_21:value:10",
+        "family": "relations",
+        "dataset": "rows",
+        "fields": [
+          "column_2",
+          "column_21"
+        ],
+        "displays": [
+          "title",
+          "contract_type"
+        ],
+        "predicate": {
+          "kind": "relation_exception",
+          "version": 1,
+          "source": "second_pass",
+          "ref": "analyses/category_crosstab:rows:column_2>column_21:value",
+          "params": {
+            "category": 0,
+            "column": 4
+          }
+        },
+        "frequency": {
+          "accuracy": "exact",
+          "count": 1,
+          "share": 1e-05,
+          "method": "crosstab_exceptions"
+        },
+        "weight": {
+          "version": 1,
+          "value": 9.166667,
+          "base": 5.0,
+          "rarity": 0.833333,
+          "capped": false
+        },
+        "obligation": "optional",
+        "minimum": 1,
+        "feasibility": "ready",
+        "evidence": "second_pass",
+        "origin": "category_crosstab:rows:column_2>column_21:value",
+        "needs": [
+          "scan",
+          "second_pass"
+        ]
+      },
+      {
+        "id": "relations:rows:column_2+column_21:relation_exception:category_crosstab:rows:column_2>column_21:value:11",
+        "family": "relations",
+        "dataset": "rows",
+        "fields": [
+          "column_2",
+          "column_21"
+        ],
+        "displays": [
+          "title",
+          "contract_type"
+        ],
+        "predicate": {
+          "kind": "relation_exception",
+          "version": 1,
+          "source": "second_pass",
+          "ref": "analyses/category_crosstab:rows:column_2>column_21:value",
+          "params": {
+            "category": 1,
+            "column": 5
+          }
+        },
+        "frequency": {
+          "accuracy": "exact",
+          "count": 1,
+          "share": 1e-05,
+          "method": "crosstab_exceptions"
+        },
+        "weight": {
+          "version": 1,
+          "value": 9.166667,
+          "base": 5.0,
+          "rarity": 0.833333,
+          "capped": false
+        },
+        "obligation": "optional",
+        "minimum": 1,
+        "feasibility": "ready",
+        "evidence": "second_pass",
+        "origin": "category_crosstab:rows:column_2>column_21:value",
+        "needs": [
+          "scan",
+          "second_pass"
+        ]
+      },
+      {
+        "id": "relations:rows:column_2+column_21:relation_exception:category_crosstab:rows:column_2>column_21:value:12",
+        "family": "relations",
+        "dataset": "rows",
+        "fields": [
+          "column_2",
+          "column_21"
+        ],
+        "displays": [
+          "title",
+          "contract_type"
+        ],
+        "predicate": {
+          "kind": "relation_exception",
+          "version": 1,
+          "source": "second_pass",
+          "ref": "analyses/category_crosstab:rows:column_2>column_21:value",
+          "params": {
+            "category": 1,
+            "column": 8
+          }
+        },
+        "frequency": {
+          "accuracy": "exact",
+          "count": 1,
+          "share": 1e-05,
+          "method": "crosstab_exceptions"
+        },
+        "weight": {
+          "version": 1,
+          "value": 9.166667,
+          "base": 5.0,
+          "rarity": 0.833333,
+          "capped": false
+        },
+        "obligation": "optional",
+        "minimum": 1,
+        "feasibility": "ready",
+        "evidence": "second_pass",
+        "origin": "category_crosstab:rows:column_2>column_21:value",
+        "needs": [
+          "scan",
+          "second_pass"
+        ]
+      },
+      {
         "id": "relations:rows:column_21+column_24:relation_exception:category_crosstab:rows:column_21>column_24:length:10",
         "family": "relations",
         "dataset": "rows",
@@ -8751,6 +8886,816 @@
         ]
       },
       {
+        "id": "relations:rows:column_28+column_1:relation_exception:category_crosstab:rows:column_28>column_1:length:10",
+        "family": "relations",
+        "dataset": "rows",
+        "fields": [
+          "column_28",
+          "column_1"
+        ],
+        "displays": [
+          "agency_code",
+          "customer_id"
+        ],
+        "predicate": {
+          "kind": "relation_exception",
+          "version": 1,
+          "source": "second_pass",
+          "ref": "analyses/category_crosstab:rows:column_28>column_1:length",
+          "params": {
+            "category": 2,
+            "column": 2
+          }
+        },
+        "frequency": {
+          "accuracy": "exact",
+          "count": 1,
+          "share": 1e-05,
+          "method": "crosstab_exceptions"
+        },
+        "weight": {
+          "version": 1,
+          "value": 9.166667,
+          "base": 5.0,
+          "rarity": 0.833333,
+          "capped": false
+        },
+        "obligation": "optional",
+        "minimum": 1,
+        "feasibility": "ready",
+        "evidence": "second_pass",
+        "origin": "category_crosstab:rows:column_28>column_1:length",
+        "needs": [
+          "scan",
+          "second_pass"
+        ]
+      },
+      {
+        "id": "relations:rows:column_28+column_1:relation_exception:category_crosstab:rows:column_28>column_1:length:11",
+        "family": "relations",
+        "dataset": "rows",
+        "fields": [
+          "column_28",
+          "column_1"
+        ],
+        "displays": [
+          "agency_code",
+          "customer_id"
+        ],
+        "predicate": {
+          "kind": "relation_exception",
+          "version": 1,
+          "source": "second_pass",
+          "ref": "analyses/category_crosstab:rows:column_28>column_1:length",
+          "params": {
+            "category": 3,
+            "column": 4
+          }
+        },
+        "frequency": {
+          "accuracy": "exact",
+          "count": 1,
+          "share": 1e-05,
+          "method": "crosstab_exceptions"
+        },
+        "weight": {
+          "version": 1,
+          "value": 9.166667,
+          "base": 5.0,
+          "rarity": 0.833333,
+          "capped": false
+        },
+        "obligation": "optional",
+        "minimum": 1,
+        "feasibility": "ready",
+        "evidence": "second_pass",
+        "origin": "category_crosstab:rows:column_28>column_1:length",
+        "needs": [
+          "scan",
+          "second_pass"
+        ]
+      },
+      {
+        "id": "relations:rows:column_28+column_1:relation_exception:category_crosstab:rows:column_28>column_1:length:12",
+        "family": "relations",
+        "dataset": "rows",
+        "fields": [
+          "column_28",
+          "column_1"
+        ],
+        "displays": [
+          "agency_code",
+          "customer_id"
+        ],
+        "predicate": {
+          "kind": "relation_exception",
+          "version": 1,
+          "source": "second_pass",
+          "ref": "analyses/category_crosstab:rows:column_28>column_1:length",
+          "params": {
+            "category": 4,
+            "column": 4
+          }
+        },
+        "frequency": {
+          "accuracy": "exact",
+          "count": 1,
+          "share": 1e-05,
+          "method": "crosstab_exceptions"
+        },
+        "weight": {
+          "version": 1,
+          "value": 9.166667,
+          "base": 5.0,
+          "rarity": 0.833333,
+          "capped": false
+        },
+        "obligation": "optional",
+        "minimum": 1,
+        "feasibility": "ready",
+        "evidence": "second_pass",
+        "origin": "category_crosstab:rows:column_28>column_1:length",
+        "needs": [
+          "scan",
+          "second_pass"
+        ]
+      },
+      {
+        "id": "relations:rows:column_28+column_1:relation_exception:category_crosstab:rows:column_28>column_1:length:13",
+        "family": "relations",
+        "dataset": "rows",
+        "fields": [
+          "column_28",
+          "column_1"
+        ],
+        "displays": [
+          "agency_code",
+          "customer_id"
+        ],
+        "predicate": {
+          "kind": "relation_exception",
+          "version": 1,
+          "source": "second_pass",
+          "ref": "analyses/category_crosstab:rows:column_28>column_1:length",
+          "params": {
+            "category": 5,
+            "column": 4
+          }
+        },
+        "frequency": {
+          "accuracy": "exact",
+          "count": 1,
+          "share": 1e-05,
+          "method": "crosstab_exceptions"
+        },
+        "weight": {
+          "version": 1,
+          "value": 9.166667,
+          "base": 5.0,
+          "rarity": 0.833333,
+          "capped": false
+        },
+        "obligation": "optional",
+        "minimum": 1,
+        "feasibility": "ready",
+        "evidence": "second_pass",
+        "origin": "category_crosstab:rows:column_28>column_1:length",
+        "needs": [
+          "scan",
+          "second_pass"
+        ]
+      },
+      {
+        "id": "relations:rows:column_28+column_1:relation_exception:category_crosstab:rows:column_28>column_1:length:14",
+        "family": "relations",
+        "dataset": "rows",
+        "fields": [
+          "column_28",
+          "column_1"
+        ],
+        "displays": [
+          "agency_code",
+          "customer_id"
+        ],
+        "predicate": {
+          "kind": "relation_exception",
+          "version": 1,
+          "source": "second_pass",
+          "ref": "analyses/category_crosstab:rows:column_28>column_1:length",
+          "params": {
+            "category": 6,
+            "column": 4
+          }
+        },
+        "frequency": {
+          "accuracy": "exact",
+          "count": 1,
+          "share": 1e-05,
+          "method": "crosstab_exceptions"
+        },
+        "weight": {
+          "version": 1,
+          "value": 9.166667,
+          "base": 5.0,
+          "rarity": 0.833333,
+          "capped": false
+        },
+        "obligation": "optional",
+        "minimum": 1,
+        "feasibility": "ready",
+        "evidence": "second_pass",
+        "origin": "category_crosstab:rows:column_28>column_1:length",
+        "needs": [
+          "scan",
+          "second_pass"
+        ]
+      },
+      {
+        "id": "relations:rows:column_28+column_1:relation_exception:category_crosstab:rows:column_28>column_1:length:15",
+        "family": "relations",
+        "dataset": "rows",
+        "fields": [
+          "column_28",
+          "column_1"
+        ],
+        "displays": [
+          "agency_code",
+          "customer_id"
+        ],
+        "predicate": {
+          "kind": "relation_exception",
+          "version": 1,
+          "source": "second_pass",
+          "ref": "analyses/category_crosstab:rows:column_28>column_1:length",
+          "params": {
+            "category": 14,
+            "column": 2
+          }
+        },
+        "frequency": {
+          "accuracy": "exact",
+          "count": 1,
+          "share": 1e-05,
+          "method": "crosstab_exceptions"
+        },
+        "weight": {
+          "version": 1,
+          "value": 9.166667,
+          "base": 5.0,
+          "rarity": 0.833333,
+          "capped": false
+        },
+        "obligation": "optional",
+        "minimum": 1,
+        "feasibility": "ready",
+        "evidence": "second_pass",
+        "origin": "category_crosstab:rows:column_28>column_1:length",
+        "needs": [
+          "scan",
+          "second_pass"
+        ]
+      },
+      {
+        "id": "relations:rows:column_28+column_1:relation_exception:category_crosstab:rows:column_28>column_1:length:16",
+        "family": "relations",
+        "dataset": "rows",
+        "fields": [
+          "column_28",
+          "column_1"
+        ],
+        "displays": [
+          "agency_code",
+          "customer_id"
+        ],
+        "predicate": {
+          "kind": "relation_exception",
+          "version": 1,
+          "source": "second_pass",
+          "ref": "analyses/category_crosstab:rows:column_28>column_1:length",
+          "params": {
+            "category": 14,
+            "column": 4
+          }
+        },
+        "frequency": {
+          "accuracy": "exact",
+          "count": 1,
+          "share": 1e-05,
+          "method": "crosstab_exceptions"
+        },
+        "weight": {
+          "version": 1,
+          "value": 9.166667,
+          "base": 5.0,
+          "rarity": 0.833333,
+          "capped": false
+        },
+        "obligation": "optional",
+        "minimum": 1,
+        "feasibility": "ready",
+        "evidence": "second_pass",
+        "origin": "category_crosstab:rows:column_28>column_1:length",
+        "needs": [
+          "scan",
+          "second_pass"
+        ]
+      },
+      {
+        "id": "relations:rows:column_28+column_1:relation_exception:category_crosstab:rows:column_28>column_1:length:17",
+        "family": "relations",
+        "dataset": "rows",
+        "fields": [
+          "column_28",
+          "column_1"
+        ],
+        "displays": [
+          "agency_code",
+          "customer_id"
+        ],
+        "predicate": {
+          "kind": "relation_exception",
+          "version": 1,
+          "source": "second_pass",
+          "ref": "analyses/category_crosstab:rows:column_28>column_1:length",
+          "params": {
+            "category": 15,
+            "column": 0
+          }
+        },
+        "frequency": {
+          "accuracy": "exact",
+          "count": 1,
+          "share": 1e-05,
+          "method": "crosstab_exceptions"
+        },
+        "weight": {
+          "version": 1,
+          "value": 9.166667,
+          "base": 5.0,
+          "rarity": 0.833333,
+          "capped": false
+        },
+        "obligation": "optional",
+        "minimum": 1,
+        "feasibility": "ready",
+        "evidence": "second_pass",
+        "origin": "category_crosstab:rows:column_28>column_1:length",
+        "needs": [
+          "scan",
+          "second_pass"
+        ]
+      },
+      {
+        "id": "relations:rows:column_28+column_1:relation_exception:category_crosstab:rows:column_28>column_1:pattern:10",
+        "family": "relations",
+        "dataset": "rows",
+        "fields": [
+          "column_28",
+          "column_1"
+        ],
+        "displays": [
+          "agency_code",
+          "customer_id"
+        ],
+        "predicate": {
+          "kind": "relation_exception",
+          "version": 1,
+          "source": "second_pass",
+          "ref": "analyses/category_crosstab:rows:column_28>column_1:pattern",
+          "params": {
+            "category": 3,
+            "column": 2
+          }
+        },
+        "frequency": {
+          "accuracy": "exact",
+          "count": 1,
+          "share": 1e-05,
+          "method": "crosstab_exceptions"
+        },
+        "weight": {
+          "version": 1,
+          "value": 9.166667,
+          "base": 5.0,
+          "rarity": 0.833333,
+          "capped": false
+        },
+        "obligation": "optional",
+        "minimum": 1,
+        "feasibility": "ready",
+        "evidence": "second_pass",
+        "origin": "category_crosstab:rows:column_28>column_1:pattern",
+        "needs": [
+          "scan",
+          "second_pass"
+        ]
+      },
+      {
+        "id": "relations:rows:column_28+column_1:relation_exception:category_crosstab:rows:column_28>column_1:pattern:11",
+        "family": "relations",
+        "dataset": "rows",
+        "fields": [
+          "column_28",
+          "column_1"
+        ],
+        "displays": [
+          "agency_code",
+          "customer_id"
+        ],
+        "predicate": {
+          "kind": "relation_exception",
+          "version": 1,
+          "source": "second_pass",
+          "ref": "analyses/category_crosstab:rows:column_28>column_1:pattern",
+          "params": {
+            "category": 4,
+            "column": 6
+          }
+        },
+        "frequency": {
+          "accuracy": "exact",
+          "count": 1,
+          "share": 1e-05,
+          "method": "crosstab_exceptions"
+        },
+        "weight": {
+          "version": 1,
+          "value": 9.166667,
+          "base": 5.0,
+          "rarity": 0.833333,
+          "capped": false
+        },
+        "obligation": "optional",
+        "minimum": 1,
+        "feasibility": "ready",
+        "evidence": "second_pass",
+        "origin": "category_crosstab:rows:column_28>column_1:pattern",
+        "needs": [
+          "scan",
+          "second_pass"
+        ]
+      },
+      {
+        "id": "relations:rows:column_28+column_1:relation_exception:category_crosstab:rows:column_28>column_1:pattern:12",
+        "family": "relations",
+        "dataset": "rows",
+        "fields": [
+          "column_28",
+          "column_1"
+        ],
+        "displays": [
+          "agency_code",
+          "customer_id"
+        ],
+        "predicate": {
+          "kind": "relation_exception",
+          "version": 1,
+          "source": "second_pass",
+          "ref": "analyses/category_crosstab:rows:column_28>column_1:pattern",
+          "params": {
+            "category": 5,
+            "column": 6
+          }
+        },
+        "frequency": {
+          "accuracy": "exact",
+          "count": 1,
+          "share": 1e-05,
+          "method": "crosstab_exceptions"
+        },
+        "weight": {
+          "version": 1,
+          "value": 9.166667,
+          "base": 5.0,
+          "rarity": 0.833333,
+          "capped": false
+        },
+        "obligation": "optional",
+        "minimum": 1,
+        "feasibility": "ready",
+        "evidence": "second_pass",
+        "origin": "category_crosstab:rows:column_28>column_1:pattern",
+        "needs": [
+          "scan",
+          "second_pass"
+        ]
+      },
+      {
+        "id": "relations:rows:column_28+column_1:relation_exception:category_crosstab:rows:column_28>column_1:pattern:13",
+        "family": "relations",
+        "dataset": "rows",
+        "fields": [
+          "column_28",
+          "column_1"
+        ],
+        "displays": [
+          "agency_code",
+          "customer_id"
+        ],
+        "predicate": {
+          "kind": "relation_exception",
+          "version": 1,
+          "source": "second_pass",
+          "ref": "analyses/category_crosstab:rows:column_28>column_1:pattern",
+          "params": {
+            "category": 5,
+            "column": 7
+          }
+        },
+        "frequency": {
+          "accuracy": "exact",
+          "count": 1,
+          "share": 1e-05,
+          "method": "crosstab_exceptions"
+        },
+        "weight": {
+          "version": 1,
+          "value": 9.166667,
+          "base": 5.0,
+          "rarity": 0.833333,
+          "capped": false
+        },
+        "obligation": "optional",
+        "minimum": 1,
+        "feasibility": "ready",
+        "evidence": "second_pass",
+        "origin": "category_crosstab:rows:column_28>column_1:pattern",
+        "needs": [
+          "scan",
+          "second_pass"
+        ]
+      },
+      {
+        "id": "relations:rows:column_28+column_1:relation_exception:category_crosstab:rows:column_28>column_1:pattern:14",
+        "family": "relations",
+        "dataset": "rows",
+        "fields": [
+          "column_28",
+          "column_1"
+        ],
+        "displays": [
+          "agency_code",
+          "customer_id"
+        ],
+        "predicate": {
+          "kind": "relation_exception",
+          "version": 1,
+          "source": "second_pass",
+          "ref": "analyses/category_crosstab:rows:column_28>column_1:pattern",
+          "params": {
+            "category": 5,
+            "column": 8
+          }
+        },
+        "frequency": {
+          "accuracy": "exact",
+          "count": 1,
+          "share": 1e-05,
+          "method": "crosstab_exceptions"
+        },
+        "weight": {
+          "version": 1,
+          "value": 9.166667,
+          "base": 5.0,
+          "rarity": 0.833333,
+          "capped": false
+        },
+        "obligation": "optional",
+        "minimum": 1,
+        "feasibility": "ready",
+        "evidence": "second_pass",
+        "origin": "category_crosstab:rows:column_28>column_1:pattern",
+        "needs": [
+          "scan",
+          "second_pass"
+        ]
+      },
+      {
+        "id": "relations:rows:column_28+column_1:relation_exception:category_crosstab:rows:column_28>column_1:pattern:15",
+        "family": "relations",
+        "dataset": "rows",
+        "fields": [
+          "column_28",
+          "column_1"
+        ],
+        "displays": [
+          "agency_code",
+          "customer_id"
+        ],
+        "predicate": {
+          "kind": "relation_exception",
+          "version": 1,
+          "source": "second_pass",
+          "ref": "analyses/category_crosstab:rows:column_28>column_1:pattern",
+          "params": {
+            "category": 6,
+            "column": 2
+          }
+        },
+        "frequency": {
+          "accuracy": "exact",
+          "count": 1,
+          "share": 1e-05,
+          "method": "crosstab_exceptions"
+        },
+        "weight": {
+          "version": 1,
+          "value": 9.166667,
+          "base": 5.0,
+          "rarity": 0.833333,
+          "capped": false
+        },
+        "obligation": "optional",
+        "minimum": 1,
+        "feasibility": "ready",
+        "evidence": "second_pass",
+        "origin": "category_crosstab:rows:column_28>column_1:pattern",
+        "needs": [
+          "scan",
+          "second_pass"
+        ]
+      },
+      {
+        "id": "relations:rows:column_28+column_1:relation_exception:category_crosstab:rows:column_28>column_1:pattern:16",
+        "family": "relations",
+        "dataset": "rows",
+        "fields": [
+          "column_28",
+          "column_1"
+        ],
+        "displays": [
+          "agency_code",
+          "customer_id"
+        ],
+        "predicate": {
+          "kind": "relation_exception",
+          "version": 1,
+          "source": "second_pass",
+          "ref": "analyses/category_crosstab:rows:column_28>column_1:pattern",
+          "params": {
+            "category": 14,
+            "column": 6
+          }
+        },
+        "frequency": {
+          "accuracy": "exact",
+          "count": 1,
+          "share": 1e-05,
+          "method": "crosstab_exceptions"
+        },
+        "weight": {
+          "version": 1,
+          "value": 9.166667,
+          "base": 5.0,
+          "rarity": 0.833333,
+          "capped": false
+        },
+        "obligation": "optional",
+        "minimum": 1,
+        "feasibility": "ready",
+        "evidence": "second_pass",
+        "origin": "category_crosstab:rows:column_28>column_1:pattern",
+        "needs": [
+          "scan",
+          "second_pass"
+        ]
+      },
+      {
+        "id": "relations:rows:column_28+column_1:relation_exception:category_crosstab:rows:column_28>column_1:pattern:17",
+        "family": "relations",
+        "dataset": "rows",
+        "fields": [
+          "column_28",
+          "column_1"
+        ],
+        "displays": [
+          "agency_code",
+          "customer_id"
+        ],
+        "predicate": {
+          "kind": "relation_exception",
+          "version": 1,
+          "source": "second_pass",
+          "ref": "analyses/category_crosstab:rows:column_28>column_1:pattern",
+          "params": {
+            "category": 14,
+            "column": 7
+          }
+        },
+        "frequency": {
+          "accuracy": "exact",
+          "count": 1,
+          "share": 1e-05,
+          "method": "crosstab_exceptions"
+        },
+        "weight": {
+          "version": 1,
+          "value": 9.166667,
+          "base": 5.0,
+          "rarity": 0.833333,
+          "capped": false
+        },
+        "obligation": "optional",
+        "minimum": 1,
+        "feasibility": "ready",
+        "evidence": "second_pass",
+        "origin": "category_crosstab:rows:column_28>column_1:pattern",
+        "needs": [
+          "scan",
+          "second_pass"
+        ]
+      },
+      {
+        "id": "relations:rows:column_28+column_1:relation_exception:category_crosstab:rows:column_28>column_1:pattern:18",
+        "family": "relations",
+        "dataset": "rows",
+        "fields": [
+          "column_28",
+          "column_1"
+        ],
+        "displays": [
+          "agency_code",
+          "customer_id"
+        ],
+        "predicate": {
+          "kind": "relation_exception",
+          "version": 1,
+          "source": "second_pass",
+          "ref": "analyses/category_crosstab:rows:column_28>column_1:pattern",
+          "params": {
+            "category": 15,
+            "column": 4
+          }
+        },
+        "frequency": {
+          "accuracy": "exact",
+          "count": 1,
+          "share": 1e-05,
+          "method": "crosstab_exceptions"
+        },
+        "weight": {
+          "version": 1,
+          "value": 9.166667,
+          "base": 5.0,
+          "rarity": 0.833333,
+          "capped": false
+        },
+        "obligation": "optional",
+        "minimum": 1,
+        "feasibility": "ready",
+        "evidence": "second_pass",
+        "origin": "category_crosstab:rows:column_28>column_1:pattern",
+        "needs": [
+          "scan",
+          "second_pass"
+        ]
+      },
+      {
+        "id": "relations:rows:column_28+column_1:relation_exception:category_crosstab:rows:column_28>column_1:pattern:9",
+        "family": "relations",
+        "dataset": "rows",
+        "fields": [
+          "column_28",
+          "column_1"
+        ],
+        "displays": [
+          "agency_code",
+          "customer_id"
+        ],
+        "predicate": {
+          "kind": "relation_exception",
+          "version": 1,
+          "source": "second_pass",
+          "ref": "analyses/category_crosstab:rows:column_28>column_1:pattern",
+          "params": {
+            "category": 2,
+            "column": 1
+          }
+        },
+        "frequency": {
+          "accuracy": "exact",
+          "count": 1,
+          "share": 1e-05,
+          "method": "crosstab_exceptions"
+        },
+        "weight": {
+          "version": 1,
+          "value": 9.166667,
+          "base": 5.0,
+          "rarity": 0.833333,
+          "capped": false
+        },
+        "obligation": "optional",
+        "minimum": 1,
+        "feasibility": "ready",
+        "evidence": "second_pass",
+        "origin": "category_crosstab:rows:column_28>column_1:pattern",
+        "needs": [
+          "scan",
+          "second_pass"
+        ]
+      },
+      {
         "id": "relations:rows:column_34+column_1:relation_exception:category_crosstab:rows:column_34>column_1:length:4",
         "family": "relations",
         "dataset": "rows",
@@ -8880,6 +9825,141 @@
         "feasibility": "ready",
         "evidence": "second_pass",
         "origin": "category_crosstab:rows:column_34>column_1:pattern",
+        "needs": [
+          "scan",
+          "second_pass"
+        ]
+      },
+      {
+        "id": "relations:rows:column_6+column_21:relation_exception:category_crosstab:rows:column_6>column_21:value:10",
+        "family": "relations",
+        "dataset": "rows",
+        "fields": [
+          "column_6",
+          "column_21"
+        ],
+        "displays": [
+          "gender",
+          "contract_type"
+        ],
+        "predicate": {
+          "kind": "relation_exception",
+          "version": 1,
+          "source": "second_pass",
+          "ref": "analyses/category_crosstab:rows:column_6>column_21:value",
+          "params": {
+            "category": 0,
+            "column": 4
+          }
+        },
+        "frequency": {
+          "accuracy": "exact",
+          "count": 1,
+          "share": 1e-05,
+          "method": "crosstab_exceptions"
+        },
+        "weight": {
+          "version": 1,
+          "value": 9.166667,
+          "base": 5.0,
+          "rarity": 0.833333,
+          "capped": false
+        },
+        "obligation": "optional",
+        "minimum": 1,
+        "feasibility": "ready",
+        "evidence": "second_pass",
+        "origin": "category_crosstab:rows:column_6>column_21:value",
+        "needs": [
+          "scan",
+          "second_pass"
+        ]
+      },
+      {
+        "id": "relations:rows:column_6+column_21:relation_exception:category_crosstab:rows:column_6>column_21:value:11",
+        "family": "relations",
+        "dataset": "rows",
+        "fields": [
+          "column_6",
+          "column_21"
+        ],
+        "displays": [
+          "gender",
+          "contract_type"
+        ],
+        "predicate": {
+          "kind": "relation_exception",
+          "version": 1,
+          "source": "second_pass",
+          "ref": "analyses/category_crosstab:rows:column_6>column_21:value",
+          "params": {
+            "category": 1,
+            "column": 5
+          }
+        },
+        "frequency": {
+          "accuracy": "exact",
+          "count": 1,
+          "share": 1e-05,
+          "method": "crosstab_exceptions"
+        },
+        "weight": {
+          "version": 1,
+          "value": 9.166667,
+          "base": 5.0,
+          "rarity": 0.833333,
+          "capped": false
+        },
+        "obligation": "optional",
+        "minimum": 1,
+        "feasibility": "ready",
+        "evidence": "second_pass",
+        "origin": "category_crosstab:rows:column_6>column_21:value",
+        "needs": [
+          "scan",
+          "second_pass"
+        ]
+      },
+      {
+        "id": "relations:rows:column_6+column_21:relation_exception:category_crosstab:rows:column_6>column_21:value:12",
+        "family": "relations",
+        "dataset": "rows",
+        "fields": [
+          "column_6",
+          "column_21"
+        ],
+        "displays": [
+          "gender",
+          "contract_type"
+        ],
+        "predicate": {
+          "kind": "relation_exception",
+          "version": 1,
+          "source": "second_pass",
+          "ref": "analyses/category_crosstab:rows:column_6>column_21:value",
+          "params": {
+            "category": 1,
+            "column": 8
+          }
+        },
+        "frequency": {
+          "accuracy": "exact",
+          "count": 1,
+          "share": 1e-05,
+          "method": "crosstab_exceptions"
+        },
+        "weight": {
+          "version": 1,
+          "value": 9.166667,
+          "base": 5.0,
+          "rarity": 0.833333,
+          "capped": false
+        },
+        "obligation": "optional",
+        "minimum": 1,
+        "feasibility": "ready",
+        "evidence": "second_pass",
+        "origin": "category_crosstab:rows:column_6>column_21:value",
         "needs": [
           "scan",
           "second_pass"
@@ -9017,6 +10097,186 @@
         ]
       },
       {
+        "id": "relations:rows:column_2+column_21:relation_exception:category_crosstab:rows:column_2>column_21:value:6",
+        "family": "relations",
+        "dataset": "rows",
+        "fields": [
+          "column_2",
+          "column_21"
+        ],
+        "displays": [
+          "title",
+          "contract_type"
+        ],
+        "predicate": {
+          "kind": "relation_exception",
+          "version": 1,
+          "source": "second_pass",
+          "ref": "analyses/category_crosstab:rows:column_2>column_21:value",
+          "params": {
+            "category": 0,
+            "column": 5
+          }
+        },
+        "frequency": {
+          "accuracy": "exact",
+          "count": 2,
+          "share": 2e-05,
+          "method": "crosstab_exceptions"
+        },
+        "weight": {
+          "version": 1,
+          "value": 8.915808,
+          "base": 5.0,
+          "rarity": 0.783162,
+          "capped": false
+        },
+        "obligation": "optional",
+        "minimum": 1,
+        "feasibility": "ready",
+        "evidence": "second_pass",
+        "origin": "category_crosstab:rows:column_2>column_21:value",
+        "needs": [
+          "scan",
+          "second_pass"
+        ]
+      },
+      {
+        "id": "relations:rows:column_2+column_21:relation_exception:category_crosstab:rows:column_2>column_21:value:7",
+        "family": "relations",
+        "dataset": "rows",
+        "fields": [
+          "column_2",
+          "column_21"
+        ],
+        "displays": [
+          "title",
+          "contract_type"
+        ],
+        "predicate": {
+          "kind": "relation_exception",
+          "version": 1,
+          "source": "second_pass",
+          "ref": "analyses/category_crosstab:rows:column_2>column_21:value",
+          "params": {
+            "category": 0,
+            "column": 6
+          }
+        },
+        "frequency": {
+          "accuracy": "exact",
+          "count": 2,
+          "share": 2e-05,
+          "method": "crosstab_exceptions"
+        },
+        "weight": {
+          "version": 1,
+          "value": 8.915808,
+          "base": 5.0,
+          "rarity": 0.783162,
+          "capped": false
+        },
+        "obligation": "optional",
+        "minimum": 1,
+        "feasibility": "ready",
+        "evidence": "second_pass",
+        "origin": "category_crosstab:rows:column_2>column_21:value",
+        "needs": [
+          "scan",
+          "second_pass"
+        ]
+      },
+      {
+        "id": "relations:rows:column_2+column_21:relation_exception:category_crosstab:rows:column_2>column_21:value:8",
+        "family": "relations",
+        "dataset": "rows",
+        "fields": [
+          "column_2",
+          "column_21"
+        ],
+        "displays": [
+          "title",
+          "contract_type"
+        ],
+        "predicate": {
+          "kind": "relation_exception",
+          "version": 1,
+          "source": "second_pass",
+          "ref": "analyses/category_crosstab:rows:column_2>column_21:value",
+          "params": {
+            "category": 0,
+            "column": 7
+          }
+        },
+        "frequency": {
+          "accuracy": "exact",
+          "count": 2,
+          "share": 2e-05,
+          "method": "crosstab_exceptions"
+        },
+        "weight": {
+          "version": 1,
+          "value": 8.915808,
+          "base": 5.0,
+          "rarity": 0.783162,
+          "capped": false
+        },
+        "obligation": "optional",
+        "minimum": 1,
+        "feasibility": "ready",
+        "evidence": "second_pass",
+        "origin": "category_crosstab:rows:column_2>column_21:value",
+        "needs": [
+          "scan",
+          "second_pass"
+        ]
+      },
+      {
+        "id": "relations:rows:column_2+column_21:relation_exception:category_crosstab:rows:column_2>column_21:value:9",
+        "family": "relations",
+        "dataset": "rows",
+        "fields": [
+          "column_2",
+          "column_21"
+        ],
+        "displays": [
+          "title",
+          "contract_type"
+        ],
+        "predicate": {
+          "kind": "relation_exception",
+          "version": 1,
+          "source": "second_pass",
+          "ref": "analyses/category_crosstab:rows:column_2>column_21:value",
+          "params": {
+            "category": 1,
+            "column": 4
+          }
+        },
+        "frequency": {
+          "accuracy": "exact",
+          "count": 2,
+          "share": 2e-05,
+          "method": "crosstab_exceptions"
+        },
+        "weight": {
+          "version": 1,
+          "value": 8.915808,
+          "base": 5.0,
+          "rarity": 0.783162,
+          "capped": false
+        },
+        "obligation": "optional",
+        "minimum": 1,
+        "feasibility": "ready",
+        "evidence": "second_pass",
+        "origin": "category_crosstab:rows:column_2>column_21:value",
+        "needs": [
+          "scan",
+          "second_pass"
+        ]
+      },
+      {
         "id": "relations:rows:column_24+column_21:relation_exception:category_crosstab:rows:column_24>column_21:length:2",
         "family": "relations",
         "dataset": "rows",
@@ -9101,6 +10361,681 @@
         "feasibility": "ready",
         "evidence": "second_pass",
         "origin": "category_crosstab:rows:column_24>column_21:length",
+        "needs": [
+          "scan",
+          "second_pass"
+        ]
+      },
+      {
+        "id": "relations:rows:column_28+column_1:relation_exception:category_crosstab:rows:column_28>column_1:length:4",
+        "family": "relations",
+        "dataset": "rows",
+        "fields": [
+          "column_28",
+          "column_1"
+        ],
+        "displays": [
+          "agency_code",
+          "customer_id"
+        ],
+        "predicate": {
+          "kind": "relation_exception",
+          "version": 1,
+          "source": "second_pass",
+          "ref": "analyses/category_crosstab:rows:column_28>column_1:length",
+          "params": {
+            "category": 0,
+            "column": 2
+          }
+        },
+        "frequency": {
+          "accuracy": "exact",
+          "count": 2,
+          "share": 2e-05,
+          "method": "crosstab_exceptions"
+        },
+        "weight": {
+          "version": 1,
+          "value": 8.915808,
+          "base": 5.0,
+          "rarity": 0.783162,
+          "capped": false
+        },
+        "obligation": "optional",
+        "minimum": 1,
+        "feasibility": "ready",
+        "evidence": "second_pass",
+        "origin": "category_crosstab:rows:column_28>column_1:length",
+        "needs": [
+          "scan",
+          "second_pass"
+        ]
+      },
+      {
+        "id": "relations:rows:column_28+column_1:relation_exception:category_crosstab:rows:column_28>column_1:length:5",
+        "family": "relations",
+        "dataset": "rows",
+        "fields": [
+          "column_28",
+          "column_1"
+        ],
+        "displays": [
+          "agency_code",
+          "customer_id"
+        ],
+        "predicate": {
+          "kind": "relation_exception",
+          "version": 1,
+          "source": "second_pass",
+          "ref": "analyses/category_crosstab:rows:column_28>column_1:length",
+          "params": {
+            "category": 1,
+            "column": 4
+          }
+        },
+        "frequency": {
+          "accuracy": "exact",
+          "count": 2,
+          "share": 2e-05,
+          "method": "crosstab_exceptions"
+        },
+        "weight": {
+          "version": 1,
+          "value": 8.915808,
+          "base": 5.0,
+          "rarity": 0.783162,
+          "capped": false
+        },
+        "obligation": "optional",
+        "minimum": 1,
+        "feasibility": "ready",
+        "evidence": "second_pass",
+        "origin": "category_crosstab:rows:column_28>column_1:length",
+        "needs": [
+          "scan",
+          "second_pass"
+        ]
+      },
+      {
+        "id": "relations:rows:column_28+column_1:relation_exception:category_crosstab:rows:column_28>column_1:length:6",
+        "family": "relations",
+        "dataset": "rows",
+        "fields": [
+          "column_28",
+          "column_1"
+        ],
+        "displays": [
+          "agency_code",
+          "customer_id"
+        ],
+        "predicate": {
+          "kind": "relation_exception",
+          "version": 1,
+          "source": "second_pass",
+          "ref": "analyses/category_crosstab:rows:column_28>column_1:length",
+          "params": {
+            "category": 4,
+            "column": 2
+          }
+        },
+        "frequency": {
+          "accuracy": "exact",
+          "count": 2,
+          "share": 2e-05,
+          "method": "crosstab_exceptions"
+        },
+        "weight": {
+          "version": 1,
+          "value": 8.915808,
+          "base": 5.0,
+          "rarity": 0.783162,
+          "capped": false
+        },
+        "obligation": "optional",
+        "minimum": 1,
+        "feasibility": "ready",
+        "evidence": "second_pass",
+        "origin": "category_crosstab:rows:column_28>column_1:length",
+        "needs": [
+          "scan",
+          "second_pass"
+        ]
+      },
+      {
+        "id": "relations:rows:column_28+column_1:relation_exception:category_crosstab:rows:column_28>column_1:length:7",
+        "family": "relations",
+        "dataset": "rows",
+        "fields": [
+          "column_28",
+          "column_1"
+        ],
+        "displays": [
+          "agency_code",
+          "customer_id"
+        ],
+        "predicate": {
+          "kind": "relation_exception",
+          "version": 1,
+          "source": "second_pass",
+          "ref": "analyses/category_crosstab:rows:column_28>column_1:length",
+          "params": {
+            "category": 5,
+            "column": 2
+          }
+        },
+        "frequency": {
+          "accuracy": "exact",
+          "count": 2,
+          "share": 2e-05,
+          "method": "crosstab_exceptions"
+        },
+        "weight": {
+          "version": 1,
+          "value": 8.915808,
+          "base": 5.0,
+          "rarity": 0.783162,
+          "capped": false
+        },
+        "obligation": "optional",
+        "minimum": 1,
+        "feasibility": "ready",
+        "evidence": "second_pass",
+        "origin": "category_crosstab:rows:column_28>column_1:length",
+        "needs": [
+          "scan",
+          "second_pass"
+        ]
+      },
+      {
+        "id": "relations:rows:column_28+column_1:relation_exception:category_crosstab:rows:column_28>column_1:length:8",
+        "family": "relations",
+        "dataset": "rows",
+        "fields": [
+          "column_28",
+          "column_1"
+        ],
+        "displays": [
+          "agency_code",
+          "customer_id"
+        ],
+        "predicate": {
+          "kind": "relation_exception",
+          "version": 1,
+          "source": "second_pass",
+          "ref": "analyses/category_crosstab:rows:column_28>column_1:length",
+          "params": {
+            "category": 6,
+            "column": 2
+          }
+        },
+        "frequency": {
+          "accuracy": "exact",
+          "count": 2,
+          "share": 2e-05,
+          "method": "crosstab_exceptions"
+        },
+        "weight": {
+          "version": 1,
+          "value": 8.915808,
+          "base": 5.0,
+          "rarity": 0.783162,
+          "capped": false
+        },
+        "obligation": "optional",
+        "minimum": 1,
+        "feasibility": "ready",
+        "evidence": "second_pass",
+        "origin": "category_crosstab:rows:column_28>column_1:length",
+        "needs": [
+          "scan",
+          "second_pass"
+        ]
+      },
+      {
+        "id": "relations:rows:column_28+column_1:relation_exception:category_crosstab:rows:column_28>column_1:length:9",
+        "family": "relations",
+        "dataset": "rows",
+        "fields": [
+          "column_28",
+          "column_1"
+        ],
+        "displays": [
+          "agency_code",
+          "customer_id"
+        ],
+        "predicate": {
+          "kind": "relation_exception",
+          "version": 1,
+          "source": "second_pass",
+          "ref": "analyses/category_crosstab:rows:column_28>column_1:length",
+          "params": {
+            "category": 12,
+            "column": 4
+          }
+        },
+        "frequency": {
+          "accuracy": "exact",
+          "count": 2,
+          "share": 2e-05,
+          "method": "crosstab_exceptions"
+        },
+        "weight": {
+          "version": 1,
+          "value": 8.915808,
+          "base": 5.0,
+          "rarity": 0.783162,
+          "capped": false
+        },
+        "obligation": "optional",
+        "minimum": 1,
+        "feasibility": "ready",
+        "evidence": "second_pass",
+        "origin": "category_crosstab:rows:column_28>column_1:length",
+        "needs": [
+          "scan",
+          "second_pass"
+        ]
+      },
+      {
+        "id": "relations:rows:column_28+column_1:relation_exception:category_crosstab:rows:column_28>column_1:pattern:4",
+        "family": "relations",
+        "dataset": "rows",
+        "fields": [
+          "column_28",
+          "column_1"
+        ],
+        "displays": [
+          "agency_code",
+          "customer_id"
+        ],
+        "predicate": {
+          "kind": "relation_exception",
+          "version": 1,
+          "source": "second_pass",
+          "ref": "analyses/category_crosstab:rows:column_28>column_1:pattern",
+          "params": {
+            "category": 0,
+            "column": 1
+          }
+        },
+        "frequency": {
+          "accuracy": "exact",
+          "count": 2,
+          "share": 2e-05,
+          "method": "crosstab_exceptions"
+        },
+        "weight": {
+          "version": 1,
+          "value": 8.915808,
+          "base": 5.0,
+          "rarity": 0.783162,
+          "capped": false
+        },
+        "obligation": "optional",
+        "minimum": 1,
+        "feasibility": "ready",
+        "evidence": "second_pass",
+        "origin": "category_crosstab:rows:column_28>column_1:pattern",
+        "needs": [
+          "scan",
+          "second_pass"
+        ]
+      },
+      {
+        "id": "relations:rows:column_28+column_1:relation_exception:category_crosstab:rows:column_28>column_1:pattern:5",
+        "family": "relations",
+        "dataset": "rows",
+        "fields": [
+          "column_28",
+          "column_1"
+        ],
+        "displays": [
+          "agency_code",
+          "customer_id"
+        ],
+        "predicate": {
+          "kind": "relation_exception",
+          "version": 1,
+          "source": "second_pass",
+          "ref": "analyses/category_crosstab:rows:column_28>column_1:pattern",
+          "params": {
+            "category": 1,
+            "column": 2
+          }
+        },
+        "frequency": {
+          "accuracy": "exact",
+          "count": 2,
+          "share": 2e-05,
+          "method": "crosstab_exceptions"
+        },
+        "weight": {
+          "version": 1,
+          "value": 8.915808,
+          "base": 5.0,
+          "rarity": 0.783162,
+          "capped": false
+        },
+        "obligation": "optional",
+        "minimum": 1,
+        "feasibility": "ready",
+        "evidence": "second_pass",
+        "origin": "category_crosstab:rows:column_28>column_1:pattern",
+        "needs": [
+          "scan",
+          "second_pass"
+        ]
+      },
+      {
+        "id": "relations:rows:column_28+column_1:relation_exception:category_crosstab:rows:column_28>column_1:pattern:6",
+        "family": "relations",
+        "dataset": "rows",
+        "fields": [
+          "column_28",
+          "column_1"
+        ],
+        "displays": [
+          "agency_code",
+          "customer_id"
+        ],
+        "predicate": {
+          "kind": "relation_exception",
+          "version": 1,
+          "source": "second_pass",
+          "ref": "analyses/category_crosstab:rows:column_28>column_1:pattern",
+          "params": {
+            "category": 4,
+            "column": 7
+          }
+        },
+        "frequency": {
+          "accuracy": "exact",
+          "count": 2,
+          "share": 2e-05,
+          "method": "crosstab_exceptions"
+        },
+        "weight": {
+          "version": 1,
+          "value": 8.915808,
+          "base": 5.0,
+          "rarity": 0.783162,
+          "capped": false
+        },
+        "obligation": "optional",
+        "minimum": 1,
+        "feasibility": "ready",
+        "evidence": "second_pass",
+        "origin": "category_crosstab:rows:column_28>column_1:pattern",
+        "needs": [
+          "scan",
+          "second_pass"
+        ]
+      },
+      {
+        "id": "relations:rows:column_28+column_1:relation_exception:category_crosstab:rows:column_28>column_1:pattern:7",
+        "family": "relations",
+        "dataset": "rows",
+        "fields": [
+          "column_28",
+          "column_1"
+        ],
+        "displays": [
+          "agency_code",
+          "customer_id"
+        ],
+        "predicate": {
+          "kind": "relation_exception",
+          "version": 1,
+          "source": "second_pass",
+          "ref": "analyses/category_crosstab:rows:column_28>column_1:pattern",
+          "params": {
+            "category": 6,
+            "column": 1
+          }
+        },
+        "frequency": {
+          "accuracy": "exact",
+          "count": 2,
+          "share": 2e-05,
+          "method": "crosstab_exceptions"
+        },
+        "weight": {
+          "version": 1,
+          "value": 8.915808,
+          "base": 5.0,
+          "rarity": 0.783162,
+          "capped": false
+        },
+        "obligation": "optional",
+        "minimum": 1,
+        "feasibility": "ready",
+        "evidence": "second_pass",
+        "origin": "category_crosstab:rows:column_28>column_1:pattern",
+        "needs": [
+          "scan",
+          "second_pass"
+        ]
+      },
+      {
+        "id": "relations:rows:column_28+column_1:relation_exception:category_crosstab:rows:column_28>column_1:pattern:8",
+        "family": "relations",
+        "dataset": "rows",
+        "fields": [
+          "column_28",
+          "column_1"
+        ],
+        "displays": [
+          "agency_code",
+          "customer_id"
+        ],
+        "predicate": {
+          "kind": "relation_exception",
+          "version": 1,
+          "source": "second_pass",
+          "ref": "analyses/category_crosstab:rows:column_28>column_1:pattern",
+          "params": {
+            "category": 12,
+            "column": 6
+          }
+        },
+        "frequency": {
+          "accuracy": "exact",
+          "count": 2,
+          "share": 2e-05,
+          "method": "crosstab_exceptions"
+        },
+        "weight": {
+          "version": 1,
+          "value": 8.915808,
+          "base": 5.0,
+          "rarity": 0.783162,
+          "capped": false
+        },
+        "obligation": "optional",
+        "minimum": 1,
+        "feasibility": "ready",
+        "evidence": "second_pass",
+        "origin": "category_crosstab:rows:column_28>column_1:pattern",
+        "needs": [
+          "scan",
+          "second_pass"
+        ]
+      },
+      {
+        "id": "relations:rows:column_6+column_21:relation_exception:category_crosstab:rows:column_6>column_21:value:6",
+        "family": "relations",
+        "dataset": "rows",
+        "fields": [
+          "column_6",
+          "column_21"
+        ],
+        "displays": [
+          "gender",
+          "contract_type"
+        ],
+        "predicate": {
+          "kind": "relation_exception",
+          "version": 1,
+          "source": "second_pass",
+          "ref": "analyses/category_crosstab:rows:column_6>column_21:value",
+          "params": {
+            "category": 0,
+            "column": 5
+          }
+        },
+        "frequency": {
+          "accuracy": "exact",
+          "count": 2,
+          "share": 2e-05,
+          "method": "crosstab_exceptions"
+        },
+        "weight": {
+          "version": 1,
+          "value": 8.915808,
+          "base": 5.0,
+          "rarity": 0.783162,
+          "capped": false
+        },
+        "obligation": "optional",
+        "minimum": 1,
+        "feasibility": "ready",
+        "evidence": "second_pass",
+        "origin": "category_crosstab:rows:column_6>column_21:value",
+        "needs": [
+          "scan",
+          "second_pass"
+        ]
+      },
+      {
+        "id": "relations:rows:column_6+column_21:relation_exception:category_crosstab:rows:column_6>column_21:value:7",
+        "family": "relations",
+        "dataset": "rows",
+        "fields": [
+          "column_6",
+          "column_21"
+        ],
+        "displays": [
+          "gender",
+          "contract_type"
+        ],
+        "predicate": {
+          "kind": "relation_exception",
+          "version": 1,
+          "source": "second_pass",
+          "ref": "analyses/category_crosstab:rows:column_6>column_21:value",
+          "params": {
+            "category": 0,
+            "column": 6
+          }
+        },
+        "frequency": {
+          "accuracy": "exact",
+          "count": 2,
+          "share": 2e-05,
+          "method": "crosstab_exceptions"
+        },
+        "weight": {
+          "version": 1,
+          "value": 8.915808,
+          "base": 5.0,
+          "rarity": 0.783162,
+          "capped": false
+        },
+        "obligation": "optional",
+        "minimum": 1,
+        "feasibility": "ready",
+        "evidence": "second_pass",
+        "origin": "category_crosstab:rows:column_6>column_21:value",
+        "needs": [
+          "scan",
+          "second_pass"
+        ]
+      },
+      {
+        "id": "relations:rows:column_6+column_21:relation_exception:category_crosstab:rows:column_6>column_21:value:8",
+        "family": "relations",
+        "dataset": "rows",
+        "fields": [
+          "column_6",
+          "column_21"
+        ],
+        "displays": [
+          "gender",
+          "contract_type"
+        ],
+        "predicate": {
+          "kind": "relation_exception",
+          "version": 1,
+          "source": "second_pass",
+          "ref": "analyses/category_crosstab:rows:column_6>column_21:value",
+          "params": {
+            "category": 0,
+            "column": 7
+          }
+        },
+        "frequency": {
+          "accuracy": "exact",
+          "count": 2,
+          "share": 2e-05,
+          "method": "crosstab_exceptions"
+        },
+        "weight": {
+          "version": 1,
+          "value": 8.915808,
+          "base": 5.0,
+          "rarity": 0.783162,
+          "capped": false
+        },
+        "obligation": "optional",
+        "minimum": 1,
+        "feasibility": "ready",
+        "evidence": "second_pass",
+        "origin": "category_crosstab:rows:column_6>column_21:value",
+        "needs": [
+          "scan",
+          "second_pass"
+        ]
+      },
+      {
+        "id": "relations:rows:column_6+column_21:relation_exception:category_crosstab:rows:column_6>column_21:value:9",
+        "family": "relations",
+        "dataset": "rows",
+        "fields": [
+          "column_6",
+          "column_21"
+        ],
+        "displays": [
+          "gender",
+          "contract_type"
+        ],
+        "predicate": {
+          "kind": "relation_exception",
+          "version": 1,
+          "source": "second_pass",
+          "ref": "analyses/category_crosstab:rows:column_6>column_21:value",
+          "params": {
+            "category": 1,
+            "column": 4
+          }
+        },
+        "frequency": {
+          "accuracy": "exact",
+          "count": 2,
+          "share": 2e-05,
+          "method": "crosstab_exceptions"
+        },
+        "weight": {
+          "version": 1,
+          "value": 8.915808,
+          "base": 5.0,
+          "rarity": 0.783162,
+          "capped": false
+        },
+        "obligation": "optional",
+        "minimum": 1,
+        "feasibility": "ready",
+        "evidence": "second_pass",
+        "origin": "category_crosstab:rows:column_6>column_21:value",
         "needs": [
           "scan",
           "second_pass"
@@ -9635,6 +11570,276 @@
         ]
       },
       {
+        "id": "relations:rows:column_28+column_1:relation_exception:category_crosstab:rows:column_28>column_1:length:1",
+        "family": "relations",
+        "dataset": "rows",
+        "fields": [
+          "column_28",
+          "column_1"
+        ],
+        "displays": [
+          "agency_code",
+          "customer_id"
+        ],
+        "predicate": {
+          "kind": "relation_exception",
+          "version": 1,
+          "source": "second_pass",
+          "ref": "analyses/category_crosstab:rows:column_28>column_1:length",
+          "params": {
+            "category": 0,
+            "column": 4
+          }
+        },
+        "frequency": {
+          "accuracy": "exact",
+          "count": 4,
+          "share": 4e-05,
+          "method": "crosstab_exceptions"
+        },
+        "weight": {
+          "version": 1,
+          "value": 8.66495,
+          "base": 5.0,
+          "rarity": 0.73299,
+          "capped": false
+        },
+        "obligation": "optional",
+        "minimum": 1,
+        "feasibility": "ready",
+        "evidence": "second_pass",
+        "origin": "category_crosstab:rows:column_28>column_1:length",
+        "needs": [
+          "scan",
+          "second_pass"
+        ]
+      },
+      {
+        "id": "relations:rows:column_28+column_1:relation_exception:category_crosstab:rows:column_28>column_1:length:2",
+        "family": "relations",
+        "dataset": "rows",
+        "fields": [
+          "column_28",
+          "column_1"
+        ],
+        "displays": [
+          "agency_code",
+          "customer_id"
+        ],
+        "predicate": {
+          "kind": "relation_exception",
+          "version": 1,
+          "source": "second_pass",
+          "ref": "analyses/category_crosstab:rows:column_28>column_1:length",
+          "params": {
+            "category": 2,
+            "column": 4
+          }
+        },
+        "frequency": {
+          "accuracy": "exact",
+          "count": 4,
+          "share": 4e-05,
+          "method": "crosstab_exceptions"
+        },
+        "weight": {
+          "version": 1,
+          "value": 8.66495,
+          "base": 5.0,
+          "rarity": 0.73299,
+          "capped": false
+        },
+        "obligation": "optional",
+        "minimum": 1,
+        "feasibility": "ready",
+        "evidence": "second_pass",
+        "origin": "category_crosstab:rows:column_28>column_1:length",
+        "needs": [
+          "scan",
+          "second_pass"
+        ]
+      },
+      {
+        "id": "relations:rows:column_28+column_1:relation_exception:category_crosstab:rows:column_28>column_1:length:3",
+        "family": "relations",
+        "dataset": "rows",
+        "fields": [
+          "column_28",
+          "column_1"
+        ],
+        "displays": [
+          "agency_code",
+          "customer_id"
+        ],
+        "predicate": {
+          "kind": "relation_exception",
+          "version": 1,
+          "source": "second_pass",
+          "ref": "analyses/category_crosstab:rows:column_28>column_1:length",
+          "params": {
+            "category": 3,
+            "column": 2
+          }
+        },
+        "frequency": {
+          "accuracy": "exact",
+          "count": 4,
+          "share": 4e-05,
+          "method": "crosstab_exceptions"
+        },
+        "weight": {
+          "version": 1,
+          "value": 8.66495,
+          "base": 5.0,
+          "rarity": 0.73299,
+          "capped": false
+        },
+        "obligation": "optional",
+        "minimum": 1,
+        "feasibility": "ready",
+        "evidence": "second_pass",
+        "origin": "category_crosstab:rows:column_28>column_1:length",
+        "needs": [
+          "scan",
+          "second_pass"
+        ]
+      },
+      {
+        "id": "relations:rows:column_28+column_1:relation_exception:category_crosstab:rows:column_28>column_1:pattern:1",
+        "family": "relations",
+        "dataset": "rows",
+        "fields": [
+          "column_28",
+          "column_1"
+        ],
+        "displays": [
+          "agency_code",
+          "customer_id"
+        ],
+        "predicate": {
+          "kind": "relation_exception",
+          "version": 1,
+          "source": "second_pass",
+          "ref": "analyses/category_crosstab:rows:column_28>column_1:pattern",
+          "params": {
+            "category": 0,
+            "column": 2
+          }
+        },
+        "frequency": {
+          "accuracy": "exact",
+          "count": 4,
+          "share": 4e-05,
+          "method": "crosstab_exceptions"
+        },
+        "weight": {
+          "version": 1,
+          "value": 8.66495,
+          "base": 5.0,
+          "rarity": 0.73299,
+          "capped": false
+        },
+        "obligation": "optional",
+        "minimum": 1,
+        "feasibility": "ready",
+        "evidence": "second_pass",
+        "origin": "category_crosstab:rows:column_28>column_1:pattern",
+        "needs": [
+          "scan",
+          "second_pass"
+        ]
+      },
+      {
+        "id": "relations:rows:column_28+column_1:relation_exception:category_crosstab:rows:column_28>column_1:pattern:2",
+        "family": "relations",
+        "dataset": "rows",
+        "fields": [
+          "column_28",
+          "column_1"
+        ],
+        "displays": [
+          "agency_code",
+          "customer_id"
+        ],
+        "predicate": {
+          "kind": "relation_exception",
+          "version": 1,
+          "source": "second_pass",
+          "ref": "analyses/category_crosstab:rows:column_28>column_1:pattern",
+          "params": {
+            "category": 2,
+            "column": 2
+          }
+        },
+        "frequency": {
+          "accuracy": "exact",
+          "count": 4,
+          "share": 4e-05,
+          "method": "crosstab_exceptions"
+        },
+        "weight": {
+          "version": 1,
+          "value": 8.66495,
+          "base": 5.0,
+          "rarity": 0.73299,
+          "capped": false
+        },
+        "obligation": "optional",
+        "minimum": 1,
+        "feasibility": "ready",
+        "evidence": "second_pass",
+        "origin": "category_crosstab:rows:column_28>column_1:pattern",
+        "needs": [
+          "scan",
+          "second_pass"
+        ]
+      },
+      {
+        "id": "relations:rows:column_28+column_1:relation_exception:category_crosstab:rows:column_28>column_1:pattern:3",
+        "family": "relations",
+        "dataset": "rows",
+        "fields": [
+          "column_28",
+          "column_1"
+        ],
+        "displays": [
+          "agency_code",
+          "customer_id"
+        ],
+        "predicate": {
+          "kind": "relation_exception",
+          "version": 1,
+          "source": "second_pass",
+          "ref": "analyses/category_crosstab:rows:column_28>column_1:pattern",
+          "params": {
+            "category": 3,
+            "column": 1
+          }
+        },
+        "frequency": {
+          "accuracy": "exact",
+          "count": 4,
+          "share": 4e-05,
+          "method": "crosstab_exceptions"
+        },
+        "weight": {
+          "version": 1,
+          "value": 8.66495,
+          "base": 5.0,
+          "rarity": 0.73299,
+          "capped": false
+        },
+        "obligation": "optional",
+        "minimum": 1,
+        "feasibility": "ready",
+        "evidence": "second_pass",
+        "origin": "category_crosstab:rows:column_28>column_1:pattern",
+        "needs": [
+          "scan",
+          "second_pass"
+        ]
+      },
+      {
         "id": "relations:rows:column_34+column_1:relation_exception:category_crosstab:rows:column_34>column_1:pattern:3",
         "family": "relations",
         "dataset": "rows",
@@ -9674,6 +11879,96 @@
         "feasibility": "ready",
         "evidence": "second_pass",
         "origin": "category_crosstab:rows:column_34>column_1:pattern",
+        "needs": [
+          "scan",
+          "second_pass"
+        ]
+      },
+      {
+        "id": "relations:rows:column_28+column_1:relation_exception:category_crosstab:rows:column_28>column_1:length:0",
+        "family": "relations",
+        "dataset": "rows",
+        "fields": [
+          "column_28",
+          "column_1"
+        ],
+        "displays": [
+          "agency_code",
+          "customer_id"
+        ],
+        "predicate": {
+          "kind": "relation_exception",
+          "version": 1,
+          "source": "second_pass",
+          "ref": "analyses/category_crosstab:rows:column_28>column_1:length",
+          "params": {
+            "category": 1,
+            "column": 2
+          }
+        },
+        "frequency": {
+          "accuracy": "exact",
+          "count": 5,
+          "share": 5e-05,
+          "method": "crosstab_exceptions"
+        },
+        "weight": {
+          "version": 1,
+          "value": 8.584192,
+          "base": 5.0,
+          "rarity": 0.716838,
+          "capped": false
+        },
+        "obligation": "optional",
+        "minimum": 1,
+        "feasibility": "ready",
+        "evidence": "second_pass",
+        "origin": "category_crosstab:rows:column_28>column_1:length",
+        "needs": [
+          "scan",
+          "second_pass"
+        ]
+      },
+      {
+        "id": "relations:rows:column_28+column_1:relation_exception:category_crosstab:rows:column_28>column_1:pattern:0",
+        "family": "relations",
+        "dataset": "rows",
+        "fields": [
+          "column_28",
+          "column_1"
+        ],
+        "displays": [
+          "agency_code",
+          "customer_id"
+        ],
+        "predicate": {
+          "kind": "relation_exception",
+          "version": 1,
+          "source": "second_pass",
+          "ref": "analyses/category_crosstab:rows:column_28>column_1:pattern",
+          "params": {
+            "category": 1,
+            "column": 1
+          }
+        },
+        "frequency": {
+          "accuracy": "exact",
+          "count": 5,
+          "share": 5e-05,
+          "method": "crosstab_exceptions"
+        },
+        "weight": {
+          "version": 1,
+          "value": 8.584192,
+          "base": 5.0,
+          "rarity": 0.716838,
+          "capped": false
+        },
+        "obligation": "optional",
+        "minimum": 1,
+        "feasibility": "ready",
+        "evidence": "second_pass",
+        "origin": "category_crosstab:rows:column_28>column_1:pattern",
         "needs": [
           "scan",
           "second_pass"
@@ -14475,6 +16770,96 @@
         ]
       },
       {
+        "id": "relations:rows:column_2+column_3:relation_exception:category_crosstab:rows:column_2>column_3:prefix:16",
+        "family": "relations",
+        "dataset": "rows",
+        "fields": [
+          "column_2",
+          "column_3"
+        ],
+        "displays": [
+          "title",
+          "first_name"
+        ],
+        "predicate": {
+          "kind": "relation_exception",
+          "version": 1,
+          "source": "second_pass",
+          "ref": "analyses/category_crosstab:rows:column_2>column_3:prefix",
+          "params": {
+            "category": 0,
+            "column": 1
+          }
+        },
+        "frequency": {
+          "accuracy": "exact",
+          "count": 724,
+          "share": 0.00724,
+          "method": "crosstab_exceptions"
+        },
+        "weight": {
+          "version": 1,
+          "value": 6.783551,
+          "base": 5.0,
+          "rarity": 0.35671,
+          "capped": false
+        },
+        "obligation": "optional",
+        "minimum": 1,
+        "feasibility": "ready",
+        "evidence": "second_pass",
+        "origin": "category_crosstab:rows:column_2>column_3:prefix",
+        "needs": [
+          "scan",
+          "second_pass"
+        ]
+      },
+      {
+        "id": "relations:rows:column_6+column_3:relation_exception:category_crosstab:rows:column_6>column_3:prefix:16",
+        "family": "relations",
+        "dataset": "rows",
+        "fields": [
+          "column_6",
+          "column_3"
+        ],
+        "displays": [
+          "gender",
+          "first_name"
+        ],
+        "predicate": {
+          "kind": "relation_exception",
+          "version": 1,
+          "source": "second_pass",
+          "ref": "analyses/category_crosstab:rows:column_6>column_3:prefix",
+          "params": {
+            "category": 0,
+            "column": 1
+          }
+        },
+        "frequency": {
+          "accuracy": "exact",
+          "count": 724,
+          "share": 0.00724,
+          "method": "crosstab_exceptions"
+        },
+        "weight": {
+          "version": 1,
+          "value": 6.783551,
+          "base": 5.0,
+          "rarity": 0.35671,
+          "capped": false
+        },
+        "obligation": "optional",
+        "minimum": 1,
+        "feasibility": "ready",
+        "evidence": "second_pass",
+        "origin": "category_crosstab:rows:column_6>column_3:prefix",
+        "needs": [
+          "scan",
+          "second_pass"
+        ]
+      },
+      {
         "id": "quality:rows:column_13:near_value:0",
         "family": "quality",
         "dataset": "rows",
@@ -14643,6 +17028,96 @@
         "feasibility": "ready",
         "evidence": "second_pass",
         "origin": "category_crosstab:rows:column_24>column_21:length",
+        "needs": [
+          "scan",
+          "second_pass"
+        ]
+      },
+      {
+        "id": "relations:rows:column_2+column_3:relation_exception:category_crosstab:rows:column_2>column_3:prefix:15",
+        "family": "relations",
+        "dataset": "rows",
+        "fields": [
+          "column_2",
+          "column_3"
+        ],
+        "displays": [
+          "title",
+          "first_name"
+        ],
+        "predicate": {
+          "kind": "relation_exception",
+          "version": 1,
+          "source": "second_pass",
+          "ref": "analyses/category_crosstab:rows:column_2>column_3:prefix",
+          "params": {
+            "category": 0,
+            "column": 7
+          }
+        },
+        "frequency": {
+          "accuracy": "exact",
+          "count": 835,
+          "share": 0.00835,
+          "method": "crosstab_exceptions"
+        },
+        "weight": {
+          "version": 1,
+          "value": 6.731928,
+          "base": 5.0,
+          "rarity": 0.346386,
+          "capped": false
+        },
+        "obligation": "optional",
+        "minimum": 1,
+        "feasibility": "ready",
+        "evidence": "second_pass",
+        "origin": "category_crosstab:rows:column_2>column_3:prefix",
+        "needs": [
+          "scan",
+          "second_pass"
+        ]
+      },
+      {
+        "id": "relations:rows:column_6+column_3:relation_exception:category_crosstab:rows:column_6>column_3:prefix:15",
+        "family": "relations",
+        "dataset": "rows",
+        "fields": [
+          "column_6",
+          "column_3"
+        ],
+        "displays": [
+          "gender",
+          "first_name"
+        ],
+        "predicate": {
+          "kind": "relation_exception",
+          "version": 1,
+          "source": "second_pass",
+          "ref": "analyses/category_crosstab:rows:column_6>column_3:prefix",
+          "params": {
+            "category": 0,
+            "column": 7
+          }
+        },
+        "frequency": {
+          "accuracy": "exact",
+          "count": 835,
+          "share": 0.00835,
+          "method": "crosstab_exceptions"
+        },
+        "weight": {
+          "version": 1,
+          "value": 6.731928,
+          "base": 5.0,
+          "rarity": 0.346386,
+          "capped": false
+        },
+        "obligation": "optional",
+        "minimum": 1,
+        "feasibility": "ready",
+        "evidence": "second_pass",
+        "origin": "category_crosstab:rows:column_6>column_3:prefix",
         "needs": [
           "scan",
           "second_pass"
@@ -14929,6 +17404,51 @@
         ]
       },
       {
+        "id": "relations:rows:column_34+column_11:relation_exception:category_crosstab:rows:column_34>column_11:length:2",
+        "family": "relations",
+        "dataset": "rows",
+        "fields": [
+          "column_34",
+          "column_11"
+        ],
+        "displays": [
+          "branch",
+          "street_direction"
+        ],
+        "predicate": {
+          "kind": "relation_exception",
+          "version": 1,
+          "source": "second_pass",
+          "ref": "analyses/category_crosstab:rows:column_34>column_11:length",
+          "params": {
+            "category": 2,
+            "column": 0
+          }
+        },
+        "frequency": {
+          "accuracy": "exact",
+          "count": 1083,
+          "share": 0.01083,
+          "method": "crosstab_exceptions"
+        },
+        "weight": {
+          "version": 1,
+          "value": 6.63781,
+          "base": 5.0,
+          "rarity": 0.327562,
+          "capped": false
+        },
+        "obligation": "optional",
+        "minimum": 1,
+        "feasibility": "ready",
+        "evidence": "second_pass",
+        "origin": "category_crosstab:rows:column_34>column_11:length",
+        "needs": [
+          "scan",
+          "second_pass"
+        ]
+      },
+      {
         "id": "structured_string:rows:column_1:pattern_matches:f1.p3",
         "family": "structured_string",
         "dataset": "rows",
@@ -15175,6 +17695,96 @@
         ]
       },
       {
+        "id": "relations:rows:column_2+column_3:relation_exception:category_crosstab:rows:column_2>column_3:prefix:14",
+        "family": "relations",
+        "dataset": "rows",
+        "fields": [
+          "column_2",
+          "column_3"
+        ],
+        "displays": [
+          "title",
+          "first_name"
+        ],
+        "predicate": {
+          "kind": "relation_exception",
+          "version": 1,
+          "source": "second_pass",
+          "ref": "analyses/category_crosstab:rows:column_2>column_3:prefix",
+          "params": {
+            "category": 1,
+            "column": 5
+          }
+        },
+        "frequency": {
+          "accuracy": "exact",
+          "count": 1509,
+          "share": 0.01509,
+          "method": "crosstab_exceptions"
+        },
+        "weight": {
+          "version": 1,
+          "value": 6.517759,
+          "base": 5.0,
+          "rarity": 0.303552,
+          "capped": false
+        },
+        "obligation": "optional",
+        "minimum": 1,
+        "feasibility": "ready",
+        "evidence": "second_pass",
+        "origin": "category_crosstab:rows:column_2>column_3:prefix",
+        "needs": [
+          "scan",
+          "second_pass"
+        ]
+      },
+      {
+        "id": "relations:rows:column_6+column_3:relation_exception:category_crosstab:rows:column_6>column_3:prefix:14",
+        "family": "relations",
+        "dataset": "rows",
+        "fields": [
+          "column_6",
+          "column_3"
+        ],
+        "displays": [
+          "gender",
+          "first_name"
+        ],
+        "predicate": {
+          "kind": "relation_exception",
+          "version": 1,
+          "source": "second_pass",
+          "ref": "analyses/category_crosstab:rows:column_6>column_3:prefix",
+          "params": {
+            "category": 1,
+            "column": 5
+          }
+        },
+        "frequency": {
+          "accuracy": "exact",
+          "count": 1509,
+          "share": 0.01509,
+          "method": "crosstab_exceptions"
+        },
+        "weight": {
+          "version": 1,
+          "value": 6.517759,
+          "base": 5.0,
+          "rarity": 0.303552,
+          "capped": false
+        },
+        "obligation": "optional",
+        "minimum": 1,
+        "feasibility": "ready",
+        "evidence": "second_pass",
+        "origin": "category_crosstab:rows:column_6>column_3:prefix",
+        "needs": [
+          "scan",
+          "second_pass"
+        ]
+      },
+      {
         "id": "structured_string:rows:column_1:length_max",
         "family": "structured_string",
         "dataset": "rows",
@@ -15350,6 +17960,96 @@
         ]
       },
       {
+        "id": "relations:rows:column_2+column_3:relation_exception:category_crosstab:rows:column_2>column_3:prefix:13",
+        "family": "relations",
+        "dataset": "rows",
+        "fields": [
+          "column_2",
+          "column_3"
+        ],
+        "displays": [
+          "title",
+          "first_name"
+        ],
+        "predicate": {
+          "kind": "relation_exception",
+          "version": 1,
+          "source": "second_pass",
+          "ref": "analyses/category_crosstab:rows:column_2>column_3:prefix",
+          "params": {
+            "category": 0,
+            "column": 3
+          }
+        },
+        "frequency": {
+          "accuracy": "exact",
+          "count": 1725,
+          "share": 0.01725,
+          "method": "crosstab_exceptions"
+        },
+        "weight": {
+          "version": 1,
+          "value": 6.469342,
+          "base": 5.0,
+          "rarity": 0.293868,
+          "capped": false
+        },
+        "obligation": "optional",
+        "minimum": 1,
+        "feasibility": "ready",
+        "evidence": "second_pass",
+        "origin": "category_crosstab:rows:column_2>column_3:prefix",
+        "needs": [
+          "scan",
+          "second_pass"
+        ]
+      },
+      {
+        "id": "relations:rows:column_6+column_3:relation_exception:category_crosstab:rows:column_6>column_3:prefix:13",
+        "family": "relations",
+        "dataset": "rows",
+        "fields": [
+          "column_6",
+          "column_3"
+        ],
+        "displays": [
+          "gender",
+          "first_name"
+        ],
+        "predicate": {
+          "kind": "relation_exception",
+          "version": 1,
+          "source": "second_pass",
+          "ref": "analyses/category_crosstab:rows:column_6>column_3:prefix",
+          "params": {
+            "category": 0,
+            "column": 3
+          }
+        },
+        "frequency": {
+          "accuracy": "exact",
+          "count": 1725,
+          "share": 0.01725,
+          "method": "crosstab_exceptions"
+        },
+        "weight": {
+          "version": 1,
+          "value": 6.469342,
+          "base": 5.0,
+          "rarity": 0.293868,
+          "capped": false
+        },
+        "obligation": "optional",
+        "minimum": 1,
+        "feasibility": "ready",
+        "evidence": "second_pass",
+        "origin": "category_crosstab:rows:column_6>column_3:prefix",
+        "needs": [
+          "scan",
+          "second_pass"
+        ]
+      },
+      {
         "id": "structured_string:rows:column_16:length_min",
         "family": "structured_string",
         "dataset": "rows",
@@ -15465,6 +18165,501 @@
         "minimum": 1,
         "feasibility": "ready",
         "evidence": "second_pass",
+        "needs": [
+          "scan",
+          "second_pass"
+        ]
+      },
+      {
+        "id": "relations:rows:column_2+column_3:relation_exception:category_crosstab:rows:column_2>column_3:prefix:12",
+        "family": "relations",
+        "dataset": "rows",
+        "fields": [
+          "column_2",
+          "column_3"
+        ],
+        "displays": [
+          "title",
+          "first_name"
+        ],
+        "predicate": {
+          "kind": "relation_exception",
+          "version": 1,
+          "source": "second_pass",
+          "ref": "analyses/category_crosstab:rows:column_2>column_3:prefix",
+          "params": {
+            "category": 1,
+            "column": 2
+          }
+        },
+        "frequency": {
+          "accuracy": "exact",
+          "count": 1949,
+          "share": 0.01949,
+          "method": "crosstab_exceptions"
+        },
+        "weight": {
+          "version": 1,
+          "value": 6.425157,
+          "base": 5.0,
+          "rarity": 0.285031,
+          "capped": false
+        },
+        "obligation": "optional",
+        "minimum": 1,
+        "feasibility": "ready",
+        "evidence": "second_pass",
+        "origin": "category_crosstab:rows:column_2>column_3:prefix",
+        "needs": [
+          "scan",
+          "second_pass"
+        ]
+      },
+      {
+        "id": "relations:rows:column_6+column_3:relation_exception:category_crosstab:rows:column_6>column_3:prefix:12",
+        "family": "relations",
+        "dataset": "rows",
+        "fields": [
+          "column_6",
+          "column_3"
+        ],
+        "displays": [
+          "gender",
+          "first_name"
+        ],
+        "predicate": {
+          "kind": "relation_exception",
+          "version": 1,
+          "source": "second_pass",
+          "ref": "analyses/category_crosstab:rows:column_6>column_3:prefix",
+          "params": {
+            "category": 1,
+            "column": 2
+          }
+        },
+        "frequency": {
+          "accuracy": "exact",
+          "count": 1949,
+          "share": 0.01949,
+          "method": "crosstab_exceptions"
+        },
+        "weight": {
+          "version": 1,
+          "value": 6.425157,
+          "base": 5.0,
+          "rarity": 0.285031,
+          "capped": false
+        },
+        "obligation": "optional",
+        "minimum": 1,
+        "feasibility": "ready",
+        "evidence": "second_pass",
+        "origin": "category_crosstab:rows:column_6>column_3:prefix",
+        "needs": [
+          "scan",
+          "second_pass"
+        ]
+      },
+      {
+        "id": "relations:rows:column_2+column_3:relation_exception:category_crosstab:rows:column_2>column_3:prefix:11",
+        "family": "relations",
+        "dataset": "rows",
+        "fields": [
+          "column_2",
+          "column_3"
+        ],
+        "displays": [
+          "title",
+          "first_name"
+        ],
+        "predicate": {
+          "kind": "relation_exception",
+          "version": 1,
+          "source": "second_pass",
+          "ref": "analyses/category_crosstab:rows:column_2>column_3:prefix",
+          "params": {
+            "category": 1,
+            "column": 3
+          }
+        },
+        "frequency": {
+          "accuracy": "exact",
+          "count": 2077,
+          "share": 0.02077,
+          "method": "crosstab_exceptions"
+        },
+        "weight": {
+          "version": 1,
+          "value": 6.402136,
+          "base": 5.0,
+          "rarity": 0.280427,
+          "capped": false
+        },
+        "obligation": "optional",
+        "minimum": 1,
+        "feasibility": "ready",
+        "evidence": "second_pass",
+        "origin": "category_crosstab:rows:column_2>column_3:prefix",
+        "needs": [
+          "scan",
+          "second_pass"
+        ]
+      },
+      {
+        "id": "relations:rows:column_6+column_3:relation_exception:category_crosstab:rows:column_6>column_3:prefix:11",
+        "family": "relations",
+        "dataset": "rows",
+        "fields": [
+          "column_6",
+          "column_3"
+        ],
+        "displays": [
+          "gender",
+          "first_name"
+        ],
+        "predicate": {
+          "kind": "relation_exception",
+          "version": 1,
+          "source": "second_pass",
+          "ref": "analyses/category_crosstab:rows:column_6>column_3:prefix",
+          "params": {
+            "category": 1,
+            "column": 3
+          }
+        },
+        "frequency": {
+          "accuracy": "exact",
+          "count": 2077,
+          "share": 0.02077,
+          "method": "crosstab_exceptions"
+        },
+        "weight": {
+          "version": 1,
+          "value": 6.402136,
+          "base": 5.0,
+          "rarity": 0.280427,
+          "capped": false
+        },
+        "obligation": "optional",
+        "minimum": 1,
+        "feasibility": "ready",
+        "evidence": "second_pass",
+        "origin": "category_crosstab:rows:column_6>column_3:prefix",
+        "needs": [
+          "scan",
+          "second_pass"
+        ]
+      },
+      {
+        "id": "relations:rows:column_2+column_3:relation_exception:category_crosstab:rows:column_2>column_3:prefix:10",
+        "family": "relations",
+        "dataset": "rows",
+        "fields": [
+          "column_2",
+          "column_3"
+        ],
+        "displays": [
+          "title",
+          "first_name"
+        ],
+        "predicate": {
+          "kind": "relation_exception",
+          "version": 1,
+          "source": "second_pass",
+          "ref": "analyses/category_crosstab:rows:column_2>column_3:prefix",
+          "params": {
+            "category": 0,
+            "column": 2
+          }
+        },
+        "frequency": {
+          "accuracy": "exact",
+          "count": 2121,
+          "share": 0.02121,
+          "method": "crosstab_exceptions"
+        },
+        "weight": {
+          "version": 1,
+          "value": 6.394549,
+          "base": 5.0,
+          "rarity": 0.27891,
+          "capped": false
+        },
+        "obligation": "optional",
+        "minimum": 1,
+        "feasibility": "ready",
+        "evidence": "second_pass",
+        "origin": "category_crosstab:rows:column_2>column_3:prefix",
+        "needs": [
+          "scan",
+          "second_pass"
+        ]
+      },
+      {
+        "id": "relations:rows:column_6+column_3:relation_exception:category_crosstab:rows:column_6>column_3:prefix:10",
+        "family": "relations",
+        "dataset": "rows",
+        "fields": [
+          "column_6",
+          "column_3"
+        ],
+        "displays": [
+          "gender",
+          "first_name"
+        ],
+        "predicate": {
+          "kind": "relation_exception",
+          "version": 1,
+          "source": "second_pass",
+          "ref": "analyses/category_crosstab:rows:column_6>column_3:prefix",
+          "params": {
+            "category": 0,
+            "column": 2
+          }
+        },
+        "frequency": {
+          "accuracy": "exact",
+          "count": 2121,
+          "share": 0.02121,
+          "method": "crosstab_exceptions"
+        },
+        "weight": {
+          "version": 1,
+          "value": 6.394549,
+          "base": 5.0,
+          "rarity": 0.27891,
+          "capped": false
+        },
+        "obligation": "optional",
+        "minimum": 1,
+        "feasibility": "ready",
+        "evidence": "second_pass",
+        "origin": "category_crosstab:rows:column_6>column_3:prefix",
+        "needs": [
+          "scan",
+          "second_pass"
+        ]
+      },
+      {
+        "id": "relations:rows:column_2+column_3:relation_exception:category_crosstab:rows:column_2>column_3:prefix:9",
+        "family": "relations",
+        "dataset": "rows",
+        "fields": [
+          "column_2",
+          "column_3"
+        ],
+        "displays": [
+          "title",
+          "first_name"
+        ],
+        "predicate": {
+          "kind": "relation_exception",
+          "version": 1,
+          "source": "second_pass",
+          "ref": "analyses/category_crosstab:rows:column_2>column_3:prefix",
+          "params": {
+            "category": 1,
+            "column": 7
+          }
+        },
+        "frequency": {
+          "accuracy": "exact",
+          "count": 2164,
+          "share": 0.02164,
+          "method": "crosstab_exceptions"
+        },
+        "weight": {
+          "version": 1,
+          "value": 6.387286,
+          "base": 5.0,
+          "rarity": 0.277457,
+          "capped": false
+        },
+        "obligation": "optional",
+        "minimum": 1,
+        "feasibility": "ready",
+        "evidence": "second_pass",
+        "origin": "category_crosstab:rows:column_2>column_3:prefix",
+        "needs": [
+          "scan",
+          "second_pass"
+        ]
+      },
+      {
+        "id": "relations:rows:column_6+column_3:relation_exception:category_crosstab:rows:column_6>column_3:prefix:9",
+        "family": "relations",
+        "dataset": "rows",
+        "fields": [
+          "column_6",
+          "column_3"
+        ],
+        "displays": [
+          "gender",
+          "first_name"
+        ],
+        "predicate": {
+          "kind": "relation_exception",
+          "version": 1,
+          "source": "second_pass",
+          "ref": "analyses/category_crosstab:rows:column_6>column_3:prefix",
+          "params": {
+            "category": 1,
+            "column": 7
+          }
+        },
+        "frequency": {
+          "accuracy": "exact",
+          "count": 2164,
+          "share": 0.02164,
+          "method": "crosstab_exceptions"
+        },
+        "weight": {
+          "version": 1,
+          "value": 6.387286,
+          "base": 5.0,
+          "rarity": 0.277457,
+          "capped": false
+        },
+        "obligation": "optional",
+        "minimum": 1,
+        "feasibility": "ready",
+        "evidence": "second_pass",
+        "origin": "category_crosstab:rows:column_6>column_3:prefix",
+        "needs": [
+          "scan",
+          "second_pass"
+        ]
+      },
+      {
+        "id": "relations:rows:column_34+column_11:relation_exception:category_crosstab:rows:column_34>column_11:length:1",
+        "family": "relations",
+        "dataset": "rows",
+        "fields": [
+          "column_34",
+          "column_11"
+        ],
+        "displays": [
+          "branch",
+          "street_direction"
+        ],
+        "predicate": {
+          "kind": "relation_exception",
+          "version": 1,
+          "source": "second_pass",
+          "ref": "analyses/category_crosstab:rows:column_34>column_11:length",
+          "params": {
+            "category": 1,
+            "column": 0
+          }
+        },
+        "frequency": {
+          "accuracy": "exact",
+          "count": 2309,
+          "share": 0.02309,
+          "method": "crosstab_exceptions"
+        },
+        "weight": {
+          "version": 1,
+          "value": 6.363813,
+          "base": 5.0,
+          "rarity": 0.272763,
+          "capped": false
+        },
+        "obligation": "optional",
+        "minimum": 1,
+        "feasibility": "ready",
+        "evidence": "second_pass",
+        "origin": "category_crosstab:rows:column_34>column_11:length",
+        "needs": [
+          "scan",
+          "second_pass"
+        ]
+      },
+      {
+        "id": "relations:rows:column_2+column_3:relation_exception:category_crosstab:rows:column_2>column_3:prefix:8",
+        "family": "relations",
+        "dataset": "rows",
+        "fields": [
+          "column_2",
+          "column_3"
+        ],
+        "displays": [
+          "title",
+          "first_name"
+        ],
+        "predicate": {
+          "kind": "relation_exception",
+          "version": 1,
+          "source": "second_pass",
+          "ref": "analyses/category_crosstab:rows:column_2>column_3:prefix",
+          "params": {
+            "category": 1,
+            "column": 0
+          }
+        },
+        "frequency": {
+          "accuracy": "exact",
+          "count": 2332,
+          "share": 0.02332,
+          "method": "crosstab_exceptions"
+        },
+        "weight": {
+          "version": 1,
+          "value": 6.360226,
+          "base": 5.0,
+          "rarity": 0.272045,
+          "capped": false
+        },
+        "obligation": "optional",
+        "minimum": 1,
+        "feasibility": "ready",
+        "evidence": "second_pass",
+        "origin": "category_crosstab:rows:column_2>column_3:prefix",
+        "needs": [
+          "scan",
+          "second_pass"
+        ]
+      },
+      {
+        "id": "relations:rows:column_6+column_3:relation_exception:category_crosstab:rows:column_6>column_3:prefix:8",
+        "family": "relations",
+        "dataset": "rows",
+        "fields": [
+          "column_6",
+          "column_3"
+        ],
+        "displays": [
+          "gender",
+          "first_name"
+        ],
+        "predicate": {
+          "kind": "relation_exception",
+          "version": 1,
+          "source": "second_pass",
+          "ref": "analyses/category_crosstab:rows:column_6>column_3:prefix",
+          "params": {
+            "category": 1,
+            "column": 0
+          }
+        },
+        "frequency": {
+          "accuracy": "exact",
+          "count": 2332,
+          "share": 0.02332,
+          "method": "crosstab_exceptions"
+        },
+        "weight": {
+          "version": 1,
+          "value": 6.360226,
+          "base": 5.0,
+          "rarity": 0.272045,
+          "capped": false
+        },
+        "obligation": "optional",
+        "minimum": 1,
+        "feasibility": "ready",
+        "evidence": "second_pass",
+        "origin": "category_crosstab:rows:column_6>column_3:prefix",
         "needs": [
           "scan",
           "second_pass"
@@ -15689,6 +18884,186 @@
         ]
       },
       {
+        "id": "relations:rows:column_2+column_3:relation_exception:category_crosstab:rows:column_2>column_3:prefix:7",
+        "family": "relations",
+        "dataset": "rows",
+        "fields": [
+          "column_2",
+          "column_3"
+        ],
+        "displays": [
+          "title",
+          "first_name"
+        ],
+        "predicate": {
+          "kind": "relation_exception",
+          "version": 1,
+          "source": "second_pass",
+          "ref": "analyses/category_crosstab:rows:column_2>column_3:prefix",
+          "params": {
+            "category": 0,
+            "column": 10
+          }
+        },
+        "frequency": {
+          "accuracy": "exact",
+          "count": 2899,
+          "share": 0.02899,
+          "method": "crosstab_exceptions"
+        },
+        "weight": {
+          "version": 1,
+          "value": 6.28146,
+          "base": 5.0,
+          "rarity": 0.256292,
+          "capped": false
+        },
+        "obligation": "optional",
+        "minimum": 1,
+        "feasibility": "ready",
+        "evidence": "second_pass",
+        "origin": "category_crosstab:rows:column_2>column_3:prefix",
+        "needs": [
+          "scan",
+          "second_pass"
+        ]
+      },
+      {
+        "id": "relations:rows:column_6+column_3:relation_exception:category_crosstab:rows:column_6>column_3:prefix:7",
+        "family": "relations",
+        "dataset": "rows",
+        "fields": [
+          "column_6",
+          "column_3"
+        ],
+        "displays": [
+          "gender",
+          "first_name"
+        ],
+        "predicate": {
+          "kind": "relation_exception",
+          "version": 1,
+          "source": "second_pass",
+          "ref": "analyses/category_crosstab:rows:column_6>column_3:prefix",
+          "params": {
+            "category": 0,
+            "column": 10
+          }
+        },
+        "frequency": {
+          "accuracy": "exact",
+          "count": 2899,
+          "share": 0.02899,
+          "method": "crosstab_exceptions"
+        },
+        "weight": {
+          "version": 1,
+          "value": 6.28146,
+          "base": 5.0,
+          "rarity": 0.256292,
+          "capped": false
+        },
+        "obligation": "optional",
+        "minimum": 1,
+        "feasibility": "ready",
+        "evidence": "second_pass",
+        "origin": "category_crosstab:rows:column_6>column_3:prefix",
+        "needs": [
+          "scan",
+          "second_pass"
+        ]
+      },
+      {
+        "id": "relations:rows:column_2+column_3:relation_exception:category_crosstab:rows:column_2>column_3:prefix:6",
+        "family": "relations",
+        "dataset": "rows",
+        "fields": [
+          "column_2",
+          "column_3"
+        ],
+        "displays": [
+          "title",
+          "first_name"
+        ],
+        "predicate": {
+          "kind": "relation_exception",
+          "version": 1,
+          "source": "second_pass",
+          "ref": "analyses/category_crosstab:rows:column_2>column_3:prefix",
+          "params": {
+            "category": 1,
+            "column": 9
+          }
+        },
+        "frequency": {
+          "accuracy": "exact",
+          "count": 2935,
+          "share": 0.02935,
+          "method": "crosstab_exceptions"
+        },
+        "weight": {
+          "version": 1,
+          "value": 6.276993,
+          "base": 5.0,
+          "rarity": 0.255399,
+          "capped": false
+        },
+        "obligation": "optional",
+        "minimum": 1,
+        "feasibility": "ready",
+        "evidence": "second_pass",
+        "origin": "category_crosstab:rows:column_2>column_3:prefix",
+        "needs": [
+          "scan",
+          "second_pass"
+        ]
+      },
+      {
+        "id": "relations:rows:column_6+column_3:relation_exception:category_crosstab:rows:column_6>column_3:prefix:6",
+        "family": "relations",
+        "dataset": "rows",
+        "fields": [
+          "column_6",
+          "column_3"
+        ],
+        "displays": [
+          "gender",
+          "first_name"
+        ],
+        "predicate": {
+          "kind": "relation_exception",
+          "version": 1,
+          "source": "second_pass",
+          "ref": "analyses/category_crosstab:rows:column_6>column_3:prefix",
+          "params": {
+            "category": 1,
+            "column": 9
+          }
+        },
+        "frequency": {
+          "accuracy": "exact",
+          "count": 2935,
+          "share": 0.02935,
+          "method": "crosstab_exceptions"
+        },
+        "weight": {
+          "version": 1,
+          "value": 6.276993,
+          "base": 5.0,
+          "rarity": 0.255399,
+          "capped": false
+        },
+        "obligation": "optional",
+        "minimum": 1,
+        "feasibility": "ready",
+        "evidence": "second_pass",
+        "origin": "category_crosstab:rows:column_6>column_3:prefix",
+        "needs": [
+          "scan",
+          "second_pass"
+        ]
+      },
+      {
         "id": "relations:rows:column_28+column_16:relation_exception:category_crosstab:rows:column_28>column_16:prefix:1",
         "family": "relations",
         "dataset": "rows",
@@ -15728,6 +19103,186 @@
         "feasibility": "ready",
         "evidence": "second_pass",
         "origin": "category_crosstab:rows:column_28>column_16:prefix",
+        "needs": [
+          "scan",
+          "second_pass"
+        ]
+      },
+      {
+        "id": "relations:rows:column_2+column_3:relation_exception:category_crosstab:rows:column_2>column_3:prefix:5",
+        "family": "relations",
+        "dataset": "rows",
+        "fields": [
+          "column_2",
+          "column_3"
+        ],
+        "displays": [
+          "title",
+          "first_name"
+        ],
+        "predicate": {
+          "kind": "relation_exception",
+          "version": 1,
+          "source": "second_pass",
+          "ref": "analyses/category_crosstab:rows:column_2>column_3:prefix",
+          "params": {
+            "category": 0,
+            "column": 6
+          }
+        },
+        "frequency": {
+          "accuracy": "exact",
+          "count": 3046,
+          "share": 0.03046,
+          "method": "crosstab_exceptions"
+        },
+        "weight": {
+          "version": 1,
+          "value": 6.263558,
+          "base": 5.0,
+          "rarity": 0.252712,
+          "capped": false
+        },
+        "obligation": "optional",
+        "minimum": 1,
+        "feasibility": "ready",
+        "evidence": "second_pass",
+        "origin": "category_crosstab:rows:column_2>column_3:prefix",
+        "needs": [
+          "scan",
+          "second_pass"
+        ]
+      },
+      {
+        "id": "relations:rows:column_6+column_3:relation_exception:category_crosstab:rows:column_6>column_3:prefix:5",
+        "family": "relations",
+        "dataset": "rows",
+        "fields": [
+          "column_6",
+          "column_3"
+        ],
+        "displays": [
+          "gender",
+          "first_name"
+        ],
+        "predicate": {
+          "kind": "relation_exception",
+          "version": 1,
+          "source": "second_pass",
+          "ref": "analyses/category_crosstab:rows:column_6>column_3:prefix",
+          "params": {
+            "category": 0,
+            "column": 6
+          }
+        },
+        "frequency": {
+          "accuracy": "exact",
+          "count": 3046,
+          "share": 0.03046,
+          "method": "crosstab_exceptions"
+        },
+        "weight": {
+          "version": 1,
+          "value": 6.263558,
+          "base": 5.0,
+          "rarity": 0.252712,
+          "capped": false
+        },
+        "obligation": "optional",
+        "minimum": 1,
+        "feasibility": "ready",
+        "evidence": "second_pass",
+        "origin": "category_crosstab:rows:column_6>column_3:prefix",
+        "needs": [
+          "scan",
+          "second_pass"
+        ]
+      },
+      {
+        "id": "relations:rows:column_2+column_3:relation_exception:category_crosstab:rows:column_2>column_3:prefix:4",
+        "family": "relations",
+        "dataset": "rows",
+        "fields": [
+          "column_2",
+          "column_3"
+        ],
+        "displays": [
+          "title",
+          "first_name"
+        ],
+        "predicate": {
+          "kind": "relation_exception",
+          "version": 1,
+          "source": "second_pass",
+          "ref": "analyses/category_crosstab:rows:column_2>column_3:prefix",
+          "params": {
+            "category": 0,
+            "column": 5
+          }
+        },
+        "frequency": {
+          "accuracy": "exact",
+          "count": 3069,
+          "share": 0.03069,
+          "method": "crosstab_exceptions"
+        },
+        "weight": {
+          "version": 1,
+          "value": 6.260836,
+          "base": 5.0,
+          "rarity": 0.252167,
+          "capped": false
+        },
+        "obligation": "optional",
+        "minimum": 1,
+        "feasibility": "ready",
+        "evidence": "second_pass",
+        "origin": "category_crosstab:rows:column_2>column_3:prefix",
+        "needs": [
+          "scan",
+          "second_pass"
+        ]
+      },
+      {
+        "id": "relations:rows:column_6+column_3:relation_exception:category_crosstab:rows:column_6>column_3:prefix:4",
+        "family": "relations",
+        "dataset": "rows",
+        "fields": [
+          "column_6",
+          "column_3"
+        ],
+        "displays": [
+          "gender",
+          "first_name"
+        ],
+        "predicate": {
+          "kind": "relation_exception",
+          "version": 1,
+          "source": "second_pass",
+          "ref": "analyses/category_crosstab:rows:column_6>column_3:prefix",
+          "params": {
+            "category": 0,
+            "column": 5
+          }
+        },
+        "frequency": {
+          "accuracy": "exact",
+          "count": 3069,
+          "share": 0.03069,
+          "method": "crosstab_exceptions"
+        },
+        "weight": {
+          "version": 1,
+          "value": 6.260836,
+          "base": 5.0,
+          "rarity": 0.252167,
+          "capped": false
+        },
+        "obligation": "optional",
+        "minimum": 1,
+        "feasibility": "ready",
+        "evidence": "second_pass",
+        "origin": "category_crosstab:rows:column_6>column_3:prefix",
         "needs": [
           "scan",
           "second_pass"
@@ -15897,6 +19452,186 @@
         "feasibility": "ready",
         "evidence": "second_pass",
         "origin": "category_crosstab:rows:column_21>column_24:length",
+        "needs": [
+          "scan",
+          "second_pass"
+        ]
+      },
+      {
+        "id": "relations:rows:column_2+column_3:relation_exception:category_crosstab:rows:column_2>column_3:prefix:3",
+        "family": "relations",
+        "dataset": "rows",
+        "fields": [
+          "column_2",
+          "column_3"
+        ],
+        "displays": [
+          "title",
+          "first_name"
+        ],
+        "predicate": {
+          "kind": "relation_exception",
+          "version": 1,
+          "source": "second_pass",
+          "ref": "analyses/category_crosstab:rows:column_2>column_3:prefix",
+          "params": {
+            "category": 1,
+            "column": 1
+          }
+        },
+        "frequency": {
+          "accuracy": "exact",
+          "count": 3403,
+          "share": 0.03403,
+          "method": "crosstab_exceptions"
+        },
+        "weight": {
+          "version": 1,
+          "value": 6.223448,
+          "base": 5.0,
+          "rarity": 0.24469,
+          "capped": false
+        },
+        "obligation": "optional",
+        "minimum": 1,
+        "feasibility": "ready",
+        "evidence": "second_pass",
+        "origin": "category_crosstab:rows:column_2>column_3:prefix",
+        "needs": [
+          "scan",
+          "second_pass"
+        ]
+      },
+      {
+        "id": "relations:rows:column_6+column_3:relation_exception:category_crosstab:rows:column_6>column_3:prefix:3",
+        "family": "relations",
+        "dataset": "rows",
+        "fields": [
+          "column_6",
+          "column_3"
+        ],
+        "displays": [
+          "gender",
+          "first_name"
+        ],
+        "predicate": {
+          "kind": "relation_exception",
+          "version": 1,
+          "source": "second_pass",
+          "ref": "analyses/category_crosstab:rows:column_6>column_3:prefix",
+          "params": {
+            "category": 1,
+            "column": 1
+          }
+        },
+        "frequency": {
+          "accuracy": "exact",
+          "count": 3403,
+          "share": 0.03403,
+          "method": "crosstab_exceptions"
+        },
+        "weight": {
+          "version": 1,
+          "value": 6.223448,
+          "base": 5.0,
+          "rarity": 0.24469,
+          "capped": false
+        },
+        "obligation": "optional",
+        "minimum": 1,
+        "feasibility": "ready",
+        "evidence": "second_pass",
+        "origin": "category_crosstab:rows:column_6>column_3:prefix",
+        "needs": [
+          "scan",
+          "second_pass"
+        ]
+      },
+      {
+        "id": "relations:rows:column_2+column_3:relation_exception:category_crosstab:rows:column_2>column_3:prefix:2",
+        "family": "relations",
+        "dataset": "rows",
+        "fields": [
+          "column_2",
+          "column_3"
+        ],
+        "displays": [
+          "title",
+          "first_name"
+        ],
+        "predicate": {
+          "kind": "relation_exception",
+          "version": 1,
+          "source": "second_pass",
+          "ref": "analyses/category_crosstab:rows:column_2>column_3:prefix",
+          "params": {
+            "category": 0,
+            "column": 4
+          }
+        },
+        "frequency": {
+          "accuracy": "exact",
+          "count": 3466,
+          "share": 0.03466,
+          "method": "crosstab_exceptions"
+        },
+        "weight": {
+          "version": 1,
+          "value": 6.21681,
+          "base": 5.0,
+          "rarity": 0.243362,
+          "capped": false
+        },
+        "obligation": "optional",
+        "minimum": 1,
+        "feasibility": "ready",
+        "evidence": "second_pass",
+        "origin": "category_crosstab:rows:column_2>column_3:prefix",
+        "needs": [
+          "scan",
+          "second_pass"
+        ]
+      },
+      {
+        "id": "relations:rows:column_6+column_3:relation_exception:category_crosstab:rows:column_6>column_3:prefix:2",
+        "family": "relations",
+        "dataset": "rows",
+        "fields": [
+          "column_6",
+          "column_3"
+        ],
+        "displays": [
+          "gender",
+          "first_name"
+        ],
+        "predicate": {
+          "kind": "relation_exception",
+          "version": 1,
+          "source": "second_pass",
+          "ref": "analyses/category_crosstab:rows:column_6>column_3:prefix",
+          "params": {
+            "category": 0,
+            "column": 4
+          }
+        },
+        "frequency": {
+          "accuracy": "exact",
+          "count": 3466,
+          "share": 0.03466,
+          "method": "crosstab_exceptions"
+        },
+        "weight": {
+          "version": 1,
+          "value": 6.21681,
+          "base": 5.0,
+          "rarity": 0.243362,
+          "capped": false
+        },
+        "obligation": "optional",
+        "minimum": 1,
+        "feasibility": "ready",
+        "evidence": "second_pass",
+        "origin": "category_crosstab:rows:column_6>column_3:prefix",
         "needs": [
           "scan",
           "second_pass"
@@ -16165,6 +19900,186 @@
         ]
       },
       {
+        "id": "relations:rows:column_2+column_3:relation_exception:category_crosstab:rows:column_2>column_3:prefix:1",
+        "family": "relations",
+        "dataset": "rows",
+        "fields": [
+          "column_2",
+          "column_3"
+        ],
+        "displays": [
+          "title",
+          "first_name"
+        ],
+        "predicate": {
+          "kind": "relation_exception",
+          "version": 1,
+          "source": "second_pass",
+          "ref": "analyses/category_crosstab:rows:column_2>column_3:prefix",
+          "params": {
+            "category": 0,
+            "column": 0
+          }
+        },
+        "frequency": {
+          "accuracy": "exact",
+          "count": 4812,
+          "share": 0.04812,
+          "method": "crosstab_exceptions"
+        },
+        "weight": {
+          "version": 1,
+          "value": 6.098062,
+          "base": 5.0,
+          "rarity": 0.219612,
+          "capped": false
+        },
+        "obligation": "optional",
+        "minimum": 1,
+        "feasibility": "ready",
+        "evidence": "second_pass",
+        "origin": "category_crosstab:rows:column_2>column_3:prefix",
+        "needs": [
+          "scan",
+          "second_pass"
+        ]
+      },
+      {
+        "id": "relations:rows:column_6+column_3:relation_exception:category_crosstab:rows:column_6>column_3:prefix:1",
+        "family": "relations",
+        "dataset": "rows",
+        "fields": [
+          "column_6",
+          "column_3"
+        ],
+        "displays": [
+          "gender",
+          "first_name"
+        ],
+        "predicate": {
+          "kind": "relation_exception",
+          "version": 1,
+          "source": "second_pass",
+          "ref": "analyses/category_crosstab:rows:column_6>column_3:prefix",
+          "params": {
+            "category": 0,
+            "column": 0
+          }
+        },
+        "frequency": {
+          "accuracy": "exact",
+          "count": 4812,
+          "share": 0.04812,
+          "method": "crosstab_exceptions"
+        },
+        "weight": {
+          "version": 1,
+          "value": 6.098062,
+          "base": 5.0,
+          "rarity": 0.219612,
+          "capped": false
+        },
+        "obligation": "optional",
+        "minimum": 1,
+        "feasibility": "ready",
+        "evidence": "second_pass",
+        "origin": "category_crosstab:rows:column_6>column_3:prefix",
+        "needs": [
+          "scan",
+          "second_pass"
+        ]
+      },
+      {
+        "id": "relations:rows:column_2+column_3:relation_exception:category_crosstab:rows:column_2>column_3:prefix:0",
+        "family": "relations",
+        "dataset": "rows",
+        "fields": [
+          "column_2",
+          "column_3"
+        ],
+        "displays": [
+          "title",
+          "first_name"
+        ],
+        "predicate": {
+          "kind": "relation_exception",
+          "version": 1,
+          "source": "second_pass",
+          "ref": "analyses/category_crosstab:rows:column_2>column_3:prefix",
+          "params": {
+            "category": 1,
+            "column": 8
+          }
+        },
+        "frequency": {
+          "accuracy": "exact",
+          "count": 4953,
+          "share": 0.04953,
+          "method": "crosstab_exceptions"
+        },
+        "weight": {
+          "version": 1,
+          "value": 6.08761,
+          "base": 5.0,
+          "rarity": 0.217522,
+          "capped": false
+        },
+        "obligation": "optional",
+        "minimum": 1,
+        "feasibility": "ready",
+        "evidence": "second_pass",
+        "origin": "category_crosstab:rows:column_2>column_3:prefix",
+        "needs": [
+          "scan",
+          "second_pass"
+        ]
+      },
+      {
+        "id": "relations:rows:column_6+column_3:relation_exception:category_crosstab:rows:column_6>column_3:prefix:0",
+        "family": "relations",
+        "dataset": "rows",
+        "fields": [
+          "column_6",
+          "column_3"
+        ],
+        "displays": [
+          "gender",
+          "first_name"
+        ],
+        "predicate": {
+          "kind": "relation_exception",
+          "version": 1,
+          "source": "second_pass",
+          "ref": "analyses/category_crosstab:rows:column_6>column_3:prefix",
+          "params": {
+            "category": 1,
+            "column": 8
+          }
+        },
+        "frequency": {
+          "accuracy": "exact",
+          "count": 4953,
+          "share": 0.04953,
+          "method": "crosstab_exceptions"
+        },
+        "weight": {
+          "version": 1,
+          "value": 6.08761,
+          "base": 5.0,
+          "rarity": 0.217522,
+          "capped": false
+        },
+        "obligation": "optional",
+        "minimum": 1,
+        "feasibility": "ready",
+        "evidence": "second_pass",
+        "origin": "category_crosstab:rows:column_6>column_3:prefix",
+        "needs": [
+          "scan",
+          "second_pass"
+        ]
+      },
+      {
         "id": "relations:rows:column_28+column_16:relation_exception:category_crosstab:rows:column_28>column_16:prefix:0",
         "family": "relations",
         "dataset": "rows",
@@ -16379,6 +20294,186 @@
         "origin": "o41",
         "needs": [
           "scan"
+        ]
+      },
+      {
+        "id": "relations:rows:column_2+column_21:relation_exception:category_crosstab:rows:column_2>column_21:value:5",
+        "family": "relations",
+        "dataset": "rows",
+        "fields": [
+          "column_2",
+          "column_21"
+        ],
+        "displays": [
+          "title",
+          "contract_type"
+        ],
+        "predicate": {
+          "kind": "relation_exception",
+          "version": 1,
+          "source": "second_pass",
+          "ref": "analyses/category_crosstab:rows:column_2>column_21:value",
+          "params": {
+            "category": 0,
+            "column": 3
+          }
+        },
+        "frequency": {
+          "accuracy": "exact",
+          "count": 6041,
+          "share": 0.06041,
+          "method": "crosstab_exceptions"
+        },
+        "weight": {
+          "version": 1,
+          "value": 6.015743,
+          "base": 5.0,
+          "rarity": 0.203149,
+          "capped": false
+        },
+        "obligation": "optional",
+        "minimum": 1,
+        "feasibility": "ready",
+        "evidence": "second_pass",
+        "origin": "category_crosstab:rows:column_2>column_21:value",
+        "needs": [
+          "scan",
+          "second_pass"
+        ]
+      },
+      {
+        "id": "relations:rows:column_6+column_21:relation_exception:category_crosstab:rows:column_6>column_21:value:5",
+        "family": "relations",
+        "dataset": "rows",
+        "fields": [
+          "column_6",
+          "column_21"
+        ],
+        "displays": [
+          "gender",
+          "contract_type"
+        ],
+        "predicate": {
+          "kind": "relation_exception",
+          "version": 1,
+          "source": "second_pass",
+          "ref": "analyses/category_crosstab:rows:column_6>column_21:value",
+          "params": {
+            "category": 0,
+            "column": 3
+          }
+        },
+        "frequency": {
+          "accuracy": "exact",
+          "count": 6041,
+          "share": 0.06041,
+          "method": "crosstab_exceptions"
+        },
+        "weight": {
+          "version": 1,
+          "value": 6.015743,
+          "base": 5.0,
+          "rarity": 0.203149,
+          "capped": false
+        },
+        "obligation": "optional",
+        "minimum": 1,
+        "feasibility": "ready",
+        "evidence": "second_pass",
+        "origin": "category_crosstab:rows:column_6>column_21:value",
+        "needs": [
+          "scan",
+          "second_pass"
+        ]
+      },
+      {
+        "id": "relations:rows:column_2+column_21:relation_exception:category_crosstab:rows:column_2>column_21:value:4",
+        "family": "relations",
+        "dataset": "rows",
+        "fields": [
+          "column_2",
+          "column_21"
+        ],
+        "displays": [
+          "title",
+          "contract_type"
+        ],
+        "predicate": {
+          "kind": "relation_exception",
+          "version": 1,
+          "source": "second_pass",
+          "ref": "analyses/category_crosstab:rows:column_2>column_21:value",
+          "params": {
+            "category": 1,
+            "column": 3
+          }
+        },
+        "frequency": {
+          "accuracy": "exact",
+          "count": 6141,
+          "share": 0.06141,
+          "method": "crosstab_exceptions"
+        },
+        "weight": {
+          "version": 1,
+          "value": 6.009801,
+          "base": 5.0,
+          "rarity": 0.20196,
+          "capped": false
+        },
+        "obligation": "optional",
+        "minimum": 1,
+        "feasibility": "ready",
+        "evidence": "second_pass",
+        "origin": "category_crosstab:rows:column_2>column_21:value",
+        "needs": [
+          "scan",
+          "second_pass"
+        ]
+      },
+      {
+        "id": "relations:rows:column_6+column_21:relation_exception:category_crosstab:rows:column_6>column_21:value:4",
+        "family": "relations",
+        "dataset": "rows",
+        "fields": [
+          "column_6",
+          "column_21"
+        ],
+        "displays": [
+          "gender",
+          "contract_type"
+        ],
+        "predicate": {
+          "kind": "relation_exception",
+          "version": 1,
+          "source": "second_pass",
+          "ref": "analyses/category_crosstab:rows:column_6>column_21:value",
+          "params": {
+            "category": 1,
+            "column": 3
+          }
+        },
+        "frequency": {
+          "accuracy": "exact",
+          "count": 6141,
+          "share": 0.06141,
+          "method": "crosstab_exceptions"
+        },
+        "weight": {
+          "version": 1,
+          "value": 6.009801,
+          "base": 5.0,
+          "rarity": 0.20196,
+          "capped": false
+        },
+        "obligation": "optional",
+        "minimum": 1,
+        "feasibility": "ready",
+        "evidence": "second_pass",
+        "origin": "category_crosstab:rows:column_6>column_21:value",
+        "needs": [
+          "scan",
+          "second_pass"
         ]
       },
       {
@@ -17007,6 +21102,231 @@
         ]
       },
       {
+        "id": "relations:rows:column_2+column_21:relation_exception:category_crosstab:rows:column_2>column_21:value:3",
+        "family": "relations",
+        "dataset": "rows",
+        "fields": [
+          "column_2",
+          "column_21"
+        ],
+        "displays": [
+          "title",
+          "contract_type"
+        ],
+        "predicate": {
+          "kind": "relation_exception",
+          "version": 1,
+          "source": "second_pass",
+          "ref": "analyses/category_crosstab:rows:column_2>column_21:value",
+          "params": {
+            "category": 1,
+            "column": 2
+          }
+        },
+        "frequency": {
+          "accuracy": "exact",
+          "count": 8331,
+          "share": 0.08331,
+          "method": "crosstab_exceptions"
+        },
+        "weight": {
+          "version": 1,
+          "value": 5.899419,
+          "base": 5.0,
+          "rarity": 0.179884,
+          "capped": false
+        },
+        "obligation": "optional",
+        "minimum": 1,
+        "feasibility": "ready",
+        "evidence": "second_pass",
+        "origin": "category_crosstab:rows:column_2>column_21:value",
+        "needs": [
+          "scan",
+          "second_pass"
+        ]
+      },
+      {
+        "id": "relations:rows:column_6+column_21:relation_exception:category_crosstab:rows:column_6>column_21:value:3",
+        "family": "relations",
+        "dataset": "rows",
+        "fields": [
+          "column_6",
+          "column_21"
+        ],
+        "displays": [
+          "gender",
+          "contract_type"
+        ],
+        "predicate": {
+          "kind": "relation_exception",
+          "version": 1,
+          "source": "second_pass",
+          "ref": "analyses/category_crosstab:rows:column_6>column_21:value",
+          "params": {
+            "category": 1,
+            "column": 2
+          }
+        },
+        "frequency": {
+          "accuracy": "exact",
+          "count": 8331,
+          "share": 0.08331,
+          "method": "crosstab_exceptions"
+        },
+        "weight": {
+          "version": 1,
+          "value": 5.899419,
+          "base": 5.0,
+          "rarity": 0.179884,
+          "capped": false
+        },
+        "obligation": "optional",
+        "minimum": 1,
+        "feasibility": "ready",
+        "evidence": "second_pass",
+        "origin": "category_crosstab:rows:column_6>column_21:value",
+        "needs": [
+          "scan",
+          "second_pass"
+        ]
+      },
+      {
+        "id": "relations:rows:column_2+column_21:relation_exception:category_crosstab:rows:column_2>column_21:value:2",
+        "family": "relations",
+        "dataset": "rows",
+        "fields": [
+          "column_2",
+          "column_21"
+        ],
+        "displays": [
+          "title",
+          "contract_type"
+        ],
+        "predicate": {
+          "kind": "relation_exception",
+          "version": 1,
+          "source": "second_pass",
+          "ref": "analyses/category_crosstab:rows:column_2>column_21:value",
+          "params": {
+            "category": 0,
+            "column": 2
+          }
+        },
+        "frequency": {
+          "accuracy": "exact",
+          "count": 8567,
+          "share": 0.08567,
+          "method": "crosstab_exceptions"
+        },
+        "weight": {
+          "version": 1,
+          "value": 5.889309,
+          "base": 5.0,
+          "rarity": 0.177862,
+          "capped": false
+        },
+        "obligation": "optional",
+        "minimum": 1,
+        "feasibility": "ready",
+        "evidence": "second_pass",
+        "origin": "category_crosstab:rows:column_2>column_21:value",
+        "needs": [
+          "scan",
+          "second_pass"
+        ]
+      },
+      {
+        "id": "relations:rows:column_6+column_21:relation_exception:category_crosstab:rows:column_6>column_21:value:2",
+        "family": "relations",
+        "dataset": "rows",
+        "fields": [
+          "column_6",
+          "column_21"
+        ],
+        "displays": [
+          "gender",
+          "contract_type"
+        ],
+        "predicate": {
+          "kind": "relation_exception",
+          "version": 1,
+          "source": "second_pass",
+          "ref": "analyses/category_crosstab:rows:column_6>column_21:value",
+          "params": {
+            "category": 0,
+            "column": 2
+          }
+        },
+        "frequency": {
+          "accuracy": "exact",
+          "count": 8567,
+          "share": 0.08567,
+          "method": "crosstab_exceptions"
+        },
+        "weight": {
+          "version": 1,
+          "value": 5.889309,
+          "base": 5.0,
+          "rarity": 0.177862,
+          "capped": false
+        },
+        "obligation": "optional",
+        "minimum": 1,
+        "feasibility": "ready",
+        "evidence": "second_pass",
+        "origin": "category_crosstab:rows:column_6>column_21:value",
+        "needs": [
+          "scan",
+          "second_pass"
+        ]
+      },
+      {
+        "id": "relations:rows:column_34+column_11:relation_exception:category_crosstab:rows:column_34>column_11:length:0",
+        "family": "relations",
+        "dataset": "rows",
+        "fields": [
+          "column_34",
+          "column_11"
+        ],
+        "displays": [
+          "branch",
+          "street_direction"
+        ],
+        "predicate": {
+          "kind": "relation_exception",
+          "version": 1,
+          "source": "second_pass",
+          "ref": "analyses/category_crosstab:rows:column_34>column_11:length",
+          "params": {
+            "category": 0,
+            "column": 1
+          }
+        },
+        "frequency": {
+          "accuracy": "exact",
+          "count": 9000,
+          "share": 0.09,
+          "method": "crosstab_exceptions"
+        },
+        "weight": {
+          "version": 1,
+          "value": 5.871465,
+          "base": 5.0,
+          "rarity": 0.174293,
+          "capped": false
+        },
+        "obligation": "optional",
+        "minimum": 1,
+        "feasibility": "ready",
+        "evidence": "second_pass",
+        "origin": "category_crosstab:rows:column_34>column_11:length",
+        "needs": [
+          "scan",
+          "second_pass"
+        ]
+      },
+      {
         "id": "relations:rows:column_34+column_28:relation_exception:category_crosstab:rows:column_34>column_28:value:1",
         "family": "relations",
         "dataset": "rows",
@@ -17181,6 +21501,186 @@
         "feasibility": "ready",
         "evidence": "second_pass",
         "origin": "category_crosstab:rows:column_15>column_16:prefix",
+        "needs": [
+          "scan",
+          "second_pass"
+        ]
+      },
+      {
+        "id": "relations:rows:column_2+column_21:relation_exception:category_crosstab:rows:column_2>column_21:value:1",
+        "family": "relations",
+        "dataset": "rows",
+        "fields": [
+          "column_2",
+          "column_21"
+        ],
+        "displays": [
+          "title",
+          "contract_type"
+        ],
+        "predicate": {
+          "kind": "relation_exception",
+          "version": 1,
+          "source": "second_pass",
+          "ref": "analyses/category_crosstab:rows:column_2>column_21:value",
+          "params": {
+            "category": 0,
+            "column": 1
+          }
+        },
+        "frequency": {
+          "accuracy": "exact",
+          "count": 15015,
+          "share": 0.15015,
+          "method": "crosstab_exceptions"
+        },
+        "weight": {
+          "version": 1,
+          "value": 5.686229,
+          "base": 5.0,
+          "rarity": 0.137246,
+          "capped": false
+        },
+        "obligation": "optional",
+        "minimum": 1,
+        "feasibility": "ready",
+        "evidence": "second_pass",
+        "origin": "category_crosstab:rows:column_2>column_21:value",
+        "needs": [
+          "scan",
+          "second_pass"
+        ]
+      },
+      {
+        "id": "relations:rows:column_6+column_21:relation_exception:category_crosstab:rows:column_6>column_21:value:1",
+        "family": "relations",
+        "dataset": "rows",
+        "fields": [
+          "column_6",
+          "column_21"
+        ],
+        "displays": [
+          "gender",
+          "contract_type"
+        ],
+        "predicate": {
+          "kind": "relation_exception",
+          "version": 1,
+          "source": "second_pass",
+          "ref": "analyses/category_crosstab:rows:column_6>column_21:value",
+          "params": {
+            "category": 0,
+            "column": 1
+          }
+        },
+        "frequency": {
+          "accuracy": "exact",
+          "count": 15015,
+          "share": 0.15015,
+          "method": "crosstab_exceptions"
+        },
+        "weight": {
+          "version": 1,
+          "value": 5.686229,
+          "base": 5.0,
+          "rarity": 0.137246,
+          "capped": false
+        },
+        "obligation": "optional",
+        "minimum": 1,
+        "feasibility": "ready",
+        "evidence": "second_pass",
+        "origin": "category_crosstab:rows:column_6>column_21:value",
+        "needs": [
+          "scan",
+          "second_pass"
+        ]
+      },
+      {
+        "id": "relations:rows:column_2+column_21:relation_exception:category_crosstab:rows:column_2>column_21:value:0",
+        "family": "relations",
+        "dataset": "rows",
+        "fields": [
+          "column_2",
+          "column_21"
+        ],
+        "displays": [
+          "title",
+          "contract_type"
+        ],
+        "predicate": {
+          "kind": "relation_exception",
+          "version": 1,
+          "source": "second_pass",
+          "ref": "analyses/category_crosstab:rows:column_2>column_21:value",
+          "params": {
+            "category": 1,
+            "column": 1
+          }
+        },
+        "frequency": {
+          "accuracy": "exact",
+          "count": 15099,
+          "share": 0.15099,
+          "method": "crosstab_exceptions"
+        },
+        "weight": {
+          "version": 1,
+          "value": 5.68421,
+          "base": 5.0,
+          "rarity": 0.136842,
+          "capped": false
+        },
+        "obligation": "optional",
+        "minimum": 1,
+        "feasibility": "ready",
+        "evidence": "second_pass",
+        "origin": "category_crosstab:rows:column_2>column_21:value",
+        "needs": [
+          "scan",
+          "second_pass"
+        ]
+      },
+      {
+        "id": "relations:rows:column_6+column_21:relation_exception:category_crosstab:rows:column_6>column_21:value:0",
+        "family": "relations",
+        "dataset": "rows",
+        "fields": [
+          "column_6",
+          "column_21"
+        ],
+        "displays": [
+          "gender",
+          "contract_type"
+        ],
+        "predicate": {
+          "kind": "relation_exception",
+          "version": 1,
+          "source": "second_pass",
+          "ref": "analyses/category_crosstab:rows:column_6>column_21:value",
+          "params": {
+            "category": 1,
+            "column": 1
+          }
+        },
+        "frequency": {
+          "accuracy": "exact",
+          "count": 15099,
+          "share": 0.15099,
+          "method": "crosstab_exceptions"
+        },
+        "weight": {
+          "version": 1,
+          "value": 5.68421,
+          "base": 5.0,
+          "rarity": 0.136842,
+          "capped": false
+        },
+        "obligation": "optional",
+        "minimum": 1,
+        "feasibility": "ready",
+        "evidence": "second_pass",
+        "origin": "category_crosstab:rows:column_6>column_21:value",
         "needs": [
           "scan",
           "second_pass"
@@ -51154,33 +55654,33 @@
   },
   "selection": {
     "rows": 3000,
-    "by_cover": 503,
+    "by_cover": 518,
     "by_worst": 2,
-    "by_reserve": 2495,
+    "by_reserve": 2480,
     "shortfall": 0,
     "reserve": {
       "planned": 600,
-      "taken": 2495,
+      "taken": 2480,
       "adjusted": true
     },
     "pool": {
       "per_target": 2,
-      "candidate_rows": 3529,
-      "peak_bytes": 928963,
+      "candidate_rows": 3548,
+      "peak_bytes": 933934,
       "budget_bytes": 67108864,
       "refused_rows": 0
     }
   },
   "coverage": {
     "scope": "target_catalog",
-    "defined": 1204,
-    "evaluable": 1204,
-    "observed": 1203,
-    "covered": 1203,
+    "defined": 1304,
+    "evaluable": 1304,
+    "observed": 1303,
+    "covered": 1303,
     "weighted": {
-      "total": 5675.385374,
-      "covered": 5671.385374,
-      "share": 0.999295
+      "total": 6439.54775,
+      "covered": 6435.54775,
+      "share": 0.999379
     },
     "mandatory": {
       "defined": 132,
@@ -51230,11 +55730,11 @@
       },
       {
         "family": "relations",
-        "defined": 101,
-        "evaluable": 101,
-        "covered": 101,
-        "weight": 760.938199,
-        "weight_covered": 760.938199
+        "defined": 201,
+        "evaluable": 201,
+        "covered": 201,
+        "weight": 1525.100575,
+        "weight_covered": 1525.100575
       }
     ],
     "missing": [
@@ -51248,8 +55748,8 @@
     ],
     "missing_total": 1,
     "verification": {
-      "checked": 1183,
-      "agreed": 1183,
+      "checked": 1283,
+      "agreed": 1283,
       "disagreed": []
     }
   },
@@ -52780,6 +57280,30 @@
       "agrees": true
     },
     {
+      "id": "relations:rows:column_2+column_21:relation_exception:category_crosstab:rows:column_2>column_21:value:10",
+      "status": "covered",
+      "observed": 1,
+      "candidates": 1,
+      "expected": 1,
+      "agrees": true
+    },
+    {
+      "id": "relations:rows:column_2+column_21:relation_exception:category_crosstab:rows:column_2>column_21:value:11",
+      "status": "covered",
+      "observed": 1,
+      "candidates": 1,
+      "expected": 1,
+      "agrees": true
+    },
+    {
+      "id": "relations:rows:column_2+column_21:relation_exception:category_crosstab:rows:column_2>column_21:value:12",
+      "status": "covered",
+      "observed": 1,
+      "candidates": 1,
+      "expected": 1,
+      "agrees": true
+    },
+    {
       "id": "relations:rows:column_21+column_24:relation_exception:category_crosstab:rows:column_21>column_24:length:10",
       "status": "covered",
       "observed": 1,
@@ -52820,6 +57344,150 @@
       "agrees": true
     },
     {
+      "id": "relations:rows:column_28+column_1:relation_exception:category_crosstab:rows:column_28>column_1:length:10",
+      "status": "covered",
+      "observed": 1,
+      "candidates": 1,
+      "expected": 1,
+      "agrees": true
+    },
+    {
+      "id": "relations:rows:column_28+column_1:relation_exception:category_crosstab:rows:column_28>column_1:length:11",
+      "status": "covered",
+      "observed": 1,
+      "candidates": 1,
+      "expected": 1,
+      "agrees": true
+    },
+    {
+      "id": "relations:rows:column_28+column_1:relation_exception:category_crosstab:rows:column_28>column_1:length:12",
+      "status": "covered",
+      "observed": 1,
+      "candidates": 1,
+      "expected": 1,
+      "agrees": true
+    },
+    {
+      "id": "relations:rows:column_28+column_1:relation_exception:category_crosstab:rows:column_28>column_1:length:13",
+      "status": "covered",
+      "observed": 1,
+      "candidates": 1,
+      "expected": 1,
+      "agrees": true
+    },
+    {
+      "id": "relations:rows:column_28+column_1:relation_exception:category_crosstab:rows:column_28>column_1:length:14",
+      "status": "covered",
+      "observed": 1,
+      "candidates": 1,
+      "expected": 1,
+      "agrees": true
+    },
+    {
+      "id": "relations:rows:column_28+column_1:relation_exception:category_crosstab:rows:column_28>column_1:length:15",
+      "status": "covered",
+      "observed": 1,
+      "candidates": 1,
+      "expected": 1,
+      "agrees": true
+    },
+    {
+      "id": "relations:rows:column_28+column_1:relation_exception:category_crosstab:rows:column_28>column_1:length:16",
+      "status": "covered",
+      "observed": 1,
+      "candidates": 1,
+      "expected": 1,
+      "agrees": true
+    },
+    {
+      "id": "relations:rows:column_28+column_1:relation_exception:category_crosstab:rows:column_28>column_1:length:17",
+      "status": "covered",
+      "observed": 1,
+      "candidates": 1,
+      "expected": 1,
+      "agrees": true
+    },
+    {
+      "id": "relations:rows:column_28+column_1:relation_exception:category_crosstab:rows:column_28>column_1:pattern:10",
+      "status": "covered",
+      "observed": 1,
+      "candidates": 1,
+      "expected": 1,
+      "agrees": true
+    },
+    {
+      "id": "relations:rows:column_28+column_1:relation_exception:category_crosstab:rows:column_28>column_1:pattern:11",
+      "status": "covered",
+      "observed": 1,
+      "candidates": 1,
+      "expected": 1,
+      "agrees": true
+    },
+    {
+      "id": "relations:rows:column_28+column_1:relation_exception:category_crosstab:rows:column_28>column_1:pattern:12",
+      "status": "covered",
+      "observed": 1,
+      "candidates": 1,
+      "expected": 1,
+      "agrees": true
+    },
+    {
+      "id": "relations:rows:column_28+column_1:relation_exception:category_crosstab:rows:column_28>column_1:pattern:13",
+      "status": "covered",
+      "observed": 1,
+      "candidates": 1,
+      "expected": 1,
+      "agrees": true
+    },
+    {
+      "id": "relations:rows:column_28+column_1:relation_exception:category_crosstab:rows:column_28>column_1:pattern:14",
+      "status": "covered",
+      "observed": 1,
+      "candidates": 1,
+      "expected": 1,
+      "agrees": true
+    },
+    {
+      "id": "relations:rows:column_28+column_1:relation_exception:category_crosstab:rows:column_28>column_1:pattern:15",
+      "status": "covered",
+      "observed": 1,
+      "candidates": 1,
+      "expected": 1,
+      "agrees": true
+    },
+    {
+      "id": "relations:rows:column_28+column_1:relation_exception:category_crosstab:rows:column_28>column_1:pattern:16",
+      "status": "covered",
+      "observed": 1,
+      "candidates": 1,
+      "expected": 1,
+      "agrees": true
+    },
+    {
+      "id": "relations:rows:column_28+column_1:relation_exception:category_crosstab:rows:column_28>column_1:pattern:17",
+      "status": "covered",
+      "observed": 1,
+      "candidates": 1,
+      "expected": 1,
+      "agrees": true
+    },
+    {
+      "id": "relations:rows:column_28+column_1:relation_exception:category_crosstab:rows:column_28>column_1:pattern:18",
+      "status": "covered",
+      "observed": 1,
+      "candidates": 1,
+      "expected": 1,
+      "agrees": true
+    },
+    {
+      "id": "relations:rows:column_28+column_1:relation_exception:category_crosstab:rows:column_28>column_1:pattern:9",
+      "status": "covered",
+      "observed": 1,
+      "candidates": 1,
+      "expected": 1,
+      "agrees": true
+    },
+    {
       "id": "relations:rows:column_34+column_1:relation_exception:category_crosstab:rows:column_34>column_1:length:4",
       "status": "covered",
       "observed": 1,
@@ -52837,6 +57505,30 @@
     },
     {
       "id": "relations:rows:column_34+column_1:relation_exception:category_crosstab:rows:column_34>column_1:pattern:5",
+      "status": "covered",
+      "observed": 1,
+      "candidates": 1,
+      "expected": 1,
+      "agrees": true
+    },
+    {
+      "id": "relations:rows:column_6+column_21:relation_exception:category_crosstab:rows:column_6>column_21:value:10",
+      "status": "covered",
+      "observed": 1,
+      "candidates": 1,
+      "expected": 1,
+      "agrees": true
+    },
+    {
+      "id": "relations:rows:column_6+column_21:relation_exception:category_crosstab:rows:column_6>column_21:value:11",
+      "status": "covered",
+      "observed": 1,
+      "candidates": 1,
+      "expected": 1,
+      "agrees": true
+    },
+    {
+      "id": "relations:rows:column_6+column_21:relation_exception:category_crosstab:rows:column_6>column_21:value:12",
       "status": "covered",
       "observed": 1,
       "candidates": 1,
@@ -52868,6 +57560,38 @@
       "agrees": true
     },
     {
+      "id": "relations:rows:column_2+column_21:relation_exception:category_crosstab:rows:column_2>column_21:value:6",
+      "status": "covered",
+      "observed": 2,
+      "candidates": 2,
+      "expected": 2,
+      "agrees": true
+    },
+    {
+      "id": "relations:rows:column_2+column_21:relation_exception:category_crosstab:rows:column_2>column_21:value:7",
+      "status": "covered",
+      "observed": 2,
+      "candidates": 2,
+      "expected": 2,
+      "agrees": true
+    },
+    {
+      "id": "relations:rows:column_2+column_21:relation_exception:category_crosstab:rows:column_2>column_21:value:8",
+      "status": "covered",
+      "observed": 2,
+      "candidates": 2,
+      "expected": 2,
+      "agrees": true
+    },
+    {
+      "id": "relations:rows:column_2+column_21:relation_exception:category_crosstab:rows:column_2>column_21:value:9",
+      "status": "covered",
+      "observed": 2,
+      "candidates": 2,
+      "expected": 2,
+      "agrees": true
+    },
+    {
       "id": "relations:rows:column_24+column_21:relation_exception:category_crosstab:rows:column_24>column_21:length:2",
       "status": "covered",
       "observed": 2,
@@ -52877,6 +57601,126 @@
     },
     {
       "id": "relations:rows:column_24+column_21:relation_exception:category_crosstab:rows:column_24>column_21:length:3",
+      "status": "covered",
+      "observed": 2,
+      "candidates": 2,
+      "expected": 2,
+      "agrees": true
+    },
+    {
+      "id": "relations:rows:column_28+column_1:relation_exception:category_crosstab:rows:column_28>column_1:length:4",
+      "status": "covered",
+      "observed": 2,
+      "candidates": 2,
+      "expected": 2,
+      "agrees": true
+    },
+    {
+      "id": "relations:rows:column_28+column_1:relation_exception:category_crosstab:rows:column_28>column_1:length:5",
+      "status": "covered",
+      "observed": 2,
+      "candidates": 2,
+      "expected": 2,
+      "agrees": true
+    },
+    {
+      "id": "relations:rows:column_28+column_1:relation_exception:category_crosstab:rows:column_28>column_1:length:6",
+      "status": "covered",
+      "observed": 2,
+      "candidates": 2,
+      "expected": 2,
+      "agrees": true
+    },
+    {
+      "id": "relations:rows:column_28+column_1:relation_exception:category_crosstab:rows:column_28>column_1:length:7",
+      "status": "covered",
+      "observed": 2,
+      "candidates": 2,
+      "expected": 2,
+      "agrees": true
+    },
+    {
+      "id": "relations:rows:column_28+column_1:relation_exception:category_crosstab:rows:column_28>column_1:length:8",
+      "status": "covered",
+      "observed": 2,
+      "candidates": 2,
+      "expected": 2,
+      "agrees": true
+    },
+    {
+      "id": "relations:rows:column_28+column_1:relation_exception:category_crosstab:rows:column_28>column_1:length:9",
+      "status": "covered",
+      "observed": 2,
+      "candidates": 2,
+      "expected": 2,
+      "agrees": true
+    },
+    {
+      "id": "relations:rows:column_28+column_1:relation_exception:category_crosstab:rows:column_28>column_1:pattern:4",
+      "status": "covered",
+      "observed": 2,
+      "candidates": 2,
+      "expected": 2,
+      "agrees": true
+    },
+    {
+      "id": "relations:rows:column_28+column_1:relation_exception:category_crosstab:rows:column_28>column_1:pattern:5",
+      "status": "covered",
+      "observed": 2,
+      "candidates": 2,
+      "expected": 2,
+      "agrees": true
+    },
+    {
+      "id": "relations:rows:column_28+column_1:relation_exception:category_crosstab:rows:column_28>column_1:pattern:6",
+      "status": "covered",
+      "observed": 2,
+      "candidates": 2,
+      "expected": 2,
+      "agrees": true
+    },
+    {
+      "id": "relations:rows:column_28+column_1:relation_exception:category_crosstab:rows:column_28>column_1:pattern:7",
+      "status": "covered",
+      "observed": 2,
+      "candidates": 2,
+      "expected": 2,
+      "agrees": true
+    },
+    {
+      "id": "relations:rows:column_28+column_1:relation_exception:category_crosstab:rows:column_28>column_1:pattern:8",
+      "status": "covered",
+      "observed": 2,
+      "candidates": 2,
+      "expected": 2,
+      "agrees": true
+    },
+    {
+      "id": "relations:rows:column_6+column_21:relation_exception:category_crosstab:rows:column_6>column_21:value:6",
+      "status": "covered",
+      "observed": 2,
+      "candidates": 2,
+      "expected": 2,
+      "agrees": true
+    },
+    {
+      "id": "relations:rows:column_6+column_21:relation_exception:category_crosstab:rows:column_6>column_21:value:7",
+      "status": "covered",
+      "observed": 2,
+      "candidates": 2,
+      "expected": 2,
+      "agrees": true
+    },
+    {
+      "id": "relations:rows:column_6+column_21:relation_exception:category_crosstab:rows:column_6>column_21:value:8",
+      "status": "covered",
+      "observed": 2,
+      "candidates": 2,
+      "expected": 2,
+      "agrees": true
+    },
+    {
+      "id": "relations:rows:column_6+column_21:relation_exception:category_crosstab:rows:column_6>column_21:value:9",
       "status": "covered",
       "observed": 2,
       "candidates": 2,
@@ -52980,11 +57824,75 @@
       "agrees": true
     },
     {
+      "id": "relations:rows:column_28+column_1:relation_exception:category_crosstab:rows:column_28>column_1:length:1",
+      "status": "covered",
+      "observed": 4,
+      "candidates": 2,
+      "expected": 4,
+      "agrees": true
+    },
+    {
+      "id": "relations:rows:column_28+column_1:relation_exception:category_crosstab:rows:column_28>column_1:length:2",
+      "status": "covered",
+      "observed": 4,
+      "candidates": 2,
+      "expected": 4,
+      "agrees": true
+    },
+    {
+      "id": "relations:rows:column_28+column_1:relation_exception:category_crosstab:rows:column_28>column_1:length:3",
+      "status": "covered",
+      "observed": 4,
+      "candidates": 2,
+      "expected": 4,
+      "agrees": true
+    },
+    {
+      "id": "relations:rows:column_28+column_1:relation_exception:category_crosstab:rows:column_28>column_1:pattern:1",
+      "status": "covered",
+      "observed": 4,
+      "candidates": 2,
+      "expected": 4,
+      "agrees": true
+    },
+    {
+      "id": "relations:rows:column_28+column_1:relation_exception:category_crosstab:rows:column_28>column_1:pattern:2",
+      "status": "covered",
+      "observed": 4,
+      "candidates": 2,
+      "expected": 4,
+      "agrees": true
+    },
+    {
+      "id": "relations:rows:column_28+column_1:relation_exception:category_crosstab:rows:column_28>column_1:pattern:3",
+      "status": "covered",
+      "observed": 4,
+      "candidates": 2,
+      "expected": 4,
+      "agrees": true
+    },
+    {
       "id": "relations:rows:column_34+column_1:relation_exception:category_crosstab:rows:column_34>column_1:pattern:3",
       "status": "covered",
       "observed": 4,
       "candidates": 2,
       "expected": 4,
+      "agrees": true
+    },
+    {
+      "id": "relations:rows:column_28+column_1:relation_exception:category_crosstab:rows:column_28>column_1:length:0",
+      "status": "covered",
+      "observed": 5,
+      "candidates": 2,
+      "expected": 5,
+      "agrees": true
+    },
+    {
+      "id": "relations:rows:column_28+column_1:relation_exception:category_crosstab:rows:column_28>column_1:pattern:0",
+      "status": "covered",
+      "observed": 5,
+      "candidates": 2,
+      "expected": 5,
       "agrees": true
     },
     {
@@ -53876,6 +58784,22 @@
       "agrees": true
     },
     {
+      "id": "relations:rows:column_2+column_3:relation_exception:category_crosstab:rows:column_2>column_3:prefix:16",
+      "status": "covered",
+      "observed": 724,
+      "candidates": 2,
+      "expected": 724,
+      "agrees": true
+    },
+    {
+      "id": "relations:rows:column_6+column_3:relation_exception:category_crosstab:rows:column_6>column_3:prefix:16",
+      "status": "covered",
+      "observed": 724,
+      "candidates": 2,
+      "expected": 724,
+      "agrees": true
+    },
+    {
       "id": "quality:rows:column_13:near_value:0",
       "status": "covered",
       "observed": 7,
@@ -53905,6 +58829,22 @@
       "observed": 810,
       "candidates": 2,
       "expected": 810,
+      "agrees": true
+    },
+    {
+      "id": "relations:rows:column_2+column_3:relation_exception:category_crosstab:rows:column_2>column_3:prefix:15",
+      "status": "covered",
+      "observed": 835,
+      "candidates": 2,
+      "expected": 835,
+      "agrees": true
+    },
+    {
+      "id": "relations:rows:column_6+column_3:relation_exception:category_crosstab:rows:column_6>column_3:prefix:15",
+      "status": "covered",
+      "observed": 835,
+      "candidates": 2,
+      "expected": 835,
       "agrees": true
     },
     {
@@ -53964,6 +58904,14 @@
       "agrees": true
     },
     {
+      "id": "relations:rows:column_34+column_11:relation_exception:category_crosstab:rows:column_34>column_11:length:2",
+      "status": "covered",
+      "observed": 1083,
+      "candidates": 2,
+      "expected": 1083,
+      "agrees": true
+    },
+    {
       "id": "structured_string:rows:column_1:pattern_matches:f1.p3",
       "status": "covered",
       "observed": 12,
@@ -54012,6 +58960,22 @@
       "agrees": true
     },
     {
+      "id": "relations:rows:column_2+column_3:relation_exception:category_crosstab:rows:column_2>column_3:prefix:14",
+      "status": "covered",
+      "observed": 1509,
+      "candidates": 2,
+      "expected": 1509,
+      "agrees": true
+    },
+    {
+      "id": "relations:rows:column_6+column_3:relation_exception:category_crosstab:rows:column_6>column_3:prefix:14",
+      "status": "covered",
+      "observed": 1509,
+      "candidates": 2,
+      "expected": 1509,
+      "agrees": true
+    },
+    {
       "id": "structured_string:rows:column_1:length_max",
       "status": "covered",
       "observed": 17,
@@ -54044,6 +59008,22 @@
       "agrees": true
     },
     {
+      "id": "relations:rows:column_2+column_3:relation_exception:category_crosstab:rows:column_2>column_3:prefix:13",
+      "status": "covered",
+      "observed": 1725,
+      "candidates": 2,
+      "expected": 1725,
+      "agrees": true
+    },
+    {
+      "id": "relations:rows:column_6+column_3:relation_exception:category_crosstab:rows:column_6>column_3:prefix:13",
+      "status": "covered",
+      "observed": 1725,
+      "candidates": 2,
+      "expected": 1725,
+      "agrees": true
+    },
+    {
       "id": "structured_string:rows:column_16:length_min",
       "status": "covered",
       "observed": 21,
@@ -54065,6 +59045,94 @@
       "observed": 22,
       "candidates": 2,
       "expected": 22,
+      "agrees": true
+    },
+    {
+      "id": "relations:rows:column_2+column_3:relation_exception:category_crosstab:rows:column_2>column_3:prefix:12",
+      "status": "covered",
+      "observed": 1949,
+      "candidates": 2,
+      "expected": 1949,
+      "agrees": true
+    },
+    {
+      "id": "relations:rows:column_6+column_3:relation_exception:category_crosstab:rows:column_6>column_3:prefix:12",
+      "status": "covered",
+      "observed": 1949,
+      "candidates": 2,
+      "expected": 1949,
+      "agrees": true
+    },
+    {
+      "id": "relations:rows:column_2+column_3:relation_exception:category_crosstab:rows:column_2>column_3:prefix:11",
+      "status": "covered",
+      "observed": 2077,
+      "candidates": 2,
+      "expected": 2077,
+      "agrees": true
+    },
+    {
+      "id": "relations:rows:column_6+column_3:relation_exception:category_crosstab:rows:column_6>column_3:prefix:11",
+      "status": "covered",
+      "observed": 2077,
+      "candidates": 2,
+      "expected": 2077,
+      "agrees": true
+    },
+    {
+      "id": "relations:rows:column_2+column_3:relation_exception:category_crosstab:rows:column_2>column_3:prefix:10",
+      "status": "covered",
+      "observed": 2121,
+      "candidates": 2,
+      "expected": 2121,
+      "agrees": true
+    },
+    {
+      "id": "relations:rows:column_6+column_3:relation_exception:category_crosstab:rows:column_6>column_3:prefix:10",
+      "status": "covered",
+      "observed": 2121,
+      "candidates": 2,
+      "expected": 2121,
+      "agrees": true
+    },
+    {
+      "id": "relations:rows:column_2+column_3:relation_exception:category_crosstab:rows:column_2>column_3:prefix:9",
+      "status": "covered",
+      "observed": 2164,
+      "candidates": 2,
+      "expected": 2164,
+      "agrees": true
+    },
+    {
+      "id": "relations:rows:column_6+column_3:relation_exception:category_crosstab:rows:column_6>column_3:prefix:9",
+      "status": "covered",
+      "observed": 2164,
+      "candidates": 2,
+      "expected": 2164,
+      "agrees": true
+    },
+    {
+      "id": "relations:rows:column_34+column_11:relation_exception:category_crosstab:rows:column_34>column_11:length:1",
+      "status": "covered",
+      "observed": 2309,
+      "candidates": 2,
+      "expected": 2309,
+      "agrees": true
+    },
+    {
+      "id": "relations:rows:column_2+column_3:relation_exception:category_crosstab:rows:column_2>column_3:prefix:8",
+      "status": "covered",
+      "observed": 2332,
+      "candidates": 2,
+      "expected": 2332,
+      "agrees": true
+    },
+    {
+      "id": "relations:rows:column_6+column_3:relation_exception:category_crosstab:rows:column_6>column_3:prefix:8",
+      "status": "covered",
+      "observed": 2332,
+      "candidates": 2,
+      "expected": 2332,
       "agrees": true
     },
     {
@@ -54108,11 +59176,75 @@
       "agrees": true
     },
     {
+      "id": "relations:rows:column_2+column_3:relation_exception:category_crosstab:rows:column_2>column_3:prefix:7",
+      "status": "covered",
+      "observed": 2899,
+      "candidates": 2,
+      "expected": 2899,
+      "agrees": true
+    },
+    {
+      "id": "relations:rows:column_6+column_3:relation_exception:category_crosstab:rows:column_6>column_3:prefix:7",
+      "status": "covered",
+      "observed": 2899,
+      "candidates": 2,
+      "expected": 2899,
+      "agrees": true
+    },
+    {
+      "id": "relations:rows:column_2+column_3:relation_exception:category_crosstab:rows:column_2>column_3:prefix:6",
+      "status": "covered",
+      "observed": 2935,
+      "candidates": 2,
+      "expected": 2935,
+      "agrees": true
+    },
+    {
+      "id": "relations:rows:column_6+column_3:relation_exception:category_crosstab:rows:column_6>column_3:prefix:6",
+      "status": "covered",
+      "observed": 2935,
+      "candidates": 2,
+      "expected": 2935,
+      "agrees": true
+    },
+    {
       "id": "relations:rows:column_28+column_16:relation_exception:category_crosstab:rows:column_28>column_16:prefix:1",
       "status": "covered",
       "observed": 3031,
       "candidates": 2,
       "expected": 3031,
+      "agrees": true
+    },
+    {
+      "id": "relations:rows:column_2+column_3:relation_exception:category_crosstab:rows:column_2>column_3:prefix:5",
+      "status": "covered",
+      "observed": 3046,
+      "candidates": 2,
+      "expected": 3046,
+      "agrees": true
+    },
+    {
+      "id": "relations:rows:column_6+column_3:relation_exception:category_crosstab:rows:column_6>column_3:prefix:5",
+      "status": "covered",
+      "observed": 3046,
+      "candidates": 2,
+      "expected": 3046,
+      "agrees": true
+    },
+    {
+      "id": "relations:rows:column_2+column_3:relation_exception:category_crosstab:rows:column_2>column_3:prefix:4",
+      "status": "covered",
+      "observed": 3069,
+      "candidates": 2,
+      "expected": 3069,
+      "agrees": true
+    },
+    {
+      "id": "relations:rows:column_6+column_3:relation_exception:category_crosstab:rows:column_6>column_3:prefix:4",
+      "status": "covered",
+      "observed": 3069,
+      "candidates": 2,
+      "expected": 3069,
       "agrees": true
     },
     {
@@ -54145,6 +59277,38 @@
       "observed": 3275,
       "candidates": 2,
       "expected": 3275,
+      "agrees": true
+    },
+    {
+      "id": "relations:rows:column_2+column_3:relation_exception:category_crosstab:rows:column_2>column_3:prefix:3",
+      "status": "covered",
+      "observed": 3403,
+      "candidates": 2,
+      "expected": 3403,
+      "agrees": true
+    },
+    {
+      "id": "relations:rows:column_6+column_3:relation_exception:category_crosstab:rows:column_6>column_3:prefix:3",
+      "status": "covered",
+      "observed": 3403,
+      "candidates": 2,
+      "expected": 3403,
+      "agrees": true
+    },
+    {
+      "id": "relations:rows:column_2+column_3:relation_exception:category_crosstab:rows:column_2>column_3:prefix:2",
+      "status": "covered",
+      "observed": 3466,
+      "candidates": 2,
+      "expected": 3466,
+      "agrees": true
+    },
+    {
+      "id": "relations:rows:column_6+column_3:relation_exception:category_crosstab:rows:column_6>column_3:prefix:2",
+      "status": "covered",
+      "observed": 3466,
+      "candidates": 2,
+      "expected": 3466,
       "agrees": true
     },
     {
@@ -54196,6 +59360,38 @@
       "agrees": true
     },
     {
+      "id": "relations:rows:column_2+column_3:relation_exception:category_crosstab:rows:column_2>column_3:prefix:1",
+      "status": "covered",
+      "observed": 4812,
+      "candidates": 2,
+      "expected": 4812,
+      "agrees": true
+    },
+    {
+      "id": "relations:rows:column_6+column_3:relation_exception:category_crosstab:rows:column_6>column_3:prefix:1",
+      "status": "covered",
+      "observed": 4812,
+      "candidates": 2,
+      "expected": 4812,
+      "agrees": true
+    },
+    {
+      "id": "relations:rows:column_2+column_3:relation_exception:category_crosstab:rows:column_2>column_3:prefix:0",
+      "status": "covered",
+      "observed": 4953,
+      "candidates": 2,
+      "expected": 4953,
+      "agrees": true
+    },
+    {
+      "id": "relations:rows:column_6+column_3:relation_exception:category_crosstab:rows:column_6>column_3:prefix:0",
+      "status": "covered",
+      "observed": 4953,
+      "candidates": 2,
+      "expected": 4953,
+      "agrees": true
+    },
+    {
       "id": "relations:rows:column_28+column_16:relation_exception:category_crosstab:rows:column_28>column_16:prefix:0",
       "status": "covered",
       "observed": 5006,
@@ -54233,6 +59429,38 @@
       "observed": 87187,
       "candidates": 2,
       "expected": 87187,
+      "agrees": true
+    },
+    {
+      "id": "relations:rows:column_2+column_21:relation_exception:category_crosstab:rows:column_2>column_21:value:5",
+      "status": "covered",
+      "observed": 6041,
+      "candidates": 2,
+      "expected": 6041,
+      "agrees": true
+    },
+    {
+      "id": "relations:rows:column_6+column_21:relation_exception:category_crosstab:rows:column_6>column_21:value:5",
+      "status": "covered",
+      "observed": 6041,
+      "candidates": 2,
+      "expected": 6041,
+      "agrees": true
+    },
+    {
+      "id": "relations:rows:column_2+column_21:relation_exception:category_crosstab:rows:column_2>column_21:value:4",
+      "status": "covered",
+      "observed": 6141,
+      "candidates": 2,
+      "expected": 6141,
+      "agrees": true
+    },
+    {
+      "id": "relations:rows:column_6+column_21:relation_exception:category_crosstab:rows:column_6>column_21:value:4",
+      "status": "covered",
+      "observed": 6141,
+      "candidates": 2,
+      "expected": 6141,
       "agrees": true
     },
     {
@@ -54340,6 +59568,46 @@
       "agrees": true
     },
     {
+      "id": "relations:rows:column_2+column_21:relation_exception:category_crosstab:rows:column_2>column_21:value:3",
+      "status": "covered",
+      "observed": 8331,
+      "candidates": 2,
+      "expected": 8331,
+      "agrees": true
+    },
+    {
+      "id": "relations:rows:column_6+column_21:relation_exception:category_crosstab:rows:column_6>column_21:value:3",
+      "status": "covered",
+      "observed": 8331,
+      "candidates": 2,
+      "expected": 8331,
+      "agrees": true
+    },
+    {
+      "id": "relations:rows:column_2+column_21:relation_exception:category_crosstab:rows:column_2>column_21:value:2",
+      "status": "covered",
+      "observed": 8567,
+      "candidates": 2,
+      "expected": 8567,
+      "agrees": true
+    },
+    {
+      "id": "relations:rows:column_6+column_21:relation_exception:category_crosstab:rows:column_6>column_21:value:2",
+      "status": "covered",
+      "observed": 8567,
+      "candidates": 2,
+      "expected": 8567,
+      "agrees": true
+    },
+    {
+      "id": "relations:rows:column_34+column_11:relation_exception:category_crosstab:rows:column_34>column_11:length:0",
+      "status": "covered",
+      "observed": 9000,
+      "candidates": 2,
+      "expected": 9000,
+      "agrees": true
+    },
+    {
       "id": "relations:rows:column_34+column_28:relation_exception:category_crosstab:rows:column_34>column_28:value:1",
       "status": "covered",
       "observed": 9094,
@@ -54369,6 +59637,38 @@
       "observed": 14678,
       "candidates": 2,
       "expected": 14678,
+      "agrees": true
+    },
+    {
+      "id": "relations:rows:column_2+column_21:relation_exception:category_crosstab:rows:column_2>column_21:value:1",
+      "status": "covered",
+      "observed": 15015,
+      "candidates": 2,
+      "expected": 15015,
+      "agrees": true
+    },
+    {
+      "id": "relations:rows:column_6+column_21:relation_exception:category_crosstab:rows:column_6>column_21:value:1",
+      "status": "covered",
+      "observed": 15015,
+      "candidates": 2,
+      "expected": 15015,
+      "agrees": true
+    },
+    {
+      "id": "relations:rows:column_2+column_21:relation_exception:category_crosstab:rows:column_2>column_21:value:0",
+      "status": "covered",
+      "observed": 15099,
+      "candidates": 2,
+      "expected": 15099,
+      "agrees": true
+    },
+    {
+      "id": "relations:rows:column_6+column_21:relation_exception:category_crosstab:rows:column_6>column_21:value:0",
+      "status": "covered",
+      "observed": 15099,
+      "candidates": 2,
+      "expected": 15099,
       "agrees": true
     },
     {

@@ -1,7 +1,7 @@
 {
   "format": "tabalyst.report",
   "format_version": "0.2.0",
-  "format_revision": 7,
+  "format_revision": 8,
   "engine": {
     "version": "0.8.1",
     "normalization_version": 1,
@@ -21462,7 +21462,7 @@
   },
   "analyses": {
     "mode": "auto",
-    "outcome": "reused",
+    "outcome": "ran",
     "deep": {
       "format": "tabalyst.scan.deep",
       "format_version": "0.2.0",
@@ -21595,7 +21595,7 @@
         "planner_version": 1,
         "utility_version": 1,
         "cost_model_version": 23,
-        "plan_id": "cbb420c7ab04a205e910abec3a28a9fc7fb5c60c3c2283b16c78c522e84da035",
+        "plan_id": "cf48be3155c2bb8ca49986cfc6605f36062787a3aedd37d72f6cfd8cb9170c1c",
         "base": {
           "format_revision": 4,
           "engine_version": "0.8.1",
@@ -21625,16 +21625,16 @@
           "cpu": "very_low"
         },
         "summary": {
-          "candidates": 179,
-          "selected": 16,
+          "candidates": 178,
+          "selected": 15,
           "already_satisfied": 77,
           "rejected": 86,
           "second_pass_required": true,
           "executable": true,
           "memory": {
-            "min": 26265749,
-            "expected": 26733908,
-            "max": 28132304
+            "min": 25780139,
+            "expected": 26219948,
+            "max": 27580544
           },
           "beyond_automatic": []
         },
@@ -21679,14 +21679,14 @@
                 "not_text": 2,
                 "repeated_path": 9
               },
-              "possible": 41,
-              "evaluated": 41,
-              "undefined": 8,
+              "possible": 39,
+              "evaluated": 39,
+              "undefined": 7,
               "undefined_reasons": {
-                "single_class": 8
+                "single_class": 7
               },
-              "listed": 19,
-              "work": 2460,
+              "listed": 18,
+              "work": 2340,
               "cells": 84
             }
           ],
@@ -21965,7 +21965,7 @@
               "state": "selected",
               "reason": "automatic",
               "requested": false,
-              "priority": 4,
+              "priority": 3,
               "satisfied_by": null
             }
           },
@@ -22169,7 +22169,7 @@
               "state": "selected",
               "reason": "automatic",
               "requested": false,
-              "priority": 14,
+              "priority": 13,
               "satisfied_by": null
             }
           },
@@ -22187,7 +22187,7 @@
               "state": "selected",
               "reason": "automatic",
               "requested": false,
-              "priority": 15,
+              "priority": 14,
               "satisfied_by": null
             }
           },
@@ -22205,7 +22205,7 @@
               "state": "selected",
               "reason": "automatic",
               "requested": false,
-              "priority": 16,
+              "priority": 15,
               "satisfied_by": null
             }
           },
@@ -23255,7 +23255,7 @@
               "state": "selected",
               "reason": "automatic",
               "requested": false,
-              "priority": 8,
+              "priority": 7,
               "satisfied_by": null
             }
           },
@@ -23313,7 +23313,7 @@
               "state": "selected",
               "reason": "automatic",
               "requested": false,
-              "priority": 5,
+              "priority": 4,
               "satisfied_by": null
             }
           },
@@ -23351,7 +23351,7 @@
               "state": "selected",
               "reason": "automatic",
               "requested": false,
-              "priority": 6,
+              "priority": 5,
               "satisfied_by": null
             }
           },
@@ -23369,7 +23369,7 @@
               "state": "selected",
               "reason": "automatic",
               "requested": false,
-              "priority": 9,
+              "priority": 8,
               "satisfied_by": null
             }
           },
@@ -23407,7 +23407,7 @@
               "state": "selected",
               "reason": "automatic",
               "requested": false,
-              "priority": 13,
+              "priority": 12,
               "satisfied_by": null
             }
           },
@@ -23425,7 +23425,7 @@
               "state": "selected",
               "reason": "automatic",
               "requested": false,
-              "priority": 11,
+              "priority": 10,
               "satisfied_by": null
             }
           },
@@ -23543,7 +23543,7 @@
               "state": "selected",
               "reason": "automatic",
               "requested": false,
-              "priority": 10,
+              "priority": 9,
               "satisfied_by": null
             }
           },
@@ -23561,7 +23561,7 @@
               "state": "selected",
               "reason": "automatic",
               "requested": false,
-              "priority": 12,
+              "priority": 11,
               "satisfied_by": null
             }
           },
@@ -23579,7 +23579,7 @@
               "state": "selected",
               "reason": "automatic",
               "requested": false,
-              "priority": 3,
+              "priority": 2,
               "satisfied_by": null
             }
           },
@@ -23615,7 +23615,7 @@
               "state": "selected",
               "reason": "automatic",
               "requested": false,
-              "priority": 7,
+              "priority": 6,
               "satisfied_by": null
             }
           },
@@ -23674,12 +23674,12 @@
             }
           },
           {
-            "id": "category_crosstab:$.customers[]:f6>f7:prefix",
+            "id": "category_crosstab:$.customers[]:f7>f6:value",
             "analyzer": "category_crosstab",
             "dataset": "$.customers[]",
-            "field": "f6",
-            "display": "address.city and address.postal_code (prefix)",
-            "partner": "f7",
+            "field": "f7",
+            "display": "address.postal_code and address.city (value)",
+            "partner": "f6",
             "applicability": {
               "state": "applicable",
               "reasons": []
@@ -23698,25 +23698,6 @@
             "dataset": "$.customers[]",
             "field": "f7",
             "display": "address.postal_code and address.city (prefix)",
-            "partner": "f6",
-            "applicability": {
-              "state": "applicable",
-              "reasons": []
-            },
-            "selection": {
-              "state": "selected",
-              "reason": "automatic",
-              "requested": false,
-              "priority": 2,
-              "satisfied_by": null
-            }
-          },
-          {
-            "id": "category_crosstab:$.customers[]:f7>f6:value",
-            "analyzer": "category_crosstab",
-            "dataset": "$.customers[]",
-            "field": "f7",
-            "display": "address.postal_code and address.city (value)",
             "partner": "f6",
             "applicability": {
               "state": "applicable",
@@ -23750,11 +23731,11 @@
             }
           },
           {
-            "id": "category_crosstab:$.customers[]:f9>f7:prefix",
+            "id": "category_crosstab:$.customers[]:f9>f7:value",
             "analyzer": "category_crosstab",
             "dataset": "$.customers[]",
             "field": "f9",
-            "display": "newsletter and address.postal_code (prefix)",
+            "display": "newsletter and address.postal_code (value)",
             "partner": "f7",
             "applicability": {
               "state": "applicable",
@@ -23769,11 +23750,11 @@
             }
           },
           {
-            "id": "category_crosstab:$.customers[]:f9>f6:prefix",
+            "id": "category_crosstab:$.customers[]:f9>f6:value",
             "analyzer": "category_crosstab",
             "dataset": "$.customers[]",
             "field": "f9",
-            "display": "newsletter and address.city (prefix)",
+            "display": "newsletter and address.city (value)",
             "partner": "f6",
             "applicability": {
               "state": "applicable",
@@ -23940,11 +23921,11 @@
             }
           },
           {
-            "id": "category_crosstab:$.customers[]:f9>f7:value",
+            "id": "category_crosstab:$.customers[]:f9>f7:prefix",
             "analyzer": "category_crosstab",
             "dataset": "$.customers[]",
             "field": "f9",
-            "display": "newsletter and address.postal_code (value)",
+            "display": "newsletter and address.postal_code (prefix)",
             "partner": "f7",
             "applicability": {
               "state": "applicable",
@@ -23959,11 +23940,11 @@
             }
           },
           {
-            "id": "category_crosstab:$.customers[]:f9>f6:value",
+            "id": "category_crosstab:$.customers[]:f9>f6:prefix",
             "analyzer": "category_crosstab",
             "dataset": "$.customers[]",
             "field": "f9",
-            "display": "newsletter and address.city (value)",
+            "display": "newsletter and address.city (prefix)",
             "partner": "f6",
             "applicability": {
               "state": "applicable",
@@ -25061,21 +25042,21 @@
         ]
       },
       "run": {
-        "started_at": "2026-11-26T20:04:26.171140Z",
-        "duration_seconds": 0.000208,
+        "started_at": "2026-11-27T17:28:17.236970Z",
+        "duration_seconds": 0.008004,
         "timings": {
-          "reading": 0.0,
-          "analysis": 0.0,
-          "other": 0.000208
+          "reading": 0.003092,
+          "analysis": 0.000625,
+          "other": 0.004287
         },
         "workers": 1,
-        "peak_memory_bytes": 83193856,
-        "source_read": false,
-        "source_verified": false,
-        "records_read": 0,
-        "cells_read": 0,
-        "executed": 0,
-        "reused": 16,
+        "peak_memory_bytes": 84824064,
+        "source_read": true,
+        "source_verified": true,
+        "records_read": 60,
+        "cells_read": 111,
+        "executed": 1,
+        "reused": 14,
         "skipped": 0
       },
       "analyses": [
@@ -27962,329 +27943,25 @@
           }
         },
         {
-          "id": "category_crosstab:$.customers[]:f6>f7:prefix",
-          "analyzer": "category_crosstab",
-          "analyzer_version": 1,
-          "dataset": "$.customers[]",
-          "field": "f6",
-          "partner": "f7",
-          "display": "address.city and address.postal_code (prefix)",
-          "method": "contingency_table",
-          "parameters": {
-            "feature": "prefix",
-            "max_categories": 30,
-            "examples": 3,
-            "max_exception_cells": 20,
-            "rule_purity": 90,
-            "rule_support": 30,
-            "max_classes": 12,
-            "prefix_length": 2
-          },
-          "domain": "mixed",
-          "key": "08bbadb728a77abf293ccca1e2f548926f167f4ffb8990ca759cc0ee77f7eff8",
-          "status": "complete",
-          "result": {
-            "kind": "crosstab",
-            "accuracy": "exact_counts",
-            "precision": "float64",
-            "source": "source",
-            "feature": {
-              "kind": "prefix",
-              "version": 1,
-              "prefix_length": 2
-            },
-            "categories": {
-              "field": "f6",
-              "display": "address.city",
-              "domain": "analytical",
-              "classes": [
-                {
-                  "id": "c1",
-                  "label": "Lyon",
-                  "kind": "value"
-                },
-                {
-                  "id": "c2",
-                  "label": "Lille",
-                  "kind": "value"
-                },
-                {
-                  "id": "c3",
-                  "label": "Paris",
-                  "kind": "value"
-                },
-                {
-                  "id": "c4",
-                  "label": "Bordeaux",
-                  "kind": "value"
-                },
-                {
-                  "id": "c5",
-                  "label": "Nantes",
-                  "kind": "value"
-                },
-                {
-                  "id": "c6",
-                  "label": "Toulouse",
-                  "kind": "value"
-                },
-                {
-                  "id": "other",
-                  "label": "other",
-                  "kind": "other"
-                }
-              ]
-            },
-            "classes": {
-              "field": "f7",
-              "display": "address.postal_code",
-              "domain": "original",
-              "classes": [
-                {
-                  "id": "x1",
-                  "label": "69",
-                  "kind": "value"
-                },
-                {
-                  "id": "x2",
-                  "label": "59",
-                  "kind": "value"
-                },
-                {
-                  "id": "x3",
-                  "label": "75",
-                  "kind": "value"
-                },
-                {
-                  "id": "x4",
-                  "label": "44",
-                  "kind": "value"
-                },
-                {
-                  "id": "x5",
-                  "label": "33",
-                  "kind": "value"
-                },
-                {
-                  "id": "other",
-                  "label": "other",
-                  "kind": "other"
-                }
-              ]
-            },
-            "rows": 60,
-            "counted": 51,
-            "excluded": {
-              "category_missing": 0,
-              "feature_missing": 9,
-              "both_missing": 0,
-              "unclassified": 0
-            },
-            "counts": [
-              [
-                15,
-                0,
-                0,
-                0,
-                0,
-                0
-              ],
-              [
-                0,
-                11,
-                0,
-                0,
-                0,
-                0
-              ],
-              [
-                0,
-                0,
-                10,
-                0,
-                0,
-                0
-              ],
-              [
-                0,
-                0,
-                0,
-                0,
-                7,
-                0
-              ],
-              [
-                0,
-                0,
-                0,
-                8,
-                0,
-                0
-              ],
-              [
-                0,
-                0,
-                0,
-                0,
-                0,
-                0
-              ],
-              [
-                0,
-                0,
-                0,
-                0,
-                0,
-                0
-              ]
-            ],
-            "row_totals": [
-              15,
-              11,
-              10,
-              7,
-              8,
-              0,
-              0
-            ],
-            "column_totals": [
-              15,
-              11,
-              10,
-              8,
-              7,
-              0
-            ],
-            "by_category": [
-              {
-                "rows": 15,
-                "classified": 15,
-                "feature_missing": 0,
-                "unclassified": 0,
-                "coverage": 1.0,
-                "dominant": 0,
-                "dominant_count": 15,
-                "purity": 1.0,
-                "exceptions": 0
-              },
-              {
-                "rows": 14,
-                "classified": 11,
-                "feature_missing": 3,
-                "unclassified": 0,
-                "coverage": 0.7857142857142857,
-                "dominant": 1,
-                "dominant_count": 11,
-                "purity": 1.0,
-                "exceptions": 0
-              },
-              {
-                "rows": 10,
-                "classified": 10,
-                "feature_missing": 0,
-                "unclassified": 0,
-                "coverage": 1.0,
-                "dominant": 2,
-                "dominant_count": 10,
-                "purity": 1.0,
-                "exceptions": 0
-              },
-              {
-                "rows": 9,
-                "classified": 7,
-                "feature_missing": 2,
-                "unclassified": 0,
-                "coverage": 0.7777777777777778,
-                "dominant": 4,
-                "dominant_count": 7,
-                "purity": 1.0,
-                "exceptions": 0
-              },
-              {
-                "rows": 8,
-                "classified": 8,
-                "feature_missing": 0,
-                "unclassified": 0,
-                "coverage": 1.0,
-                "dominant": 3,
-                "dominant_count": 8,
-                "purity": 1.0,
-                "exceptions": 0
-              },
-              {
-                "rows": 4,
-                "classified": 0,
-                "feature_missing": 4,
-                "unclassified": 0,
-                "coverage": 0.0,
-                "dominant_count": 0,
-                "exceptions": 0
-              },
-              {
-                "rows": 0,
-                "classified": 0,
-                "feature_missing": 0,
-                "unclassified": 0,
-                "dominant_count": 0,
-                "exceptions": 0
-              }
-            ],
-            "purity": {
-              "forward": {
-                "dominant": 51,
-                "total": 51,
-                "value": 1.0
-              },
-              "reverse": {
-                "dominant": 51,
-                "total": 51,
-                "value": 1.0
-              },
-              "baseline": 0.29411764705882354
-            },
-            "association": {
-              "defined": true,
-              "n": 51,
-              "effective_categories": 5,
-              "effective_classes": 5,
-              "chi_square": 203.99999999999997,
-              "degrees": 16,
-              "cramers_v": 0.9999999999999999,
-              "corrected": 1.0,
-              "low_share": 1.0,
-              "stable": false,
-              "sparse": 0
-            },
-            "exceptions": {
-              "count": 0,
-              "cells": 0,
-              "complete": true,
-              "listed": []
-            },
-            "rules": []
-          }
-        },
-        {
-          "id": "category_crosstab:$.customers[]:f7>f6:prefix",
+          "id": "category_crosstab:$.customers[]:f7>f6:value",
           "analyzer": "category_crosstab",
           "analyzer_version": 1,
           "dataset": "$.customers[]",
           "field": "f7",
           "partner": "f6",
-          "display": "address.postal_code and address.city (prefix)",
+          "display": "address.postal_code and address.city (value)",
           "method": "contingency_table",
           "parameters": {
-            "feature": "prefix",
+            "feature": "value",
             "max_categories": 30,
             "examples": 3,
             "max_exception_cells": 20,
             "rule_purity": 90,
             "rule_support": 30,
-            "max_classes": 12,
-            "prefix_length": 2
+            "max_classes": 12
           },
           "domain": "mixed",
-          "key": "5af65c5f6c97ea88eea162c4fe648ff92cd120f0ca8d161b76df4f4f693ce310",
+          "key": "38408f0c7c6739562f8c72372bc96ce74a93fa95d1fc7c006284599d66dda009",
           "status": "complete",
           "result": {
             "kind": "crosstab",
@@ -28292,9 +27969,8 @@
             "precision": "float64",
             "source": "source",
             "feature": {
-              "kind": "prefix",
-              "version": 1,
-              "prefix_length": 2
+              "kind": "value",
+              "version": 1
             },
             "categories": {
               "field": "f7",
@@ -28336,36 +28012,36 @@
             "classes": {
               "field": "f6",
               "display": "address.city",
-              "domain": "original",
+              "domain": "analytical",
               "classes": [
                 {
-                  "id": "x1",
-                  "label": "Ly",
+                  "id": "c1",
+                  "label": "Lyon",
                   "kind": "value"
                 },
                 {
-                  "id": "x2",
-                  "label": "Li",
+                  "id": "c2",
+                  "label": "Lille",
                   "kind": "value"
                 },
                 {
-                  "id": "x3",
-                  "label": "Pa",
+                  "id": "c3",
+                  "label": "Paris",
                   "kind": "value"
                 },
                 {
-                  "id": "x4",
-                  "label": "Bo",
+                  "id": "c4",
+                  "label": "Bordeaux",
                   "kind": "value"
                 },
                 {
-                  "id": "x5",
-                  "label": "Na",
+                  "id": "c5",
+                  "label": "Nantes",
                   "kind": "value"
                 },
                 {
-                  "id": "x6",
-                  "label": "To",
+                  "id": "c6",
+                  "label": "Toulouse",
                   "kind": "value"
                 },
                 {
@@ -28560,12 +28236,12 @@
     }
   },
   "report": {
-    "generated_at": "2026-11-26T20:04:26.251270Z",
+    "generated_at": "2026-11-27T17:28:17.340452Z",
     "generator": {
       "name": "tabalyst",
       "version": "0.8.1"
     },
-    "processing_seconds": 0.1699,
+    "processing_seconds": 0.1927,
     "config": {
       "string_analysis": {
         "length_distribution_max_length": 50,
@@ -36734,6 +36410,410 @@
                 }
               ]
             }
+          }
+        },
+        "relations": {
+          "status": "complete",
+          "available": true,
+          "summary": {
+            "equivalence_class_count": 1,
+            "categorical_count": 1,
+            "primary_count": 0,
+            "secondary_count": 1,
+            "correlation_count": 0,
+            "primary_correlation_count": 0,
+            "withheld_count": 0
+          },
+          "equivalence_classes": [
+            {
+              "id": "eq:01",
+              "canonical_column_id": "f6",
+              "member_column_ids": [
+                "f6",
+                "f7"
+              ],
+              "cardinality": 5,
+              "relation_ids": [
+                "category_crosstab:$.customers[]:f7>f6:value"
+              ]
+            }
+          ],
+          "categorical": [
+            {
+              "id": "category_crosstab:$.customers[]:f7>f6:value",
+              "category_id": "f7",
+              "column_id": "f6",
+              "feature": "value",
+              "prefix_length": null,
+              "source": "source",
+              "relation_kind": "equivalence",
+              "tier": "secondary",
+              "tier_reasons": [
+                "unstable_no_rule"
+              ],
+              "strength_code": "unstable",
+              "low_signal": true,
+              "mirror_of": null,
+              "equivalent_via": null,
+              "transitive_via": [],
+              "redundant_feature_of": null,
+              "rows_examined": 60,
+              "counted": 51,
+              "excluded": {
+                "category_missing": 9,
+                "feature_missing": 0,
+                "both_missing": 0,
+                "unclassified": 0
+              },
+              "baseline": 0.29411764705882354,
+              "purity_forward": 1.0,
+              "purity_reverse": 1.0,
+              "lift": 0.7058823529411764,
+              "cramers_v": 0.9999999999999998,
+              "corrected_cramers_v": 0.9999999999999998,
+              "stable": false,
+              "low_share": 1.0,
+              "association_reason": null,
+              "classes": [
+                {
+                  "id": "c1",
+                  "label": "Lyon",
+                  "kind": "value",
+                  "type": null
+                },
+                {
+                  "id": "c2",
+                  "label": "Lille",
+                  "kind": "value",
+                  "type": null
+                },
+                {
+                  "id": "c3",
+                  "label": "Paris",
+                  "kind": "value",
+                  "type": null
+                },
+                {
+                  "id": "c4",
+                  "label": "Bordeaux",
+                  "kind": "value",
+                  "type": null
+                },
+                {
+                  "id": "c5",
+                  "label": "Nantes",
+                  "kind": "value",
+                  "type": null
+                },
+                {
+                  "id": "c6",
+                  "label": "Toulouse",
+                  "kind": "value",
+                  "type": null
+                }
+              ],
+              "other_class": false,
+              "column_totals": [
+                15,
+                11,
+                10,
+                7,
+                8,
+                0
+              ],
+              "rows": [
+                {
+                  "id": "c1",
+                  "label": "69003",
+                  "kind": "value",
+                  "type": null,
+                  "classified": 15,
+                  "rows": 15,
+                  "coverage": 1.0,
+                  "dominant_class_id": "c1",
+                  "dominant_label": "Lyon",
+                  "purity": 1.0,
+                  "exceptions": 0,
+                  "cells": [
+                    {
+                      "count": 15,
+                      "share": 1.0,
+                      "dominant": true,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    }
+                  ]
+                },
+                {
+                  "id": "c2",
+                  "label": "59000",
+                  "kind": "value",
+                  "type": null,
+                  "classified": 11,
+                  "rows": 11,
+                  "coverage": 1.0,
+                  "dominant_class_id": "c2",
+                  "dominant_label": "Lille",
+                  "purity": 1.0,
+                  "exceptions": 0,
+                  "cells": [
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 11,
+                      "share": 1.0,
+                      "dominant": true,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    }
+                  ]
+                },
+                {
+                  "id": "c3",
+                  "label": "75011",
+                  "kind": "value",
+                  "type": null,
+                  "classified": 10,
+                  "rows": 10,
+                  "coverage": 1.0,
+                  "dominant_class_id": "c3",
+                  "dominant_label": "Paris",
+                  "purity": 1.0,
+                  "exceptions": 0,
+                  "cells": [
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 10,
+                      "share": 1.0,
+                      "dominant": true,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    }
+                  ]
+                },
+                {
+                  "id": "c4",
+                  "label": "44000",
+                  "kind": "value",
+                  "type": null,
+                  "classified": 8,
+                  "rows": 8,
+                  "coverage": 1.0,
+                  "dominant_class_id": "c5",
+                  "dominant_label": "Nantes",
+                  "purity": 1.0,
+                  "exceptions": 0,
+                  "cells": [
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 8,
+                      "share": 1.0,
+                      "dominant": true,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    }
+                  ]
+                },
+                {
+                  "id": "c5",
+                  "label": "33000",
+                  "kind": "value",
+                  "type": null,
+                  "classified": 7,
+                  "rows": 7,
+                  "coverage": 1.0,
+                  "dominant_class_id": "c4",
+                  "dominant_label": "Bordeaux",
+                  "purity": 1.0,
+                  "exceptions": 0,
+                  "cells": [
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 7,
+                      "share": 1.0,
+                      "dominant": true,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    },
+                    {
+                      "count": 0,
+                      "share": 0.0,
+                      "dominant": false,
+                      "exception": false
+                    }
+                  ]
+                }
+              ],
+              "exceptions": {
+                "count": 0,
+                "cells": 0,
+                "complete": true,
+                "listed": []
+              },
+              "rules": [],
+              "provided_rules": []
+            }
+          ],
+          "correlations": [],
+          "exploration": {
+            "tables": [
+              {
+                "scope": "all_rows",
+                "rows": 60,
+                "possible": 39,
+                "evaluated": 39,
+                "listed": 18,
+                "undefined": 7,
+                "undefined_reasons": {
+                  "single_class": 7
+                }
+              }
+            ],
+            "pairs": [
+              {
+                "scope": "all_rows",
+                "rows": 60,
+                "possible": 0,
+                "evaluated": 0,
+                "listed": 0,
+                "undefined": 0,
+                "undefined_reasons": {}
+              }
+            ]
           }
         }
       }

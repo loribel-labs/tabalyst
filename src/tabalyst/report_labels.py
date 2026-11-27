@@ -256,6 +256,44 @@ FEATURE_WORDS = {
 }
 # The word for a bias-corrected Cramér's V below each limit; above the last, "strong".
 STRENGTH_LIMITS = ((0.10, "negligible"), (0.30, "weak"), (0.50, "moderate"))
+# Closed labels for DatasetRelations codes (contract docs/dev/report/relationships.md).
+RELATION_KIND_LABELS = {
+    "equivalence": "1-1 equivalence",
+    "functional_dependency": "Functional dependency",
+    "near_functional": "Near-functional",
+    "association": "Association",
+}
+RELATION_TIER_LABELS = {
+    "primary": "Primary",
+    "secondary": "Secondary",
+}
+TIER_REASON_LABELS = {
+    "redundant_feature": "Redundant feature",
+    "redundant_mirror": "Mirror direction",
+    "equivalent_member": "Equivalent column",
+    "transitive_relation": "Transitive via intermediate",
+    "low_lift": "Low lift (< 2 pp)",
+    "unstable_no_rule": "Unstable (no rule)",
+    "undefined_score": "Undefined score",
+}
+RELATION_STRENGTH_LABELS = {
+    "negligible": "Negligible",
+    "weak": "Weak",
+    "moderate": "Moderate",
+    "strong": "Strong",
+    "unstable": "Unstable",
+}
+EXPLORATION_SCOPE_LABELS = {
+    "interior_rows": "the sampled rows of the interior",
+    "all_rows": "every row",
+}
+PROVIDED_RULE_STATUS_LABELS = {
+    "holds": "Holds",
+    "violated": "Violated",
+    "no_rows": "No matching rows",
+    "unknown_category": "Unknown category",
+    "unknown_class": "Unknown class",
+}
 # Why an association has no score (``TableAssociation.reason``), in words.
 TABLE_REASONS = {
     "too_few_rows": "too few rows are classified in both columns",

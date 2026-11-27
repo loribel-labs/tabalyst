@@ -54,7 +54,7 @@ from tabalyst.report_labels import (
     format_number,
 )
 from tabalyst.report_profile import build_views
-from tabalyst.report_relations import relations_view
+from tabalyst.report_relations import relations_presentation
 from tabalyst.report_sections import (
     cardinality_view,
     character_entries,
@@ -94,7 +94,17 @@ def cell_text(values: list[str | None]) -> str:
 
 # Most rows a section prints, whatever the report keeps: the document holds
 # them all, the page stays light (HTML-07). A paged table shows 25 at a time.
-DISPLAY_LIMITS = {"findings": 500, "patterns": 400, "limits": 500, "rows": 300, "relations": 20, "insights": 25, "special_characters": 20}
+DISPLAY_LIMITS = {
+    "findings": 500,
+    "patterns": 400,
+    "limits": 500,
+    "rows": 300,
+    "relations": 5,
+    "relation_exceptions": 5,
+    "relation_rules": 3,
+    "insights": 25,
+    "special_characters": 20,
+}
 
 
 def format_seconds(seconds: float) -> str:
@@ -232,7 +242,6 @@ def build_dataset_views(profile: ReportProfile) -> list[DatasetView]:
                 **{
                     **dict(projection),
                     "columns": columns,
-                    "relations": relations_view(profile.analyses, projection.id),
                 },
                 quality=quality,
                 limits=limits,
@@ -412,6 +421,7 @@ def _page_view(
         },
         "finding_views": finding_detail_views(dataset),
         "insight_cards": shown_cards(dataset.insights, DISPLAY_LIMITS["insights"]),
+        "rel": relations_presentation(dataset.relations, dataset.columns),
         "charts": charts,
         # The card of a topic in the dataset panel links to its chart page.
         "card_charts": {topic: href for topic, _, href in charts},

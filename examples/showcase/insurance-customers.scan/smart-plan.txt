@@ -1,15 +1,15 @@
-Plan for insurance-customers-100k.csv (plan 10555a5d40cc, planner 1).
+Plan for insurance-customers-100k.csv (plan 4bc7cf7a65c7, planner 1).
 358 candidates: 48 selected, 125 already answered by the scan, 185 left out.
 
 Selected:
-  1. category_crosstab [contingency_table]: rows / title and gender (prefix) (up to 996.6 KiB, CPU low, automatic)
-  2. category_crosstab [contingency_table]: rows / gender and title (prefix) (up to 996.6 KiB, CPU low, automatic)
-  3. category_crosstab [contingency_table]: rows / branch and customer_id (prefix) (up to 1007.2 KiB, CPU low, automatic)
-  4. category_crosstab [contingency_table]: rows / province_name and province_code (prefix) (up to 1.1 MiB, CPU low, automatic)
-  5. category_crosstab [contingency_table]: rows / province_code and province_name (length) (up to 1.1 MiB, CPU low, automatic)
-  6. category_crosstab [contingency_table]: rows / agency_code and customer_id (prefix) (up to 1.3 MiB, CPU low, automatic)
-  7. category_crosstab [contingency_table]: rows / agency_code and branch (length) (up to 1.3 MiB, CPU low, automatic)
-  8. category_crosstab [contingency_table]: rows / province_code and postal_code (prefix) (up to 1.1 MiB, CPU low, automatic)
+  1. category_crosstab [contingency_table]: rows / title and gender (value) (up to 996.6 KiB, CPU low, automatic)
+  2. category_crosstab [contingency_table]: rows / branch and customer_id (prefix) (up to 1007.2 KiB, CPU low, automatic)
+  3. category_crosstab [contingency_table]: rows / province_name and province_code (value) (up to 1.1 MiB, CPU low, automatic)
+  4. category_crosstab [contingency_table]: rows / agency_code and customer_id (prefix) (up to 1.3 MiB, CPU low, automatic)
+  5. category_crosstab [contingency_table]: rows / province_code and postal_code (prefix) (up to 1.1 MiB, CPU low, automatic)
+  6. category_crosstab [contingency_table]: rows / province_name and postal_code (prefix) (up to 1.1 MiB, CPU low, automatic)
+  7. category_crosstab [contingency_table]: rows / branch and agency_code (value) (up to 1007.2 KiB, CPU low, automatic)
+  8. category_crosstab [contingency_table]: rows / contract_status and contract_type (length) (up to 1.0 MiB, CPU low, automatic)
   9. residual_values [residual_table]: rows / first_name (up to 53.9 KiB, CPU low, automatic)
   10. residual_values [residual_table]: rows / last_name (up to 84.4 KiB, CPU low, automatic)
   11. category_stats [group_moments]: rows / contract_type and annual_premium (up to 890.5 KiB, CPU moderate, automatic)
@@ -60,18 +60,18 @@ Left out:
   residual_values [residual_table]: rows / annual_premium: its CPU class is above the automatic limit
   duplicates_report [digest_table]: rows / email: its memory does not fit in the budget with the analyses already selected
   duplicates_report [digest_table]: rows / contract_id: its memory does not fit in the budget with the analyses already selected
-  category_crosstab [contingency_table]: rows / contract_status and contract_type (length): enough tables were already chosen automatically
-  category_crosstab [contingency_table]: rows / contract_type and contract_status (length): enough tables were already chosen automatically
-  category_crosstab [contingency_table]: rows / province_name and postal_code (prefix): enough tables were already chosen automatically
-  category_crosstab [contingency_table]: rows / branch and agency_code (value): enough tables were already chosen automatically
   category_crosstab [contingency_table]: rows / agency_code and postal_code (prefix): enough tables were already chosen automatically
-  category_crosstab [contingency_table]: rows / agency_code and province_name (prefix): enough tables were already chosen automatically
-  category_crosstab [contingency_table]: rows / title and gender (value): another feature of the same two columns says more
+  category_crosstab [contingency_table]: rows / title and gender (prefix): another feature of the same two columns says more
   category_crosstab [contingency_table]: rows / branch and customer_id (pattern): another feature of the same two columns says more
   category_crosstab [contingency_table]: rows / branch and customer_id (length): another feature of the same two columns says more
-  category_crosstab [contingency_table]: rows / province_name and province_code (value): another feature of the same two columns says more
-  category_crosstab [contingency_table]: rows / province_code and province_name (prefix): another feature of the same two columns says more
-  category_crosstab [contingency_table]: rows / agency_code and branch (prefix): another feature of the same two columns says more
+  category_crosstab [contingency_table]: rows / province_name and province_code (prefix): another feature of the same two columns says more
+  category_crosstab [contingency_table]: rows / agency_code and customer_id (pattern): another feature of the same two columns says more
+  category_crosstab [contingency_table]: rows / agency_code and customer_id (length): another feature of the same two columns says more
+  category_crosstab [contingency_table]: rows / title and first_name (prefix): too little expected benefit for an automatic choice
+  category_crosstab [contingency_table]: rows / gender and first_name (prefix): too little expected benefit for an automatic choice
+  category_crosstab [contingency_table]: rows / title and contract_type (value): too little expected benefit for an automatic choice
+  category_crosstab [contingency_table]: rows / gender and contract_type (value): too little expected benefit for an automatic choice
+  category_crosstab [contingency_table]: rows / branch and street_direction (length): too little expected benefit for an automatic choice
   category_stats [group_moments]: rows / street_type and claim_amount: too little expected benefit for an automatic choice
   category_stats [group_moments]: rows / contract_type and claim_amount: too little expected benefit for an automatic choice
   category_stats [group_moments]: rows / contract_status and annual_premium: too little expected benefit for an automatic choice
@@ -205,7 +205,7 @@ Not applicable:
   10 x the field misses no value and has too many distinct values to follow by position
   1 x too few distinct values to infer patterns
 
-A second reading of the source is needed (3,400,000 cells, CPU low). Memory: 28.6 MiB to 112.1 MiB, about 57.0 MiB.
+A second reading of the source is needed (3,400,000 cells, CPU low). Memory: 28.3 MiB to 111.9 MiB, about 56.7 MiB.
 Estimated time: 2 s to 9 s (a guide from the first pass, not a promise).
 Running it would not ask for a confirmation.
 
@@ -213,13 +213,13 @@ Smart sample plan for insurance-customers-100k.csv (dataset rows, 100,000 rows)
 
 A smart sample covers diversity and rare cases; its proportions are not those of the population. The targets are those the Scan and the stored second pass know: other cases may exist.
 
-Targets: 1204 (132 mandatory, 1072 optional), 104 left out by the limits of the plan (budget of targets, groups of typos).
+Targets: 1304 (132 mandatory, 1172 optional), 104 left out by the limits of the plan (budget of targets, groups of typos).
   Low cardinality: 752 targets, 132 mandatory
   Structured strings: 48 targets, 0 mandatory
   Numeric: 53 targets, 0 mandatory
   Dates: 70 targets, 0 mandatory
   Quality: 180 targets, 0 mandatory, 104 left out
-  Relations: 101 targets, 0 mandatory
+  Relations: 201 targets, 0 mandatory
 
 Columns whose values are only partly known:
   customer_id (Structured strings): its patterns were found on a sample of distinct values: the targets are a discovery, not a validation
@@ -245,9 +245,9 @@ Heaviest targets:
   11  postal_code: residual_value (1 row, 0.0010%)
   11  postal_code: residual_value (1 row, 0.0010%)
 
-Size: 3,000 rows asked; 132 rows are enough for the mandatory targets one by one; beyond 1,505 rows only the reserve grows.
+Size: 3,000 rows asked; 132 rows are enough for the mandatory targets one by one; beyond 1,630 rows only the reserve grows.
 Reserve of ordinary rows: 20%, 600 rows.
-Candidate rows kept in memory: up to 3,008, about 772.6 KiB of source text.
+Candidate rows kept in memory: up to 3,208, about 823.9 KiB of source text.
 
 Readings of the source: 1
   scan (not needed): a current Scan is stored: it is not read again

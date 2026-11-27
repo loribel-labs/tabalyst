@@ -1,16 +1,16 @@
 # Relationships in Tabalyst Report (JSON-first and passive HTML)
 
-Status: contract written at lot 0 of the Relationships plan (`tabalyst-gb`,
-`KANBAN/05-PROGRESS/2026-11-24-tabalyst-relationships-plan.md`); implemented by lots 1 to 4.
+Status: contract written at lot 0 and implemented through lots 1 to 4 of the Relationships plan
+(`tabalyst-gb`, `KANBAN/05-PROGRESS/2026-11-24-tabalyst-relationships-plan.md`).
 Decision record: ADR `2026-11-24-relationships-json-first-and-ranking` (amends `O41`, `O45`, `O51` in
 `docs/dev/scan/design.md` 18.14, 19.3, 20.13 and 20.22).
-Contract tests: `tests/report/test_relationships_contract.py` (enabled lot by lot).
+Contract tests: `tests/report/test_relationships_contract.py` (all lots enabled).
 Maintainer documentation, never published.
 
 ## 1. Purpose and scope
 
 Tabalyst Scan's second pass computes contingency tables (`category_crosstab`) and numeric
-correlations (`pearson_correlation`) over every row of a dataset. Prior to revision 7 of the Report
+correlations (`pearson_correlation`) over every row of a dataset. Prior to revision 8 of the Report
 profile (`tabalyst.report`), all grouping, ranking, mirror pairing, strength labelling and
 truncation lived in `report_relations.py` at HTML render time, while nothing was serialized under
 `report.datasets[]`. At the same time, the planner's feature order (`pattern`, `length`, `prefix`,
@@ -378,14 +378,34 @@ Strict invariants:
    - **Summary strip** at the top: counts of detected `1-1` equivalence classes (listing linked
      column pairs), primary structural relationships, notable numeric correlations, and
      explorations summary (from `exploration`, translated via `report_labels.py`).
-   - **Primary relationships**: displayed cleanly (capped at a bounded display limit, e.g. 8, with a
-     count notice if more exist in JSON) with pre-computed counts/shares, concise exceptions, and
-     candidate rules.
-   - **Secondary / redundant / low-signal relationships**: grouped into a single compact `<details>`
-     accordion closed by default (one summary row per relation showing pair, feature, `relation_kind`,
-     `purity_forward`, `baseline`, `lift`, `corrected_cramers_v`, and `tier_reasons` labels — without
-     repeating full contingency matrices).
+   - **Primary relationships**: compact overview table (`.rel-pri-table`) of all `primary`
+     categorical relations, followed by detailed `.rel-card` blocks capped at
+     `DISPLAY_LIMITS["relations"] = 5` (with `relation_exceptions = 5` inline exception cells and
+     `relation_rules = 3` inline candidate rules, each expandable via `<details class="rel-sub">`;
+     remaining primary tables stay summarized in `.rel-pri-table` and in the JSON profile).
+   - **Secondary / redundant / low-signal relationships**: grouped into a single compact
+     `<details class="rel-secondary">` accordion closed by default (one summary row per relation
+     showing pair, feature, `relation_kind`, `purity_forward`, `baseline`, `lift`,
+     `corrected_cramers_v`, and `tier_reasons` labels + reference note — without repeating full
+     contingency matrices).
    - **Numeric correlations**: compact table of `correlations` (with `primary` highlighted first and
-     `secondary` marked or grouped concisely).
+     `secondary` marked concisely).
    - **Methodological note**: sober notice stating that observed associations and candidate rules
      are descriptive only and do not imply causality or domain validity.
+
+## 7. Final verification and measured impact (lots 3–4)
+
+On `examples/datasets/insurance-customers.csv` (100,000 rows, 34 columns):
+
+- **Before (`tabalyst` `0.8.1`, revision 6 audit on `insurance-combined.html`)**: `#relationships`
+  occupied `300.4 KB` (`20` blocks, `33` tables, `441` `<tr>`); at lot 2 before HTML simplification,
+  `242,446` bytes (`366` `<tr>`, `20` `rel-grid`, `10` `<details>`).
+- **After (lots 3–4, revision 8)**:
+  - `--deep --details`: `#relationships` drops to `60,674` bytes (`-75.0%` vs lot 2), `80` `<tr>`
+    (`-78.1%`), `5` `.rel-card` / `5` `rel-grid` (`-75.0%`), and `1` collapsed
+    `<details class="rel-secondary">` (verified on desktop `1440×1050` and mobile `390×844` in both
+    dark and light themes with zero horizontal overflow).
+  - `auto` mode: `#relationships` occupies `48,966` bytes (`66` `<tr>`, `5` `.rel-card`).
+- **Contract and regression suites**: `tests/report/test_relationships_contract.py`
+  (`ENABLED_LOTS = {"0", "1", "2", "3"}`), `tests/scan/test_contract_relations.py`,
+  `tests/scan/test_report_relationships_html.py`, and `tests/browser/report.cjs`.

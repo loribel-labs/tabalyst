@@ -170,6 +170,7 @@ h1 .ext{font-weight:400;color:var(--text-3)}
 .gen time{font:400 12px/1 var(--f-mono);color:var(--text-3)}
 
 .content{padding:28px 0 64px;display:flex;flex-direction:column;gap:24px}
+[data-ins-scope]{display:flex;flex-direction:column;gap:24px;min-width:0}
 .panel{background:var(--g-panel);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--hl);padding:22px 24px 24px;scroll-margin-top:16px;min-width:0}
 .phead{display:flex;align-items:flex-start;gap:16px;justify-content:space-between}
 .phead .eyebrow{margin-bottom:10px}
@@ -411,7 +412,7 @@ tr.dx[hidden]{display:none}
   .side,.collapse,.toolbar,.more,.copy,.skip{display:none!important}
   .pbody[hidden]{display:block!important}
   .panel{break-inside:auto;border:0;padding:0;box-shadow:none}
-  .content{gap:28px}
+  .content,[data-ins-scope]{gap:28px}
   .rcard,.metric,.focus,tr{break-inside:avoid}
   .focus{clip-path:none}
   .tscroll{overflow:visible;max-height:none;border:0}
@@ -602,16 +603,29 @@ td.ex .tip.show{display:block}
 .periods .tscroll{max-height:320px;overflow:auto;margin-top:10px}
 .periods td.bar{width:60%}
 .periods td.bar span{display:block;height:6px;border-radius:3px;background:var(--d2)}
-/* ---- relationships (lot 8b) ---- */
-.rel{margin:10px 0 4px}
-.rel-more,.rel-mirror{margin:12px 0;border:1px solid var(--line);border-radius:var(--r-sm);padding:8px 12px}
-.rel-more>summary,.rel-mirror>summary{cursor:pointer;font-size:13px;color:var(--text-2)}
-.rel-more[open]>summary,.rel-mirror[open]>summary{margin-bottom:10px}
-.rel-sum{margin:0 0 12px;font-size:13px;max-width:80ch}
-.subh2{font:600 13px/1.3 var(--f-display);margin:20px 0 6px;color:var(--text)}
+/* ---- relationships (passive JSON-first) ---- */
+.rel-eq{margin:14px 0 6px;border:1px solid var(--line);border-radius:var(--r-sm);padding:10px 14px;background:var(--s1);font-size:13px}
+.rel-eq-h{margin:0 0 6px}
+.rel-eq ul{margin:0;padding-left:18px;display:grid;gap:4px}
+.rel-card{border:1px solid var(--line);border-radius:var(--r-md);background:var(--g-card);box-shadow:var(--hl);padding:12px 16px;margin-top:var(--joint);min-width:0}
+.rel-card-h{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin-bottom:8px}
+.rel-card-title{font:600 14px/1.35 var(--f-display);margin:0;min-width:0;overflow-wrap:anywhere}
+.rel-badges{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center}
+.rel-stats{display:flex;flex-wrap:wrap;gap:8px 20px;margin:0 0 10px;padding:8px 12px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--s1);font-size:12.5px}
+.rel-stats>div{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 6px}
+.rel-stats dt{font:500 11px/1 var(--f-mono);text-transform:uppercase;letter-spacing:.04em;color:var(--text-3)}
+.rel-stats dd{margin:0;color:var(--text)}
+.rel-stats div.attn dd b{color:var(--attn-text)}
+.rel-pri-table{margin-bottom:4px}
+.rel-sub{margin:8px 0 0;border:1px solid var(--line);border-radius:var(--r-sm);padding:6px 12px;font-size:12.5px}
+.rel-sub>summary{cursor:pointer;color:var(--text-2);font-weight:500}
+.rel-sub[open]>summary{margin-bottom:8px}
+.rel-secondary{margin:16px 0 8px;border:1px solid var(--line);border-radius:var(--r-sm);padding:10px 14px}
+.rel-secondary>summary{cursor:pointer;font-size:13.5px;font-weight:600;color:var(--text)}
+.rel-secondary[open]>summary{margin-bottom:10px}
+.rel-reasons{display:inline-flex;flex-wrap:wrap;gap:4px}
+.subh2{font:600 13px/1.3 var(--f-display);margin:16px 0 6px;color:var(--text)}
 .subh2 .n{font-weight:400;color:var(--text-3);margin-left:6px}
-.rel>.metrics{margin-bottom:14px}
-.rel-more>.metrics{margin-bottom:14px}
 .rel-grid td.rel-c{background:color-mix(in srgb,var(--d2) calc(var(--w,0)*45%),transparent);vertical-align:top}
 .rel-grid td.rel-c b{display:block;font-weight:600;color:var(--text)}
 .rel-grid td.rel-c small{display:block;font-size:11px;color:var(--text-2)}
@@ -1066,10 +1080,42 @@ h3.rcard-title,h4.rcard-title{font-family:var(--f-body)}
 .ins-facts{display:flex;flex-wrap:wrap;gap:6px 8px;margin:14px 0 0}
 .ins-facts .chip b{font-family:var(--f-mono);font-weight:500;margin-left:4px;color:var(--text)}
 .ins-more{margin:10px 0 0}
+.chart-msg+.ins-cat-table{margin-top:20px}
 .ins-more>summary{cursor:pointer;font-size:13.5px;font-weight:500;color:var(--text);padding:6px 0}
 .ins-more>summary .n{margin-left:8px;font-weight:400;color:var(--text-3)}
+.ins-more-desc{display:block;margin:4px 0 0;font-weight:400;font-size:12.5px;color:var(--text-3);line-height:1.5}
+.ins-cat-table .tscroll{margin-top:8px}
 .chart-tools .btn[aria-pressed="true"]{background:var(--s3);color:var(--text)}
-@media (max-width:900px){.ins-two{grid-template-columns:1fr}}
+.cat-controls{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:12px 16px;margin:14px 0 14px;width:calc((100% - 16px) / 2);max-width:100%}
+.cat-controls[hidden]{display:none}
+.cat-field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.cat-label{font-size:12.5px;color:var(--text-2)}
+.cat-select-wrap{position:relative;width:100%}
+.cat-select-wrap select{width:100%;appearance:none;-webkit-appearance:none;font:inherit;color:var(--text);background:var(--s1);border:1px solid var(--line-strong);border-radius:var(--r-sm);padding:7px 34px 7px 12px;min-height:38px;cursor:pointer}
+.cat-chevron{position:absolute;right:12px;top:50%;transform:translateY(-50%);width:14px;height:14px;pointer-events:none;color:var(--text-2)}
+.cat-field-measure{width:100%}
+.cat-field-measure .seg{display:flex;width:100%;min-height:38px;align-items:center}
+.cat-field-measure .seg button{flex:1 0 auto;min-height:32px;padding:0 12px;cursor:pointer;white-space:nowrap}
+.cat-stat{display:inline-flex;flex-wrap:wrap;align-items:center;align-self:center;gap:4px 8px;font-size:13px;color:var(--text-2);min-width:0}
+.cat-stat b{font-family:var(--f-mono);font-weight:600;color:var(--text)}
+.cat-stat-extra{font-size:12.5px;color:var(--text-2)}
+.cat-stat-extra code{font-family:var(--f-mono);font-size:12px}
+.cat-info{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:999px;border:1px solid var(--line-strong);background:none;color:var(--text-3);font:600 11px/1 var(--f-body);cursor:pointer;padding:0}
+.cat-info:hover,.cat-info[aria-expanded="true"]{color:var(--text);border-color:var(--text-2);background:var(--s3)}
+.cat-note{grid-column:1 / -1;margin:0;padding:8px 12px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--s1)}
+.cat-note[hidden]{display:none}
+.cat-actions{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%}
+.cat-actions .btn{display:inline-flex;align-items:center;gap:7px;min-height:36px}
+.cat-actions .btn svg{width:14px;height:14px;flex:0 0 auto}
+.cat-actions .btn[aria-pressed="true"]{background:var(--s3);color:var(--text);border-color:var(--line-strong)}
+.switch-btn{display:inline-flex;align-items:center;gap:8px;border:0;background:none;padding:4px 0;font:500 12.5px/1 var(--f-body);color:var(--text-2);cursor:pointer;white-space:nowrap}
+.switch-btn:hover,.switch-btn[aria-pressed="true"]{color:var(--text)}
+.switch-track{position:relative;display:inline-block;width:36px;height:20px;border-radius:999px;background:var(--s3);border:1px solid var(--line-strong);transition:background .15s,border-color .15s}
+.switch-thumb{position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:999px;background:var(--text-3);transition:transform .15s,background .15s}
+.switch-btn[aria-pressed="true"] .switch-track{background:var(--accent);border-color:var(--accent)}
+.switch-btn[aria-pressed="true"] .switch-thumb{transform:translateX(16px);background:#FFFFFF}
+@media (max-width:900px){.ins-two{grid-template-columns:1fr}.cat-controls{width:100%}}
+@media (max-width:560px){.cat-controls{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -1153,7 +1199,7 @@ h3.rcard-title,h4.rcard-title{font-family:var(--f-body)}
     <p class="chart-msg" data-msg role="status">This chart needs JavaScript and a network connection to load Apache ECharts. The table below holds the same figures.</p>
   </figure>
   <p class="muted sub">Click a name in the legend to compare with the other date columns of the dataset: <code>date_debut</code>, <code>date_fin</code>, <code>date_creation</code>, <code>date_modification</code>.</p>
-  <details class="ins-more" open><summary>Records per month<span class="n">(89 periods)</span></summary>
+  <details class="ins-more"><summary>Records per month<span class="n">(89 periods)</span></summary>
   <div class="tscroll" tabindex="0" role="region" aria-label="Records per month of date_reclamation" style="max-height:360px"><table class="dtable"><thead><tr><th scope="col"><div class="hc"><span class="ht">Period</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Records</span></div></th></tr></thead><tbody>
   <tr><th scope="row">2017-10</th><td class="num">1</td></tr><tr><th scope="row">2017-12</th><td class="num">1</td></tr><tr><th scope="row">2018-01</th><td class="num">1</td></tr><tr><th scope="row">2018-06</th><td class="num">2</td></tr><tr><th scope="row">2018-08</th><td class="num">1</td></tr><tr><th scope="row">2018-10</th><td class="num">1</td></tr><tr><th scope="row">2018-11</th><td class="num">1</td></tr><tr><th scope="row">2018-12</th><td class="num">1</td></tr><tr><th scope="row">2019-01</th><td class="num">1</td></tr><tr><th scope="row">2019-02</th><td class="num">2</td></tr><tr><th scope="row">2019-04</th><td class="num">3</td></tr><tr><th scope="row">2019-08</th><td class="num">4</td></tr><tr><th scope="row">2019-10</th><td class="num">5</td></tr><tr><th scope="row">2019-12</th><td class="num">2</td></tr><tr><th scope="row">2020-01</th><td class="num">1</td></tr><tr><th scope="row">2020-03</th><td class="num">1</td></tr><tr><th scope="row">2020-04</th><td class="num">3</td></tr><tr><th scope="row">2020-05</th><td class="num">2</td></tr><tr><th scope="row">2020-06</th><td class="num">3</td></tr><tr><th scope="row">2020-07</th><td class="num">1</td></tr><tr><th scope="row">2020-08</th><td class="num">3</td></tr><tr><th scope="row">2020-09</th><td class="num">2</td></tr><tr><th scope="row">2020-10</th><td class="num">2</td></tr><tr><th scope="row">2020-11</th><td class="num">1</td></tr><tr><th scope="row">2020-12</th><td class="num">3</td></tr><tr><th scope="row">2021-01</th><td class="num">1</td></tr><tr><th scope="row">2021-02</th><td class="num">3</td></tr><tr><th scope="row">2021-03</th><td class="num">1</td></tr><tr><th scope="row">2021-04</th><td class="num">2</td></tr><tr><th scope="row">2021-05</th><td class="num">3</td></tr><tr><th scope="row">2021-06</th><td class="num">1</td></tr><tr><th scope="row">2021-08</th><td class="num">2</td></tr><tr><th scope="row">2021-09</th><td class="num">2</td></tr><tr><th scope="row">2021-10</th><td class="num">1</td></tr><tr><th scope="row">2021-11</th><td class="num">1</td></tr><tr><th scope="row">2022-02</th><td class="num">1</td></tr><tr><th scope="row">2022-03</th><td class="num">2</td></tr><tr><th scope="row">2022-04</th><td class="num">1</td></tr><tr><th scope="row">2022-05</th><td class="num">6</td></tr><tr><th scope="row">2022-06</th><td class="num">2</td></tr><tr><th scope="row">2022-07</th><td class="num">2</td></tr><tr><th scope="row">2022-08</th><td class="num">1</td></tr><tr><th scope="row">2022-09</th><td class="num">3</td></tr><tr><th scope="row">2022-10</th><td class="num">5</td></tr><tr><th scope="row">2022-11</th><td class="num">4</td></tr><tr><th scope="row">2022-12</th><td class="num">3</td></tr><tr><th scope="row">2023-03</th><td class="num">3</td></tr><tr><th scope="row">2023-04</th><td class="num">4</td></tr><tr><th scope="row">2023-05</th><td class="num">8</td></tr><tr><th scope="row">2023-06</th><td class="num">6</td></tr><tr><th scope="row">2023-07</th><td class="num">5</td></tr><tr><th scope="row">2023-08</th><td class="num">2</td></tr><tr><th scope="row">2023-09</th><td class="num">3</td></tr><tr><th scope="row">2023-10</th><td class="num">5</td></tr><tr><th scope="row">2023-11</th><td class="num">4</td></tr><tr><th scope="row">2023-12</th><td class="num">5</td></tr><tr><th scope="row">2024-01</th><td class="num">7</td></tr><tr><th scope="row">2024-02</th><td class="num">4</td></tr><tr><th scope="row">2024-03</th><td class="num">4</td></tr><tr><th scope="row">2024-04</th><td class="num">2</td></tr><tr><th scope="row">2024-05</th><td class="num">3</td></tr><tr><th scope="row">2024-06</th><td class="num">5</td></tr><tr><th scope="row">2024-07</th><td class="num">9</td></tr><tr><th scope="row">2024-08</th><td class="num">4</td></tr><tr><th scope="row">2024-09</th><td class="num">6</td></tr><tr><th scope="row">2024-10</th><td class="num">2</td></tr><tr><th scope="row">2024-11</th><td class="num">5</td></tr><tr><th scope="row">2024-12</th><td class="num">4</td></tr><tr><th scope="row">2025-01</th><td class="num">6</td></tr><tr><th scope="row">2025-02</th><td class="num">7</td></tr><tr><th scope="row">2025-03</th><td class="num">2</td></tr><tr><th scope="row">2025-04</th><td class="num">4</td></tr><tr><th scope="row">2025-05</th><td class="num">5</td></tr><tr><th scope="row">2025-06</th><td class="num">5</td></tr><tr><th scope="row">2025-07</th><td class="num">3</td></tr><tr><th scope="row">2025-08</th><td class="num">6</td></tr><tr><th scope="row">2025-09</th><td class="num">11</td></tr><tr><th scope="row">2025-10</th><td class="num">11</td></tr><tr><th scope="row">2025-11</th><td class="num">12</td></tr><tr><th scope="row">2025-12</th><td class="num">8</td></tr><tr><th scope="row">2026-01</th><td class="num">3</td></tr><tr><th scope="row">2026-02</th><td class="num">9</td></tr><tr><th scope="row">2026-03</th><td class="num">11</td></tr><tr><th scope="row">2026-04</th><td class="num">15</td></tr><tr><th scope="row">2026-05</th><td class="num">11</td></tr><tr><th scope="row">2026-06</th><td class="num">7</td></tr><tr><th scope="row">2026-07</th><td class="num">20</td></tr><tr><th scope="row">2026-08</th><td class="num">14</td></tr><tr><th scope="row">2026-09</th><td class="num">6</td></tr>
   </tbody></table></div>
@@ -1183,7 +1229,7 @@ h3.rcard-title,h4.rcard-title{font-family:var(--f-body)}
   <h3 class="subh"><code>appartement</code></h3>
   <p class="muted sub">150 of 3,000 rows have a date and a number. The periods explain 48.0% of the variance of the numbers, the days of the week 8.6%. Rows without a date: 908. Rows without a number: 221. Rows with neither: 1,672. Ambiguous dates, not placed: 48. Values that are not dates: 1.</p>
 
-  <details class="ins-more" open><summary>By month<span class="n">(89 rows)</span></summary>
+  <details class="ins-more"><summary>By month<span class="n">(89 rows)</span></summary>
   <div class="tscroll" tabindex="0" role="region" aria-label="appartement, by month" style="max-height:360px"><table class="dtable"><thead><tr><th scope="col"><div class="hc"><span class="ht">Period</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Rows</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Numbers</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Share</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Total</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Mean</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Minimum</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Maximum</span></div></th></tr></thead><tbody>
   <tr><th scope="row">2017-10</th><td class="num">1</td><td class="num">0</td><td class="num">0.0%</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">-</td></tr><tr><th scope="row">2017-12</th><td class="num">1</td><td class="num">0</td><td class="num">0.0%</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">-</td></tr><tr><th scope="row">2018-01</th><td class="num">1</td><td class="num">0</td><td class="num">0.0%</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">-</td></tr><tr><th scope="row">2018-06</th><td class="num">2</td><td class="num">0</td><td class="num">0.0%</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">-</td></tr><tr><th scope="row">2018-08</th><td class="num">1</td><td class="num">1</td><td class="num">0.7%</td><td class="num">680.00</td><td class="num">680.00</td><td class="num">680.00</td><td class="num">680.00</td></tr><tr><th scope="row">2018-10</th><td class="num">1</td><td class="num">0</td><td class="num">0.0%</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">-</td></tr><tr><th scope="row">2018-11</th><td class="num">1</td><td class="num">0</td><td class="num">0.0%</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">-</td></tr><tr><th scope="row">2018-12</th><td class="num">1</td><td class="num">0</td><td class="num">0.0%</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">-</td></tr><tr><th scope="row">2019-01</th><td class="num">1</td><td class="num">1</td><td class="num">0.7%</td><td class="num">795.00</td><td class="num">795.00</td><td class="num">795.00</td><td class="num">795.00</td></tr><tr><th scope="row">2019-02</th><td class="num">2</td><td class="num">0</td><td class="num">0.0%</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">-</td></tr><tr><th scope="row">2019-04</th><td class="num">3</td><td class="num">1</td><td class="num">0.7%</td><td class="num">762.00</td><td class="num">762.00</td><td class="num">762.00</td><td class="num">762.00</td></tr><tr><th scope="row">2019-08</th><td class="num">4</td><td class="num">2</td><td class="num">1.3%</td><td class="num">1,434</td><td class="num">717.00</td><td class="num">465.00</td><td class="num">969.00</td></tr><tr><th scope="row">2019-10</th><td class="num">5</td><td class="num">0</td><td class="num">0.0%</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">-</td></tr><tr><th scope="row">2019-12</th><td class="num">2</td><td class="num">1</td><td class="num">0.7%</td><td class="num">830.00</td><td class="num">830.00</td><td class="num">830.00</td><td class="num">830.00</td></tr><tr><th scope="row">2020-01</th><td class="num">1</td><td class="num">0</td><td class="num">0.0%</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">-</td></tr><tr><th scope="row">2020-03</th><td class="num">1</td><td class="num">0</td><td class="num">0.0%</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">-</td></tr><tr><th scope="row">2020-04</th><td class="num">3</td><td class="num">1</td><td class="num">0.7%</td><td class="num">846.00</td><td class="num">846.00</td><td class="num">846.00</td><td class="num">846.00</td></tr><tr><th scope="row">2020-05</th><td class="num">2</td><td class="num">1</td><td class="num">0.7%</td><td class="num">638.00</td><td class="num">638.00</td><td class="num">638.00</td><td class="num">638.00</td></tr><tr><th scope="row">2020-06</th><td class="num">3</td><td class="num">2</td><td class="num">1.3%</td><td class="num">103.00</td><td class="num">51.50</td><td class="num">4.00</td><td class="num">99.00</td></tr><tr><th scope="row">2020-07</th><td class="num">1</td><td class="num">0</td><td class="num">0.0%</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">-</td></tr><tr><th scope="row">2020-08</th><td class="num">3</td><td class="num">2</td><td class="num">1.3%</td><td class="num">364.00</td><td class="num">182.00</td><td class="num">124.00</td><td class="num">240.00</td></tr><tr><th scope="row">2020-09</th><td class="num">2</td><td class="num">1</td><td class="num">0.7%</td><td class="num">324.00</td><td class="num">324.00</td><td class="num">324.00</td><td class="num">324.00</td></tr><tr><th scope="row">2020-10</th><td class="num">2</td><td class="num">1</td><td class="num">0.7%</td><td class="num">730.00</td><td class="num">730.00</td><td class="num">730.00</td><td class="num">730.00</td></tr><tr><th scope="row">2020-11</th><td class="num">1</td><td class="num">0</td><td class="num">0.0%</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">-</td></tr><tr><th scope="row">2020-12</th><td class="num">3</td><td class="num">2</td><td class="num">1.3%</td><td class="num">1,771</td><td class="num">885.50</td><td class="num">795.00</td><td class="num">976.00</td></tr><tr><th scope="row">2021-01</th><td class="num">1</td><td class="num">1</td><td class="num">0.7%</td><td class="num">370.00</td><td class="num">370.00</td><td class="num">370.00</td><td class="num">370.00</td></tr><tr><th scope="row">2021-02</th><td class="num">3</td><td class="num">2</td><td class="num">1.3%</td><td class="num">1,103</td><td class="num">551.50</td><td class="num">283.00</td><td class="num">820.00</td></tr><tr><th scope="row">2021-03</th><td class="num">1</td><td class="num">0</td><td class="num">0.0%</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">-</td></tr><tr><th scope="row">2021-04</th><td class="num">2</td><td class="num">1</td><td class="num">0.7%</td><td class="num">125.00</td><td class="num">125.00</td><td class="num">125.00</td><td class="num">125.00</td></tr><tr><th scope="row">2021-05</th><td class="num">3</td><td class="num">1</td><td class="num">0.7%</td><td class="num">811.00</td><td class="num">811.00</td><td class="num">811.00</td><td class="num">811.00</td></tr><tr><th scope="row">2021-06</th><td class="num">1</td><td class="num">1</td><td class="num">0.7%</td><td class="num">668.00</td><td class="num">668.00</td><td class="num">668.00</td><td class="num">668.00</td></tr><tr><th scope="row">2021-08</th><td class="num">2</td><td class="num">1</td><td class="num">0.7%</td><td class="num">9.00</td><td class="num">9.00</td><td class="num">9.00</td><td class="num">9.00</td></tr><tr><th scope="row">2021-09</th><td class="num">2</td><td class="num">1</td><td class="num">0.7%</td><td class="num">683.00</td><td class="num">683.00</td><td class="num">683.00</td><td class="num">683.00</td></tr><tr><th scope="row">2021-10</th><td class="num">1</td><td class="num">0</td><td class="num">0.0%</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">-</td></tr><tr><th scope="row">2021-11</th><td class="num">1</td><td class="num">1</td><td class="num">0.7%</td><td class="num">812.00</td><td class="num">812.00</td><td class="num">812.00</td><td class="num">812.00</td></tr><tr><th scope="row">2022-02</th><td class="num">1</td><td class="num">1</td><td class="num">0.7%</td><td class="num">297.00</td><td class="num">297.00</td><td class="num">297.00</td><td class="num">297.00</td></tr><tr><th scope="row">2022-03</th><td class="num">2</td><td class="num">0</td><td class="num">0.0%</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">-</td></tr><tr><th scope="row">2022-04</th><td class="num">1</td><td class="num">1</td><td class="num">0.7%</td><td class="num">675.00</td><td class="num">675.00</td><td class="num">675.00</td><td class="num">675.00</td></tr><tr><th scope="row">2022-05</th><td class="num">6</td><td class="num">2</td><td class="num">1.3%</td><td class="num">1,304</td><td class="num">652.00</td><td class="num">455.00</td><td class="num">849.00</td></tr><tr><th scope="row">2022-06</th><td class="num">2</td><td class="num">1</td><td class="num">0.7%</td><td class="num">493.00</td><td class="num">493.00</td><td class="num">493.00</td><td class="num">493.00</td></tr><tr><th scope="row">2022-07</th><td class="num">2</td><td class="num">1</td><td class="num">0.7%</td><td class="num">167.00</td><td class="num">167.00</td><td class="num">167.00</td><td class="num">167.00</td></tr><tr><th scope="row">2022-08</th><td class="num">1</td><td class="num">1</td><td class="num">0.7%</td><td class="num">756.00</td><td class="num">756.00</td><td class="num">756.00</td><td class="num">756.00</td></tr><tr><th scope="row">2022-09</th><td class="num">3</td><td class="num">1</td><td class="num">0.7%</td><td class="num">83.00</td><td class="num">83.00</td><td class="num">83.00</td><td class="num">83.00</td></tr><tr><th scope="row">2022-10</th><td class="num">5</td><td class="num">3</td><td class="num">2.0%</td><td class="num">1,034</td><td class="num">344.67</td><td class="num">132.00</td><td class="num">505.00</td></tr><tr><th scope="row">2022-11</th><td class="num">4</td><td class="num">1</td><td class="num">0.7%</td><td class="num">882.00</td><td class="num">882.00</td><td class="num">882.00</td><td class="num">882.00</td></tr><tr><th scope="row">2022-12</th><td class="num">3</td><td class="num">1</td><td class="num">0.7%</td><td class="num">485.00</td><td class="num">485.00</td><td class="num">485.00</td><td class="num">485.00</td></tr><tr><th scope="row">2023-03</th><td class="num">3</td><td class="num">1</td><td class="num">0.7%</td><td class="num">456.00</td><td class="num">456.00</td><td class="num">456.00</td><td class="num">456.00</td></tr><tr><th scope="row">2023-04</th><td class="num">4</td><td class="num">2</td><td class="num">1.3%</td><td class="num">1,371</td><td class="num">685.50</td><td class="num">637.00</td><td class="num">734.00</td></tr><tr><th scope="row">2023-05</th><td class="num">8</td><td class="num">2</td><td class="num">1.3%</td><td class="num">1,600</td><td class="num">800.00</td><td class="num">677.00</td><td class="num">923.00</td></tr><tr><th scope="row">2023-06</th><td class="num">6</td><td class="num">4</td><td class="num">2.7%</td><td class="num">2,317</td><td class="num">579.25</td><td class="num">144.00</td><td class="num">955.00</td></tr><tr><th scope="row">2023-07</th><td class="num">5</td><td class="num">3</td><td class="num">2.0%</td><td class="num">1,866</td><td class="num">622.00</td><td class="num">481.00</td><td class="num">872.00</td></tr><tr><th scope="row">2023-08</th><td class="num">2</td><td class="num">2</td><td class="num">1.3%</td><td class="num">925.00</td><td class="num">462.50</td><td class="num">332.00</td><td class="num">593.00</td></tr><tr><th scope="row">2023-09</th><td class="num">3</td><td class="num">0</td><td class="num">0.0%</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">-</td></tr><tr><th scope="row">2023-10</th><td class="num">5</td><td class="num">1</td><td class="num">0.7%</td><td class="num">383.00</td><td class="num">383.00</td><td class="num">383.00</td><td class="num">383.00</td></tr><tr><th scope="row">2023-11</th><td class="num">4</td><td class="num">3</td><td class="num">2.0%</td><td class="num">1,425</td><td class="num">475.00</td><td class="num">64.00</td><td class="num">712.00</td></tr><tr><th scope="row">2023-12</th><td class="num">5</td><td class="num">0</td><td class="num">0.0%</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">-</td></tr><tr><th scope="row">2024-01</th><td class="num">7</td><td class="num">4</td><td class="num">2.7%</td><td class="num">1,670</td><td class="num">417.50</td><td class="num">39.00</td><td class="num">632.00</td></tr><tr><th scope="row">2024-02</th><td class="num">4</td><td class="num">1</td><td class="num">0.7%</td><td class="num">352.00</td><td class="num">352.00</td><td class="num">352.00</td><td class="num">352.00</td></tr><tr><th scope="row">2024-03</th><td class="num">4</td><td class="num">3</td><td class="num">2.0%</td><td class="num">1,538</td><td class="num">512.67</td><td class="num">284.00</td><td class="num">824.00</td></tr><tr><th scope="row">2024-04</th><td class="num">2</td><td class="num">1</td><td class="num">0.7%</td><td class="num">150.00</td><td class="num">150.00</td><td class="num">150.00</td><td class="num">150.00</td></tr><tr><th scope="row">2024-05</th><td class="num">3</td><td class="num">0</td><td class="num">0.0%</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">-</td></tr><tr><th scope="row">2024-06</th><td class="num">5</td><td class="num">3</td><td class="num">2.0%</td><td class="num">1,983</td><td class="num">661.00</td><td class="num">369.00</td><td class="num">959.00</td></tr><tr><th scope="row">2024-07</th><td class="num">9</td><td class="num">4</td><td class="num">2.7%</td><td class="num">2,475</td><td class="num">618.75</td><td class="num">28.00</td><td class="num">903.00</td></tr><tr><th scope="row">2024-08</th><td class="num">4</td><td class="num">1</td><td class="num">0.7%</td><td class="num">844.00</td><td class="num">844.00</td><td class="num">844.00</td><td class="num">844.00</td></tr><tr><th scope="row">2024-09</th><td class="num">6</td><td class="num">2</td><td class="num">1.3%</td><td class="num">825.00</td><td class="num">412.50</td><td class="num">360.00</td><td class="num">465.00</td></tr><tr><th scope="row">2024-10</th><td class="num">2</td><td class="num">2</td><td class="num">1.3%</td><td class="num">1,280</td><td class="num">640.00</td><td class="num">395.00</td><td class="num">885.00</td></tr><tr><th scope="row">2024-11</th><td class="num">5</td><td class="num">1</td><td class="num">0.7%</td><td class="num">404.00</td><td class="num">404.00</td><td class="num">404.00</td><td class="num">404.00</td></tr><tr><th scope="row">2024-12</th><td class="num">4</td><td class="num">1</td><td class="num">0.7%</td><td class="num">550.00</td><td class="num">550.00</td><td class="num">550.00</td><td class="num">550.00</td></tr><tr><th scope="row">2025-01</th><td class="num">6</td><td class="num">2</td><td class="num">1.3%</td><td class="num">1,467</td><td class="num">733.50</td><td class="num">572.00</td><td class="num">895.00</td></tr><tr><th scope="row">2025-02</th><td class="num">7</td><td class="num">2</td><td class="num">1.3%</td><td class="num">1,347</td><td class="num">673.50</td><td class="num">641.00</td><td class="num">706.00</td></tr><tr><th scope="row">2025-03</th><td class="num">2</td><td class="num">1</td><td class="num">0.7%</td><td class="num">244.00</td><td class="num">244.00</td><td class="num">244.00</td><td class="num">244.00</td></tr><tr><th scope="row">2025-04</th><td class="num">4</td><td class="num">1</td><td class="num">0.7%</td><td class="num">648.00</td><td class="num">648.00</td><td class="num">648.00</td><td class="num">648.00</td></tr><tr><th scope="row">2025-05</th><td class="num">5</td><td class="num">1</td><td class="num">0.7%</td><td class="num">494.00</td><td class="num">494.00</td><td class="num">494.00</td><td class="num">494.00</td></tr><tr><th scope="row">2025-06</th><td class="num">5</td><td class="num">0</td><td class="num">0.0%</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">-</td></tr><tr><th scope="row">2025-07</th><td class="num">3</td><td class="num">0</td><td class="num">0.0%</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">-</td></tr><tr><th scope="row">2025-08</th><td class="num">6</td><td class="num">2</td><td class="num">1.3%</td><td class="num">260.00</td><td class="num">130.00</td><td class="num">95.00</td><td class="num">165.00</td></tr><tr><th scope="row">2025-09</th><td class="num">11</td><td class="num">6</td><td class="num">4.0%</td><td class="num">3,031</td><td class="num">505.17</td><td class="num">125.00</td><td class="num">955.00</td></tr><tr><th scope="row">2025-10</th><td class="num">11</td><td class="num">3</td><td class="num">2.0%</td><td class="num">1,700</td><td class="num">566.67</td><td class="num">373.00</td><td class="num">827.00</td></tr><tr><th scope="row">2025-11</th><td class="num">12</td><td class="num">5</td><td class="num">3.3%</td><td class="num">1,568</td><td class="num">313.60</td><td class="num">76.00</td><td class="num">522.00</td></tr><tr><th scope="row">2025-12</th><td class="num">8</td><td class="num">4</td><td class="num">2.7%</td><td class="num">2,288</td><td class="num">572.00</td><td class="num">302.00</td><td class="num">679.00</td></tr><tr><th scope="row">2026-01</th><td class="num">3</td><td class="num">1</td><td class="num">0.7%</td><td class="num">944.00</td><td class="num">944.00</td><td class="num">944.00</td><td class="num">944.00</td></tr><tr><th scope="row">2026-02</th><td class="num">9</td><td class="num">2</td><td class="num">1.3%</td><td class="num">1,600</td><td class="num">800.00</td><td class="num">754.00</td><td class="num">846.00</td></tr><tr><th scope="row">2026-03</th><td class="num">11</td><td class="num">9</td><td class="num">6.0%</td><td class="num">5,953</td><td class="num">661.44</td><td class="num">263.00</td><td class="num">961.00</td></tr><tr><th scope="row">2026-04</th><td class="num">15</td><td class="num">5</td><td class="num">3.3%</td><td class="num">1,964</td><td class="num">392.80</td><td class="num">134.00</td><td class="num">643.00</td></tr><tr><th scope="row">2026-05</th><td class="num">11</td><td class="num">3</td><td class="num">2.0%</td><td class="num">1,760</td><td class="num">586.67</td><td class="num">505.00</td><td class="num">710.00</td></tr><tr><th scope="row">2026-06</th><td class="num">7</td><td class="num">4</td><td class="num">2.7%</td><td class="num">1,872</td><td class="num">468.00</td><td class="num">43.00</td><td class="num">760.00</td></tr><tr><th scope="row">2026-07</th><td class="num">20</td><td class="num">10</td><td class="num">6.7%</td><td class="num">4,379</td><td class="num">437.90</td><td class="num">16.00</td><td class="num">941.00</td></tr><tr><th scope="row">2026-08</th><td class="num">14</td><td class="num">9</td><td class="num">6.0%</td><td class="num">4,151</td><td class="num">461.22</td><td class="num">95.00</td><td class="num">898.00</td></tr><tr><th scope="row">2026-09</th><td class="num">6</td><td class="num">1</td><td class="num">0.7%</td><td class="num">107.00</td><td class="num">107.00</td><td class="num">107.00</td><td class="num">107.00</td></tr>
   </tbody></table></div></details>
@@ -1502,8 +1548,87 @@ h3.rcard-title,h4.rcard-title{font-family:var(--f-body)}
   // The number and the category of the chosen dimension: a numeric page crosses its own
   // numbers with a category, a category page its own values with a numeric column.
   const sides = (d) => (D.histograms ? { num: D.name, of: d.display } : { num: d.display, of: D.name });
-  const MEASURES = { mean: 'Mean and median', sum: 'Total', count: 'Number of values' };
+  const MEASURES = { mean: 'Mean & median', sum: 'Total', count: 'Count' };
+  const HEADINGS = {
+    mean: (num, of) => 'Mean & median of ' + num + ' by ' + of,
+    sum: (num, of) => 'Total ' + num + ' by ' + of,
+    count: (num, of) => 'Count of ' + num + ' by ' + of,
+  };
   const say = (selector, text) => { const el = scope.querySelector(selector); if (el) el.textContent = text; };
+  // Normalized Gini concentration (0 to 1) plus top share and 80/20 count across named groups.
+  const concentration = (groups, key) => {
+    const vals = groups.filter((g) => g.kind === 'value' && g[key] != null && Number.isFinite(g[key]));
+    const k = vals.length;
+    if (k < 2) return { gini: null, negative: false, k, top: null, pareto: null, total: 0 };
+    if (vals.some((g) => g[key] < 0)) {
+      const total = vals.reduce((s, g) => s + g[key], 0);
+      const top = vals.slice().sort((a, b) => b[key] - a[key])[0];
+      return { gini: null, negative: true, k, top, pareto: null, total };
+    }
+    const sorted = vals.slice().sort((a, b) => a[key] - b[key]);
+    const total = sorted.reduce((s, g) => s + g[key], 0);
+    if (total <= 0) return { gini: null, negative: false, k, top: null, pareto: null, total };
+    let weighted = 0;
+    for (let i = 0; i < k; i += 1) weighted += (2 * (i + 1) - k - 1) * sorted[i][key];
+    const raw = weighted / (k * total);
+    const gini = Math.min(1, Math.max(0, (raw * k) / (k - 1)));
+    const top = sorted[k - 1];
+    let acc = 0;
+    let pareto = 0;
+    for (let i = k - 1; i >= 0; i -= 1) {
+      acc += sorted[i][key];
+      pareto += 1;
+      if (acc >= 0.8 * total) break;
+    }
+    return { gini, negative: false, k, top, pareto, total };
+  };
+  const updateCatStat = () => {
+    const d = dim();
+    const metric = cat.metric;
+    const statEl = scope.querySelector('[data-cat-stat]');
+    const extraEl = scope.querySelector('[data-cat-extra]');
+    const infoBtn = scope.querySelector('[data-cat-info]');
+    const noteEl = scope.querySelector('[data-cat-note]');
+    if (!statEl) return;
+    let tip = '';
+    if (metric === 'mean') {
+      const eta = d.eta == null ? '-' : (d.eta * 100).toFixed(1) + '%';
+      const eps = d.epsilon == null ? '-' : (d.epsilon * 100).toFixed(1) + '%';
+      statEl.textContent = 'Variance explained ';
+      const b = document.createElement('b');
+      b.textContent = eta;
+      statEl.appendChild(b);
+      if (extraEl) { extraEl.hidden = true; extraEl.textContent = ''; }
+      tip = 'Share of individual values\' variance explained by differences between group means (eta²). Corrected for the number of groups (epsilon²): ' + eps + '.';
+    } else {
+      const key = metric === 'sum' ? 'sum' : 'count';
+      const stats = concentration(d.groups, key);
+      statEl.textContent = 'Gini ';
+      const b = document.createElement('b');
+      b.textContent = stats.gini == null ? (stats.negative ? 'n/a' : '-') : (stats.gini * 100).toFixed(1) + '%';
+      statEl.appendChild(b);
+      if (extraEl) {
+        extraEl.textContent = '';
+        if (stats.negative) {
+          extraEl.textContent = '· negative totals';
+          extraEl.hidden = false;
+        } else if (stats.top && stats.total > 0) {
+          extraEl.appendChild(document.createTextNode('· Top 1: '));
+          const code = document.createElement('code');
+          code.textContent = stats.top.label;
+          extraEl.appendChild(code);
+          extraEl.appendChild(document.createTextNode(' (' + pct(stats.top[key], stats.total) + ') · 80% in ' + stats.pareto + ' of ' + stats.k));
+          extraEl.hidden = false;
+        } else {
+          extraEl.hidden = true;
+        }
+      }
+      const label = metric === 'sum' ? 'Total' : 'Count';
+      tip = 'Normalized Gini concentration across the ' + stats.k + ' categories on ' + label + ' (0% = equal across groups, 100% = all in one group).';
+    }
+    if (infoBtn) infoBtn.title = tip;
+    if (noteEl) noteEl.textContent = tip;
+  };
   // The colors of a dimension: its values by count, the largest first, each with its own.
   const shades = (c) => [c.a, c.b, c.c, c.d, c.e, c.f, c.g, c.h, c.i, c.j, ...c.more];
   const ranking = (d, c) => {
@@ -1534,8 +1659,8 @@ h3.rcard-title,h4.rcard-title{font-family:var(--f-body)}
       : v));
     const tone = (color) => (colored ? c.text2 : color);
     const { num, of } = sides(d);
-    say('[data-cat-bar-title]', MEASURES[metric] + ' of ' + num + ' by ' + of);
-    say('[data-cat-other]', d.display);
+    say('[data-cat-bar-title]', HEADINGS[metric](num, of));
+    updateCatStat();
     return {
       ...base(c),
       grid: { ...BAR_GRID, top: 40, bottom: fit.grid.bottom },
@@ -1736,8 +1861,25 @@ h3.rcard-title,h4.rcard-title{font-family:var(--f-body)}
     }
     const d = scope.querySelector('[data-cat-dim]');
     const m = scope.querySelector('[data-cat-metric]');
-    if (d) d.addEventListener('change', (e) => { cat.idx = Number(e.target.value); cat.hidden = new Set(); if (bar) bar.draw(); if (dist) dist.draw(); });
-    if (m) m.addEventListener('change', (e) => { cat.metric = e.target.value; if (bar) bar.draw(); if (dist) dist.draw(); });
+    const infoBtn = scope.querySelector('[data-cat-info]');
+    const noteEl = scope.querySelector('[data-cat-note]');
+    if (d) d.addEventListener('change', (e) => { cat.idx = Number(e.target.value); cat.hidden = new Set(); if (bar) bar.draw(); if (dist) dist.draw(); else updateCatStat(); });
+    if (m) m.querySelectorAll('button[data-metric]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        cat.metric = btn.dataset.metric;
+        m.querySelectorAll('button[data-metric]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+        if (bar) bar.draw();
+        if (dist) dist.draw();
+        else updateCatStat();
+      });
+    });
+    if (infoBtn && noteEl) {
+      infoBtn.addEventListener('click', () => {
+        const open = noteEl.hidden;
+        noteEl.hidden = !open;
+        infoBtn.setAttribute('aria-expanded', String(open));
+      });
+    }
     pressToggle('[data-cat-ylog]', cat, 'ylog', () => { if (bar) bar.draw(); if (dist) dist.draw(); });
     // The order changes the bars only: the slider then shows the first of them again.
     pressToggle('[data-cat-sort]', cat, 'sort', () => { if (bar) bar.draw(); });

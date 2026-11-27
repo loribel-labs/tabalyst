@@ -39,6 +39,7 @@ ENABLED_LOTS: set[str] = {
     "0",  # lot 0: baseline invariants (pure arithmetic already present)
     "1",  # lot 1: planner & features (FEATURES precedence, value_direction)
     "2",  # lot 2: JSON deductions (DatasetRelations, format_revision 8)
+    "3",  # lot 3: passive HTML rendering (12 / Relationships)
 }
 
 F = TypeVar("F", bound=Callable[..., object])
@@ -668,18 +669,153 @@ def test_relations_when_analyses_is_none_or_disabled(tmp_path: Path) -> None:
 
 
 @contract("3")
-def test_html_renders_passively_from_stored_relations_without_recomputing() -> None:
+def test_html_renders_passively_from_stored_relations_without_recomputing(
+    tmp_path: Path,
+) -> None:
     """render_report reads dataset.relations directly and performs zero graph/score computation."""
-    _to_implement("3")
+    from tabalyst.reporting import render_report
+
+    rows = [
+        f"{'Mr' if i % 2 == 0 else 'Ms'},{'Male' if i % 2 == 0 else 'Female'}"
+        for i in range(120)
+    ]
+    _, profile = _build_profile_with_deep(
+        tmp_path,
+        "title,gender",
+        rows,
+        requests=[
+            AnalysisRequest("category_crosstab", field="title", partner="gender", feature="value")
+        ],
+    )
+    rel = profile.report.datasets[0].relations
+    assert rel is not None and len(rel.categorical) == 1
+
+    # Tamper stored relations (demote to secondary with custom reason) and drop analyses:
+    # the HTML must reflect the stored JSON verbatim without recomputing from analyses.
+    tampered_cat = rel.categorical[0].model_copy(
+        update={
+            "tier": "secondary",
+            "tier_reasons": ["low_lift"],
+            "lift": 0.005,
+        }
+    )
+    tampered_rel = rel.model_copy(
+        update={
+            "summary": rel.summary.model_copy(
+                update={"primary_count": 0, "secondary_count": 1}
+            ),
+            "categorical": [tampered_cat],
+        }
+    )
+    tampered_ds = profile.report.datasets[0].model_copy(update={"relations": tampered_rel})
+    tampered_profile = profile.model_copy(
+        update={
+            "analyses": None,
+            "report": profile.report.model_copy(update={"datasets": [tampered_ds]}),
+        }
+    )
+
+    html = render_report(tampered_profile)
+    section = html.split('id="relationships"')[1].split("</section>")[0]
+    assert 'class="rel-card"' not in section
+    assert '<details class="rel-secondary">' in section
+    assert "Low lift (&lt; 2 pp)" in section
+    assert "+0.5 pp" in section
 
 
 @contract("3")
-def test_html_separates_primary_blocks_from_collapsed_secondary_details() -> None:
+def test_html_separates_primary_blocks_from_collapsed_secondary_details(
+    tmp_path: Path,
+) -> None:
     """12 / Relationships renders summary strip, primary cards, collapsed <details> for secondary, and non-causality note."""
-    _to_implement("3")
+    from tabalyst.reporting import DISPLAY_LIMITS, render_report
+
+    prefixes = ["H1A", "M5V", "V6B", "T2P"]
+    rows = []
+    for i in range(320):
+        title = ("Mr", "Ms", "Dr", "Mx")[i % 4]
+        gender = ("Male", "Female", "Other", "Neutral")[i % 4]
+        postal = f"{prefixes[i % 4]}-{100 + (i % 40):03d}"
+        rows.append(f"{title},{gender},{postal},{i % 10},{2 * (i % 10)}")
+    _, profile = _build_profile_with_deep(
+        tmp_path,
+        "title,gender,postal_code,x,y",
+        rows,
+        requests=[
+            AnalysisRequest("category_crosstab", field="title", partner="gender", feature="value"),
+            AnalysisRequest("category_crosstab", field="title", partner="postal_code", feature="prefix"),
+            AnalysisRequest("category_crosstab", field="gender", partner="postal_code", feature="prefix"),
+            AnalysisRequest("pearson_correlation", field="x", partner="y"),
+        ],
+    )
+    rel = profile.report.datasets[0].relations
+    assert rel is not None
+    assert rel.summary.equivalence_class_count == 1
+    assert rel.summary.primary_count >= 2
+    assert rel.summary.secondary_count >= 1
+
+    html = render_report(profile)
+    section = html.split('id="relationships"')[1].split("</section>")[0]
+    assert "1-1 value equivalences" in section
+    assert "Primary relationships" in section
+    assert "Correlations between numeric columns" in section
+    assert "do not imply causality or domain validity" in section
+    assert 'class="rel-card"' in section
+    assert '<details class="rel-secondary">' in section
+    assert '<details class="rel-secondary" open' not in section
+
+    secondary_block = section.split('<details class="rel-secondary">')[1].split("</details>")[0]
+    assert "rel-sec-table" in secondary_block
+    assert "rel-grid" not in secondary_block
+
+    # Verify primary cards cap at DISPLAY_LIMITS["relations"].
+    primary_item = next(c for c in rel.categorical if c.tier == "primary")
+    many_primary = [
+        primary_item.model_copy(update={"id": f"{primary_item.id}:{idx}"})
+        for idx in range(DISPLAY_LIMITS["relations"] + 3)
+    ]
+    capped_rel = rel.model_copy(
+        update={
+            "summary": rel.summary.model_copy(
+                update={
+                    "primary_count": len(many_primary),
+                    "secondary_count": 0,
+                    "categorical_count": len(many_primary),
+                }
+            ),
+            "categorical": many_primary,
+        }
+    )
+    capped_ds = profile.report.datasets[0].model_copy(update={"relations": capped_rel})
+    capped_profile = profile.model_copy(
+        update={"report": profile.report.model_copy(update={"datasets": [capped_ds]})}
+    )
+    capped_html = render_report(capped_profile)
+    capped_section = capped_html.split('id="relationships"')[1].split("</section>")[0]
+    assert capped_section.count('<article class="rel-card">') == DISPLAY_LIMITS["relations"]
+    assert (
+        f"Showing detailed matrices for the first {DISPLAY_LIMITS['relations']} of {len(many_primary)} primary relationships"
+        in capped_section
+    )
 
 
 @contract("3")
-def test_html_omits_relationships_section_when_relations_is_none() -> None:
-    """Older revision <= 6 documents with relations=None omit #relationships instead of recomputing."""
-    _to_implement("3")
+def test_html_omits_relationships_section_when_relations_is_none(tmp_path: Path) -> None:
+    """Older revision <= 7 documents with relations=None omit #relationships instead of recomputing."""
+    from tabalyst.reporting import render_report
+
+    rows = [
+        f"{'Mr' if i % 2 == 0 else 'Ms'},{'Male' if i % 2 == 0 else 'Female'}"
+        for i in range(120)
+    ]
+    _, profile = _build_profile_with_deep(tmp_path, "title,gender", rows)
+    assert profile.analyses is not None
+
+    ds_no_rel = profile.report.datasets[0].model_copy(update={"relations": None})
+    older_profile = profile.model_copy(
+        update={"report": profile.report.model_copy(update={"datasets": [ds_no_rel]})}
+    )
+
+    html = render_report(older_profile)
+    assert 'id="relationships"' not in html
+    assert ">Relationships<" not in html

@@ -81,3 +81,12 @@ regression is `tests/browser/report.cjs` (four sizes, both themes, keyboard, tou
 | O-20 | Colours of Issues and new families | Decided: Error red, Issue orange, Info blue; contrasts and keyboard checked by `report.cjs` |
 | O-21 | Performance budget | Measured in lot R11 (see `docs/dev/releases/0.7.0.md`); no threshold proposed |
 | Others | O-01 to O-04, O-07 to O-10, O-14, O-18, O-19, O-22 | Not re-examined in R11; to confirm with the maintainer |
+
+## Relationships conformance (Report revision 8)
+
+The `12 / Relationships` section and `report.datasets[].relations` are governed by the contract
+`docs/dev/report/relationships.md` and ADR `2026-11-24-relationships-json-first-and-ranking` (amending
+`O41`, `O45`, `O51` in `docs/dev/scan/design.md`). All four implementation lots are verified by
+`tests/report/test_relationships_contract.py` (`ENABLED_LOTS = {"0", "1", "2", "3"}`),
+`tests/scan/test_contract_relations.py`, `tests/scan/test_report_relationships_html.py`, and
+`tests/browser/report.cjs`.

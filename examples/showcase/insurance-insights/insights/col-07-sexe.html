@@ -170,6 +170,7 @@ h1 .ext{font-weight:400;color:var(--text-3)}
 .gen time{font:400 12px/1 var(--f-mono);color:var(--text-3)}
 
 .content{padding:28px 0 64px;display:flex;flex-direction:column;gap:24px}
+[data-ins-scope]{display:flex;flex-direction:column;gap:24px;min-width:0}
 .panel{background:var(--g-panel);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--hl);padding:22px 24px 24px;scroll-margin-top:16px;min-width:0}
 .phead{display:flex;align-items:flex-start;gap:16px;justify-content:space-between}
 .phead .eyebrow{margin-bottom:10px}
@@ -411,7 +412,7 @@ tr.dx[hidden]{display:none}
   .side,.collapse,.toolbar,.more,.copy,.skip{display:none!important}
   .pbody[hidden]{display:block!important}
   .panel{break-inside:auto;border:0;padding:0;box-shadow:none}
-  .content{gap:28px}
+  .content,[data-ins-scope]{gap:28px}
   .rcard,.metric,.focus,tr{break-inside:avoid}
   .focus{clip-path:none}
   .tscroll{overflow:visible;max-height:none;border:0}
@@ -602,16 +603,29 @@ td.ex .tip.show{display:block}
 .periods .tscroll{max-height:320px;overflow:auto;margin-top:10px}
 .periods td.bar{width:60%}
 .periods td.bar span{display:block;height:6px;border-radius:3px;background:var(--d2)}
-/* ---- relationships (lot 8b) ---- */
-.rel{margin:10px 0 4px}
-.rel-more,.rel-mirror{margin:12px 0;border:1px solid var(--line);border-radius:var(--r-sm);padding:8px 12px}
-.rel-more>summary,.rel-mirror>summary{cursor:pointer;font-size:13px;color:var(--text-2)}
-.rel-more[open]>summary,.rel-mirror[open]>summary{margin-bottom:10px}
-.rel-sum{margin:0 0 12px;font-size:13px;max-width:80ch}
-.subh2{font:600 13px/1.3 var(--f-display);margin:20px 0 6px;color:var(--text)}
+/* ---- relationships (passive JSON-first) ---- */
+.rel-eq{margin:14px 0 6px;border:1px solid var(--line);border-radius:var(--r-sm);padding:10px 14px;background:var(--s1);font-size:13px}
+.rel-eq-h{margin:0 0 6px}
+.rel-eq ul{margin:0;padding-left:18px;display:grid;gap:4px}
+.rel-card{border:1px solid var(--line);border-radius:var(--r-md);background:var(--g-card);box-shadow:var(--hl);padding:12px 16px;margin-top:var(--joint);min-width:0}
+.rel-card-h{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin-bottom:8px}
+.rel-card-title{font:600 14px/1.35 var(--f-display);margin:0;min-width:0;overflow-wrap:anywhere}
+.rel-badges{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center}
+.rel-stats{display:flex;flex-wrap:wrap;gap:8px 20px;margin:0 0 10px;padding:8px 12px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--s1);font-size:12.5px}
+.rel-stats>div{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 6px}
+.rel-stats dt{font:500 11px/1 var(--f-mono);text-transform:uppercase;letter-spacing:.04em;color:var(--text-3)}
+.rel-stats dd{margin:0;color:var(--text)}
+.rel-stats div.attn dd b{color:var(--attn-text)}
+.rel-pri-table{margin-bottom:4px}
+.rel-sub{margin:8px 0 0;border:1px solid var(--line);border-radius:var(--r-sm);padding:6px 12px;font-size:12.5px}
+.rel-sub>summary{cursor:pointer;color:var(--text-2);font-weight:500}
+.rel-sub[open]>summary{margin-bottom:8px}
+.rel-secondary{margin:16px 0 8px;border:1px solid var(--line);border-radius:var(--r-sm);padding:10px 14px}
+.rel-secondary>summary{cursor:pointer;font-size:13.5px;font-weight:600;color:var(--text)}
+.rel-secondary[open]>summary{margin-bottom:10px}
+.rel-reasons{display:inline-flex;flex-wrap:wrap;gap:4px}
+.subh2{font:600 13px/1.3 var(--f-display);margin:16px 0 6px;color:var(--text)}
 .subh2 .n{font-weight:400;color:var(--text-3);margin-left:6px}
-.rel>.metrics{margin-bottom:14px}
-.rel-more>.metrics{margin-bottom:14px}
 .rel-grid td.rel-c{background:color-mix(in srgb,var(--d2) calc(var(--w,0)*45%),transparent);vertical-align:top}
 .rel-grid td.rel-c b{display:block;font-weight:600;color:var(--text)}
 .rel-grid td.rel-c small{display:block;font-size:11px;color:var(--text-2)}
@@ -1066,10 +1080,42 @@ h3.rcard-title,h4.rcard-title{font-family:var(--f-body)}
 .ins-facts{display:flex;flex-wrap:wrap;gap:6px 8px;margin:14px 0 0}
 .ins-facts .chip b{font-family:var(--f-mono);font-weight:500;margin-left:4px;color:var(--text)}
 .ins-more{margin:10px 0 0}
+.chart-msg+.ins-cat-table{margin-top:20px}
 .ins-more>summary{cursor:pointer;font-size:13.5px;font-weight:500;color:var(--text);padding:6px 0}
 .ins-more>summary .n{margin-left:8px;font-weight:400;color:var(--text-3)}
+.ins-more-desc{display:block;margin:4px 0 0;font-weight:400;font-size:12.5px;color:var(--text-3);line-height:1.5}
+.ins-cat-table .tscroll{margin-top:8px}
 .chart-tools .btn[aria-pressed="true"]{background:var(--s3);color:var(--text)}
-@media (max-width:900px){.ins-two{grid-template-columns:1fr}}
+.cat-controls{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:12px 16px;margin:14px 0 14px;width:calc((100% - 16px) / 2);max-width:100%}
+.cat-controls[hidden]{display:none}
+.cat-field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.cat-label{font-size:12.5px;color:var(--text-2)}
+.cat-select-wrap{position:relative;width:100%}
+.cat-select-wrap select{width:100%;appearance:none;-webkit-appearance:none;font:inherit;color:var(--text);background:var(--s1);border:1px solid var(--line-strong);border-radius:var(--r-sm);padding:7px 34px 7px 12px;min-height:38px;cursor:pointer}
+.cat-chevron{position:absolute;right:12px;top:50%;transform:translateY(-50%);width:14px;height:14px;pointer-events:none;color:var(--text-2)}
+.cat-field-measure{width:100%}
+.cat-field-measure .seg{display:flex;width:100%;min-height:38px;align-items:center}
+.cat-field-measure .seg button{flex:1 0 auto;min-height:32px;padding:0 12px;cursor:pointer;white-space:nowrap}
+.cat-stat{display:inline-flex;flex-wrap:wrap;align-items:center;align-self:center;gap:4px 8px;font-size:13px;color:var(--text-2);min-width:0}
+.cat-stat b{font-family:var(--f-mono);font-weight:600;color:var(--text)}
+.cat-stat-extra{font-size:12.5px;color:var(--text-2)}
+.cat-stat-extra code{font-family:var(--f-mono);font-size:12px}
+.cat-info{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:999px;border:1px solid var(--line-strong);background:none;color:var(--text-3);font:600 11px/1 var(--f-body);cursor:pointer;padding:0}
+.cat-info:hover,.cat-info[aria-expanded="true"]{color:var(--text);border-color:var(--text-2);background:var(--s3)}
+.cat-note{grid-column:1 / -1;margin:0;padding:8px 12px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--s1)}
+.cat-note[hidden]{display:none}
+.cat-actions{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%}
+.cat-actions .btn{display:inline-flex;align-items:center;gap:7px;min-height:36px}
+.cat-actions .btn svg{width:14px;height:14px;flex:0 0 auto}
+.cat-actions .btn[aria-pressed="true"]{background:var(--s3);color:var(--text);border-color:var(--line-strong)}
+.switch-btn{display:inline-flex;align-items:center;gap:8px;border:0;background:none;padding:4px 0;font:500 12.5px/1 var(--f-body);color:var(--text-2);cursor:pointer;white-space:nowrap}
+.switch-btn:hover,.switch-btn[aria-pressed="true"]{color:var(--text)}
+.switch-track{position:relative;display:inline-block;width:36px;height:20px;border-radius:999px;background:var(--s3);border:1px solid var(--line-strong);transition:background .15s,border-color .15s}
+.switch-thumb{position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:999px;background:var(--text-3);transition:transform .15s,background .15s}
+.switch-btn[aria-pressed="true"] .switch-track{background:var(--accent);border-color:var(--accent)}
+.switch-btn[aria-pressed="true"] .switch-thumb{transform:translateX(16px);background:#FFFFFF}
+@media (max-width:900px){.ins-two{grid-template-columns:1fr}.cat-controls{width:100%}}
+@media (max-width:560px){.cat-controls{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -1141,44 +1187,69 @@ h3.rcard-title,h4.rcard-title{font-family:var(--f-body)}
 
 </div></section><script src="https://cdn.jsdelivr.net/npm/echarts@6.1.0/dist/echarts.min.js" integrity="sha384-C2iskrW/uPW46KzOjrvJIQo4YkV8lkD+QS0CrDN18IIPIpT/g2USu8bTP3nvmIAD" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <div data-ins-scope data-colored="20">
-<script type="application/json" data-ins-data>{"dimensions": [{"counted": 349, "display": "montant_reclamation", "edges": [-63902.75, -59024.777400000006, -54146.804800000005, -49268.832200000004, -44390.8596, -39512.887, -34634.9144, -29756.9418, -24878.9692, -20000.9966, -15123.024, -10245.051399999998, -5367.0787999999975, -489.1061999999966, 4388.866400000004, 9266.839000000005, 14144.811600000006, 19022.784200000006, 23900.756800000006, 28778.729400000007, 33656.70200000001, 38534.67460000001, 43412.647200000014, 48290.619800000015, 53168.592400000016, 58046.56500000002, 62924.53760000001, 67802.51020000002, 72680.48280000001, 77558.45540000002, 82436.42800000001, 87314.40060000002, 92192.37320000002, 97070.34580000002, 101948.31840000002, 106826.29100000003, 111704.26360000002, 116582.23620000003, 121460.20880000002, 126338.18140000003, 131216.15400000004, 136094.12660000002, 140972.09920000003, 145850.07180000003, 150728.04440000004, 155606.01700000002, 160483.98960000003, 165361.96220000004, 170239.93480000005, 175117.90740000003, 179995.88], "eta": 0.012863316271617325, "groups": [{"count": 161, "counts": [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 11, 22, 26, 15, 15, 10, 8, 13, 7, 5, 2, 1, 2, 0, 0, 2, 1, 1, 1, 2, 0, 0, 3, 0, 1, 3, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1], "kind": "value", "label": "F", "max": 179995.88, "mean": 32458.30745341615, "median": 23412.959540000007, "min": -63902.75, "sum": 5225787.5}, {"count": 188, "counts": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 10, 27, 45, 21, 17, 15, 16, 5, 5, 5, 0, 0, 5, 2, 1, 4, 0, 1, 0, 0, 3, 1, 1, 1, 1, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0], "kind": "value", "label": "M", "max": 134463.41, "mean": 25884.34627659574, "median": 16932.22451428572, "min": 0.0, "sum": 4866257.1}], "values": null}, {"counted": 1072, "display": "appartement", "edges": [1.0, 20.94, 40.88, 60.82, 80.76, 100.7, 120.64, 140.58, 160.52, 180.46, 200.4, 220.34, 240.28, 260.22, 280.16, 300.1, 320.04, 339.98, 359.92, 379.86, 399.8, 419.74, 439.68, 459.62, 479.56, 499.5, 519.44, 539.38, 559.32, 579.26, 599.2, 619.14, 639.08, 659.02, 678.96, 698.9, 718.84, 738.78, 758.72, 778.66, 798.6, 818.54, 838.48, 858.42, 878.36, 898.3, 918.24, 938.18, 958.12, 978.06, 998.0], "eta": 0.0010322580200488028, "groups": [{"count": 528, "counts": [4, 11, 7, 7, 8, 7, 17, 12, 13, 7, 13, 7, 11, 11, 10, 10, 7, 13, 11, 10, 16, 14, 12, 16, 16, 12, 11, 12, 9, 4, 12, 11, 20, 15, 14, 10, 12, 11, 8, 9, 9, 10, 10, 6, 13, 8, 8, 9, 9, 6], "kind": "value", "label": "F", "max": 998.0, "mean": 498.907196969697, "median": 492.0225, "min": 3.0, "sum": 263423.0}, {"count": 544, "counts": [9, 9, 16, 12, 11, 4, 11, 9, 10, 12, 13, 18, 10, 6, 11, 9, 11, 11, 15, 9, 6, 13, 6, 10, 14, 8, 10, 7, 10, 7, 7, 10, 11, 9, 9, 18, 10, 7, 9, 13, 15, 10, 15, 15, 21, 11, 14, 17, 7, 9], "kind": "value", "label": "M", "max": 997.0, "mean": 517.0772058823529, "median": 516.9475, "min": 1.0, "sum": 281290.0}], "values": null}, {"counted": 3000, "display": "numero_voie", "edges": [11.0, 210.76, 410.52, 610.28, 810.04, 1009.8, 1209.56, 1409.32, 1609.08, 1808.84, 2008.6, 2208.36, 2408.12, 2607.88, 2807.64, 3007.4, 3207.16, 3406.92, 3606.68, 3806.44, 4006.2, 4205.96, 4405.72, 4605.48, 4805.24, 5005.0, 5204.76, 5404.52, 5604.28, 5804.04, 6003.8, 6203.56, 6403.32, 6603.08, 6802.84, 7002.6, 7202.36, 7402.12, 7601.88, 7801.64, 8001.4, 8201.16, 8400.92, 8600.68, 8800.44, 9000.2, 9199.96, 9399.72, 9599.48, 9799.24, 9999.0], "eta": 0.00015529695845821698, "groups": [{"count": 1483, "counts": [29, 31, 36, 28, 33, 26, 41, 37, 25, 32, 19, 25, 31, 28, 33, 31, 33, 28, 36, 23, 29, 32, 34, 43, 29, 31, 22, 29, 32, 30, 26, 22, 25, 25, 29, 41, 24, 32, 34, 41, 26, 28, 25, 24, 27, 24, 28, 23, 37, 26], "kind": "value", "label": "F", "max": 9982.0, "mean": 4911.062036412677, "median": 4798.271627906976, "min": 33.0, "sum": 7283105.0}, {"count": 1517, "counts": [31, 30, 25, 29, 32, 31, 31, 31, 42, 30, 31, 37, 21, 34, 27, 38, 30, 32, 30, 38, 32, 24, 31, 23, 28, 35, 22, 31, 33, 25, 31, 30, 31, 26, 25, 36, 24, 32, 33, 24, 27, 38, 20, 34, 41, 27, 24, 31, 29, 40], "kind": "value", "label": "M", "max": 9999.0, "mean": 4983.105471324983, "median": 4937.2242857142855, "min": 11.0, "sum": 7559371.0}], "values": null}, {"counted": 3000, "display": "prime_annuelle", "edges": [-3097.96, -2937.0376000000006, -2776.1152000000006, -2615.1928000000003, -2454.2704000000003, -2293.3480000000004, -2132.4256000000005, -1971.5032000000003, -1810.5808000000002, -1649.6584000000003, -1488.7360000000003, -1327.8136000000002, -1166.8912000000003, -1005.9688000000002, -845.0464000000002, -684.1240000000001, -523.2016000000001, -362.27920000000006, -201.35680000000005, -40.43440000000001, 120.48800000000001, 281.41040000000004, 442.3328000000001, 603.2552000000001, 764.1776000000001, 925.1000000000001, 1086.0224, 1246.9448000000002, 1407.8672000000001, 1568.7896000000003, 1729.7120000000002, 1890.6344000000004, 2051.5568000000003, 2212.4792, 2373.4016, 2534.3240000000005, 2695.2464000000004, 2856.1688000000004, 3017.0912000000003, 3178.0136000000007, 3338.9360000000006, 3499.8584000000005, 3660.7808000000005, 3821.7032000000004, 3982.6256000000008, 4143.548000000001, 4304.470400000001, 4465.3928000000005, 4626.315200000001, 4787.2376, 4948.16], "eta": 0.00012863758996931656, "groups": [{"count": 1483, "counts": [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 3, 0, 0, 2, 2, 1, 0, 1, 15, 110, 106, 133, 122, 101, 112, 124, 98, 100, 79, 76, 59, 60, 51, 21, 26, 19, 15, 18, 9, 7, 3, 1, 4, 1, 2, 1, 0, 0, 0], "kind": "value", "label": "F", "max": 4317.89, "mean": 1233.5648685097776, "median": 1128.199641935484, "min": -2452.19, "sum": 1829376.7000000002}, {"count": 1517, "counts": [1, 0, 1, 1, 0, 0, 1, 0, 0, 2, 0, 0, 2, 1, 3, 1, 1, 1, 0, 15, 93, 138, 123, 139, 121, 121, 109, 98, 76, 95, 62, 66, 61, 48, 33, 29, 16, 21, 9, 6, 7, 2, 2, 2, 1, 1, 4, 1, 1, 2], "kind": "value", "label": "M", "max": 4948.16, "mean": 1214.8350164798944, "median": 1077.3778082644628, "min": -3097.96, "sum": 1842904.72}], "values": null}], "name": "sexe"}</script>
-<section class="panel" id="by-category" aria-labelledby="by-category-h"><div class="phead"><div><p class="eyebrow">02 / By category</p><h2 id="by-category-h">Numbers by sexe</h2><p>The numbers of <code data-cat-other>montant_reclamation</code>, the numeric column chosen below, for each value of <code>sexe</code>. An association, not a cause.</p></div></div><div class="pbody">
+<script type="application/json" data-ins-data>{"dimensions": [{"counted": 349, "display": "montant_reclamation", "edges": [-63902.75, -59024.777400000006, -54146.804800000005, -49268.832200000004, -44390.8596, -39512.887, -34634.9144, -29756.9418, -24878.9692, -20000.9966, -15123.024, -10245.051399999998, -5367.0787999999975, -489.1061999999966, 4388.866400000004, 9266.839000000005, 14144.811600000006, 19022.784200000006, 23900.756800000006, 28778.729400000007, 33656.70200000001, 38534.67460000001, 43412.647200000014, 48290.619800000015, 53168.592400000016, 58046.56500000002, 62924.53760000001, 67802.51020000002, 72680.48280000001, 77558.45540000002, 82436.42800000001, 87314.40060000002, 92192.37320000002, 97070.34580000002, 101948.31840000002, 106826.29100000003, 111704.26360000002, 116582.23620000003, 121460.20880000002, 126338.18140000003, 131216.15400000004, 136094.12660000002, 140972.09920000003, 145850.07180000003, 150728.04440000004, 155606.01700000002, 160483.98960000003, 165361.96220000004, 170239.93480000005, 175117.90740000003, 179995.88], "epsilon": 0.010018541966924581, "eta": 0.012863316271617325, "groups": [{"count": 161, "counts": [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 11, 22, 26, 15, 15, 10, 8, 13, 7, 5, 2, 1, 2, 0, 0, 2, 1, 1, 1, 2, 0, 0, 3, 0, 1, 3, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1], "kind": "value", "label": "F", "max": 179995.88, "mean": 32458.30745341615, "median": 23412.959540000007, "min": -63902.75, "sum": 5225787.5}, {"count": 188, "counts": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 10, 27, 45, 21, 17, 15, 16, 5, 5, 5, 0, 0, 5, 2, 1, 4, 0, 1, 0, 0, 3, 1, 1, 1, 1, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0], "kind": "value", "label": "M", "max": 134463.41, "mean": 25884.34627659574, "median": 16932.22451428572, "min": 0.0, "sum": 4866257.1}], "values": null}, {"counted": 1072, "display": "appartement", "edges": [1.0, 20.94, 40.88, 60.82, 80.76, 100.7, 120.64, 140.58, 160.52, 180.46, 200.4, 220.34, 240.28, 260.22, 280.16, 300.1, 320.04, 339.98, 359.92, 379.86, 399.8, 419.74, 439.68, 459.62, 479.56, 499.5, 519.44, 539.38, 559.32, 579.26, 599.2, 619.14, 639.08, 659.02, 678.96, 698.9, 718.84, 738.78, 758.72, 778.66, 798.6, 818.54, 838.48, 858.42, 878.36, 898.3, 918.24, 938.18, 958.12, 978.06, 998.0], "epsilon": 9.86433079180074e-05, "eta": 0.0010322580200488028, "groups": [{"count": 528, "counts": [4, 11, 7, 7, 8, 7, 17, 12, 13, 7, 13, 7, 11, 11, 10, 10, 7, 13, 11, 10, 16, 14, 12, 16, 16, 12, 11, 12, 9, 4, 12, 11, 20, 15, 14, 10, 12, 11, 8, 9, 9, 10, 10, 6, 13, 8, 8, 9, 9, 6], "kind": "value", "label": "F", "max": 998.0, "mean": 498.907196969697, "median": 492.0225, "min": 3.0, "sum": 263423.0}, {"count": 544, "counts": [9, 9, 16, 12, 11, 4, 11, 9, 10, 12, 13, 18, 10, 6, 11, 9, 11, 11, 15, 9, 6, 13, 6, 10, 14, 8, 10, 7, 10, 7, 7, 10, 11, 9, 9, 18, 10, 7, 9, 13, 15, 10, 15, 15, 21, 11, 14, 17, 7, 9], "kind": "value", "label": "M", "max": 997.0, "mean": 517.0772058823529, "median": 516.9475, "min": 1.0, "sum": 281290.0}], "values": null}, {"counted": 3000, "display": "numero_voie", "edges": [11.0, 210.76, 410.52, 610.28, 810.04, 1009.8, 1209.56, 1409.32, 1609.08, 1808.84, 2008.6, 2208.36, 2408.12, 2607.88, 2807.64, 3007.4, 3207.16, 3406.92, 3606.68, 3806.44, 4006.2, 4205.96, 4405.72, 4605.48, 4805.24, 5005.0, 5204.76, 5404.52, 5604.28, 5804.04, 6003.8, 6203.56, 6403.32, 6603.08, 6802.84, 7002.6, 7202.36, 7402.12, 7601.88, 7801.64, 8001.4, 8201.16, 8400.92, 8600.68, 8800.44, 9000.2, 9199.96, 9399.72, 9599.48, 9799.24, 9999.0], "epsilon": 0.0, "eta": 0.00015529695845821698, "groups": [{"count": 1483, "counts": [29, 31, 36, 28, 33, 26, 41, 37, 25, 32, 19, 25, 31, 28, 33, 31, 33, 28, 36, 23, 29, 32, 34, 43, 29, 31, 22, 29, 32, 30, 26, 22, 25, 25, 29, 41, 24, 32, 34, 41, 26, 28, 25, 24, 27, 24, 28, 23, 37, 26], "kind": "value", "label": "F", "max": 9982.0, "mean": 4911.062036412677, "median": 4798.271627906976, "min": 33.0, "sum": 7283105.0}, {"count": 1517, "counts": [31, 30, 25, 29, 32, 31, 31, 31, 42, 30, 31, 37, 21, 34, 27, 38, 30, 32, 30, 38, 32, 24, 31, 23, 28, 35, 22, 31, 33, 25, 31, 30, 31, 26, 25, 36, 24, 32, 33, 24, 27, 38, 20, 34, 41, 27, 24, 31, 29, 40], "kind": "value", "label": "M", "max": 9999.0, "mean": 4983.105471324983, "median": 4937.2242857142855, "min": 11.0, "sum": 7559371.0}], "values": null}, {"counted": 3000, "display": "prime_annuelle", "edges": [-3097.96, -2937.0376000000006, -2776.1152000000006, -2615.1928000000003, -2454.2704000000003, -2293.3480000000004, -2132.4256000000005, -1971.5032000000003, -1810.5808000000002, -1649.6584000000003, -1488.7360000000003, -1327.8136000000002, -1166.8912000000003, -1005.9688000000002, -845.0464000000002, -684.1240000000001, -523.2016000000001, -362.27920000000006, -201.35680000000005, -40.43440000000001, 120.48800000000001, 281.41040000000004, 442.3328000000001, 603.2552000000001, 764.1776000000001, 925.1000000000001, 1086.0224, 1246.9448000000002, 1407.8672000000001, 1568.7896000000003, 1729.7120000000002, 1890.6344000000004, 2051.5568000000003, 2212.4792, 2373.4016, 2534.3240000000005, 2695.2464000000004, 2856.1688000000004, 3017.0912000000003, 3178.0136000000007, 3338.9360000000006, 3499.8584000000005, 3660.7808000000005, 3821.7032000000004, 3982.6256000000008, 4143.548000000001, 4304.470400000001, 4465.3928000000005, 4626.315200000001, 4787.2376, 4948.16], "epsilon": 0.0, "eta": 0.00012863758996931656, "groups": [{"count": 1483, "counts": [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 3, 0, 0, 2, 2, 1, 0, 1, 15, 110, 106, 133, 122, 101, 112, 124, 98, 100, 79, 76, 59, 60, 51, 21, 26, 19, 15, 18, 9, 7, 3, 1, 4, 1, 2, 1, 0, 0, 0], "kind": "value", "label": "F", "max": 4317.89, "mean": 1233.5648685097776, "median": 1128.199641935484, "min": -2452.19, "sum": 1829376.7000000002}, {"count": 1517, "counts": [1, 0, 1, 1, 0, 0, 1, 0, 0, 2, 0, 0, 2, 1, 3, 1, 1, 1, 0, 15, 93, 138, 123, 139, 121, 121, 109, 98, 76, 95, 62, 66, 61, 48, 33, 29, 16, 21, 9, 6, 7, 2, 2, 2, 1, 1, 4, 1, 1, 2], "kind": "value", "label": "M", "max": 4948.16, "mean": 1214.8350164798944, "median": 1077.3778082644628, "min": -3097.96, "sum": 1842904.72}], "values": null}], "name": "sexe"}</script>
+<section class="panel" id="by-category" aria-labelledby="by-category-h"><div class="phead"><div><p class="eyebrow">02 / By category</p><h2 id="by-category-h">Compare numbers across sexe</h2></div></div><div class="pbody">
 
-  <div class="toolbar chart-tools" data-cat-tools hidden>
-    <label>Numbers <select data-cat-dim><option value="0">montant_reclamation (1.3% of the variance)</option><option value="1">appartement (0.1% of the variance)</option><option value="2">numero_voie (0.0% of the variance)</option><option value="3">prime_annuelle (0.0% of the variance)</option></select></label>
-    <label>Measure <select data-cat-metric><option value="mean">Mean and median</option><option value="sum">Total</option><option value="count">Number of values</option></select></label>
-    <button type="button" class="btn" data-cat-sort aria-pressed="false" title="Bars by the measure, largest first; otherwise by name or value">Largest first</button>
-    <button type="button" class="btn" data-cat-ylog aria-pressed="false">Log scale</button>
+  <div class="cat-controls" data-cat-tools hidden>
+    <div class="cat-field cat-field-dim">
+      <label class="cat-label" for="by-category-dim">Numbers</label>
+      <div class="cat-select-wrap">
+        <select id="by-category-dim" data-cat-dim><option value="0">montant_reclamation</option><option value="1">appartement</option><option value="2">numero_voie</option><option value="3">prime_annuelle</option></select>
+        <svg class="cat-chevron" viewBox="0 0 14 14" aria-hidden="true"><path d="M3.5 5.25L7 8.75l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+    </div>
+    <div class="cat-field cat-field-measure">
+      <span class="cat-label">Measure</span>
+      <div class="seg" role="group" aria-label="Measure" data-cat-metric>
+        <button type="button" data-metric="mean" aria-pressed="true">Mean &amp; median</button>
+        <button type="button" data-metric="sum" aria-pressed="false">Total</button>
+        <button type="button" data-metric="count" aria-pressed="false">Count</button>
+      </div>
+    </div>
+    <div class="cat-stat">
+      <span class="cat-stat-line" data-cat-stat>Variance explained <b>1.3%</b></span>
+      <button type="button" class="cat-info" data-cat-info aria-label="About this metric" aria-expanded="false" title="Share of individual values' variance explained by differences between group means (eta²). Corrected (epsilon²): 1.0%.">i</button>
+      <span class="cat-stat-extra" data-cat-extra hidden></span>
+    </div>
+    <div class="cat-actions">
+      <button type="button" class="btn" data-cat-sort aria-pressed="false" title="Bars by the measure, largest first; otherwise by name or value"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4h11M2.5 8h7.5M2.5 12h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none"/></svg>Descending</button>
+      <button type="button" class="switch-btn" data-cat-ylog aria-pressed="false"><span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>Log scale</button>
+    </div>
+    <p class="cat-note muted sub" data-cat-note hidden></p>
   </div>
   <div class="ins-two">
-    <figure class="chart-fig"><figcaption class="subh" data-cat-bar-title>Mean and median of montant_reclamation by sexe</figcaption><div class="chart" data-chart="cat-bar" style="height:360px" role="img" aria-label="Mean, median, total or count of the selected column per category. The tables below hold the same figures."></div></figure>
+    <figure class="chart-fig"><figcaption class="subh" data-cat-bar-title>Mean &amp; median of montant_reclamation by sexe</figcaption><div class="chart" data-chart="cat-bar" style="height:360px" role="img" aria-label="Mean, median, total or count of the selected column per category. The tables below hold the same figures."></div></figure>
     <figure class="chart-fig"><figcaption class="subh" data-cat-dist-title>Distribution of montant_reclamation inside each value of sexe (% of the value)</figcaption><div class="chart" data-chart="cat-dist" style="height:360px" role="img" aria-label="Share of each category in each class of the numbers. The tables below hold the same figures."></div></figure>
   </div>
   <p class="chart-msg" data-msg role="status">These charts need JavaScript and a network connection to load Apache ECharts. The tables below hold the same figures.</p>
 
-  <h3 class="subh"><code>montant_reclamation</code><span class="n">(2 categories)</span></h3>
-  <p class="muted sub">349 of 3,000 rows have a category and a number. The categories explain 1.3% of the variance of <code>montant_reclamation</code> (1.0% once corrected for the number of categories). Rows without a number: 2,651.</p>
-  <div class="tscroll" tabindex="0" role="region" aria-label="montant_reclamation by sexe"><table class="dtable"><thead><tr><th scope="col"><div class="hc"><span class="ht">Category</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Rows</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Numbers</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Share</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Total</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Mean</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Median (est.)</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Minimum</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Maximum</span></div></th></tr></thead><tbody>
-  <tr><th scope="row"><code>F</code></th><td class="num">1,483</td><td class="num">161</td><td class="num">46.1%</td><td class="num">5,225,787.50</td><td class="num">32,458.31</td><td class="num">23,412.96</td><td class="num">-63,902.75</td><td class="num">179,995.88</td></tr><tr><th scope="row"><code>M</code></th><td class="num">1,517</td><td class="num">188</td><td class="num">53.9%</td><td class="num">4,866,257.10</td><td class="num">25,884.35</td><td class="num">16,932.22</td><td class="num">0.00</td><td class="num">134,463.41</td></tr>
-  </tbody></table></div>
+  <details class="ins-more ins-cat-table">
+    <summary><code>montant_reclamation</code><span class="n">(2 categories)</span><span class="ins-more-desc">349 of 3,000 rows have a category and a number. The categories explain 1.3% of the variance of <code>montant_reclamation</code> (1.0% once corrected for the number of categories). Rows without a number: 2,651.</span></summary>
+    <div class="tscroll" tabindex="0" role="region" aria-label="montant_reclamation by sexe"><table class="dtable"><thead><tr><th scope="col"><div class="hc"><span class="ht">Category</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Rows</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Numbers</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Share</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Total</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Mean</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Median (est.)</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Minimum</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Maximum</span></div></th></tr></thead><tbody>
+    <tr><th scope="row"><code>F</code></th><td class="num">1,483</td><td class="num">161</td><td class="num">46.1%</td><td class="num">5,225,787.50</td><td class="num">32,458.31</td><td class="num">23,412.96</td><td class="num">-63,902.75</td><td class="num">179,995.88</td></tr><tr><th scope="row"><code>M</code></th><td class="num">1,517</td><td class="num">188</td><td class="num">53.9%</td><td class="num">4,866,257.10</td><td class="num">25,884.35</td><td class="num">16,932.22</td><td class="num">0.00</td><td class="num">134,463.41</td></tr>
+    </tbody></table></div>
+  </details>
 
-  <h3 class="subh"><code>appartement</code><span class="n">(2 categories)</span></h3>
-  <p class="muted sub">1,072 of 3,000 rows have a category and a number. The categories explain 0.1% of the variance of <code>appartement</code> (0.0% once corrected for the number of categories). Rows without a number: 1,928.</p>
-  <div class="tscroll" tabindex="0" role="region" aria-label="appartement by sexe"><table class="dtable"><thead><tr><th scope="col"><div class="hc"><span class="ht">Category</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Rows</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Numbers</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Share</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Total</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Mean</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Median (est.)</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Minimum</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Maximum</span></div></th></tr></thead><tbody>
-  <tr><th scope="row"><code>F</code></th><td class="num">1,483</td><td class="num">528</td><td class="num">49.3%</td><td class="num">263,423</td><td class="num">498.91</td><td class="num">492.02</td><td class="num">3.00</td><td class="num">998.00</td></tr><tr><th scope="row"><code>M</code></th><td class="num">1,517</td><td class="num">544</td><td class="num">50.7%</td><td class="num">281,290</td><td class="num">517.08</td><td class="num">516.95</td><td class="num">1.00</td><td class="num">997.00</td></tr>
-  </tbody></table></div>
+  <details class="ins-more ins-cat-table">
+    <summary><code>appartement</code><span class="n">(2 categories)</span><span class="ins-more-desc">1,072 of 3,000 rows have a category and a number. The categories explain 0.1% of the variance of <code>appartement</code> (0.0% once corrected for the number of categories). Rows without a number: 1,928.</span></summary>
+    <div class="tscroll" tabindex="0" role="region" aria-label="appartement by sexe"><table class="dtable"><thead><tr><th scope="col"><div class="hc"><span class="ht">Category</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Rows</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Numbers</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Share</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Total</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Mean</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Median (est.)</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Minimum</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Maximum</span></div></th></tr></thead><tbody>
+    <tr><th scope="row"><code>F</code></th><td class="num">1,483</td><td class="num">528</td><td class="num">49.3%</td><td class="num">263,423</td><td class="num">498.91</td><td class="num">492.02</td><td class="num">3.00</td><td class="num">998.00</td></tr><tr><th scope="row"><code>M</code></th><td class="num">1,517</td><td class="num">544</td><td class="num">50.7%</td><td class="num">281,290</td><td class="num">517.08</td><td class="num">516.95</td><td class="num">1.00</td><td class="num">997.00</td></tr>
+    </tbody></table></div>
+  </details>
 
-  <h3 class="subh"><code>numero_voie</code><span class="n">(2 categories)</span></h3>
-  <p class="muted sub">3,000 of 3,000 rows have a category and a number. The categories explain 0.0% of the variance of <code>numero_voie</code> (0.0% once corrected for the number of categories).</p>
-  <div class="tscroll" tabindex="0" role="region" aria-label="numero_voie by sexe"><table class="dtable"><thead><tr><th scope="col"><div class="hc"><span class="ht">Category</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Rows</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Numbers</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Share</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Total</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Mean</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Median (est.)</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Minimum</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Maximum</span></div></th></tr></thead><tbody>
-  <tr><th scope="row"><code>F</code></th><td class="num">1,483</td><td class="num">1,483</td><td class="num">49.4%</td><td class="num">7,283,105</td><td class="num">4,911.06</td><td class="num">4,798.27</td><td class="num">33.00</td><td class="num">9,982</td></tr><tr><th scope="row"><code>M</code></th><td class="num">1,517</td><td class="num">1,517</td><td class="num">50.6%</td><td class="num">7,559,371</td><td class="num">4,983.11</td><td class="num">4,937.22</td><td class="num">11.00</td><td class="num">9,999</td></tr>
-  </tbody></table></div>
+  <details class="ins-more ins-cat-table">
+    <summary><code>numero_voie</code><span class="n">(2 categories)</span><span class="ins-more-desc">3,000 of 3,000 rows have a category and a number. The categories explain 0.0% of the variance of <code>numero_voie</code> (0.0% once corrected for the number of categories).</span></summary>
+    <div class="tscroll" tabindex="0" role="region" aria-label="numero_voie by sexe"><table class="dtable"><thead><tr><th scope="col"><div class="hc"><span class="ht">Category</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Rows</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Numbers</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Share</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Total</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Mean</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Median (est.)</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Minimum</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Maximum</span></div></th></tr></thead><tbody>
+    <tr><th scope="row"><code>F</code></th><td class="num">1,483</td><td class="num">1,483</td><td class="num">49.4%</td><td class="num">7,283,105</td><td class="num">4,911.06</td><td class="num">4,798.27</td><td class="num">33.00</td><td class="num">9,982</td></tr><tr><th scope="row"><code>M</code></th><td class="num">1,517</td><td class="num">1,517</td><td class="num">50.6%</td><td class="num">7,559,371</td><td class="num">4,983.11</td><td class="num">4,937.22</td><td class="num">11.00</td><td class="num">9,999</td></tr>
+    </tbody></table></div>
+  </details>
 
-  <h3 class="subh"><code>prime_annuelle</code><span class="n">(2 categories)</span></h3>
-  <p class="muted sub">3,000 of 3,000 rows have a category and a number. The categories explain 0.0% of the variance of <code>prime_annuelle</code> (0.0% once corrected for the number of categories).</p>
-  <div class="tscroll" tabindex="0" role="region" aria-label="prime_annuelle by sexe"><table class="dtable"><thead><tr><th scope="col"><div class="hc"><span class="ht">Category</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Rows</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Numbers</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Share</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Total</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Mean</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Median (est.)</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Minimum</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Maximum</span></div></th></tr></thead><tbody>
-  <tr><th scope="row"><code>F</code></th><td class="num">1,483</td><td class="num">1,483</td><td class="num">49.4%</td><td class="num">1,829,376.70</td><td class="num">1,233.56</td><td class="num">1,128.20</td><td class="num">-2,452.19</td><td class="num">4,317.89</td></tr><tr><th scope="row"><code>M</code></th><td class="num">1,517</td><td class="num">1,517</td><td class="num">50.6%</td><td class="num">1,842,904.72</td><td class="num">1,214.84</td><td class="num">1,077.38</td><td class="num">-3,097.96</td><td class="num">4,948.16</td></tr>
-  </tbody></table></div>
+  <details class="ins-more ins-cat-table">
+    <summary><code>prime_annuelle</code><span class="n">(2 categories)</span><span class="ins-more-desc">3,000 of 3,000 rows have a category and a number. The categories explain 0.0% of the variance of <code>prime_annuelle</code> (0.0% once corrected for the number of categories).</span></summary>
+    <div class="tscroll" tabindex="0" role="region" aria-label="prime_annuelle by sexe"><table class="dtable"><thead><tr><th scope="col"><div class="hc"><span class="ht">Category</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Rows</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Numbers</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Share</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Total</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Mean</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Median (est.)</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Minimum</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Maximum</span></div></th></tr></thead><tbody>
+    <tr><th scope="row"><code>F</code></th><td class="num">1,483</td><td class="num">1,483</td><td class="num">49.4%</td><td class="num">1,829,376.70</td><td class="num">1,233.56</td><td class="num">1,128.20</td><td class="num">-2,452.19</td><td class="num">4,317.89</td></tr><tr><th scope="row"><code>M</code></th><td class="num">1,517</td><td class="num">1,517</td><td class="num">50.6%</td><td class="num">1,842,904.72</td><td class="num">1,214.84</td><td class="num">1,077.38</td><td class="num">-3,097.96</td><td class="num">4,948.16</td></tr>
+    </tbody></table></div>
+  </details>
 
 
 </div></section>
@@ -1426,8 +1497,87 @@ h3.rcard-title,h4.rcard-title{font-family:var(--f-body)}
   // The number and the category of the chosen dimension: a numeric page crosses its own
   // numbers with a category, a category page its own values with a numeric column.
   const sides = (d) => (D.histograms ? { num: D.name, of: d.display } : { num: d.display, of: D.name });
-  const MEASURES = { mean: 'Mean and median', sum: 'Total', count: 'Number of values' };
+  const MEASURES = { mean: 'Mean & median', sum: 'Total', count: 'Count' };
+  const HEADINGS = {
+    mean: (num, of) => 'Mean & median of ' + num + ' by ' + of,
+    sum: (num, of) => 'Total ' + num + ' by ' + of,
+    count: (num, of) => 'Count of ' + num + ' by ' + of,
+  };
   const say = (selector, text) => { const el = scope.querySelector(selector); if (el) el.textContent = text; };
+  // Normalized Gini concentration (0 to 1) plus top share and 80/20 count across named groups.
+  const concentration = (groups, key) => {
+    const vals = groups.filter((g) => g.kind === 'value' && g[key] != null && Number.isFinite(g[key]));
+    const k = vals.length;
+    if (k < 2) return { gini: null, negative: false, k, top: null, pareto: null, total: 0 };
+    if (vals.some((g) => g[key] < 0)) {
+      const total = vals.reduce((s, g) => s + g[key], 0);
+      const top = vals.slice().sort((a, b) => b[key] - a[key])[0];
+      return { gini: null, negative: true, k, top, pareto: null, total };
+    }
+    const sorted = vals.slice().sort((a, b) => a[key] - b[key]);
+    const total = sorted.reduce((s, g) => s + g[key], 0);
+    if (total <= 0) return { gini: null, negative: false, k, top: null, pareto: null, total };
+    let weighted = 0;
+    for (let i = 0; i < k; i += 1) weighted += (2 * (i + 1) - k - 1) * sorted[i][key];
+    const raw = weighted / (k * total);
+    const gini = Math.min(1, Math.max(0, (raw * k) / (k - 1)));
+    const top = sorted[k - 1];
+    let acc = 0;
+    let pareto = 0;
+    for (let i = k - 1; i >= 0; i -= 1) {
+      acc += sorted[i][key];
+      pareto += 1;
+      if (acc >= 0.8 * total) break;
+    }
+    return { gini, negative: false, k, top, pareto, total };
+  };
+  const updateCatStat = () => {
+    const d = dim();
+    const metric = cat.metric;
+    const statEl = scope.querySelector('[data-cat-stat]');
+    const extraEl = scope.querySelector('[data-cat-extra]');
+    const infoBtn = scope.querySelector('[data-cat-info]');
+    const noteEl = scope.querySelector('[data-cat-note]');
+    if (!statEl) return;
+    let tip = '';
+    if (metric === 'mean') {
+      const eta = d.eta == null ? '-' : (d.eta * 100).toFixed(1) + '%';
+      const eps = d.epsilon == null ? '-' : (d.epsilon * 100).toFixed(1) + '%';
+      statEl.textContent = 'Variance explained ';
+      const b = document.createElement('b');
+      b.textContent = eta;
+      statEl.appendChild(b);
+      if (extraEl) { extraEl.hidden = true; extraEl.textContent = ''; }
+      tip = 'Share of individual values\' variance explained by differences between group means (eta²). Corrected for the number of groups (epsilon²): ' + eps + '.';
+    } else {
+      const key = metric === 'sum' ? 'sum' : 'count';
+      const stats = concentration(d.groups, key);
+      statEl.textContent = 'Gini ';
+      const b = document.createElement('b');
+      b.textContent = stats.gini == null ? (stats.negative ? 'n/a' : '-') : (stats.gini * 100).toFixed(1) + '%';
+      statEl.appendChild(b);
+      if (extraEl) {
+        extraEl.textContent = '';
+        if (stats.negative) {
+          extraEl.textContent = '· negative totals';
+          extraEl.hidden = false;
+        } else if (stats.top && stats.total > 0) {
+          extraEl.appendChild(document.createTextNode('· Top 1: '));
+          const code = document.createElement('code');
+          code.textContent = stats.top.label;
+          extraEl.appendChild(code);
+          extraEl.appendChild(document.createTextNode(' (' + pct(stats.top[key], stats.total) + ') · 80% in ' + stats.pareto + ' of ' + stats.k));
+          extraEl.hidden = false;
+        } else {
+          extraEl.hidden = true;
+        }
+      }
+      const label = metric === 'sum' ? 'Total' : 'Count';
+      tip = 'Normalized Gini concentration across the ' + stats.k + ' categories on ' + label + ' (0% = equal across groups, 100% = all in one group).';
+    }
+    if (infoBtn) infoBtn.title = tip;
+    if (noteEl) noteEl.textContent = tip;
+  };
   // The colors of a dimension: its values by count, the largest first, each with its own.
   const shades = (c) => [c.a, c.b, c.c, c.d, c.e, c.f, c.g, c.h, c.i, c.j, ...c.more];
   const ranking = (d, c) => {
@@ -1458,8 +1608,8 @@ h3.rcard-title,h4.rcard-title{font-family:var(--f-body)}
       : v));
     const tone = (color) => (colored ? c.text2 : color);
     const { num, of } = sides(d);
-    say('[data-cat-bar-title]', MEASURES[metric] + ' of ' + num + ' by ' + of);
-    say('[data-cat-other]', d.display);
+    say('[data-cat-bar-title]', HEADINGS[metric](num, of));
+    updateCatStat();
     return {
       ...base(c),
       grid: { ...BAR_GRID, top: 40, bottom: fit.grid.bottom },
@@ -1660,8 +1810,25 @@ h3.rcard-title,h4.rcard-title{font-family:var(--f-body)}
     }
     const d = scope.querySelector('[data-cat-dim]');
     const m = scope.querySelector('[data-cat-metric]');
-    if (d) d.addEventListener('change', (e) => { cat.idx = Number(e.target.value); cat.hidden = new Set(); if (bar) bar.draw(); if (dist) dist.draw(); });
-    if (m) m.addEventListener('change', (e) => { cat.metric = e.target.value; if (bar) bar.draw(); if (dist) dist.draw(); });
+    const infoBtn = scope.querySelector('[data-cat-info]');
+    const noteEl = scope.querySelector('[data-cat-note]');
+    if (d) d.addEventListener('change', (e) => { cat.idx = Number(e.target.value); cat.hidden = new Set(); if (bar) bar.draw(); if (dist) dist.draw(); else updateCatStat(); });
+    if (m) m.querySelectorAll('button[data-metric]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        cat.metric = btn.dataset.metric;
+        m.querySelectorAll('button[data-metric]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+        if (bar) bar.draw();
+        if (dist) dist.draw();
+        else updateCatStat();
+      });
+    });
+    if (infoBtn && noteEl) {
+      infoBtn.addEventListener('click', () => {
+        const open = noteEl.hidden;
+        noteEl.hidden = !open;
+        infoBtn.setAttribute('aria-expanded', String(open));
+      });
+    }
     pressToggle('[data-cat-ylog]', cat, 'ylog', () => { if (bar) bar.draw(); if (dist) dist.draw(); });
     // The order changes the bars only: the slider then shows the first of them again.
     pressToggle('[data-cat-sort]', cat, 'sort', () => { if (bar) bar.draw(); });

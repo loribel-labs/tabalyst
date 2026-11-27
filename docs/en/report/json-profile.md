@@ -22,7 +22,7 @@ documents reads the profile too: see [Reading the base](#reading-the-base).
 
 The format is **experimental**: it can change incompatibly between releases.
 Always check `format_version` and `format_revision` first. This page describes
-format `0.2.0`, revision `3`.
+format `0.2.0`, revision `8`.
 
 ## Example
 
@@ -32,7 +32,7 @@ A shortened profile for a five-row `orders.csv`:
 {
   "format": "tabalyst.report",
   "format_version": "0.2.0",
-  "format_revision": 3,
+  "format_revision": 8,
   "engine": { "...": "versions of the engine and the detectors" },
   "status": "complete",
   "run": { "...": "start, duration and timings of the scan" },
@@ -64,7 +64,7 @@ A shortened profile for a five-row `orders.csv`:
     "base_scan": {
       "format": "tabalyst.scan",
       "format_version": "0.2.0",
-      "format_revision": 3,
+      "format_revision": 4,
       "engine_version": "0.7.0",
       "source_sha256": "7d426449...",
       "config_sha256": "e3b0c442...",
@@ -119,7 +119,8 @@ A shortened profile for a five-row `orders.csv`:
             "detectors": []
           }
         ],
-        "structure": null
+        "structure": null,
+        "relations": { "...": "deduced relationships" }
       }
     ]
   }
@@ -257,6 +258,7 @@ built by the commands have no `$` dataset for the rest of the document. See the
 | `columns` | array | One profile per column, in file order for CSV and in order of discovery for JSON |
 | `structure` | object or `null` | Paths of a JSON dataset, containers included (see below); `null` for CSV files |
 | `table` | object | What the Summary table and the overview cards print for the dataset: `error_count`, `issue_count`, `observation_count` (columns by flag), `signals` (one entry per finding code and unit, with the columns behind its total) and `quality` (columns with Errors, with Issues only and with no finding) |
+| `relations` | object or `null` | Pre-computed mathematical deductions and contingency tables built from `analyses.deep` and column exposure settings (see [`relations`](#relations)); `null` only in profiles from revision `7` or earlier |
 
 In a JSON dataset, a column is a field that holds strings, numbers, booleans
 or nulls, named by its path: `email`, `address.city`, `orders[].total`.
@@ -443,6 +445,66 @@ Each item of `fields` has:
 | `collection` | For an array analyzed as its own dataset, the id of that dataset |
 | `arrays` | For arrays: `count`, `empty_count`, `minimum_length`, `maximum_length`, `mean_length` and `item_count`; `null` otherwise |
 | `column` | `true` when the field is also listed in `columns` |
+
+## `relations`
+
+Deterministic mathematical deductions built for each dataset from
+`analyses.deep` (`category_crosstab` and `pearson_correlation`) and column
+exposure settings (`mask`/`hide`). It holds codes, column identifiers, counts,
+ratios and pre-structured contingency matrices, never natural-language prose or
+causal claims. The HTML `12 / Relationships` section reads this block directly
+without recomputing scores or groupings.
+
+```json
+{
+  "status": "complete",
+  "available": true,
+  "summary": {
+    "equivalence_class_count": 1,
+    "categorical_count": 3,
+    "primary_count": 1,
+    "secondary_count": 2,
+    "correlation_count": 1,
+    "primary_correlation_count": 1,
+    "withheld_count": 0
+  },
+  "equivalence_classes": [
+    {
+      "id": "eq:01",
+      "canonical_column_id": "column_1",
+      "member_column_ids": ["column_1", "column_2"],
+      "cardinality": 3,
+      "relation_ids": [
+        "category_crosstab:rows:column_1>column_2:value"
+      ]
+    }
+  ],
+  "categorical": [ { "id": "...", "tier": "primary" } ],
+  "correlations": [ { "id": "...", "tier": "primary" } ],
+  "exploration": { "tables": [], "pairs": [] }
+}
+```
+
+| Field | Content |
+| --- | --- |
+| `status` | `complete` when deductions are present, `empty` when no usable relation was found, or `unavailable` when `analyses.deep` did not run |
+| `available` | `true` when `categorical` or `correlations` has at least one entry |
+| `summary` | Aggregate counts: `equivalence_class_count`, `categorical_count`, `primary_count`, `secondary_count`, `correlation_count`, `primary_correlation_count`, and `withheld_count` (analyses omitted because a column is `mask` or `hide`) |
+| `equivalence_classes` | Connected components of exact `1-1` value bijections (`feature` `"value"`, zero exceptions, `purity_forward == 1.0`, `purity_reverse == 1.0`, at least two non-empty classes, empty `other` axes), each with its deterministic `canonical_column_id`, ordered `member_column_ids`, `cardinality`, and `relation_ids` |
+| `categorical` | Pre-structured `category_crosstab` items (`primary` first, then `secondary`) with `relation_kind` (`equivalence`, `functional_dependency`, `near_functional`, `association`), `tier`, `tier_reasons`, `strength_code`, `low_signal`, graph redundancy links (`mirror_of`, `equivalent_via`, `transitive_via`, `redundant_feature_of`), exact metrics (`baseline`, `purity_forward`, `purity_reverse`, `lift = purity_forward - baseline`, `cramers_v`, `corrected_cramers_v`, `stable`, `low_share`), normalized `classes` and `rows` (each cell with `count`, `share`, `dominant`, `exception`), `exceptions`, `rules`, and `provided_rules` |
+| `correlations` | Completed `pearson_correlation` pairs with `strength_code` (`negligible`, `weak`, `moderate`, `strong`), `low_signal`, and `tier` (`primary` or `secondary`) |
+| `exploration` | Structured planner exploration counts (`tables`, `pairs`) for the dataset |
+
+A `categorical` relation gets `low_signal: true` when `lift < 0.02`, when
+`stable` is `false` with no candidate `rules`, or when `corrected_cramers_v` is
+`null`. Its `tier` is `secondary` whenever `tier_reasons` is non-empty
+(`redundant_feature`, `redundant_mirror`, `equivalent_member`,
+`transitive_relation`, `low_lift`, `unstable_no_rule`, `undefined_score`), and
+`primary` otherwise.
+
+Any `category_crosstab` or `pearson_correlation` involving a column whose
+`exposure` is `mask` or `hide` is omitted from `equivalence_classes`,
+`categorical`, and `correlations` and counted in `summary.withheld_count`.
 
 ## Large integers
 

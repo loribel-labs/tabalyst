@@ -172,7 +172,8 @@ others say `tables_budget`). Of the features of the same two columns, it picks b
 only the best: the others say `redundant_feature`, and a request or `--deep` takes them all.
 The feature `value` sets a category against another category; of two columns that could both
 be the category, only the one with fewer distinct values (the first of the file on a tie) is
-the row axis in the exploration, and a request can ask for the other.
+the row axis in the exploration, and derived features are skipped in the reverse direction
+so it does not fall back onto `length` or `prefix`; a request can ask for the other.
 
 ## Numbers by category
 

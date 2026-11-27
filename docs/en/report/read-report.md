@@ -472,25 +472,26 @@ number or a masked column, says why on its own page.
 
 ## Relationships
 
-**Purpose:** show how one column goes with another, from the second pass. The section
-appears when the second pass computed a table of a category against a feature, or a
-correlation of two numeric columns, and sits before the Insights section.
+**Purpose:** show how one column relates to another, counted on every row by the
+second pass. The section reads the pre-computed deductions in
+`report.datasets[].relations` and sits before the Insights section.
 
 | Report part | Meaning | What to check |
 | --- | --- | --- |
-| Heading | The category and the column it is read against, with the number of features computed. | The same two columns are one block, whatever the number of features: the pattern, the length and the prefix of an identifier often say the same thing. The best one comes first and the others are folded. When two columns are listed in both directions (region by city, then city by region), the weaker direction follows the stronger one, folded under "The same pair the other way round". |
-| Metrics | Classified rows (and the rows left out), purity, association and exceptions. | Purity is the share of each category's rows in its dominant class; compare it with what the most frequent class would give. |
-| Table of counts | For each category, the exact count of its rows in each class and its share, with its total, coverage and purity. | The percentages come first: read them before the score. The dominant class of each category is underlined. A class that is empty for every category is `other`, hidden when it is empty. |
-| Exceptions | The rows outside the dominant class of their category, with exact counts and the first rows in file order. | They are the rows to look at to decide whether a pattern is a rule of the data. |
-| Candidate rules | Relations learned from the data, such as "when region is QC, client_id reads XX9999". | They are candidates, learned and not validated. |
-| Correlations | The coefficient of pairs of numeric columns, over the rows where both have a number. | A correlation is a linear association, not a cause. |
+| Summary strip | Counts of `1-1 equivalences`, `Primary relationships` (plus `secondary`), `Numeric correlations`, and `Withheld` when columns are masked or hidden. | Check whether masked or hidden columns caused analyses to be withheld. |
+| 1-1 value equivalences | Exact `1-1` value bijections linking columns (`eq:01`...), with their canonical representative and distinct value count. | Verify whether two columns encode the exact same entity or lookup table. |
+| Primary relationships | Overview table (`Pair`, `Kind`, `Feature`, `Purity`, `Baseline`, `Lift`, `Cramér's V`, `Exceptions`) followed by up to five detailed cards. | Compare `Purity` against `Baseline`: `Lift` is the gain over always predicting the most frequent class. |
+| Primary cards | For each top primary table: classified rows, `Purity & lift`, bias-corrected Cramér's V, pre-computed contingency table (shares first, dominant class highlighted, empty `other` omitted), up to 5 inline exception cells (expandable if more), up to 3 candidate rules (expandable if more), and checked rules when provided. | Look at the exception rows to decide whether a pattern is a rule of the data or hides quality errors. Remaining primary tables stay summarized in the overview table and in the JSON profile. |
+| Secondary, redundant, and low-signal relationships | A single collapsed block listing mirror directions, equivalent-member edges, direct transitive links, shadowed features, `low_lift` (`< 2 pp`) pairs, unstable tables without candidate rules, and tables without a defined score. | Open it to inspect why a pair was demoted (reason badges and reference note) without repeating dozens of full contingency matrices. |
+| Correlations between numeric columns | Linear association of numeric pairs over common rows: `Signal` (`Primary` or `Secondary`), `Coefficient`, `Strength`, `Common rows`, `Note`, and `Accuracy` (`exact`). | A correlation is a linear association, not a cause. |
+| Exploration & methodological note | What the planner explored on the scan's row sample, and the reminder that associations and candidate rules are descriptive only. | A relation not seen in the sample can still exist in the file; causal direction and domain validity remain external judgments. |
 
-The association is Cramér's V, corrected for the number of rows and classes, with a
-word: negligible, weak, moderate or strong. When the counts are too low to trust it,
-it says *Unstable: low counts* instead of a word. A category or class of fewer than
-5 rows does not cause it by itself. A table with only one category or one class has no score and says why. Every
-count is exact. A note under the tables says what the planner explored on the rows the
-scan sampled: a relation that sample does not show can still exist in the file.
+The association score is Cramér's V, corrected for the number of rows and
+classes, with a word: negligible, weak, moderate, or strong. When expected counts
+are too low to trust it, it says *Unstable: low counts*. A category or class of
+fewer than 5 rows does not make a table unstable by itself. A table with only
+one effective category or class has no score and says why. Every count is exact.
+Columns whose `exposure` is `mask` or `hide` are never shown in Relationships.
 
 ## Insights
 

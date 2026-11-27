@@ -2,319 +2,400 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-"""The relationships the report shows (HTML-06, REL-13 to REL-16, design 20.13).
+"""Passive presentation adapter for ``DatasetRelations`` (HTML-06, contract relationships.md).
 
-Everything here is computed when a page is rendered, from the ``analyses`` member
-of the document: no source, no recomputation (HTML-01). The page shows counts and
-conditional percentages first, then the scores, and the exceptions without
-requiring anyone to know what Cramér's V or Pearson's r is.
+Reads pre-computed ``DatasetRelations`` from the Report JSON and translates its
+closed codes and column IDs into display labels via ``report_labels`` without
+performing any scoring, graph deduction, mirror matching, or re-sorting.
 """
 
 from __future__ import annotations
 
-from tabalyst.models import AnalysesBlock
+from collections.abc import Sequence
+
+from pydantic import Field
+
+from tabalyst.models import ColumnProfile
+from tabalyst.relations_models import (
+    CategoricalRelation,
+    CategoricalStrengthCode,
+    CorrelationStrengthCode,
+    DatasetRelations,
+    ExplorationSummary,
+    NumericCorrelation,
+    RelationAxisClass,
+    RelationExceptionsSummary,
+    RelationFeature,
+    RelationKind,
+    RelationMatrixRow,
+    RelationProvidedRuleSummary,
+    RelationRuleSummary,
+    RelationsStatus,
+    RelationsSummary,
+    RelationTier,
+    TierReason,
+)
 from tabalyst.report_labels import (
+    EXPLORATION_SCOPE_LABELS,
     FEATURE_WORDS,
     PEARSON_REASONS,
-    STRENGTH_LIMITS,
+    PROVIDED_RULE_STATUS_LABELS,
+    RELATION_KIND_LABELS,
+    RELATION_STRENGTH_LABELS,
+    RELATION_TIER_LABELS,
     TABLE_REASONS,
+    TIER_REASON_LABELS,
 )
-from tabalyst.report_views import (
-    CorrelationRow,
-    RelationCell,
-    RelationException,
-    RelationGroup,
-    RelationRow,
-    RelationRule,
-    RelationsView,
-    RelationTable,
-)
-from tabalyst.scanner.features import FEATURES
-from tabalyst.scanner.planner.models import AnalysisPlan
-from tabalyst.scanner.secondpass.models import (
-    AnalysisResult,
-    CrosstabResult,
-    PearsonResult,
-)
-
-# Groups of two columns a page prints, strongest first.
-MAX_GROUPS = 20
+from tabalyst.result_model import ResultModel
+from tabalyst.scanner.secondpass.models import TableExclusions
 
 
-def strength_word(score: float) -> str:
-    """The word for a bias-corrected Cramér's V."""
-    for limit, word in STRENGTH_LIMITS:
-        if score < limit:
-            return word
-    return "strong"
+class EquivalenceMemberView(ResultModel):
+    """Display ID and name for one column in an equivalence class."""
+
+    column_id: str
+    name: str
 
 
-def _feature_label(result: CrosstabResult) -> str:
-    word = FEATURE_WORDS.get(result.feature.kind, result.feature.kind)
-    if result.feature.kind == "prefix" and result.feature.prefix_length:
-        return f"{word} of {result.feature.prefix_length} characters"
+class EquivalenceClassView(ResultModel):
+    """Passive display projection of one 1-1 equivalence class."""
+
+    id: str
+    canonical_column_id: str
+    canonical_name: str
+    members: list[EquivalenceMemberView]
+    cardinality: int
+
+
+class CategoricalRelationView(ResultModel):
+    """Passive display projection of one pre-computed categorical relation."""
+
+    id: str
+    category_id: str
+    category_name: str
+    column_id: str
+    column_name: str
+    feature: RelationFeature
+    prefix_length: int | None = None
+    feature_label: str
+    relation_kind: RelationKind
+    relation_kind_label: str
+    tier: RelationTier
+    tier_label: str
+    tier_reasons: list[TierReason]
+    tier_reason_labels: list[str]
+    strength_code: CategoricalStrengthCode | None = None
+    strength_label: str | None = None
+    low_signal: bool
+    reference_note: str | None = None
+    rows_examined: int
+    counted: int
+    left_out: str
+    baseline: float | None = None
+    purity_forward: float | None = None
+    purity_reverse: float | None = None
+    lift: float | None = None
+    corrected_cramers_v: float | None = None
+    stable: bool | None = None
+    low_share: float | None = None
+    association_note: str | None = None
+    classes: list[RelationAxisClass]
+    other_class: bool
+    column_totals: list[int]
+    rows: list[RelationMatrixRow]
+    exceptions: RelationExceptionsSummary
+    rules: list[RelationRuleSummary]
+    provided_rules: list[tuple[RelationProvidedRuleSummary, str]]
+
+
+class NumericCorrelationView(ResultModel):
+    """Passive display projection of one pre-computed numeric correlation."""
+
+    id: str
+    field_id: str
+    field_name: str
+    partner_id: str
+    partner_name: str
+    defined: bool
+    coefficient: float | None = None
+    r_squared: float | None = None
+    strength_code: CorrelationStrengthCode | None = None
+    strength_label: str | None = None
+    tier: RelationTier
+    tier_label: str
+    pairs: int
+    rows: int
+    note: str
+
+
+class RelationsPresentation(ResultModel):
+    """Passive HTML view built solely from ``DatasetProfile.relations``."""
+
+    available: bool = False
+    status: RelationsStatus = "unavailable"
+    summary: RelationsSummary | None = None
+    total_count: int = 0
+    primary_total_count: int = 0
+    secondary_total_count: int = 0
+    equivalences: list[EquivalenceClassView] = Field(default_factory=list)
+    primary_categorical: list[CategoricalRelationView] = Field(default_factory=list)
+    secondary_categorical: list[CategoricalRelationView] = Field(default_factory=list)
+    correlations: list[NumericCorrelationView] = Field(default_factory=list)
+    exploration_notes: list[str] = Field(default_factory=list)
+
+
+def feature_label(feature: RelationFeature, prefix_length: int | None) -> str:
+    """Human-readable label for a crosstab feature code."""
+    word = FEATURE_WORDS.get(feature, feature)
+    if feature == "prefix" and prefix_length:
+        return f"{word} ({prefix_length} chars)"
     return word
 
 
-def _left_out(result: CrosstabResult) -> str:
-    excluded = result.excluded
-    parts = []
+def _left_out_text(
+    excluded: TableExclusions, category_name: str, column_name: str
+) -> str:
+    parts: list[str] = []
     if excluded.feature_missing:
-        parts.append(f"{excluded.feature_missing:,} have no value in {result.classes.display}")
+        parts.append(f"{excluded.feature_missing:,} missing {column_name}")
     if excluded.category_missing:
-        parts.append(f"{excluded.category_missing:,} have no {result.categories.display}")
+        parts.append(f"{excluded.category_missing:,} missing {category_name}")
     if excluded.both_missing:
-        parts.append(f"{excluded.both_missing:,} have neither column")
+        parts.append(f"{excluded.both_missing:,} missing both")
     if excluded.unclassified:
-        parts.append(f"{excluded.unclassified:,} have a value the feature does not classify")
+        parts.append(f"{excluded.unclassified:,} unclassified")
     return "; ".join(parts)
 
 
-def _table(item: AnalysisResult, result: CrosstabResult, leading: bool) -> RelationTable:
-    categories, classes = result.categories.classes, result.classes.classes
-    # An empty `other` axis is not printed: it was not needed (REL-12).
-    keep_rows = [
-        i for i, c in enumerate(categories) if c.kind != "other" or result.row_totals[i]
-    ]
-    keep_columns = [
-        j for j, c in enumerate(classes) if c.kind != "other" or result.column_totals[j]
-    ]
-    rows: list[RelationRow] = []
-    for i in keep_rows:
-        summary = result.by_category[i]
-        cells = []
-        for j in keep_columns:
-            count = result.counts[i][j]
-            cells.append(
-                RelationCell(
-                    count=count,
-                    share=None if summary.classified == 0 else count / summary.classified,
-                    dominant=count > 0 and j == summary.dominant,
-                    exception=count > 0 and j != summary.dominant,
-                )
-            )
-        rows.append(
-            RelationRow(
-                label=categories[i].label,
-                other=categories[i].kind == "other",
-                cells=cells,
-                classified=summary.classified,
-                rows=summary.rows,
-                coverage=summary.coverage,
-                dominant=None if summary.dominant is None else classes[summary.dominant].label,
-                purity=summary.purity,
-                exceptions=summary.exceptions,
-            )
+def _association_note(item: CategoricalRelation) -> str | None:
+    if item.corrected_cramers_v is None:
+        reason = item.association_reason or "undefined"
+        return f"No score: {TABLE_REASONS.get(reason, reason)}."
+    if item.stable is False:
+        return (
+            f"Expected counts are below 5 in {item.low_share or 0:.0%} of cells: "
+            "the score is unstable."
         )
-    found = result.association
-    strength: str | None = None
-    note: str | None = None
-    score = found.corrected
-    if score is None:
-        note = f"No score: {TABLE_REASONS.get(found.reason or '', found.reason or 'undefined')}."
-    elif found.stable is False:
-        strength = "unstable"
-        note = (
-            f"The expected counts are below 5 in {found.low_share or 0:.0%} of the cells: "
-            "this score is not reliable and says little."
-        )
-    else:
-        strength = strength_word(score)
-    word = _feature_label(result)
-    forward = result.purity.forward.value
-    baseline = result.purity.baseline
-    if forward is None:
-        sentence = "No row has both a category and a value to classify."
-    else:
-        sentence = (
-            f"{result.counted:,} of {result.rows:,} rows are classified. The dominant "
-            f"{word} of each {result.categories.display} holds {forward:.1%} of them"
-            + (
-                f"; the most frequent {word} overall holds {baseline:.1%}."
-                if baseline is not None
-                else "."
-            )
-        )
-    exceptions = [
-        RelationException(
-            category=categories[cell.category].label,
-            label=classes[cell.column].label,
-            count=cell.count,
-            examples=[(e.record, e.value) for e in cell.examples],
-        )
-        for cell in result.exceptions.listed
-    ]
-    rules = [
-        RelationRule(
-            category=categories[rule.category].label,
-            label=classes[rule.column].label,
-            support=rule.support,
-            confidence=rule.confidence,
-            exceptions=rule.exceptions,
-        )
-        for rule in result.rules
-    ]
-    return RelationTable(
-        feature=result.feature.kind,
-        feature_label=word,
-        leading=leading,
-        source=result.source,
-        sentence=sentence,
-        classes=[classes[j].label for j in keep_columns],
-        other_class=any(classes[j].kind == "other" for j in keep_columns),
-        rows=rows,
-        column_totals=[result.column_totals[j] for j in keep_columns],
-        total=result.counted,
-        counted=result.counted,
-        examined=result.rows,
-        left_out=_left_out(result),
-        purity=forward,
-        reverse_purity=result.purity.reverse.value,
-        baseline=baseline,
-        score=score,
-        strength=strength,
-        note=note,
-        exceptions=exceptions,
-        exception_count=result.exceptions.count,
-        exception_cells=result.exceptions.cells,
-        rules=rules,
+    return None
+
+
+def _pair_label(rel: CategoricalRelation, names: dict[str, str]) -> str:
+    cat = names.get(rel.category_id, rel.category_id)
+    col = names.get(rel.column_id, rel.column_id)
+    return f"{cat} → {col}"
+
+
+def _reference_note(
+    item: CategoricalRelation,
+    by_id: dict[str, CategoricalRelation],
+    names: dict[str, str],
+) -> str | None:
+    if item.mirror_of and item.mirror_of in by_id:
+        return f"Mirror of {_pair_label(by_id[item.mirror_of], names)}"
+    if item.equivalent_via and item.equivalent_via in by_id:
+        return f"Equivalent via {_pair_label(by_id[item.equivalent_via], names)}"
+    if item.transitive_via:
+        hops = [names.get(by_id[hid].category_id, hid) for hid in item.transitive_via if hid in by_id]
+        last_id = item.transitive_via[-1]
+        if last_id in by_id:
+            last = by_id[last_id]
+            chain = " → ".join([*hops, names.get(last.column_id, last.column_id)])
+            return f"Transitive: {chain}"
+    if item.redundant_feature_of and item.redundant_feature_of in by_id:
+        leader = by_id[item.redundant_feature_of]
+        return f"Shadowed by {feature_label(leader.feature, leader.prefix_length)}"
+    return None
+
+
+def _categorical_view(
+    item: CategoricalRelation,
+    names: dict[str, str],
+    by_id: dict[str, CategoricalRelation],
+) -> CategoricalRelationView:
+    cat_name = names.get(item.category_id, item.category_id)
+    col_name = names.get(item.column_id, item.column_id)
+    return CategoricalRelationView(
+        id=item.id,
+        category_id=item.category_id,
+        category_name=cat_name,
+        column_id=item.column_id,
+        column_name=col_name,
+        feature=item.feature,
+        prefix_length=item.prefix_length,
+        feature_label=feature_label(item.feature, item.prefix_length),
+        relation_kind=item.relation_kind,
+        relation_kind_label=RELATION_KIND_LABELS[item.relation_kind],
+        tier=item.tier,
+        tier_label=RELATION_TIER_LABELS[item.tier],
+        tier_reasons=list(item.tier_reasons),
+        tier_reason_labels=[TIER_REASON_LABELS[r] for r in item.tier_reasons],
+        strength_code=item.strength_code,
+        strength_label=(
+            RELATION_STRENGTH_LABELS[item.strength_code]
+            if item.strength_code is not None
+            else None
+        ),
+        low_signal=item.low_signal,
+        reference_note=_reference_note(item, by_id, names),
+        rows_examined=item.rows_examined,
+        counted=item.counted,
+        left_out=_left_out_text(item.excluded, cat_name, col_name),
+        baseline=item.baseline,
+        purity_forward=item.purity_forward,
+        purity_reverse=item.purity_reverse,
+        lift=item.lift,
+        corrected_cramers_v=item.corrected_cramers_v,
+        stable=item.stable,
+        low_share=item.low_share,
+        association_note=_association_note(item),
+        classes=item.classes,
+        other_class=item.other_class,
+        column_totals=item.column_totals,
+        rows=item.rows,
+        exceptions=item.exceptions,
+        rules=item.rules,
+        provided_rules=[
+            (rule, PROVIDED_RULE_STATUS_LABELS[rule.status])
+            for rule in item.provided_rules
+        ],
     )
 
 
-def _groups(analyses: list[AnalysisResult]) -> list[RelationGroup]:
-    grouped: dict[tuple[str, str], list[tuple[AnalysisResult, CrosstabResult]]] = {}
-    for item in analyses:
-        if item.analyzer != "category_crosstab" or item.partner is None:
-            continue
-        if item.status != "complete" or not isinstance(item.result, CrosstabResult):
-            continue
-        grouped.setdefault((item.field, item.partner), []).append((item, item.result))
-    groups: list[tuple[float, tuple[str, str], RelationGroup]] = []
-    for key, members in grouped.items():
-        # The feature that says most leads; the others stay, collapsed (REL-16).
-        members.sort(
-            key=lambda pair: (
-                -(pair[1].association.corrected if pair[1].association.corrected is not None else -1.0),
-                FEATURES.index(pair[1].feature.kind),
-            )
-        )
-        first = members[0][1]
-        best = first.association.corrected
-        tables = [
-            _table(item, result, leading=number == 0)
-            for number, (item, result) in enumerate(members)
-        ]
-        groups.append(
-            (
-                -1.0 if best is None else best,
-                key,
-                RelationGroup(
-                    category=first.categories.display,
-                    column=first.classes.display,
-                    tables=tables,
-                ),
-            )
-        )
-    groups.sort(key=lambda entry: -entry[0])
-    # A pair listed in both directions (category A by column B, and B by A) is
-    # one phenomenon: the weaker direction follows the stronger one, collapsed.
-    by_key = {key: group for _, key, group in groups}
-    ordered: list[RelationGroup] = []
-    placed: set[tuple[str, str]] = set()
-    for _, key, group in groups:
-        if key in placed:
-            continue
-        placed.add(key)
-        ordered.append(group)
-        reverse = (key[1], key[0])
-        if reverse in by_key and reverse not in placed:
-            placed.add(reverse)
-            ordered.append(by_key[reverse].model_copy(update={"mirror": True}))
-    return ordered[:MAX_GROUPS]
-
-
-def _correlations(analyses: list[AnalysisResult]) -> list[CorrelationRow]:
-    rows = []
-    for item in analyses:
-        result = item.result
-        if (
-            item.analyzer != "pearson_correlation"
-            or item.status != "complete"
-            or not isinstance(result, PearsonResult)
-        ):
-            continue
-        left_out = sum(result.excluded.model_dump().values())
-        if result.coefficient is None:
-            note = f"No coefficient: {PEARSON_REASONS.get(result.reason or '', result.reason or 'undefined')}."
-        elif left_out:
-            note = f"{left_out:,} of {result.rows:,} rows lack a number in one column."
-        else:
-            note = ""
-        rows.append(
-            CorrelationRow(
-                pair=item.display,
-                dataset_id=item.dataset,
-                field_id=item.field,
-                partner_id=item.partner or "",
-                coefficient=result.coefficient,
-                pairs=result.pairs,
-                rows=result.rows,
-                note=note,
-            )
-        )
-    rows.sort(key=lambda row: -abs(row.coefficient if row.coefficient is not None else 0.0))
-    return rows
+def _correlation_view(
+    item: NumericCorrelation, names: dict[str, str]
+) -> NumericCorrelationView:
+    left_out = (
+        item.excluded.first_missing
+        + item.excluded.second_missing
+        + item.excluded.both_missing
+    )
+    if not item.defined or item.coefficient is None:
+        reason = item.reason or "undefined"
+        note = f"No coefficient: {PEARSON_REASONS.get(reason, reason)}."
+    elif left_out:
+        note = f"{left_out:,} of {item.rows:,} rows lack a number in one column."
+    else:
+        note = "All rows paired."
+    return NumericCorrelationView(
+        id=item.id,
+        field_id=item.field_id,
+        field_name=names.get(item.field_id, item.field_id),
+        partner_id=item.partner_id,
+        partner_name=names.get(item.partner_id, item.partner_id),
+        defined=item.defined,
+        coefficient=item.coefficient,
+        r_squared=item.r_squared,
+        strength_code=item.strength_code,
+        strength_label=(
+            RELATION_STRENGTH_LABELS[item.strength_code]
+            if item.strength_code is not None
+            else None
+        ),
+        tier=item.tier,
+        tier_label=RELATION_TIER_LABELS[item.tier],
+        pairs=item.pairs,
+        rows=item.rows,
+        note=note,
+    )
 
 
 def _plural(count: int, noun: str) -> str:
     return f"{count:,} {noun}{'' if count == 1 else 's'}"
 
 
-def _reasons(counts: dict[str, int]) -> str:
-    return ", ".join(
-        f"{number:,} {TABLE_REASONS.get(reason, PEARSON_REASONS.get(reason, reason))}"
-        for reason, number in counts.items()
-    )
-
-
-def _explored(plan: AnalysisPlan, dataset: str) -> list[str]:
-    """What the planner looked at before it proposed tables and pairs: a relation
-    not detected in a sample may still exist in the file (REL-05)."""
+def _exploration_notes(exploration: ExplorationSummary | None) -> list[str]:
+    if exploration is None:
+        return []
     notes: list[str] = []
-    relations = plan.relations
-    if relations is None:
-        return notes
-    for block in relations.tables:
-        if block.dataset != dataset or block.unavailable:
-            continue
-        where = "every row" if block.scope == "all_rows" else "the sampled rows of the interior"
+    for block in exploration.tables:
+        where = EXPLORATION_SCOPE_LABELS.get(block.scope or "", "the explored rows")
         note = (
             f"{_plural(block.possible, 'table')} of a category against a feature "
             f"{'was' if block.possible == 1 else 'were'} explored on {where} "
             f"({block.rows:,} rows): {block.listed:,} listed"
         )
         if block.undefined:
-            note += f", {_reasons(block.undefined_reasons)}"
+            reasons = ", ".join(
+                f"{count:,} {TABLE_REASONS.get(reason, reason)}"
+                for reason, count in block.undefined_reasons.items()
+            )
+            if reasons:
+                note += f", {reasons}"
         notes.append(note + ". A relation not found in a sample may still exist in the file.")
-    for pairs in relations.datasets:
-        if pairs.dataset != dataset or pairs.unavailable or not pairs.possible:
+    for pair in exploration.pairs:
+        if not pair.possible:
             continue
-        where = "every row" if pairs.scope == "all_rows" else "the sampled rows of the interior"
+        where = EXPLORATION_SCOPE_LABELS.get(pair.scope or "", "the explored rows")
         notes.append(
-            f"{_plural(pairs.possible, 'pair')} of numeric columns "
-            f"{'was' if pairs.possible == 1 else 'were'} explored on {where} "
-            f"({pairs.rows:,} rows): {pairs.listed:,} listed."
+            f"{_plural(pair.possible, 'pair')} of numeric columns "
+            f"{'was' if pair.possible == 1 else 'were'} explored on {where} "
+            f"({pair.rows:,} rows): {pair.listed:,} listed."
         )
     return notes
 
 
-def relations_view(analyses: AnalysesBlock | None, dataset: str) -> RelationsView:
-    """The relationships of one dataset that the second pass computed."""
-    if analyses is None or analyses.deep is None:
-        return RelationsView()
-    items = [item for item in analyses.deep.analyses if item.dataset == dataset]
-    return RelationsView(
-        groups=_groups(items),
-        correlations=_correlations(items),
-        notes=_explored(analyses.deep.plan, dataset),
+def relations_presentation(
+    relations: DatasetRelations | None,
+    columns: Sequence[ColumnProfile],
+) -> RelationsPresentation:
+    """Build passive HTML presentation objects directly from ``relations``.
+
+    If ``relations`` is ``None`` or unavailable, returns an empty unavailable
+    presentation without reading ``analyses`` or recomputing anything.
+    """
+    if relations is None or not relations.available:
+        return RelationsPresentation(
+            available=False,
+            status=relations.status if relations is not None else "unavailable",
+        )
+
+    names = {
+        column.id: (column.name or column.path or column.id)
+        for column in columns
+    }
+    by_id = {item.id: item for item in relations.categorical}
+
+    equivalences = [
+        EquivalenceClassView(
+            id=eq.id,
+            canonical_column_id=eq.canonical_column_id,
+            canonical_name=names.get(eq.canonical_column_id, eq.canonical_column_id),
+            members=[
+                EquivalenceMemberView(
+                    column_id=col_id,
+                    name=names.get(col_id, col_id),
+                )
+                for col_id in eq.member_column_ids
+            ],
+            cardinality=eq.cardinality,
+        )
+        for eq in relations.equivalence_classes
+    ]
+
+    primary_categorical: list[CategoricalRelationView] = []
+    secondary_categorical: list[CategoricalRelationView] = []
+    for item in relations.categorical:
+        view = _categorical_view(item, names, by_id)
+        if item.tier == "primary":
+            primary_categorical.append(view)
+        else:
+            secondary_categorical.append(view)
+
+    correlations = [_correlation_view(item, names) for item in relations.correlations]
+    summary = relations.summary
+    primary_total = summary.primary_count + summary.primary_correlation_count
+    total = summary.categorical_count + summary.correlation_count
+
+    return RelationsPresentation(
+        available=True,
+        status=relations.status,
+        summary=summary,
+        total_count=total,
+        primary_total_count=primary_total,
+        secondary_total_count=total - primary_total,
+        equivalences=equivalences,
+        primary_categorical=primary_categorical,
+        secondary_categorical=secondary_categorical,
+        correlations=correlations,
+        exploration_notes=_exploration_notes(relations.exploration),
     )

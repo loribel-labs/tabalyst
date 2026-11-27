@@ -25,7 +25,9 @@ from table_helpers import (
 
 from tabalyst.config import CrosstabSettings, DeepSettings
 from tabalyst.models import AnalysesBlock
-from tabalyst.report_relations import relations_view
+from tabalyst.report_config import ReportConfig
+from tabalyst.report_profile import build_profile
+from tabalyst.report_relations import relations_presentation
 from tabalyst.scanner.planner import default_registry, plan_analyses
 from tabalyst.scanner.secondpass import deep_document
 
@@ -251,15 +253,21 @@ def test_E05_pattern_length_and_prefix_are_measured_but_reported_as_one_relation
     assert kinds["length"].result.classes.domain == "analytical"
     assert kinds["pattern"].result.categories.domain == "analytical"
 
-    # The report tells it once: one block for the two columns, the best first,
-    # and every measure still in the analyses of the document (REL-16).
-    view = relations_view(
-        AnalysesBlock(mode="forced", outcome="ran", deep=outcome.document), "rows"
+    # The report tells it once: the leading feature stays primary and the redundant ones
+    # move to secondary, while every measure stays in the document (REL-16).
+    profile = build_profile(
+        result,
+        ReportConfig(scan=result.config),
+        analyses=AnalysesBlock(mode="forced", outcome="ran", deep=outcome.document),
     )
-    [group] = view.groups
-    assert (group.category, group.column) == ("branch", "client")
-    assert sorted(t.feature for t in group.tables) == ["length", "pattern", "prefix"]
-    assert [t.leading for t in group.tables] == [True, False, False]
+    ds = profile.report.datasets[0]
+    view = relations_presentation(ds.relations, ds.columns)
+    assert len(view.primary_categorical) == 1
+    assert len(view.secondary_categorical) == 2
+    assert {
+        view.primary_categorical[0].feature,
+        *(item.feature for item in view.secondary_categorical),
+    } == {"length", "pattern", "prefix"}
 
 
 def test_lot1_value_precedence_on_bijections_asymmetric_pairs_and_high_cardinality(tmp_path):

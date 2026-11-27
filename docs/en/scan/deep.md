@@ -70,7 +70,7 @@ stored.
 | `sensitive_forms` | Masked sensitive fields | The masks of the values and, for addresses and phone numbers, their classes, without a value or a count below a floor |
 | `measure_extraction` | Fields of amounts with a currency, percentages or quantities with a unit | The numbers of the values, with the metrics of a numeric field for the whole field and for each currency or unit, and the units counted as values |
 | `pearson_correlation` | Pairs of numeric columns of one dataset | The Pearson correlation over every row where both columns have a number, with the number of those rows and of the rows left out |
-| `category_crosstab` | A column of a few values and another text or integer column | The count of the rows of each category in each pattern, length or prefix of the other column, with the purity of each category, the exceptions, Cramér's V and candidate rules |
+| `category_crosstab` | A column of a few values and another text or integer column | The count of the rows of each category in each pattern, length, prefix or value of the other column, with the purity of each category, the exceptions, Cramér's V and candidate rules |
 | `category_stats` | A column of a few values and a numeric column | For each category: the count, extremes, sum, mean, spread, signs and a histogram of the numbers, with estimated quantiles, and the share of the variance the categories explain |
 | `date_stats` | A date column and a numeric column | For each year-month (or year), day of the week and hour of the date: the count, extremes, sum, mean, spread and signs of the numbers. Asked for, or run with `--deep` |
 
@@ -472,9 +472,9 @@ region is a fact about the file, not a constraint of the source system.
 **Two categories.** The feature `value` sets a category against the values of another
 column that is a category too, for instance a region against a plan. Two columns that
 could both be the category are read in one direction by the planner, with the column
-that has fewer distinct values as the rows (the first of the file on a tie), so one
-phenomenon does not take two tables of the automatic choice. A request can ask for
-the other direction.
+that has fewer distinct values as the rows (the first of the file on a tie); all
+features are skipped in the reverse direction during automatic exploration so the pair
+never falls back onto `length` or `prefix`. A request can ask for the other direction.
 
 **A rule you give.** The API can ask the table to check rules you wrote, each the
 label of a category and the label of the class its rows should take,
@@ -488,10 +488,11 @@ classified rows of the category), `confidence`, `exceptions` and the
 rows. A rule you give is never proposed by itself and is part of the key of the result.
 
 **Several features of the same two columns.** The pattern, the length and the
-prefix of an identifier often say the same thing. `tabalyst report` picks by itself
-only the feature with the best score for two columns, and the report prints one
-block for them with the leading feature first and the others folded; a request, or
-`--deep`, computes them all, and every measure stays in the document.
+prefix of an identifier often say the same thing, and on a tie `value` ranks ahead of
+them. `tabalyst report` picks by itself only the leading feature for two columns, and
+the report places shadowed features (`redundant_feature`) in the collapsed secondary
+summary while a request or `--deep` keeps every computed table in `analyses` and
+`report.datasets[].relations`.
 
 **How the tables are chosen.** A **category** has the exact frequencies of its values
 in the scan, from 2 to 100 distinct values, is not hidden by exposure, does not repeat

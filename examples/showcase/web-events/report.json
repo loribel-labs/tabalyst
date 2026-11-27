@@ -1,7 +1,7 @@
 {
   "format": "tabalyst.report",
   "format_version": "0.2.0",
-  "format_revision": 7,
+  "format_revision": 8,
   "engine": {
     "version": "0.8.1",
     "normalization_version": 1,
@@ -15659,7 +15659,7 @@
         "planner_version": 1,
         "utility_version": 1,
         "cost_model_version": 23,
-        "plan_id": "a2535e0b2b3dcaba8ec1c0a5879f710d5a5c7713f698a7c694c80451461bb286",
+        "plan_id": "05f14f7dce1103e570c3fbf67d786d422584401810f2e46bbca1505531a6cea4",
         "base": {
           "format_revision": 4,
           "engine_version": "0.8.1",
@@ -15746,17 +15746,16 @@
                 "single_value": 1,
                 "too_many_categories": 2
               },
-              "possible": 150,
-              "evaluated": 150,
-              "undefined": 43,
+              "possible": 109,
+              "evaluated": 109,
+              "undefined": 38,
               "undefined_reasons": {
-                "single_category": 1,
                 "single_class": 23,
-                "too_few_rows": 19
+                "too_few_rows": 15
               },
               "listed": 20,
-              "work": 45000,
-              "cells": 248
+              "work": 32700,
+              "cells": 108
             }
           ],
           "stats": [
@@ -17272,69 +17271,12 @@
             }
           },
           {
-            "id": "category_crosstab:$[]:f9>f7:length",
-            "analyzer": "category_crosstab",
-            "dataset": "$[]",
-            "field": "f9",
-            "display": "device.os and user.plan (length)",
-            "partner": "f7",
-            "applicability": {
-              "state": "applicable",
-              "reasons": []
-            },
-            "selection": {
-              "state": "rejected",
-              "reason": "low_utility",
-              "requested": false,
-              "priority": null,
-              "satisfied_by": null
-            }
-          },
-          {
             "id": "category_crosstab:$[]:f9>f11:prefix",
             "analyzer": "category_crosstab",
             "dataset": "$[]",
             "field": "f9",
             "display": "device.os and page (prefix)",
             "partner": "f11",
-            "applicability": {
-              "state": "applicable",
-              "reasons": []
-            },
-            "selection": {
-              "state": "rejected",
-              "reason": "low_utility",
-              "requested": false,
-              "priority": null,
-              "satisfied_by": null
-            }
-          },
-          {
-            "id": "category_crosstab:$[]:f11>f9:length",
-            "analyzer": "category_crosstab",
-            "dataset": "$[]",
-            "field": "f11",
-            "display": "page and device.os (length)",
-            "partner": "f9",
-            "applicability": {
-              "state": "applicable",
-              "reasons": []
-            },
-            "selection": {
-              "state": "rejected",
-              "reason": "low_utility",
-              "requested": false,
-              "priority": null,
-              "satisfied_by": null
-            }
-          },
-          {
-            "id": "category_crosstab:$[]:f3>f9:length",
-            "analyzer": "category_crosstab",
-            "dataset": "$[]",
-            "field": "f3",
-            "display": "type and device.os (length)",
-            "partner": "f9",
             "applicability": {
               "state": "applicable",
               "reasons": []
@@ -17386,11 +17328,11 @@
             }
           },
           {
-            "id": "category_crosstab:$[]:f7>f9:prefix",
+            "id": "category_crosstab:$[]:f7>f9:value",
             "analyzer": "category_crosstab",
             "dataset": "$[]",
             "field": "f7",
-            "display": "user.plan and device.os (prefix)",
+            "display": "user.plan and device.os (value)",
             "partner": "f9",
             "applicability": {
               "state": "applicable",
@@ -17424,107 +17366,12 @@
             }
           },
           {
-            "id": "category_crosstab:$[]:f3>f17:prefix",
-            "analyzer": "category_crosstab",
-            "dataset": "$[]",
-            "field": "f3",
-            "display": "type and experiment (prefix)",
-            "partner": "f17",
-            "applicability": {
-              "state": "applicable",
-              "reasons": []
-            },
-            "selection": {
-              "state": "rejected",
-              "reason": "low_utility",
-              "requested": false,
-              "priority": null,
-              "satisfied_by": null
-            }
-          },
-          {
-            "id": "category_crosstab:$[]:f5>f9:prefix",
-            "analyzer": "category_crosstab",
-            "dataset": "$[]",
-            "field": "f5",
-            "display": "user.id and device.os (prefix)",
-            "partner": "f9",
-            "applicability": {
-              "state": "applicable",
-              "reasons": []
-            },
-            "selection": {
-              "state": "rejected",
-              "reason": "low_utility",
-              "requested": false,
-              "priority": null,
-              "satisfied_by": null
-            }
-          },
-          {
-            "id": "category_crosstab:$[]:f5>f7:prefix",
-            "analyzer": "category_crosstab",
-            "dataset": "$[]",
-            "field": "f5",
-            "display": "user.id and user.plan (prefix)",
-            "partner": "f7",
-            "applicability": {
-              "state": "applicable",
-              "reasons": []
-            },
-            "selection": {
-              "state": "rejected",
-              "reason": "low_utility",
-              "requested": false,
-              "priority": null,
-              "satisfied_by": null
-            }
-          },
-          {
             "id": "category_crosstab:$[]:f7>f5:value",
             "analyzer": "category_crosstab",
             "dataset": "$[]",
             "field": "f7",
             "display": "user.plan and user.id (value)",
             "partner": "f5",
-            "applicability": {
-              "state": "applicable",
-              "reasons": []
-            },
-            "selection": {
-              "state": "rejected",
-              "reason": "low_utility",
-              "requested": false,
-              "priority": null,
-              "satisfied_by": null
-            }
-          },
-          {
-            "id": "category_crosstab:$[]:f5>f11:pattern",
-            "analyzer": "category_crosstab",
-            "dataset": "$[]",
-            "field": "f5",
-            "display": "user.id and page (pattern)",
-            "partner": "f11",
-            "applicability": {
-              "state": "applicable",
-              "reasons": []
-            },
-            "selection": {
-              "state": "rejected",
-              "reason": "low_utility",
-              "requested": false,
-              "priority": null,
-              "satisfied_by": null
-            }
-          },
-          {
-            "id": "category_crosstab:$[]:f11>f3:pattern",
-            "analyzer": "category_crosstab",
-            "dataset": "$[]",
-            "field": "f11",
-            "display": "page and type (pattern)",
-            "partner": "f3",
             "applicability": {
               "state": "applicable",
               "reasons": []
@@ -17576,12 +17423,12 @@
             }
           },
           {
-            "id": "category_crosstab:$[]:f9>f3:prefix",
+            "id": "category_crosstab:$[]:f3>f9:value",
             "analyzer": "category_crosstab",
             "dataset": "$[]",
-            "field": "f9",
-            "display": "device.os and type (prefix)",
-            "partner": "f3",
+            "field": "f3",
+            "display": "type and device.os (value)",
+            "partner": "f9",
             "applicability": {
               "state": "applicable",
               "reasons": []
@@ -17633,12 +17480,164 @@
             }
           },
           {
-            "id": "category_crosstab:$[]:f7>f17:prefix",
+            "id": "category_crosstab:$[]:f9>f11:value",
+            "analyzer": "category_crosstab",
+            "dataset": "$[]",
+            "field": "f9",
+            "display": "device.os and page (value)",
+            "partner": "f11",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "category_crosstab:$[]:f9>f11:pattern",
+            "analyzer": "category_crosstab",
+            "dataset": "$[]",
+            "field": "f9",
+            "display": "device.os and page (pattern)",
+            "partner": "f11",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "category_crosstab:$[]:f9>f11:length",
+            "analyzer": "category_crosstab",
+            "dataset": "$[]",
+            "field": "f9",
+            "display": "device.os and page (length)",
+            "partner": "f11",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "category_crosstab:$[]:f3>f9:length",
+            "analyzer": "category_crosstab",
+            "dataset": "$[]",
+            "field": "f3",
+            "display": "type and device.os (length)",
+            "partner": "f9",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "category_crosstab:$[]:f10>f3:length",
+            "analyzer": "category_crosstab",
+            "dataset": "$[]",
+            "field": "f10",
+            "display": "device.mobile and type (length)",
+            "partner": "f3",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "category_crosstab:$[]:f7>f9:prefix",
             "analyzer": "category_crosstab",
             "dataset": "$[]",
             "field": "f7",
-            "display": "user.plan and experiment (prefix)",
-            "partner": "f17",
+            "display": "user.plan and device.os (prefix)",
+            "partner": "f9",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "category_crosstab:$[]:f17>f3:length",
+            "analyzer": "category_crosstab",
+            "dataset": "$[]",
+            "field": "f17",
+            "display": "experiment and type (length)",
+            "partner": "f3",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "category_crosstab:$[]:f17>f3:value",
+            "analyzer": "category_crosstab",
+            "dataset": "$[]",
+            "field": "f17",
+            "display": "experiment and type (value)",
+            "partner": "f3",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "category_crosstab:$[]:f17>f3:prefix",
+            "analyzer": "category_crosstab",
+            "dataset": "$[]",
+            "field": "f17",
+            "display": "experiment and type (prefix)",
+            "partner": "f3",
             "applicability": {
               "state": "applicable",
               "reasons": []
@@ -18562,15 +18561,15 @@
         ]
       },
       "run": {
-        "started_at": "2026-11-26T20:04:30.650486Z",
-        "duration_seconds": 0.000147,
+        "started_at": "2026-11-27T17:28:22.031599Z",
+        "duration_seconds": 0.000201,
         "timings": {
           "reading": 0.0,
           "analysis": 0.0,
-          "other": 0.000147
+          "other": 0.000201
         },
         "workers": 1,
-        "peak_memory_bytes": 81756160,
+        "peak_memory_bytes": 82784256,
         "source_read": false,
         "source_verified": false,
         "records_read": 0,
@@ -23056,12 +23055,12 @@
     }
   },
   "report": {
-    "generated_at": "2026-11-26T20:04:30.975271Z",
+    "generated_at": "2026-11-27T17:28:22.317546Z",
     "generator": {
       "name": "tabalyst",
       "version": "0.8.1"
     },
-    "processing_seconds": 0.41,
+    "processing_seconds": 0.3794,
     "config": {
       "string_analysis": {
         "length_distribution_max_length": 50,
@@ -29303,6 +29302,49 @@
                 }
               ]
             }
+          }
+        },
+        "relations": {
+          "status": "empty",
+          "available": false,
+          "summary": {
+            "equivalence_class_count": 0,
+            "categorical_count": 0,
+            "primary_count": 0,
+            "secondary_count": 0,
+            "correlation_count": 0,
+            "primary_correlation_count": 0,
+            "withheld_count": 0
+          },
+          "equivalence_classes": [],
+          "categorical": [],
+          "correlations": [],
+          "exploration": {
+            "tables": [
+              {
+                "scope": "all_rows",
+                "rows": 300,
+                "possible": 109,
+                "evaluated": 109,
+                "listed": 20,
+                "undefined": 38,
+                "undefined_reasons": {
+                  "single_class": 23,
+                  "too_few_rows": 15
+                }
+              }
+            ],
+            "pairs": [
+              {
+                "scope": "all_rows",
+                "rows": 300,
+                "possible": 0,
+                "evaluated": 0,
+                "listed": 0,
+                "undefined": 0,
+                "undefined_reasons": {}
+              }
+            ]
           }
         }
       }
