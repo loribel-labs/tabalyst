@@ -1,7 +1,7 @@
 # Relationships in Tabalyst Report (JSON-first and passive HTML)
 
 Status: contract written at lot 0 and implemented through lots 1 to 4 of the Relationships plan
-(`tabalyst-gb`, `KANBAN/05-PROGRESS/2026-11-24-tabalyst-relationships-plan.md`).
+(`tabalyst-gb`, `KANBAN/06-DONE/2026-11-24-tabalyst-relationships-plan.md`).
 Decision record: ADR `2026-11-24-relationships-json-first-and-ranking` (amends `O41`, `O45`, `O51` in
 `docs/dev/scan/design.md` 18.14, 19.3, 20.13 and 20.22).
 Contract tests: `tests/report/test_relationships_contract.py` (all lots enabled).
