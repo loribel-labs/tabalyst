@@ -442,6 +442,7 @@ def dimension_views(
             {
                 "display": other_name,
                 "eta": found.eta_squared,
+                "epsilon": found.epsilon_squared,
                 "counted": result.counted,
                 "edges": [float(edge) for edge in result.bins.edges],
                 "values": value_classes(

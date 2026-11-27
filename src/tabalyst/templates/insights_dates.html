@@ -13,7 +13,7 @@
     <p class="chart-msg" data-msg role="status">This chart needs JavaScript and a network connection to load {{ library.name }}. The table below holds the same figures.</p>
   </figure>
   {% if d.others %}<p class="muted sub">Click a name in the legend to compare with the other date columns of the dataset: {% for name in d.others %}<code>{{ name }}</code>{% if not loop.last %}, {% endif %}{% endfor %}.</p>{% endif %}
-  <details class="ins-more" open><summary>Records per {{ d.granularity }}<span class="n">({{ d.periods | length }}{% if d.more %} of {{ d.periods | length + d.more }}{% endif %} periods)</span></summary>
+  <details class="ins-more"><summary>Records per {{ d.granularity }}<span class="n">({{ d.periods | length }}{% if d.more %} of {{ d.periods | length + d.more }}{% endif %} periods)</span></summary>
   <div class="tscroll" tabindex="0" role="region" aria-label="Records per {{ d.granularity }} of {{ d.data.name }}" style="max-height:360px"><table class="dtable"><thead><tr><th scope="col"><div class="hc"><span class="ht">Period</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Records</span></div></th></tr></thead><tbody>
   {% for period, count in d.periods %}<tr><th scope="row">{{ period }}</th><td class="num">{{ count }}</td></tr>{% endfor %}
   </tbody></table></div>

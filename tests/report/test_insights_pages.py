@@ -125,9 +125,11 @@ def test_numeric_page_lists_every_value_of_a_numeric_category(tmp_path):
     # A total far above the others leaves the rest readable on a log scale.
     assert "data-cat-ylog" in page
     # The titles name the columns and the measure; the script follows the choices.
-    assert "<figcaption class=\"subh\" data-cat-bar-title>Mean and median of amount by level</figcaption>" in page
+    assert "<h2 id=\"by-category-h\">Compare amount across categories</h2>" in page
+    assert "<figcaption class=\"subh\" data-cat-bar-title>Mean &amp; median of amount by level</figcaption>" in page
     assert "Distribution of amount inside each value of level (% of the value)" in page
-    assert "The numbers of <code>amount</code> for each value of <code data-cat-other>level</code>" in page
+    assert "Variance explained <b>" in page
+    assert "data-cat-info" in page
 
 
 def test_text_category_page_lists_every_value_and_offers_the_largest_first(tmp_path):
@@ -146,7 +148,7 @@ def test_text_category_page_lists_every_value_and_offers_the_largest_first(tmp_p
     assert "other</code>" not in page
     # The bars come in the order of the names; a button sorts them by the measure.
     assert 'data-cat-sort aria-pressed="false"' in page
-    assert ">Largest first</button>" in page
+    assert "Descending</button>" in page
 
 
 def test_a_numeric_column_that_is_also_a_category_gets_a_section_of_its_own(tmp_path):

@@ -242,8 +242,87 @@
   // The number and the category of the chosen dimension: a numeric page crosses its own
   // numbers with a category, a category page its own values with a numeric column.
   const sides = (d) => (D.histograms ? { num: D.name, of: d.display } : { num: d.display, of: D.name });
-  const MEASURES = { mean: 'Mean and median', sum: 'Total', count: 'Number of values' };
+  const MEASURES = { mean: 'Mean & median', sum: 'Total', count: 'Count' };
+  const HEADINGS = {
+    mean: (num, of) => 'Mean & median of ' + num + ' by ' + of,
+    sum: (num, of) => 'Total ' + num + ' by ' + of,
+    count: (num, of) => 'Count of ' + num + ' by ' + of,
+  };
   const say = (selector, text) => { const el = scope.querySelector(selector); if (el) el.textContent = text; };
+  // Normalized Gini concentration (0 to 1) plus top share and 80/20 count across named groups.
+  const concentration = (groups, key) => {
+    const vals = groups.filter((g) => g.kind === 'value' && g[key] != null && Number.isFinite(g[key]));
+    const k = vals.length;
+    if (k < 2) return { gini: null, negative: false, k, top: null, pareto: null, total: 0 };
+    if (vals.some((g) => g[key] < 0)) {
+      const total = vals.reduce((s, g) => s + g[key], 0);
+      const top = vals.slice().sort((a, b) => b[key] - a[key])[0];
+      return { gini: null, negative: true, k, top, pareto: null, total };
+    }
+    const sorted = vals.slice().sort((a, b) => a[key] - b[key]);
+    const total = sorted.reduce((s, g) => s + g[key], 0);
+    if (total <= 0) return { gini: null, negative: false, k, top: null, pareto: null, total };
+    let weighted = 0;
+    for (let i = 0; i < k; i += 1) weighted += (2 * (i + 1) - k - 1) * sorted[i][key];
+    const raw = weighted / (k * total);
+    const gini = Math.min(1, Math.max(0, (raw * k) / (k - 1)));
+    const top = sorted[k - 1];
+    let acc = 0;
+    let pareto = 0;
+    for (let i = k - 1; i >= 0; i -= 1) {
+      acc += sorted[i][key];
+      pareto += 1;
+      if (acc >= 0.8 * total) break;
+    }
+    return { gini, negative: false, k, top, pareto, total };
+  };
+  const updateCatStat = () => {
+    const d = dim();
+    const metric = cat.metric;
+    const statEl = scope.querySelector('[data-cat-stat]');
+    const extraEl = scope.querySelector('[data-cat-extra]');
+    const infoBtn = scope.querySelector('[data-cat-info]');
+    const noteEl = scope.querySelector('[data-cat-note]');
+    if (!statEl) return;
+    let tip = '';
+    if (metric === 'mean') {
+      const eta = d.eta == null ? '-' : (d.eta * 100).toFixed(1) + '%';
+      const eps = d.epsilon == null ? '-' : (d.epsilon * 100).toFixed(1) + '%';
+      statEl.textContent = 'Variance explained ';
+      const b = document.createElement('b');
+      b.textContent = eta;
+      statEl.appendChild(b);
+      if (extraEl) { extraEl.hidden = true; extraEl.textContent = ''; }
+      tip = 'Share of individual values\' variance explained by differences between group means (eta²). Corrected for the number of groups (epsilon²): ' + eps + '.';
+    } else {
+      const key = metric === 'sum' ? 'sum' : 'count';
+      const stats = concentration(d.groups, key);
+      statEl.textContent = 'Gini ';
+      const b = document.createElement('b');
+      b.textContent = stats.gini == null ? (stats.negative ? 'n/a' : '-') : (stats.gini * 100).toFixed(1) + '%';
+      statEl.appendChild(b);
+      if (extraEl) {
+        extraEl.textContent = '';
+        if (stats.negative) {
+          extraEl.textContent = '· negative totals';
+          extraEl.hidden = false;
+        } else if (stats.top && stats.total > 0) {
+          extraEl.appendChild(document.createTextNode('· Top 1: '));
+          const code = document.createElement('code');
+          code.textContent = stats.top.label;
+          extraEl.appendChild(code);
+          extraEl.appendChild(document.createTextNode(' (' + pct(stats.top[key], stats.total) + ') · 80% in ' + stats.pareto + ' of ' + stats.k));
+          extraEl.hidden = false;
+        } else {
+          extraEl.hidden = true;
+        }
+      }
+      const label = metric === 'sum' ? 'Total' : 'Count';
+      tip = 'Normalized Gini concentration across the ' + stats.k + ' categories on ' + label + ' (0% = equal across groups, 100% = all in one group).';
+    }
+    if (infoBtn) infoBtn.title = tip;
+    if (noteEl) noteEl.textContent = tip;
+  };
   // The colors of a dimension: its values by count, the largest first, each with its own.
   const shades = (c) => [c.a, c.b, c.c, c.d, c.e, c.f, c.g, c.h, c.i, c.j, ...c.more];
   const ranking = (d, c) => {
@@ -274,8 +353,8 @@
       : v));
     const tone = (color) => (colored ? c.text2 : color);
     const { num, of } = sides(d);
-    say('[data-cat-bar-title]', MEASURES[metric] + ' of ' + num + ' by ' + of);
-    say('[data-cat-other]', d.display);
+    say('[data-cat-bar-title]', HEADINGS[metric](num, of));
+    updateCatStat();
     return {
       ...base(c),
       grid: { ...BAR_GRID, top: 40, bottom: fit.grid.bottom },
@@ -476,8 +555,25 @@
     }
     const d = scope.querySelector('[data-cat-dim]');
     const m = scope.querySelector('[data-cat-metric]');
-    if (d) d.addEventListener('change', (e) => { cat.idx = Number(e.target.value); cat.hidden = new Set(); if (bar) bar.draw(); if (dist) dist.draw(); });
-    if (m) m.addEventListener('change', (e) => { cat.metric = e.target.value; if (bar) bar.draw(); if (dist) dist.draw(); });
+    const infoBtn = scope.querySelector('[data-cat-info]');
+    const noteEl = scope.querySelector('[data-cat-note]');
+    if (d) d.addEventListener('change', (e) => { cat.idx = Number(e.target.value); cat.hidden = new Set(); if (bar) bar.draw(); if (dist) dist.draw(); else updateCatStat(); });
+    if (m) m.querySelectorAll('button[data-metric]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        cat.metric = btn.dataset.metric;
+        m.querySelectorAll('button[data-metric]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+        if (bar) bar.draw();
+        if (dist) dist.draw();
+        else updateCatStat();
+      });
+    });
+    if (infoBtn && noteEl) {
+      infoBtn.addEventListener('click', () => {
+        const open = noteEl.hidden;
+        noteEl.hidden = !open;
+        infoBtn.setAttribute('aria-expanded', String(open));
+      });
+    }
     pressToggle('[data-cat-ylog]', cat, 'ylog', () => { if (bar) bar.draw(); if (dist) dist.draw(); });
     // The order changes the bars only: the slider then shows the first of them again.
     pressToggle('[data-cat-sort]', cat, 'sort', () => { if (bar) bar.draw(); });
