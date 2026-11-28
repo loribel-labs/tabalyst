@@ -532,6 +532,127 @@ async function chartPageChecks(browser, reportFile) {
   console.log('chart page: plot, tables, two sizes, both themes and the blocked CDN passed');
 }
 
+// The dedicated Relationships chart page (docs/dev/report/relationships-details.md), when --details
+// wrote it: ECharts overview (or offline fallback when CDN is blocked), passive tier/kind/feature/
+// search/sort controls, secondary <details> toggle, cross-links from report.html and column pages,
+// and no sideways scroll at desktop and mobile sizes in both dark and light themes.
+async function relationshipsChartPageChecks(browser, reportFile) {
+  const directory = path.join(path.dirname(reportFile), path.basename(reportFile, path.extname(reportFile)));
+  const file = path.join(directory, 'charts-relationships.html');
+  try {
+    await fs.access(file);
+  } catch (error) {
+    console.log('relationships page: skipped, the report has no charts-relationships.html (--details)');
+    return;
+  }
+  const report = await fs.readFile(reportFile, 'utf8');
+  const href = path.basename(directory) + '/charts-relationships.html#';
+  assert.ok(report.includes('href="' + href), 'relationships page: the report links to it');
+  assert.ok(report.includes('Open full relationships page'), 'relationships page: #relationships action link present');
+  assert.ok(!/<script[^>]+src=/.test(report), 'relationships page: the report loads no script from outside');
+
+  const colFiles = (await fs.readdir(directory)).filter(name => /^col-\d+-.*\.html$/.test(name));
+  let colLinksFound = 0;
+  for (const name of colFiles) {
+    const colHtml = await fs.readFile(path.join(directory, name), 'utf8');
+    if (colHtml.includes('href="charts-relationships.html#')) colLinksFound += 1;
+  }
+  assert.ok(colLinksFound >= 1, 'relationships page: at least one column page links to it');
+
+  const url = pathToFileURL(file).href;
+  for (const [name, width, height, blocked] of [
+    ['desktop', 1440, 1050, false],
+    ['mobile', 390, 844, false],
+    ['offline', 1440, 1050, true],
+  ]) {
+    for (const scheme of blocked ? ['dark'] : ['dark', 'light']) {
+      const label = 'relationships page ' + name + ' ' + scheme;
+      const context = await browser.newContext({
+        viewport: { width, height }, colorScheme: scheme, hasTouch: name === 'mobile', isMobile: name === 'mobile',
+      });
+      const page = await context.newPage();
+      const errors = [];
+      page.on('pageerror', error => errors.push(error.message));
+      if (!blocked) {
+        page.on('console', message => {
+          if (message.type() === 'error') errors.push(message.text());
+        });
+      }
+      if (blocked) await page.route(/cdn\.jsdelivr\.net/, route => route.abort());
+      await page.goto(url, { waitUntil: 'load' });
+      await page.waitForTimeout(500);
+      assert.equal(
+        await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth),
+        false, label + ': no sideways scroll of the page',
+      );
+      assert.equal(await page.locator('h1').count(), 1, label + ': one h1');
+      assert.equal(await page.locator('html').getAttribute('data-theme'), scheme, label + ': theme matches');
+
+      const sections = page.locator('section[data-rel-section]');
+      assert.ok((await sections.count()) >= 1, label + ': at least one dataset section');
+      const firstSection = sections.first();
+      const payload = JSON.parse(await firstSection.locator('[data-rel-chart-data]').textContent());
+      assert.ok(payload.nodes && payload.nodes.length >= 2, label + ': JSON payload has nodes');
+      const drawn = await firstSection.locator('[data-rel-chart] svg').count();
+      const messageVisible = await firstSection.locator('[data-msg]').isVisible();
+      if (blocked) {
+        assert.ok(drawn === 0 && messageVisible, label + ': offline fallback message replaces plot');
+      } else {
+        assert.ok(drawn === 1 && !messageVisible, label + ': ECharts SVG plot is drawn');
+      }
+
+      if (name === 'desktop' && scheme === 'dark' && !blocked) {
+        const totalCards = await firstSection.locator('[data-rel-card]').count();
+        assert.ok(totalCards >= 1, label + ': at least one categorical relationship card');
+        assert.equal(
+          await firstSection.locator('[data-rel-live]').innerText(),
+          totalCards + ' of ' + totalCards + ' relationships',
+          label + ': live status reflects total cards',
+        );
+        const secBtn = firstSection.locator('[data-rel-tier] [data-mode="secondary"]');
+        const secCards = await firstSection.locator('[data-rel-card][data-tier="secondary"]').count();
+        if (secCards > 0) {
+          await secBtn.click();
+          assert.equal(await firstSection.locator('[data-rel-card]:not([hidden])').count(), secCards, label + ': secondary filter');
+          const toggleSec = firstSection.locator('[data-rel-toggle-sec]');
+          if (await toggleSec.isVisible()) {
+            await toggleSec.click();
+            assert.equal(
+              await firstSection.locator('[data-rel-card]:not([hidden]) .rel-sec-details:not([open])').count(),
+              0,
+              label + ': expand visible secondary matrices',
+            );
+            await toggleSec.click();
+          }
+          await firstSection.locator('[data-rel-reset]').click();
+          assert.equal(await firstSection.locator('[data-rel-card]:not([hidden])').count(), totalCards, label + ': reset restores all cards');
+        }
+        const firstCols = (await firstSection.locator('[data-rel-card]').first().getAttribute('data-cols') || '').trim().split(/\s+/)[0];
+        if (firstCols) {
+          await firstSection.locator('[data-rel-search]').fill(firstCols);
+          const filtered = await firstSection.locator('[data-rel-card]:not([hidden])').count();
+          assert.ok(filtered >= 1 && filtered <= totalCards, label + ': column search filters cards');
+          await firstSection.locator('[data-rel-reset]').click();
+        }
+        await firstSection.locator('[data-rel-sort]').selectOption('v_desc');
+        const vs = await firstSection.locator('[data-rel-primary-list] [data-rel-card]').evaluateAll(els =>
+          els.map(el => (el.dataset.v === '' ? -1 : Number(el.dataset.v))),
+        );
+        assert.deepEqual(vs, [...vs].sort((a, b) => b - a), label + ': sort by Cramers V');
+        await firstSection.locator('[data-rel-reset]').click();
+      }
+
+      assert.deepEqual(errors, [], label);
+      await fs.mkdir(artifactsDirectory, { recursive: true });
+      await page.screenshot({
+        path: path.join(artifactsDirectory, 'charts-relationships-' + name + '-' + scheme + '.png'),
+      });
+      await context.close();
+    }
+  }
+  console.log('relationships page: plot, filters, cross-links, desktop/mobile, dark/light and blocked CDN passed');
+}
+
 (async () => {
   const report = JSON.parse(await fs.readFile(process.argv[3], 'utf8'));
   const profile = report.report.datasets[0];
@@ -799,6 +920,7 @@ async function chartPageChecks(browser, reportFile) {
     assert.deepEqual(errors, []);
     await columnPageChecks(browser, process.argv[2]);
     await chartPageChecks(browser, process.argv[2]);
+    await relationshipsChartPageChecks(browser, process.argv[2]);
   } finally {
     await browser.close();
   }

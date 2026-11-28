@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ title }} | {{ report.source.name }} | Tabalyst</title>
+<meta name="description" content="Complete relationships view for {{ report.source.name }}">
+<meta name="generator" content="Tabalyst chart page">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#00051A">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='14'%20fill='%2300051a'/%3E%3Cpath%20d='M14%2015h36v10H37v25H27V25H14z'%20fill='%23f98510'/%3E%3C/svg%3E">
+<script>(()=>{let m="auto";try{const s=localStorage.getItem("tabalyst-theme");if(s==="light"||s==="dark")m=s}catch(e){}const r=document.documentElement;r.dataset.themeMode=m;r.dataset.theme=m==="auto"?(window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"):m})();</script>
+<style>{{ theme_css | safe }}</style>
+</head>
+<body>
+{% from 'report_parts.html' import logo, table_head, acc with context %}
+{% macro col_ref(hrefs, col_id, name) -%}{% set href = hrefs.get(col_id) %}{% if href %}<a class="column-link" href="{{ href }}"><code>{{ name }}</code> <span aria-hidden="true">↗</span></a>{% else %}<code>{{ name }}</code>{% endif %}{%- endmacro %}
+{% macro card_body(t) -%}
+<div class="tscroll" tabindex="0" role="region" aria-label="{{ t.category_name }} by {{ t.feature_label }} of {{ t.column_name }}"><table class="dtable rel-grid"><thead><tr>{{ table_head(t.category_name, filter=false) }}{% for c in t.classes %}<th scope="col" class="r"><div class="hc"><span class="ht">{% if t.feature == 'pattern' and c.kind != 'other' %}<code class="pat">{{ c.label }}</code>{% else %}{{ c.label }}{% endif %}</span></div></th>{% endfor %}{{ table_head('Rows', align=true, filter=false) }}{{ table_head('Coverage', align=true, filter=false) }}{{ table_head('Purity', align=true, filter=false) }}</tr></thead><tbody>{% for r in t.rows %}<tr><th scope="row">{{ r.label }}</th>{% for cell in r.cells %}<td class="num rel-c{% if cell.dominant %} dom{% elif cell.exception %} exc{% endif %}" style="--w:{{ '%.3f' | format(cell.share or 0) }}">{% if cell.count %}<b>{{ cell.count | count }}</b><small>{{ '%.1f' | format(cell.share * 100) }}%</small>{% else %}<span class="none">0</span>{% endif %}{% if cell.dominant %}<span class="vh"> dominant class</span>{% endif %}</td>{% endfor %}<td class="num">{{ r.classified | count }}</td><td class="num">{% if r.coverage is not none %}{{ '%.1f' | format(r.coverage * 100) }}%{% else %}–{% endif %}</td><td class="num">{% if r.purity is not none %}{{ '%.1f' | format(r.purity * 100) }}%{% else %}–{% endif %}</td></tr>{% endfor %}</tbody><tfoot><tr><th scope="row">All</th>{% for n in t.column_totals %}<td class="num">{{ n | count }}</td>{% endfor %}<td class="num">{{ t.counted | count }}</td><td></td><td></td></tr></tfoot></table></div>
+{% if t.exceptions.listed %}<h4 class="subh2">Exceptions<span class="n">({{ t.exceptions.count | count }} rows · {{ t.exceptions.listed | length | count }} listed)</span></h4><div class="tscroll" tabindex="0" role="region" aria-label="Exceptions of {{ t.category_name }} by {{ t.feature_label }}"><table class="dtable"><thead><tr>{{ table_head(t.category_name, filter=false) }}{{ table_head('Class', filter=false) }}{{ table_head('Rows', align=true, filter=false) }}{{ table_head('First rows', filter=false) }}</tr></thead><tbody>{% for e in t.exceptions.listed %}<tr><th scope="row">{{ e.category_label }}</th><td>{% if t.feature == 'pattern' and e.class_label != 'other' %}<code class="pat">{{ e.class_label }}</code>{% else %}{{ e.class_label }}{% endif %}</td><td class="num">{{ e.count | count }}</td><td>{% if e.examples %}<span class="exs">{% for ex in e.examples %}<span class="exv" title="Record {{ ex.record }}">{{ ex.value }}</span>{% endfor %}</span><small class="sub-n">Records {{ e.examples | map(attribute='record') | join(', ') }}</small>{% else %}<span class="none">–</span>{% endif %}</td></tr>{% endfor %}</tbody></table></div>{% if t.exceptions.cells > t.exceptions.listed | length %}<p class="muted sub">Showing the {{ t.exceptions.listed | length | count }} listed of {{ t.exceptions.cells | count }} exception cells stored in the report JSON.</p>{% endif %}{% endif %}
+{% if t.rules %}<h4 class="subh2">Candidate rules<span class="n">({{ t.rules | length }})</span></h4><ul class="findings">{% for r in t.rules %}<li class="info"><i aria-hidden="true"></i><span><span class="pill">candidate</span> When <code>{{ t.category_name }}</code> is <b>{{ r.category_label }}</b>, <code>{{ t.column_name }}</code> reads {% if t.feature == 'pattern' %}<code class="pat">{{ r.class_label }}</code>{% else %}<b>{{ r.class_label }}</b>{% endif %} in {{ (r.support - r.exceptions) | count }} of {{ r.support | count }} rows ({{ '%.1f' | format(r.confidence * 100) }}%).<small class="sub-n">Learned from the data, not validated.</small></span><b>{{ r.exceptions | count }}</b></li>{% endfor %}</ul>{% endif %}
+{% if t.provided_rules %}<h4 class="subh2">Checked rules<span class="n">({{ t.provided_rules | length }})</span></h4><ul class="findings">{% for r, status_label in t.provided_rules %}<li class="{{ 'warn' if r.status == 'violated' else 'info' }}"><i aria-hidden="true"></i><span><span class="pill{% if r.status == 'violated' %} attn{% endif %}">{{ status_label }}</span> <code>{{ t.category_name }}</code> = <b>{{ r.category_label }}</b> → <b>{{ r.class_label }}</b>{% if r.support %} ({{ (r.support - r.exceptions) | count }} of {{ r.support | count }} rows{% if r.confidence is not none %}, {{ '%.1f' | format(r.confidence * 100) }}%{% endif %}){% endif %}.{% if r.counter_examples %}<small class="sub-n">Counter-examples: {% for ce in r.counter_examples %}{{ ce.category_label }} → {{ ce.class_label }} ({{ ce.count | count }}{% if ce.examples %}: {% for ex in ce.examples %}<code>{{ ex.value }}</code>{% if not loop.last %}, {% endif %}{% endfor %}{% endif %}){% if not loop.last %}; {% endif %}{% endfor %}</small>{% endif %}</span><b>{{ r.exceptions | count }}</b></li>{% endfor %}</ul>{% endif %}
+{%- endmacro %}
+{% macro rel_card(t, hrefs, order_idx, secondary=false) -%}
+<article class="rel-card{% if secondary %} rel-card-sec{% endif %}" id="{{ t.anchor }}" data-rel-card data-order="{{ order_idx }}" data-tier="{{ t.tier }}" data-kind="{{ t.relation_kind }}" data-feature="{{ t.feature }}" data-cols="{{ (t.category_name ~ ' ' ~ t.column_name) | lower }}" data-v="{{ t.corrected_cramers_v if t.corrected_cramers_v is not none else '' }}" data-lift="{{ t.lift if t.lift is not none else '' }}" data-purity="{{ t.purity_forward if t.purity_forward is not none else '' }}" data-exceptions="{{ t.exceptions.count }}">
+  <div class="rel-card-h">
+    <h4 class="rel-card-title">{{ col_ref(hrefs, t.category_id, t.category_name) }} <span aria-hidden="true">→</span> {{ col_ref(hrefs, t.column_id, t.column_name) }}</h4>
+    <div class="rel-badges"><span class="pill{% if not secondary %} on{% endif %}">{{ t.relation_kind_label }}</span><span class="pill">by {{ t.feature_label }}</span><span class="pill">{{ t.tier_label }}</span>{% for reason in t.tier_reason_labels %}<span class="pill">{{ reason }}</span>{% endfor %}{{ acc('exact') }}</div>
+  </div>
+  {% if t.reference_note %}<p class="rel-ref muted sub">{{ t.reference_note }}{% if t.reference_anchor %} · <a href="#{{ t.reference_anchor }}">Jump to referenced card</a>{% endif %}</p>{% endif %}
+  <dl class="rel-stats">
+    <div><dt>Classified</dt><dd>{{ t.counted | count }} / {{ t.rows_examined | count }}{% if t.left_out %} <small class="muted">({{ t.left_out }})</small>{% endif %}</dd></div>
+    <div><dt>Purity &amp; lift</dt><dd>{% if t.purity_forward is not none %}<b>{{ '%.1f' | format(t.purity_forward * 100) }}%</b>{% else %}–{% endif %}{% if t.baseline is not none %} <small class="muted">(baseline {{ '%.1f' | format(t.baseline * 100) }}%{% if t.lift is not none %}, lift {{ '%+.1f' | format(t.lift * 100) }} pp{% endif %}{% if t.purity_reverse is not none %}, reverse {{ '%.1f' | format(t.purity_reverse * 100) }}%{% endif %})</small>{% endif %}</dd></div>
+    <div{% if t.strength_code == 'unstable' %} class="attn"{% endif %}><dt>Cramér's V, bias-corrected</dt><dd>{% if t.corrected_cramers_v is not none %}<b>{{ '%.2f' | format(t.corrected_cramers_v) }}</b> <small class="muted">({{ 'Unstable: low counts' if t.strength_code == 'unstable' else t.strength_label }})</small>{% else %}– <small class="muted">(Not defined)</small>{% endif %}</dd></div>
+    <div{% if t.exceptions.count %} class="attn"{% endif %}><dt>Exceptions</dt><dd>{% if t.exceptions.count %}<b>{{ t.exceptions.count | count }}</b> <small class="muted">(in {{ t.exceptions.cells | count }} cells)</small>{% else %}<b>0</b> <small class="muted">(exact fit)</small>{% endif %}</dd></div>
+  </dl>
+  {% if t.association_note %}<p class="muted sub">{{ t.association_note }}</p>{% endif %}
+  {% if secondary %}
+  <details class="rel-sec-details"><summary>Contingency matrix, exceptions, and rules ({{ t.rows | length | count }} categories · {{ t.exceptions.count | count }} exceptions · {{ t.rules | length | count }} candidate rules)</summary>
+  {{ card_body(t) }}
+  </details>
+  {% else %}
+  {{ card_body(t) }}
+  {% endif %}
+</article>
+{%- endmacro %}
+<a class="skip" href="#content">Skip to relationships</a>
+<div class="shell">
+<aside class="side" aria-label="Chart page navigation">
+  <a class="brand" href="https://tabalyst.com/" target="_blank" rel="noopener noreferrer" aria-label="Tabalyst official website">{{ logo() }}<span class="word">Tabalyst<span class="sub">Report</span></span></a>
+  <p class="side-label">{{ title }}</p>
+  <nav class="rep-nav" data-ds="0" aria-label="Datasets">
+    <p class="side-group">Datasets</p>
+    {% for s in sections %}<a class="rep-tab" href="#{{ s.dataset | urlencode }}"><small>{{ '%02d' | format(loop.index) }}</small>{{ s.dataset }}<span class="ct">{{ s.presentation.total_count }}</span></a>{% endfor %}
+    <p class="side-group">Navigation</p>
+    <a class="rep-tab" href="{{ report_href }}"><small>↖</small>Full report</a>
+  </nav>
+  <div class="side-foot"><div class="row"><button type="button" id="theme-toggle" class="btn btn-icon" aria-label="Theme: auto (system)" title="Theme: auto (system)"><svg data-icon="auto" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2.5" width="12" height="8.5" rx="1"/><path d="M5.5 14h5M8 11v3"/></svg><svg data-icon="light" viewBox="0 0 16 16" aria-hidden="true" hidden><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M3.4 12.6l1-1M11.6 4.4l1-1"/></svg><svg data-icon="dark" viewBox="0 0 16 16" aria-hidden="true" hidden><path d="M13.5 9.5A5.5 5.5 0 0 1 6.5 2.5a5.5 5.5 0 1 0 7 7z"/></svg></button><button type="button" class="btn print" data-print style="flex:1">Print / PDF</button></div></div>
+</aside>
+<div class="main"><div class="ds" data-ds="0">
+<header class="rhead"><div class="wrap">
+  <p class="eyebrow">Chart page · {{ report.source.name }}</p>
+  <div class="rhead-top">
+    <div>
+      <h1>{{ title }}</h1>
+      <ul class="facts"><li><b>{{ sections | length }}</b> {{ 'dataset' if sections | length == 1 else 'datasets' }}</li><li>Second pass, complete relationship tables</li></ul>
+    </div>
+    <div class="rhead-nav" role="group" aria-label="Report"><a class="btn" href="{{ report_href }}">Full report</a></div>
+  </div>
+  <p class="chart-lib">The charts load {{ library.name }} {{ library.version }} from a CDN; no data of the report leaves this page. Every relationship, matrix, exception, and correlation stays readable below without it.</p>
+</div></header>
+<main id="content" class="wrap content" tabindex="-1">
+{% for s in sections %}{% set rel = s.presentation %}{% set rs = rel.summary %}{% set px = s.prefix %}{% set hrefs = s.column_hrefs %}
+<section class="panel" id="{{ s.dataset }}" aria-labelledby="{{ px }}rel-h" data-rel-section>
+<div class="phead"><div><p class="eyebrow">{{ '%02d' | format(loop.index) }} / {{ s.dataset }}</p><h2 id="{{ px }}rel-h">Complete relationships</h2><p>All categorical tables (primary and secondary), 1-1 value equivalences, and numeric correlations read directly from the report JSON.</p></div></div>
+<div class="pbody">
+  <dl class="metrics">
+    <div class="metric"><dt>1-1 equivalences</dt><dd><span class="v">{{ rs.equivalence_class_count | count }}</span><span class="s">{{ 'Exact value bijections' if rs.equivalence_class_count else 'No exact 1-1 bijection' }}</span></dd></div>
+    <div class="metric"><dt>Primary relationships</dt><dd><span class="v">{{ rs.primary_count | count }}</span><span class="s">of {{ rs.categorical_count | count }} categorical tables</span></dd></div>
+    <div class="metric"><dt>Secondary relationships</dt><dd><span class="v">{{ rs.secondary_count | count }}</span><span class="s">Redundant, transitive, or low signal</span></dd></div>
+    <div class="metric"><dt>Numeric correlations</dt><dd><span class="v">{{ rs.correlation_count | count }}</span><span class="s">{{ rs.primary_correlation_count | count }} notable</span></dd></div>
+    {% if rs.withheld_count %}<div class="metric"><dt>Withheld</dt><dd><span class="v">{{ rs.withheld_count | count }}</span><span class="s">Masked or hidden columns omitted</span></dd></div>{% endif %}
+  </dl>
+  {% if rel.primary_categorical or rel.secondary_categorical or rel.correlations %}
+  <figure class="chart-fig">
+    <div class="chart" data-rel-chart role="img" aria-label="Relationship network for {{ s.dataset }} showing 1-1 equivalences, primary and secondary categorical tables, and numeric correlations. Complete tables follow below."></div>
+    <p class="chart-msg" data-msg role="status">This chart needs JavaScript and a network connection to load {{ library.name }}. Complete relationship cards and tables follow below.</p>
+  </figure>
+  <script type="application/json" data-rel-chart-data>{{ s.data | tojson }}</script>
+  {% endif %}
+  {% if rel.equivalences %}
+  <div class="rel-eq"><p class="rel-eq-h"><b>1-1 value equivalences</b> ({{ rel.equivalences | length | count }})</p><ul>{% for eq in rel.equivalences %}<li><code>{{ eq.id }}</code> {% for m in eq.members %}{{ col_ref(hrefs, m.column_id, m.name) }}{% if not loop.last %} ↔ {% endif %}{% endfor %} <small class="muted">(canonical: <code>{{ eq.canonical_name }}</code> · {{ eq.cardinality | count }} distinct values)</small></li>{% endfor %}</ul></div>
+  {% endif %}
+  {% if rel.primary_categorical or rel.secondary_categorical %}
+  <div class="toolbar rel-tools" data-rel-tools>
+    <div class="seg" data-rel-tier role="group" aria-label="Filter by tier">
+      <button type="button" data-mode="all" aria-pressed="true">All<span class="c">{{ rs.categorical_count }}</span></button>
+      <button type="button" data-mode="primary" aria-pressed="false">Primary<span class="c">{{ rs.primary_count }}</span></button>
+      <button type="button" data-mode="secondary" aria-pressed="false">Secondary<span class="c">{{ rs.secondary_count }}</span></button>
+    </div>
+    <label>Kind
+      <select data-rel-kind>
+        <option value="all">All kinds</option>
+        <option value="equivalence">1-1 equivalence</option>
+        <option value="functional_dependency">Functional dependency</option>
+        <option value="near_functional">Near-functional</option>
+        <option value="association">Association</option>
+      </select>
+    </label>
+    <label>Feature
+      <select data-rel-feature>
+        <option value="all">All features</option>
+        <option value="value">value</option>
+        <option value="pattern">pattern</option>
+        <option value="prefix">prefix</option>
+        <option value="length">length</option>
+      </select>
+    </label>
+    <label class="search">
+      <span class="vh">Filter relationships by column name</span>
+      <input type="search" data-rel-search placeholder="Filter columns" autocomplete="off">
+    </label>
+    <label>Sort
+      <select data-rel-sort>
+        <option value="order">JSON order</option>
+        <option value="v_desc">Cramér's V (high to low)</option>
+        <option value="lift_desc">Lift (high to low)</option>
+        <option value="purity_desc">Purity (high to low)</option>
+        <option value="exc_asc">Exceptions (low to high)</option>
+        <option value="exc_desc">Exceptions (high to low)</option>
+      </select>
+    </label>
+    <span class="live" data-rel-live aria-live="polite">{{ rs.categorical_count }} of {{ rs.categorical_count }} relationships</span>
+    <button type="button" class="btn btn-sm reset" data-rel-reset hidden>Reset</button>
+  </div>
+  <p class="muted sub rel-empty" data-rel-empty hidden>No categorical relationship matches the active filters.</p>
+  {% endif %}
+  {% if rel.primary_categorical %}
+  <div class="rel-group" data-rel-primary-group>
+    <h3 class="subh" id="{{ px }}primary">Primary relationships<span class="n" data-rel-group-count>({{ rel.primary_categorical | length }})</span></h3>
+    <div data-rel-primary-list>
+      {% for t in rel.primary_categorical %}
+      {{ rel_card(t, hrefs, loop.index0, secondary=false) }}
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+  {% if rel.secondary_categorical %}
+  <div class="rel-group" id="{{ px }}secondary" data-rel-secondary-group>
+    <div class="rel-sec-head">
+      <h3 class="subh">Secondary relationships<span class="n" data-rel-group-count>({{ rel.secondary_categorical | length }})</span></h3>
+      <button type="button" class="btn btn-sm" data-rel-toggle-sec aria-expanded="false" hidden>Expand visible matrices</button>
+    </div>
+    <p class="muted sub">Redundant, mirror, equivalent, transitive, or low-signal categorical tables. Matrices, exceptions, and rules stay collapsed per card until opened.</p>
+    <div data-rel-secondary-list>
+      {% set offset = rel.primary_categorical | length %}
+      {% for t in rel.secondary_categorical %}
+      {{ rel_card(t, hrefs, offset + loop.index0, secondary=true) }}
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+  {% if rel.correlations %}
+  <h3 class="subh" id="{{ px }}correlations">Correlations between numeric columns<span class="n">({{ rs.correlation_count }})</span></h3>
+  <div class="tscroll" tabindex="0" role="region" aria-label="Numeric correlations"><table class="dtable"><thead><tr>{{ table_head('Pair', filter=false) }}{{ table_head('Signal', filter=false) }}{{ table_head('Pearson r', align=true, filter=false) }}{{ table_head('R²', align=true, filter=false) }}{{ table_head('Slope', align=true, filter=false) }}{{ table_head('Intercept', align=true, filter=false) }}{{ table_head('Spearman ρ', align=true, filter=false) }}{{ table_head('Strength', filter=false) }}{{ table_head('Pairs / Rows', align=true, filter=false) }}{{ table_head('Note', filter=false) }}{{ table_head('Accuracy', filter=false) }}</tr></thead><tbody>
+  {% for c in rel.correlations %}<tr><th scope="row">{{ col_ref(hrefs, c.field_id, c.field_name) }} and {{ col_ref(hrefs, c.partner_id, c.partner_name) }}</th><td><span class="pill{% if c.tier == 'primary' %} on{% endif %}">{{ c.tier_label }}</span></td><td class="num">{% if c.coefficient is not none %}{{ '%+.3f' | format(c.coefficient) }}{% else %}–{% endif %}</td><td class="num">{% if c.r_squared is not none %}{{ '%.3f' | format(c.r_squared) }}{% else %}–{% endif %}</td><td class="num">{% if c.slope is not none %}{{ c.slope | number }}{% else %}–{% endif %}</td><td class="num">{% if c.intercept is not none %}{{ c.intercept | number }}{% else %}–{% endif %}</td><td class="num">{% if c.rank_coefficient is not none %}{{ '%+.3f' | format(c.rank_coefficient) }}{% if c.rank_lower is not none and c.rank_upper is not none %}<small class="sub-n">[{{ '%+.2f' | format(c.rank_lower) }}, {{ '%+.2f' | format(c.rank_upper) }}]</small>{% endif %}{% else %}–{% endif %}</td><td>{{ c.strength_label or '–' }}</td><td class="num">{{ c.pairs | count }}<small class="sub-n">of {{ c.rows | count }}</small></td><td>{{ c.note }}</td><td>{{ acc('exact') }}</td></tr>{% endfor %}
+  </tbody></table></div>
+  {% endif %}
+  {% for note in rel.exploration_notes %}<p class="muted sub">{{ note }}</p>{% endfor %}
+  <p class="types-note">Counts are <b>exact</b>: every row of the file is placed in one category and one class, or left out. <b>Purity</b> is the share of classified rows in the dominant class of each category; <b>lift</b> is the gain over the global majority baseline. The score is Cramér's V corrected for rows and classes. Correlations measure linear association on paired numeric rows. Observed associations and candidate rules are descriptive only and do not imply causality or domain validity.</p>
+</div></section>
+{% endfor %}
+</main></div>
+<footer class="foot" aria-label="About Tabalyst"><div class="wrap"><div class="foot-in"><div><a class="brand" href="https://tabalyst.com/" target="_blank" rel="noopener noreferrer" aria-label="Tabalyst official website">Tabalyst<span class="ver">v{{ tabalyst_version }}</span></a><p>Local-first CSV and JSON profiling.</p></div><nav aria-label="Tabalyst links"><a href="https://tabalyst.com/" target="_blank" rel="noopener noreferrer">Official website <span aria-hidden="true">↗</span></a><a href="https://docs.tabalyst.com/" target="_blank" rel="noopener noreferrer">Documentation <span aria-hidden="true">↗</span></a><a href="https://github.com/loribel-labs/tabalyst" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a></nav></div><div class="foot-meta"><span>Tabalyst © 2026 Gregory Borelli · MPL-2.0 · Open source project by Loribel Labs</span><span>Report generated locally</span></div></div></footer></div></div>
+<script>{{ report_js | safe }}</script>
+<script src="{{ library.url }}" integrity="{{ library.integrity }}" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script>{{ charts_relationships_js | safe }}</script>
+</body></html>

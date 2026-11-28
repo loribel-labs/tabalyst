@@ -6,7 +6,7 @@
 
 import re
 import unicodedata
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from functools import cache
 from importlib.resources import files
 from pathlib import Path
@@ -22,7 +22,12 @@ from tabalyst.insights_categories import category_dashboard
 from tabalyst.insights_dates import date_dashboard
 from tabalyst.insights_numeric import numeric_dashboard
 from tabalyst.models import ReportProfile
-from tabalyst.report_charts import ECHARTS, TOPIC_TITLES, MissingSection
+from tabalyst.report_charts import (
+    ECHARTS,
+    TOPIC_TITLES,
+    MissingSection,
+    RelationshipSection,
+)
 from tabalyst.report_column_page import Neighbour, column_page
 from tabalyst.report_config import ReportConfig
 from tabalyst.report_deep import column_analyses, second_pass_view
@@ -168,7 +173,9 @@ def build_dataset_views(profile: ReportProfile) -> list[DatasetView]:
     for projection in profile.report.datasets:
         base = datasets[projection.id]
         fields = {field.id: field for field in base.fields}
-        names = {field.id: (field.display, None) for field in base.fields}
+        names: dict[str, tuple[str, int | None]] = {
+            field.id: (field.display, None) for field in base.fields
+        }
         names.update(
             (column.id, (column.name or column.path, column.position))
             for column in projection.columns
@@ -185,8 +192,8 @@ def build_dataset_views(profile: ReportProfile) -> list[DatasetView]:
         for item in quality.items:
             findings.setdefault(item.observation.field or "", []).append(item)
         bounded: dict[str, list[LimitView]] = {}
-        for item in limits.items:
-            bounded.setdefault(item.column_id or "", []).append(item)
+        for limit_item in limits.items:
+            bounded.setdefault(limit_item.column_id or "", []).append(limit_item)
         exposure = {column.id: column.exposure for column in projection.columns}
         insights = dataset_insights(profile.analyses, projection.id, exposure)
         # Indexed once: a dataset can have thousands of fields and cards.
@@ -766,4 +773,37 @@ def render_chart_page(
         charts_js=resources.joinpath("static/charts.js").read_text(encoding="utf-8"),
         **_labels(),
     )
-    return re.sub(r"(?m)^[ 	]+$", "", rendered)
+    return re.sub(r"(?m)^[ \t]+$", "", rendered)
+
+
+def render_relationships_page(
+    profile: ReportProfile,
+    sections: Sequence[RelationshipSection],
+    report_href: str,
+) -> str:
+    """Render the dedicated ``charts-relationships.html`` page strictly from ``sections``.
+
+    Loads ``ECHARTS`` from CDN with SRI while keeping all HTML tables, cards, and
+    client-side filter/sort metadata readable without JavaScript or network access.
+    """
+    resources = files("tabalyst")
+    template = _environment().from_string(
+        resources.joinpath("templates/charts_relationships.html").read_text(
+            encoding="utf-8"
+        )
+    )
+    rendered = template.render(
+        report=profile,
+        title=TOPIC_TITLES["relationships"],
+        sections=sections,
+        report_href=report_href,
+        library=ECHARTS,
+        tabalyst_version=get_version(),
+        theme_css=resources.joinpath("static/theme.css").read_text(encoding="utf-8"),
+        report_js=resources.joinpath("static/report.js").read_text(encoding="utf-8"),
+        charts_relationships_js=resources.joinpath(
+            "static/charts_relationships.js"
+        ).read_text(encoding="utf-8"),
+        **_labels(),
+    )
+    return re.sub(r"(?m)^[ \t]+$", "", rendered)

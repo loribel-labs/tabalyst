@@ -53,6 +53,8 @@ from tabalyst.report_charts import (
     TOPIC_TITLES,
     column_charts,
     missing_sections,
+    relationship_column_charts,
+    relationships_sections,
 )
 from tabalyst.report_config import ReportConfig, resolve_report_config
 from tabalyst.report_profile import build_profile
@@ -64,6 +66,7 @@ from tabalyst.reporting import (
     render_column_report,
     render_insights_column,
     render_insights_report,
+    render_relationships_page,
     render_report,
 )
 from tabalyst.scan_reuse import (
@@ -598,11 +601,20 @@ def _write_report(
     page_links = {
         (dataset.id, column.id): quote(page.name, safe="/") for page, dataset, column in pages
     }
-    sections, left_out = missing_sections(profile, page_links) if details else ([], [])
+    sections, left_out = missing_sections(profile, page_links) if details and not insights else ([], [])
+    rel_sections, rel_left_out = (
+        relationships_sections(profile, page_links) if details and not insights else ([], [])
+    )
     chart_path = page_dir / CHART_FILES["missing"]
-    charted = [chart_path] if sections else []
+    rel_chart_path = page_dir / CHART_FILES["relationships"]
+    charted = [
+        *([chart_path] if sections else []),
+        *([rel_chart_path] if rel_sections else []),
+    ]
     notes = tuple(
         f"no chart of the missing values for {item.dataset}: {item.words}" for item in left_out
+    ) + tuple(
+        f"no relationships chart for {item.dataset}: {item.words}" for item in rel_left_out
     )
     protected = {path.resolve() for path in (progress_source, source, report, json_report, execution_report)}
     for page in [*(page for page, _, _ in pages), *charted]:
@@ -619,17 +631,25 @@ def _write_report(
             )
             for page, dataset, column in pages
         }
-        chart_href = quote(chart_path.relative_to(report.parent).as_posix(), safe="/")
-        chart_links = {
-            section.dataset: [
+        chart_links: dict[str, list[tuple[str, str, str]]] = {}
+        missing_href = quote(chart_path.relative_to(report.parent).as_posix(), safe="/")
+        for section in sections:
+            chart_links.setdefault(section.dataset, []).append(
                 (
                     "missing",
                     TOPIC_TITLES["missing"],
-                    f"{chart_href}#{quote(section.dataset, safe='')}",
+                    f"{missing_href}#{quote(section.dataset, safe='')}",
                 )
-            ]
-            for section in sections
-        }
+            )
+        rel_href = quote(rel_chart_path.relative_to(report.parent).as_posix(), safe="/")
+        for rel_section in rel_sections:
+            chart_links.setdefault(rel_section.dataset, []).append(
+                (
+                    "relationships",
+                    TOPIC_TITLES["relationships"],
+                    f"{rel_href}#{quote(rel_section.dataset, safe='')}",
+                )
+            )
         neighbours = column_neighbours(pages)
         if insights:
             html = render_insights_report(profile, column_links=links, views=views)
@@ -658,15 +678,28 @@ def _write_report(
                         column,
                         f"../{quote(report.name)}",
                         *neighbours[(dataset.id, column.id)],
-                        charts=column_charts(sections, dataset.id, column.id),
+                        charts=(
+                            column_charts(sections, dataset.id, column.id)
+                            + relationship_column_charts(rel_sections, dataset.id, column.id)
+                        ),
                     ),
                 )
                 for page, dataset, column in pages
             ]
-        column_html += [
-            (path, render_chart_page(profile, "missing", sections, f"../{quote(report.name)}"))
-            for path in charted
-        ]
+        if sections:
+            column_html.append(
+                (
+                    chart_path,
+                    render_chart_page(profile, "missing", sections, f"../{quote(report.name)}"),
+                )
+            )
+        if rel_sections:
+            column_html.append(
+                (
+                    rel_chart_path,
+                    render_relationships_page(profile, rel_sections, f"../{quote(report.name)}"),
+                )
+            )
     except OSError as exc:
         raise ReportError(f"Cannot render HTML report {report}: {exc}") from exc
 
@@ -677,14 +710,19 @@ def _write_report(
         _write_text(page, content)
     if force:
         # A forced report without details removes its detail pages; with details,
-        # the chart page this run did not write (no dataset has its data any more).
+        # any chart page this run did not write (no dataset has its data any more).
         # Insights removes the pages of the columns the source no longer has.
         if insights:
             _retire_column_pages(page_dir, keep=frozenset(page.name for page, _, _ in pages))
         elif not details:
             _retire_column_pages(page_dir)
-        elif not charted:
-            _retire_column_pages(page_dir, keep=frozenset(page.name for page, _, _ in pages))
+        else:
+            _retire_column_pages(
+                page_dir,
+                keep=frozenset(
+                    path.name for path in [*(page for page, _, _ in pages), *charted]
+                ),
+            )
     try:
         entry = build_execution_entry(
             source=source,

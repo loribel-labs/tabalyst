@@ -87,7 +87,9 @@ class CategoricalRelationView(ResultModel):
     strength_code: CategoricalStrengthCode | None = None
     strength_label: str | None = None
     low_signal: bool
+    anchor: str = ""
     reference_note: str | None = None
+    reference_anchor: str | None = None
     rows_examined: int
     counted: int
     left_out: str
@@ -119,6 +121,11 @@ class NumericCorrelationView(ResultModel):
     defined: bool
     coefficient: float | None = None
     r_squared: float | None = None
+    slope: float | None = None
+    intercept: float | None = None
+    rank_coefficient: float | None = None
+    rank_lower: float | None = None
+    rank_upper: float | None = None
     strength_code: CorrelationStrengthCode | None = None
     strength_label: str | None = None
     tier: RelationTier
@@ -207,10 +214,27 @@ def _reference_note(
     return None
 
 
+def _reference_anchor(
+    item: CategoricalRelation,
+    anchors_by_id: dict[str, str],
+) -> str | None:
+    if item.mirror_of and item.mirror_of in anchors_by_id:
+        return anchors_by_id[item.mirror_of]
+    if item.equivalent_via and item.equivalent_via in anchors_by_id:
+        return anchors_by_id[item.equivalent_via]
+    for hid in item.transitive_via:
+        if hid in anchors_by_id:
+            return anchors_by_id[hid]
+    if item.redundant_feature_of and item.redundant_feature_of in anchors_by_id:
+        return anchors_by_id[item.redundant_feature_of]
+    return None
+
+
 def _categorical_view(
     item: CategoricalRelation,
     names: dict[str, str],
     by_id: dict[str, CategoricalRelation],
+    anchors_by_id: dict[str, str],
 ) -> CategoricalRelationView:
     cat_name = names.get(item.category_id, item.category_id)
     col_name = names.get(item.column_id, item.column_id)
@@ -236,7 +260,9 @@ def _categorical_view(
             else None
         ),
         low_signal=item.low_signal,
+        anchor=anchors_by_id.get(item.id, ""),
         reference_note=_reference_note(item, by_id, names),
+        reference_anchor=_reference_anchor(item, anchors_by_id),
         rows_examined=item.rows_examined,
         counted=item.counted,
         left_out=_left_out_text(item.excluded, cat_name, col_name),
@@ -285,6 +311,13 @@ def _correlation_view(
         defined=item.defined,
         coefficient=item.coefficient,
         r_squared=item.r_squared,
+        slope=item.slope,
+        intercept=item.intercept,
+        rank_coefficient=(
+            item.rank.coefficient if item.rank is not None and item.rank.defined else None
+        ),
+        rank_lower=item.rank.lower if item.rank is not None and item.rank.defined else None,
+        rank_upper=item.rank.upper if item.rank is not None and item.rank.defined else None,
         strength_code=item.strength_code,
         strength_label=(
             RELATION_STRENGTH_LABELS[item.strength_code]
@@ -337,6 +370,8 @@ def _exploration_notes(exploration: ExplorationSummary | None) -> list[str]:
 def relations_presentation(
     relations: DatasetRelations | None,
     columns: Sequence[ColumnProfile],
+    *,
+    anchor_prefix: str = "",
 ) -> RelationsPresentation:
     """Build passive HTML presentation objects directly from ``relations``.
 
@@ -354,6 +389,10 @@ def relations_presentation(
         for column in columns
     }
     by_id = {item.id: item for item in relations.categorical}
+    anchors_by_id = {
+        item.id: f"{anchor_prefix}rel-{idx}"
+        for idx, item in enumerate(relations.categorical, start=1)
+    }
 
     equivalences = [
         EquivalenceClassView(
@@ -375,7 +414,7 @@ def relations_presentation(
     primary_categorical: list[CategoricalRelationView] = []
     secondary_categorical: list[CategoricalRelationView] = []
     for item in relations.categorical:
-        view = _categorical_view(item, names, by_id)
+        view = _categorical_view(item, names, by_id, anchors_by_id)
         if item.tier == "primary":
             primary_categorical.append(view)
         else:
