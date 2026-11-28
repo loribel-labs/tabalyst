@@ -20,7 +20,9 @@ from tabalyst.config import InsightsCharts
 from tabalyst.errors import InputError
 from tabalyst.insights_categories import category_dashboard
 from tabalyst.insights_dates import date_dashboard
+from tabalyst.insights_identifiers import identifier_dashboard
 from tabalyst.insights_numeric import numeric_dashboard
+from tabalyst.insights_text import text_dashboard
 from tabalyst.models import ReportProfile
 from tabalyst.report_charts import (
     ECHARTS,
@@ -338,6 +340,8 @@ MACRO_TEMPLATES = (
     "insights_numeric.html",
     "insights_dates.html",
     "insights_categories.html",
+    "insights_text.html",
+    "insights_identifiers.html",
     "insights_timeline.html",
     "insights_grouped_time.html",
 )
@@ -726,6 +730,7 @@ def render_insights_column(
     template = _environment().from_string(
         resources.joinpath("templates/insights_column.html").read_text(encoding="utf-8")
     )
+    categories = category_dashboard(profile, dataset, column)
     rendered = template.render(
         report=profile,
         ds=dataset,
@@ -735,7 +740,9 @@ def render_insights_column(
         charts=[],
         numeric=numeric_dashboard(profile, dataset, column),
         dates=date_dashboard(profile, dataset, column),
-        categories=category_dashboard(profile, dataset, column),
+        categories=categories,
+        texts=text_dashboard(profile, dataset, column, has_category=categories is not None),
+        identifiers=identifier_dashboard(profile, dataset, column),
         library=ECHARTS,
         colored=(charts or InsightsCharts()).max_colored_categories,
         tabalyst_version=get_version(),

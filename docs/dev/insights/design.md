@@ -256,10 +256,64 @@ A category column with `grouped_periods` and no numeric `category_stats` pairs s
 
 A column can be both (a numeric column of few values, `memory_gb`): the page then has the
 numeric sections and `07 / As a category` (id `as-category`, followed by `08 / Over time` if
-`grouped_periods` exists); section numbers across date and category blocks increment
-sequentially and every section keeps a distinct `id`. Each block (numeric, date, category)
+`grouped_periods` exists); section numbers across date, identifier, text and category blocks increment
+sequentially and every section keeps a distinct `id`. Each block (numeric, date, identifier, text, category)
 sits in a `data-ins-scope` element with its data and `static/insights.js`, which reads and
-draws only inside its own block; the page loads the chart library once, before the blocks.
+draws only inside its own block; the page loads the chart library once, before the blocks, and only
+when at least one chart is present.
+
+### 4.7 Text column page
+
+Columns whose classification family is `text`, `contact`, `geographic`, `web_network` or `other`
+(excluding `numeric`, `temporal`, `identifier` and pure `categorical` columns so existing
+Category pages keep their structure) add up to six sections built by `insights_text.text_dashboard`
+and printed by `templates/insights_text.html`. A `text` column that is also a category and
+carries dedicated text/pattern/form analyses keeps its `By category` / `Over time` sections
+after the Text block.
+
+| Section (`id`) | Content | Source in `analyses` / `ColumnView` |
+| --- | --- | --- |
+| `Text overview` (`#text-overview`) | Key figures (values, distinct count, string length min/max/mean/median, words/lines/digits when `text_profile` exists, fingerprint uniqueness when `fingerprint_distinct` exists) | `column.string_profile`, `field.string_lengths`, `column.distinct`, `text_profile`, `fingerprint_distinct` |
+| `Lengths & patterns` (`#text-lengths`) | Length distribution ECharts bar chart (`dataZoom` beyond 30 distinct lengths, `Log counts` toggle) + pattern coverage horizontal bar chart (`Occurrences` / `Distinct` toggle when `pattern_validation` exists, plus outside/excluded counts) and accessible tables | `length_distribution` or `field.string_lengths`, `pattern_validation` or `column.patterns` |
+| `Text composition` (`#text-composition`) | Word, line and digit-share buckets (`Words / Lines / Digit share` selector) and Unicode script/category shares + top characters | `text_profile`, `character_profile` or `column.characters` |
+| `Values & residuals` (`#text-values`) | Top frequent values (`exact_frequencies` or complete Scan frequencies), repeated values (`duplicates_report` / `duplicates_limited`), repeated long-text digests (`fingerprint_distinct`), and residuals by source/state (`residual_values`: `pattern:other`, `detector:invalid`, `detector:not_matched`, reasons, listed values) | `exact_frequencies`, `duplicates_report`, `fingerprint_distinct`, `residual_values` |
+| `Sensitive forms` (`#sensitive-forms`) | For `exposure == "mask"` only: validated mask counts (`is_valid_forms_result`, respecting `min_count` floor with `other_forms`/`other_values`) and detector classes (`ip_address`, `phone`) | `sensitive_forms` |
+| `Category cross-tabs` (`#text-relations`) | Cross-tabulations where a non-hidden category column crossed this column (`pattern`, `length`, `prefix`), ranked by corrected Cramér's V, stacked ECharts bars and contingency table | `category_crosstab` (`partner` is the column) |
+
+- **Exposure (`mask` / `hide`)**: `hide` returns `None` (no text section or chart). `mask` suppresses
+  all raw values, examples, lengths, patterns, character maps, digests and residuals; only a valid
+  `FormsResult` (`sensitive_forms`) renders `#sensitive-forms`. Any `mask`/`hide` partner in
+  `category_crosstab` is excluded.
+- **Passivity & XSS**: Python pre-computes every label, count, share, cumulative share and tooltip
+  summary; `static/insights.js` performs zero domain computation and HTML-escapes every data-derived
+  string (`esc()`) inside ECharts tooltips while using `textContent`/`createTextNode` for DOM updates.
+- **Degenerate cases**: fixed-length strings (single length bar), empty columns, `unique=True`
+  (`fingerprint_distinct` or `duplicates_report`), `DuplicatesLimited`, `complete=False`
+  (`untracked`/`too_long`), `counted == 0` crosstabs, or `FormsResult` with all forms under
+  `min_count` render cleanly without division by zero.
+
+### 4.8 Identifier column page
+
+Columns with `classification.family == "identifier"` or `summary.identifier_uniqueness` add up to
+three sections built by `insights_identifiers.identifier_dashboard` and printed by
+`templates/insights_identifiers.html` (all section `id`s are prefixed `id-`, avoiding any collision
+with `numeric` sections if an integer identifier was also histogrammed by `--deep`):
+
+| Section (`id`) | Content | Source in `analyses` / `ColumnSummary` |
+| --- | --- | --- |
+| `Uniqueness` (`#id-uniqueness`) | Record & ID decomposition (`Source records N`, `Distinct IDs D`, `Explained by duplicate rows E/E_present`, `Residual among distinct records R_residual`, `Missing M` / `E_missing`), `near_unique` signal & tolerance gauge (case C), evidence and rejected proofs | `summary.identifier_uniqueness` (cases A–E) |
+| `Duplicates` (`#id-duplicates`) | Repeated identifier values (`duplicates_report` / `duplicates_limited`, values suppressed under `mask`/`hide`) and whole-row copies (`duplicate_rows_count`) | `duplicates_report`, `duplicate_rows_count` |
+| `Structure & forms` (`#id-structure`) | Outside `hide`: validated `sensitive_forms` under `mask`; when exposed: length distribution, pattern validation/discovery, residual values and `category_crosstab` pairs (`partner` is the column) | `sensitive_forms`, `length_distribution` / `field.string_lengths`, `pattern_validation` / `column.patterns`, `residual_values`, `category_crosstab` |
+
+- **Exposure (`mask` / `hide`)**: `identifier_uniqueness` contains only integer counts, codes and
+  SHA-256 digests (`docs/dev/report/identifier-uniqueness.md` T31) so `#id-uniqueness` remains
+  visible under `mask` and `hide`. Under `hide`, `#id-duplicates` and `#id-structure` omit all
+  values, forms, patterns and crosstabs (only `duplicate_rows_count` aggregate counts if present).
+  Under `mask`, `duplicates_report` values and `residual_values` are withheld; only validated
+  `sensitive_forms` may appear in `#id-structure`.
+- **Null / failed safety**: `None` counts in `identifier_uniqueness` (cases D, E without
+  `missing_id_copies`, or `failed`) are printed as `not established`, never `0`, and no misleading
+  decomposition chart is drawn when `status == "failed"` or `raw.id_distinct is None`.
 
 ### 4.3 Shared parts
 
@@ -287,13 +341,6 @@ other than blank lines.
 
 ## 6. Next phases
 
-- Column pages by type of column (date, text, category, identifier), each with
-  several Apache ECharts charts, as the numeric page has since 4.4. They will load the library from the CDN pinned in
-  `report_charts.ECHARTS`, as the chart pages of the report do
-  (`docs/dev/report/chart-pages.md`), and keep every figure in a table that reads without
-  JavaScript.
-- The data of the charts comes from `analyses` of the profile (histograms, frequencies,
-  periods), computed at render time.
-- More pairs per page: the candidate budgets of Insights (2.1). All the
-  categories of a text column (`deep.stats.max_categories`, 30) are still open; raising
-  them would apply to the Report too. A numeric category keeps all its values.
+- Column pages by type of column (`numeric`, `date`, `category`, `text`, `identifier`) are implemented with Apache ECharts charts loaded conditionally from the CDN pinned in `report_charts.ECHARTS` (`docs/dev/report/chart-pages.md`), while every figure stays in an accessible HTML table that reads without JavaScript.
+- The data of the charts comes from `analyses` and `summary` of the profile (histograms, frequencies, periods, `text_profile`, `fingerprint_distinct`, `length_distribution`, `pattern_validation`, `residual_values`, `sensitive_forms`, `category_crosstab`, `identifier_uniqueness`, duplicates), computed at render time.
+- More pairs per page: the candidate budgets of Insights (2.1). All the categories of a text column (`deep.stats.max_categories`, 30) are still open; raising them would apply to the Report too. A numeric category keeps all its values.

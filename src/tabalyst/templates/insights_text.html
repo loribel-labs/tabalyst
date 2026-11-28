@@ -1,0 +1,315 @@
+{#- Text dashboard and shared structural/form/crosstab macros for Tabalyst Insights column pages. Every figure is in a table that reads without JavaScript. -#}
+
+{% macro lengths_block(lengths, name, library, chart_key='text-lengths') -%}
+{% if lengths %}
+  <h3 class="subh">String lengths</h3>
+  <dl class="metrics">
+    <div class="metric"><dt>Shortest</dt><dd><span class="v">{{ lengths.min_length | count }}</span><span class="s">characters</span></dd></div>
+    <div class="metric"><dt>Longest</dt><dd><span class="v">{{ lengths.max_length | count }}</span><span class="s">characters</span></dd></div>
+    <div class="metric"><dt>Mean</dt><dd><span class="v">{{ lengths.mean_length }}</span></dd></div>
+    <div class="metric"><dt>Median</dt><dd><span class="v">{{ lengths.median_length }}</span>{% if lengths.fixed %}<span class="s">fixed length</span>{% endif %}</dd></div>
+  </dl>
+  <div class="toolbar chart-tools" data-len-tools hidden>
+    <button type="button" class="btn" data-len-ylog aria-pressed="false">Log counts</button>
+  </div>
+  <figure class="chart-fig">
+    <div class="chart" data-chart="{{ chart_key }}" style="height:320px" role="img" aria-label="Distribution of string lengths for {{ name }}. The table below holds the same figures."></div>
+    <p class="chart-msg" data-msg role="status">This chart needs JavaScript and a network connection to load {{ library.name }}. The table below holds the same figures.</p>
+  </figure>
+  <details class="ins-more"><summary>Lengths<span class="n">({{ lengths.rows | length }}{% if lengths.more %} of {{ lengths.rows | length + lengths.more }}{% endif %} distinct lengths, {{ lengths.count | count }} values)</span></summary>
+  <div class="tscroll" tabindex="0" role="region" aria-label="String lengths of {{ name }}" style="max-height:360px"><table class="dtable"><thead><tr><th scope="col" class="r"><div class="hc"><span class="ht">Length</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Values</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Share</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Cumulative</span></div></th></tr></thead><tbody>
+  {% for r in lengths.rows %}<tr><td class="num">{{ r.length }}</td><td class="num">{{ r.count }}</td><td class="num">{{ r.share }}</td><td class="num">{{ r.cumulative }}</td></tr>{% endfor %}
+  </tbody></table></div>
+  {% if lengths.more %}<p class="muted sub">{{ lengths.more | count }} more lengths are in the report JSON.</p>{% endif %}
+  </details>
+{% endif %}
+{%- endmacro %}
+
+{% macro patterns_block(patterns, name, library, chart_key='text-patterns') -%}
+{% if patterns %}
+  <h3 class="subh">Patterns</h3>
+  {% for note in patterns.notes %}<p class="muted sub">{{ note }}</p>{% endfor %}
+  <div class="toolbar chart-tools" data-pat-tools hidden>
+    <span class="seg" role="group" aria-label="Pattern measure" data-pat-metric>
+      <button type="button" data-metric="occ" aria-pressed="true">Occurrences</button>
+      {% if patterns.has_distinct %}<button type="button" data-metric="dist" aria-pressed="false">Distinct</button>{% endif %}
+    </span>
+  </div>
+  <figure class="chart-fig">
+    <div class="chart" data-chart="{{ chart_key }}" style="height:340px" role="img" aria-label="Pattern coverage for {{ name }}. The table below holds the same figures."></div>
+    <p class="chart-msg" data-msg role="status">This chart needs JavaScript and a network connection to load {{ library.name }}. The table below holds the same figures.</p>
+  </figure>
+  <details class="ins-more"><summary>Patterns<span class="n">({{ patterns.rows | length }} patterns, {{ patterns.total_values | count }} values)</span></summary>
+  <div class="tscroll" tabindex="0" role="region" aria-label="Patterns of {{ name }}" style="max-height:360px"><table class="dtable"><thead><tr><th scope="col"><div class="hc"><span class="ht">Pattern</span></div></th><th scope="col"><div class="hc"><span class="ht">Family</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Occurrences</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Share</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Distinct</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Distinct share</span></div></th></tr></thead><tbody>
+  {% for r in patterns.rows %}<tr><th scope="row"><code class="pat">{{ r.render }}</code></th><td><code>{{ r.family }}</code></td><td class="num">{{ r.occurrences }}</td><td class="num">{{ r.share_occ }}</td><td class="num">{{ r.distinct }}</td><td class="num">{{ r.share_dist }}</td></tr>{% endfor %}
+  </tbody></table></div></details>
+{% endif %}
+{%- endmacro %}
+
+{% macro residuals_block(residuals, name, library, chart_key='text-residuals') -%}
+{% if residuals %}
+  <h3 class="subh">Values left out (residuals)</h3>
+  {% if residuals.tables %}
+  <figure class="chart-fig">
+    <div class="chart" data-chart="{{ chart_key }}" style="height:280px" role="img" aria-label="Values left out by patterns and detectors for {{ name }}. The tables below hold the same figures."></div>
+    <p class="chart-msg" data-msg role="status">This chart needs JavaScript and a network connection to load {{ library.name }}. The tables below hold the same figures.</p>
+  </figure>
+  {% endif %}
+  {% for tbl in residuals.tables %}
+  <details class="ins-more"><summary>{{ tbl.title }}<span class="n">({{ tbl.occurrences }} occurrences, {{ tbl.distinct }} tracked{% if not tbl.complete %}, bounded{% endif %})</span></summary>
+  {% if tbl.untracked or tbl.too_long %}<p class="muted sub">{% if tbl.untracked %}{{ tbl.untracked | count }} occurrences untracked beyond limit. {% endif %}{% if tbl.too_long %}{{ tbl.too_long | count }} occurrences too long to list.{% endif %}</p>{% endif %}
+  {% if tbl.reasons %}<div class="tscroll" tabindex="0" role="region" aria-label="Invalid reasons for {{ tbl.title }}" style="max-height:240px"><table class="dtable"><thead><tr><th scope="col"><div class="hc"><span class="ht">Reason</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Occurrences</span></div></th></tr></thead><tbody>
+  {% for reason, cnt in tbl.reasons %}<tr><th scope="row">{{ reason }}</th><td class="num">{{ cnt }}</td></tr>{% endfor %}
+  </tbody></table></div>{% endif %}
+  {% if tbl.rows %}<div class="tscroll" tabindex="0" role="region" aria-label="Residual values for {{ tbl.title }}" style="max-height:320px"><table class="dtable"><thead><tr><th scope="col"><div class="hc"><span class="ht">Value</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Occurrences</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Share</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">First record</span></div></th></tr></thead><tbody>
+  {% for r in tbl.rows %}<tr><th scope="row"><code class="ws">{{ r.value }}</code></th><td class="num">{{ r.count }}</td><td class="num">{{ r.share }}</td><td class="num">{{ r.first_record }}</td></tr>{% endfor %}
+  </tbody></table></div>{% endif %}
+  </details>
+  {% endfor %}
+  {% if residuals.detectors %}
+  <details class="ins-more"><summary>Replayed detectors<span class="n">({{ residuals.detectors | length }})</span></summary>
+  <div class="tscroll" tabindex="0" role="region" aria-label="Replayed detectors on {{ name }}"><table class="dtable"><thead><tr><th scope="col"><div class="hc"><span class="ht">Detector</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Eligible</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Matched</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Ambiguous</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Invalid</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Not matched</span></div></th></tr></thead><tbody>
+  {% for det, elg, m, amb, inv, nm in residuals.detectors %}<tr><th scope="row"><code>{{ det }}</code></th><td class="num">{{ elg }}</td><td class="num">{{ m }}</td><td class="num">{{ amb }}</td><td class="num">{{ inv }}</td><td class="num">{{ nm }}</td></tr>{% endfor %}
+  </tbody></table></div></details>
+  {% endif %}
+{% endif %}
+{%- endmacro %}
+
+{% macro forms_block(forms, name, library, mask_chart_key='text-forms', class_chart_key='text-forms-classes') -%}
+{% if forms %}
+  <dl class="metrics">
+    <div class="metric"><dt>Values</dt><dd><span class="v">{{ forms.values | count }}</span></dd></div>
+    <div class="metric"><dt>Distinct masks</dt><dd><span class="v">{% if not forms.complete %}≥ {% endif %}{{ forms.forms | count }}</span><span class="s">min count {{ forms.min_count }}</span></dd></div>
+    <div class="metric"><dt>Rare masks (&lt; {{ forms.min_count }})</dt><dd><span class="v">{{ forms.other_forms | count }}</span><span class="s">{{ forms.other_values }} values ({{ forms.other_share }})</span></dd></div>
+  </dl>
+  <p class="muted sub">Exposure masks the raw values. Only shape masks and closed detector classes with at least {{ forms.min_count }} occurrences are shown; rarer shapes are grouped together.</p>
+  {% if forms.masks or forms.classes %}
+  <div{% if forms.masks and forms.classes %} class="ins-two"{% endif %}>
+    {% if forms.masks %}<figure class="chart-fig"><figcaption class="subh">Shape masks</figcaption><div class="chart" data-chart="{{ mask_chart_key }}" style="height:340px" role="img" aria-label="Shape masks for {{ name }}. The table below holds the same figures."></div></figure>{% endif %}
+    {% if forms.classes %}<figure class="chart-fig"><figcaption class="subh">Classes ({{ forms.detector_label }})</figcaption><div class="chart" data-chart="{{ class_chart_key }}" style="height:340px" role="img" aria-label="Detected classes for {{ name }}. The table below holds the same figures."></div></figure>{% endif %}
+  </div>
+  <p class="chart-msg" data-msg role="status">These charts need JavaScript and a network connection to load {{ library.name }}. The tables below hold the same figures.</p>
+  {% endif %}
+  {% if forms.masks %}
+  <details class="ins-more"><summary>Shape masks<span class="n">({{ forms.masks | length }} listed)</span></summary>
+  <div class="tscroll" tabindex="0" role="region" aria-label="Shape masks of {{ name }}" style="max-height:360px"><table class="dtable"><thead><tr><th scope="col"><div class="hc"><span class="ht">Mask</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Values</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Share</span></div></th></tr></thead><tbody>
+  {% for r in forms.masks %}<tr><th scope="row"><code class="pat">{{ r.form }}</code></th><td class="num">{{ r.count }}</td><td class="num">{{ r.share }}</td></tr>{% endfor %}
+  </tbody></table></div></details>
+  {% endif %}
+  {% if forms.classes %}
+  <details class="ins-more"><summary>Classes ({{ forms.detector_label }})<span class="n">({{ forms.classes | length }} listed)</span></summary>
+  <div class="tscroll" tabindex="0" role="region" aria-label="Detector classes of {{ name }}"><table class="dtable"><thead><tr><th scope="col"><div class="hc"><span class="ht">Class</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Values</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Share</span></div></th></tr></thead><tbody>
+  {% for r in forms.classes %}<tr><th scope="row"><code>{{ r.form }}</code></th><td class="num">{{ r.count }}</td><td class="num">{{ r.share }}</td></tr>{% endfor %}
+  {% if forms.class_other != '0' %}<tr><th scope="row">(other classes)</th><td class="num">{{ forms.class_other }}</td><td class="num">-</td></tr>{% endif %}
+  {% if forms.class_unclassified != '0' %}<tr><th scope="row">(unclassified)</th><td class="num">{{ forms.class_unclassified }}</td><td class="num">-</td></tr>{% endif %}
+  </tbody></table></div></details>
+  {% endif %}
+{% endif %}
+{%- endmacro %}
+
+{% macro duplicates_block(duplicates, name, library, chart_key='text-values') -%}
+{% if duplicates %}
+  <h3 class="subh">Repeated values</h3>
+  <dl class="metrics">
+    <div class="metric"><dt>Values read</dt><dd><span class="v">{{ duplicates.values }}</span></dd></div>
+    <div class="metric"><dt>Distinct</dt><dd><span class="v">{{ duplicates.distinct }}</span></dd></div>
+    <div class="metric{% if not duplicates.unique %} attn{% endif %}"><dt>Repeated distinct</dt><dd><span class="v">{{ duplicates.repeated_distinct }}</span><span class="s">{% if duplicates.unique %}all values distinct{% else %}{{ duplicates.redundant }} extra occurrences{% endif %}</span></dd></div>
+  </dl>
+  {% for note in duplicates.notes %}<p class="muted sub">{{ note }}</p>{% endfor %}
+  {% if duplicates.rows %}
+  <figure class="chart-fig">
+    <div class="chart" data-chart="{{ chart_key }}" style="height:340px" role="img" aria-label="Most repeated values in {{ name }}. The table below holds the same figures."></div>
+    <p class="chart-msg" data-msg role="status">This chart needs JavaScript and a network connection to load {{ library.name }}. The table below holds the same figures.</p>
+  </figure>
+  <details class="ins-more"><summary>Repeated values<span class="n">({{ duplicates.rows | length }}{% if duplicates.truncated %} top listed{% endif %})</span></summary>
+  <div class="tscroll" tabindex="0" role="region" aria-label="Repeated values of {{ name }}" style="max-height:360px"><table class="dtable"><thead><tr><th scope="col"><div class="hc"><span class="ht">Value</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Occurrences</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Extra copies</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Share</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">First record</span></div></th></tr></thead><tbody>
+  {% for r in duplicates.rows %}<tr><th scope="row"><code class="ws">{{ r.value }}</code></th><td class="num">{{ r.count }}</td><td class="num">{{ r.extra }}</td><td class="num">{{ r.share }}</td><td class="num">{{ r.first_record }}</td></tr>{% endfor %}
+  </tbody></table></div></details>
+  {% endif %}
+{% endif %}
+{%- endmacro %}
+
+{% macro crosstabs_block(crosstabs, name, library, chart_key='text-crosstab') -%}
+{% if crosstabs %}
+  <div class="cat-controls gtime-controls" data-xtab-tools hidden>
+    <div class="cat-field cat-field-dim">
+      <label class="cat-label" for="xtab-dim-{{ chart_key }}">Category × feature</label>
+      <div class="cat-select-wrap">
+        <select id="xtab-dim-{{ chart_key }}" data-xtab-dim>{% for ct in crosstabs %}<option value="{{ loop.index0 }}">{{ ct.title }}</option>{% endfor %}</select>
+        <svg class="cat-chevron" viewBox="0 0 14 14" aria-hidden="true"><path d="M3.5 5.25L7 8.75l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+    </div>
+    <div class="cat-field cat-field-measure">
+      <span class="cat-label">Display</span>
+      <div class="seg" role="group" aria-label="Display mode" data-xtab-mode>
+        <button type="button" data-mode="share" aria-pressed="true">Share %</button>
+        <button type="button" data-mode="count" aria-pressed="false">Counts</button>
+      </div>
+    </div>
+    <div class="cat-stat">
+      <span class="cat-stat-line" data-xtab-stat>Cramér's V <b>{{ crosstabs[0].corrected_v if crosstabs[0].corrected_v != '-' else crosstabs[0].cramers_v }}</b>{% if crosstabs[0].association_note %} ({{ crosstabs[0].association_note }}){% endif %}</span>
+    </div>
+  </div>
+  <figure class="chart-fig" data-xtab-fig {% if crosstabs[0].counted == 0 %}hidden{% endif %}>
+    <div class="chart" data-chart="{{ chart_key }}" style="height:360px" role="img" aria-label="Cross-tabulation of {{ name }} against category columns. The tables below hold the same figures."></div>
+    <p class="chart-msg" data-msg role="status">This chart needs JavaScript and a network connection to load {{ library.name }}. The tables below hold the same figures.</p>
+  </figure>
+  <p class="muted sub" data-xtab-empty {% if crosstabs[0].counted > 0 %}hidden{% endif %}>No comparable rows for this cross-tabulation.</p>
+  {% for ct in crosstabs %}
+  <details class="ins-more ins-cat-table">
+    <summary><code>{{ ct.category_display }}</code> · {{ ct.feature_label }}<span class="n">({{ ct.counted | count }} of {{ ct.rows | count }} rows, purity {{ ct.purity_forward }})</span><span class="ins-more-desc">Cramér's V {{ ct.cramers_v }}{% if ct.corrected_v != '-' %} ({{ ct.corrected_v }} corrected){% endif %}{% if ct.association_note %}, {{ ct.association_note }}{% endif %}. Reverse purity {{ ct.purity_reverse }}, baseline {{ ct.baseline }}.{% for label, value in ct.left_out %} {{ label }}: {{ value }}.{% endfor %}</span></summary>
+    {% if ct.table_rows %}
+    <div class="tscroll" tabindex="0" role="region" aria-label="{{ ct.title }} for {{ name }}" style="max-height:360px"><table class="dtable"><thead><tr><th scope="col"><div class="hc"><span class="ht">Category</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Rows</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Classified</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Coverage</span></div></th><th scope="col"><div class="hc"><span class="ht">Dominant</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Purity</span></div></th>{% for h in ct.class_headers %}<th scope="col" class="r"><div class="hc"><span class="ht"><code>{{ h }}</code></span></div></th>{% endfor %}</tr></thead><tbody>
+    {% for r in ct.table_rows %}<tr><th scope="row"><code>{{ r.label }}</code></th><td class="num">{{ r.rows }}</td><td class="num">{{ r.classified }}</td><td class="num">{{ r.coverage }}</td><td><code>{{ r.dominant }}</code></td><td class="num">{{ r.purity }}</td>{% for c in r.counts %}<td class="num">{{ c }}</td>{% endfor %}</tr>{% endfor %}
+    </tbody></table></div>
+    {% else %}
+    <p class="muted sub">No comparable rows for this cross-tabulation.</p>
+    {% endif %}
+  </details>
+  {% endfor %}
+{% endif %}
+{%- endmacro %}
+
+{% macro text_sections(t, library, n_over='02', n_len='03', n_comp='04', n_val='05', n_forms='06', n_rel='07') -%}
+<div data-ins-scope data-colored="{{ colored }}">
+<script type="application/json" data-ins-data>{{ t.data | tojson }}</script>
+{% set chart_note = namespace(shown=false) %}
+{% if t.has_overview %}
+<section class="panel" id="text-overview" aria-labelledby="text-overview-h"><div class="phead"><div><p class="eyebrow">{{ n_over }} / Text overview</p><h2 id="text-overview-h">Text shape at a glance</h2><p>Exact figures from the Scan and the second pass.</p></div></div><div class="pbody">
+  <dl class="metrics">
+    {% for label, value, sub, attn in t.kpis %}<div class="metric{% if attn %} attn{% endif %}"><dt>{{ label }}</dt><dd><span class="v">{{ value }}</span>{% if sub %}<span class="s">{{ sub }}</span>{% endif %}</dd></div>{% endfor %}
+  </dl>
+  {% if t.chips %}<p class="ins-facts">{% for label, value in t.chips %}<span class="chip">{{ label }} <b>{{ value }}</b></span>{% endfor %}</p>{% endif %}
+</div></section>
+{% endif %}
+
+{% if t.has_lengths_section %}
+<section class="panel" id="text-lengths" aria-labelledby="text-lengths-h"><div class="phead"><div><p class="eyebrow">{{ n_len }} / Lengths &amp; patterns</p><h2 id="text-lengths-h">Lengths and structural patterns</h2><p>Exact length counts and pattern coverage over {{ t.data.name }}.</p></div></div><div class="pbody">
+  {% if t.has_charts and not chart_note.shown %}{% set chart_note.shown = true %}<p class="chart-lib">The charts load {{ library.name }} {{ library.version }} from a CDN; no data of the report leaves this page. The tables hold every figure and read without it.</p>{% endif %}
+  {{ lengths_block(t.lengths, t.data.name, library, 'text-lengths') }}
+  {{ patterns_block(t.patterns, t.data.name, library, 'text-patterns') }}
+</div></section>
+{% endif %}
+
+{% if t.has_composition %}
+{% set comp = t.composition %}
+<section class="panel" id="text-composition" aria-labelledby="text-composition-h"><div class="phead"><div><p class="eyebrow">{{ n_comp }} / Text composition</p><h2 id="text-composition-h">Words, lines, digits and characters</h2><p>Structural profile and character distribution of {{ t.data.name }}.</p></div></div><div class="pbody">
+  {% if t.has_charts and not chart_note.shown %}{% set chart_note.shown = true %}<p class="chart-lib">The charts load {{ library.name }} {{ library.version }} from a CDN; no data of the report leaves this page. The tables hold every figure and read without it.</p>{% endif %}
+  {% if comp.has_text_profile %}
+  <dl class="metrics">
+    <div class="metric"><dt>Texts</dt><dd><span class="v">{{ comp.texts }}</span><span class="s">{{ comp.characters }} chars</span></dd></div>
+    <div class="metric"><dt>Words</dt><dd><span class="v">{{ comp.words }}</span><span class="s">{{ comp.mean_words }} avg · {{ comp.word_range }}</span></dd></div>
+    <div class="metric"><dt>Lines</dt><dd><span class="v">{{ comp.lines }}</span><span class="s">max {{ comp.max_lines }} · {{ comp.multi_line }} multi-line</span></dd></div>
+    <div class="metric"><dt>Digits</dt><dd><span class="v">{{ comp.digits }}</span><span class="s">{{ comp.digit_share }} of characters</span></dd></div>
+  </dl>
+  {% endif %}
+  <div{% if comp.has_text_profile and comp.has_characters %} class="ins-two"{% endif %}>
+    {% if comp.has_text_profile %}
+    <figure class="chart-fig">
+      <div class="toolbar chart-tools" data-tcomp-tools hidden>
+        <span class="seg" role="group" aria-label="Text measure" data-tcomp-view>
+          <button type="button" data-view="words" aria-pressed="true">Words</button>
+          <button type="button" data-view="lines" aria-pressed="false">Lines</button>
+          <button type="button" data-view="digits" aria-pressed="false">Digit share</button>
+        </span>
+      </div>
+      <div class="chart" data-chart="text-comp" style="height:320px" role="img" aria-label="Words, lines and digit share in {{ t.data.name }}. The tables below hold the same figures."></div>
+    </figure>
+    {% endif %}
+    {% if comp.has_characters %}
+    <figure class="chart-fig">
+      <figcaption class="subh">Unicode categories ({{ comp.char_distinct }} distinct chars)</figcaption>
+      <div class="chart" data-chart="text-chars" style="height:320px" role="img" aria-label="Character categories in {{ t.data.name }}. The tables below hold the same figures."></div>
+    </figure>
+    {% endif %}
+  </div>
+  <p class="chart-msg" data-msg role="status">These charts need JavaScript and a network connection to load {{ library.name }}. The tables below hold the same figures.</p>
+  {% if comp.word_buckets %}
+  <details class="ins-more"><summary>Words per text<span class="n">({{ comp.word_buckets | length }} buckets)</span></summary>
+  <div class="tscroll" tabindex="0" role="region" aria-label="Words per text of {{ t.data.name }}"><table class="dtable"><thead><tr><th scope="col"><div class="hc"><span class="ht">Words</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Texts</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Share</span></div></th></tr></thead><tbody>
+  {% for label, cnt, sh in comp.word_buckets %}<tr><th scope="row">{{ label }}</th><td class="num">{{ cnt }}</td><td class="num">{{ sh }}</td></tr>{% endfor %}
+  </tbody></table></div></details>
+  {% endif %}
+  {% if comp.line_buckets %}
+  <details class="ins-more"><summary>Lines per text<span class="n">({{ comp.line_buckets | length }} buckets)</span></summary>
+  <div class="tscroll" tabindex="0" role="region" aria-label="Lines per text of {{ t.data.name }}"><table class="dtable"><thead><tr><th scope="col"><div class="hc"><span class="ht">Lines</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Texts</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Share</span></div></th></tr></thead><tbody>
+  {% for label, cnt, sh in comp.line_buckets %}<tr><th scope="row">{{ label }}</th><td class="num">{{ cnt }}</td><td class="num">{{ sh }}</td></tr>{% endfor %}
+  </tbody></table></div></details>
+  {% endif %}
+  {% if comp.digit_buckets %}
+  <details class="ins-more"><summary>Texts by share of digits<span class="n">({{ comp.digit_buckets | length }} buckets)</span></summary>
+  <div class="tscroll" tabindex="0" role="region" aria-label="Digit share buckets of {{ t.data.name }}"><table class="dtable"><thead><tr><th scope="col"><div class="hc"><span class="ht">Digit share</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Texts</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Share</span></div></th></tr></thead><tbody>
+  {% for label, cnt, sh in comp.digit_buckets %}<tr><th scope="row">{{ label }}</th><td class="num">{{ cnt }}</td><td class="num">{{ sh }}</td></tr>{% endfor %}
+  </tbody></table></div></details>
+  {% endif %}
+  {% if comp.has_characters %}
+  <details class="ins-more"><summary>Characters and Unicode families<span class="n">({{ comp.char_total }} chars in {{ comp.char_values }} values, {{ comp.char_distinct }} distinct)</span></summary>
+  {% if comp.char_categories %}
+  <div class="tscroll" tabindex="0" role="region" aria-label="Unicode categories of {{ t.data.name }}"><table class="dtable"><thead><tr><th scope="col"><div class="hc"><span class="ht">Category</span></div></th><th scope="col"><div class="hc"><span class="ht">Code</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Occurrences</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Share</span></div></th></tr></thead><tbody>
+  {% for label, code, cnt, sh in comp.char_categories %}<tr><th scope="row">{{ label }}</th><td><code>{{ code }}</code></td><td class="num">{{ cnt }}</td><td class="num">{{ sh }}</td></tr>{% endfor %}
+  </tbody></table></div>
+  {% endif %}
+  {% if comp.char_tiles %}
+  <div class="tscroll" tabindex="0" role="region" aria-label="Top characters of {{ t.data.name }}" style="max-height:300px"><table class="dtable"><thead><tr><th scope="col"><div class="hc"><span class="ht">Symbol</span></div></th><th scope="col"><div class="hc"><span class="ht">Codepoint</span></div></th><th scope="col"><div class="hc"><span class="ht">Name</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Occurrences</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Share</span></div></th></tr></thead><tbody>
+  {% for sym, cp, cname, cnt, sh in comp.char_tiles %}<tr><th scope="row"><code class="ws">{{ sym }}</code></th><td><code>{{ cp }}</code></td><td>{{ cname }}</td><td class="num">{{ cnt }}</td><td class="num">{{ sh }}</td></tr>{% endfor %}
+  </tbody></table></div>
+  {% endif %}
+  </details>
+  {% endif %}
+</div></section>
+{% endif %}
+
+{% if t.has_values %}
+{% set v = t.values %}
+<section class="panel" id="text-values" aria-labelledby="text-values-h"><div class="phead"><div><p class="eyebrow">{{ n_val }} / Values &amp; residuals</p><h2 id="text-values-h">Top values, repetitions and residuals</h2><p>Frequent values, long-text fingerprints and values left out by patterns or detectors.</p></div></div><div class="pbody">
+  {% if t.has_charts and not chart_note.shown %}{% set chart_note.shown = true %}<p class="chart-lib">The charts load {{ library.name }} {{ library.version }} from a CDN; no data of the report leaves this page. The tables hold every figure and read without it.</p>{% endif %}
+  {% if v.frequencies %}
+  <h3 class="subh">Most frequent values</h3>
+  <figure class="chart-fig">
+    <div class="chart" data-chart="text-values" style="height:360px" role="img" aria-label="Most frequent values of {{ t.data.name }}. The table below holds the same figures."></div>
+    <p class="chart-msg" data-msg role="status">This chart needs JavaScript and a network connection to load {{ library.name }}. The table below holds the same figures.</p>
+  </figure>
+  <details class="ins-more"><summary>Top values<span class="n">({{ v.frequencies | length }} of {{ v.frequencies_distinct | count }} distinct, {{ v.frequencies_total | count }} total)</span></summary>
+  <div class="tscroll" tabindex="0" role="region" aria-label="Top values of {{ t.data.name }}" style="max-height:360px"><table class="dtable"><thead><tr><th scope="col"><div class="hc"><span class="ht">Value</span></div></th><th scope="col"><div class="hc"><span class="ht">Type</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Occurrences</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Share</span></div></th></tr></thead><tbody>
+  {% for r in v.frequencies %}<tr><th scope="row"><code class="ws">{{ r.value }}</code></th><td><code>{{ r.native_type }}</code></td><td class="num">{{ r.count }}</td><td class="num">{{ r.share }}</td></tr>{% endfor %}
+  </tbody></table></div></details>
+  {% endif %}
+  {% if v.fingerprints_unique is not none %}
+  <h3 class="subh">Long-text fingerprints ({{ v.fingerprints_bits }}-bit {{ v.fingerprints_algorithm }})</h3>
+  <dl class="metrics">
+    <div class="metric"><dt>Values</dt><dd><span class="v">{{ v.fingerprints_values | count }}</span></dd></div>
+    <div class="metric"><dt>Distinct (fingerprint)</dt><dd><span class="v">{{ v.fingerprints_distinct | count }}</span></dd></div>
+    <div class="metric{% if not v.fingerprints_unique %} attn{% endif %}"><dt>Repeated texts</dt><dd><span class="v">{{ v.fingerprints_repeated | count }}</span><span class="s">{% if v.fingerprints_unique %}all texts distinct{% else %}{{ v.fingerprints_redundant | count }} extra occurrences{% endif %}</span></dd></div>
+  </dl>
+  {% if v.fingerprints %}
+  <figure class="chart-fig">
+    <div class="chart" data-chart="{{ 'text-fingerprints' if v.frequencies else 'text-values' }}" style="height:320px" role="img" aria-label="Repeated long-text fingerprints in {{ t.data.name }}. The table below holds the same figures."></div>
+    <p class="chart-msg" data-msg role="status">This chart needs JavaScript and a network connection to load {{ library.name }}. The table below holds the same figures.</p>
+  </figure>
+  <details class="ins-more"><summary>Repeated digests<span class="n">({{ v.fingerprints | length }}{% if v.fingerprints_truncated %} top listed{% endif %})</span></summary>
+  <div class="tscroll" tabindex="0" role="region" aria-label="Repeated digests of {{ t.data.name }}" style="max-height:320px"><table class="dtable"><thead><tr><th scope="col"><div class="hc"><span class="ht">Digest</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Occurrences</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Share</span></div></th></tr></thead><tbody>
+  {% for r in v.fingerprints %}<tr><th scope="row"><code>{{ r.short_digest }}</code></th><td class="num">{{ r.count }}</td><td class="num">{{ r.share }}</td></tr>{% endfor %}
+  </tbody></table></div></details>
+  {% endif %}
+  {% endif %}
+  {% if not v.frequencies %}{{ duplicates_block(v.duplicates, t.data.name, library, 'text-values') }}{% else %}{{ duplicates_block(v.duplicates, t.data.name, library, 'text-dups') }}{% endif %}
+  {{ residuals_block(v.residuals, t.data.name, library, 'text-residuals') }}
+</div></section>
+{% endif %}
+
+{% if t.has_forms %}
+<section class="panel" id="sensitive-forms" aria-labelledby="sensitive-forms-h"><div class="phead"><div><p class="eyebrow">{{ n_forms }} / Sensitive forms</p><h2 id="sensitive-forms-h">Masked forms and classes</h2><p>Shape masks and closed detector classes without exposing any raw value.</p></div></div><div class="pbody">
+  {% if t.has_charts and not chart_note.shown %}{% set chart_note.shown = true %}<p class="chart-lib">The charts load {{ library.name }} {{ library.version }} from a CDN; no data of the report leaves this page. The tables hold every figure and read without it.</p>{% endif %}
+  {{ forms_block(t.forms, t.data.name, library) }}
+</div></section>
+{% endif %}
+
+{% if t.has_relations %}
+<section class="panel" id="text-relations" aria-labelledby="text-relations-h"><div class="phead"><div><p class="eyebrow">{{ n_rel }} / Category cross-tabs</p><h2 id="text-relations-h">{{ t.data.name }} across categories</h2><p>Structural features of {{ t.data.name }} crossed with category columns. Exact counts; shows association, not cause.</p></div></div><div class="pbody">
+  {% if t.has_charts and not chart_note.shown %}{% set chart_note.shown = true %}<p class="chart-lib">The charts load {{ library.name }} {{ library.version }} from a CDN; no data of the report leaves this page. The tables hold every figure and read without it.</p>{% endif %}
+  {{ crosstabs_block(t.crosstabs, t.data.name, library) }}
+</div></section>
+{% endif %}
+<script>{{ insights_js | safe }}</script>
+</div>
+{%- endmacro %}

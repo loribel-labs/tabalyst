@@ -103,14 +103,14 @@
     "order": "source"
   },
   "run": {
-    "started_at": "2026-11-28T13:23:06.621167Z",
-    "duration_seconds": 8.790546,
+    "started_at": "2026-11-28T16:58:02.541174Z",
+    "duration_seconds": 7.875668,
     "timings": {
-      "reading": 8.682185,
-      "selection": 0.046238,
-      "other": 0.062123
+      "reading": 7.757374,
+      "selection": 0.0518,
+      "other": 0.066494
     },
-    "peak_memory_bytes": 228151296,
+    "peak_memory_bytes": 228204544,
     "records_read": 100000,
     "cells_read": 3300000,
     "source_verified": true,

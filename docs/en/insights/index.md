@@ -30,12 +30,12 @@ executions.json
 ```
 
 Open `customers.insights.html` in a browser. Everything runs on your computer and
-the pages read without a network connection; only the charts of a numeric column
-need one, to load their library.
+the pages read without a network connection; only the interactive charts need one
+to load their library (every figure stays in an accessible table underneath).
 
-Tabalyst Insights is new in this release: its first version shows the figures the
-report already holds, and the pages of the columns will grow with charts suited to
-each type of column.
+Tabalyst Insights provides dedicated column dashboards across numeric, date,
+category, text, and identifier columns, with charts and full tables built from the
+JSON profile.
 
 ## The main page
 
@@ -112,6 +112,34 @@ A **date column** adds:
 - **Elapsed durations** (when paired with another date column of the same kind): the
   distribution of `second − first` in days or seconds, negative/zero/positive shares, mean,
   median, range, quantiles and histogram.
+
+A **text column** (text, contact, geographic, web/network, or other non-numeric column that is
+not solely a category) adds up to six sections:
+
+- **Text overview**: total and distinct values, string lengths (min, max, mean, median), and
+  word/line/digit or fingerprint uniqueness indicators when computed.
+- **Lengths & patterns**: string length histogram (with log scale when useful) and structural
+  pattern coverage (occurrences and distinct counts), backed by complete tables.
+- **Text composition**: word, line and digit-share buckets for long text alongside Unicode
+  script/category shares and frequent characters.
+- **Values & residuals**: most frequent values, repeated values or long-text digests
+  (`fingerprint_distinct`), and values left out by inferred patterns or closed detectors.
+- **Sensitive forms** (under `mask` exposure only): validated shape masks and closed detector
+  classes without exposing raw values. Under `hide` exposure, text sections are omitted.
+- **Category cross-tabs**: cross-tabulations against non-hidden category columns, ranked by
+  corrected Cramér's V.
+
+An **identifier column** adds up to three sections:
+
+- **Uniqueness**: exact record and identifier decomposition (`Source records`, `Distinct IDs`,
+  `Explained by duplicate rows`, `Residual repetitions`, `Missing IDs`), the near-unique reading
+  and tolerance comparison when repetitions occur between distinct records, and proof/source
+  diagnostics (`identifier_uniqueness`). Under `mask` or `hide`, only integer counts and status
+  codes remain visible.
+- **Duplicates**: dataset whole-row copies (`duplicate_rows_count`) and repeated identifier
+  values (values withheld under `mask` and omitted under `hide`).
+- **Structure & forms**: length distribution, patterns, residuals and category cross-tabs when
+  exposed, or validated `sensitive_forms` alone under `mask` (omitted under `hide`).
 
 A slider under a chart selects a range of it: a part of the histogram, of the
 distribution inside the categories, of a list of categories too long for their names
