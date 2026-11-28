@@ -281,7 +281,7 @@ def extract_dashboard_data(report: dict[str, Any], source_path: Path) -> dict[st
             "generator": f"{gen.get('name', 'tabalyst')} {gen.get('version', '')}".strip(),
             "generated_at": rep.get("generated_at", ""),
             "records": int(dataset["record_count"]),
-            "columns": int(len(dataset["fields"])),
+            "columns": len(dataset["fields"]),
         },
         "overview": {
             "records": int(oa["occurrences"]),
@@ -1689,7 +1689,7 @@ renderDataTable('linear');
 """
 
 
-def _fr_int(value: float | int) -> str:
+def _fr_int(value: float) -> str:
     return f"{round(value):,}".replace(",", "\u202f")
 
 

@@ -4,7 +4,7 @@
   "format_revision": 1,
   "status": "complete",
   "engine": {
-    "version": "0.8.1",
+    "version": "0.8.3",
     "normalization_version": 1,
     "detectors": {
       "number": 1,
@@ -103,14 +103,14 @@
     "order": "source"
   },
   "run": {
-    "started_at": "2026-11-28T16:58:02.541174Z",
-    "duration_seconds": 7.875668,
+    "started_at": "2026-11-28T20:13:49.584948Z",
+    "duration_seconds": 8.135385,
     "timings": {
-      "reading": 7.757374,
-      "selection": 0.0518,
-      "other": 0.066494
+      "reading": 7.980749,
+      "selection": 0.064063,
+      "other": 0.090573
     },
-    "peak_memory_bytes": 228204544,
+    "peak_memory_bytes": 227966976,
     "records_read": 100000,
     "cells_read": 3300000,
     "source_verified": true,
@@ -124,13 +124,13 @@
     "planner": "tabalyst.smart",
     "planner_version": 1,
     "weights_version": 1,
-    "plan_id": "362be9bf693b54d754fb9ba950364780589ae35289dceb83218414cad152098d",
+    "plan_id": "cb499fc91709b03a5e19bacdddaa1dfb8912c08d475fe694124b36cddf38c45e",
     "base": {
       "format_revision": 4,
-      "engine_version": "0.8.1",
+      "engine_version": "0.8.3",
       "source_sha256": "54b95b59720c792f4b1d32cf56073c44f0a6849d44536109b766468b60732327",
       "config_sha256": "5207449bf6401632967c0f84560f9589c4b97c422a4f6be9431fe90325ebeb5e",
-      "facts_sha256": "59d2f427811d40d6f1aad6a3f0bb382acb8be7ce06e6607b342df87ca517a6a7"
+      "facts_sha256": "e3ac6f708980eecaa44275a3a08a6f8fb5df7d5365d155c38474add945efaa9f"
     },
     "settings": {
       "max_enum_values": 100,

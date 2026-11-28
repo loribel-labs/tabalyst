@@ -27,7 +27,7 @@ def run(*args: str) -> None:
     """Run `python -m tabalyst ...` on this checkout's sources; stop on failure."""
     print(f">> tabalyst {' '.join(args)}", flush=True)
     env = {**os.environ, "PYTHONPATH": str(REPO / "src"), "PYTHONUTF8": "1"}
-    result = subprocess.run([sys.executable, "-m", "tabalyst", *args], cwd=REPO, env=env)
+    result = subprocess.run([sys.executable, "-m", "tabalyst", *args], cwd=REPO, env=env, check=False)
     if result.returncode != 0:
         sys.exit(f"tabalyst failed (exit code {result.returncode})")
 
@@ -37,7 +37,7 @@ def has_insights() -> bool:
     env = {**os.environ, "PYTHONPATH": str(REPO / "src")}
     result = subprocess.run(
         [sys.executable, "-m", "tabalyst", "insights", "--help"],
-        cwd=REPO, env=env, capture_output=True,
+        cwd=REPO, env=env, capture_output=True, check=False,
     )
     return result.returncode == 0
 

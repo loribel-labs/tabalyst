@@ -1,7 +1,23 @@
 ---
 title: Release notes
-description: A short summary of what changed in each Tabalyst release from 0.1.x to 0.8.1.
+description: A short summary of what changed in each Tabalyst release from 0.1.x to 0.8.3.
 ---
+
+## 0.8.3
+
+Adds [Tabalyst Insights](../insights/index.md) (`tabalyst insights`,
+`tabalyst.generate_insights()`), writing an index page and a standalone dashboard
+page for every column, including text and identifiers.
+[Tabalyst Report](../report/index.md) reworks the
+Relationships and Insights sections around deterministic JSON summaries
+(`relations` and `insights_summary` in Report revision 10), and `--details`
+adds the [`charts-relationships.html`](../report/charts.md) page with an
+interactive graph and client-side filters. [Tabalyst Scan](../scan/deep.md) adds
+`date_stats`, `date_delta`, and `grouped_temporal_distribution` in the second pass
+(Deep revision 7).
+[Tabalyst Generate](../generate/index.md) adds the
+[`ecommerce`](../generate/ecommerce.md) example (US and Canada orders) and
+enriches the cross-column rules of [`crm`](../generate/crm.md).
 
 ## 0.8.1
 

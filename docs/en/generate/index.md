@@ -22,7 +22,7 @@ defects:
 | --- | --- | --- |
 | `crm` | One CSV of 20,000 sales contacts with companies, lifecycle stages and opportunities. | [Generate CRM contacts](crm.md) |
 | `ecommerce` | One CSV of 20,000 US and Canada e-commerce orders with shipping dates, categories and amounts. | [Generate e-commerce orders](ecommerce.md) |
-| `insurance` | Three branch CSVs and one combined CSV of insurance customers, with contracts and claims, in French. | [Generate insurance customers](insurance.md) |
+| `insurance` | Three branch CSVs and one combined CSV of insurance customers, with contracts and claims, in English by default (`--locales fr` for French). | [Generate insurance customers](insurance.md) |
 | `computer` | Offers of computers in English and in French, with parts, prices and stock, from 40 to 111 columns. | [Generate computer offers](computer.md) |
 
 These are synthetic records; the current public insurance report uses a

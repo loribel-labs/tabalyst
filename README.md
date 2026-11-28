@@ -260,11 +260,12 @@ Details: [Tabalyst Dedup](https://docs.tabalyst.com/dedup/),
 
 ## Tabalyst Generate
 
-Generate synthetic CSV data from a packaged example (`crm`, `insurance` or
-`computer`) or from a Generate package:
+Generate synthetic CSV data from a packaged example (`crm`, `ecommerce`,
+`insurance` or `computer`) or from a Generate package:
 
 ```console
 tabalyst generate --example crm -o crm-contacts.csv
+tabalyst generate --example ecommerce -o ecommerce-orders.csv
 tabalyst generate --example insurance --rows 3000 -d insurance-output/
 tabalyst generate --example computer --rows 10000 -d computer-output/
 tabalyst generate --example insurance --rows 3000 --anomaly-profile dirty_realistic -d insurance-dirty/
