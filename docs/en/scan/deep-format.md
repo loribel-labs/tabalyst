@@ -5,7 +5,7 @@ description: Structure of the deep.json document written by tabalyst scan --deep
 
 `tabalyst scan --deep` and `tabalyst report` write a JSON document beside the scan: `deep.json` next
 to a stored `scan.json`, or `<stem>.deep.json` next to a `<stem>.scan.json`. This
-page describes format `tabalyst.scan.deep`, version `0.2.0`, revision `4`. The
+page describes format `tabalyst.scan.deep`, version `0.2.0`, revision `7`. The
 format is **experimental**: it can change incompatibly between releases. Always
 check `format`, `format_version` and `format_revision` first. Tabalyst does not
 migrate a document of another revision; it makes it again. See [Add histograms and
@@ -17,7 +17,7 @@ exact medians](deep.md) for what the command does.
 {
   "format": "tabalyst.scan.deep",
   "format_version": "0.2.0",
-  "format_revision": 6,
+  "format_revision": 7,
   "status": "complete",
   "base": {
     "format_revision": 4,
@@ -530,6 +530,52 @@ maxima are exact; the sum, mean and spread are 64-bit floats (`precision`). `by_
 `resolution` is present when the order of the ambiguous dates of the column was read by its evidence.
 `source` is `samples` when the complete row sample of the scan held every row (CSV files of up to 1,000 rows).
 
+**`grouped_periods`**: exact counts of a date column by period and category. See
+[Dates over time by category](deep.md#dates-over-time-by-category).
+
+```json
+{
+  "kind": "grouped_periods",
+  "accuracy": "exact_counts",
+  "source": "source",
+  "temporal_kind": "date",
+  "granularity": "month",
+  "zone": "as_written",
+  "date": "column_1", "date_display": "joined",
+  "categories": {
+    "field": "column_2", "display": "tier", "domain": "analytical",
+    "classes": [
+      {"id": "c1", "label": "gold"},
+      {"id": "other", "label": "other", "kind": "other"}
+    ]
+  },
+  "rows": 1000, "counted": 995,
+  "excluded": {
+    "date_missing": 5, "category_missing": 0,
+    "both_missing": 0, "ambiguous": 0, "unplaced": 0
+  },
+  "first": "2024-01", "last": "2024-12",
+  "periods": ["2024-01", "2024-02"],
+  "series": [
+    {"total": 520, "counts": [40, 45]},
+    {"total": 0, "counts": [0, 0]}
+  ],
+  "association": {
+    "defined": true, "n": 995, "cramers_v": 0.18,
+    "corrected": 0.16, "stable": true
+  }
+}
+```
+
+The plan names the analysis `grouped_temporal_distribution:<dataset>:<date>><category>`: the date is `field`
+and the category is `partner`. `granularity` is `day` (span <= 732 days), `month` (<= 60 years) or `year`.
+`periods` lists the non-empty periods in ascending order (`YYYY-MM-DD`, `YYYY-MM` or `YYYY`); `first` and
+`last` are omitted when `counted == 0`. `series` has one entry per class of `categories`, aligned on `periods`,
+whose `total` values add up to `counted`. `rows = counted + date_missing + category_missing + both_missing +
+ambiguous + unplaced`. `association` is `TableAssociation` (Cramér's V) computed over `periods` and the named
+categories (excluding `other`). `resolution` is present when ambiguous dates were resolved by evidence.
+`source` is `samples` when the complete row sample of the scan covers both columns.
+
 **`numeric_shape`**: the shape of the numbers of a column. See
 [The shape of the numbers](deep.md#the-shape-of-the-numbers).
 
@@ -948,6 +994,41 @@ value in. The plan names it `missing_patterns:<dataset>:$`, one for the dataset.
   1; `first` and `second` are ISO 8601. `truncated` is true when `broken` exceeds the list.
 - Plan parameter: `max_listed`. It is part of the key of the result.
 
+**`date_delta`**: the distribution of elapsed durations (`second - first`) between two date columns.
+
+```json
+{
+  "kind": "date_delta",
+  "accuracy": "exact",
+  "precision": "exact",
+  "source": "source",
+  "temporal_kind": "date",
+  "unit": "days",
+  "records": 1000, "compared": 980,
+  "excluded": {
+    "missing": 20, "not_a_date": 0,
+    "ambiguous": 0, "other_kind": 0
+  },
+  "negative": 3, "zero": 12, "positive": 965,
+  "numeric": {"count": 980, "min": -4, "max": 365, "mean": 48.2},
+  "quantiles": [
+    {"level": 0.5, "value": 42, "accuracy": "exact"}
+  ],
+  "histogram": {"kind": "dense_counts", "count": 980, "...": "..."}
+}
+```
+
+- The plan names the analysis `date_delta:<dataset>:<first>><second>`: `first` is `field` and `second` is
+  `partner`. `unit` is `days` (exact integer calendar day difference) for `temporal_kind` `date`, and `seconds`
+  for `datetime_naive` or `datetime_aware`.
+- `records = compared + missing + not_a_date + ambiguous + other_kind`, and `compared = negative + zero + positive`.
+- Up to `deep.date_delta.max_values` distinct deltas are counted in an exact table (`accuracy` `exact`), emitting
+  a `dense_counts` histogram for integer day spans up to 65,536 days or a `bins` histogram otherwise. Beyond
+  `max_values`, deltas accumulate in power-of-two grid bins (`accuracy` `exact_counts`, bounded quantile estimates).
+- When `compared == 0`, `numeric` and `histogram` are omitted and `quantiles` is empty. `resolution_first` and
+  `resolution_second` appear when ambiguous dates of either column were resolved by evidence.
+- `source` is `samples` when the complete CSV row sample covers both columns. Plan parameters: `max_values` and `bins`.
+
 **`duplicate_rows`**: the extra copies of whole rows of a CSV file, counted with the engine of Dedup.
 
 ```json
@@ -1179,7 +1260,7 @@ The `key` of an analysis is a digest of the scan it stands on, the analyzer and
 its version, the field (and its partner, for a pair or a table), the method with its effective parameters (the number of
 bins and the strategy are among them, for a table the feature, its classes and the thresholds of its
 rules, and for an extraction the detector, `max_groups`, `max_values` and the bins, for the residual values the sources and
-the settings of `deep.residuals`, for the repeated values those of `deep.duplicates`, for the numbers by category the categories kept, the bins and their strategy, for a column followed by position whether its values are followed and how many are listed, for the missing values together the number of columns and the partners listed, for the lengths of the arrays the most lengths counted, for the sets of keys the most sets tracked, listed and named, for the texts the texts listed, for the sensitive columns the floor, the masks listed and tracked and the class detector, and for a count of a masked or hidden field its exposure) and the domain of the values. It does not
+the settings of `deep.residuals`, for the repeated values those of `deep.duplicates`, for the numbers by category the categories kept, the bins and their strategy, for `date_delta` `max_values` and `bins`, for `grouped_temporal_distribution` the granularity, date order and `max_categories`, for a column followed by position whether its values are followed and how many are listed, for the missing values together the number of columns and the partners listed, for the lengths of the arrays the most lengths counted, for the sets of keys the most sets tracked, listed and named, for the texts the texts listed, for the sensitive columns the floor, the masks listed and tracked and the class detector, and for a count of a masked or hidden field its exposure) and the domain of the values. It does not
 hold budgets, estimates or presentation. A run keeps the complete analyses of the
 stored document whose key it would give again, and computes the others. A document
 whose `base` is not the current scan's matches none of its keys, and is made
@@ -1192,6 +1273,18 @@ The package contains the JSON Schema of the document,
 as the writer. It describes what a reader accepts.
 
 ## Changelog
+
+### Version 0.2.0, revision 7
+
+The result `date_delta` of the analyzer `date_delta` (elapsed duration `second - first` distribution
+between two date columns of the same kind, named `date_delta:<dataset>:<first>><second>`), the settings
+member `deep.date_delta` and the plan block `relations.deltas`.
+The result `grouped_periods` of the analyzer `grouped_temporal_distribution` (exact counts of a date
+column by `day`, `month` or `year` and by category class with Cramér's V association, named
+`grouped_temporal_distribution:<dataset>:<date>><category>`), the settings members
+`deep.grouped_temporal` and `insights.deep.grouped_temporal`, and the plan block
+`relations.grouped_temporal`.
+A document of revision 6 is made again.
 
 ### Version 0.2.0, revision 6
 

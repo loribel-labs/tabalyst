@@ -1,7 +1,7 @@
 {
   "format": "tabalyst.report",
   "format_version": "0.2.0",
-  "format_revision": 9,
+  "format_revision": 10,
   "engine": {
     "version": "0.8.1",
     "normalization_version": 1,
@@ -10985,11 +10985,11 @@
   },
   "analyses": {
     "mode": "auto",
-    "outcome": "reused",
+    "outcome": "ran",
     "deep": {
       "format": "tabalyst.scan.deep",
       "format_version": "0.2.0",
-      "format_revision": 6,
+      "format_revision": 7,
       "status": "complete",
       "base": {
         "format_revision": 4,
@@ -11082,10 +11082,29 @@
           "min_share": 0.99,
           "max_listed": 10
         },
+        "date_delta": {
+          "max_columns": 50,
+          "max_work": 1000000,
+          "max_candidates": 20,
+          "automatic_pairs": 0,
+          "explore_min_pairs": 30,
+          "min_share": 0.99,
+          "max_values": 100000
+        },
         "date_stats": {
           "max_candidates": 40,
           "max_months": 600,
           "automatic_pairs": 0
+        },
+        "grouped_temporal": {
+          "max_categories": 30,
+          "max_distinct": 100,
+          "max_columns": 50,
+          "max_work": 1000000,
+          "max_candidates": 40,
+          "automatic_pairs": 0,
+          "explore_min_rows": 30,
+          "list_unassociated": false
         },
         "missing": {
           "max_columns": 100,
@@ -11112,13 +11131,13 @@
           "max_tracked": 10000
         }
       },
-      "settings_sha256": "ae2667f50d860707476c396f5f49c67f95a0583205564b5614869d338108ead4",
+      "settings_sha256": "5ad3043a71d1d03926c21f2c73c46305ef9fe40d4b86bec43a3cb3c4e4bbfc0d",
       "plan": {
         "planner": "tabalyst.planner",
         "planner_version": 1,
         "utility_version": 1,
-        "cost_model_version": 23,
-        "plan_id": "58ebdbab8902317a606cbee7f045153e4599715327bdb93b87412a1d58cca7fb",
+        "cost_model_version": 24,
+        "plan_id": "81e661d244148193f6e46cef6d4aac1acbcf5fcfc26b8ddd733987fbeac0dee0",
         "base": {
           "format_revision": 4,
           "engine_version": "0.8.1",
@@ -11148,10 +11167,10 @@
           "cpu": "very_low"
         },
         "summary": {
-          "candidates": 81,
+          "candidates": 82,
           "selected": 10,
           "already_satisfied": 35,
-          "rejected": 36,
+          "rejected": 37,
           "second_pass_required": true,
           "executable": true,
           "memory": {
@@ -11237,6 +11256,26 @@
               "excluded_numeric": {},
               "possible": 2,
               "listed": 2
+            }
+          ],
+          "grouped_temporal": [
+            {
+              "dataset": "rows",
+              "scope": "all_rows",
+              "rows": 120,
+              "dates": 1,
+              "categories": 5,
+              "excluded_dates": {},
+              "excluded_categories": {
+                "identifier_like": 1,
+                "near_unique": 3
+              },
+              "possible": 5,
+              "evaluated": 5,
+              "undefined": 0,
+              "undefined_reasons": {},
+              "listed": 1,
+              "work": 600
             }
           ]
         },
@@ -12625,6 +12664,25 @@
             }
           },
           {
+            "id": "grouped_temporal_distribution:rows:column_2>column_9",
+            "analyzer": "grouped_temporal_distribution",
+            "dataset": "rows",
+            "field": "column_2",
+            "display": "order_date and paid",
+            "partner": "column_9",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
             "id": "character_profile:rows:column_1",
             "analyzer": "character_profile",
             "dataset": "rows",
@@ -12735,21 +12793,21 @@
         ]
       },
       "run": {
-        "started_at": "2026-11-28T05:05:13.817277Z",
-        "duration_seconds": 0.000175,
+        "started_at": "2026-11-28T12:50:14.144483Z",
+        "duration_seconds": 0.012981,
         "timings": {
-          "reading": 0.0,
-          "analysis": 0.0,
-          "other": 0.000175
+          "reading": 0.00346,
+          "analysis": 0.003794,
+          "other": 0.005726
         },
         "workers": 1,
-        "peak_memory_bytes": 80900096,
-        "source_read": false,
-        "source_verified": false,
-        "records_read": 0,
-        "cells_read": 0,
-        "executed": 0,
-        "reused": 10,
+        "peak_memory_bytes": 81494016,
+        "source_read": true,
+        "source_verified": true,
+        "records_read": 120,
+        "cells_read": 840,
+        "executed": 10,
+        "reused": 0,
         "skipped": 0
       },
       "analyses": [
@@ -16903,12 +16961,12 @@
     }
   },
   "report": {
-    "generated_at": "2026-11-28T05:05:13.856027Z",
+    "generated_at": "2026-11-28T12:50:14.208432Z",
     "generator": {
       "name": "tabalyst",
       "version": "0.8.1"
     },
-    "processing_seconds": 0.1189,
+    "processing_seconds": 0.1116,
     "config": {
       "string_analysis": {
         "length_distribution_max_length": 50,

@@ -341,6 +341,9 @@ def _grouped_temporal_summary(result: GroupedPeriodCounts) -> str:
     if found.cramers_v is not None:
         caution = "" if found.stable else " (low counts)"
         text += f"; Cramér's V {found.cramers_v:.2f}{caution}"
+    else:
+        why = TABLE_REASONS.get(found.reason or "", found.reason or "undefined")
+        text += f"; no score: {why}"
     return text
 
 
@@ -482,6 +485,8 @@ def _delta_summary(result: DateDeltaResult) -> str:
     )
     if result.negative:
         text += f"; {result.negative:,} negative"
+    if result.accuracy == "exact_counts":
+        text += "; quantiles estimated"
     return text
 
 

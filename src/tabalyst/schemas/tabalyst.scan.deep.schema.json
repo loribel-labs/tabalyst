@@ -10272,7 +10272,7 @@
     }
   },
   "additionalProperties": false,
-  "description": "Document tabalyst.scan.deep, format 0.2.0 revision 6: analyses added to a Scan by reading its source again.",
+  "description": "Document tabalyst.scan.deep, format 0.2.0 revision 7: analyses added to a Scan by reading its source again.",
   "properties": {
     "format": {
       "const": "tabalyst.scan.deep",
@@ -10287,7 +10287,7 @@
       "type": "string"
     },
     "format_revision": {
-      "const": 6
+      "const": 7
     },
     "status": {
       "enum": [

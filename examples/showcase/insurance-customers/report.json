@@ -1,7 +1,7 @@
 {
   "format": "tabalyst.report",
   "format_version": "0.2.0",
-  "format_revision": 9,
+  "format_revision": 10,
   "engine": {
     "version": "0.8.1",
     "normalization_version": 1,
@@ -69662,11 +69662,11 @@
   },
   "analyses": {
     "mode": "auto",
-    "outcome": "reused",
+    "outcome": "ran",
     "deep": {
       "format": "tabalyst.scan.deep",
       "format_version": "0.2.0",
-      "format_revision": 6,
+      "format_revision": 7,
       "status": "complete",
       "base": {
         "format_revision": 4,
@@ -69759,10 +69759,29 @@
           "min_share": 0.99,
           "max_listed": 10
         },
+        "date_delta": {
+          "max_columns": 50,
+          "max_work": 1000000,
+          "max_candidates": 20,
+          "automatic_pairs": 0,
+          "explore_min_pairs": 30,
+          "min_share": 0.99,
+          "max_values": 100000
+        },
         "date_stats": {
           "max_candidates": 40,
           "max_months": 600,
           "automatic_pairs": 0
+        },
+        "grouped_temporal": {
+          "max_categories": 30,
+          "max_distinct": 100,
+          "max_columns": 50,
+          "max_work": 1000000,
+          "max_candidates": 40,
+          "automatic_pairs": 0,
+          "explore_min_rows": 30,
+          "list_unassociated": false
         },
         "missing": {
           "max_columns": 100,
@@ -69789,13 +69808,13 @@
           "max_tracked": 10000
         }
       },
-      "settings_sha256": "ae2667f50d860707476c396f5f49c67f95a0583205564b5614869d338108ead4",
+      "settings_sha256": "5ad3043a71d1d03926c21f2c73c46305ef9fe40d4b86bec43a3cb3c4e4bbfc0d",
       "plan": {
         "planner": "tabalyst.planner",
         "planner_version": 1,
         "utility_version": 1,
-        "cost_model_version": 23,
-        "plan_id": "4bc7cf7a65c76d216029efa2337c22c145126fc6479dc2263a3cc5f5945d00da",
+        "cost_model_version": 24,
+        "plan_id": "63a7865ddf62b88e78cbd54601837907d4af22a57bfcc1669969aa4f6a27feab",
         "base": {
           "format_revision": 4,
           "engine_version": "0.8.1",
@@ -69825,10 +69844,10 @@
           "cpu": "low"
         },
         "summary": {
-          "candidates": 358,
+          "candidates": 410,
           "selected": 48,
           "already_satisfied": 125,
-          "rejected": 185,
+          "rejected": 237,
           "second_pass_required": true,
           "executable": true,
           "memory": {
@@ -69928,6 +69947,21 @@
               "work": 13500
             }
           ],
+          "deltas": [
+            {
+              "dataset": "rows",
+              "scope": "interior_rows",
+              "rows": 900,
+              "dates": 6,
+              "columns": 6,
+              "excluded": {},
+              "possible": 15,
+              "evaluated": 15,
+              "undefined": 0,
+              "listed": 13,
+              "work": 13500
+            }
+          ],
           "date_stats": [
             {
               "dataset": "rows",
@@ -69937,6 +69971,30 @@
               "excluded_numeric": {},
               "possible": 24,
               "listed": 24
+            }
+          ],
+          "grouped_temporal": [
+            {
+              "dataset": "rows",
+              "scope": "interior_rows",
+              "rows": 900,
+              "dates": 6,
+              "categories": 14,
+              "excluded_dates": {},
+              "excluded_categories": {
+                "identifier_like": 2,
+                "near_unique": 4,
+                "single_value": 1,
+                "too_many_categories": 13
+              },
+              "possible": 84,
+              "evaluated": 84,
+              "undefined": 6,
+              "undefined_reasons": {
+                "single_category": 6
+              },
+              "listed": 39,
+              "work": 75600
             }
           ]
         },
@@ -75402,6 +75460,253 @@
             }
           },
           {
+            "id": "date_delta:rows:column_29>column_22",
+            "analyzer": "date_delta",
+            "dataset": "rows",
+            "field": "column_29",
+            "display": "creation_date and start_date",
+            "partner": "column_22",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "date_delta:rows:column_5>column_22",
+            "analyzer": "date_delta",
+            "dataset": "rows",
+            "field": "column_5",
+            "display": "birth_date and start_date",
+            "partner": "column_22",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "date_delta:rows:column_5>column_29",
+            "analyzer": "date_delta",
+            "dataset": "rows",
+            "field": "column_5",
+            "display": "birth_date and creation_date",
+            "partner": "column_29",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "date_delta:rows:column_29>column_30",
+            "analyzer": "date_delta",
+            "dataset": "rows",
+            "field": "column_29",
+            "display": "creation_date and modification_date",
+            "partner": "column_30",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "date_delta:rows:column_5>column_30",
+            "analyzer": "date_delta",
+            "dataset": "rows",
+            "field": "column_5",
+            "display": "birth_date and modification_date",
+            "partner": "column_30",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "date_delta:rows:column_29>column_23",
+            "analyzer": "date_delta",
+            "dataset": "rows",
+            "field": "column_29",
+            "display": "creation_date and end_date",
+            "partner": "column_23",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "date_delta:rows:column_22>column_23",
+            "analyzer": "date_delta",
+            "dataset": "rows",
+            "field": "column_22",
+            "display": "start_date and end_date",
+            "partner": "column_23",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "date_delta:rows:column_5>column_23",
+            "analyzer": "date_delta",
+            "dataset": "rows",
+            "field": "column_5",
+            "display": "birth_date and end_date",
+            "partner": "column_23",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "date_delta:rows:column_5>column_31",
+            "analyzer": "date_delta",
+            "dataset": "rows",
+            "field": "column_5",
+            "display": "birth_date and claim_date",
+            "partner": "column_31",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "date_delta:rows:column_22>column_31",
+            "analyzer": "date_delta",
+            "dataset": "rows",
+            "field": "column_22",
+            "display": "start_date and claim_date",
+            "partner": "column_31",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "date_delta:rows:column_31>column_30",
+            "analyzer": "date_delta",
+            "dataset": "rows",
+            "field": "column_31",
+            "display": "claim_date and modification_date",
+            "partner": "column_30",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "date_delta:rows:column_29>column_31",
+            "analyzer": "date_delta",
+            "dataset": "rows",
+            "field": "column_29",
+            "display": "creation_date and claim_date",
+            "partner": "column_31",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "date_delta:rows:column_31>column_23",
+            "analyzer": "date_delta",
+            "dataset": "rows",
+            "field": "column_31",
+            "display": "claim_date and end_date",
+            "partner": "column_23",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
             "id": "date_stats:rows:column_5>column_8",
             "analyzer": "date_stats",
             "dataset": "rows",
@@ -75845,6 +76150,747 @@
             "field": "column_31",
             "display": "claim_date and claim_amount",
             "partner": "column_32",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "grouped_temporal_distribution:rows:column_23>column_24",
+            "analyzer": "grouped_temporal_distribution",
+            "dataset": "rows",
+            "field": "column_23",
+            "display": "end_date and contract_status",
+            "partner": "column_24",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "grouped_temporal_distribution:rows:column_31>column_24",
+            "analyzer": "grouped_temporal_distribution",
+            "dataset": "rows",
+            "field": "column_31",
+            "display": "claim_date and contract_status",
+            "partner": "column_24",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "grouped_temporal_distribution:rows:column_23>column_21",
+            "analyzer": "grouped_temporal_distribution",
+            "dataset": "rows",
+            "field": "column_23",
+            "display": "end_date and contract_type",
+            "partner": "column_21",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "grouped_temporal_distribution:rows:column_31>column_9",
+            "analyzer": "grouped_temporal_distribution",
+            "dataset": "rows",
+            "field": "column_31",
+            "display": "claim_date and street_type",
+            "partner": "column_9",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "grouped_temporal_distribution:rows:column_29>column_33",
+            "analyzer": "grouped_temporal_distribution",
+            "dataset": "rows",
+            "field": "column_29",
+            "display": "creation_date and claim_status",
+            "partner": "column_33",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "grouped_temporal_distribution:rows:column_22>column_33",
+            "analyzer": "grouped_temporal_distribution",
+            "dataset": "rows",
+            "field": "column_22",
+            "display": "start_date and claim_status",
+            "partner": "column_33",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "grouped_temporal_distribution:rows:column_31>column_34",
+            "analyzer": "grouped_temporal_distribution",
+            "dataset": "rows",
+            "field": "column_31",
+            "display": "claim_date and branch",
+            "partner": "column_34",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "grouped_temporal_distribution:rows:column_31>column_2",
+            "analyzer": "grouped_temporal_distribution",
+            "dataset": "rows",
+            "field": "column_31",
+            "display": "claim_date and title",
+            "partner": "column_2",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "grouped_temporal_distribution:rows:column_31>column_6",
+            "analyzer": "grouped_temporal_distribution",
+            "dataset": "rows",
+            "field": "column_31",
+            "display": "claim_date and gender",
+            "partner": "column_6",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "grouped_temporal_distribution:rows:column_29>column_21",
+            "analyzer": "grouped_temporal_distribution",
+            "dataset": "rows",
+            "field": "column_29",
+            "display": "creation_date and contract_type",
+            "partner": "column_21",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "grouped_temporal_distribution:rows:column_22>column_21",
+            "analyzer": "grouped_temporal_distribution",
+            "dataset": "rows",
+            "field": "column_22",
+            "display": "start_date and contract_type",
+            "partner": "column_21",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "grouped_temporal_distribution:rows:column_22>column_24",
+            "analyzer": "grouped_temporal_distribution",
+            "dataset": "rows",
+            "field": "column_22",
+            "display": "start_date and contract_status",
+            "partner": "column_24",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "grouped_temporal_distribution:rows:column_30>column_21",
+            "analyzer": "grouped_temporal_distribution",
+            "dataset": "rows",
+            "field": "column_30",
+            "display": "modification_date and contract_type",
+            "partner": "column_21",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "grouped_temporal_distribution:rows:column_29>column_24",
+            "analyzer": "grouped_temporal_distribution",
+            "dataset": "rows",
+            "field": "column_29",
+            "display": "creation_date and contract_status",
+            "partner": "column_24",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "grouped_temporal_distribution:rows:column_30>column_24",
+            "analyzer": "grouped_temporal_distribution",
+            "dataset": "rows",
+            "field": "column_30",
+            "display": "modification_date and contract_status",
+            "partner": "column_24",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "grouped_temporal_distribution:rows:column_22>column_2",
+            "analyzer": "grouped_temporal_distribution",
+            "dataset": "rows",
+            "field": "column_22",
+            "display": "start_date and title",
+            "partner": "column_2",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "grouped_temporal_distribution:rows:column_22>column_6",
+            "analyzer": "grouped_temporal_distribution",
+            "dataset": "rows",
+            "field": "column_22",
+            "display": "start_date and gender",
+            "partner": "column_6",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "grouped_temporal_distribution:rows:column_5>column_2",
+            "analyzer": "grouped_temporal_distribution",
+            "dataset": "rows",
+            "field": "column_5",
+            "display": "birth_date and title",
+            "partner": "column_2",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "grouped_temporal_distribution:rows:column_5>column_6",
+            "analyzer": "grouped_temporal_distribution",
+            "dataset": "rows",
+            "field": "column_5",
+            "display": "birth_date and gender",
+            "partner": "column_6",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "grouped_temporal_distribution:rows:column_30>column_28",
+            "analyzer": "grouped_temporal_distribution",
+            "dataset": "rows",
+            "field": "column_30",
+            "display": "modification_date and agency_code",
+            "partner": "column_28",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "grouped_temporal_distribution:rows:column_22>column_34",
+            "analyzer": "grouped_temporal_distribution",
+            "dataset": "rows",
+            "field": "column_22",
+            "display": "start_date and branch",
+            "partner": "column_34",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "grouped_temporal_distribution:rows:column_30>column_14",
+            "analyzer": "grouped_temporal_distribution",
+            "dataset": "rows",
+            "field": "column_30",
+            "display": "modification_date and province_code",
+            "partner": "column_14",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "grouped_temporal_distribution:rows:column_30>column_15",
+            "analyzer": "grouped_temporal_distribution",
+            "dataset": "rows",
+            "field": "column_30",
+            "display": "modification_date and province_name",
+            "partner": "column_15",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "grouped_temporal_distribution:rows:column_29>column_28",
+            "analyzer": "grouped_temporal_distribution",
+            "dataset": "rows",
+            "field": "column_29",
+            "display": "creation_date and agency_code",
+            "partner": "column_28",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "grouped_temporal_distribution:rows:column_5>column_9",
+            "analyzer": "grouped_temporal_distribution",
+            "dataset": "rows",
+            "field": "column_5",
+            "display": "birth_date and street_type",
+            "partner": "column_9",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "grouped_temporal_distribution:rows:column_5>column_34",
+            "analyzer": "grouped_temporal_distribution",
+            "dataset": "rows",
+            "field": "column_5",
+            "display": "birth_date and branch",
+            "partner": "column_34",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "grouped_temporal_distribution:rows:column_23>column_2",
+            "analyzer": "grouped_temporal_distribution",
+            "dataset": "rows",
+            "field": "column_23",
+            "display": "end_date and title",
+            "partner": "column_2",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "grouped_temporal_distribution:rows:column_23>column_6",
+            "analyzer": "grouped_temporal_distribution",
+            "dataset": "rows",
+            "field": "column_23",
+            "display": "end_date and gender",
+            "partner": "column_6",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "grouped_temporal_distribution:rows:column_23>column_26",
+            "analyzer": "grouped_temporal_distribution",
+            "dataset": "rows",
+            "field": "column_23",
+            "display": "end_date and payment_frequency",
+            "partner": "column_26",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "grouped_temporal_distribution:rows:column_5>column_28",
+            "analyzer": "grouped_temporal_distribution",
+            "dataset": "rows",
+            "field": "column_5",
+            "display": "birth_date and agency_code",
+            "partner": "column_28",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "grouped_temporal_distribution:rows:column_23>column_28",
+            "analyzer": "grouped_temporal_distribution",
+            "dataset": "rows",
+            "field": "column_23",
+            "display": "end_date and agency_code",
+            "partner": "column_28",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "grouped_temporal_distribution:rows:column_29>column_14",
+            "analyzer": "grouped_temporal_distribution",
+            "dataset": "rows",
+            "field": "column_29",
+            "display": "creation_date and province_code",
+            "partner": "column_14",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "grouped_temporal_distribution:rows:column_29>column_15",
+            "analyzer": "grouped_temporal_distribution",
+            "dataset": "rows",
+            "field": "column_29",
+            "display": "creation_date and province_name",
+            "partner": "column_15",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "grouped_temporal_distribution:rows:column_5>column_14",
+            "analyzer": "grouped_temporal_distribution",
+            "dataset": "rows",
+            "field": "column_5",
+            "display": "birth_date and province_code",
+            "partner": "column_14",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "grouped_temporal_distribution:rows:column_5>column_15",
+            "analyzer": "grouped_temporal_distribution",
+            "dataset": "rows",
+            "field": "column_5",
+            "display": "birth_date and province_name",
+            "partner": "column_15",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "grouped_temporal_distribution:rows:column_29>column_9",
+            "analyzer": "grouped_temporal_distribution",
+            "dataset": "rows",
+            "field": "column_29",
+            "display": "creation_date and street_type",
+            "partner": "column_9",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "grouped_temporal_distribution:rows:column_5>column_33",
+            "analyzer": "grouped_temporal_distribution",
+            "dataset": "rows",
+            "field": "column_5",
+            "display": "birth_date and claim_status",
+            "partner": "column_33",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "grouped_temporal_distribution:rows:column_22>column_28",
+            "analyzer": "grouped_temporal_distribution",
+            "dataset": "rows",
+            "field": "column_22",
+            "display": "start_date and agency_code",
+            "partner": "column_28",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "grouped_temporal_distribution:rows:column_23>column_27",
+            "analyzer": "grouped_temporal_distribution",
+            "dataset": "rows",
+            "field": "column_23",
+            "display": "end_date and payment_method",
+            "partner": "column_27",
             "applicability": {
               "state": "applicable",
               "reasons": []
@@ -76544,21 +77590,21 @@
         ]
       },
       "run": {
-        "started_at": "2026-11-28T05:04:37.587885Z",
-        "duration_seconds": 0.00065,
+        "started_at": "2026-11-28T12:49:05.192191Z",
+        "duration_seconds": 3.726768,
         "timings": {
-          "reading": 0.0,
-          "analysis": 0.0,
-          "other": 0.00065
+          "reading": 0.320119,
+          "analysis": 2.311168,
+          "other": 1.095481
         },
-        "workers": 1,
-        "peak_memory_bytes": 132202496,
-        "source_read": false,
-        "source_verified": false,
-        "records_read": 0,
-        "cells_read": 0,
-        "executed": 0,
-        "reused": 48,
+        "workers": 6,
+        "peak_memory_bytes": 164954112,
+        "source_read": true,
+        "source_verified": true,
+        "records_read": 100000,
+        "cells_read": 3200000,
+        "executed": 48,
+        "reused": 0,
         "skipped": 0
       },
       "analyses": [
@@ -145484,12 +146530,12 @@
     }
   },
   "report": {
-    "generated_at": "2026-11-28T05:04:38.213101Z",
+    "generated_at": "2026-11-28T12:49:09.539321Z",
     "generator": {
       "name": "tabalyst",
       "version": "0.8.1"
     },
-    "processing_seconds": 3.7065,
+    "processing_seconds": 7.4098,
     "config": {
       "string_analysis": {
         "length_distribution_max_length": 50,

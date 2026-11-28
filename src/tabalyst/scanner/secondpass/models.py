@@ -35,7 +35,7 @@ from tabalyst.scanner.planner.models import AnalysisPlan, PlanBase
 # values are JSON data, as in ``scanner/models.py``.
 FORMAT = "tabalyst.scan.deep"
 FORMAT_VERSION = "0.2.0"
-FORMAT_REVISION = 6
+FORMAT_REVISION = 7
 
 # Quantile levels of every histogram, as (numerator, denominator) of the rank
 # fraction: 5%, 25%, 50% (the median), 75% and 95%.

@@ -27,17 +27,17 @@
   },
   "status": "complete",
   "run": {
-    "started_at": "2026-11-28T05:05:15.264580Z",
-    "duration_seconds": 0.053983,
+    "started_at": "2026-11-28T12:50:15.499285Z",
+    "duration_seconds": 0.044841,
     "timings": {
-      "reading": 0.010862,
-      "analysis": 0.002318,
-      "finalize": 0.010594,
-      "derived": 0.029754,
-      "other": 0.000455
+      "reading": 0.003426,
+      "analysis": 0.002037,
+      "finalize": 0.034691,
+      "derived": 0.0042,
+      "other": 0.000488
     },
     "workers": 1,
-    "peak_memory_bytes": 77889536
+    "peak_memory_bytes": 78954496
   },
   "source": {
     "format": "excel",

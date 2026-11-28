@@ -62,6 +62,7 @@ stored.
 | `missing_matrix` | Columns of a dataset that lack a value in some records | For each column, the records where it lacks a value together with each other column |
 | `missing_patterns` | Datasets where two columns or more lack a value in some records | The records by the exact set of columns they lack a value in, each counted once |
 | `date_order` | Two date columns of a dataset where one is on or before the other in nearly every sampled row | The records where the first date is after the second, counted exactly, with the first of them |
+| `date_delta` | Two date or datetime columns of the same kind where one is on or before the other in nearly every sampled row | The distribution of elapsed durations (`second - first`) in days or seconds, with sign counts, quantiles and histogram. Asked for, or run with `--deep` |
 | `array_profile` | JSON fields that hold arrays of different lengths | The number of arrays of every length, the quantiles of the lengths, the empty arrays and the items |
 | `structure_variants` | JSON objects whose keys are not all in every object, and the records themselves (`$`) | The sets of keys the objects have, each with its exact count and the keys it lacks |
 | `text_profile` | Fields of long texts (80 characters or more) | The words, lines and digits of the texts, by powers of two and by tenth of the characters |
@@ -73,6 +74,7 @@ stored.
 | `category_crosstab` | A column of a few values and another text or integer column | The count of the rows of each category in each pattern, length, prefix or value of the other column, with the purity of each category, the exceptions, Cramér's V and candidate rules |
 | `category_stats` | A column of a few values and a numeric column | For each category: the count, extremes, sum, mean, spread, signs and a histogram of the numbers, with estimated quantiles, and the share of the variance the categories explain |
 | `date_stats` | A date column and a numeric column | For each year-month (or year), day of the week and hour of the date: the count, extremes, sum, mean, spread and signs of the numbers. Asked for, or run with `--deep` |
+| `grouped_temporal_distribution` | A date or datetime column and a category column | Exact row counts per day, month or year and per category, with Cramér's V association. Asked for, or run with `--deep` |
 
 A scan always holds the length histogram of a text field unless it was limited
 or turned off, so `length_distribution` is rare. `tabalyst scan --plan --deep`
@@ -1086,6 +1088,70 @@ also be asked for, the earlier column first:
 `tabalyst.AnalysisRequest("date_order", field="start", partner="end")`. CSV, JSON and
 Excel sources are supported. A dataset whose records the scan left out (a tolerant error
 policy) is not analyzed: the numbers of its records no longer give their place.
+
+## Elapsed duration between two dates
+
+`date_delta` profiles the distribution of `second - first` for a pair of date or datetime
+columns of the same kind (`date`, `datetime_naive` or `datetime_aware`). It shares the
+row-sample exploration of `date_order` (retaining ordered pairs up to
+`deep.date_delta.max_candidates`) and expresses durations in integer `days` for calendar
+dates or `seconds` for datetimes.
+
+```json
+{"kind": "date_delta", "accuracy": "exact", "precision": "exact",
+ "source": "source", "temporal_kind": "date", "unit": "days",
+ "records": 1000, "compared": 980,
+ "excluded": {"missing": 20, "not_a_date": 0, "ambiguous": 0,
+              "other_kind": 0},
+ "negative": 3, "zero": 12, "positive": 965,
+ "numeric": {"count": 980, "min": -4, "max": 365, "mean": 48.2},
+ "quantiles": [{"level": 0.5, "value": 42, "accuracy": "exact"}],
+ "histogram": {"kind": "dense_counts", "count": 980, "...": "..."}}
+```
+
+- **Exact table or power-of-two grid.** Up to `deep.date_delta.max_values` (`100,000`)
+  distinct durations are counted in an exact table (`accuracy` `exact`), emitting
+  `dense_counts` for integer day spans up to `65,536` days or `bins` otherwise. Beyond
+  `max_values`, durations accumulate in power-of-two grid bins (`exact_counts`, exact
+  counts and moments with bounded quantile estimates).
+- **What is automatic.** Nothing (`deep.date_delta.automatic_pairs` is `0`): run with
+  `--deep`, `--details`, `tabalyst insights`, or `tabalyst.AnalysisRequest("date_delta",
+  field="start", partner="end")`.
+- **Small files.** When a CSV scan holds every row in its sample, `source` is `samples`
+  and the file is not read again.
+
+## Dates over time by category
+
+`grouped_temporal_distribution` counts a date or datetime column (`field`) per period
+(`day`, `month` or `year`, fixed from the scan's span as in `temporal_distribution`) and
+per category (`partner`), together with Cramér's V association across periods and named
+categories.
+
+```json
+{"kind": "grouped_periods", "accuracy": "exact_counts",
+ "source": "source", "temporal_kind": "date", "granularity": "month",
+ "zone": "as_written", "date": "column_1", "date_display": "joined",
+ "categories": {"field": "column_2", "display": "tier",
+                "classes": [{"id": "c1", "label": "gold"},
+                            {"id": "other", "kind": "other"}]},
+ "rows": 1000, "counted": 995,
+ "excluded": {"date_missing": 5, "category_missing": 0,
+              "both_missing": 0, "ambiguous": 0, "unplaced": 0},
+ "first": "2024-01", "last": "2024-12",
+ "periods": ["2024-01", "2024-02"],
+ "series": [{"total": 520, "counts": [40, 45]},
+            {"total": 0, "counts": [0, 0]}],
+ "association": {"defined": true, "cramers_v": 0.18, "stable": true}}
+```
+
+- **Categories and periods.** Only non-empty periods are listed in ascending order.
+  Categories keep the `deep.grouped_temporal.max_categories` (`30`) most frequent values
+  plus `other`, or every distinct value up to `max_distinct` (`100`) when the scan holds
+  the full frequency table. Columns of times without dates are excluded.
+- **What is automatic.** Nothing (`deep.grouped_temporal.automatic_pairs` is `0`): run
+  with `--deep`, `--details`, `tabalyst insights`, or
+  `tabalyst.AnalysisRequest("grouped_temporal_distribution", field="when", partner="tier")`.
+- **Small files.** When a CSV scan holds every row in its sample, `source` is `samples`.
 
 ## Arrays and sets of keys in JSON
 

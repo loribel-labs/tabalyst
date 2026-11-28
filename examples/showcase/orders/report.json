@@ -1,7 +1,7 @@
 {
   "format": "tabalyst.report",
   "format_version": "0.2.0",
-  "format_revision": 9,
+  "format_revision": 10,
   "engine": {
     "version": "0.8.1",
     "normalization_version": 1,
@@ -21462,11 +21462,11 @@
   },
   "analyses": {
     "mode": "auto",
-    "outcome": "reused",
+    "outcome": "ran",
     "deep": {
       "format": "tabalyst.scan.deep",
       "format_version": "0.2.0",
-      "format_revision": 6,
+      "format_revision": 7,
       "status": "complete",
       "base": {
         "format_revision": 4,
@@ -21559,10 +21559,29 @@
           "min_share": 0.99,
           "max_listed": 10
         },
+        "date_delta": {
+          "max_columns": 50,
+          "max_work": 1000000,
+          "max_candidates": 20,
+          "automatic_pairs": 0,
+          "explore_min_pairs": 30,
+          "min_share": 0.99,
+          "max_values": 100000
+        },
         "date_stats": {
           "max_candidates": 40,
           "max_months": 600,
           "automatic_pairs": 0
+        },
+        "grouped_temporal": {
+          "max_categories": 30,
+          "max_distinct": 100,
+          "max_columns": 50,
+          "max_work": 1000000,
+          "max_candidates": 40,
+          "automatic_pairs": 0,
+          "explore_min_rows": 30,
+          "list_unassociated": false
         },
         "missing": {
           "max_columns": 100,
@@ -21589,13 +21608,13 @@
           "max_tracked": 10000
         }
       },
-      "settings_sha256": "ae2667f50d860707476c396f5f49c67f95a0583205564b5614869d338108ead4",
+      "settings_sha256": "5ad3043a71d1d03926c21f2c73c46305ef9fe40d4b86bec43a3cb3c4e4bbfc0d",
       "plan": {
         "planner": "tabalyst.planner",
         "planner_version": 1,
         "utility_version": 1,
-        "cost_model_version": 23,
-        "plan_id": "cf48be3155c2bb8ca49986cfc6605f36062787a3aedd37d72f6cfd8cb9170c1c",
+        "cost_model_version": 24,
+        "plan_id": "f40345853b34d15a0d16b9d98bb6318c6f87271d8402006ed7166dd9e886b62d",
         "base": {
           "format_revision": 4,
           "engine_version": "0.8.1",
@@ -21625,10 +21644,10 @@
           "cpu": "very_low"
         },
         "summary": {
-          "candidates": 178,
+          "candidates": 181,
           "selected": 15,
           "already_satisfied": 77,
-          "rejected": 86,
+          "rejected": 89,
           "second_pass_required": true,
           "executable": true,
           "memory": {
@@ -21705,6 +21724,47 @@
               "undefined": 0,
               "listed": 0,
               "work": 0
+            }
+          ],
+          "deltas": [
+            {
+              "dataset": "$.customers[]",
+              "scope": "all_rows",
+              "rows": 60,
+              "dates": 2,
+              "columns": 1,
+              "excluded": {
+                "repeated_path": 1
+              },
+              "possible": 0,
+              "evaluated": 0,
+              "undefined": 0,
+              "listed": 0,
+              "work": 0
+            }
+          ],
+          "grouped_temporal": [
+            {
+              "dataset": "$.customers[]",
+              "scope": "all_rows",
+              "rows": 60,
+              "dates": 1,
+              "categories": 3,
+              "excluded_dates": {
+                "repeated_path": 1
+              },
+              "excluded_categories": {
+                "identifier_like": 1,
+                "near_unique": 4,
+                "no_values": 6,
+                "repeated_path": 9
+              },
+              "possible": 3,
+              "evaluated": 3,
+              "undefined": 0,
+              "undefined_reasons": {},
+              "listed": 3,
+              "work": 180
             }
           ]
         },
@@ -24676,6 +24736,63 @@
             }
           },
           {
+            "id": "grouped_temporal_distribution:$.customers[]:f8>f6",
+            "analyzer": "grouped_temporal_distribution",
+            "dataset": "$.customers[]",
+            "field": "f8",
+            "display": "signup_date and address.city",
+            "partner": "f6",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "grouped_temporal_distribution:$.customers[]:f8>f7",
+            "analyzer": "grouped_temporal_distribution",
+            "dataset": "$.customers[]",
+            "field": "f8",
+            "display": "signup_date and address.postal_code",
+            "partner": "f7",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
+            "id": "grouped_temporal_distribution:$.customers[]:f8>f9",
+            "analyzer": "grouped_temporal_distribution",
+            "dataset": "$.customers[]",
+            "field": "f8",
+            "display": "signup_date and newsletter",
+            "partner": "f9",
+            "applicability": {
+              "state": "applicable",
+              "reasons": []
+            },
+            "selection": {
+              "state": "rejected",
+              "reason": "low_utility",
+              "requested": false,
+              "priority": null,
+              "satisfied_by": null
+            }
+          },
+          {
             "id": "array_profile:$.customers[]:f10",
             "analyzer": "array_profile",
             "dataset": "$.customers[]",
@@ -25042,21 +25159,21 @@
         ]
       },
       "run": {
-        "started_at": "2026-11-28T05:05:11.171947Z",
-        "duration_seconds": 0.000811,
+        "started_at": "2026-11-28T12:50:11.706340Z",
+        "duration_seconds": 0.015088,
         "timings": {
-          "reading": 0.0,
-          "analysis": 0.0,
-          "other": 0.000811
+          "reading": 0.002917,
+          "analysis": 0.004176,
+          "other": 0.007995
         },
         "workers": 1,
-        "peak_memory_bytes": 84058112,
-        "source_read": false,
-        "source_verified": false,
-        "records_read": 0,
-        "cells_read": 0,
-        "executed": 0,
-        "reused": 15,
+        "peak_memory_bytes": 85741568,
+        "source_read": true,
+        "source_verified": true,
+        "records_read": 60,
+        "cells_read": 755,
+        "executed": 15,
+        "reused": 0,
         "skipped": 0
       },
       "analyses": [
@@ -28236,12 +28353,12 @@
     }
   },
   "report": {
-    "generated_at": "2026-11-28T05:05:11.254138Z",
+    "generated_at": "2026-11-28T12:50:11.815311Z",
     "generator": {
       "name": "tabalyst",
       "version": "0.8.1"
     },
-    "processing_seconds": 0.188,
+    "processing_seconds": 0.212,
     "config": {
       "string_analysis": {
         "length_distribution_max_length": 50,

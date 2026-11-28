@@ -1,7 +1,7 @@
 # Grouped temporal distribution by category in the second pass
 
-Date: 2026-11-28. Status: proposed (lot 0 of the Deep Temporal Relations plan).
-Contract: `docs/dev/scan/design.md` 20.47 (to be written in lot 3).
+Date: 2026-11-28. Status: accepted (lots 2–3 of the Deep Temporal Relations plan).
+Contract: `docs/dev/scan/design.md` 20.47.
 
 ## Context
 

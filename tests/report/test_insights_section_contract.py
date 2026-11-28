@@ -378,9 +378,9 @@ def test_shown_cards_enforces_per_family_cap_and_preserves_order() -> None:
 
 @contract("1")
 def test_format_revision_is_bumped_and_schema_matches_insights_summary(tmp_path: Path) -> None:
-    """FORMAT_REVISION == 9 and tabalyst.report.schema.json includes DatasetInsightsSummary."""
+    """FORMAT_REVISION (>= 9) and tabalyst.report.schema.json includes DatasetInsightsSummary."""
     jsonschema = pytest.importorskip("jsonschema")
-    assert FORMAT_REVISION == 9
+    assert FORMAT_REVISION == 10
 
     schema_path = Path(__file__).resolve().parents[2] / "src" / "tabalyst" / "schemas" / SCHEMA_FILE
     assert schema_path.read_text(encoding="utf-8") == report_schema_text()
@@ -389,7 +389,7 @@ def test_format_revision_is_bumped_and_schema_matches_insights_summary(tmp_path:
 
     rows = ["cat,num"] + [f"A,{i}" if i % 2 == 0 else f"B,{i * 10}" for i in range(1, 80)]
     _, profile = _build_deep_report(tmp_path, "sample.csv", "\n".join(rows) + "\n")
-    assert profile.format_revision == 9
+    assert profile.format_revision == 10
     summary = profile.report.datasets[0].insights_summary
     assert summary is not None
     assert summary.available is True

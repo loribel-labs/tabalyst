@@ -16911,7 +16911,7 @@
           "type": "string"
         },
         "format_revision": {
-          "default": 6,
+          "default": 7,
           "title": "Format Revision",
           "type": "integer"
         },
@@ -22270,7 +22270,7 @@
     }
   },
   "additionalProperties": false,
-  "description": "Document tabalyst.report, format 0.2.0 revision 9: the Scan base at the same paths, plus the report block.",
+  "description": "Document tabalyst.report, format 0.2.0 revision 10: the Scan base at the same paths, plus the report block.",
   "properties": {
     "format": {
       "const": "tabalyst.report",
@@ -22285,7 +22285,7 @@
       "type": "string"
     },
     "format_revision": {
-      "const": 9
+      "const": 10
     },
     "engine": {
       "$ref": "#/$defs/EngineInfo"

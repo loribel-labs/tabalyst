@@ -165,3 +165,125 @@ def test_the_validated_counts_join_the_nodes_by_id(tmp_path):
     assert all(
         pattern.validated is not None for family in view.families for pattern in family.patterns
     )
+
+
+def test_date_delta_and_grouped_temporal_stay_opt_in_and_summarize_under_deep(tmp_path):
+    lines = ["start,end,tier"]
+    for i in range(120):
+        day = i % 20 + 2
+        end_day = day + (-1 if i == 0 else (i % 5 + 1))
+        tier = "gold" if i % 2 == 0 else "silver"
+        lines.append(f"2024-03-{day:02d},2024-03-{end_day:02d},{tier}")
+    source = write_text(tmp_path, "contracts.csv", "\n".join(lines) + "\n")
+
+    plain = runner.invoke(app, ["report", str(source), "-o", str(tmp_path / "plain.html")])
+    assert plain.exit_code == 0, plain.output
+    plain_profile = load_profile(tmp_path / "plain.json")
+    assert {
+        a.analyzer for a in plain_profile.analyses.deep.analyses
+    }.isdisjoint({"date_delta", "grouped_temporal_distribution"})
+
+    deep = runner.invoke(
+        app, ["report", str(source), "-o", str(tmp_path / "deep.html"), "--deep", "--yes"]
+    )
+    assert deep.exit_code == 0, deep.output
+    deep_profile = load_profile(tmp_path / "deep.json")
+    analyzers = {a.analyzer for a in deep_profile.analyses.deep.analyses}
+    assert {"date_delta", "grouped_temporal_distribution"} <= analyzers
+    html = render_report(deep_profile)
+    assert "Elapsed duration between two dates" in html
+    assert "Dates over time by category" in html
+    assert "negative" in html
+    assert "Cramér" in html
+
+
+def test_result_summary_covers_delta_edge_cases_and_undefined_grouped_temporal(tmp_path):
+    from datetime import date, timedelta
+
+    from tabalyst.config import DateDeltaSettings, DeepSettings
+    from tabalyst.scanner import ScanConfig, scan
+    from tabalyst.scanner.planner import default_registry, plan_analyses
+    from tabalyst.scanner.secondpass import run_second_pass
+    from tabalyst.scanner.secondpass.models import (
+        DateDeltaResult,
+        DateOrderExclusions,
+        GroupedPeriodCounts,
+        GroupedPeriodSeries,
+        GroupedTemporalExclusions,
+        TableAssociation,
+        TableAxis,
+        TableClass,
+    )
+
+    empty_delta = DateDeltaResult(
+        accuracy="exact",
+        precision="exact",
+        source="source",
+        temporal_kind="date",
+        unit="days",
+        records=10,
+        compared=0,
+        excluded=DateOrderExclusions(missing=10),
+        negative=0,
+        zero=0,
+        positive=0,
+    )
+    assert result_summary(empty_delta) == ("0 of 10 records compared", "exact")
+
+    start = date(2024, 1, 1)
+    rows = ["start,end"] + [
+        f"{(start + timedelta(days=i)).isoformat()},"
+        f"{(start + timedelta(days=i + (-2 if i == 0 else i))).isoformat()}"
+        for i in range(40)
+    ]
+    csv_path = write_text(tmp_path, "grid.csv", "\n".join(rows) + "\n")
+    scanned = scan(csv_path, config=ScanConfig())
+    deep = DeepSettings(bins=10, date_delta=DateDeltaSettings(max_values=5, min_share=0.5))
+    plan = plan_analyses(
+        scanned, forced=True, deep=deep, registry=default_registry().runnable()
+    )
+    outcome = run_second_pass(scanned, csv_path, plan, settings=deep)
+    grid_delta = next(a.result for a in outcome.document.analyses if a.analyzer == "date_delta")
+    assert grid_delta is not None and grid_delta.accuracy == "exact_counts"
+    summary_text, accuracy = result_summary(grid_delta)
+    assert "quantiles estimated" in summary_text and "1 negative" in summary_text
+    assert accuracy == "exact"
+
+    undefined_grouped = GroupedPeriodCounts(
+        source="samples",
+        temporal_kind="date",
+        granularity="month",
+        date="column_1",
+        date_display="when",
+        categories=TableAxis(
+            field="column_2",
+            display="cat",
+            domain="analytical",
+            classes=[
+                TableClass(id="c1", label="A"),
+                TableClass(id="other", label="other", kind="other"),
+            ],
+        ),
+        rows=10,
+        counted=10,
+        excluded=GroupedTemporalExclusions(
+            date_missing=0, category_missing=0, both_missing=0, ambiguous=0, unplaced=0
+        ),
+        first="2024-03",
+        last="2024-03",
+        periods=["2024-03"],
+        series=[
+            GroupedPeriodSeries(total=10, counts=[10]),
+            GroupedPeriodSeries(total=0, counts=[0]),
+        ],
+        association=TableAssociation(
+            defined=False,
+            n=10,
+            effective_categories=1,
+            effective_classes=1,
+            reason="single_category",
+        ),
+    )
+    grouped_text, grouped_acc = result_summary(undefined_grouped)
+    assert "no score: only one category has rows" in grouped_text
+    assert grouped_acc == "exact"
