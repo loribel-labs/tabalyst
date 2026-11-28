@@ -91,10 +91,13 @@ line-length = 88
 target-version = "py311"
 
 [tool.ruff.lint.per-file-ignores]
-# The naive instants of the date-order analysis are built on purpose; ruff 0.16 enables DTZ001 by
-# default and ruff 0.17 does not, so the exemption lives here and not in a noqa comment.
+# These analyses and fixtures use naive dates deliberately. Ruff 0.16 enables DTZ001
+# by default and Ruff 0.17 does not, so use per-file exemptions.
 "src/tabalyst/scanner/secondpass/orders.py" = ["DTZ001"]
+"tests/scan/test_date_delta.py" = ["DTZ001"]
 "tests/scan/test_date_order.py" = ["DTZ001"]
+"tests/scan/test_date_stats.py" = ["DTZ001"]
+"tests/scan/test_grouped_temporal.py" = ["DTZ001"]
 # Naive date parsing for Generate; ruff 0.16 enables DTZ007 by default and ruff 0.17+ does not.
 "src/tabalyst/generate_insurance.py" = ["DTZ007"]
 "src/tabalyst/generate_ml.py" = ["DTZ007"]

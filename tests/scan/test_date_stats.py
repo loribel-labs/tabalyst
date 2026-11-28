@@ -51,7 +51,7 @@ def _table(records: int = RECORDS, seed: int = 45) -> dict[str, list[str]]:
         else:
             columns["signed"].append(day.isoformat())
         # A naive datetime, as the file writes it.
-        start = datetime(2024, 5, 1)  # noqa: DTZ001
+        start = datetime(2024, 5, 1)
         moment = start + timedelta(minutes=rng.randrange(60 * 24 * 30))
         columns["seen"].append(moment.isoformat(timespec="seconds"))
         columns["amount"].append(

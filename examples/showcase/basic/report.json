@@ -27,17 +27,17 @@
   },
   "status": "complete",
   "run": {
-    "started_at": "2026-11-28T20:12:54.470576Z",
-    "duration_seconds": 0.019029,
+    "started_at": "2026-11-28T23:14:09.040846Z",
+    "duration_seconds": 0.009614,
     "timings": {
-      "reading": 0.008646,
-      "analysis": 0.000211,
-      "finalize": 0.006276,
-      "derived": 0.00314,
-      "other": 0.000756
+      "reading": 0.000576,
+      "analysis": 0.000161,
+      "finalize": 0.005074,
+      "derived": 0.003014,
+      "other": 0.000789
     },
     "workers": 1,
-    "peak_memory_bytes": 77352960
+    "peak_memory_bytes": 76513280
   },
   "source": {
     "format": "csv",
@@ -7669,15 +7669,15 @@
         ]
       },
       "run": {
-        "started_at": "2026-11-28T20:12:54.551392Z",
-        "duration_seconds": 0.003925,
+        "started_at": "2026-11-28T23:14:09.100648Z",
+        "duration_seconds": 0.003527,
         "timings": {
-          "reading": 0.000605,
-          "analysis": 8e-05,
-          "other": 0.00324
+          "reading": 0.000518,
+          "analysis": 7.4e-05,
+          "other": 0.002935
         },
         "workers": 1,
-        "peak_memory_bytes": 80609280,
+        "peak_memory_bytes": 79966208,
         "source_read": true,
         "source_verified": true,
         "records_read": 5,
@@ -8153,12 +8153,12 @@
     }
   },
   "report": {
-    "generated_at": "2026-11-28T20:12:54.565130Z",
+    "generated_at": "2026-11-28T23:14:09.114245Z",
     "generator": {
       "name": "tabalyst",
       "version": "0.8.3"
     },
-    "processing_seconds": 0.0775,
+    "processing_seconds": 0.059,
     "config": {
       "string_analysis": {
         "length_distribution_max_length": 50,

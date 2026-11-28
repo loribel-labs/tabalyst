@@ -116,7 +116,7 @@ def test_days_delta_produces_exact_dense_histogram_stats_and_signs(tmp_path):
 
 
 def test_datetime_naive_and_aware_compute_exact_seconds_including_microseconds(tmp_path):
-    base_naive = datetime(2024, 3, 1, 8, 0, 0)  # noqa: DTZ001
+    base_naive = datetime(2024, 3, 1, 8, 0, 0)
     paris = timezone(timedelta(hours=2))
     base_aware = datetime(2024, 3, 1, 10, 0, 0, tzinfo=paris)  # 08:00 UTC
 
@@ -167,7 +167,7 @@ def test_constant_delta_has_zero_spread_and_no_division_by_zero(tmp_path):
     rows = []
     for i in range(120):
         d = START + timedelta(days=i)
-        dt = datetime(2024, 1, 1, 9, 0, 0) + timedelta(hours=i)  # noqa: DTZ001
+        dt = datetime(2024, 1, 1, 9, 0, 0) + timedelta(hours=i)
         rows.append(
             f"{d.isoformat()},{(d + timedelta(days=7)).isoformat()},"
             f"{dt.isoformat()},{(dt + timedelta(seconds=1, microseconds=500_000)).isoformat()}"
@@ -200,7 +200,7 @@ def test_constant_delta_has_zero_spread_and_no_division_by_zero(tmp_path):
 
 def test_compared_zero_returns_none_numeric_and_empty_quantiles(tmp_path):
     rows = [
-        f"{(START + timedelta(days=i)).isoformat()},{(datetime(2024, 1, 1) + timedelta(days=i)).isoformat()}"  # noqa: DTZ001
+        f"{(START + timedelta(days=i)).isoformat()},{(datetime(2024, 1, 1) + timedelta(days=i)).isoformat()}"
         for i in range(60)
     ]
     result = scan_csv(tmp_path, "d,dt", rows, **READ)
@@ -419,7 +419,7 @@ def test_json_and_excel_sources_produce_exact_deltas(tmp_path):
     fmt = book.add_format({"num_format": "yyyy-mm-dd"})
     sheet.write_row(0, 0, ["start", "end"])
     for i in range(1, 61):
-        begin = datetime(2022, 1, 1) + timedelta(days=i)  # noqa: DTZ001
+        begin = datetime(2022, 1, 1) + timedelta(days=i)
         sheet.write_datetime(i, 0, begin, fmt)
         sheet.write_datetime(i, 1, begin + timedelta(days=10), fmt)
     book.close()

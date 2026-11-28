@@ -2,20 +2,20 @@
   "schema_version": "1.0",
   "executions": [
     {
-      "timestamp": "2026-11-28T20:13:08.174523Z",
+      "timestamp": "2026-11-28T23:14:23.895701Z",
       "tabalyst_version": "0.8.3",
       "source_file": "insurance-customers-100k.csv",
       "html_file": "report.html",
       "json_file": "report.json",
       "rows": 100000,
       "columns": 34,
-      "analysis_seconds": 12.388,
-      "total_seconds": 10.2391,
+      "analysis_seconds": 14.1952,
+      "total_seconds": 11.6265,
       "git": {
         "available": true,
-        "commit": "530a739fde653bb068bf8ff3da169e70b0639fdb",
+        "commit": "4c8481528cc687decc8ac68afa8a4e9904829b43",
         "dirty": true,
-        "state": "530a739f+working"
+        "state": "4c848152+working"
       }
     }
   ]

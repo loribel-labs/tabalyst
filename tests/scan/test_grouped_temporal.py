@@ -218,7 +218,7 @@ def test_datetimes_naive_and_aware_and_time_only_excluded(tmp_path):
     rows: list[str] = []
     for i in range(120):
         cat = "day" if i % 2 == 0 else "night"
-        dt_n = datetime(2024, 1 + (i % 4), 1 + (i % 15), 10, 0)  # noqa: DTZ001
+        dt_n = datetime(2024, 1 + (i % 4), 1 + (i % 15), 10, 0)
         dt_a = datetime(2024, 1 + (i % 4), 1 + (i % 15), 22, 0, tzinfo=paris)
         t_only = f"{i % 24:02d}:15:00"
         rows.append(f"{dt_n.isoformat()},{dt_a.isoformat()},{t_only},{cat}")
