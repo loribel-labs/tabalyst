@@ -267,8 +267,9 @@ when at least one chart is present.
 Columns whose classification family is `text`, `contact`, `geographic`, `web_network` or `other`
 (excluding `numeric`, `temporal`, `identifier` and pure `categorical` columns so existing
 Category pages keep their structure) add up to six sections built by `insights_text.text_dashboard`
-and printed by `templates/insights_text.html`. A `text` column that is also a category (for
-example `reclamation_status`) keeps its `By category` / `Over time` sections after the Text block.
+and printed by `templates/insights_text.html`. A `text` column that is also a category and
+carries dedicated text/pattern/form analyses keeps its `By category` / `Over time` sections
+after the Text block.
 
 | Section (`id`) | Content | Source in `analyses` / `ColumnView` |
 | --- | --- | --- |

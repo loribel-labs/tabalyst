@@ -12,7 +12,7 @@
 <section class="panel" id="id-uniqueness" aria-labelledby="id-uniqueness-h"><div class="phead"><div><p class="eyebrow">{{ n_uniq }} / Uniqueness</p><h2 id="id-uniqueness-h">Identifier uniqueness</h2><p>{{ uq.title }}</p></div></div><div class="pbody">
   {% if idd.has_charts and not chart_note.shown %}{% set chart_note.shown = true %}<p class="chart-lib">The charts load {{ library.name }} {{ library.version }} from a CDN; no data of the report leaves this page. The tables hold every figure and read without it.</p>{% endif %}
   <div class="uqb uq-{{ uq.case }}">
-    <p class="uq-t"><span class="st {% if uq.case == 'A' %}st-ok{% elif uq.case in ('B', 'E') %}st-warn{% else %}st-warn{% endif %}">{{ uq.status_word }}</span> {{ uq.text }}</p>
+    <p class="uq-t"><span class="st st-{{ 'ok' if uq.status == 'complete' else 'warn' }}"><i aria-hidden="true"></i>{{ uq.status_word }}</span> {{ uq.text }}</p>
   </div>
   <dl class="metrics">
     {% for label, value, sub, attn in uq_sec.kpis %}<div class="metric{% if attn %} attn{% endif %}"><dt>{{ label }}</dt><dd><span class="v">{{ value }}</span>{% if sub %}<span class="s">{{ sub }}</span>{% endif %}</dd></div>{% endfor %}

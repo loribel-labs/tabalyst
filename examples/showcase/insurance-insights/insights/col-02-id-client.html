@@ -1092,6 +1092,7 @@ h3.rcard-title,h4.rcard-title{font-family:var(--f-body)}
 .fnd-link{margin:8px 0 0;font-size:13px;color:var(--text-2)}
 .ins-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .ins-facts{display:flex;flex-wrap:wrap;gap:6px 8px;margin:14px 0 0}
+.ins-facts .chip{white-space:nowrap;max-width:none;overflow:visible;line-height:1.4;padding:3px 10px}
 .ins-facts .chip b{font-family:var(--f-mono);font-weight:500;margin-left:4px;color:var(--text)}
 .ins-more{margin:10px 0 0}
 .chart-msg+.ins-cat-table{margin-top:20px}
@@ -1241,7 +1242,7 @@ h3.rcard-title,h4.rcard-title{font-family:var(--f-body)}
 <section class="panel" id="id-uniqueness" aria-labelledby="id-uniqueness-h"><div class="phead"><div><p class="eyebrow">02 / Uniqueness</p><h2 id="id-uniqueness-h">Identifier uniqueness</h2><p>Unique after row deduplication</p></div></div><div class="pbody">
   <p class="chart-lib">The charts load Apache ECharts 6.1.0 from a CDN; no data of the report leaves this page. The tables hold every figure and read without it.</p>
   <div class="uqb uq-B">
-    <p class="uq-t"><span class="st st-warn">Complete</span> 8 repeated ID occurrences are fully explained by 8 exact duplicate rows. No ID conflicts remain among 2,992 distinct records.</p>
+    <p class="uq-t"><span class="st st-ok"><i aria-hidden="true"></i>Complete</span> 8 repeated ID occurrences are fully explained by 8 exact duplicate rows. No ID conflicts remain among 2,992 distinct records.</p>
   </div>
   <dl class="metrics">
     <div class="metric"><dt>Source records</dt><dd><span class="v">3,000</span><span class="s">2 sources</span></dd></div><div class="metric"><dt>Distinct IDs</dt><dd><span class="v">2,992</span><span class="s">exact · 3,000 present</span></dd></div><div class="metric"><dt>Explained by row copies</dt><dd><span class="v">8</span></dd></div><div class="metric"><dt>Residual repetitions</dt><dd><span class="v">0</span><span class="s">between distinct records</span></dd></div>

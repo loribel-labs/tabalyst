@@ -30,12 +30,12 @@ executions.json
 ```
 
 Open `customers.insights.html` in a browser. Everything runs on your computer and
-the pages read without a network connection; only the charts of a numeric column
-need one, to load their library.
+the pages read without a network connection; only the interactive charts need one
+to load their library (every figure stays in an accessible table underneath).
 
-Tabalyst Insights is new in this release: its first version shows the figures the
-report already holds, and the pages of the columns will grow with charts suited to
-each type of column.
+Tabalyst Insights provides dedicated column dashboards across numeric, date,
+category, text, and identifier columns, with charts and full tables built from the
+JSON profile.
 
 ## The main page
 

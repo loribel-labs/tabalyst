@@ -186,6 +186,7 @@ def test_text_and_category_mixed_column_keeps_unique_sequential_ids(tmp_path: Pa
     assert "by-category" in ids
     assert "text-overview" in ids
     assert "text-lengths" in ids
+    assert ids.index("text-overview") < ids.index("by-category")
     # Sequential numbers in sidebar match actual sections.
     nav_numbers = re.findall(r'<a class="rep-tab" href="#[a-z-]+"><small>(\d+)</small>', page)
     assert nav_numbers == [f"{i:02d}" for i in range(1, len(nav_numbers) + 1)]
