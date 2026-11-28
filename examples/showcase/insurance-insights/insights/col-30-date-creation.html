@@ -1145,6 +1145,17 @@ h3.rcard-title,h4.rcard-title{font-family:var(--f-body)}
 
 
 
+
+
+
+
+
+
+
+
+
+
+
 <a class="skip" href="#content">Skip to column insights</a>
 <div class="shell">
 <aside class="side" aria-label="Column navigation">
@@ -1535,6 +1546,7 @@ h3.rcard-title,h4.rcard-title{font-family:var(--f-body)}
   const css = (name) => getComputedStyle(root).getPropertyValue(name).trim();
   const fmt = (n, d = 0) => (n == null ? '-' : Number(n).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }));
   const pct = (part, whole) => (whole ? (100 * part / whole).toFixed(1) + '%' : '0%');
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
   const compact = (v) => {
     const a = Math.abs(v);
     if (a >= 1e12) return fmt(v / 1e12, 1) + 'T';
@@ -1641,7 +1653,7 @@ h3.rcard-title,h4.rcard-title{font-family:var(--f-body)}
     if (!el) return null;
     const section = el.closest('section') || el.parentElement;
     section.querySelectorAll('[data-msg]').forEach((m) => { m.hidden = true; });
-    section.querySelectorAll('[data-hist-tools],[data-cat-tools],[data-time-tools],[data-gtime-tools],[data-delta-tools]').forEach((t) => { t.hidden = false; });
+    section.querySelectorAll('[data-hist-tools],[data-cat-tools],[data-time-tools],[data-gtime-tools],[data-delta-tools],[data-len-tools],[data-pat-tools],[data-tcomp-tools],[data-xtab-tools]').forEach((t) => { t.hidden = false; });
     const entry = { el, build, chart: window.echarts.init(el, null, { renderer: 'svg' }) };
     entry.draw = () => {
       const option = entry.build(palette());
@@ -1878,7 +1890,7 @@ h3.rcard-title,h4.rcard-title{font-family:var(--f-body)}
       grid: { ...BAR_GRID, top: 40, bottom: fit.grid.bottom },
       tooltip: { ...base(c).tooltip, trigger: 'axis', axisPointer: { type: 'shadow' }, formatter: (items) => {
         const g = groups[items[0].dataIndex];
-        return '<b>' + g.label + '</b><br>' + fmt(g.count) + ' numbers, ' + pct(g.count, d.counted) + '<br>Total ' + fmt(g.sum, 2) + '<br>Mean ' + fmt(g.mean, 2) + '<br>Median (est.) ' + fmt(g.median, 2) + '<br>Min ' + fmt(g.min, 2) + ', max ' + fmt(g.max, 2);
+        return '<b>' + esc(g.label) + '</b><br>' + fmt(g.count) + ' numbers, ' + pct(g.count, d.counted) + '<br>Total ' + fmt(g.sum, 2) + '<br>Mean ' + fmt(g.mean, 2) + '<br>Median (est.) ' + fmt(g.median, 2) + '<br>Min ' + fmt(g.min, 2) + ', max ' + fmt(g.max, 2);
       } },
       legend: { top: 4, textStyle: { color: c.text2 } },
       dataZoom: zoomed ? zoom() : [],
@@ -2157,7 +2169,7 @@ h3.rcard-title,h4.rcard-title{font-family:var(--f-body)}
         grid: { left: 72, right: 20, top: 40, bottom: long ? 72 : 48 },
         tooltip: { ...base(c).tooltip, trigger: 'axis', axisPointer: { type: 'shadow' }, formatter: (items) => {
           const r = rows[items[0].dataIndex];
-          return '<b>' + r[0] + '</b><br>' + fmt(r[1]) + ' numbers, ' + pct(r[1], t.counted) + '<br>Total ' + fmt(r[2], 2) + '<br>Mean ' + fmt(r[3], 2) + '<br>Min ' + fmt(r[4], 2) + ', max ' + fmt(r[5], 2) + (opens ? '<br><i>Click to see its months</i>' : '');
+          return '<b>' + esc(r[0]) + '</b><br>' + fmt(r[1]) + ' numbers, ' + pct(r[1], t.counted) + '<br>Total ' + fmt(r[2], 2) + '<br>Mean ' + fmt(r[3], 2) + '<br>Min ' + fmt(r[4], 2) + ', max ' + fmt(r[5], 2) + (opens ? '<br><i>Click to see its months</i>' : '');
         } },
         legend: { top: 4, textStyle: { color: c.text2 } },
         dataZoom: long ? zoom() : [],
@@ -2257,8 +2269,8 @@ h3.rcard-title,h4.rcard-title{font-family:var(--f-body)}
         tooltip: { ...base(c).tooltip, trigger: 'axis', axisPointer: { type: stacked ? 'shadow' : 'line' }, formatter: (items) => {
           if (!items || !items.length) return '';
           const idx = items[0].dataIndex;
-          const head = '<b>' + g.periods[idx] + '</b> · Total ' + fmt(g.totals[idx]);
-          const lines = items.map((item) => item.marker + item.seriesName + ': <b>' + fmt(item.value) + '</b>');
+          const head = '<b>' + esc(g.periods[idx]) + '</b> · Total ' + fmt(g.totals[idx]);
+          const lines = items.map((item) => item.marker + esc(item.seriesName) + ': <b>' + fmt(item.value) + '</b>');
           return [head, ...lines].join('<br>');
         } },
         legend: { show: fits, top: 4, textStyle: { color: c.text2 }, selected: Object.fromEntries(shown.map((s) => [s.label, !gtime.hidden.has(s.label)])) },
@@ -2417,6 +2429,376 @@ h3.rcard-title,h4.rcard-title{font-family:var(--f-body)}
       pressToggle('[data-delta-ylog]', deltaState, 'ylog', () => deltaEntry.draw());
     }
   }
+
+  // --- Shared structural charts (Text & Identifier) -------------------------------------
+  const hBarOption = (c, items, valueKey, colorFn, tipFn) => {
+    const rev = items.slice().reverse();
+    const long = rev.length > 14;
+    return {
+      ...base(c),
+      grid: { left: 156, right: long ? 42 : 24, top: 16, bottom: 32 },
+      tooltip: {
+        ...base(c).tooltip,
+        trigger: 'axis',
+        axisPointer: { type: 'shadow' },
+        formatter: (ps) => {
+          const idx = ps && ps.length ? ps[0].dataIndex : -1;
+          return idx >= 0 && rev[idx] ? tipFn(rev[idx]) : '';
+        },
+      },
+      dataZoom: long ? [{ type: 'inside', yAxisIndex: 0 }, { type: 'slider', yAxisIndex: 0, right: 6, width: 14 }] : [],
+      xAxis: { type: 'value', axisLabel: { ...axisText(c), formatter: compact }, splitLine: { lineStyle: { color: c.line } } },
+      yAxis: {
+        type: 'category',
+        data: rev.map((it) => it.label),
+        axisLabel: { ...axisText(c), width: 142, overflow: 'truncate' },
+        axisLine: { lineStyle: { color: c.strong } },
+      },
+      series: [{
+        type: 'bar',
+        data: rev.map((it) => ({
+          value: it[valueKey],
+          itemStyle: { color: colorFn(it, c), borderRadius: [0, 3, 3, 0] },
+        })),
+      }],
+    };
+  };
+
+  const mountLengths = (selector, lenData, pickColor) => {
+    if (!lenData || !lenData.bins || !lenData.bins.length) return;
+    const state = { ylog: false };
+    const entry = mount(selector, (c) => {
+      const bins = lenData.bins;
+      const long = bins.length > 30;
+      return {
+        ...base(c),
+        grid: { left: 60, right: 20, top: 28, bottom: long ? 72 : 44 },
+        tooltip: {
+          ...base(c).tooltip,
+          trigger: 'axis',
+          axisPointer: { type: 'shadow' },
+          formatter: (ps) => {
+            const b = bins[ps[0].dataIndex];
+            return '<b>Length ' + fmt(b[0]) + '</b><br>' + fmt(b[1]) + ' values (' + b[2] + '%)<br>Cumulative ' + b[3] + '%';
+          },
+        },
+        dataZoom: long ? zoom() : [],
+        xAxis: { type: 'category', data: bins.map((b) => String(b[0])), name: 'Characters', nameLocation: 'middle', nameGap: 24, nameTextStyle: { color: c.faint, fontSize: 10 }, axisLabel: { ...axisText(c), hideOverlap: true }, axisLine: { lineStyle: { color: c.strong } } },
+        yAxis: valueAxis(c, state.ylog),
+        series: [{ name: 'Values', type: 'bar', data: onScale(state.ylog, bins.map((b) => b[1])), itemStyle: { color: pickColor(c), borderRadius: [3, 3, 0, 0] } }],
+      };
+    });
+    if (entry) pressToggle('[data-len-ylog]', state, 'ylog', () => entry.draw());
+  };
+
+  const mountPatterns = (selector, patData, pickColor) => {
+    if (!patData || !patData.items || !patData.items.length) return;
+    const state = { metric: 'occ' };
+    const entry = mount(selector, (c) => {
+      const key = state.metric === 'dist' ? 'dist' : 'occ';
+      const items = patData.items.filter((it) => key === 'occ' || it.kind === 'pattern' || it.dist > 0);
+      return hBarOption(
+        c,
+        items,
+        key,
+        (it, pal) => (it.kind === 'pattern' ? pickColor(pal) : pal.faint),
+        (it) => {
+          const head = '<code>' + esc(it.label) + '</code>' + (it.family ? ' (' + esc(it.family) + ')' : '');
+          const occLine = fmt(it.occ) + ' occurrences (' + it.share_occ + '%)';
+          const distLine = it.dist ? '<br>' + (it.exact ? '' : '≥ ') + fmt(it.dist) + ' distinct' : '';
+          return head + '<br>' + occLine + distLine;
+        },
+      );
+    });
+    if (entry) {
+      const group = scope.querySelector('[data-pat-metric]');
+      if (group) group.querySelectorAll('button[data-metric]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.metric = btn.dataset.metric;
+          group.querySelectorAll('button[data-metric]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+          entry.draw();
+        });
+      });
+    }
+  };
+
+  const mountCrosstabs = (selector, xtabs) => {
+    if (!xtabs || !xtabs.length) return;
+    const state = { idx: 0, mode: 'share' };
+    const xFig = scope.querySelector('[data-xtab-fig]');
+    const xEmpty = scope.querySelector('[data-xtab-empty]');
+    const syncStat = (ct) => {
+      const statEl = scope.querySelector('[data-xtab-stat]');
+      if (!statEl) return;
+      const v = ct.corrected_v != null ? ct.corrected_v : ct.cramers_v;
+      statEl.textContent = 'Cramér\'s V ';
+      const b = document.createElement('b');
+      b.textContent = v == null ? '-' : Number(v).toFixed(3);
+      statEl.appendChild(b);
+      if (ct.association_note) statEl.appendChild(document.createTextNode(' (' + ct.association_note + ')'));
+    };
+    const entry = mount(selector, (c) => {
+      const ct = xtabs[state.idx];
+      syncStat(ct);
+      const empty = !ct.counted || !ct.categories.length || !ct.series.length;
+      if (xFig) xFig.hidden = empty;
+      if (xEmpty) xEmpty.hidden = !empty;
+      if (empty) return null;
+      const colors = shades(c);
+      const isShare = state.mode === 'share';
+      const long = ct.categories.length > 14;
+      const shown = ct.series.slice(0, COLORED);
+      return {
+        ...base(c),
+        grid: { left: 56, right: 20, top: 36, bottom: long ? 76 : 48 },
+        tooltip: {
+          ...base(c).tooltip,
+          trigger: 'axis',
+          axisPointer: { type: 'shadow' },
+          formatter: (ps) => {
+            if (!ps || !ps.length) return '';
+            const i = ps[0].dataIndex;
+            const head = '<b>' + esc(ct.categories[i]) + '</b> · ' + fmt(ct.totals[i]) + ' classified';
+            const lines = ps.map((p) => p.marker + esc(p.seriesName) + ': <b>' + (isShare ? p.value + '%' : fmt(p.value)) + '</b>');
+            return [head, ...lines].join('<br>');
+          },
+        },
+        legend: { top: 4, type: 'scroll', textStyle: { color: c.text2 } },
+        dataZoom: long ? zoom() : [],
+        xAxis: { type: 'category', data: ct.categories, axisLabel: { ...axisText(c), rotate: 20, hideOverlap: true }, axisLine: { lineStyle: { color: c.strong } } },
+        yAxis: {
+          type: 'value',
+          max: isShare ? 100 : undefined,
+          axisLabel: { ...axisText(c), formatter: isShare ? '{value}%' : compact },
+          splitLine: { lineStyle: { color: c.line } },
+        },
+        series: shown.map((s, idx) => ({
+          name: s.label,
+          type: 'bar',
+          stack: 'xtab',
+          emphasis: { focus: 'series' },
+          itemStyle: { color: s.kind === 'other' ? c.faint : colors[idx % colors.length] },
+          data: isShare ? s.shares : s.counts,
+        })),
+      };
+    });
+    if (entry) {
+      const dimSel = scope.querySelector('[data-xtab-dim]');
+      if (dimSel) dimSel.addEventListener('change', (e) => {
+        const wasHidden = xFig && xFig.hidden;
+        state.idx = Number(e.target.value);
+        entry.draw();
+        if (wasHidden && xFig && !xFig.hidden) { entry.chart.resize(); entry.draw(); }
+      });
+      const modeGroup = scope.querySelector('[data-xtab-mode]');
+      if (modeGroup) modeGroup.querySelectorAll('button[data-mode]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.mode = btn.dataset.mode;
+          modeGroup.querySelectorAll('button[data-mode]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+          entry.draw();
+        });
+      });
+    }
+  };
+
+  // --- Text column charts ---------------------------------------------------------------
+  mountLengths('[data-chart="text-lengths"]', D.text_lengths, (c) => c.d);
+  mountPatterns('[data-chart="text-patterns"]', D.text_patterns, (c) => c.d);
+  if (D.text_comp && D.text_comp.views && D.text_comp.views.length) {
+    const compState = { view: D.text_comp.views[0].key };
+    const compEntry = mount('[data-chart="text-comp"]', (c) => {
+      const v = D.text_comp.views.find((item) => item.key === compState.view) || D.text_comp.views[0];
+      return {
+        ...base(c),
+        grid: { left: 56, right: 20, top: 24, bottom: 48 },
+        tooltip: {
+          ...base(c).tooltip,
+          trigger: 'axis',
+          axisPointer: { type: 'shadow' },
+          formatter: (ps) => {
+            const it = v.items[ps[0].dataIndex];
+            return '<b>' + esc(it.label) + '</b><br>' + fmt(it.count) + ' texts (' + it.share + '%)';
+          },
+        },
+        xAxis: { type: 'category', data: v.items.map((it) => it.label), axisLabel: { ...axisText(c), rotate: v.items.length > 7 ? 20 : 0 }, axisLine: { lineStyle: { color: c.strong } } },
+        yAxis: valueAxis(c, false),
+        series: [{ name: v.title, type: 'bar', data: v.items.map((it) => it.count), itemStyle: { color: c.d, borderRadius: [3, 3, 0, 0] } }],
+      };
+    });
+    if (compEntry) {
+      const group = scope.querySelector('[data-tcomp-view]');
+      if (group) group.querySelectorAll('button[data-view]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          compState.view = btn.dataset.view;
+          group.querySelectorAll('button[data-view]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+          compEntry.draw();
+        });
+      });
+    }
+  }
+  if (D.text_chars && D.text_chars.categories && D.text_chars.categories.length) {
+    mount('[data-chart="text-chars"]', (c) => hBarOption(
+      c,
+      D.text_chars.categories,
+      'count',
+      (it, pal) => pal.c,
+      (it) => '<b>' + esc(it.label) + '</b><br>' + fmt(it.count) + ' characters (' + it.share + '%)',
+    ));
+  }
+  if (D.text_values && D.text_values.items && D.text_values.items.length) {
+    mount('[data-chart="text-values"]', (c) => hBarOption(
+      c,
+      D.text_values.items,
+      'count',
+      (it, pal) => pal.d,
+      (it) => '<code>' + esc(it.digest || it.label) + '</code><br>' + fmt(it.count) + ' occurrences (' + it.share + '%)' + (it.first_record ? '<br>First record: ' + fmt(it.first_record) : ''),
+    ));
+  }
+  if (D.text_fingerprints && D.text_fingerprints.items && D.text_fingerprints.items.length) {
+    mount('[data-chart="text-fingerprints"]', (c) => hBarOption(
+      c,
+      D.text_fingerprints.items,
+      'count',
+      (it, pal) => pal.d,
+      (it) => '<code>' + esc(it.digest) + '</code><br>' + fmt(it.count) + ' occurrences (' + it.share + '%)',
+    ));
+  }
+  if (D.text_dups && D.text_dups.items && D.text_dups.items.length) {
+    mount('[data-chart="text-dups"]', (c) => hBarOption(
+      c,
+      D.text_dups.items,
+      'count',
+      (it, pal) => pal.h,
+      (it) => '<code>' + esc(it.label) + '</code><br>' + fmt(it.count) + ' occurrences (' + it.share + '%)' + (it.first_record ? '<br>First record: ' + fmt(it.first_record) : ''),
+    ));
+  }
+  if (D.text_residuals && D.text_residuals.items && D.text_residuals.items.length) {
+    mount('[data-chart="text-residuals"]', (c) => hBarOption(
+      c,
+      D.text_residuals.items,
+      'count',
+      (it, pal) => pal.j,
+      (it) => '<b>' + esc(it.label) + '</b><br>' + fmt(it.count) + ' occurrences (' + it.share + '%) · ' + fmt(it.distinct) + ' distinct',
+    ));
+  }
+  const mountHBar = (selector, items, colorFn, tipFn) => {
+    if (items && items.length) {
+      mount(selector, (c) => hBarOption(c, items, 'count', colorFn, tipFn));
+    }
+  };
+  if (D.forms) {
+    mountHBar(
+      '[data-chart="text-forms"]',
+      D.forms.masks,
+      (it, pal) => (it.kind === 'other' ? pal.faint : pal.f),
+      (it) => '<code>' + esc(it.label) + '</code><br>' + fmt(it.count) + ' values (' + it.share + '%)',
+    );
+    mountHBar(
+      '[data-chart="text-forms-classes"]',
+      D.forms.classes,
+      (it, pal) => (it.kind === 'other' ? pal.faint : pal.g),
+      (it) => '<code>' + esc(it.label) + '</code><br>' + fmt(it.count) + ' values (' + it.share + '%)',
+    );
+  }
+  mountCrosstabs('[data-chart="text-crosstab"]', D.text_crosstabs);
+
+  // --- Identifier column charts ---------------------------------------------------------
+  if (D.id_uniqueness && D.id_uniqueness.segments && D.id_uniqueness.segments.length) {
+    const segs = D.id_uniqueness.segments;
+    const total = D.id_uniqueness.total || 0;
+    const segColor = (kind, pal) => {
+      if (kind === 'ok') return pal.g;
+      if (kind === 'info') return pal.d;
+      if (kind === 'warn') return pal.h;
+      return pal.faint;
+    };
+    mount('[data-chart="id-uniqueness"]', (c) => ({
+      ...base(c),
+      grid: { left: 20, right: 20, top: 38, bottom: 38 },
+      tooltip: {
+        ...base(c).tooltip,
+        trigger: 'item',
+        formatter: (p) => {
+          const s = segs[p.seriesIndex];
+          return s ? '<b>' + esc(s.label) + '</b><br>' + fmt(s.value) + ' records (' + s.share + '%)' : '';
+        },
+      },
+      legend: { top: 2, type: 'scroll', textStyle: { color: c.text2 } },
+      xAxis: { type: 'value', max: total || undefined, axisLabel: { ...axisText(c), formatter: compact }, splitLine: { lineStyle: { color: c.line } } },
+      yAxis: { type: 'category', data: ['Records'], show: false },
+      series: segs.map((s) => ({
+        name: s.label,
+        type: 'bar',
+        stack: 'uq',
+        barWidth: 34,
+        itemStyle: { color: segColor(s.kind, c) },
+        data: [s.value],
+      })),
+    }));
+  }
+  if (D.id_near) {
+    const nq = D.id_near;
+    const isOk = nq.signal === 'near_unique';
+    mount('[data-chart="id-near"]', (c) => ({
+      ...base(c),
+      grid: { left: 164, right: 32, top: 18, bottom: 36 },
+      tooltip: {
+        ...base(c).tooltip,
+        trigger: 'axis',
+        axisPointer: { type: 'shadow' },
+        formatter: (ps) => {
+          const idx = ps && ps.length ? ps[0].dataIndex : -1;
+          if (idx === 0) return '<b>Residual repetitions</b><br>' + fmt(nq.residual) + ' across ' + fmt(nq.distinct_records) + ' distinct records (' + nq.residual_share + '%)';
+          if (idx === 1) return '<b>Near-unique tolerance</b><br>' + fmt(nq.tolerance) + ' max allowed (' + nq.tolerance_share + '%)' + (nq.limiting_bound ? '<br>Limiting bound: ' + esc(nq.limiting_bound) : '');
+          return '';
+        },
+      },
+      xAxis: { type: 'value', axisLabel: { ...axisText(c), formatter: compact }, splitLine: { lineStyle: { color: c.line } } },
+      yAxis: {
+        type: 'category',
+        data: ['Residual repetitions', 'Tolerance'],
+        axisLabel: { ...axisText(c), width: 150, overflow: 'truncate' },
+        axisLine: { lineStyle: { color: c.strong } },
+      },
+      series: [{
+        type: 'bar',
+        barWidth: 22,
+        data: [
+          { value: nq.residual, itemStyle: { color: isOk ? c.g : c.h, borderRadius: [0, 3, 3, 0] } },
+          { value: nq.tolerance, itemStyle: { color: c.faint, borderRadius: [0, 3, 3, 0] } },
+        ],
+      }],
+    }));
+  }
+  mountLengths('[data-chart="id-lengths"]', D.id_lengths, (c) => c.d);
+  mountPatterns('[data-chart="id-patterns"]', D.id_patterns, (c) => c.d);
+  mountHBar(
+    '[data-chart="id-duplicates"]',
+    D.id_dups && D.id_dups.items,
+    (it, pal) => pal.h,
+    (it) => '<code>' + esc(it.label) + '</code><br>' + fmt(it.count) + ' occurrences (' + it.share + '%)' + (it.first_record ? '<br>First record: ' + fmt(it.first_record) : ''),
+  );
+  mountHBar(
+    '[data-chart="id-residuals"]',
+    D.id_residuals && D.id_residuals.items,
+    (it, pal) => pal.j,
+    (it) => '<b>' + esc(it.label) + '</b><br>' + fmt(it.count) + ' occurrences (' + it.share + '%) · ' + fmt(it.distinct) + ' distinct',
+  );
+  if (D.id_forms) {
+    mountHBar(
+      '[data-chart="id-forms"]',
+      D.id_forms.masks,
+      (it, pal) => (it.kind === 'other' ? pal.faint : pal.f),
+      (it) => '<code>' + esc(it.label) + '</code><br>' + fmt(it.count) + ' values (' + it.share + '%)',
+    );
+    mountHBar(
+      '[data-chart="id-forms-classes"]',
+      D.id_forms.classes,
+      (it, pal) => (it.kind === 'other' ? pal.faint : pal.g),
+      (it) => '<code>' + esc(it.label) + '</code><br>' + fmt(it.count) + ' values (' + it.share + '%)',
+    );
+  }
+  mountCrosstabs('[data-chart="id-crosstab"]', D.id_crosstabs);
 
   if (window.ResizeObserver) {
     entries.forEach((entry) => {

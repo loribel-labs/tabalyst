@@ -71,6 +71,10 @@ async function checkColumnPage(browser, pagePath, kind, checks) {
   const folder = path.join(path.dirname(insightsHtml), 'insights');
   const datePage = path.join(folder, 'col-23-date-debut.html');
   const categoryPage = path.join(folder, 'col-22-type-contrat.html');
+  const textPage = path.join(folder, 'col-17-code-postal.html');
+  const textNamePage = path.join(folder, 'col-04-prenom.html');
+  const identifierPage = path.join(folder, 'col-02-id-client.html');
+  const identifierMissingPage = path.join(folder, 'col-21-id-contrat.html');
 
   const browser = await chromium.launch({
     headless: true,
@@ -143,7 +147,73 @@ async function checkColumnPage(browser, pagePath, kind, checks) {
       );
     });
 
-    console.log('insights browser checks (date & category, desktop & mobile, dark & light, offline CDN) passed');
+    await checkColumnPage(browser, textPage, 'text-postal', async (page, label) => {
+      assert.equal(await page.locator('#text-overview').count(), 1, `${label}: #text-overview`);
+      assert.equal(await page.locator('#text-lengths').count(), 1, `${label}: #text-lengths`);
+      assert.equal(await page.locator('#text-composition').count(), 1, `${label}: #text-composition`);
+      assert.equal(await page.locator('#text-values').count(), 1, `${label}: #text-values`);
+
+      for (const chartAttr of ['text-lengths', 'text-patterns', 'text-chars', 'text-residuals']) {
+        const svgCount = await page.locator(`[data-chart="${chartAttr}"] svg`).count();
+        assert.equal(svgCount, 1, `${label}: SVG rendered for ${chartAttr}`);
+      }
+
+      const lenLogBtn = page.locator('[data-len-ylog]');
+      await lenLogBtn.click();
+      assert.equal(await lenLogBtn.getAttribute('aria-pressed'), 'true', `${label}: len log active`);
+      assert.equal(await page.locator('[data-chart="text-lengths"] svg').count(), 1, `${label}: len SVG after log`);
+
+      const distBtn = page.locator('[data-pat-metric] button[data-metric="dist"]');
+      if (await distBtn.count()) {
+        await distBtn.click();
+        assert.equal(await distBtn.getAttribute('aria-pressed'), 'true', `${label}: pattern distinct active`);
+        assert.equal(await page.locator('[data-chart="text-patterns"] svg').count(), 1, `${label}: pattern SVG after toggle`);
+      }
+
+      const ids = await page.locator('main > section.panel').evaluateAll(els => els.map(el => el.id));
+      assert.equal(new Set(ids).size, ids.length, `${label}: unique section ids`);
+    });
+
+    await checkColumnPage(browser, textNamePage, 'text-prenom', async (page, label) => {
+      assert.equal(await page.locator('#text-overview').count(), 1, `${label}: #text-overview`);
+      assert.equal(await page.locator('#text-values').count(), 1, `${label}: #text-values`);
+      assert.equal(await page.locator('[data-chart="text-values"] svg').count(), 1, `${label}: SVG rendered for text-values`);
+    });
+
+    await checkColumnPage(browser, identifierPage, 'identifier', async (page, label) => {
+      assert.equal(await page.locator('#id-uniqueness').count(), 1, `${label}: #id-uniqueness`);
+      assert.equal(await page.locator('#id-duplicates').count(), 1, `${label}: #id-duplicates`);
+      assert.equal(await page.locator('#id-structure').count(), 1, `${label}: #id-structure`);
+
+      for (const chartAttr of ['id-uniqueness', 'id-duplicates', 'id-lengths', 'id-patterns', 'id-crosstab']) {
+        const svgCount = await page.locator(`[data-chart="${chartAttr}"] svg`).count();
+        assert.equal(svgCount, 1, `${label}: SVG rendered for ${chartAttr}`);
+      }
+
+      const xModeCount = page.locator('[data-xtab-mode] button[data-mode="count"]');
+      await xModeCount.click();
+      assert.equal(await xModeCount.getAttribute('aria-pressed'), 'true', `${label}: xtab count mode active`);
+      assert.equal(await page.locator('[data-chart="id-crosstab"] svg').count(), 1, `${label}: xtab SVG after mode toggle`);
+
+      const firstTable = page.locator('#id-uniqueness details.ins-more').first();
+      await firstTable.locator('summary').click();
+      assert.equal(await firstTable.evaluate(el => el.open), true, `${label}: uniqueness table opens`);
+      assert.equal(
+        await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth),
+        false,
+        `${label}: no sideways scroll with table open`,
+      );
+
+      const ids = await page.locator('main > section.panel').evaluateAll(els => els.map(el => el.id));
+      assert.equal(new Set(ids).size, ids.length, `${label}: unique section ids`);
+    });
+
+    await checkColumnPage(browser, identifierMissingPage, 'identifier-missing', async (page, label) => {
+      assert.equal(await page.locator('#id-uniqueness').count(), 1, `${label}: #id-uniqueness`);
+      assert.equal(await page.locator('[data-chart="id-uniqueness"] svg').count(), 1, `${label}: SVG rendered for id-uniqueness`);
+    });
+
+    console.log('insights browser checks (date, category, text & identifier, desktop & mobile, dark & light, offline CDN) passed');
   } finally {
     await browser.close();
   }

@@ -1,0 +1,81 @@
+{#- Identifier sections for Tabalyst Insights column pages. Every figure is in a table that reads without JavaScript. -#}
+{% from 'insights_text.html' import crosstabs_block, duplicates_block, forms_block, lengths_block, patterns_block, residuals_block with context %}
+
+{% macro identifier_sections(idd, library, n_uniq='02', n_dups='03', n_struct='04') -%}
+<div data-ins-scope data-colored="{{ colored }}">
+<script type="application/json" data-ins-data>{{ idd.data | tojson }}</script>
+{% set chart_note = namespace(shown=false) %}
+
+{% if idd.has_uniqueness %}
+{% set uq_sec = idd.uniqueness %}
+{% set uq = uq_sec.view %}
+<section class="panel" id="id-uniqueness" aria-labelledby="id-uniqueness-h"><div class="phead"><div><p class="eyebrow">{{ n_uniq }} / Uniqueness</p><h2 id="id-uniqueness-h">Identifier uniqueness</h2><p>{{ uq.title }}</p></div></div><div class="pbody">
+  {% if idd.has_charts and not chart_note.shown %}{% set chart_note.shown = true %}<p class="chart-lib">The charts load {{ library.name }} {{ library.version }} from a CDN; no data of the report leaves this page. The tables hold every figure and read without it.</p>{% endif %}
+  <div class="uqb uq-{{ uq.case }}">
+    <p class="uq-t"><span class="st {% if uq.case == 'A' %}st-ok{% elif uq.case in ('B', 'E') %}st-warn{% else %}st-warn{% endif %}">{{ uq.status_word }}</span> {{ uq.text }}</p>
+  </div>
+  <dl class="metrics">
+    {% for label, value, sub, attn in uq_sec.kpis %}<div class="metric{% if attn %} attn{% endif %}"><dt>{{ label }}</dt><dd><span class="v">{{ value }}</span>{% if sub %}<span class="s">{{ sub }}</span>{% endif %}</dd></div>{% endfor %}
+  </dl>
+  {% if uq_sec.has_chart %}
+  <figure class="chart-fig">
+    <div class="chart" data-chart="id-uniqueness" style="height:170px" role="img" aria-label="Record and identifier decomposition for {{ idd.data.name }}. The breakdown table below holds the same figures."></div>
+    <p class="chart-msg" data-msg role="status">This chart needs JavaScript and a network connection to load {{ library.name }}. The table below holds the same figures.</p>
+  </figure>
+  {% endif %}
+  {% if uq.near %}
+  <h3 class="subh">{{ uq.near.title }}</h3>
+  <p class="muted sub">{{ uq.near.text }}</p>
+  {% if uq_sec.near_kpis %}
+  <dl class="metrics">
+    {% for label, value, sub, attn in uq_sec.near_kpis %}<div class="metric{% if attn %} attn{% endif %}"><dt>{{ label }}</dt><dd><span class="v">{{ value }}</span>{% if sub %}<span class="s">{{ sub }}</span>{% endif %}</dd></div>{% endfor %}
+  </dl>
+  {% endif %}
+  {% if uq_sec.has_near_chart %}
+  <figure class="chart-fig">
+    <div class="chart" data-chart="id-near" style="height:170px" role="img" aria-label="Residual identifier repetitions compared with near-unique tolerance for {{ idd.data.name }}."></div>
+    <p class="chart-msg" data-msg role="status">This chart needs JavaScript and a network connection to load {{ library.name }}. The figures above and below match this view.</p>
+  </figure>
+  {% endif %}
+  {% if uq.near.caveat %}<p class="muted sub">{{ uq.near.caveat }}</p>{% endif %}
+  {% endif %}
+  {% if uq.caveat %}<p class="muted sub">{{ uq.caveat }}</p>{% endif %}
+  <details class="ins-more"><summary>Uniqueness breakdown<span class="n">({{ uq.rows | length }} figures)</span></summary>
+  <div class="tscroll" tabindex="0" role="region" aria-label="Identifier uniqueness breakdown for {{ idd.data.name }}"><table class="dtable"><thead><tr><th scope="col"><div class="hc"><span class="ht">Measure</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Count</span></div></th></tr></thead><tbody>
+  {% for r in uq.rows %}<tr><th scope="row">{{ r.label }}</th><td class="num">{% if r.figure is none %}not established{% else %}{{ r.figure | count }}{% endif %}</td></tr>{% endfor %}
+  </tbody></table></div>
+  {% for ev in uq.evidence %}<p class="muted sub">{{ ev }}</p>{% endfor %}
+  {% for rej in uq.rejected %}<p class="muted sub">{{ rej }}</p>{% endfor %}
+  </details>
+</div></section>
+{% endif %}
+
+{% if idd.has_duplicates %}
+<section class="panel" id="id-duplicates" aria-labelledby="id-duplicates-h"><div class="phead"><div><p class="eyebrow">{{ n_dups }} / Duplicates</p><h2 id="id-duplicates-h">{% if idd.duplicates %}Repeated values and whole-row copies{% else %}Whole-row copies{% endif %}</h2><p>{% if idd.duplicates %}Repeated occurrences in {{ idd.data.name }} and dataset row duplication.{% else %}Dataset whole-row duplication (column values withheld by exposure).{% endif %}</p></div></div><div class="pbody">
+  {% if idd.has_charts and not chart_note.shown %}{% set chart_note.shown = true %}<p class="chart-lib">The charts load {{ library.name }} {{ library.version }} from a CDN; no data of the report leaves this page. The tables hold every figure and read without it.</p>{% endif %}
+  {% if idd.duplicate_rows %}
+  {% set dr = idd.duplicate_rows %}
+  <h3 class="subh">Whole-row copies</h3>
+  <dl class="metrics">
+    <div class="metric"><dt>Rows read</dt><dd><span class="v">{{ dr.records }}</span><span class="s">{{ dr.accuracy }}</span></dd></div>
+    <div class="metric"><dt>Distinct rows</dt><dd><span class="v">{{ dr.distinct_rows }}</span></dd></div>
+    <div class="metric{% if dr.has_copies %} attn{% endif %}"><dt>Extra row copies</dt><dd><span class="v">{{ dr.extra_copies }}</span><span class="s">{{ dr.copy_share }} · {{ dr.duplicate_groups }} groups</span></dd></div>
+  </dl>
+  {% endif %}
+  {{ duplicates_block(idd.duplicates, idd.data.name, library, 'id-duplicates') }}
+</div></section>
+{% endif %}
+
+{% if idd.has_structure %}
+<section class="panel" id="id-structure" aria-labelledby="id-structure-h"><div class="phead"><div><p class="eyebrow">{{ n_struct }} / Structure &amp; forms</p><h2 id="id-structure-h">Structure, patterns, forms and relations</h2><p>Structural breakdown of {{ idd.data.name }}.</p></div></div><div class="pbody">
+  {% if idd.has_charts and not chart_note.shown %}{% set chart_note.shown = true %}<p class="chart-lib">The charts load {{ library.name }} {{ library.version }} from a CDN; no data of the report leaves this page. The tables hold every figure and read without it.</p>{% endif %}
+  {{ forms_block(idd.forms, idd.data.name, library, 'id-forms', 'id-forms-classes') }}
+  {{ lengths_block(idd.lengths, idd.data.name, library, 'id-lengths') }}
+  {{ patterns_block(idd.patterns, idd.data.name, library, 'id-patterns') }}
+  {{ residuals_block(idd.residuals, idd.data.name, library, 'id-residuals') }}
+  {{ crosstabs_block(idd.crosstabs, idd.data.name, library, 'id-crosstab') }}
+</div></section>
+{% endif %}
+<script>{{ insights_js | safe }}</script>
+</div>
+{%- endmacro %}

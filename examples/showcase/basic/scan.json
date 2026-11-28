@@ -27,17 +27,17 @@
   },
   "status": "complete",
   "run": {
-    "started_at": "2026-11-28T13:22:47.487331Z",
-    "duration_seconds": 0.007605,
+    "started_at": "2026-11-28T15:06:16.702063Z",
+    "duration_seconds": 0.007759,
     "timings": {
-      "reading": 0.000511,
-      "analysis": 0.000224,
-      "finalize": 0.004561,
-      "derived": 0.0019,
-      "other": 0.00041
+      "reading": 0.000591,
+      "analysis": 0.000191,
+      "finalize": 0.004696,
+      "derived": 0.00179,
+      "other": 0.000491
     },
     "workers": 1,
-    "peak_memory_bytes": 75390976
+    "peak_memory_bytes": 75780096
   },
   "source": {
     "format": "csv",

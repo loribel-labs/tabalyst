@@ -15,8 +15,10 @@
 {% from 'column_parts.html' import column_header, column_summary with context %}
 {% from 'insights_numeric.html' import numeric_sections with context %}
 {% from 'insights_dates.html' import date_sections with context %}
+{% from 'insights_text.html' import text_sections with context %}
+{% from 'insights_identifiers.html' import identifier_sections with context %}
 {% from 'insights_categories.html' import category_sections with context %}
-{#- Section numbers computed sequentially across numeric, date and category blocks. -#}
+{#- Section numbers computed sequentially across numeric, date, text and category blocks. -#}
 {% set sec = namespace(n=2) %}
 {% if numeric %}{% set sec.n = 7 %}{% endif %}
 {% set d_over = '%02d' % sec.n %}{% if dates and dates.has_periods %}{% set sec.n = sec.n + 1 %}{% endif %}
@@ -25,6 +27,15 @@
 {% set d_deltas = '%02d' % sec.n %}{% if dates and dates.deltas %}{% set sec.n = sec.n + 1 %}{% endif %}
 {% set cat_dim = '%02d' % sec.n %}{% if categories and categories.dimensions %}{% set sec.n = sec.n + 1 %}{% endif %}
 {% set cat_grouped = '%02d' % sec.n %}{% if categories and categories.grouped_times %}{% set sec.n = sec.n + 1 %}{% endif %}
+{% set t_over = '%02d' % sec.n %}{% if texts and texts.has_overview %}{% set sec.n = sec.n + 1 %}{% endif %}
+{% set t_len = '%02d' % sec.n %}{% if texts and texts.has_lengths_section %}{% set sec.n = sec.n + 1 %}{% endif %}
+{% set t_comp = '%02d' % sec.n %}{% if texts and texts.has_composition %}{% set sec.n = sec.n + 1 %}{% endif %}
+{% set t_val = '%02d' % sec.n %}{% if texts and texts.has_values %}{% set sec.n = sec.n + 1 %}{% endif %}
+{% set t_forms = '%02d' % sec.n %}{% if texts and texts.has_forms %}{% set sec.n = sec.n + 1 %}{% endif %}
+{% set t_rel = '%02d' % sec.n %}{% if texts and texts.has_relations %}{% set sec.n = sec.n + 1 %}{% endif %}
+{% set id_uniq = '%02d' % sec.n %}{% if identifiers and identifiers.has_uniqueness %}{% set sec.n = sec.n + 1 %}{% endif %}
+{% set id_dups = '%02d' % sec.n %}{% if identifiers and identifiers.has_duplicates %}{% set sec.n = sec.n + 1 %}{% endif %}
+{% set id_struct = '%02d' % sec.n %}{% if identifiers and identifiers.has_structure %}{% set sec.n = sec.n + 1 %}{% endif %}
 <a class="skip" href="#content">Skip to column insights</a>
 <div class="shell">
 <aside class="side" aria-label="Column navigation">
@@ -45,6 +56,15 @@
 {% endif %}{% endif %}{% if categories %}{% if categories.dimensions %}{% if numeric %}    <a class="rep-tab" href="#as-category"><small>{{ cat_dim }}</small>As a category</a>
 {% else %}    <a class="rep-tab" href="#by-category"><small>{{ cat_dim }}</small>By category</a>
 {% endif %}{% endif %}{% if categories.grouped_times %}    <a class="rep-tab" href="#category-over-time"><small>{{ cat_grouped }}</small>Over time</a>
+{% endif %}{% endif %}{% if texts %}{% if texts.has_overview %}    <a class="rep-tab" href="#text-overview"><small>{{ t_over }}</small>Text overview</a>
+{% endif %}{% if texts.has_lengths_section %}    <a class="rep-tab" href="#text-lengths"><small>{{ t_len }}</small>Lengths &amp; patterns</a>
+{% endif %}{% if texts.has_composition %}    <a class="rep-tab" href="#text-composition"><small>{{ t_comp }}</small>Text composition</a>
+{% endif %}{% if texts.has_values %}    <a class="rep-tab" href="#text-values"><small>{{ t_val }}</small>Values &amp; residuals</a>
+{% endif %}{% if texts.has_forms %}    <a class="rep-tab" href="#sensitive-forms"><small>{{ t_forms }}</small>Sensitive forms</a>
+{% endif %}{% if texts.has_relations %}    <a class="rep-tab" href="#text-relations"><small>{{ t_rel }}</small>Category cross-tabs</a>
+{% endif %}{% endif %}{% if identifiers %}{% if identifiers.has_uniqueness %}    <a class="rep-tab" href="#id-uniqueness"><small>{{ id_uniq }}</small>Uniqueness</a>
+{% endif %}{% if identifiers.has_duplicates %}    <a class="rep-tab" href="#id-duplicates"><small>{{ id_dups }}</small>Duplicates</a>
+{% endif %}{% if identifiers.has_structure %}    <a class="rep-tab" href="#id-structure"><small>{{ id_struct }}</small>Structure &amp; forms</a>
 {% endif %}{% endif %}    <p class="side-group">Navigation</p>
     <a class="rep-tab" href="{{ report_href }}"><small>↖</small>All columns</a>
   </nav>
@@ -56,8 +76,8 @@
 
 {{ column_summary() }}
 {#- Loaded once, before the blocks that draw with it: a page can hold several. -#}
-{% if numeric or dates or categories %}<script src="{{ library.url }}" integrity="{{ library.integrity }}" crossorigin="anonymous" referrerpolicy="no-referrer"></script>{% endif %}
-{% if numeric %}{{ numeric_sections(numeric, library) }}{% endif %}{% if dates %}{{ date_sections(dates, library, d_over, d_timelines, d_grouped, d_deltas) }}{% endif %}{% if categories %}{% if numeric %}{{ category_sections(categories, library, cat_dim, 'as-category', 'As a category', cat_grouped, 'category-over-time') }}{% else %}{{ category_sections(categories, library, cat_dim, 'by-category', 'By category', cat_grouped, 'category-over-time') }}{% endif %}{% endif %}
+{% if numeric or dates or categories or (texts and texts.has_charts) or (identifiers and identifiers.has_charts) %}<script src="{{ library.url }}" integrity="{{ library.integrity }}" crossorigin="anonymous" referrerpolicy="no-referrer"></script>{% endif %}
+{% if numeric %}{{ numeric_sections(numeric, library) }}{% endif %}{% if dates %}{{ date_sections(dates, library, d_over, d_timelines, d_grouped, d_deltas) }}{% endif %}{% if categories %}{% if numeric %}{{ category_sections(categories, library, cat_dim, 'as-category', 'As a category', cat_grouped, 'category-over-time') }}{% else %}{{ category_sections(categories, library, cat_dim, 'by-category', 'By category', cat_grouped, 'category-over-time') }}{% endif %}{% endif %}{% if texts %}{{ text_sections(texts, library, t_over, t_len, t_comp, t_val, t_forms, t_rel) }}{% endif %}{% if identifiers %}{{ identifier_sections(identifiers, library, id_uniq, id_dups, id_struct) }}{% endif %}
 </main></div>
 <footer class="foot" aria-label="About Tabalyst"><div class="wrap"><div class="foot-in"><div><a class="brand" href="https://tabalyst.com/" target="_blank" rel="noopener noreferrer" aria-label="Tabalyst official website">Tabalyst<span class="ver">v{{ tabalyst_version }}</span></a><p>Local-first CSV and JSON profiling.</p></div><nav aria-label="Tabalyst links"><a href="https://tabalyst.com/" target="_blank" rel="noopener noreferrer">Official website <span aria-hidden="true">↗</span></a><a href="https://docs.tabalyst.com/" target="_blank" rel="noopener noreferrer">Documentation <span aria-hidden="true">↗</span></a><a href="https://github.com/loribel-labs/tabalyst" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a></nav></div><div class="foot-meta"><span>Tabalyst © 2026 Gregory Borelli · MPL-2.0 · Open source project by Loribel Labs</span><span>Insights generated locally</span></div></div></footer></div></div>
 <script>{{ report_js | safe }}</script>
