@@ -99,8 +99,14 @@ def test_apply_replaces_the_budgets_and_keeps_every_key_setting():
 
     assert (applied.stats.max_candidates, applied.stats.max_work) == (200, 5_000_000)
     assert applied.date_stats.max_candidates == 200
+    assert (
+        applied.grouped_temporal.max_candidates,
+        applied.grouped_temporal.max_work,
+        applied.grouped_temporal.list_unassociated,
+    ) == (200, 5_000_000, True)
     assert (applied.bins, applied.stats.max_categories) == (40, 12)
     assert applied.date_stats.max_months == section.date_stats.max_months
+    assert applied.grouped_temporal.max_categories == section.grouped_temporal.max_categories
 
 
 @pytest.mark.parametrize(
@@ -108,6 +114,14 @@ def test_apply_replaces_the_budgets_and_keeps_every_key_setting():
     [
         ({"deep": {"stats": {"max_categories": 50}}}, "deep.stats.max_categories"),
         ({"deep": {"date_stats": {"max_months": 24}}}, "deep.date_stats.max_months"),
+        (
+            {"deep": {"grouped_temporal": {"max_categories": 15}}},
+            "deep.grouped_temporal.max_categories",
+        ),
+        (
+            {"deep": {"grouped_temporal": {"max_distinct": 50}}},
+            "deep.grouped_temporal.max_distinct",
+        ),
         ({"deep": {"bins": 20}}, "deep.bins"),
     ],
 )

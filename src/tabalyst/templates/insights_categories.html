@@ -1,9 +1,11 @@
-{#- The By category section of a Tabalyst Insights category column page. -#}
+{#- The By category and Over time sections of a Tabalyst Insights category column page. -#}
 {% from 'insights_numeric.html' import by_category with context %}
-{% macro category_sections(c, library, number='02', ident='by-category', title='By category') -%}
+{% from 'insights_grouped_time.html' import by_grouped_time with context %}
+{% macro category_sections(c, library, number='02', ident='by-category', title='By category', grouped_number='03', grouped_ident='category-over-time') -%}
 <div data-ins-scope data-colored="{{ colored }}">
 <script type="application/json" data-ins-data>{{ c.data | tojson }}</script>
-{{ by_category(c.dimensions, c.data.name, number, 'category', library, ident, title) }}
+{% if c.dimensions %}{{ by_category(c.dimensions, c.data.name, number, 'category', library, ident, title) }}{% endif %}
+{% if c.grouped_times %}{{ by_grouped_time(c.grouped_times, c.data.name, grouped_number, 'category', library, grouped_ident, 'Over time') }}{% endif %}
 <script>{{ insights_js | safe }}</script>
 </div>
 {%- endmacro %}

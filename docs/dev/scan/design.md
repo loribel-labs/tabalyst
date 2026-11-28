@@ -6039,8 +6039,114 @@ the numeric column page `05 / By date` (each date column the same way), ranked b
 4.4 and 4.5.
 
 **Left out.** Quantiles and histograms by period; minutes and seconds; a conversion to UTC; periods of a fiscal year or of weeks
-(ISO weeks); a score on the row sample to let `tabalyst report` pick a pair by itself; a date crossed with a category (a table of
-counts by period and category); the numbers of a JSON array or of a value with a unit (20.19) by period.
+(ISO weeks); a score on the row sample to let `tabalyst report` pick a pair by itself; a date crossed with a category (20.47); the numbers of a JSON array or of a value with a unit (20.19) by period.
+
+### 20.46 The elapsed durations between two dates
+
+Status: implemented (2026-11-28: `planner/analyzers/date_delta.py` `DateDelta`, `secondpass/date_delta.py`
+`DateDeltaAccumulator`, second-pass revision 7, Report revision 10). ADR `2026-11-28-date-delta-second-pass`.
+
+`date_order` (20.38) counts how many records have the first date after the second, without recording the magnitude of
+the elapsed duration `second - first`. `date_delta` profiles the distribution of `second - first` over every comparable
+record in a single pass with bounded memory. It is a directed `PairAnalyzer` (`relations: "deltas"`,
+`budget_reason: "date_delta_budget"`): the candidate id is `date_delta:<dataset>:<first>><second>`, the domain is
+`"analytical"`, and the outputs are `("date_delta_stats", "date_delta_histogram", "date_delta_signs")`.
+
+**Eligibility and exploration.** `is_dated_field` / `delta_column_state` accept `technical_type == "date"`, `mixed`
+with a complete `temporal` block, or `text` columns where a single datetime kind (`datetime_naive` or `datetime_aware`)
+meets `DATED_SHARE`, excluding `withheld`, `repeated`, `time` and `records_excluded`. `explore_dataset` (`planner/orders.py`)
+is reused on pairs of the same `temporal_kind`: a pair is listed (up to `deep.date_delta.max_candidates`, default `20`)
+when the earlier column is on or before the later in at least `min_share` (`0.99`) of comparable sample rows and the
+reverse does not hold. Any pair of eligible columns can be requested explicitly (`AnalysisRequest("date_delta", field=...,
+partner=...)`). `deep.date_delta.automatic_pairs` is `0` and utility is `40` (below `AUTOMATIC_MIN_UTILITY`), so
+`tabalyst report` never runs it automatically; `--deep`, `--details`, `tabalyst insights` or explicit requests do.
+
+**One-pass accumulation (`DateDeltaAccumulator`).** Both columns are parsed per batch through `DateSide` and
+`instant_key` (`secondpass/orders.py`), resolving ambiguous dates when the column proves one order (`TemporalFacts.inferred`).
+Exclusions use `DateOrderExclusions` (`missing`, `not_a_date`, `ambiguous`, `other_kind`). Comparable records increment
+`negative`, `zero` or `positive`, update centered `NumericAccumulator` moments (`mean`, `std`, `min`, `max`, `sum`) and
+feed an exact table up to `deep.date_delta.max_values` (`100_000`). Calendar `date` pairs emit exact integer `"days"`;
+datetimes emit `"seconds"` (`int` when whole seconds, else `Decimal`). If `unit == "days"` and all distinct deltas stay
+in a range of at most `DENSE_DOMAIN_MAX` (`65_536`) days, a `DenseHistogram` is emitted with exact mode, median and
+quantiles (`accuracy: "exact"`). Otherwise a `BinnedHistogram` (`deep.bins`, default `100`) is built from the exact
+table (`accuracy: "exact"`) or, once distinct deltas exceed `max_values`, from a power-of-two `Grid` (`secondpass/measures.py`,
+`accuracy: "exact_counts"`, exact counts and moments, bounded quantile estimates). `compared == 0` omits `numeric` and
+`histogram` and returns empty `quantiles`.
+
+**Checks and complete sample.** `check` verifies `records`, per-side value counts, placed dates and ambiguous dates
+against the Scan (`ScanMismatch`), plus `compared + excluded == records` and `negative + zero + positive == compared`.
+When a CSV Scan holds every row in `records.sample` (`complete_sample`), `requires_source` is `false` and the pair is
+computed from the sample (`source: "samples"`).
+
+**Key.** Both fields, method `delta_distribution`, and parameters `max_values` and `bins`. Budgets and `min_share` are
+excluded so stored results are reused across budget changes.
+
+**Costs.** Measured on the executor (`tabalyst-lab/benchmarks/temporal_relations.py`, one process, cell reading included):
+`587` ns per cell on 1,000,000 rows of 1,500 distinct calendar dates and `4,290` ns per cell on 300,000 rows of
+all-distinct datetimes (beyond `max_values` on the grid). `NS_PER_CELL["date_delta"]` is set to `2_400` (top of
+`moderate`, as `shape` and `parts` are, so `--deep` does not prompt on small files with distinct datetimes). Memory
+charges `date_delta:<where>` (`entries * MEASURE_ENTRY_BYTES` expected, `entries * (MEASURE_ENTRY_BYTES + MEASURE_MERGE_BYTES)`
+max), `date_delta_grid:<where>` (`bins * GRID_BIN_BYTES`), `result:...`, and `replay_state` when reading the source.
+`COST_MODEL_VERSION` becomes `24`.
+
+**Format and Report.** Adds `DateDeltaResult` (`kind: "date_delta"`) to `AnalysisOutput` (`tabalyst.scan.deep` revision
+`7`, `tabalyst.report` revision `10`). `report_labels.py` and `report_deep.py` summarize it in the Second pass panel
+(median, range, negative count, and `; quantiles estimated` on the grid fallback). `tabalyst insights` renders it on
+Date column pages as **Elapsed durations** (`insights_deltas.py`, `templates/insights_dates.html`).
+
+**Left out.** Grouping deltas by category, comparing dates of different `temporal_kind`, and business-day calendars.
+
+### 20.47 Dates over time by category
+
+Status: implemented (2026-11-28: `planner/analyzers/grouped_temporal.py` `GroupedTemporalDistribution`,
+`secondpass/grouped_temporal.py` `GroupedTemporalAccumulator`, second-pass revision 7, Report revision 10). ADR
+`2026-11-28-grouped-temporal-distribution-second-pass`.
+
+`temporal_distribution` (20.10) counts dates per period for one column, and `date_stats` (20.45) crosses a date with a
+numeric column. `grouped_temporal_distribution` crosses a date column (`field`) with a category column (`partner`) to
+emit exact period counts per category class and Cramér's V over `periods x named_categories`. It is a directed
+`PairAnalyzer` (`relations: "grouped_temporal"`, `budget_reason: "grouped_temporal_budget"`): candidate id
+`grouped_temporal_distribution:<dataset>:<date>><category>`, domain `"analytical"`, outputs
+`("grouped_period_counts", "temporal_category_association")`.
+
+**Eligibility and exploration.** The date column matches `date_state`: `date`, or `text` with a single datetime kind
+(`datetime_naive`, `datetime_aware`) meeting `DATED_SHARE`, excluding `time_only`, `withheld`, `repeated`, `mixed` and
+`records_excluded`. The category column matches `crosstabs.category_state` (`2..100` distinct values with complete Scan
+frequencies, not `withheld`, `repeated`, `identifier_like` or `near_unique`, except explicit requests allow identifier/near-unique
+categories). Pairs are scored on `usable_rows` (`explore_min_rows: 30`) by corrected Cramér's V over non-empty periods
+times named categories. Unless `deep.grouped_temporal.list_unassociated` is `true`, pairs scoring `0.0` on the sample are
+omitted from automatic listing. `deep.grouped_temporal` sets `max_candidates: 40`, `max_columns: 50`, `max_work: 1_000_000`,
+`automatic_pairs: 0` (`utility: 40`). `insights.deep.grouped_temporal` overrides the listing budgets (`max_candidates: 200`,
+`max_columns: 50`, `max_work: 5_000_000`, `list_unassociated: true`) without changing result keys (`2026-11-26-insights-candidate-budgets`).
+
+**Shared `CodeFeed` execution (`GroupedTemporalAccumulator`).** Each date column shares one `CodeFeed` (`date:<order>`)
+via `DateCoder` (`datestats.py`, extended with `day_key = month * 31 + (day - 1)` and `decode_day` / `day_label` so
+`day`, `month` and `year` share the exact same feed as `date_stats`) and each category column shares `CodeFeed`
+(`category:<max_categories>`) via `CategoryCoder`. `granularity` (`day` if `span_days <= 732`, `month` if `<= 60 * 366`,
+else `year`) is fixed before reading. Non-empty period buckets are allocated sparsely (`dict[int, list[int]]`). Categories
+use `grouped_categories`: every distinct value up to `max_distinct` (`100`) when the Scan holds the full frequency table,
+otherwise `max_categories` (`30`) plus `other`.
+
+**Checks, association and complete sample.** `check` verifies placed dates, ambiguous dates, date/category value counts
+and `counted + excluded == rows` (`date_missing`, `category_missing`, `both_missing`, `ambiguous`, `unplaced`) against the
+Scan (`ScanMismatch`). `association` (`TableAssociation`) runs `scanner.crosstab.association` over named categories only
+(excluding trailing `other`). Complete CSV samples (`complete_sample`) set `requires_source: false` and `source: "samples"`.
+
+**Key.** Both fields, method `grouped_periods`, and parameters `granularity`, `date_order` and `max_categories`.
+
+**Costs.** Measured on the executor (`tabalyst-lab/benchmarks/temporal_relations.py`, one process, cell reading included):
+`316` ns per cell on 1,000,000 rows of 1,500 distinct calendar dates (memoized) and `2,235` ns per cell on 300,000 rows of
+all-distinct datetimes. `NS_PER_CELL["grouped_temporal"]` is `2_400` (top of `moderate`). Memory charges sparse period
+counters (`period_count * classes * COUNTER_BYTES`), shared `code_feed`, `coder` and `replay_state` (`PERIOD_MEMO_ENTRIES`
+capped by `distinct`). Shares `COST_MODEL_VERSION` `24`.
+
+**Format and Report.** Adds `GroupedPeriodCounts` (`kind: "grouped_periods"`) to `AnalysisOutput` (`tabalyst.scan.deep`
+revision `7`, `tabalyst.report` revision `10`). `report_labels.py` and `report_deep.py` summarize period span, active
+named categories and Cramér's V (or undefined reason) in the Second pass panel. `tabalyst insights` renders it on Date
+(**Over time by category**) and Category (**Over time**) column pages (`insights_grouped_time.py`,
+`templates/insights_grouped_time.html`).
+
+**Left out.** `time`-only columns and quantiles/histograms per period and category.
 
 ## 21. Original value domain (O32)
 

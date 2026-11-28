@@ -49,9 +49,10 @@ from tabalyst.scanner.secondpass.replay import Cell, CellReader
 # from the base coder, is read as unplaced.
 AMBIGUOUS = -3
 UNPLACED = -4
-# A code is ``(month * 7 + weekday) * HOUR_SLOTS + slot``: slot 0 is a date without
-# an hour, slot ``h + 1`` the hour ``h``.
+# A code is ``((month * 31 + (day - 1)) * 7 + weekday) * HOUR_SLOTS + slot``:
+# slot 0 is a date without an hour, slot ``h + 1`` the hour ``h``.
 HOUR_SLOTS = 25
+DAYS_PER_MONTH_SLOT = 31
 # Partial sums a group keeps before folding them into one, as ``category_stats``.
 MAX_PARTS = 64
 
@@ -92,16 +93,31 @@ class DateCoder(Coder):
         if self.temporal_kind == "time":
             return value.hour + 1  # type: ignore[attr-defined]
         month = value.year * 12 + value.month - 1  # type: ignore[attr-defined]
+        day_key = month * DAYS_PER_MONTH_SLOT + (value.day - 1)  # type: ignore[attr-defined]
         slot = 0 if self.temporal_kind == "date" else value.hour + 1  # type: ignore[attr-defined]
-        return (month * 7 + value.weekday()) * HOUR_SLOTS + slot  # type: ignore[attr-defined]
+        return (day_key * 7 + value.weekday()) * HOUR_SLOTS + slot  # type: ignore[attr-defined]
 
 
 def decode(code: int) -> tuple[int, int, int]:
     """The month key (``year * 12 + month - 1``), the day of the week and the
     hour (``-1`` for a date) of a placed code."""
     rest, slot = divmod(code, HOUR_SLOTS)
-    month, weekday = divmod(rest, 7)
-    return month, weekday, slot - 1
+    day_key, weekday = divmod(rest, 7)
+    return day_key // DAYS_PER_MONTH_SLOT, weekday, slot - 1
+
+
+def decode_day(code: int) -> tuple[int, int, int]:
+    """The day key, month key and year of a placed date or datetime code."""
+    rest, _ = divmod(code, HOUR_SLOTS)
+    day_key, _ = divmod(rest, 7)
+    month = day_key // DAYS_PER_MONTH_SLOT
+    return day_key, month, month // 12
+
+
+def day_label(key: int) -> str:
+    """``YYYY-MM-DD`` of a day key counted as ``month * 31 + (day - 1)``."""
+    month, day_zero = divmod(key, DAYS_PER_MONTH_SLOT)
+    return f"{month // 12:04d}-{month % 12 + 1:02d}-{day_zero + 1:02d}"
 
 
 class _Group:

@@ -284,9 +284,21 @@ It is not part of the `scan` object: changing it never makes a stored scan stale
 | `deep.date_order.automatic_pairs` | `20` | Pairs at most that `tabalyst report` takes by itself. From 0 to 1,000 |
 | `deep.date_order.explore_min_pairs` | `30` | Sampled rows with both dates a pair needs to be scored |
 | `deep.date_order.max_columns`, `deep.date_order.max_work` | `50`, `1000000` | Date columns of a dataset and pairs times rows the exploration of the sample accepts; the least present columns are left out and counted |
+| `deep.date_delta.min_share` | `0.99` | Share of the sampled rows with both dates where the first must be on or before the second for a pair to be listed for `date_delta`. From 0.5 to 1. Changing it changes the pairs the plan lists, not a result |
+| `deep.date_delta.max_candidates` | `20` | Pairs of date columns at most that the plan lists for `date_delta`. From 0 to 1,000 |
+| `deep.date_delta.automatic_pairs` | `0` | Pairs at most that `tabalyst report` takes by itself for `date_delta`. From 0 to 1,000 |
+| `deep.date_delta.explore_min_pairs` | `30` | Sampled rows with both dates a pair needs to be scored |
+| `deep.date_delta.max_columns`, `deep.date_delta.max_work` | `50`, `1000000` | Date or datetime columns of a dataset and pairs times rows the exploration accepts |
+| `deep.date_delta.max_values` | `100000` | Distinct deltas counted exactly in `date_delta` before falling back to power-of-two grid bins. From 1 to 10,000,000. Changing it computes the pair again |
 | `deep.date_stats.max_candidates` | `40` | Pairs of a date column and a numeric column that the plan lists for `date_stats`, per dataset, in the order of the columns; the others are counted. From 0 to 1,000 |
 | `deep.date_stats.max_months` | `600` | Months a date column may span for `date_stats` to group its numbers by year-month; beyond, they are grouped by year. From 12 to 12,000. Changing it computes those analyses again |
 | `deep.date_stats.automatic_pairs` | `0` | Pairs at most that `tabalyst report` takes by itself; `--deep` takes every listed pair. From 0 to 1,000 |
+| `deep.grouped_temporal.max_categories` | `30` | Categories kept as series of their own in `grouped_temporal_distribution`; the others are `other`. A category whose values the scan lists in full keeps every value, up to `deep.grouped_temporal.max_distinct`. From 2 to 200. Changing it computes those pairs again |
+| `deep.grouped_temporal.max_distinct` | `100` | Most distinct values a column may have to be a category in `grouped_temporal_distribution`, from 2 to 1,000 |
+| `deep.grouped_temporal.max_columns`, `deep.grouped_temporal.max_work` | `50`, `1000000` | Columns explored and pairs times rows compared by the exploration of the row sample |
+| `deep.grouped_temporal.max_candidates`, `deep.grouped_temporal.automatic_pairs` | `40`, `0` | Pairs the plan lists at most, and pairs `tabalyst report` picks by itself at most (`--deep` takes all listed pairs) |
+| `deep.grouped_temporal.explore_min_rows` | `30` | Rows a pair needs in the sample for the exploration to score it |
+| `deep.grouped_temporal.list_unassociated` | `false` | List also pairs whose Cramér's V score on the sample is `0`, after the others and within `max_candidates` |
 | `deep.arrays.max_lengths` | `10000` | Different lengths `array_profile` counts one by one; a JSON field whose arrays spread over a wider range (longest minus shortest) is left out. From 2 to 100,000. Changing it computes the lengths again |
 | `deep.structure.max_variants` | `1000` | Sets of keys `structure_variants` tracks, each counted exactly from its first object; objects with another set are summed up and the result says it is not complete. From 2 to 10,000. Changing it computes the sets again |
 | `deep.structure.max_listed`, `deep.structure.max_keys` | `10`, `30` | Sets listed, the most frequent first (from 1 to 100), and keys named in a list (from 1 to 200). Changing them computes the sets again |
@@ -333,6 +345,9 @@ command reads them.
 | `insights.deep.stats.max_columns`, `insights.deep.stats.max_work` | `50`, `5000000` | Columns explored for those pairs, and pairs times rows of the row sample compared, at most |
 | `insights.deep.stats.list_unassociated` | `true` | List also the pairs whose score on the row sample is 0, after the others: a category of many values, such as a city, can score 0 on a few hundred rows and still explain a share of the numbers of the whole file |
 | `insights.deep.date_stats.max_candidates` | `200` | Pairs of a date column and a numeric column that Insights lists for `date_stats`, per dataset. From 0 to 1,000 |
+| `insights.deep.grouped_temporal.max_candidates` | `200` | Pairs of a date column and a category column that Insights lists for `grouped_temporal_distribution`, per dataset, the most associated first. From 0 to 1,000 |
+| `insights.deep.grouped_temporal.max_columns`, `insights.deep.grouped_temporal.max_work` | `50`, `5000000` | Columns explored for those pairs, and pairs times rows of the row sample compared, at most |
+| `insights.deep.grouped_temporal.list_unassociated` | `true` | List also the pairs whose Cramér's V score on the row sample is `0`, after the others |
 
 Only these settings are there. A setting that changes a result, such as
 `deep.stats.max_categories` or `deep.bins`, is shared by the report and Insights, so

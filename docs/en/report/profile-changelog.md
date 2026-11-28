@@ -10,7 +10,7 @@ contract with two fields:
 {
   "format": "tabalyst.report",
   "format_version": "0.2.0",
-  "format_revision": 9
+  "format_revision": 10
 }
 ```
 
@@ -291,3 +291,23 @@ never emitted, `forms` (`sensitive_forms`) is omitted and counted in `withheld_c
 omit withheld `missing_patterns` / `missing_matrix` members. The HTML `13 / Insights` section
 reads `report.datasets[].insights_summary` directly without recomputing salience or ranking,
 and omits the section when rendering profiles from revision `8` or earlier.
+
+## Version 0.2.0, revision 10
+
+The report carries two new second-pass results under `analyses` (revision 7 of the
+[second pass format](../scan/deep-format.md)):
+
+- `date_delta`: elapsed duration (`second - first`) distribution between two date columns of the
+  same temporal kind (`days` for calendar dates, `seconds` for datetimes), with sign counts
+  (`negative`, `zero`, `positive`), `numeric` stats, `quantiles` and a `dense_counts` or `bins`
+  histogram.
+- `grouped_periods` (`grouped_temporal_distribution`): exact counts of a date column by `day`,
+  `month` or `year` and by category class (`categories`, `periods`, `series`), with Cramér's V
+  `association` over periods and named categories.
+
+The second-pass settings under `analyses.deep.settings` gain `date_delta` (`max_columns`,
+`max_work`, `max_candidates`, `automatic_pairs`, `explore_min_pairs`, `min_share`, `max_values`,
+`bins`) and `grouped_temporal` (`max_categories`, `max_distinct`, `max_columns`, `max_work`,
+`max_candidates`, `automatic_pairs`, `explore_min_rows`, `list_unassociated`), and the plan gains
+`relations.deltas` and `relations.grouped_temporal`. Both analyzers have `automatic_pairs: 0` by
+default, so `tabalyst report` without `--deep` keeps its existing plan.

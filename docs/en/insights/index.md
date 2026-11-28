@@ -88,18 +88,30 @@ charts need it, see below):
   day of the week and hour of each date column of the file, with a table for each.
 - **Detailed tables**: every class of every histogram.
 
-A **category column** (text, with few distinct values) that the second pass crossed with
-numeric columns adds **By category**: for each of those columns, the mean, the median,
-the total or the count of its numbers for every value of the category, and how much of
-its variance the category explains. A numeric column with few values, such as a memory
-size, is both: its page has the five numeric sections, then **As a category**, the
-numbers of the other columns for each of its values.
+A **category column** (text, with few distinct values) adds:
 
-A **date column** adds **Over time**: how many dates fall in each day, month or year,
-the first and last dates, a chart that can also draw the other date columns of the file,
-and how many records have both the date and each numeric column. It also adds
-**Numbers over time**: the total, the mean or the count of each numeric column of the
-file for each month, year, day of the week and hour of the date, with a table for each.
+- **By category** (when crossed with numeric columns): for each numeric column, the mean,
+  the median, the total or the count of its numbers for every value of the category, and how
+  much of its variance the category explains. A numeric column with few values, such as a
+  memory size, is both: its page has the five numeric sections, then **As a category**.
+- **Over time** (when crossed with date columns): exact record counts per period for each
+  value of the category, as lines or stacked bars, with Cramér's V association and a table
+  per date column.
+
+A **date column** adds:
+
+- **Over time**: how many dates fall in each day, month or year, the first and last dates, a
+  chart that can also draw the other date columns of the file, and how many records have
+  both the date and each numeric column.
+- **Numbers over time** (when crossed with numeric columns): the total, the mean or the
+  count of each numeric column of the file for each month, year, day of the week and hour of
+  the date, with a table for each.
+- **Over time by category** (when crossed with category columns): exact record counts per
+  period for each category, as lines or stacked bars, with Cramér's V association and a table
+  per category column.
+- **Elapsed durations** (when paired with another date column of the same kind): the
+  distribution of `second − first` in days or seconds, negative/zero/positive shares, mean,
+  median, range, quantiles and histogram.
 
 A slider under a chart selects a range of it: a part of the histogram, of the
 distribution inside the categories, of a list of categories too long for their names

@@ -12,17 +12,23 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
+from tabalyst.insights_deltas import DeltaView, delta_views
+from tabalyst.insights_grouped_time import (
+    MAX_PERIODS,
+    GroupedTimeView,
+    grouped_time_views,
+)
 from tabalyst.insights_timeline import Timeline, timeline_views
 from tabalyst.models import ReportProfile
 from tabalyst.report_views import ColumnView, DatasetView
 from tabalyst.scanner.secondpass.models import (
+    DateDeltaResult,
     DateStatsResult,
+    GroupedPeriodCounts,
     MissingMatrixResult,
     PeriodCounts,
 )
 
-# Periods the table lists; the chart draws every one of them.
-MAX_PERIODS = 600
 _HIDDEN = {"mask", "hide"}
 
 
@@ -40,6 +46,9 @@ class DateDashboard:
     others: list[str]
     data: dict[str, object] = field(default_factory=dict)
     timelines: list[Timeline] = field(default_factory=list)
+    grouped_times: list[GroupedTimeView] = field(default_factory=list)
+    deltas: list[DeltaView] = field(default_factory=list)
+    has_periods: bool = True
 
 
 def _series(display: str, result: PeriodCounts) -> dict[str, object]:
@@ -54,17 +63,19 @@ def date_dashboard(
     profile: ReportProfile, dataset: DatasetView, column: ColumnView
 ) -> DateDashboard | None:
     """The time section of ``column``, or ``None`` when the second pass placed none of
-    its dates in periods or the column hides its values. The other date columns of the
-    dataset come as unselected series; numeric columns it shares records with are listed
-    with the exact counts of the missing matrix."""
+    its dates in periods and found no temporal pair, or the column hides its values. The
+    other date columns of the dataset come as unselected series; numeric columns it shares
+    records with are listed with the exact counts of the missing matrix."""
     own = column.deep.periods
     deep = profile.analyses.deep if profile.analyses is not None else None
-    if own is None or deep is None or column.exposure in _HIDDEN:
+    if deep is None or column.exposure in _HIDDEN:
         return None
     by_id = {other.id: other for other in dataset.columns}
     others: list[tuple[str, PeriodCounts]] = []
     matrix: MissingMatrixResult | None = None
     dated: list[tuple[DateStatsResult, str, str]] = []
+    grouped: list[tuple[GroupedPeriodCounts, str, str]] = []
+    delta_entries: list[tuple[DateDeltaResult, str, str, bool]] = []
     for item in deep.analyses:
         if item.dataset != dataset.id or item.result is None:
             continue
@@ -72,7 +83,7 @@ def date_dashboard(
             continue
         result = item.result
         if isinstance(result, PeriodCounts) and item.field != column.id:
-            if by_id[item.field].exposure not in _HIDDEN:
+            if item.field in by_id and by_id[item.field].exposure not in _HIDDEN:
                 others.append((item.display, result))
         elif isinstance(result, MissingMatrixResult) and item.field == column.id:
             matrix = result
@@ -84,6 +95,33 @@ def date_dashboard(
             and by_id[item.partner].exposure not in _HIDDEN
         ):
             dated.append((result, item.partner, by_id[item.partner].name))
+        elif (
+            isinstance(result, GroupedPeriodCounts)
+            and item.field == column.id
+            and item.partner is not None
+            and item.partner in by_id
+            and by_id[item.partner].exposure not in _HIDDEN
+        ):
+            grouped.append((result, item.partner, by_id[item.partner].name))
+        elif (
+            isinstance(result, DateDeltaResult)
+            and (item.field == column.id or item.partner == column.id)
+            and item.partner is not None
+            and item.field in by_id
+            and item.partner in by_id
+            and by_id[item.field].exposure not in _HIDDEN
+            and by_id[item.partner].exposure not in _HIDDEN
+        ):
+            delta_entries.append(
+                (
+                    result,
+                    by_id[item.field].name,
+                    by_id[item.partner].name,
+                    item.field == column.id,
+                )
+            )
+    if own is None and not dated and not grouped and not delta_entries:
+        return None
     together: list[tuple[str, list[tuple[str, str]]]] = []
     if matrix is not None:
         for partner in matrix.listed:
@@ -103,33 +141,46 @@ def date_dashboard(
                     ],
                 )
             )
-    facts = [
-        ("Dates placed", f"{own.count:,}"),
-        ("First", own.first),
-        ("Last", own.last),
-        ("Periods", f"{len(own.periods):,}"),
-    ]
-    if own.ambiguous:
-        facts.append(("Ambiguous, not placed", f"{own.ambiguous:,}"))
-    if own.unplaced:
-        facts.append(("Not a date, not placed", f"{own.unplaced:,}"))
+    facts: list[tuple[str, str]] = []
+    series_payload: list[dict[str, object]] = []
+    if own is not None:
+        facts = [
+            ("Dates placed", f"{own.count:,}"),
+            ("First", own.first),
+            ("Last", own.last),
+            ("Periods", f"{len(own.periods):,}"),
+        ]
+        if own.ambiguous:
+            facts.append(("Ambiguous, not placed", f"{own.ambiguous:,}"))
+        if own.unplaced:
+            facts.append(("Not a date, not placed", f"{own.unplaced:,}"))
+        series_payload = [
+            _series(column.name, own),
+            *(_series(display, result) for display, result in others),
+        ]
     timelines, timeline_data = timeline_views(dated)
+    grouped_views, grouped_data = grouped_time_views(grouped)
+    deltas, delta_data = delta_views(delta_entries)
     return DateDashboard(
-        granularity=own.granularity,
-        first=own.first,
-        last=own.last,
+        granularity=own.granularity if own is not None else "",
+        first=own.first if own is not None else "",
+        last=own.last if own is not None else "",
         facts=facts,
-        periods=[(p.period, f"{p.count:,}") for p in own.periods[:MAX_PERIODS]],
-        more=max(0, len(own.periods) - MAX_PERIODS),
+        periods=[(p.period, f"{p.count:,}") for p in own.periods[:MAX_PERIODS]]
+        if own is not None
+        else [],
+        more=max(0, len(own.periods) - MAX_PERIODS) if own is not None else 0,
         together=together,
-        others=[display for display, _ in others],
+        others=[display for display, _ in others] if own is not None else [],
         data={
             "name": column.name,
-            "series": [
-                _series(column.name, own),
-                *(_series(display, result) for display, result in others),
-            ],
+            "series": series_payload,
             "timelines": timeline_data,
+            "grouped_times": grouped_data,
+            "deltas": delta_data,
         },
         timelines=timelines,
+        grouped_times=grouped_views,
+        deltas=deltas,
+        has_periods=own is not None,
     )

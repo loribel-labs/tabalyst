@@ -14,12 +14,11 @@ never dropped in silence.
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from itertools import combinations
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Protocol, TypeVar
 
-from tabalyst.config import DateOrderSettings
 from tabalyst.scanner.models import DatasetResult, FieldResult, SampleRow
 from tabalyst.scanner.planner.analyzer import PairProposal
 from tabalyst.scanner.planner.facts import FieldFacts
@@ -31,6 +30,24 @@ if TYPE_CHECKING:
     # planner, so a module-level import here would be circular.
     from tabalyst.scanner.secondpass.orders import DateReading
     from tabalyst.scanner.secondpass.replay import CellReader
+
+
+class OrderExplorationSettings(Protocol):
+    """Budgets and thresholds shared by date-pair explorations."""
+
+    @property
+    def max_columns(self) -> int: ...
+    @property
+    def max_work(self) -> int: ...
+    @property
+    def max_candidates(self) -> int: ...
+    @property
+    def explore_min_pairs(self) -> int: ...
+    @property
+    def min_share(self) -> float: ...
+
+
+BlockT = TypeVar("BlockT", bound=ExploredOrders)
 
 # The kinds of date that can be put in order; a time of day has no date to compare.
 ORDERED_KINDS = ("date", "datetime_naive", "datetime_aware")
@@ -107,7 +124,7 @@ def compare(
 def explore_pair(
     first: Sequence[DateReading | None],
     second: Sequence[DateReading | None],
-    settings: DateOrderSettings,
+    settings: OrderExplorationSettings,
     scope: Scope,
 ) -> tuple[Exploration, bool, bool]:
     """What the rows say of one pair: its exploration, whether the first column is
@@ -129,7 +146,7 @@ def explore_pair(
     return exploration, forward, both
 
 
-def holds(exploration: Exploration, settings: DateOrderSettings, both: bool) -> bool:
+def holds(exploration: Exploration, settings: OrderExplorationSettings, both: bool) -> bool:
     """Whether a pair is worth counting: ordered in the share of rows the settings
     ask for, and not the same dates in both columns."""
     return exploration.score is not None and exploration.score >= settings.min_share and not both
@@ -139,16 +156,22 @@ def explore_dataset(
     dataset: DatasetResult,
     facts: Sequence[FieldFacts],
     reader: CellReader,
-    settings: DateOrderSettings,
-) -> tuple[ExploredOrders | None, list[PairProposal]]:
+    settings: OrderExplorationSettings,
+    *,
+    block_type: type[BlockT] = ExploredOrders,  # type: ignore[assignment]
+    is_dated: Callable[[FieldFacts], bool] | None = None,
+    state_of: Callable[[FieldFacts], str | None] | None = None,
+) -> tuple[BlockT | None, list[PairProposal]]:
     """The exploration of one dataset: the block that describes it and the pairs
     to list, the best first. ``None`` when it has fewer than two date columns."""
-    dated = [f for f in facts if f.technical_type == "date"]
+    check_dated = is_dated or (lambda f: f.technical_type == "date")
+    check_state = state_of or column_state
+    dated = [f for f in facts if check_dated(f)]
     if len(dated) < 2:
         return None, []
     usable, unavailable = usable_rows(dataset, settings.explore_min_pairs)
     if usable is None:
-        return ExploredOrders(dataset=dataset.id, dates=len(dated), unavailable=unavailable), []
+        return block_type(dataset=dataset.id, dates=len(dated), unavailable=unavailable), []
 
     excluded: dict[str, int] = {}
 
@@ -159,7 +182,7 @@ def explore_dataset(
     fields_in_sample = set(usable.sample.fields)
     results = {item.id: item for item in dataset.fields}
     for item in dated:
-        reason = column_state(item)
+        reason = check_state(item)
         if reason is None and (
             item.field not in fields_in_sample or not usable.sample.covers([item.field])
         ):
@@ -187,7 +210,7 @@ def explore_dataset(
         for _ in dropped:
             leave_out(COLUMN_BUDGET)
         columns = [c for i, c in enumerate(columns) if i not in dropped]
-    block = ExploredOrders(
+    block = block_type(
         dataset=dataset.id,
         scope=usable.scope,
         rows=rows,
@@ -232,14 +255,17 @@ def explicit_proposal(
     first: FieldFacts,
     second: FieldFacts,
     reader: CellReader,
-    settings: DateOrderSettings,
+    settings: OrderExplorationSettings,
+    *,
+    state_of: Callable[[FieldFacts], str | None] | None = None,
 ) -> PairProposal:
     """A pair that was asked for, in the order it was named (the first column is
     the one expected to be on or before the other): scored when the sample allows
     it, whatever the exploration thought of it, and not applicable only when a
     column cannot be put in order at all."""
+    check_state = state_of or column_state
     for item in (first, second):
-        reason = column_state(item)
+        reason = check_state(item)
         if reason is not None:
             return PairProposal(first, second, None, (reason,))
     usable, _ = usable_rows(dataset, settings.explore_min_pairs)

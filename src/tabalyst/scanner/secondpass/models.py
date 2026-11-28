@@ -35,7 +35,7 @@ from tabalyst.scanner.planner.models import AnalysisPlan, PlanBase
 # values are JSON data, as in ``scanner/models.py``.
 FORMAT = "tabalyst.scan.deep"
 FORMAT_VERSION = "0.2.0"
-FORMAT_REVISION = 6
+FORMAT_REVISION = 7
 
 # Quantile levels of every histogram, as (numerator, denominator) of the rank
 # fraction: 5%, 25%, 50% (the median), 75% and 95%.
@@ -1500,6 +1500,61 @@ class DateStatsResult(ScanModel):
         return _omit_none(handler(self), ("by_weekday", "resolution"))
 
 
+class GroupedTemporalExclusions(ScanModel):
+    """The rows read that take part in no period series: without a date, without
+    a category, without either, with an ambiguous date (never placed) or a value
+    that is not a date of the kind of the column (``unplaced``)."""
+
+    date_missing: int
+    category_missing: int
+    both_missing: int
+    ambiguous: int
+    unplaced: int
+
+
+class GroupedPeriodSeries(ScanModel):
+    """The counts of one category across the sorted non-empty ``periods``, in the
+    order of ``categories.classes``."""
+
+    total: int
+    counts: list[int]
+
+
+class GroupedPeriodCounts(ScanModel):
+    """Exact counts of a date column by period and category over every row
+    (design 20.47).
+
+    ``periods`` lists the non-empty days (``YYYY-MM-DD``), year-months
+    (``YYYY-MM``) or years (``YYYY``) in ascending order according to
+    ``granularity``. ``series`` holds one entry per class of ``categories``,
+    aligned on ``periods``, whose counts add up to ``counted``. ``rows`` is
+    ``counted`` plus the ``excluded`` rows. ``association`` rates Cramér's V of
+    the named categories against the periods (excluding ``other``)."""
+
+    kind: Literal["grouped_periods"] = "grouped_periods"
+    accuracy: Literal["exact_counts"] = "exact_counts"
+    source: Literal["source", "samples"]
+    temporal_kind: Literal["date", "datetime_naive", "datetime_aware"]
+    granularity: Literal["day", "month", "year"]
+    zone: Literal["as_written"] = "as_written"
+    date: str
+    date_display: str
+    categories: TableAxis
+    rows: int
+    counted: int
+    excluded: GroupedTemporalExclusions
+    first: str | None = None
+    last: str | None = None
+    periods: list[str]
+    series: list[GroupedPeriodSeries]
+    association: TableAssociation
+    resolution: DateResolution | None = None
+
+    @model_serializer(mode="wrap")
+    def _omit_unknown(self, handler) -> dict[str, Any]:
+        return _omit_none(handler(self), ("first", "last", "resolution"))
+
+
 class DriftSlice(ScanModel):
     """One tenth of the records, in file order. ``records`` of them start at
     ``first_record``; ``values`` have a value for the field and ``missing`` do not
@@ -1683,6 +1738,47 @@ class DateOrderResult(ScanModel):
     excluded: DateOrderExclusions
     truncated: bool
     listed: list[DateOrderBreak]
+
+
+class DateDeltaResult(ScanModel):
+    """Distribution of the elapsed duration ``second - first`` between two date
+    columns over every record where both can be compared (design 20.46).
+
+    ``records`` of the dataset were read; ``compared`` have a date of the same
+    ``temporal_kind`` in both columns, split by sign into ``negative``,
+    ``zero`` and ``positive``. The others are counted in ``excluded``. Deltas
+    are expressed in exact integer ``days`` for calendar dates and ``seconds``
+    for datetimes. Up to ``max_values`` distinct deltas are counted in an exact
+    table (``accuracy`` ``exact``), emitting a ``DenseHistogram`` for small
+    integer day spans or a ``BinnedHistogram`` otherwise; beyond, deltas go on
+    in power-of-two grid bins (``exact_counts``) with bounded quantile
+    estimates. ``numeric`` and ``histogram`` are absent and ``quantiles`` is
+    empty when ``compared`` is 0."""
+
+    kind: Literal["date_delta"] = "date_delta"
+    accuracy: Literal["exact", "exact_counts"]
+    precision: Literal["exact", "float64"]
+    source: Literal["source", "samples"]
+    temporal_kind: Literal["date", "datetime_naive", "datetime_aware"]
+    unit: Literal["days", "seconds"]
+    records: int
+    compared: int
+    excluded: DateOrderExclusions
+    negative: int
+    zero: int
+    positive: int
+    numeric: NumericStats | None = None
+    quantiles: list[Quantile] = Field(default_factory=list)
+    histogram: Annotated[DenseHistogram | BinnedHistogram, Field(discriminator="kind")] | None = None
+    resolution_first: DateResolution | None = None
+    resolution_second: DateResolution | None = None
+
+    @model_serializer(mode="wrap")
+    def _omit_unknown(self, handler) -> dict[str, Any]:
+        return _omit_none(
+            handler(self),
+            ("numeric", "histogram", "resolution_first", "resolution_second"),
+        )
 
 
 class ArrayProfileResult(ScanModel):
@@ -1889,10 +1985,12 @@ AnalysisOutput = Annotated[
     | CrosstabResult
     | StatsResult
     | DateStatsResult
+    | GroupedPeriodCounts
     | PositionDriftResult
     | MissingMatrixResult
     | MissingPatternsResult
     | DateOrderResult
+    | DateDeltaResult
     | ArrayProfileResult
     | StructureResult
     | TextProfileResult

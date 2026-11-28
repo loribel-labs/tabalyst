@@ -58,7 +58,9 @@ the analyses that concern it:
 | `missing_matrix` | For a column that lacks a value, the records where it lacks one together with each other column. One candidate per column, one counting for the dataset. Asked for, or run with `--deep`, never by itself |
 | `missing_patterns` | For a dataset, the records by the exact set of columns they lack a value in. One candidate for the dataset, named `$`, sharing the counting of `missing_matrix`. Asked for, or run with `--deep`, never by itself |
 | `date_order` | For a pair of date columns where the sample shows one on or before the other, the records where the first date is after the second. One candidate per pair, always reading the source. Chosen by `tabalyst report` by itself |
+| `date_delta` | For a pair of date or datetime columns of the same kind where the sample shows one on or before the other, the distribution of elapsed durations (`second - first`). One candidate per pair. Asked for, or run with `--deep`, never by itself |
 | `date_stats` | For a date column and a numeric column, the count, sum, mean and spread of the numbers by year-month (or year), day of the week and hour. One candidate per pair. Asked for, or run with `--deep`, never by itself |
+| `grouped_temporal_distribution` | For a date or datetime column and a category column, exact counts per day, month or year and per category, with Cramér's V association. One candidate per pair. Asked for, or run with `--deep`, never by itself |
 | `array_profile` | The number of arrays of every length for a JSON field that holds arrays. Asked for, or run with `--deep`, never by itself |
 | `structure_variants` | The sets of keys the objects of a JSON field have, and the records themselves under the field `$`. Asked for, or run with `--deep`, never by itself |
 | `character_profile` | The exact character map of a field with text. Asked for, or run with `--deep`, never by itself |
@@ -224,6 +226,15 @@ is listed in the order of the columns, 40 at most (`deep.date_stats.max_candidat
 automatic threshold, so `tabalyst report` picks none by itself; `--deep` takes them all. The plan's
 `relations.date_stats` member gives, for each dataset with a date and a number, the date and numeric
 columns kept, those left out by reason, the pairs possible and the pairs listed.
+
+## Elapsed durations and dates by category
+
+`date_delta` shares the row-sample exploration of `date_order` (`relations.deltas`) over pairs of date
+or datetime columns of the same kind and lists up to `deep.date_delta.max_candidates` (`20`) ordered
+pairs (utility `40`, never chosen automatically unless configured). `grouped_temporal_distribution`
+scores pairs of a date or datetime column and a category column on the row sample by corrected Cramér's V
+(`relations.grouped_temporal`) and lists up to `deep.grouped_temporal.max_candidates` (`40`, or `200`
+in `tabalyst insights`, utility `40`).
 
 ## Stratification advice
 

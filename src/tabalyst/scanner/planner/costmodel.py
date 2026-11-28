@@ -17,7 +17,7 @@ from __future__ import annotations
 
 from tabalyst.scanner.planner.models import CPU_ORDER, CpuClass
 
-COST_MODEL_VERSION = 23
+COST_MODEL_VERSION = 24
 
 # Sizes in bytes -------------------------------------------------------------
 
@@ -323,6 +323,12 @@ NS_PER_CELL = {
     # the number detector of a pair, each string read once per batch. Not measured yet:
     # declared at the top of ``moderate`` as the parts of the dates are.
     "date_stats": 2_400,
+    # Temporal distribution by category (design 20.47): measured on the executor
+    # (`tabalyst-lab/benchmarks/temporal_relations.py`, one process, the reading of the
+    # cell included): 316 ns a cell on 1,000,000 rows of 1,500 distinct calendar dates
+    # (memoized), 2,235 ns on 300,000 rows of all-distinct datetimes. Declared at the
+    # top of ``moderate`` (2,400), covering both regimes.
+    "grouped_temporal": 2_400,
     # A column followed by position (lot 19), measured on the executor
     # (`lot19/measure_costs.py`, 1 million rows, one process, the reading of the cell
     # included): whether a record has a value, and so only the content test and the
@@ -362,6 +368,13 @@ NS_PER_CELL = {
     # 0.49 s a pair, 4.9 microseconds a row for the two columns, of which the date detector
     # reads each distinct string once and the comparison of the two dates is the rest.
     "date_order": 5_000,
+    # Elapsed durations between two dates (design 20.46): measured on the executor
+    # (`tabalyst-lab/benchmarks/temporal_relations.py`, one process, the reading of the
+    # cell included): 587 ns a cell on 1,000,000 rows of 1,500 distinct calendar dates,
+    # 4,290 ns on 300,000 rows of all-distinct datetimes (beyond ``max_values`` on the
+    # grid). Declared at the top of ``moderate`` (2,400) as ``shape`` and ``parts`` are,
+    # so ``--deep`` does not ask on small files with distinct datetimes.
+    "date_delta": 2_400,
     # What JSON adds (lot 18), measured on the executor (`lot18/measure_costs.py`, 300,000
     # records of 4, 16 and 44 fields, one process, the sweep of the source included).
     # The lengths of the arrays: 4,028 ns an array on 4 fields and 10,349 on 44, the

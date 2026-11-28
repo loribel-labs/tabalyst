@@ -72,6 +72,7 @@ from tabalyst.scanner.secondpass.crosstab import (
     CodeFeed,
     CrosstabAccumulator,
 )
+from tabalyst.scanner.secondpass.date_delta import DateDeltaAccumulator
 from tabalyst.scanner.secondpass.datestats import DateCoder, DateStatsAccumulator
 from tabalyst.scanner.secondpass.document import analysis_domain, analysis_key
 from tabalyst.scanner.secondpass.drift import DriftAccumulator
@@ -86,6 +87,7 @@ from tabalyst.scanner.secondpass.duplicates import (
 from tabalyst.scanner.secondpass.exactset import MEMORY_BUDGET, ExactPool, ExactSet
 from tabalyst.scanner.secondpass.forms import FormsAccumulator
 from tabalyst.scanner.secondpass.frequencies import FrequencyAccumulator
+from tabalyst.scanner.secondpass.grouped_temporal import GroupedTemporalAccumulator
 from tabalyst.scanner.secondpass.matrix import MatrixAccumulator
 from tabalyst.scanner.secondpass.measures import MeasureAccumulator
 from tabalyst.scanner.secondpass.measures import (
@@ -159,9 +161,11 @@ Accumulator = (
     | CrosstabAccumulator
     | StatsAccumulator
     | DateStatsAccumulator
+    | GroupedTemporalAccumulator
     | DriftAccumulator
     | MatrixAccumulator
     | OrderAccumulator
+    | DateDeltaAccumulator
     | ArrayAccumulator
     | KeySets
     | TextAccumulator
@@ -428,6 +432,65 @@ def _setup_date_stats(job: _Job, cells: CellReader, feeds: Feeds) -> None:
     job.reads_pair = True
 
 
+def _setup_grouped_temporal(job: _Job, cells: CellReader, feeds: Feeds) -> None:
+    """The accumulator of a date column counted by period and category. A pair
+    whose rows the complete sample of the Scan holds is counted from them now
+    and reads nothing; the others share ``CodeFeed`` channels with
+    ``date_stats``, ``category_stats`` and ``category_crosstab`` (design 20.47)."""
+    candidate, dataset = job.candidate, job.dataset
+    date_field, category = job.field, job.partner
+    assert category is not None
+    temporal = date_field.temporal.value if date_field.temporal.status == "complete" else None
+    if temporal is None or len(temporal.kinds) != 1:
+        raise ScanMismatch("the scan has no single temporal kind for the field")
+    parameters = candidate.parameters
+    max_categories = int(parameters["max_categories"])
+    measure = category.values.frequencies
+    if measure.status != "complete" or len(measure.value.listed) < min(
+        measure.value.distinct, max_categories
+    ):
+        raise ScanMismatch("the frequencies of the scan no longer reach the categories")
+    order = str(parameters.get("date_order", "")) or None
+    kind = temporal.kinds[0].kind
+    granularity_name = str(parameters["granularity"])
+    date_coder = DateCoder(cells.for_field(date_field), kind, order)
+    cat_coder = CategoryCoder(cells, measure.value, max_categories)
+    if not candidate.execution.requires_source:
+        sample = dataset.records.sample
+        ids = [date_field.id, category.id]
+        if (
+            sample is None
+            or not sample.complete
+            or sample.kept != sample.of
+            or not sample.covers(ids)
+        ):
+            raise ScanMismatch("the scan no longer holds every row of the pair")
+        left, right = CodeFeed(date_coder), CodeFeed(cat_coder)
+        table = GroupedTemporalAccumulator(
+            left, right, temporal_kind=kind, granularity=granularity_name
+        )
+        table.add(
+            code_rows(date_coder, sample.rows, date_field.id),
+            code_rows(cat_coder, sample.rows, category.id),
+        )
+        job.accumulator = table
+        return
+    date_where = (dataset.id, field_path(date_field.path), f"date:{order or ''}")
+    date_feed = feeds.get(date_where)
+    if date_feed is None:
+        date_feed = feeds[date_where] = CodeFeed(date_coder)
+    assert isinstance(date_feed, CodeFeed)
+    cat_where = (dataset.id, field_path(category.path), f"category:{max_categories}")
+    cat_feed = feeds.get(cat_where)
+    if cat_feed is None:
+        cat_feed = feeds[cat_where] = CodeFeed(cat_coder)
+    assert isinstance(cat_feed, CodeFeed)
+    job.accumulator = GroupedTemporalAccumulator(
+        date_feed, cat_feed, temporal_kind=kind, granularity=granularity_name
+    )
+    job.reads_pair = True
+
+
 def _setup_keys(job: _Job, cells: CellReader, feeds: Feeds, pool: ExactPool) -> None:
     """The accumulator of a combination of two columns: the feed of each column,
     shared with the other combinations that use it. The row sample of the Scan
@@ -586,6 +649,51 @@ def _setup_order(
         int(job.candidate.parameters["max_listed"]),
     )
     orders.append((job.dataset.id, job.accumulator))
+    job.reads_pair = True
+
+
+def _setup_date_delta(
+    job: _Job,
+    cells: CellReader,
+    deltas: list[tuple[str, DateDeltaAccumulator]],
+) -> None:
+    """The accumulator of the elapsed duration between two date columns. A pair
+    whose rows the complete CSV sample of the Scan holds is counted from them
+    now and reads nothing."""
+    candidate, dataset = job.candidate, job.dataset
+    first, second = job.field, job.partner
+    assert second is not None
+    kinds: list[str] = []
+    for column in (first, second):
+        temporal = column.temporal.value if column.temporal.status == "complete" else None
+        if temporal is None or len(temporal.kinds) != 1:
+            raise ScanMismatch("the scan has no single temporal kind for the field")
+        kinds.append(temporal.kinds[0].kind)
+    parameters = candidate.parameters
+    accumulator = DateDeltaAccumulator(
+        (first, cells, inferred_order(first), kinds[0]),
+        (second, cells, inferred_order(second), kinds[1]),
+        max_values=int(parameters["max_values"]),
+        bins=int(parameters["bins"]),
+    )
+    if not candidate.execution.requires_source:
+        sample = dataset.records.sample
+        ids = [first.id, second.id]
+        if (
+            sample is None
+            or not sample.complete
+            or sample.kept != sample.of
+            or not sample.covers(ids)
+        ):
+            raise ScanMismatch("the scan no longer holds every row of the pair")
+        accumulator.add_sample(
+            [cell_text(row, first.id) or "" for row in sample.rows],
+            [cell_text(row, second.id) or "" for row in sample.rows],
+        )
+        job.accumulator = accumulator
+        return
+    job.accumulator = accumulator
+    deltas.append((dataset.id, accumulator))
     job.reads_pair = True
 
 
@@ -920,6 +1028,11 @@ def _finish(job: _Job) -> _Finished:
             raise ScanMismatch("the numeric measure of the scan is not complete")
         source = "source" if job.candidate.execution.requires_source else "samples"
         return _Finished("complete", accumulator.result(source, field, partner.numeric.value))
+    if isinstance(accumulator, GroupedTemporalAccumulator):
+        partner = job.partner
+        assert partner is not None
+        source = "source" if job.candidate.execution.requires_source else "samples"
+        return _Finished("complete", accumulator.result(source, field, partner))
     if isinstance(accumulator, MeasureAccumulator):
         source = "source" if job.candidate.execution.requires_source else "samples"
         return _Finished("complete", accumulator.result(field, source))
@@ -977,6 +1090,11 @@ def _finish(job: _Job) -> _Finished:
     if isinstance(accumulator, OrderAccumulator):
         accumulator.check(job.dataset)
         return _Finished("complete", accumulator.result())
+    if isinstance(accumulator, DateDeltaAccumulator):
+        partner = job.partner
+        assert partner is not None
+        source = "source" if job.candidate.execution.requires_source else "samples"
+        return _Finished("complete", accumulator.result(source, job.dataset, field, partner))
     if isinstance(accumulator, MatrixAccumulator) and job.candidate.analyzer == "missing_patterns":
         accumulator.check(job.dataset)
         return _Finished(
@@ -1100,7 +1218,9 @@ def _conclude(job: _Job) -> AnalysisResult:
     if job.route is not None and job.route.failure is not None:
         return _entry(candidate, key, "failed", reason="analysis_error", detail=job.route.failure)
     pair = job.accumulator
-    if isinstance(pair, MatrixAccumulator | OrderAccumulator) and pair.failure is not None:
+    if isinstance(
+        pair, MatrixAccumulator | OrderAccumulator | DateDeltaAccumulator
+    ) and pair.failure is not None:
         return _entry(candidate, key, "failed", reason="analysis_error", detail=pair.failure)
     if isinstance(pair, KeySets) and job.structure is not None and job.structure.failure is not None:
         return _entry(candidate, key, "failed", reason="analysis_error", detail=job.structure.failure)
@@ -1110,6 +1230,7 @@ def _conclude(job: _Job) -> AnalysisResult:
         | KeyAccumulator
         | StatsAccumulator
         | DateStatsAccumulator
+        | GroupedTemporalAccumulator
     ):
         broken = pair.failure or pair.first.failure or pair.second.failure
         if broken is not None:
@@ -1338,6 +1459,7 @@ def run_second_pass(
         copy_jobs: list[_Job] = []
         structures: dict[str, StructureAccumulator] = {}
         orders: list[tuple[str, OrderAccumulator]] = []
+        deltas: list[tuple[str, DateDeltaAccumulator]] = []
         # An analysis the Scan can answer alone (the patterns of a field whose
         # every distinct value it holds) does not read the source.
         for job in jobs:
@@ -1354,6 +1476,9 @@ def run_second_pass(
                 if job.candidate.analyzer == "date_stats":
                     _setup_date_stats(job, cells, feeds)
                     continue
+                if job.candidate.analyzer == "grouped_temporal_distribution":
+                    _setup_grouped_temporal(job, cells, feeds)
+                    continue
                 if job.candidate.analyzer == "missing_matrix":
                     _setup_matrix(job, cells, matrices)
                     continue
@@ -1362,6 +1487,9 @@ def run_second_pass(
                     continue
                 if job.candidate.analyzer == "date_order":
                     _setup_order(job, cells, orders)
+                    continue
+                if job.candidate.analyzer == "date_delta":
+                    _setup_date_delta(job, cells, deltas)
                     continue
                 if job.candidate.analyzer in ("duplicate_rows_count", "missing_id_copies"):
                     copy_jobs.append(job)
@@ -1449,7 +1577,8 @@ def run_second_pass(
         | CrosstabAccumulator
         | KeyAccumulator
         | StatsAccumulator
-        | DateStatsAccumulator,
+        | DateStatsAccumulator
+        | GroupedTemporalAccumulator,
                 )
                 and job.reads_pair
             ]
@@ -1461,7 +1590,7 @@ def run_second_pass(
                     feeds,
                     pairs,
                     after_batch=None if pool is None else pool.flush,
-                    row_accumulators=[*matrices.items(), *orders],
+                    row_accumulators=[*matrices.items(), *orders, *deltas],
                     structures=[(dataset, found) for dataset, found in structures.items()],
                 )
                 consume_started = perf_counter()
