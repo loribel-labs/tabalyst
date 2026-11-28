@@ -50,6 +50,7 @@ from tabalyst.scanner.secondpass.duplicates import (
 from tabalyst.scanner.secondpass.exactset import ExactSet
 from tabalyst.scanner.secondpass.forms import FormsAccumulator
 from tabalyst.scanner.secondpass.frequencies import FrequencyAccumulator
+from tabalyst.scanner.secondpass.grouped_temporal import GroupedTemporalAccumulator
 from tabalyst.scanner.secondpass.measures import MeasureAccumulator
 from tabalyst.scanner.secondpass.parts import PartsAccumulator
 from tabalyst.scanner.secondpass.patterns import PatternAccumulator
@@ -64,13 +65,14 @@ from tabalyst.scanner.secondpass.texts import FingerprintAccumulator, TextAccumu
 
 if TYPE_CHECKING:
     # The matrix and the sets of keys read the field paths this module defines.
+    from tabalyst.scanner.secondpass.date_delta import DateDeltaAccumulator
     from tabalyst.scanner.secondpass.matrix import MatrixAccumulator
     from tabalyst.scanner.secondpass.orders import OrderAccumulator
     from tabalyst.scanner.secondpass.structure import StructureAccumulator
 
     # The accumulators that read the rows of a dataset on their own: the records that
-    # miss a value together and the order of two dates.
-    RowAccumulator: TypeAlias = MatrixAccumulator | OrderAccumulator
+    # miss a value together, the order of two dates and date deltas.
+    RowAccumulator: TypeAlias = MatrixAccumulator | OrderAccumulator | DateDeltaAccumulator
 
 # The columns of the pairs and tables, converted once whatever the number of
 # analyses that read them, and the analyses that read two of them.
@@ -81,6 +83,7 @@ PairLike = (
     | KeyAccumulator
     | StatsAccumulator
     | DateStatsAccumulator
+    | GroupedTemporalAccumulator
 )
 # The aligned rows of a column: floats, codes or strings.
 Rows = Sequence[float | None] | Sequence[int] | Sequence[str | None]

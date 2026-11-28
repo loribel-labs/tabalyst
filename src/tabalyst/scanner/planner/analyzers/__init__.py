@@ -11,6 +11,7 @@ from tabalyst.scanner.planner.analyzers.analytical import AnalyticalDistinct
 from tabalyst.scanner.planner.analyzers.characters import CharacterProfile
 from tabalyst.scanner.planner.analyzers.copies import DuplicateRows
 from tabalyst.scanner.planner.analyzers.crosstab import CategoryCrosstab
+from tabalyst.scanner.planner.analyzers.date_delta import DateDelta
 from tabalyst.scanner.planner.analyzers.date_order import DateOrder
 from tabalyst.scanner.planner.analyzers.datestats import DateStats
 from tabalyst.scanner.planner.analyzers.distinct import ExactDistinct
@@ -18,6 +19,9 @@ from tabalyst.scanner.planner.analyzers.drift import PositionDrift
 from tabalyst.scanner.planner.analyzers.duplicates import DuplicatesReport
 from tabalyst.scanner.planner.analyzers.forms import SensitiveForms
 from tabalyst.scanner.planner.analyzers.frequencies import ExactFrequencies
+from tabalyst.scanner.planner.analyzers.grouped_temporal import (
+    GroupedTemporalDistribution,
+)
 from tabalyst.scanner.planner.analyzers.histogram import NumericHistogram
 from tabalyst.scanner.planner.analyzers.lengths import LengthDistribution
 from tabalyst.scanner.planner.analyzers.matrix import MissingMatrix, MissingPatterns
@@ -53,7 +57,9 @@ BUILT_INS: tuple[type[Analyzer], ...] = (
     MissingMatrix,
     MissingPatterns,
     DateOrder,
+    DateDelta,
     DateStats,
+    GroupedTemporalDistribution,
     ArrayProfile,
     StructureVariants,
     TextProfile,

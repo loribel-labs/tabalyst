@@ -41,6 +41,7 @@ from tabalyst.scanner.secondpass.models import (
     BinnedHistogram,
     CharacterProfileResult,
     CrosstabResult,
+    DateDeltaResult,
     DateOrderResult,
     DateResolution,
     DateStatsResult,
@@ -53,6 +54,7 @@ from tabalyst.scanner.secondpass.models import (
     FingerprintResult,
     FormsResult,
     FrequencyTable,
+    GroupedPeriodCounts,
     LengthDistribution,
     MeasureResult,
     MissingIdCopiesResult,
@@ -213,6 +215,8 @@ def result_summary(result: AnalysisOutput) -> tuple[str, str]:
         return _stats_summary(result), EXACT
     if isinstance(result, DateStatsResult):
         return _date_stats_summary(result), EXACT
+    if isinstance(result, GroupedPeriodCounts):
+        return _grouped_temporal_summary(result), EXACT
     if isinstance(result, MeasureResult):
         return _measures_summary(result), EXACT
     if isinstance(result, ShapeResult):
@@ -227,6 +231,8 @@ def result_summary(result: AnalysisOutput) -> tuple[str, str]:
         return _patterns_summary(result), _exact_unless_partial(result.complete)
     if isinstance(result, DateOrderResult):
         return _order_summary(result), EXACT
+    if isinstance(result, DateDeltaResult):
+        return _delta_summary(result), EXACT
     if isinstance(result, ArrayProfileResult):
         return _arrays_summary(result), EXACT
     if isinstance(result, StructureResult):
@@ -317,6 +323,24 @@ def _date_stats_summary(result: DateStatsResult) -> str:
     found = result.by_period
     if found.eta_squared is not None:
         text += f"; the {unit}s explain {found.eta_squared:.1%} of the variance"
+    return text
+
+
+def _grouped_temporal_summary(result: GroupedPeriodCounts) -> str:
+    named = sum(
+        1
+        for item, cls in zip(result.series, result.categories.classes, strict=True)
+        if cls.kind != "other" and item.total > 0
+    )
+    noun = "category" if named == 1 else "categories"
+    text = (
+        f"{result.counted:,} of {result.rows:,} rows across "
+        f"{_plural(len(result.periods), result.granularity)} and {named:,} {noun}"
+    )
+    found = result.association
+    if found.cramers_v is not None:
+        caution = "" if found.stable else " (low counts)"
+        text += f"; Cramér's V {found.cramers_v:.2f}{caution}"
     return text
 
 
@@ -444,6 +468,20 @@ def _order_summary(result: DateOrderResult) -> str:
     skipped = sum(result.excluded.model_dump().values())
     if skipped:
         text += f"; {skipped:,} not compared"
+    return text
+
+
+def _delta_summary(result: DateDeltaResult) -> str:
+    if result.numeric is None or not result.quantiles:
+        return f"{result.compared:,} of {result.records:,} records compared"
+    median = result.quantiles[2]
+    text = (
+        f"{result.compared:,} of {result.records:,} records compared; "
+        f"median {shown(median.value)} {result.unit} "
+        f"({shown(result.numeric.min)} to {shown(result.numeric.max)})"
+    )
+    if result.negative:
+        text += f"; {result.negative:,} negative"
     return text
 
 

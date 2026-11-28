@@ -433,6 +433,11 @@ class ExploredOrders(ScanModel):
         return _omit_none(handler(self), ("scope", "unavailable"))
 
 
+class ExploredDeltas(ExploredOrders):
+    """The exploration of elapsed durations between two dates in the rows of one
+    dataset (design 20.46)."""
+
+
 class ExploredDateStats(ScanModel):
     """The candidates of the numbers by part of a date of one dataset (design
     20.45). ``dates`` columns are eligible dates and ``numeric`` columns eligible
@@ -450,6 +455,37 @@ class ExploredDateStats(ScanModel):
     listed: int = 0
 
 
+class ExploredGroupedTemporal(ScanModel):
+    """The exploration of a date column by category of one dataset (design
+    20.47). ``dates`` columns are eligible dates and ``categories`` columns
+    eligible categories; those left out are counted by reason in
+    ``excluded_dates`` and ``excluded_categories``. Of the ``possible`` pairs,
+    ``evaluated`` were scored on ``rows`` rows of the sample (``scope`` says
+    which), ``undefined`` have no score (reasons in ``undefined_reasons``) and
+    ``listed`` are candidates of the plan. ``work`` is the pairs times the rows
+    compared, the post-processing budget (COST-05). ``unavailable`` says why
+    the dataset was not explored."""
+
+    dataset: str
+    scope: Literal["interior_rows", "all_rows"] | None = None
+    rows: int = 0
+    dates: int = 0
+    categories: int = 0
+    excluded_dates: dict[str, int] = Field(default_factory=dict)
+    excluded_categories: dict[str, int] = Field(default_factory=dict)
+    possible: int = 0
+    evaluated: int = 0
+    undefined: int = 0
+    undefined_reasons: dict[str, int] = Field(default_factory=dict)
+    listed: int = 0
+    work: int = 0
+    unavailable: str | None = None
+
+    @model_serializer(mode="wrap")
+    def _omit_unknown(self, handler) -> dict[str, Any]:
+        return _omit_none(handler(self), ("scope", "unavailable"))
+
+
 # What an exploration reports for the datasets of a source, by kind of pair: the one type a pair
 # analyzer returns and the planner collects, so a new kind of pair adds a member here only.
 ExploredBlocks = (
@@ -457,7 +493,9 @@ ExploredBlocks = (
     | list[ExploredTables]
     | list[ExploredStats]
     | list[ExploredOrders]
+    | list[ExploredDeltas]
     | list[ExploredDateStats]
+    | list[ExploredGroupedTemporal]
 )
 
 
@@ -467,19 +505,31 @@ class Relations(ScanModel):
     category against a feature (``tables``: one per dataset with a category) and
     of the numbers by category (``stats``: one per dataset with a category and a
     number), of the order of two dates (``orders``: one per dataset with two
-    columns of dates) and of the numbers by part of a date (``date_stats``: one
-    per dataset with a date and a number)."""
+    columns of dates), of the elapsed durations between two dates (``deltas``),
+    of the numbers by part of a date (``date_stats``: one per dataset with a
+    date and a number) and of the dates by category (``grouped_temporal``: one
+    per dataset with a date and a category)."""
 
     datasets: list[ExploredDataset] = Field(default_factory=list)
     tables: list[ExploredTables] = Field(default_factory=list)
     stats: list[ExploredStats] = Field(default_factory=list)
     orders: list[ExploredOrders] = Field(default_factory=list)
+    deltas: list[ExploredDeltas] = Field(default_factory=list)
     date_stats: list[ExploredDateStats] = Field(default_factory=list)
+    grouped_temporal: list[ExploredGroupedTemporal] = Field(default_factory=list)
 
     @model_serializer(mode="wrap")
     def _omit_empty(self, handler) -> dict[str, Any]:
         data = handler(self)
-        for name in ("datasets", "tables", "stats", "orders", "date_stats"):
+        for name in (
+            "datasets",
+            "tables",
+            "stats",
+            "orders",
+            "deltas",
+            "date_stats",
+            "grouped_temporal",
+        ):
             if not data.get(name):
                 data.pop(name, None)
         return data

@@ -417,6 +417,32 @@ class DateOrderSettings(BaseModel):
     max_listed: int = Field(default=10, ge=1, le=1_000)
 
 
+class DateDeltaSettings(BaseModel):
+    """How the elapsed duration between two dates of the same row is explored
+    and profiled (design 20.46).
+
+    The exploration reads the row sample and keeps the pairs of date columns
+    where one is on or before the other in at least ``min_share`` of the rows
+    that have both, and not the other way round too. ``max_columns`` and
+    ``max_work`` (pairs times rows compared) bound it; ``max_candidates`` pairs
+    at most are written in the plan, ``automatic_pairs`` of them chosen without
+    being asked, and a pair needs ``explore_min_pairs`` rows in the sample.
+    ``max_values`` distinct deltas at most are counted in an exact table before
+    switching to a power-of-two grid; ``max_values`` and ``deep.bins`` are part
+    of the key of a result.
+    """
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    max_columns: int = Field(default=50, ge=2, le=200)
+    max_work: int = Field(default=1_000_000, ge=1)
+    max_candidates: int = Field(default=20, ge=0, le=1_000)
+    automatic_pairs: int = Field(default=0, ge=0, le=1_000)
+    explore_min_pairs: int = Field(default=30, ge=4)
+    min_share: float = Field(default=0.99, ge=0.5, le=1)
+    max_values: int = Field(default=100_000, ge=1, le=10_000_000)
+
+
 class DateStatsSettings(BaseModel):
     """How the numbers of a column are described by part of a date (design 20.45).
 
@@ -433,6 +459,37 @@ class DateStatsSettings(BaseModel):
     max_candidates: int = Field(default=40, ge=0, le=1_000)
     max_months: int = Field(default=600, ge=12, le=12_000)
     automatic_pairs: int = Field(default=0, ge=0, le=1_000)
+
+
+class GroupedTemporalSettings(BaseModel):
+    """How the distribution of a date column by category is explored and counted
+    (design 20.47).
+
+    A table has at most ``max_categories`` category series (or every distinct
+    value up to ``max_distinct`` when the Scan holds them in full; the rest is
+    ``other``). The exploration reads the row sample, never the source:
+    ``max_columns`` and ``max_work`` (pairs times rows compared) bound its cost,
+    ``max_candidates`` pairs at most are written in the plan and
+    ``automatic_pairs`` of them at most are chosen without being asked.
+    ``explore_min_rows`` is the smallest number of rows a pair needs in the
+    sample to be scored. A pair whose score on the sample is 0 is not listed,
+    unless ``list_unassociated`` is true: it is then listed after the others, for
+    Insights, which describes every pair.
+
+    ``max_categories`` is part of the key of a result; the exploration budgets
+    and ``list_unassociated`` are not.
+    """
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    max_categories: int = Field(default=30, ge=2, le=200)
+    max_distinct: int = Field(default=100, ge=2, le=1_000)
+    max_columns: int = Field(default=50, ge=2, le=200)
+    max_work: int = Field(default=1_000_000, ge=1)
+    max_candidates: int = Field(default=40, ge=0, le=1_000)
+    automatic_pairs: int = Field(default=0, ge=0, le=1_000)
+    explore_min_rows: int = Field(default=30, ge=4)
+    list_unassociated: bool = False
 
 
 class DriftSettings(BaseModel):
@@ -570,7 +627,9 @@ class DeepSettings(BaseModel):
     copies: CopySettings = Field(default_factory=CopySettings)
     drift: DriftSettings = Field(default_factory=DriftSettings)
     date_order: DateOrderSettings = Field(default_factory=DateOrderSettings)
+    date_delta: DateDeltaSettings = Field(default_factory=DateDeltaSettings)
     date_stats: DateStatsSettings = Field(default_factory=DateStatsSettings)
+    grouped_temporal: GroupedTemporalSettings = Field(default_factory=GroupedTemporalSettings)
     missing: MissingSettings = Field(default_factory=MissingSettings)
     arrays: ArraySettings = Field(default_factory=ArraySettings)
     structure: StructureSettings = Field(default_factory=StructureSettings)
@@ -656,6 +715,25 @@ class InsightsDateStatsBudgets(BaseModel):
         return _refuse_shared_settings(value, cls, DateStatsSettings, "date_stats")
 
 
+class InsightsGroupedTemporalBudgets(BaseModel):
+    """The budgets that decide how many ``grouped_temporal_distribution`` pairs
+    a run of Insights lists (design 20.47)."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    max_candidates: int = Field(default=200, ge=0, le=1_000)
+    max_columns: int = Field(default=50, ge=2, le=200)
+    max_work: int = Field(default=5_000_000, ge=1)
+    list_unassociated: bool = True
+
+    @model_validator(mode="before")
+    @classmethod
+    def _budgets_only(cls, value: object) -> object:
+        return _refuse_shared_settings(
+            value, cls, GroupedTemporalSettings, "grouped_temporal"
+        )
+
+
 class InsightsDeep(BaseModel):
     """The second-pass budgets that ``tabalyst insights`` reads instead of those of
     ``deep``. Only listing budgets are here: the settings that change a result stay
@@ -666,6 +744,9 @@ class InsightsDeep(BaseModel):
 
     stats: InsightsStatsBudgets = Field(default_factory=InsightsStatsBudgets)
     date_stats: InsightsDateStatsBudgets = Field(default_factory=InsightsDateStatsBudgets)
+    grouped_temporal: InsightsGroupedTemporalBudgets = Field(
+        default_factory=InsightsGroupedTemporalBudgets
+    )
 
     @model_validator(mode="before")
     @classmethod
@@ -686,6 +767,9 @@ class InsightsDeep(BaseModel):
                 "stats": section.stats.model_copy(update=self.stats.model_dump()),
                 "date_stats": section.date_stats.model_copy(
                     update=self.date_stats.model_dump()
+                ),
+                "grouped_temporal": section.grouped_temporal.model_copy(
+                    update=self.grouped_temporal.model_dump()
                 ),
             }
         )
