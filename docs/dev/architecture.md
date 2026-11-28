@@ -196,10 +196,12 @@ structural or semantic change. See the
 - `reporting.py`: renders a validated JSON result through Jinja2. With
   `--details`, the report service writes one independent HTML page per column
   under a folder named after the main HTML stem, and the chart pages
-  (`charts-<topic>.html`, built by `report_charts.py`, drawn by `static/charts.js`
-  with Apache ECharts loaded from a CDN; `docs/dev/report/chart-pages.md`).
-  `--details` forces the second pass. No CSV access. Column filenames use source
-  order and a bounded slug.
+  (`charts-missing.html` via `templates/charts.html` / `static/charts.js`, and
+  `charts-relationships.html` via `templates/charts_relationships.html` /
+  `static/charts_relationships.js`, both built by `report_charts.py` with
+  Apache ECharts loaded from a CDN; `docs/dev/report/chart-pages.md` and
+  `docs/dev/report/relationships-details.md`). `--details` forces the second
+  pass. No CSV access. Column filenames use source order and a bounded slug.
 - `execution_log.py`: records successful run metadata and timing in a shared,
   atomically updated `executions.json` file.
 - `scanner/`: Tabalyst Scan, the streaming engine (see below); `tabalyst scan`
@@ -489,7 +491,11 @@ of the exact histogram, the prefixes of the listed values, the exact frequencies
 the planner and the executor agree and no axis is created while the source streams. The tables are
 chosen by `planner/crosstabs.py` on the row sample, as the pairs are by `planner/relations.py`; both
 explorations are proposed by a `PairAnalyzer`, which is how the planner asks any analysis of two
-columns for its candidates. `report_relations.py` prints the result in the Relationships section.
+columns for its candidates. `report_relations_deduction.py` serializes `report.datasets[].relations`
+(`DatasetRelations`, `relations_models.py`), `report_relations.py` adapts it
+passively for the compact `12 / Relationships` section in `report.html`, and
+`report_charts.py` / `reporting.render_relationships_page` render the full
+dedicated `charts-relationships.html` page under `--details`.
 
 `secondpass/drift.py` (lot 19, design 20.30) follows a field by position: `DriftAccumulator` counts, for each of ten
 slices of records in file order, the values (so the missing ones: the records minus the values) and, for a field the Scan lists whole,

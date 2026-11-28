@@ -1,12 +1,13 @@
 # Dedicated Relationships detail page (`charts-relationships.html`)
 
-Status: contract written at lot 0 of the Relationships `--details` plan (`tabalyst-gb`,
+Status: implemented across lots 0–3 of the Relationships `--details` plan (`tabalyst-gb`,
 `KANBAN/05-PROGRESS/2026-11-27-tabalyst-relationships-details-page-plan.md`).
 Decision record: ADR `2026-11-27-relationships-details-chart-page`.
 Related contracts: `docs/dev/report/relationships.md` (`DatasetRelations`, report revision 8+),
 `docs/dev/report/chart-pages.md` (`--details` trigger, `CHART_FILES`, ECharts CDN policy,
 `_retire_column_pages`).
-Contract tests: `tests/report/test_relationships_details_contract.py` (`ENABLED_LOTS`, lot `0` active).
+Contract tests: `tests/report/test_relationships_details_contract.py` (`ENABLED_LOTS = {"0", "1", "2"}`,
+15 tests passing).
 Maintainer documentation, never published.
 
 ## 1. Purpose and scope
@@ -202,6 +203,27 @@ Each dataset section (`<section class="panel" id="{{ s.dataset }}">`) renders st
   `_retire_column_pages`), cross-links in `report.html` and `column.html`, Playwright browser check
   (`tests/browser/report.cjs` + desktop/mobile, dark/light, CDN blocked fallback); enable lot `"2"`
   contract tests.
-- **Lot 3**: Public & maintainer documentation (`docs/en/report/read-report.md`,
-  `docs/en/reference/cli/report.md`, `docs/dev/architecture.md`, `docs/dev/report/conformance.md`),
-  demo regeneration checks (`examples/tools/regenerate.py --fresh`), full repository checks.
+- **Lot 3**: Public & maintainer documentation (`docs/en/report/charts.md`,
+  `docs/en/report/read-report.md`, `docs/en/reference/cli/report.md`, `docs/en/report/csv.md`,
+  `docs/en/report/index.md`, `README.md`, `docs/dev/architecture.md`,
+  `docs/dev/report/conformance.md`, `docs/dev/report/relationships-details.md`), demo regeneration
+  checks (`examples/tools/regenerate.py --fresh`), full repository checks.
+
+## 9. Final verification and measured output (lots 2–3)
+
+Verified on `examples/datasets/insurance-customers.csv` (3,000 rows, 34 columns) with
+`tabalyst report --deep --details --yes` (`D:\GIT.test\tabalyst\artifacts\insurance-details\`):
+
+- **`report.html`**: `1,329,571` bytes (keeps `#relationships` compact with 5 primary `.rel-card`
+  blocks and links to `report/charts-relationships.html#rows` from `#relationships` and the
+  **Charts** sidebar, with zero external CDN `<script>`/`<link>` tags).
+- **`report/charts-relationships.html`**: `576,453` bytes, rendering all `1` equivalence class,
+  `7` primary `.rel-card` blocks, `13` secondary `.rel-card.rel-card-sec` blocks (matrices/rules
+  inside collapsed `<details class="rel-sec-details">`), `1` numeric correlation, and `366`
+  `<tr>` table rows.
+- **Browser regression (`tests/browser/report.cjs`)**: passed across desktop (`1440×1050`) and
+  mobile (`390×844`) viewports in dark and light themes, including offline/CDN-blocked fallback,
+  client-side filters/sorting, and cross-links between `report.html`, `col-NN-*.html`, and
+  `charts-relationships.html`.
+- **Showcase demos**: `examples/tools/regenerate.py --fresh` runs without `--details`; none of the
+  standalone showcase report folders emit `charts-relationships.html` or `charts-missing.html`.

@@ -61,7 +61,7 @@ of `--details` load a charting library from one.
 - [Read the report](read-report.md): interpret every HTML section, its
   tables, indicators and limits.
 - [Chart pages](charts.md): the interactive charts `--details` writes beside
-  the report, starting with the combinations of missing values.
+  the report (`charts-missing.html` and `charts-relationships.html`).
 - [Findings catalog](findings.md): every Error, Issue and Information
   finding, with its code, what it counts, its detail and its limits.
 - [Types and patterns](../reference/types-and-patterns/index.md): shared

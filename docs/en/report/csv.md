@@ -69,8 +69,10 @@ other files of the folder.
 
 `--details` also runs the [second pass](../scan/deep.md), as `--deep` does, and
 writes the [chart pages](charts.md) in the same folder: `charts-missing.html`
-draws the combinations of columns the records lack a value in. The chart pages
-load Apache ECharts from a CDN; the report and the column pages do not.
+draws the combinations of columns the records lack a value in, and
+`charts-relationships.html` shows every deduced relationship, full contingency
+matrix, exception, rule, and numeric correlation. The chart pages load Apache
+ECharts from a CDN; the report and the column pages do not.
 
 ## Safe batch behavior
 

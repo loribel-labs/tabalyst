@@ -493,6 +493,15 @@ fewer than 5 rows does not make a table unstable by itself. A table with only
 one effective category or class has no score and says why. Every count is exact.
 Columns whose `exposure` is `mask` or `hide` are never shown in Relationships.
 
+Under `--details`, when at least one relationship is available, the section
+header and the **Charts** sidebar group link to the dedicated
+[Relationships chart page](charts.md#relationships-charts-relationshipshtml)
+(`charts-relationships.html#<dataset>`), and involved non-withheld [column
+pages](#column-page) link to it too. That page shows every `primary` and
+`secondary` card with full contingency matrices, all listed exceptions and
+rules, interactive ECharts relationship views, and client-side filtering and
+sorting.
+
 ## Insights
 
 **Purpose:** surface the strongest findings from the later analyses of the

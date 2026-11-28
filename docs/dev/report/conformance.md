@@ -91,6 +91,13 @@ The `12 / Relationships` section and `report.datasets[].relations` are governed 
 `tests/scan/test_contract_relations.py`, `tests/scan/test_report_relationships_html.py`, and
 `tests/browser/report.cjs`.
 
+Under `tabalyst report --details`, the dedicated full page `charts-relationships.html` is
+governed by `docs/dev/report/relationships-details.md` and ADR
+`2026-11-27-relationships-details-chart-page`, strictly passive from `DatasetRelations` without
+modifying `scanner/` or `FORMAT_REVISION`, and leaving `tabalyst insights` unchanged. It is
+verified by `tests/report/test_relationships_details_contract.py` (`ENABLED_LOTS = {"0", "1", "2"}`,
+15 tests) and `tests/browser/report.cjs`.
+
 ## Insights conformance (Report revision 9)
 
 The `13 / Insights` section and `report.datasets[].insights_summary` are governed by the contract

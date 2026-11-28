@@ -76,8 +76,8 @@ executions.json
 ```
 
 Add `--details` to write one HTML page per column and the chart pages, such as
-the combinations of missing values (it also runs the second pass), and `-o` to
-choose another HTML filename for one source:
+the combinations of missing values and full column relationships (it also runs
+the second pass), and `-o` to choose another HTML filename for one source:
 
 ```console
 tabalyst report customers.csv --details
