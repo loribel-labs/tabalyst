@@ -16,8 +16,15 @@
 {% from 'insights_numeric.html' import numeric_sections with context %}
 {% from 'insights_dates.html' import date_sections with context %}
 {% from 'insights_categories.html' import category_sections with context %}
-{#- After the sections of a date column, when it is also a category. -#}
-{% set category_number = ('04' if dates.timelines else '03') if dates else '02' %}
+{#- Section numbers computed sequentially across numeric, date and category blocks. -#}
+{% set sec = namespace(n=2) %}
+{% if numeric %}{% set sec.n = 7 %}{% endif %}
+{% set d_over = '%02d' % sec.n %}{% if dates and dates.has_periods %}{% set sec.n = sec.n + 1 %}{% endif %}
+{% set d_timelines = '%02d' % sec.n %}{% if dates and dates.timelines %}{% set sec.n = sec.n + 1 %}{% endif %}
+{% set d_grouped = '%02d' % sec.n %}{% if dates and dates.grouped_times %}{% set sec.n = sec.n + 1 %}{% endif %}
+{% set d_deltas = '%02d' % sec.n %}{% if dates and dates.deltas %}{% set sec.n = sec.n + 1 %}{% endif %}
+{% set cat_dim = '%02d' % sec.n %}{% if categories and categories.dimensions %}{% set sec.n = sec.n + 1 %}{% endif %}
+{% set cat_grouped = '%02d' % sec.n %}{% if categories and categories.grouped_times %}{% set sec.n = sec.n + 1 %}{% endif %}
 <a class="skip" href="#content">Skip to column insights</a>
 <div class="shell">
 <aside class="side" aria-label="Column navigation">
@@ -31,10 +38,13 @@
     <a class="rep-tab" href="#by-category"><small>04</small>By category</a>
     <a class="rep-tab" href="#by-date"><small>05</small>By date</a>
     <a class="rep-tab" href="#tables"><small>06</small>Detailed tables</a>
-{% endif %}{% if dates %}    <a class="rep-tab" href="#over-time"><small>02</small>Over time</a>
-{% if dates.timelines %}    <a class="rep-tab" href="#by-date"><small>03</small>Numbers over time</a>
-{% endif %}{% endif %}{% if categories %}{% if numeric %}    <a class="rep-tab" href="#as-category"><small>07</small>As a category</a>
-{% else %}    <a class="rep-tab" href="#by-category"><small>{{ category_number }}</small>By category</a>
+{% endif %}{% if dates %}{% if dates.has_periods %}    <a class="rep-tab" href="#over-time"><small>{{ d_over }}</small>Over time</a>
+{% endif %}{% if dates.timelines %}    <a class="rep-tab" href="#by-date"><small>{{ d_timelines }}</small>Numbers over time</a>
+{% endif %}{% if dates.grouped_times %}    <a class="rep-tab" href="#grouped-time"><small>{{ d_grouped }}</small>Over time by category</a>
+{% endif %}{% if dates.deltas %}    <a class="rep-tab" href="#date-deltas"><small>{{ d_deltas }}</small>Elapsed durations</a>
+{% endif %}{% endif %}{% if categories %}{% if categories.dimensions %}{% if numeric %}    <a class="rep-tab" href="#as-category"><small>{{ cat_dim }}</small>As a category</a>
+{% else %}    <a class="rep-tab" href="#by-category"><small>{{ cat_dim }}</small>By category</a>
+{% endif %}{% endif %}{% if categories.grouped_times %}    <a class="rep-tab" href="#category-over-time"><small>{{ cat_grouped }}</small>Over time</a>
 {% endif %}{% endif %}    <p class="side-group">Navigation</p>
     <a class="rep-tab" href="{{ report_href }}"><small>↖</small>All columns</a>
   </nav>
@@ -47,7 +57,7 @@
 {{ column_summary() }}
 {#- Loaded once, before the blocks that draw with it: a page can hold several. -#}
 {% if numeric or dates or categories %}<script src="{{ library.url }}" integrity="{{ library.integrity }}" crossorigin="anonymous" referrerpolicy="no-referrer"></script>{% endif %}
-{% if numeric %}{{ numeric_sections(numeric, library) }}{% endif %}{% if dates %}{{ date_sections(dates, library) }}{% endif %}{% if categories %}{% if numeric %}{{ category_sections(categories, library, '07', 'as-category', 'As a category') }}{% else %}{{ category_sections(categories, library, category_number) }}{% endif %}{% endif %}
+{% if numeric %}{{ numeric_sections(numeric, library) }}{% endif %}{% if dates %}{{ date_sections(dates, library, d_over, d_timelines, d_grouped, d_deltas) }}{% endif %}{% if categories %}{% if numeric %}{{ category_sections(categories, library, cat_dim, 'as-category', 'As a category', cat_grouped, 'category-over-time') }}{% else %}{{ category_sections(categories, library, cat_dim, 'by-category', 'By category', cat_grouped, 'category-over-time') }}{% endif %}{% endif %}
 </main></div>
 <footer class="foot" aria-label="About Tabalyst"><div class="wrap"><div class="foot-in"><div><a class="brand" href="https://tabalyst.com/" target="_blank" rel="noopener noreferrer" aria-label="Tabalyst official website">Tabalyst<span class="ver">v{{ tabalyst_version }}</span></a><p>Local-first CSV and JSON profiling.</p></div><nav aria-label="Tabalyst links"><a href="https://tabalyst.com/" target="_blank" rel="noopener noreferrer">Official website <span aria-hidden="true">↗</span></a><a href="https://docs.tabalyst.com/" target="_blank" rel="noopener noreferrer">Documentation <span aria-hidden="true">↗</span></a><a href="https://github.com/loribel-labs/tabalyst" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a></nav></div><div class="foot-meta"><span>Tabalyst © 2026 Gregory Borelli · MPL-2.0 · Open source project by Loribel Labs</span><span>Insights generated locally</span></div></div></footer></div></div>
 <script>{{ report_js | safe }}</script>

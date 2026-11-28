@@ -217,24 +217,49 @@ records shared with it (`missing_matrix`). The other date columns of the dataset
 of the chart, unselected in the legend until the reader clicks them.
 
 When `date_stats` crossed the column with numeric columns (its `field`; the number is the
-`partner`), the page adds `03 / Numbers over time`: the `by_date` macro of 4.4 with the date
-fixed and the numeric columns as the choice, ranked the same way.
+`partner`), the page adds `Numbers over time` (`#by-date`): the `by_date` macro of 4.4 with
+the date fixed and the numeric columns as the choice, ranked the same way.
+
+When `grouped_temporal_distribution` (`grouped_periods`) crossed the column with category
+columns (its `field`; the category is the `partner`), `insights_grouped_time.grouped_time_views`
+adds `Over time by category` (`#grouped-time`, macro `by_grouped_time` of
+`templates/insights_grouped_time.html`): up to 6 category columns ranked by Cramér's V, a
+passive ECharts multi-series chart (lines or stacked bars, slider beyond 12 periods,
+`max_colored_categories` and draggable **Legend** box when needed), and one accessible
+`Period × Category` table per pair (up to `MAX_PERIODS` rows, 600).
+
+When `date_delta` crossed the column with another date column (as `first` or `second`,
+keeping the `first -> second` orientation of `second - first`), `insights_deltas.delta_views`
+adds `Elapsed durations` (`#date-deltas`): up to 6 pairs, summary metrics (compared count,
+negative/zero/positive shares, mean, median, range), an ECharts histogram (`DenseHistogram`
+or `BinnedHistogram` with log-counts toggle and `0`/mean/median marks), and per-pair
+accessible tables with quantiles and exclusions. Pairs with `compared == 0` or `min == max`
+render cleanly without division by zero, and any pair whose partner has `mask` or `hide`
+exposure is excluded.
 
 ### 4.6 Category column page
 
 A column that `category_stats` crossed with numeric columns (its `field`; the numeric column
-is the `partner`) adds `02 / By category`, built by `insights_categories.category_dashboard`
+is the `partner`) adds `By category`, built by `insights_categories.category_dashboard`
 and printed by the `by_category` macro of `templates/insights_numeric.html`, which the numeric
 page uses too (section 04) with the sides reversed: here the category is fixed and the
 numeric columns vary, ranked by the share of their variance the categories explain
 (`insights_numeric.dimension_views`). Categories are ordered by `natural_order`. A category
 column or a numeric column that masks or hides its values is never drawn.
 
+When `grouped_temporal_distribution` (`grouped_periods`) crossed the column with date
+columns (its `partner`; the date is the `field`), the page adds `Over time`
+(`#category-over-time`), sharing `by_grouped_time` and `insights_grouped_time.grouped_time_views`
+with the date page with the sides reversed: the date columns vary, ranked by Cramér's V.
+A category column with `grouped_periods` and no numeric `category_stats` pairs still renders
+`Over time`.
+
 A column can be both (a numeric column of few values, `memory_gb`): the page then has the
-numeric sections and `07 / As a category` (id `as-category`); after the sections of a date
-column the category view is numbered 03 or 04. Each block (numeric, date, category) sits in
-a `data-ins-scope` element with its data and `static/insights.js`, which reads and draws
-only inside its own block; the page loads the chart library once, before the blocks.
+numeric sections and `07 / As a category` (id `as-category`, followed by `08 / Over time` if
+`grouped_periods` exists); section numbers across date and category blocks increment
+sequentially and every section keeps a distinct `id`. Each block (numeric, date, category)
+sits in a `data-ins-scope` element with its data and `static/insights.js`, which reads and
+draws only inside its own block; the page loads the chart library once, before the blocks.
 
 ### 4.3 Shared parts
 

@@ -1,8 +1,10 @@
 {#- The time section of a Tabalyst Insights date column page. Every figure is in a table that reads without JavaScript. -#}
 {% from 'insights_timeline.html' import by_date with context %}
-{% macro date_sections(d, library) -%}
+{% from 'insights_grouped_time.html' import by_grouped_time with context %}
+{% macro date_sections(d, library, over_time_number='02', numbers_number='03', grouped_number='04', delta_number='05') -%}
 <div data-ins-scope data-colored="{{ colored }}">
-<section class="panel" id="over-time" aria-labelledby="over-time-h"><div class="phead"><div><p class="eyebrow">02 / Over time</p><h2 id="over-time-h">Records per {{ d.granularity }}</h2><p>How many dates of the column fall in each period. Counts are exact.</p></div></div><div class="pbody">
+{% if d.has_periods %}
+<section class="panel" id="over-time" aria-labelledby="over-time-h"><div class="phead"><div><p class="eyebrow">{{ over_time_number }} / Over time</p><h2 id="over-time-h">Records per {{ d.granularity }}</h2><p>How many dates of the column fall in each period. Counts are exact.</p></div></div><div class="pbody">
   <dl class="metrics">
     {% for label, value in d.facts %}<div class="metric"><dt>{{ label }}</dt><dd><span class="v">{{ value }}</span></dd></div>{% endfor %}
   </dl>
@@ -24,7 +26,44 @@
   <dl class="column-list">{% for label, value in rows %}<div class="column-line"><span>{{ label }}</span><b>{{ value }}</b></div>{% endfor %}</dl>
   {% endfor %}
 </div></section>
-{% if d.timelines %}{{ by_date(d.timelines, d.data.name, '03', 'date', library) }}{% endif %}
+{% else %}
+<script type="application/json" data-ins-data>{{ d.data | tojson }}</script>
+{% endif %}
+{% if d.timelines %}{{ by_date(d.timelines, d.data.name, numbers_number, 'date', library) }}{% endif %}
+{% if d.grouped_times %}{{ by_grouped_time(d.grouped_times, d.data.name, grouped_number, 'date', library, 'grouped-time', 'Over time by category') }}{% endif %}
+{% if d.deltas %}
+<section class="panel" id="date-deltas" aria-labelledby="date-deltas-h"><div class="phead"><div><p class="eyebrow">{{ delta_number }} / Elapsed durations</p><h2 id="date-deltas-h">Elapsed durations with {{ d.data.name }}</h2><p>Distribution of <code>second − first</code> over every comparable record.</p></div></div><div class="pbody">
+  <div class="toolbar chart-tools" data-delta-tools hidden>
+    <label>Pair <select data-delta-dim>{% for delta in d.deltas %}<option value="{{ loop.index0 }}">{{ delta.first }} → {{ delta.second }} ({{ delta.unit }})</option>{% endfor %}</select></label>
+    <button type="button" class="btn" data-delta-ylog aria-pressed="false">Log counts</button>
+    <span class="cat-stat-line" data-delta-stat>{% if d.deltas[0].estimated %}Exact counts · quantiles estimated{% else %}Exact distribution{% endif %}</span>
+  </div>
+  <dl class="metrics" data-delta-metrics>
+    {% for label, value, sub in d.deltas[0].facts %}<div class="metric"><dt>{{ label }}</dt><dd><span class="v">{{ value }}</span>{% if sub %}<span class="s">{{ sub }}</span>{% endif %}</dd></div>{% endfor %}
+  </dl>
+  <figure class="chart-fig" data-delta-fig {% if d.deltas[0].compared == 0 %}hidden{% endif %}>
+    <div class="chart" data-chart="date-delta" style="height:380px" role="img" aria-label="Elapsed durations distribution for {{ d.data.name }}. The tables below hold the same figures."></div>
+    <p class="chart-msg" data-msg role="status">This chart needs JavaScript and a network connection to load {{ library.name }}. The tables below hold the same figures.</p>
+  </figure>
+  <p class="muted sub" data-delta-empty {% if d.deltas[0].compared > 0 %}hidden{% endif %}>No comparable records were found for this pair.</p>
+  {% for delta in d.deltas %}
+  <details class="ins-more ins-cat-table">
+    <summary><code>{{ delta.first }}</code> → <code>{{ delta.second }}</code><span class="n">({{ delta.compared | count }} of {{ delta.records | count }} compared, {{ delta.unit }}{% if delta.estimated %}, quantiles estimated{% endif %})</span><span class="ins-more-desc">{% for label, value in delta.left_out %}{{ label }}: {{ value }}. {% endfor %}{% for note in delta.notes %}{{ note }} {% endfor %}</span></summary>
+    <dl class="metrics">
+      {% for label, value, sub in delta.facts %}<div class="metric"><dt>{{ label }}</dt><dd><span class="v">{{ value }}</span>{% if sub %}<span class="s">{{ sub }}</span>{% endif %}</dd></div>{% endfor %}
+    </dl>
+    {% if delta.quantiles %}<p class="ins-facts">{% for label, value in delta.quantiles %}<span class="chip">{{ label }} <b>{{ value }}</b></span>{% endfor %}{% if delta.estimated %} <span class="muted sub">estimated from the grid</span>{% endif %}</p>{% endif %}
+    {% if delta.rows %}
+    <div class="tscroll" tabindex="0" role="region" aria-label="Elapsed durations {{ delta.first }} to {{ delta.second }}" style="max-height:360px"><table class="dtable"><thead><tr><th scope="col" class="r"><div class="hc"><span class="ht">#</span></div></th>{% if delta.dense %}<th scope="col" class="r"><div class="hc"><span class="ht">Value ({{ delta.unit }})</span></div></th>{% else %}<th scope="col" class="r"><div class="hc"><span class="ht">From ({{ delta.unit }})</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">To (excluded)</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Width</span></div></th>{% endif %}<th scope="col" class="r"><div class="hc"><span class="ht">Count</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Share</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Cumulative</span></div></th></tr></thead><tbody>
+    {% for r in delta.rows %}<tr><td class="num">{{ r.index }}</td>{% if delta.dense %}<td class="num">{{ r.low }}</td>{% else %}<td class="num">{{ r.low }}</td><td class="num">{{ r.high }}</td><td class="num">{{ r.width }}</td>{% endif %}<td class="num">{{ r.count }}</td><td class="num">{{ r.share }}</td><td class="num">{{ r.cumulative }}</td></tr>{% endfor %}
+    </tbody></table></div>
+    {% else %}
+    <p class="muted sub">No comparable records were found for this pair.</p>
+    {% endif %}
+  </details>
+  {% endfor %}
+</div></section>
+{% endif %}
 <script>{{ insights_js | safe }}</script>
 </div>
 {%- endmacro %}

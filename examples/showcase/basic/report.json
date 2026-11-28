@@ -6509,7 +6509,7 @@
   },
   "analyses": {
     "mode": "auto",
-    "outcome": "ran",
+    "outcome": "reused",
     "deep": {
       "format": "tabalyst.scan.deep",
       "format_version": "0.2.0",
@@ -7669,21 +7669,21 @@
         ]
       },
       "run": {
-        "started_at": "2026-11-28T12:49:02.696071Z",
-        "duration_seconds": 0.003082,
+        "started_at": "2026-11-28T13:22:46.117967Z",
+        "duration_seconds": 0.000109,
         "timings": {
-          "reading": 0.00045,
-          "analysis": 6.7e-05,
-          "other": 0.002565
+          "reading": 0.0,
+          "analysis": 0.0,
+          "other": 0.000109
         },
         "workers": 1,
-        "peak_memory_bytes": 78696448,
-        "source_read": true,
-        "source_verified": true,
-        "records_read": 5,
-        "cells_read": 5,
-        "executed": 7,
-        "reused": 0,
+        "peak_memory_bytes": 78012416,
+        "source_read": false,
+        "source_verified": false,
+        "records_read": 0,
+        "cells_read": 0,
+        "executed": 0,
+        "reused": 7,
         "skipped": 0
       },
       "analyses": [
@@ -8153,12 +8153,12 @@
     }
   },
   "report": {
-    "generated_at": "2026-11-28T12:49:02.707599Z",
+    "generated_at": "2026-11-28T13:22:46.120968Z",
     "generator": {
       "name": "tabalyst",
       "version": "0.8.1"
     },
-    "processing_seconds": 0.0351,
+    "processing_seconds": 0.0282,
     "config": {
       "string_analysis": {
         "length_distribution_max_length": 50,

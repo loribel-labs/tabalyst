@@ -1,0 +1,45 @@
+{#- Grouped temporal counts (grouped_periods) on a Tabalyst Insights Date or Category page. Every figure is in a table that reads without JavaScript. -#}
+{% macro by_grouped_time(grouped_times, name, number, mode, library, ident='grouped-time', title='Over time by category') -%}
+<section class="panel" id="{{ ident }}" aria-labelledby="{{ ident }}-h"><div class="phead"><div><p class="eyebrow">{{ number }} / {{ title }}</p><h2 id="{{ ident }}-h">{% if mode == 'date' %}{{ name }} over time by category{% else %}{{ name }} over time{% endif %}</h2><p>{% if mode == 'date' %}Exact record counts per period and category.{% else %}Exact record counts of {{ name }} across each date column's periods.{% endif %} Association is measured by Cramér's V.</p></div></div><div class="pbody">
+  <div class="cat-controls gtime-controls" data-gtime-tools hidden>
+    <div class="cat-field cat-field-dim">
+      <label class="cat-label" for="{{ ident }}-dim">{% if mode == 'date' %}Group by{% else %}Date{% endif %}</label>
+      <div class="cat-select-wrap">
+        <select id="{{ ident }}-dim" data-gtime-dim>{% for g in grouped_times %}<option value="{{ loop.index0 }}">{{ g.display }}</option>{% endfor %}</select>
+        <svg class="cat-chevron" viewBox="0 0 14 14" aria-hidden="true"><path d="M3.5 5.25L7 8.75l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+    </div>
+    <div class="cat-field cat-field-measure">
+      <span class="cat-label">Display</span>
+      <div class="seg" role="group" aria-label="Display mode" data-gtime-mode>
+        <button type="button" data-mode="lines" aria-pressed="true">Lines</button>
+        <button type="button" data-mode="stacked" aria-pressed="false">Stacked</button>
+      </div>
+    </div>
+    <div class="cat-stat">
+      <span class="cat-stat-line" data-gtime-stat>{% if grouped_times[0].cramers_v != '-' %}Cramér's V <b>{{ grouped_times[0].corrected_v if grouped_times[0].corrected_v != '-' else grouped_times[0].cramers_v }}</b>{% if grouped_times[0].association_note %} ({{ grouped_times[0].association_note }}){% endif %}{% else %}Cramér's V <b>-</b>{% if grouped_times[0].association_note %} ({{ grouped_times[0].association_note }}){% endif %}{% endif %}</span>
+    </div>
+  </div>
+  <figure class="chart-fig" data-gtime-fig {% if grouped_times[0].counted == 0 %}hidden{% endif %}>
+    <div class="chart" data-chart="grouped-time" style="height:380px" role="img" aria-label="{% if mode == 'date' %}{{ name }} over time by category{% else %}{{ name }} over time{% endif %}. The tables below hold the same figures."></div>
+    <p class="chart-msg" data-msg role="status">This chart needs JavaScript and a network connection to load {{ library.name }}. The tables below hold the same figures.</p>
+  </figure>
+  <p class="muted sub" data-gtime-empty {% if grouped_times[0].counted > 0 %}hidden{% endif %}>No comparable records with both a date and a category.</p>
+  {% for g in grouped_times %}
+  <details class="ins-more ins-cat-table">
+    <summary><code>{{ g.display }}</code><span class="n">({{ g.total_periods | count }} periods, {{ g.categories | length }} categories)</span><span class="ins-more-desc">{{ g.counted | count }} of {{ g.rows | count }} rows placed ({{ g.granularity }}{% if g.first and g.last %}, {{ g.first }} to {{ g.last }}{% endif %}).{% if g.cramers_v != '-' %} Cramér's V {{ g.cramers_v }}{% if g.corrected_v != '-' %} ({{ g.corrected_v }} corrected){% endif %}{% if g.association_note %}, {{ g.association_note }}{% endif %}.{% elif g.association_note %} No score: {{ g.association_note }}.{% endif %}{% for label, value in g.left_out %} {{ label }}: {{ value }}.{% endfor %}</span></summary>
+    {% if g.categories %}
+    <p class="ins-facts">{% for cat in g.categories %}<span class="chip"><code>{{ cat.label }}</code> <b>{{ cat.total }} ({{ cat.share }})</b></span>{% endfor %}</p>
+    {% endif %}
+    {% if g.periods %}
+    <div class="tscroll" tabindex="0" role="region" aria-label="{{ g.display }}, counts per {{ g.granularity }}" style="max-height:360px"><table class="dtable"><thead><tr><th scope="col"><div class="hc"><span class="ht">Period</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Total</span></div></th>{% for cat in g.categories %}<th scope="col" class="r"><div class="hc"><span class="ht"><code>{{ cat.label }}</code></span></div></th>{% endfor %}</tr></thead><tbody>
+    {% for r in g.periods %}<tr><th scope="row">{{ r.period }}</th><td class="num">{{ r.total }}</td>{% for val in r.counts %}<td class="num">{{ val }}</td>{% endfor %}</tr>{% endfor %}
+    </tbody></table></div>
+    {% if g.more %}<p class="muted sub">{{ g.more | count }} more periods are in the report JSON.</p>{% endif %}
+    {% else %}
+    <p class="muted sub">No comparable records with both a date and a category.</p>
+    {% endif %}
+  </details>
+  {% endfor %}
+</div></section>
+{%- endmacro %}

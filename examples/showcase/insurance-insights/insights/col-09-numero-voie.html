@@ -1101,6 +1101,7 @@ h3.rcard-title,h4.rcard-title{font-family:var(--f-body)}
 .ins-cat-table .tscroll{margin-top:8px}
 .chart-tools .btn[aria-pressed="true"]{background:var(--s3);color:var(--text)}
 .cat-controls{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:12px 16px;margin:14px 0 14px;width:calc((100% - 16px) / 2);max-width:100%}
+.gtime-controls{width:100%;grid-template-columns:minmax(200px,320px) auto 1fr}
 .cat-controls[hidden]{display:none}
 .cat-field{display:flex;flex-direction:column;gap:6px;min-width:0}
 .cat-label{font-size:12.5px;color:var(--text-2)}
@@ -1128,11 +1129,18 @@ h3.rcard-title,h4.rcard-title{font-family:var(--f-body)}
 .switch-thumb{position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:999px;background:var(--text-3);transition:transform .15s,background .15s}
 .switch-btn[aria-pressed="true"] .switch-track{background:var(--accent);border-color:var(--accent)}
 .switch-btn[aria-pressed="true"] .switch-thumb{transform:translateX(16px);background:#FFFFFF}
-@media (max-width:900px){.ins-two{grid-template-columns:1fr}.cat-controls{width:100%}}
-@media (max-width:560px){.cat-controls{grid-template-columns:1fr}}
+@media (max-width:900px){.ins-two{grid-template-columns:1fr}.cat-controls{width:100%}.gtime-controls{grid-template-columns:minmax(0,1fr) auto}}
+@media (max-width:560px){.cat-controls,.gtime-controls{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
+
+
+
+
+
+
+
 
 
 
@@ -1584,9 +1592,13 @@ h3.rcard-title,h4.rcard-title{font-family:var(--f-body)}
     if (!el) return null;
     const section = el.closest('section') || el.parentElement;
     section.querySelectorAll('[data-msg]').forEach((m) => { m.hidden = true; });
-    section.querySelectorAll('[data-hist-tools],[data-cat-tools],[data-time-tools]').forEach((t) => { t.hidden = false; });
+    section.querySelectorAll('[data-hist-tools],[data-cat-tools],[data-time-tools],[data-gtime-tools],[data-delta-tools]').forEach((t) => { t.hidden = false; });
     const entry = { el, build, chart: window.echarts.init(el, null, { renderer: 'svg' }) };
-    entry.draw = () => entry.chart.setOption(entry.build(palette()), true);
+    entry.draw = () => {
+      const option = entry.build(palette());
+      if (option) entry.chart.setOption(option, true);
+      else entry.chart.clear();
+    };
     entry.draw();
     entries.push(entry);
     return entry;
@@ -1907,10 +1919,10 @@ h3.rcard-title,h4.rcard-title{font-family:var(--f-body)}
     redraw(dist);
   };
   // The legend of many categories: a box the Legend button opens, which the reader can
-  // move by its handle. Its entries act as those of the chart legend.
+  // move by its handle. Shared by category distribution and grouped temporal series.
   let legendBox = null;
-  const makeLegendBox = (entry) => {
-    const figure = entry.el.closest('figure') || entry.el.parentElement;
+  const createLegendBox = (el, handlers) => {
+    const figure = el.closest('figure') || el.parentElement;
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'btn ins-legend-btn';
@@ -1924,12 +1936,12 @@ h3.rcard-title,h4.rcard-title{font-family:var(--f-body)}
     box.innerHTML = '<div class="fm-handle" data-legend-handle>Legend<button type="button" class="ins-legend-x" aria-label="Close the legend">×</button></div><ul></ul><p class="ins-legend-hint">Hover to highlight, click to hide or show.</p>';
     figure.append(button, box);
     const list = box.querySelector('ul');
-    const place = () => { button.style.top = (entry.el.offsetTop + 4) + 'px'; };
+    const place = () => { button.style.top = (el.offsetTop + 4) + 'px'; };
     const open = (shown) => {
       box.hidden = !shown;
       button.setAttribute('aria-expanded', String(shown));
       if (shown && !box.style.left) {
-        box.style.top = (entry.el.offsetTop + 40) + 'px';
+        box.style.top = (el.offsetTop + 40) + 'px';
         box.style.left = Math.max(0, figure.clientWidth - box.offsetWidth - 8) + 'px';
       }
     };
@@ -1962,20 +1974,25 @@ h3.rcard-title,h4.rcard-title{font-family:var(--f-body)}
           const item = document.createElement('li');
           const b = document.createElement('button');
           b.type = 'button';
-          b.setAttribute('aria-pressed', String(!cat.hidden.has(g.label)));
+          b.setAttribute('aria-pressed', String(!handlers.isHidden(g.label)));
           const swatch = document.createElement('span');
           swatch.className = 'sw';
           swatch.style.background = colorOf.get(g.label);
           b.append(swatch, document.createTextNode(g.label));
-          b.addEventListener('mouseenter', () => spotlight(g.label));
-          b.addEventListener('mouseleave', () => spotlight(null));
-          b.addEventListener('click', () => toggle(g.label));
+          b.addEventListener('mouseenter', () => handlers.onHover(g.label));
+          b.addEventListener('mouseleave', () => handlers.onHover(null));
+          b.addEventListener('click', () => handlers.onToggle(g.label));
           item.append(b);
           list.append(item);
         });
       },
     };
   };
+  const makeLegendBox = (entry) => createLegendBox(entry.el, {
+    isHidden: (label) => cat.hidden.has(label),
+    onHover: spotlight,
+    onToggle: toggle,
+  });
   if (D.dimensions && D.dimensions.length) {
     bar = mount('[data-chart="cat-bar"]', catBar);
     const distEl = scope.querySelector('[data-chart="cat-dist"]');
@@ -2126,6 +2143,229 @@ h3.rcard-title,h4.rcard-title{font-family:var(--f-body)}
         timeEntry.draw();
         timeEntry.chart.dispatchAction({ type: 'dataZoom', startValue: first, endValue: last });
       });
+    }
+  }
+
+  // --- Over time by category (grouped_periods) ------------------------------------------
+  if (D.grouped_times && D.grouped_times.length) {
+    const gtime = { idx: 0, mode: 'lines', hidden: new Set() };
+    const gEntry = () => D.grouped_times[gtime.idx];
+    const gtimeSeriesInfo = (g, c) => {
+      const named = g.series.filter((s) => s.kind === 'value');
+      const other = g.series.filter((s) => s.kind !== 'value');
+      const topLabels = new Set(named.slice().sort((a, b) => b.total - a.total).slice(0, COLORED).map((s) => s.label));
+      const keptNamed = named.filter((s) => topLabels.has(s.label));
+      const shown = [...keptNamed, ...other];
+      const rankedNamed = keptNamed.slice().sort((a, b) => b.total - a.total);
+      const colors = shades(c);
+      const colorOf = new Map(rankedNamed.map((s, i) => [s.label, colors[i % colors.length]]));
+      other.forEach((s) => colorOf.set(s.label, c.faint));
+      return { shown, colorOf };
+    };
+    const gtimeFig = scope.querySelector('[data-gtime-fig]');
+    const gtimeEmpty = scope.querySelector('[data-gtime-empty]');
+    const gtimeEl = scope.querySelector('[data-chart="grouped-time"]');
+    const gtimeLegend = gtimeEl ? createLegendBox(gtimeEl, {
+      isHidden: (label) => gtime.hidden.has(label),
+      onHover: (label) => {
+        if (!gtimeEntry) return;
+        gtimeEntry.chart.dispatchAction({ type: 'downplay' });
+        if (label != null && !gtime.hidden.has(label)) gtimeEntry.chart.dispatchAction({ type: 'highlight', seriesName: label });
+      },
+      onToggle: (label) => {
+        if (gtime.hidden.has(label)) gtime.hidden.delete(label);
+        else gtime.hidden.add(label);
+        redraw(gtimeEntry);
+      },
+    }) : null;
+    const syncGtimeStat = (g) => {
+      const statEl = scope.querySelector('[data-gtime-stat]');
+      if (!statEl) return;
+      const v = g.corrected_v != null ? g.corrected_v : g.cramers_v;
+      statEl.textContent = 'Cramér\'s V ';
+      const b = document.createElement('b');
+      b.textContent = v == null ? '-' : Number(v).toFixed(3);
+      statEl.appendChild(b);
+      if (g.association_note) statEl.appendChild(document.createTextNode(' (' + g.association_note + ')'));
+    };
+    let gtimeEntry = null;
+    const gtimeOption = (c) => {
+      const g = gEntry();
+      syncGtimeStat(g);
+      const empty = !g.counted || !g.periods.length;
+      if (gtimeFig) gtimeFig.hidden = empty;
+      if (gtimeEmpty) gtimeEmpty.hidden = !empty;
+      if (empty) return null;
+      const { shown, colorOf } = gtimeSeriesInfo(g, c);
+      const fits = legendFits(gtimeEntry ? gtimeEntry.el : gtimeEl, shown.map((s) => s.label), c);
+      if (gtimeEntry) gtimeEntry.fits = fits;
+      if (gtimeLegend) gtimeLegend.fill(shown, colorOf, fits);
+      const stacked = gtime.mode === 'stacked';
+      const long = g.periods.length > 12;
+      return {
+        ...base(c),
+        grid: { left: 56, right: 20, top: fits ? 40 : 16, bottom: long ? 72 : 48 },
+        tooltip: { ...base(c).tooltip, trigger: 'axis', axisPointer: { type: stacked ? 'shadow' : 'line' }, formatter: (items) => {
+          if (!items || !items.length) return '';
+          const idx = items[0].dataIndex;
+          const head = '<b>' + g.periods[idx] + '</b> · Total ' + fmt(g.totals[idx]);
+          const lines = items.map((item) => item.marker + item.seriesName + ': <b>' + fmt(item.value) + '</b>');
+          return [head, ...lines].join('<br>');
+        } },
+        legend: { show: fits, top: 4, textStyle: { color: c.text2 }, selected: Object.fromEntries(shown.map((s) => [s.label, !gtime.hidden.has(s.label)])) },
+        dataZoom: long ? zoom() : [],
+        xAxis: { type: 'category', data: g.periods, axisLabel: { ...axisText(c), hideOverlap: true }, axisLine: { lineStyle: { color: c.strong } } },
+        yAxis: valueAxis(c, false),
+        series: shown.map((s) => (stacked
+          ? { name: s.label, type: 'bar', stack: 'total', emphasis: { focus: 'series' }, itemStyle: { color: colorOf.get(s.label) }, data: s.counts }
+          : { name: s.label, type: 'line', smooth: false, symbol: g.periods.length <= 24 ? 'circle' : 'none', symbolSize: 5, emphasis: { focus: 'series' }, lineStyle: { width: 2, color: colorOf.get(s.label) }, itemStyle: { color: colorOf.get(s.label) }, data: s.counts })),
+      };
+    };
+    gtimeEntry = mount('[data-chart="grouped-time"]', gtimeOption);
+    if (gtimeEntry) {
+      gtimeEntry.refit = () => {
+        const g = gEntry();
+        if (!g || !g.counted || !g.periods.length) return false;
+        const { shown } = gtimeSeriesInfo(g, palette());
+        return legendFits(gtimeEntry.el, shown.map((s) => s.label), palette()) !== gtimeEntry.fits;
+      };
+      gtimeEntry.chart.on('legendselectchanged', (p) => {
+        gtime.hidden = new Set(Object.keys(p.selected).filter((name) => !p.selected[name]));
+        const { shown, colorOf } = gtimeSeriesInfo(gEntry(), palette());
+        if (gtimeLegend) gtimeLegend.fill(shown, colorOf, gtimeEntry.fits);
+      });
+      const dimSelect = scope.querySelector('[data-gtime-dim]');
+      if (dimSelect) dimSelect.addEventListener('change', (e) => {
+        const wasHidden = gtimeFig && gtimeFig.hidden;
+        gtime.idx = Number(e.target.value);
+        gtime.hidden = new Set();
+        gtimeEntry.draw();
+        if (wasHidden && gtimeFig && !gtimeFig.hidden) { gtimeEntry.chart.resize(); gtimeEntry.draw(); }
+      });
+      const modeGroup = scope.querySelector('[data-gtime-mode]');
+      if (modeGroup) modeGroup.querySelectorAll('button[data-mode]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          gtime.mode = btn.dataset.mode;
+          modeGroup.querySelectorAll('button[data-mode]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+          redraw(gtimeEntry);
+        });
+      });
+    }
+  }
+
+  // --- Elapsed durations (date_delta) ---------------------------------------------------
+  if (D.deltas && D.deltas.length) {
+    const deltaState = { idx: 0, ylog: false };
+    const dEntry = () => D.deltas[deltaState.idx];
+    const deltaFig = scope.querySelector('[data-delta-fig]');
+    const deltaEmpty = scope.querySelector('[data-delta-empty]');
+    const syncDeltaMeta = (d) => {
+      say('[data-delta-stat]', d.estimated ? 'Exact counts · quantiles estimated' : 'Exact distribution');
+      const metricsEl = scope.querySelector('[data-delta-metrics]');
+      if (metricsEl && Array.isArray(d.facts)) {
+        metricsEl.innerHTML = '';
+        d.facts.forEach(([label, value, sub]) => {
+          const box = document.createElement('div');
+          box.className = 'metric';
+          const dt = document.createElement('dt');
+          dt.textContent = label;
+          const dd = document.createElement('dd');
+          const span = document.createElement('span');
+          span.className = 'v';
+          span.textContent = value;
+          dd.appendChild(span);
+          if (sub) {
+            const subSpan = document.createElement('span');
+            subSpan.className = 's';
+            subSpan.textContent = sub;
+            dd.appendChild(subSpan);
+          }
+          box.append(dt, dd);
+          metricsEl.appendChild(box);
+        });
+      }
+      const empty = !d.compared || !d.bins.length;
+      if (deltaFig) deltaFig.hidden = empty;
+      if (deltaEmpty) deltaEmpty.hidden = !empty;
+    };
+    const deltaOption = (c) => {
+      const d = dEntry();
+      syncDeltaMeta(d);
+      if (!d.compared || !d.bins.length) return null;
+      const bins = d.bins;
+      const m = d.marks || {};
+      const plotBins = d.dense
+        ? bins.map((b) => [b[0] - 0.5, b[0] + 0.5, b[2], b[3], b[4], b[0]])
+        : bins.map((b) => [b[0], b[1], b[2], b[3], b[4], b[0]]);
+      const colorFor = (b) => {
+        if (d.dense) return b[5] < 0 ? c.h : b[5] === 0 ? c.e : c.a;
+        return b[1] <= 0 ? c.h : b[0] >= 0 ? c.a : c.e;
+      };
+      let lo = d.dense ? (m.min != null ? m.min : bins[0][0]) - 0.5 : (m.min != null ? m.min : bins[0][0]);
+      let hi = d.dense ? (m.max != null ? m.max : bins[bins.length - 1][0]) + 0.5 : (m.max != null ? m.max : bins[bins.length - 1][1]);
+      if (lo === hi) { lo -= 0.5; hi += 0.5; }
+      const long = bins.length > 20;
+      const lines = [];
+      const addLine = (x, color, type) => { if (x != null) lines.push({ xAxis: x, lineStyle: { color, width: 1.5, type }, label: { show: false } }); };
+      if (lo < 0 && hi > 0) addLine(0, c.faint, 'dotted');
+      addLine(m.median, c.c, 'solid');
+      addLine(m.mean, c.b, 'dashed');
+      const legendData = ['Records'];
+      const extraSeries = [];
+      if (m.median != null) {
+        const label = 'Median ' + compact(m.median);
+        legendData.push(label);
+        extraSeries.push({ name: label, type: 'line', data: [], silent: true, lineStyle: { color: c.c, width: 1.5, type: 'solid' }, itemStyle: { color: c.c }, symbol: 'none' });
+      }
+      if (m.mean != null) {
+        const label = 'Mean ' + compact(m.mean);
+        legendData.push(label);
+        extraSeries.push({ name: label, type: 'line', data: [], silent: true, lineStyle: { color: c.b, width: 1.5, type: 'dashed' }, itemStyle: { color: c.b }, symbol: 'none' });
+      }
+      return {
+        ...base(c),
+        grid: { left: 64, right: 24, top: 40, bottom: long ? 84 : 48 },
+        legend: { top: 4, textStyle: { color: c.text2 }, data: legendData },
+        tooltip: { ...base(c).tooltip, trigger: 'item', formatter: (p) => {
+          if (p.seriesType !== 'custom') return '';
+          const [from, to, count, sharePct, cumPct, rawVal] = p.value;
+          const head = d.dense ? fmt(rawVal, 0) + ' ' + d.unit : '[' + fmt(from, 2) + ', ' + fmt(to, 2) + ') ' + d.unit;
+          return head + '<br>' + fmt(count) + ' records (' + sharePct + '%)<br>Cumulative ' + cumPct + '%';
+        } },
+        dataZoom: long ? zoom() : [],
+        xAxis: { type: 'value', min: lo, max: hi, name: d.unit, nameLocation: 'middle', nameGap: 24, nameTextStyle: { color: c.faint, fontSize: 10 }, axisLabel: { ...axisText(c), formatter: compact, hideOverlap: true }, axisLine: { lineStyle: { color: c.strong } } },
+        yAxis: { type: deltaState.ylog ? 'log' : 'value', min: deltaState.ylog ? 1 : 0, name: 'Records', nameTextStyle: { color: c.faint }, axisLabel: { ...axisText(c), formatter: compact }, splitLine: { lineStyle: { color: c.line } } },
+        series: [
+          {
+            name: 'Records', type: 'custom', encode: { x: [0, 1], y: 2 },
+            data: plotBins.map((row) => ({ value: row, itemStyle: { color: colorFor(row) } })),
+            renderItem: (params, api) => {
+              const floor = deltaState.ylog ? 0.8 : 0;
+              const a = api.coord([api.value(0), Math.max(api.value(2), floor)]);
+              const b = api.coord([api.value(1), floor]);
+              const gap = b[0] - a[0] > 5 ? 1 : 0;
+              return { type: 'rect', shape: { x: a[0] + gap, y: a[1], width: Math.max(1, b[0] - a[0] - 2 * gap), height: Math.max(0, b[1] - a[1]) }, style: { fill: api.visual('color'), opacity: 0.9 } };
+            },
+          },
+          {
+            name: 'Marks', type: 'line', data: [], silent: true,
+            markArea: m.q1 != null && m.q3 != null && m.q1 !== m.q3 ? { silent: true, itemStyle: { color: c.text, opacity: 0.06 }, data: [[{ xAxis: m.q1 }, { xAxis: m.q3 }]] } : undefined,
+            markLine: lines.length ? { silent: true, symbol: 'none', data: lines } : undefined,
+          },
+          ...extraSeries,
+        ],
+      };
+    };
+    const deltaEntry = mount('[data-chart="date-delta"]', deltaOption);
+    if (deltaEntry) {
+      const dimSelect = scope.querySelector('[data-delta-dim]');
+      if (dimSelect) dimSelect.addEventListener('change', (e) => {
+        const wasHidden = deltaFig && deltaFig.hidden;
+        deltaState.idx = Number(e.target.value);
+        deltaEntry.draw();
+        if (wasHidden && deltaFig && !deltaFig.hidden) { deltaEntry.chart.resize(); deltaEntry.draw(); }
+      });
+      pressToggle('[data-delta-ylog]', deltaState, 'ylog', () => deltaEntry.draw());
     }
   }
 

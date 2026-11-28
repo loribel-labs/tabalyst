@@ -339,6 +339,7 @@ MACRO_TEMPLATES = (
     "insights_dates.html",
     "insights_categories.html",
     "insights_timeline.html",
+    "insights_grouped_time.html",
 )
 
 

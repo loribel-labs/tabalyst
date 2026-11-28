@@ -6091,10 +6091,10 @@ max), `date_delta_grid:<where>` (`bins * GRID_BIN_BYTES`), `result:...`, and `re
 
 **Format and Report.** Adds `DateDeltaResult` (`kind: "date_delta"`) to `AnalysisOutput` (`tabalyst.scan.deep` revision
 `7`, `tabalyst.report` revision `10`). `report_labels.py` and `report_deep.py` summarize it in the Second pass panel
-(median, range, negative count, and `; quantiles estimated` on the grid fallback).
+(median, range, negative count, and `; quantiles estimated` on the grid fallback). `tabalyst insights` renders it on
+Date column pages as **Elapsed durations** (`insights_deltas.py`, `templates/insights_dates.html`).
 
-**Left out.** Grouping deltas by category, comparing dates of different `temporal_kind`, business-day calendars, and
-dedicated Insights visual charts (deferred to Lot 4).
+**Left out.** Grouping deltas by category, comparing dates of different `temporal_kind`, and business-day calendars.
 
 ### 20.47 Dates over time by category
 
@@ -6142,10 +6142,11 @@ capped by `distinct`). Shares `COST_MODEL_VERSION` `24`.
 
 **Format and Report.** Adds `GroupedPeriodCounts` (`kind: "grouped_periods"`) to `AnalysisOutput` (`tabalyst.scan.deep`
 revision `7`, `tabalyst.report` revision `10`). `report_labels.py` and `report_deep.py` summarize period span, active
-named categories and Cramér's V (or undefined reason) in the Second pass panel.
+named categories and Cramér's V (or undefined reason) in the Second pass panel. `tabalyst insights` renders it on Date
+(**Over time by category**) and Category (**Over time**) column pages (`insights_grouped_time.py`,
+`templates/insights_grouped_time.html`).
 
-**Left out.** `time`-only columns, quantiles/histograms per period and category, and ECharts/table rendering on Insights
-Date and Category pages (deferred to Lot 4).
+**Left out.** `time`-only columns and quantiles/histograms per period and category.
 
 ## 21. Original value domain (O32)
 
