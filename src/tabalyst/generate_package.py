@@ -365,7 +365,12 @@ def _manifest(path: Path) -> dict[str, object]:
     version = root["package_version"]
     if not isinstance(version, str) or not re.fullmatch(r"(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)", version):
         _fail("PACKAGE_SCHEMA", path, "package_version must be SemVer")
-    defaults = _mapping(root["defaults"], path, {"rows", "seed", "as_of_date"}, set())
+    # The period keys are accepted here and resolved once by the service
+    # (resolve_generation_period), so that a single function holds rules 2 to 4 of
+    # the period contract and every surface fails with the same message.
+    defaults = _mapping(root["defaults"], path,
+                        {"rows", "seed", "as_of_date", "year", "start_date", "end_date"},
+                        set())
     if "rows" in defaults and (type(defaults["rows"]) is not int or not 1 <= defaults["rows"] <= MAX_ROWS):
         _fail("PACKAGE_SCHEMA", path, "defaults.rows is out of range")
     if "seed" in defaults and type(defaults["seed"]) is not int:

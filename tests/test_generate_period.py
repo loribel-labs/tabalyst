@@ -28,10 +28,11 @@ from generate_package_fixture import write_columns_package
 from typer.testing import CliRunner
 
 from tabalyst.cli.app import app
+from tabalyst.errors import ConfigurationError
 from tabalyst.generate_insurance import BRANCHES
 from tabalyst.generate_service import build_generate_plan, generate_datasets
 
-ENABLED_LOTS: set[str] = {"0"}
+ENABLED_LOTS: set[str] = {"0", "1"}
 
 CONTRACT = Path(__file__).resolve().parents[1] / "docs" / "dev" / "generate" / "period.md"
 
@@ -77,6 +78,21 @@ datasets:
         type: date
         period_role: anchor
         generate: {{kind: date, min: '2019-01-01', max: '2024-12-31'}}
+"""
+
+# Contract 2.1: the same surface as PERIOD_DEFAULTS_PACKAGE without the declarative
+# declarations of contract 5, which belong to lot 2. It proves that the period of a
+# package's defaults crosses every key filter and reaches the resolved plan.
+PERIOD_DEFAULTS_ONLY_PACKAGE = """
+id: period-surface
+defaults: {{rows: 20, seed: 3, start_date: '{start}', end_date: '{end}'}}
+datasets:
+  - id: events
+    rows: 20
+    columns:
+      - name: event_id
+        type: string
+        generate: {{kind: sequence, prefix: 'E-', width: 5}}
 """
 
 F = TypeVar("F", bound=Callable[..., object])
@@ -189,10 +205,90 @@ def test_reference_date_still_comes_from_the_package_without_a_period() -> None:
 
 
 @contract("1")
-def test_year_is_a_shorthand_for_the_whole_calendar_year(tmp_path: Path) -> None:
-    """Contract 2: --year YYYY means 1 January to 31 December of that year."""
-    out = _generate("ecommerce", tmp_path, "--rows", "200", "--year", "2024")
-    assert _years(_rows(out / "ecommerce-orders.csv"), "order_date") == {2024}
+def test_year_resolves_to_the_bounds_of_the_calendar_year() -> None:
+    """Contract 2: --year YYYY is a shorthand for 1 January to 31 December.
+
+    Asserted on the resolved plan, which is where lot 1 acts; the dates written in
+    the file are the period guarantee of contract 4, checked by lot 2.
+    """
+    plan = build_generate_plan(example="ecommerce", rows=10, validate_only=True,
+                               year=2024)
+    assert plan.period is not None
+    assert (plan.period.start_date, plan.period.end_date) == ("2024-01-01", "2024-12-31")
+
+
+@contract("1")
+def test_a_period_from_the_package_defaults_reaches_the_plan(tmp_path: Path) -> None:
+    """Contract 2.1: the defaults of a package are the third input surface.
+
+    The reference date is asserted too: it is derived from the period by rule 5, so
+    the period cannot have been dropped by one of the key filters on the way.
+    """
+    source = write_columns_package(tmp_path, PERIOD_DEFAULTS_ONLY_PACKAGE.format(
+        start="2021-02-01", end="2021-04-30"))
+    plan = build_generate_plan(source, validate_only=True)
+    assert plan.period is not None
+    assert (plan.period.start_date, plan.period.end_date) == ("2021-02-01", "2021-04-30")
+    assert plan.as_of_date == "2021-04-30"
+
+
+@contract("1")
+def test_the_command_line_period_wins_over_the_package_defaults(tmp_path: Path) -> None:
+    """Contract 2.1: a package states the period of the data it ships, not an order."""
+    source = write_columns_package(tmp_path, PERIOD_DEFAULTS_ONLY_PACKAGE.format(
+        start="2021-02-01", end="2021-04-30"))
+    plan = build_generate_plan(source, validate_only=True, year=2023)
+    assert plan.period is not None
+    assert (plan.period.start_date, plan.period.end_date) == ("2023-01-01", "2023-12-31")
+
+
+@contract("1")
+@pytest.mark.parametrize("override", [{}, {"year": 2024}])
+def test_a_broken_period_in_the_package_defaults_names_the_package(
+    override: dict[str, int], tmp_path: Path,
+) -> None:
+    """Contract 3: a package's own period declaration fails with PACKAGE_PERIOD.
+
+    Checked with and without a command-line period: a malformed declaration in a
+    shipped package must not go unnoticed because an option happened to override it.
+    """
+    source = write_columns_package(tmp_path, PERIOD_DEFAULTS_ONLY_PACKAGE.format(
+        start="2021-04-30", end="2021-02-01"))
+    with pytest.raises(ConfigurationError, match="PACKAGE_PERIOD"):
+        build_generate_plan(source, validate_only=True, **override)
+
+
+@contract("1")
+def test_a_package_bound_with_a_time_part_is_refused(tmp_path: Path) -> None:
+    """Contract 2: a bound is a calendar day, so a YAML timestamp is not one.
+
+    An unquoted date in YAML arrives as ``date`` and is accepted; the same line with
+    a time arrives as ``datetime``, a subclass of it, and must still be refused.
+    """
+    source = write_columns_package(tmp_path, PERIOD_DEFAULTS_ONLY_PACKAGE.format(
+        start="2021-02-01", end="2021-04-30"))
+    manifest_path = source / "dataset.yaml"
+    manifest = yaml.safe_load(manifest_path.read_text(encoding="utf-8"))
+    manifest["defaults"]["start_date"] = datetime(2021, 2, 1, 10, 0)  # noqa: DTZ001
+    manifest_path.write_text(
+        yaml.safe_dump(manifest, sort_keys=False, allow_unicode=True), encoding="utf-8")
+    with pytest.raises(ConfigurationError, match="PACKAGE_PERIOD"):
+        build_generate_plan(source, validate_only=True)
+
+
+@contract("1")
+def test_an_unquoted_package_bound_is_read_as_a_day(tmp_path: Path) -> None:
+    """Contract 2.1: YAML turns an unquoted bound into a date, which is still a day."""
+    source = write_columns_package(tmp_path, PERIOD_DEFAULTS_ONLY_PACKAGE.format(
+        start="2021-02-01", end="2021-04-30"))
+    manifest_path = source / "dataset.yaml"
+    manifest = yaml.safe_load(manifest_path.read_text(encoding="utf-8"))
+    manifest["defaults"]["start_date"] = date(2021, 2, 1)
+    manifest_path.write_text(
+        yaml.safe_dump(manifest, sort_keys=False, allow_unicode=True), encoding="utf-8")
+    plan = build_generate_plan(source, validate_only=True)
+    assert plan.period is not None
+    assert plan.period.start_date == "2021-02-01"
 
 
 @contract("1")
@@ -229,12 +325,12 @@ def test_the_end_of_the_period_cannot_precede_its_start(tmp_path: Path) -> None:
 
 
 @contract("1")
-def test_a_single_day_is_a_valid_period(tmp_path: Path) -> None:
+def test_a_single_day_is_accepted_as_a_period() -> None:
     """Contract 3 rule 4: the bounds are inclusive, so start == end is one day."""
-    out = _generate("ecommerce", tmp_path, "--rows", "50",
-                    "--start-date", "2024-06-10", "--end-date", "2024-06-10")
-    dates = {row["order_date"] for row in _rows(out / "ecommerce-orders.csv")}
-    assert dates == {"2024-06-10"}
+    plan = build_generate_plan(example="ecommerce", rows=10, validate_only=True,
+                               start_date="2024-06-10", end_date="2024-06-10")
+    assert plan.period is not None
+    assert plan.period.start_date == plan.period.end_date == "2024-06-10"
 
 
 @contract("1")
@@ -286,6 +382,22 @@ def test_a_package_can_declare_a_period_in_its_defaults(tmp_path: Path) -> None:
 
 
 @contract("2")
+def test_year_is_a_shorthand_for_the_whole_calendar_year(tmp_path: Path) -> None:
+    """Contract 2 and 4: --year YYYY means 1 January to 31 December of that year."""
+    out = _generate("ecommerce", tmp_path, "--rows", "200", "--year", "2024")
+    assert _years(_rows(out / "ecommerce-orders.csv"), "order_date") == {2024}
+
+
+@contract("2")
+def test_a_single_day_period_writes_a_single_day(tmp_path: Path) -> None:
+    """Contract 3 rule 4 and 4: one day of bounds gives one day of main dates."""
+    out = _generate("ecommerce", tmp_path, "--rows", "50",
+                    "--start-date", "2024-06-10", "--end-date", "2024-06-10")
+    dates = {row["order_date"] for row in _rows(out / "ecommerce-orders.csv")}
+    assert dates == {"2024-06-10"}
+
+
+@contract("2")
 @pytest.mark.parametrize(("example", "dataset"), [
     ("ecommerce", "ecommerce-orders"),
     ("crm", "crm-contacts"),
@@ -309,6 +421,10 @@ def test_dependent_dates_may_leave_the_period(tmp_path: Path) -> None:
     out = _generate("ecommerce", tmp_path, "--rows", "2000",
                     "--start-date", "2023-01-01", "--end-date", "2023-12-31")
     rows = _rows(out / "ecommerce-orders.csv")
+    # The guarantee first: without it the rest of this test would pass on the native
+    # window, where 2024 deliveries exist whether the period was honored or not.
+    for row in rows:
+        assert date.fromisoformat(row["order_date"]).year == 2023
     delivered = [row for row in rows if row["delivery_date"]]
     assert delivered, "the period must still produce delivered orders"
     assert any(date.fromisoformat(row["delivery_date"]).year == 2024
@@ -321,7 +437,12 @@ def test_the_row_count_is_respected_on_a_short_period(tmp_path: Path) -> None:
     """Contract 3 rule 6: a period never silently shortens the file."""
     out = _generate("ecommerce", tmp_path, "--rows", "5000",
                     "--start-date", "2024-11-01", "--end-date", "2024-11-30")
-    assert len(_rows(out / "ecommerce-orders.csv")) == 5000
+    rows = _rows(out / "ecommerce-orders.csv")
+    assert len(rows) == 5000
+    # The count alone would hold on the native window, so the period is checked too:
+    # the point of the rule is a full file *inside* a period too short for it.
+    for row in rows:
+        assert date(2024, 11, 1) <= date.fromisoformat(row["order_date"]) <= date(2024, 11, 30)
 
 
 @contract("2")
@@ -331,6 +452,9 @@ def test_monthly_seasonality_survives_a_period(tmp_path: Path) -> None:
     rows = _rows(out / "ecommerce-orders.csv")
     amounts: dict[int, list[float]] = {}
     for row in rows:
+        # The seasonality must hold *in the requested year*: without this the native
+        # window would satisfy the December-over-February check on its own.
+        assert date.fromisoformat(row["order_date"]).year == 2023
         month = date.fromisoformat(row["order_date"]).month
         if row["order_amount"]:
             amounts.setdefault(month, []).append(float(row["order_amount"]))

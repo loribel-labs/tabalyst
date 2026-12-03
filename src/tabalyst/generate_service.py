@@ -16,7 +16,7 @@ from collections import Counter
 from collections.abc import Callable
 from contextlib import ExitStack
 from dataclasses import dataclass, field, replace
-from datetime import date
+from datetime import MAXYEAR, MINYEAR, date
 from functools import partial
 from importlib.resources import files
 from pathlib import Path
@@ -127,6 +127,101 @@ TRUTH_ARTIFACTS = (("truth", "csv"), ("rules", "json"), ("metrics", "json"),
 
 
 @dataclass(frozen=True)
+class GenerationPeriod:
+    """The closed interval a dataset's main business event belongs to.
+
+    Both bounds are inclusive ISO dates, so ``start_date == end_date`` is a valid
+    one-day period (period contract 3 rule 4).
+    """
+
+    start_date: str
+    end_date: str
+
+
+def _period_date(value: object, option: str, code: str) -> str:
+    """One period bound as an ISO date, or a period error naming the option it came from.
+
+    A plain ``date`` is accepted because YAML turns an unquoted ``2024-06-01`` in a
+    package's ``defaults`` into one, and the bound is the same day either way. The
+    type is checked exactly: ``datetime`` is a subclass of ``date``, and its
+    ``isoformat`` carries a time part, which is not a bound this contract knows.
+    """
+    if type(value) is date:
+        return value.isoformat()
+    try:
+        if not isinstance(value, str) or date.fromisoformat(value).isoformat() != value:
+            raise ValueError
+    except (TypeError, ValueError) as exc:
+        raise ConfigurationError(f"{code}: {option} must be YYYY-MM-DD.") from exc
+    return value
+
+
+def resolve_generation_period(
+    *, year: object = None, start_date: object = None, end_date: object = None,
+    code: str = "GENERATION_PERIOD", where: str = "",
+) -> GenerationPeriod | None:
+    """Resolve one input surface's period options, or None when it carries none.
+
+    ``year`` is expanded into a pair of bounds before any other check, so every rule
+    below and every message speaks about the bounds alone (period contract 2). ``code``
+    and ``where`` name the surface: ``GENERATION_PERIOD`` for the command line and the
+    Python API, ``PACKAGE_PERIOD`` for the ``defaults`` of a package (contract 3).
+
+    Raises ConfigurationError on rules 2 (``year`` excludes the explicit bounds),
+    3 (both bounds or none) and 4 (``end_date >= start_date``).
+    """
+    label = f" in {where}" if where else ""
+    if year is not None:
+        if start_date is not None or end_date is not None:
+            raise ConfigurationError(
+                f"{code}: year cannot be combined with start_date or end_date{label}.")
+        # The calendar range of date itself, so the shorthand refuses exactly what a
+        # pair of explicit bounds would refuse, and no narrower rule is invented here.
+        if type(year) is not int or not MINYEAR <= year <= MAXYEAR:
+            raise ConfigurationError(
+                f"{code}: year must be a calendar year from {MINYEAR} to {MAXYEAR}.")
+        return GenerationPeriod(f"{year:04d}-01-01", f"{year:04d}-12-31")
+    if start_date is None and end_date is None:
+        return None
+    if start_date is None or end_date is None:
+        missing = "start_date" if start_date is None else "end_date"
+        raise ConfigurationError(
+            f"{code}: a period needs both start_date and end_date; {missing} is missing"
+            f"{label}.")
+    start = _period_date(start_date, "start_date", code)
+    end = _period_date(end_date, "end_date", code)
+    if end < start:
+        raise ConfigurationError(
+            f"{code}: end_date {end} precedes start_date {start}; "
+            "the bounds are inclusive, so a single day is written twice.")
+    return GenerationPeriod(start, end)
+
+
+def _reference_date(as_of_date: str | None, period: GenerationPeriod | None,
+                    packaged: object) -> str:
+    """The date the dataset is observed, by rule 5 of the period contract.
+
+    An explicit ``as_of_date`` always wins, including a value before the start of the
+    period: asking what the data looked like mid-period is a legitimate question. With
+    a period and no explicit value, the end of the period replaces the packaged
+    default, which was written for the native window.
+    """
+    if as_of_date is not None:
+        return as_of_date
+    if period is not None:
+        return period.end_date
+    return packaged if isinstance(packaged, str) else "2000-01-01"
+
+
+def _period_from_defaults(defaults: dict[str, object]) -> GenerationPeriod | None:
+    """The period a package declares in its ``defaults`` (period contract 2.1)."""
+    return resolve_generation_period(
+        year=defaults.get("year"), start_date=defaults.get("start_date"),
+        end_date=defaults.get("end_date"), code="PACKAGE_PERIOD",
+        where="package defaults")
+
+
+@dataclass(frozen=True)
 class GeneratePlan:
     definition: GenerateDefinition
     artifacts: tuple[GenerateArtifact, ...]
@@ -142,6 +237,9 @@ class GeneratePlan:
     anomaly_profiles: tuple[str, ...] = ()
     english: bool = False
     locales: tuple[str, ...] = ("en",)
+    # None when no surface asked for a period; the engines then keep their native
+    # windows, which rule 1 of the period contract requires byte for byte.
+    period: GenerationPeriod | None = None
 
     def __post_init__(self) -> None:
         if not self.anomaly_profiles and self.anomaly_profile is not None:
@@ -167,6 +265,9 @@ class ComputerPlan:
     request_path: Path | None
     locales: tuple[str, ...] = ("en", "fr")
     workers: int | None = None
+    # Carried, not honored: Computer derives release_date from the catalog model_year
+    # (period contract 6.2), and lot 5 turns a period here into an explicit refusal.
+    period: GenerationPeriod | None = None
 
     @property
     def anomaly_profile(self) -> str | None:
@@ -401,6 +502,7 @@ def _computer_plan(
     path: str | Path, *, output_dir: str | Path | None,
     output: str | Path | None, request: str | Path | None,
     rows: int | None, seed: int | None, as_of_date: str | None,
+    period: GenerationPeriod | None,
     generation_profile: str | None, output_profile: str | None,
     market: str | None, locales: str | None, unit_style: str | None,
     unit_columns: str | None,
@@ -442,7 +544,11 @@ def _computer_plan(
         raise ConfigurationError("PACKAGE_SCHEMA: invalid defaults")
     effective_rows = rows if rows is not None else raw.get("rows", defaults.get("rows", 10))
     effective_seed = seed if seed is not None else raw.get("seed", defaults.get("seed", 0))
-    effective_date = as_of_date if as_of_date is not None else raw.get("as_of_date", defaults.get("as_of_date", "2000-01-01"))
+    packaged_period = _period_from_defaults(defaults)
+    effective_period = period or packaged_period
+    effective_date = _reference_date(
+        as_of_date if as_of_date is not None else raw.get("as_of_date"),
+        effective_period, defaults.get("as_of_date"))
     effective_generation = generation_profile if generation_profile is not None else raw.get("generation_profile", "balanced")
     effective_output = output_profile if output_profile is not None else raw.get("output_profile", "compact")
     effective_market = market if market is not None else raw.get("market", "ca")
@@ -577,7 +683,8 @@ def _computer_plan(
                         effective_output, effective_market, effective_units,
                         ordered_units,
                         effective_anomalies,
-                        force, request_path, effective_locales, workers)
+                        force, request_path, effective_locales, workers,
+                        effective_period)
 
 
 def build_generate_plan(
@@ -589,6 +696,9 @@ def build_generate_plan(
     rows: int | None = None,
     seed: int | None = None,
     as_of_date: str | None = None,
+    year: int | None = None,
+    start_date: str | None = None,
+    end_date: str | None = None,
     anomaly_profile: str | None = None,
     force: bool = False,
     request: str | Path | None = None,
@@ -605,7 +715,14 @@ def build_generate_plan(
     row_order: str = "default",
     english: bool = False,
 ) -> GeneratePlan | ComputerPlan:
-    """Validate a Generate source and plan every artifact before writing."""
+    """Validate a Generate source and plan every artifact before writing.
+
+    The period options of the command line and the Python API are resolved before any
+    source is read, so that ``--year`` is already a pair of bounds and every later
+    message speaks about the bounds alone (period contract 2).
+    """
+    requested_period = resolve_generation_period(
+        year=year, start_date=start_date, end_date=end_date)
     if package_path is not None:
         if definition_path is not None:
             raise ConfigurationError("Give either definition_path or package_path.")
@@ -630,7 +747,7 @@ def build_generate_plan(
                 raise ConfigurationError("--english applies to the Insurance package only.")
             return _computer_plan(
                 source_path, output_dir=output_dir, output=output, request=request,
-                rows=rows, seed=seed, as_of_date=as_of_date,
+                rows=rows, seed=seed, as_of_date=as_of_date, period=requested_period,
                 generation_profile=generation_profile, output_profile=output_profile,
                 market=market, locales=locales, unit_style=unit_style,
                 unit_columns=unit_columns,
@@ -639,6 +756,15 @@ def build_generate_plan(
                 validate_only=validate_only,
                 workers=workers,
             )
+        package_defaults = package.manifest["defaults"]
+        if not isinstance(package_defaults, dict):
+            raise ConfigurationError("PACKAGE_SCHEMA: invalid defaults")
+        # Resolved first and unconditionally, so that a malformed declaration in a
+        # package is refused even when the command line overrides it; the command line
+        # and the API then win, a package only stating the period of the data it ships
+        # (period contract 2.1).
+        packaged_period = _period_from_defaults(package_defaults)
+        effective_period = requested_period or packaged_period
         if row_order not in {"default", "branch", "chronological", "agency", "shuffled"}:
             raise ConfigurationError(
                 f"Unsupported row order: {row_order!r}. Expected one of: "
@@ -706,11 +832,15 @@ def build_generate_plan(
                 if prof_name not in profiles:
                     raise ConfigurationError(
                         f"Unknown anomaly profile: {prof_name}. Available: {', '.join(profiles) or 'none'}")
-            return GeneratePlan(definition, (), {}, 0, definition.defaults.get("as_of_date", "2000-01-01"),
+            return GeneratePlan(definition,
+                                (), {}, 0,
+                                _reference_date(as_of_date or None, effective_period,
+                                                definition.defaults.get("as_of_date")),
                                 effective_anomalies[0] if effective_anomalies else None, force, package,
                                 output_profile=effective_output, relational=relational,
                                 row_order=row_order, anomaly_profiles=effective_anomalies,
-                                english=effective_english, locales=effective_locales)
+                                english=effective_english, locales=effective_locales,
+                                period=effective_period)
     else:
         raise ConfigurationError(
             f"PACKAGE_FORMAT: {source_path} is not a Generate package; "
@@ -729,7 +859,10 @@ def build_generate_plan(
         raise ConfigurationError("--rows must be an integer from 1 to 10000000.")
     if seed is not None and type(seed) is not int:
         raise ConfigurationError("--seed must be an integer.")
-    effective_date = as_of_date or definition.defaults.get("as_of_date", "2000-01-01")
+    # "as_of_date or None" keeps the empty string falling back, as the "or" this
+    # replaced did; Computer passes its value through, where "" was already refused.
+    effective_date = _reference_date(as_of_date or None, effective_period,
+                                     definition.defaults.get("as_of_date"))
     try:
         if date.fromisoformat(effective_date).isoformat() != effective_date:
             raise ValueError
@@ -857,6 +990,7 @@ def build_generate_plan(
         anomaly_profiles=effective_anomalies,
         english=effective_english,
         locales=effective_locales,
+        period=effective_period,
     )
 
 

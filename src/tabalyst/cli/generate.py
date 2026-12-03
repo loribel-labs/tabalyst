@@ -113,6 +113,18 @@ def generate_command(
         str | None,
         typer.Option("--as-of-date", help="Reference date (YYYY-MM-DD)."),
     ] = None,
+    year: Annotated[
+        int | None,
+        typer.Option("--year", help="Generation period: the whole calendar year. Excludes --start-date and --end-date."),
+    ] = None,
+    start_date: Annotated[
+        str | None,
+        typer.Option("--start-date", help="First day of the generation period, included (YYYY-MM-DD). Needs --end-date."),
+    ] = None,
+    end_date: Annotated[
+        str | None,
+        typer.Option("--end-date", help="Last day of the generation period, included (YYYY-MM-DD). Needs --start-date."),
+    ] = None,
     anomaly_profile: Annotated[
         str | None,
         typer.Option("--anomaly-profile", help="Inject errors. Computer: dirty_realistic, dirty_stress, unit_variants, unit_variants_extended, rule_breaks; every example has rule_breaks; several, comma separated, with -d. Available profiles can be viewed with --list-profiles."),
@@ -217,6 +229,7 @@ def generate_command(
         plan = build_generate_plan(
             definition, example=example, output=output, output_dir=output_dir,
             rows=rows, seed=seed, as_of_date=as_of_date,
+            year=year, start_date=start_date, end_date=end_date,
             anomaly_profile=anomaly_profile, force=force, request=request,
             generation_profile=generation_profile, output_profile=output_profile,
             market=market, locales=cli_locales, unit_style=unit_style,
