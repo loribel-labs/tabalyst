@@ -125,21 +125,25 @@ after the end of the period. See
 
 ## Add defects on purpose
 
-The `dirty_realistic` anomaly profile keeps the clean file and writes an
-altered copy with a log of every changed cell. CRM needs `-d` for that, since
-the result is several files:
+The `dirty_realistic` anomaly profile writes an altered copy of the contacts.
+The altered file is the main file; the clean original, the log of every changed
+cell and the summary go to a folder named after it
+([Generate output files and folders](outputs.md)):
 
 ```console
 tabalyst generate --example crm --rows 5000 -d crm-dirty/ --anomaly-profile dirty_realistic
 ```
 
 ```text
-Created: crm-dirty/crm-contacts.csv
 Created: crm-dirty/crm-contacts.dirty_realistic.csv
-Created: crm-dirty/crm-contacts.dirty_realistic.changes.csv
-Created: crm-dirty/crm-contacts.dirty_realistic.summary.json
+Other files: crm-dirty/crm-contacts.dirty_realistic/ (3 files)
 5,000 rows in 0.8s (6,468 rows/s), 2,557 cells changed
 ```
+
+The folder holds `crm-contacts.csv`, `crm-contacts.dirty_realistic.changes.csv`
+and `crm-contacts.dirty_realistic.summary.json`. From Tabalyst 0.8.4, `-o`
+also accepts one profile: `-o contacts.csv` writes the altered file there and
+the others to `contacts/`.
 
 The profile touches these columns, each on the share of rows shown:
 

@@ -15,6 +15,7 @@ from importlib.resources import files
 from pathlib import Path
 
 import pytest
+from generate_outputs import produced
 from typer.testing import CliRunner
 
 from tabalyst.cli.app import app
@@ -36,8 +37,8 @@ def test_package_matches_v1_scenario_at_same_seed_and_volume(tmp_path: Path) -> 
     ))
     assert result.row_counts == {"crm-contacts": 500}
     assert len(result.paths) == 4
-    clean = tmp_path / "crm-contacts.csv"
-    summary = tmp_path / "crm-contacts.dirty_realistic.summary.json"
+    clean = produced(tmp_path, "crm-contacts.csv")
+    summary = produced(tmp_path, "crm-contacts.dirty_realistic.summary.json")
     assert hashlib.sha256(clean.read_bytes()).hexdigest() == BASELINE_CSV_SHA256
     with clean.open(encoding="utf-8", newline="") as stream:
         rows = list(csv.DictReader(stream))
@@ -63,7 +64,7 @@ def test_packaged_crm_cli_works(tmp_path: Path) -> None:
     created = runner.invoke(app, ["generate", "--example", "crm", "--rows", "4",
                                   "-o", str(tmp_path / "contacts.csv")])
     assert created.exit_code == 0, created.output
-    with (tmp_path / "contacts.csv").open(encoding="utf-8", newline="") as stream:
+    with (produced(tmp_path, "contacts.csv")).open(encoding="utf-8", newline="") as stream:
         assert len(list(csv.DictReader(stream))) == 4
 
 

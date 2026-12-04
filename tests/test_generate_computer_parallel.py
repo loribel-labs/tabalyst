@@ -36,8 +36,9 @@ def test_workers_give_the_same_files_as_one_process(tmp_path: Path) -> None:
             PACKAGE, output_dir=tmp_path / f"w{workers}", rows=3500, seed=11,
             output_profile="standard", anomaly_profile="dirty_realistic", workers=workers,
         ))
-    names = sorted(path.name for path in (tmp_path / "w1").iterdir())
-    assert len(names) == 9
+    names = sorted(path.relative_to(tmp_path / "w1") for path in (tmp_path / "w1").rglob("*.*")
+                   if path.is_file())
+    assert len(names) == 8
     for name in names:
         assert (tmp_path / "w1" / name).read_bytes() == (tmp_path / "w3" / name).read_bytes(), name
 

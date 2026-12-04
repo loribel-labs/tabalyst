@@ -27,6 +27,7 @@ from typing import TypeVar, cast
 
 import pytest
 import yaml
+from generate_outputs import produced
 from generate_package_fixture import write_columns_package
 from typer.testing import CliRunner
 
@@ -299,8 +300,8 @@ def _insurance_starts(out: Path, engine: str) -> list[date]:
     with each branch in its own convention.
     """
     if engine == "relational":
-        return [date.fromisoformat(row["start_date"]) for row in _rows(out / "contracts.csv")]
-    return [_insurance_date(row, "start_date") for row in _rows(out / INSURANCE_ALL_BRANCHES)]
+        return [date.fromisoformat(row["start_date"]) for row in _rows(produced(out, "contracts.csv"))]
+    return [_insurance_date(row, "start_date") for row in _rows(produced(out, INSURANCE_ALL_BRANCHES))]
 
 
 def _adult_on(birth: date, day: date) -> bool:
@@ -348,7 +349,7 @@ def test_output_is_unchanged_without_a_period_option(
     out = tmp_path / example
     generate_datasets(build_generate_plan(
         example=example, rows=BASELINE_ROWS, output_dir=out))
-    digest = hashlib.sha256((out / name).read_bytes()).hexdigest()
+    digest = hashlib.sha256(produced(out, name).read_bytes()).hexdigest()
     assert digest == BASELINE_DIGESTS[(example, name)], (
         f"{example}/{name} changed without a period option; "
         "rule 1 of the period contract forbids that")
@@ -518,7 +519,7 @@ def test_the_period_is_reproducible_from_the_seed(tmp_path: Path) -> None:
         out = tmp_path / run
         generate_datasets(build_generate_plan(
             example="ecommerce", rows=200, output_dir=out, seed=7, year=2024))
-        digests.append(hashlib.sha256((out / "ecommerce-orders.csv").read_bytes()).hexdigest())
+        digests.append(hashlib.sha256((produced(out, "ecommerce-orders.csv")).read_bytes()).hexdigest())
     assert digests[0] == digests[1]
 
 
@@ -533,7 +534,7 @@ def test_a_package_can_declare_a_period_in_its_defaults(tmp_path: Path) -> None:
     out = tmp_path / "out"
     generate_datasets(build_generate_plan(source, output_dir=out))
     dates = [date.fromisoformat(row["event_date"])
-             for row in _rows(out / "events.csv")]
+             for row in _rows(produced(out, "events.csv"))]
     assert dates
     for value in dates:
         assert date(2021, 2, 1) <= value <= date(2021, 4, 30)
@@ -546,7 +547,7 @@ def test_a_package_can_declare_a_period_in_its_defaults(tmp_path: Path) -> None:
 def test_year_is_a_shorthand_for_the_whole_calendar_year(tmp_path: Path) -> None:
     """Contract 2 and 4: --year YYYY means 1 January to 31 December of that year."""
     out = _generate("ecommerce", tmp_path, "--rows", "200", "--year", "2024")
-    assert _years(_rows(out / "ecommerce-orders.csv"), "order_date") == {2024}
+    assert _years(_rows(produced(out, "ecommerce-orders.csv")), "order_date") == {2024}
 
 
 @contract("2")
@@ -554,7 +555,7 @@ def test_a_single_day_period_writes_a_single_day(tmp_path: Path) -> None:
     """Contract 3 rule 4 and 4: one day of bounds gives one day of main dates."""
     out = _generate("ecommerce", tmp_path, "--rows", "50",
                     "--start-date", "2024-06-10", "--end-date", "2024-06-10")
-    dates = {row["order_date"] for row in _rows(out / "ecommerce-orders.csv")}
+    dates = {row["order_date"] for row in _rows(produced(out, "ecommerce-orders.csv"))}
     assert dates == {"2024-06-10"}
 
 
@@ -569,7 +570,7 @@ def test_every_clean_main_date_is_inside_the_period(
     """Contract 4: the period guarantee, on the two declarative packages."""
     out = _generate(example, tmp_path, "--rows", "2000",
                     "--start-date", "2023-04-01", "--end-date", "2023-09-30")
-    rows = _rows(out / f"{dataset}.csv")
+    rows = _rows(produced(out, f"{dataset}.csv"))
     assert len(rows) == 2000
     column = MAIN_DATES[example]
     for row in rows:
@@ -581,7 +582,7 @@ def test_dependent_dates_may_leave_the_period(tmp_path: Path) -> None:
     """Contract 4: a delivery after the period is business logic, not a defect."""
     out = _generate("ecommerce", tmp_path, "--rows", "2000",
                     "--start-date", "2023-01-01", "--end-date", "2023-12-31")
-    rows = _rows(out / "ecommerce-orders.csv")
+    rows = _rows(produced(out, "ecommerce-orders.csv"))
     # The guarantee first: without it the rest of this test would pass on the native
     # window, where 2024 deliveries exist whether the period was honored or not.
     for row in rows:
@@ -598,7 +599,7 @@ def test_the_row_count_is_respected_on_a_short_period(tmp_path: Path) -> None:
     """Contract 3 rule 6: a period never silently shortens the file."""
     out = _generate("ecommerce", tmp_path, "--rows", "5000",
                     "--start-date", "2024-11-01", "--end-date", "2024-11-30")
-    rows = _rows(out / "ecommerce-orders.csv")
+    rows = _rows(produced(out, "ecommerce-orders.csv"))
     assert len(rows) == 5000
     # The count alone would hold on the native window, so the period is checked too:
     # the point of the rule is a full file *inside* a period too short for it.
@@ -610,7 +611,7 @@ def test_the_row_count_is_respected_on_a_short_period(tmp_path: Path) -> None:
 def test_monthly_seasonality_survives_a_period(tmp_path: Path) -> None:
     """Contract 7: by_month is indexed by month, so it still applies in any year."""
     out = _generate("ecommerce", tmp_path, "--rows", "20000", "--year", "2023")
-    rows = _rows(out / "ecommerce-orders.csv")
+    rows = _rows(produced(out, "ecommerce-orders.csv"))
     amounts: dict[int, list[float]] = {}
     for row in rows:
         # The seasonality must hold *in the requested year*: without this the native
@@ -635,7 +636,7 @@ def test_follow_dates_keep_their_distance_to_the_reference_date(tmp_path: Path) 
     """
     out = _generate("crm", tmp_path, "--rows", "3000",
                     "--start-date", "2023-04-01", "--end-date", "2023-06-30")
-    rows = _rows(out / "crm-contacts.csv")
+    rows = _rows(produced(out, "crm-contacts.csv"))
     reference = date(2023, 6, 30)
     # The guarantee first: the rest of this test would hold on the native window too.
     for row in rows:
@@ -661,7 +662,7 @@ def test_the_anchor_by_case_is_held_inside_a_short_period(tmp_path: Path) -> Non
     """
     out = _generate("ecommerce", tmp_path, "--rows", "400",
                     "--start-date", "2024-06-10", "--end-date", "2024-06-12")
-    rows = _rows(out / "ecommerce-orders.csv")
+    rows = _rows(produced(out, "ecommerce-orders.csv"))
     for row in rows:
         assert date(2024, 6, 10) <= date.fromisoformat(row["order_date"]) <= date(2024, 6, 12)
     shipped = [row["order_date"] for row in rows if row["order_status"] == "Shipped"]
@@ -723,7 +724,7 @@ def test_a_delivery_before_order_break_still_violates_its_rule(tmp_path: Path) -
     """
     out = _generate("ecommerce", tmp_path, "--rows", "5000", "--year", "2019",
                     "--anomaly-profile", "rule_breaks")
-    rows = _rows(out / "ecommerce-orders.rule_breaks.csv")
+    rows = _rows(produced(out, "ecommerce-orders.rule_breaks.csv"))
     for row in rows:
         assert date.fromisoformat(row["order_date"]).year == 2019
     broken = [row for row in rows
@@ -742,13 +743,13 @@ def test_the_ecommerce_rule_breaks_still_violate_their_rules(
     out = _generate("ecommerce", tmp_path, "--rows", "5000",
                     "--start-date", start, "--end-date", end,
                     "--anomaly-profile", "rule_breaks")
-    rows = _rows(out / "ecommerce-orders.rule_breaks.csv")
+    rows = _rows(produced(out, "ecommerce-orders.rule_breaks.csv"))
     lower, upper = date.fromisoformat(start), date.fromisoformat(end)
     # The period first: on the native window both classes would hold whatever the dates
     # of the profile are, which is exactly the defect this lot is about.
     for row in rows:
         assert lower <= date.fromisoformat(row["order_date"]) <= upper
-    assert _classes(out / "ecommerce-orders.rule_breaks.changes.csv")         == RULE_BREAK_CLASSES["ecommerce"]
+    assert _classes(produced(out, "ecommerce-orders.rule_breaks.changes.csv"))         == RULE_BREAK_CLASSES["ecommerce"]
     before_order = [row for row in rows
                     if row["delivery_date"]
                     and date.fromisoformat(row["delivery_date"])
@@ -774,13 +775,13 @@ def test_the_crm_rule_breaks_still_violate_their_rules(
     out = _generate("crm", tmp_path, "--rows", "5000",
                     "--start-date", start, "--end-date", end,
                     "--anomaly-profile", "rule_breaks")
-    rows = _rows(out / "crm-contacts.rule_breaks.csv")
+    rows = _rows(produced(out, "crm-contacts.rule_breaks.csv"))
     lower, upper = date.fromisoformat(start), date.fromisoformat(end)
     # The period first: the reference date follows it by rule 5, and a closing date in the
     # future is only in the future with respect to that date.
     for row in rows:
         assert lower <= date.fromisoformat(row["created_at"]) <= upper
-    assert _classes(out / "crm-contacts.rule_breaks.changes.csv") == RULE_BREAK_CLASSES["crm"]
+    assert _classes(produced(out, "crm-contacts.rule_breaks.changes.csv")) == RULE_BREAK_CLASSES["crm"]
     future = [row for row in rows
               if row["opportunity_stage"] == "Closed Won" and row["opportunity_close_date"]
               and date.fromisoformat(row["opportunity_close_date"]) > upper]
@@ -802,7 +803,7 @@ def test_a_relative_anomaly_date_follows_the_reference_date_alone(tmp_path: Path
     """
     out = _generate("crm", tmp_path, "--rows", "5000", "--as-of-date", "2030-01-01",
                     "--anomaly-profile", "rule_breaks")
-    rows = _rows(out / "crm-contacts.rule_breaks.csv")
+    rows = _rows(produced(out, "crm-contacts.rule_breaks.csv"))
     future = [row for row in rows
               if row["opportunity_stage"] == "Closed Won" and row["opportunity_close_date"]
               and date.fromisoformat(row["opportunity_close_date"]) > date(2030, 1, 1)]
@@ -824,7 +825,7 @@ def test_a_relative_when_condition_still_selects_rows_on_a_shifted_period(
     generate_datasets(build_generate_plan(
         source, output_dir=out, anomaly_profile="recent_only",
         start_date="2015-02-01", end_date="2015-12-31"))
-    rows = _rows(out / "events.recent_only.csv")
+    rows = _rows(produced(out, "events.recent_only.csv"))
     assert rows
     # The period first: the condition is written relative to the reference date, which rule
     # 5 puts at the end of the period, so the window it selects moved with it.
@@ -850,7 +851,7 @@ def test_a_period_base_writes_the_bound_of_the_requested_period(tmp_path: Path) 
     generate_datasets(build_generate_plan(
         source, output_dir=out, anomaly_profile="recent_only",
         start_date="2015-02-01", end_date="2015-12-31"))
-    rows = _rows(out / "events.recent_only.csv")
+    rows = _rows(produced(out, "events.recent_only.csv"))
     # The period first: the bound written is the one of this run, not the native 2019.
     for row in rows:
         assert date(2015, 2, 1) <= date.fromisoformat(row["event_date"]) <= date(2015, 12, 31)
@@ -904,7 +905,7 @@ def test_insurance_generates_only_contracts_underwritten_in_the_period(
 ) -> None:
     """Contract 6.1: the cohort reading of the period, on date_debut."""
     out = _generate("insurance", tmp_path, "--rows", "2000", "--year", "2022")
-    rows = _rows(out / INSURANCE_ALL_BRANCHES)
+    rows = _rows(produced(out, INSURANCE_ALL_BRANCHES))
     assert len(rows) == 2000
     for row in rows:
         assert _insurance_date(row, "start_date").year == 2022
@@ -918,7 +919,7 @@ def test_insurance_birth_dates_stay_outside_the_period(tmp_path: Path) -> None:
     window of the births ends 18 years before the last day a contract can start.
     """
     out = _generate("insurance", tmp_path, "--rows", "2000", "--year", "2022")
-    rows = _rows(out / INSURANCE_ALL_BRANCHES)
+    rows = _rows(produced(out, INSURANCE_ALL_BRANCHES))
     starts = [_insurance_date(row, "start_date") for row in rows]
     assert {start.year for start in starts} == {2022}
     births = [_insurance_date(row, "birth_date") for row in rows]
@@ -951,7 +952,7 @@ def test_every_insurance_engine_keeps_its_contracts_inside_the_period(
 def test_insurance_renewals_start_inside_the_period(tmp_path: Path) -> None:
     """Contract 6.1: renewals stay chained, and the chain stays in the cohort."""
     out = _generate("insurance", tmp_path, "--rows", "2000", "--year", "2022", "--relational")
-    contracts = {row["contract_id"]: row for row in _rows(out / "contracts.csv")}
+    contracts = {row["contract_id"]: row for row in _rows(produced(out, "contracts.csv"))}
     renewals = [row for row in contracts.values() if row["previous_contract_id"]]
     assert renewals, "the population model chained no renewal over a year"
     for row in renewals:
@@ -970,18 +971,18 @@ def test_the_insurance_relational_tables_follow_the_cohort(tmp_path: Path) -> No
     population model never leaves a reference to a contract outside the period.
     """
     out = _generate("insurance", tmp_path, "--rows", "500", "--year", "2022", "--relational")
-    contracts = {row["contract_id"]: row for row in _rows(out / "contracts.csv")}
+    contracts = {row["contract_id"]: row for row in _rows(produced(out, "contracts.csv"))}
     assert {date.fromisoformat(row["start_date"]).year for row in contracts.values()} == {2022}
-    customers = {row["customer_id"]: row for row in _rows(out / "customers.csv")}
+    customers = {row["customer_id"]: row for row in _rows(produced(out, "customers.csv"))}
     assert {row["customer_id"] for row in contracts.values()} == set(customers)
-    claims = _rows(out / "claims.csv")
+    claims = _rows(produced(out, "claims.csv"))
     assert claims
     for claim in claims:
         contract = contracts[claim["contract_id"]]
         assert date.fromisoformat(claim["loss_date"]) >= date.fromisoformat(contract["start_date"])
     claim_ids = {claim["claim_id"] for claim in claims}
-    assert all(payment["claim_id"] in claim_ids for payment in _rows(out / "payments.csv"))
-    truth = _rows(out / "customers.truth.csv")
+    assert all(payment["claim_id"] in claim_ids for payment in _rows(produced(out, "payments.csv")))
+    truth = _rows(produced(out, "customers.truth.csv"))
     assert truth
     assert all(2 <= int(line["row_number"]) <= len(customers) + 1 for line in truth)
 
@@ -1055,11 +1056,11 @@ def test_the_insurance_rule_breaks_still_violate_their_rules(
     """
     out = _generate("insurance", tmp_path, "--rows", "3000", "--start-date", start,
                     "--end-date", end, "--anomaly-profile", "rule_breaks")
-    rows = _rows(out / "insurance-combined.rule_breaks.csv")
+    rows = _rows(produced(out, "insurance-combined.rule_breaks.csv"))
     lower, upper = date.fromisoformat(start), date.fromisoformat(end)
     # The period first: on the native window both literals were violations anyway.
     assert all(lower <= _insurance_date(row, "start_date") <= upper for row in rows)
-    changes = _rows(out / "insurance-combined.rule_breaks.changes.csv")
+    changes = _rows(produced(out, "insurance-combined.rule_breaks.changes.csv"))
     cases = {cls: [rows[int(change["row_number"]) - 2] for change in changes
                    if change["class"] == cls]
              for cls in ("end_before_start", "customer_under_18")}
@@ -1105,7 +1106,7 @@ def _insurance_fr(out: Path, start: str, end: str) -> list[dict[str, str]]:
     The rules of the package name the French columns, so only a French file is checked
     against them and only there do the truth and the temporal partitions read the dates.
     """
-    rows = _rows(out / INSURANCE_ALL_BRANCHES)
+    rows = _rows(produced(out, INSURANCE_ALL_BRANCHES))
     lower, upper = date.fromisoformat(start), date.fromisoformat(end)
     assert rows
     assert all(lower <= _insurance_date_fr(row, "date_debut") <= upper for row in rows)
@@ -1125,7 +1126,7 @@ def test_every_insurance_regime_is_present_on_a_period(
     """
     out = _generate("insurance", tmp_path, "--rows", "2000", "--start-date", start,
                     "--end-date", end, "--output-profile", profile)
-    rows = _rows(out / INSURANCE_ALL_BRANCHES)
+    rows = _rows(produced(out, INSURANCE_ALL_BRANCHES))
     # The period first: on the native window every regime is present anyway.
     _assert_insurance_period(rows, start, end)
     spans = _insurance_regimes(rows)
@@ -1156,7 +1157,7 @@ def test_the_insurance_schema_drift_breaks_its_rules_on_a_period(
                     "--start-date", start, "--end-date", end, "--output-profile", "complete",
                     "--anomaly-profile", "schema_drift", "--locales", "fr")
     rows = _insurance_fr(out, start, end)
-    rules = json.loads((out / "insurance-combined.schema_drift.rules.json").read_text(
+    rules = json.loads((produced(out, "insurance-combined.schema_drift.rules.json")).read_text(
         encoding="utf-8"))
     periods = rules["conventions"]["periods"]
     schema_v2 = date.fromisoformat(periods["schema_v2"]["start"])
@@ -1168,7 +1169,7 @@ def test_the_insurance_schema_drift_breaks_its_rules_on_a_period(
     by_id = {rule["id"]: rule for rule in rules["rules"]}
     assert by_id["M26"]["valid_from"] == periods["schema_v2"]["start"]
     assert by_id["M29"]["valid_until"] == periods["legacy_tariff"]["end"]
-    broken = {line["rule_id"] for line in _rows(out / "insurance-combined.schema_drift.truth.csv")
+    broken = {line["rule_id"] for line in _rows(produced(out, "insurance-combined.schema_drift.truth.csv"))
               if line["kind"] == "rule_violation"}
     assert {"M26", "M27", "M28", "M29", "M30"} <= broken
 
@@ -1187,20 +1188,20 @@ def test_the_insurance_ml_partitions_and_drift_follow_the_period(tmp_path: Path)
     rows = _insurance_fr(out, start, end)
     calendar = RegimeCalendar.for_run(INSURANCE_NATIVE, (start, end), date.fromisoformat(end))
     validation, test = calendar.day(SCHEMA_V2), calendar.day(MODERN_TARIFF)
-    metrics = json.loads((out / "insurance-combined.ml_leakage_test.metrics.json").read_text(
+    metrics = json.loads((produced(out, "insurance-combined.ml_leakage_test.metrics.json")).read_text(
         encoding="utf-8"))
     splits = metrics["splits"]
     assert set(splits["temporal_mode_counts"]) == {"train", "validation", "test"}
     assert splits["temporal_cutoffs"]["val_start"] == validation.isoformat()
     assert splits["temporal_cutoffs"]["test_start"] == test.isoformat()
     # Each principal row sits in the partition of its start date (ISO in that branch).
-    for line in _rows(out / "insurance-combined.ml_leakage_test.splits.csv"):
+    for line in _rows(produced(out, "insurance-combined.ml_leakage_test.splits.csv")):
         row = rows[int(line["row_number"]) - 2]
         if row["filiale"] == "principal":
             day = _insurance_date_fr(row, "date_debut")
             expected = "train" if day < validation else "validation" if day < test else "test"
             assert line["split_temporal"] == expected
-    truth = _rows(out / "insurance-combined.ml_leakage_test.truth.csv")
+    truth = _rows(produced(out, "insurance-combined.ml_leakage_test.truth.csv"))
     drift = {int(line["row_number"]) for line in truth
              if line["kind"] == "injected" and line["scenario_id"] == "ML13_DRIFT"}
     assert drift
@@ -1457,7 +1458,7 @@ def test_computer_still_takes_a_relative_date_from_its_reference_date(tmp_path: 
     generate_datasets(build_generate_plan(
         root, rows=40, as_of_date="2025-01-15", anomaly_profile="period_probe",
         output_dir=out, locales="en"))
-    changes = _rows(out / "computers-en.period_probe.changes.csv")
+    changes = _rows(produced(out, "computers-en.period_probe.changes.csv"))
     assert changes
     # The reference date of the run, not the packaged one: 2025-01-15 plus 30 days.
     assert {change["after"] for change in changes} == {"2025-02-14"}
@@ -1481,7 +1482,7 @@ def test_computer_release_after_as_of_follows_the_reference_date(tmp_path: Path)
     as_of = "2028-01-15"
     out = _generate("computer", tmp_path, "--rows", "2000", "--as-of-date", as_of,
                     "--anomaly-profile", "rule_breaks", "--locales", "en")
-    breaks = [change for change in _rows(out / "computers-en.rule_breaks.changes.csv")
+    breaks = [change for change in _rows(produced(out, "computers-en.rule_breaks.changes.csv"))
               if change["class"] == "release_after_as_of"]
     assert breaks
     # 258 days after the reference date of the run, so still after it.

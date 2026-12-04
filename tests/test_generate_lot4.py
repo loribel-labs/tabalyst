@@ -9,6 +9,7 @@ import json
 from pathlib import Path
 
 import pytest
+from generate_outputs import produced
 from generate_package_fixture import write_columns_package
 
 from tabalyst.errors import ConfigurationError
@@ -71,14 +72,14 @@ def test_clean_cohorts_relations_and_traced_anomalies(tmp_path: Path) -> None:
     result = generate_datasets(build_generate_plan(
         source, output_dir=dirty_dir, anomaly_profile="dirty",
     ))
-    clean = _rows(clean_dir / "contacts.csv")
-    assert (clean_dir / "contacts.csv").read_bytes() == (dirty_dir / "contacts.csv").read_bytes()
+    clean = _rows(produced(clean_dir, "contacts.csv"))
+    assert (produced(clean_dir, "contacts.csv")).read_bytes() == (produced(dirty_dir, "contacts.csv")).read_bytes()
     assert {row["status"] for row in clean} == {"Active", "ACT"}
     assert len({row["account_id"] for row in clean}) == 5
     assert all(row["account_id"] in {"A1", "A2", "A3", "A4", "A5"} for row in clean)
-    altered = _rows(dirty_dir / "contacts.dirty.csv")
-    changes = _rows(dirty_dir / "contacts.dirty.changes.csv")
-    summary = json.loads((dirty_dir / "contacts.dirty.summary.json").read_text(encoding="utf-8"))
+    altered = _rows(produced(dirty_dir, "contacts.dirty.csv"))
+    changes = _rows(produced(dirty_dir, "contacts.dirty.changes.csv"))
+    summary = json.loads((produced(dirty_dir, "contacts.dirty.summary.json")).read_text(encoding="utf-8"))
     assert len(altered) == 40
     assert all(row["account_id"] == original["account_id"] for row, original in zip(altered, clean))
     assert summary["operations"][0]["requested_rows"] == 10
@@ -101,8 +102,8 @@ def test_anomaly_reproducible_and_impossible_mutation_counted(tmp_path: Path) ->
         outputs.append(folder)
     for filename in ("contacts.csv", "contacts.dirty.csv", "contacts.dirty.changes.csv",
                      "contacts.dirty.summary.json"):
-        assert (outputs[0] / filename).read_bytes() == (outputs[1] / filename).read_bytes()
-    summary = json.loads((outputs[0] / "contacts.dirty.summary.json").read_text(encoding="utf-8"))
+        assert produced(outputs[0], filename).read_bytes() == produced(outputs[1], filename).read_bytes()
+    summary = json.loads(produced(outputs[0], "contacts.dirty.summary.json").read_text(encoding="utf-8"))
     assert summary["operations"][2]["requested_rows"] == 40
     assert summary["operations"][2]["applied_rows"] == 0
     assert summary["operations"][2]["skipped_rows"] == 40

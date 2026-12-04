@@ -14,6 +14,7 @@ from importlib.resources import files
 from pathlib import Path
 
 import pytest
+from generate_outputs import produced
 from typer.testing import CliRunner
 
 from tabalyst.batch import validate_outputs
@@ -49,10 +50,10 @@ def test_packaged_computer_example_generates_three_artifacts(tmp_path: Path) -> 
                                   "--output-profile", "extended"])
     assert created.exit_code == 0, created.output
     assert sorted(path.name for path in destination.iterdir()) == [
-        "computers-en.csv", "computers-fr.csv", "computers.meta.json",
+        "computers-en.csv", "computers-fr.csv",
     ]
     for locale in ("en", "fr"):
-        with (destination / f"computers-{locale}.csv").open(encoding="utf-8", newline="") as stream:
+        with (produced(destination, f"computers-{locale}.csv")).open(encoding="utf-8", newline="") as stream:
             assert len(list(csv.DictReader(stream))) == 5
 
 
@@ -71,25 +72,25 @@ def test_computer_anomalies_preserve_clean_locales_and_audit_cells(
         output_profile="extended", anomaly_profile=profile,
     )
     assert isinstance(plan, ComputerPlan)
-    assert len(plan.artifacts) == 9
+    assert len(plan.artifacts) == 8
     result = generate_datasets(plan)
-    assert len(result.paths) == 9
+    assert len(result.paths) == 8
     summaries = {}
     journals = {}
     for locale in ("en", "fr"):
-        assert (clean_dir / f"computers-{locale}.csv").read_bytes() == (
-            dirty_dir / f"computers-{locale}.csv").read_bytes()
-        with (dirty_dir / f"computers-{locale}.csv").open(encoding="utf-8", newline="") as stream:
+        assert (produced(clean_dir, f"computers-{locale}.csv")).read_bytes() == (
+            produced(dirty_dir, f"computers-{locale}.csv")).read_bytes()
+        with (produced(dirty_dir, f"computers-{locale}.csv")).open(encoding="utf-8", newline="") as stream:
             originals = list(csv.DictReader(stream))
-        with (dirty_dir / f"computers-{locale}.{profile}.csv").open(
+        with (produced(dirty_dir, f"computers-{locale}.{profile}.csv")).open(
             encoding="utf-8", newline="",
         ) as stream:
             altered = list(csv.DictReader(stream))
-        with (dirty_dir / f"computers-{locale}.{profile}.changes.csv").open(
+        with (produced(dirty_dir, f"computers-{locale}.{profile}.changes.csv")).open(
             encoding="utf-8", newline="",
         ) as stream:
             changes = list(csv.DictReader(stream))
-        summary = json.loads((dirty_dir / f"computers-{locale}.{profile}.summary.json").read_text(
+        summary = json.loads((produced(dirty_dir, f"computers-{locale}.{profile}.summary.json")).read_text(
             encoding="utf-8",
         ))
         assert summary["changed_cells"] == len(changes) == result.anomaly_counts[locale]
@@ -124,9 +125,9 @@ def test_computer_anomalies_preserve_clean_locales_and_audit_cells(
 
     assert unlocalized(journals["en"]) == unlocalized(journals["fr"])
     assert summaries["en"]["operations"] == summaries["fr"]["operations"]
-    metadata = json.loads((dirty_dir / "computers.meta.json").read_text(encoding="utf-8"))
+    metadata = summaries["en"]["metadata"]
     assert metadata["request"]["anomaly_profile"] == profile
-    assert metadata["anomalies"]["en"]["changed_cells"] == summaries["en"]["changed_cells"]
+    assert metadata["request"]["locales"] == ["en"]
     assert metadata["resource_sha256"]["dataset.yaml"] == hashlib.sha256(
         (PACKAGE / "dataset.yaml").read_bytes(),
     ).hexdigest()
@@ -136,7 +137,8 @@ def test_computer_anomalies_preserve_clean_locales_and_audit_cells(
         output_profile="extended", anomaly_profile=profile,
     ))
     for artifact in plan.artifacts:
-        assert artifact.path.read_bytes() == (repeated / artifact.path.name).read_bytes()
+        assert artifact.path.read_bytes() == (
+            repeated / artifact.path.relative_to(dirty_dir)).read_bytes()
 
 
 def test_computer_anomaly_profile_in_request_and_invalid_rules_fail_before_writing(
@@ -148,7 +150,7 @@ def test_computer_anomaly_profile_in_request_and_invalid_rules_fail_before_writi
     planned = build_generate_plan(PACKAGE, request=request, output_dir=tmp_path / "requested")
     assert isinstance(planned, ComputerPlan)
     assert planned.anomaly_profile == "dirty_realistic"
-    assert len(planned.artifacts) == 9
+    assert len(planned.artifacts) == 8
     overridden = build_generate_plan(PACKAGE, request=request, output_dir=tmp_path / "override",
                                      anomaly_profile="dirty_stress")
     assert isinstance(overridden, ComputerPlan)
@@ -167,21 +169,20 @@ def test_unit_variant_profile_changes_only_altered_csv_and_logs_localized_values
                                seed=42, anomaly_profile="unit_variants")
     assert isinstance(plan, ComputerPlan)
     result = generate_datasets(plan)
-    assert len(result.paths) == 9
+    assert len(result.paths) == 8
     journals = {}
     for locale, suffix in (("en", "GB"), ("fr", "Go")):
-        base = tmp_path / "units" / f"computers-{locale}"
-        with base.with_suffix(".csv").open(encoding="utf-8", newline="") as stream:
+        with produced(tmp_path / "units", f"computers-{locale}.csv").open(encoding="utf-8", newline="") as stream:
             clean = list(csv.DictReader(stream))
-        with (tmp_path / "units" / f"computers-{locale}.unit_variants.csv").open(
+        with (produced(tmp_path / "units", f"computers-{locale}.unit_variants.csv")).open(
             encoding="utf-8", newline="",
         ) as stream:
             altered = list(csv.DictReader(stream))
-        with (tmp_path / "units" / f"computers-{locale}.unit_variants.changes.csv").open(
+        with (produced(tmp_path / "units", f"computers-{locale}.unit_variants.changes.csv")).open(
             encoding="utf-8", newline="",
         ) as stream:
             journal = list(csv.DictReader(stream))
-        summary = json.loads((tmp_path / "units" / f"computers-{locale}.unit_variants.summary.json").read_text(
+        summary = json.loads((produced(tmp_path / "units", f"computers-{locale}.unit_variants.summary.json")).read_text(
             encoding="utf-8",
         ))
         assert journal
@@ -207,7 +208,7 @@ def test_unit_variant_profile_changes_only_altered_csv_and_logs_localized_values
     assert isinstance(repeated, ComputerPlan)
     generate_datasets(repeated)
     for artifact in plan.artifacts:
-        assert artifact.path.read_bytes() == (tmp_path / "repeat" / artifact.path.name).read_bytes()
+        assert artifact.path.read_bytes() == tmp_path.joinpath("repeat", *artifact.path.relative_to(tmp_path).parts[1:]).read_bytes()
 
 
 def test_unit_style_request_can_be_overridden_by_cli_and_rejects_invalid_value(
@@ -219,14 +220,14 @@ def test_unit_style_request_can_be_overridden_by_cli_and_rejects_invalid_value(
     assert isinstance(plan, ComputerPlan)
     assert plan.unit_style == "localized"
     generate_datasets(plan)
-    with (tmp_path / "api" / "computers-fr.csv").open(encoding="utf-8", newline="") as stream:
+    with (produced(tmp_path / "api", "computers-fr.csv")).open(encoding="utf-8", newline="") as stream:
         assert next(csv.DictReader(stream))["memory_gb"].endswith(" Go")
     runner = CliRunner()
     created = runner.invoke(app, ["generate", "--example", "computer", "--request",
                                   str(request), "-d", str(tmp_path / "cli"),
                                   "--unit-style", "numeric"])
     assert created.exit_code == 0, created.output
-    with (tmp_path / "cli" / "computers-fr.csv").open(encoding="utf-8", newline="") as stream:
+    with (produced(tmp_path / "cli", "computers-fr.csv")).open(encoding="utf-8", newline="") as stream:
         assert next(csv.DictReader(stream))["memory_gb"].isdigit()
     with pytest.raises(ConfigurationError, match="Unsupported Computer unit style"):
         build_generate_plan(PACKAGE, output_dir=tmp_path / "bad", unit_style="other")
@@ -239,16 +240,18 @@ def test_unit_columns_select_multiple_measures_and_record_metadata(tmp_path: Pat
     request.write_text(json.dumps({"rows": 20, "output_profile": "extended",
                                    "unit_columns": ["memory_gb", "display_size_in", "weight_kg"]}),
                        encoding="utf-8")
-    plan = build_generate_plan(PACKAGE, request=request, output_dir=tmp_path / "units")
+    plan = build_generate_plan(PACKAGE, request=request, output_dir=tmp_path / "units",
+                               metadata=True)
     assert isinstance(plan, ComputerPlan)
     assert plan.unit_style == "localized"
     assert set(plan.unit_columns) == {"memory_gb", "display_size_in", "weight_kg"}
     generate_datasets(plan)
-    metadata = json.loads((tmp_path / "units" / "computers.meta.json").read_text(encoding="utf-8"))
+    metadata = json.loads((tmp_path / "units" / "computers-fr" / "computers.meta.json").read_text(
+        encoding="utf-8"))
     assert set(metadata["request"]["unit_columns"]) == set(plan.unit_columns)
     assert set(metadata["unit_columns"]) == set(plan.unit_columns)
     for locale, size_suffix, memory_suffix in (("en", "in", "GB"), ("fr", "po", "Go")):
-        with (tmp_path / "units" / f"computers-{locale}.csv").open(
+        with (produced(tmp_path / "units", f"computers-{locale}.csv")).open(
             encoding="utf-8", newline="",
         ) as stream:
             rows = list(csv.DictReader(stream))
@@ -263,7 +266,7 @@ def test_unit_columns_select_multiple_measures_and_record_metadata(tmp_path: Pat
                                   str(tmp_path / "cli"), "--rows", "2",
                                   "--unit-columns", "memory_gb,storage_gb"])
     assert created.exit_code == 0, created.output
-    with (tmp_path / "cli" / "computers-fr.csv").open(encoding="utf-8", newline="") as stream:
+    with (produced(tmp_path / "cli", "computers-fr.csv")).open(encoding="utf-8", newline="") as stream:
         row = next(csv.DictReader(stream))
     assert row["memory_gb"].endswith(" Go")
     assert row["storage_gb"].endswith(" Go")
@@ -297,17 +300,17 @@ def test_extended_unit_anomalies_are_localized_auditable_and_reproducible(
     journals = {}
     for locale in ("en", "fr"):
         root = tmp_path / "first"
-        with (root / f"computers-{locale}.csv").open(encoding="utf-8", newline="") as stream:
+        with (produced(root, f"computers-{locale}.csv")).open(encoding="utf-8", newline="") as stream:
             clean = list(csv.DictReader(stream))
-        with (root / f"computers-{locale}.unit_variants_extended.csv").open(
+        with (produced(root, f"computers-{locale}.unit_variants_extended.csv")).open(
             encoding="utf-8", newline="",
         ) as stream:
             altered = list(csv.DictReader(stream))
-        with (root / f"computers-{locale}.unit_variants_extended.changes.csv").open(
+        with (produced(root, f"computers-{locale}.unit_variants_extended.changes.csv")).open(
             encoding="utf-8", newline="",
         ) as stream:
             journal = list(csv.DictReader(stream))
-        summary = json.loads((root / f"computers-{locale}.unit_variants_extended.summary.json").read_text(
+        summary = json.loads((produced(root, f"computers-{locale}.unit_variants_extended.summary.json")).read_text(
             encoding="utf-8",
         ))
         assert len(summary["operations"]) == 14
@@ -328,7 +331,7 @@ def test_extended_unit_anomalies_are_localized_auditable_and_reproducible(
     assert isinstance(repeat, ComputerPlan)
     generate_datasets(repeat)
     for artifact in plan.artifacts:
-        assert artifact.path.read_bytes() == (tmp_path / "repeat" / artifact.path.name).read_bytes()
+        assert artifact.path.read_bytes() == tmp_path.joinpath("repeat", *artifact.path.relative_to(tmp_path).parts[1:]).read_bytes()
 
 
 def test_unit_anomalies_reject_already_formatted_target_columns(tmp_path: Path) -> None:
@@ -358,13 +361,14 @@ def test_api_plans_three_files_and_applies_request_overrides(tmp_path: Path) -> 
     request = tmp_path / "request.json"
     request.write_text(json.dumps({"rows": 3, "seed": 7, "market": "us"}), encoding="utf-8")
     plan = build_generate_plan(package_path=PACKAGE, request=request, output_dir=tmp_path / "out",
-                               rows=4, seed=42)
+                               rows=4, seed=42, metadata=True)
     assert isinstance(plan, ComputerPlan)
     assert plan.rows == {"computers": 4}
     assert plan.seed == 42
     assert plan.market == "us"
-    assert [item.path.name for item in plan.artifacts] == [
-        "computers-en.csv", "computers-fr.csv", "computers.meta.json",
+    assert [item.path.relative_to(tmp_path / "out").as_posix() for item in plan.artifacts] == [
+        "computers-en.csv", "computers-fr.csv", "computers-en/computers.meta.json",
+        "computers-fr/computers.meta.json",
     ]
     result = generate_datasets(plan)
     assert result.paths == tuple(item.path for item in plan.artifacts)
@@ -392,7 +396,7 @@ def test_standard_profile_is_selectable_through_request_and_cli(tmp_path: Path) 
     created = runner.invoke(app, ["generate", str(PACKAGE), "-d", str(tmp_path / "cli"),
                                   "--output-profile", "standard", "--rows", "2"])
     assert created.exit_code == 0, created.output
-    with (tmp_path / "cli" / "computers-fr.csv").open(encoding="utf-8", newline="") as stream:
+    with (produced(tmp_path / "cli", "computers-fr.csv")).open(encoding="utf-8", newline="") as stream:
         assert len(next(csv.reader(stream))) == 70
 
 
@@ -405,7 +409,7 @@ def test_cli_validates_without_destination_and_generates(tmp_path: Path) -> None
     created = runner.invoke(app, ["generate", str(PACKAGE), "-d", str(destination),
                                   "--rows", "2", "--seed", "42"])
     assert created.exit_code == 0, created.output
-    assert len(list(destination.iterdir())) == 3
+    assert len(list(destination.iterdir())) == 2
     repeated = runner.invoke(app, ["generate", str(PACKAGE), "-d", str(destination)])
     assert repeated.exit_code != 0
     forced = runner.invoke(app, ["generate", str(PACKAGE), "-d", str(destination),
@@ -424,7 +428,7 @@ def test_every_package_input_is_protected_even_with_force(tmp_path: Path) -> Non
                              force=True, label="Generate")
     target_dir = tmp_path / "outputs"
     target_dir.mkdir()
-    target = target_dir / "computers-en.csv"
+    target = produced(target_dir, "computers-en.csv")
     target.write_text("{}", encoding="utf-8")
     with pytest.raises(InputError, match="overwrite an input"):
         build_generate_plan(copied, output_dir=target_dir, request=target, force=True)
@@ -457,7 +461,7 @@ def test_plan_passes_all_package_sources_to_collision_checker(
 def test_staging_failure_preserves_existing_files(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     destination = tmp_path / "out"
     destination.mkdir()
-    old = destination / "computers-en.csv"
+    old = produced(destination, "computers-en.csv")
     old.write_bytes(b"old")
     plan = build_generate_plan(PACKAGE, output_dir=destination, force=True)
     assert isinstance(plan, ComputerPlan)
@@ -520,33 +524,38 @@ def test_output_file_matches_the_english_csv_of_directory_mode(tmp_path: Path) -
     generate_datasets(build_generate_plan(
         PACKAGE, output_dir=tmp_path / "dir", rows=50, seed=7, locales="en,fr"))
     generate_datasets(build_generate_plan(PACKAGE, output=tmp_path / "one.csv", rows=50, seed=7))
-    assert (tmp_path / "one.csv").read_bytes() == (tmp_path / "dir" / "computers-en.csv").read_bytes()
+    assert (tmp_path / "one.csv").read_bytes() == (produced(tmp_path / "dir", "computers-en.csv")).read_bytes()
 
 
 def test_output_file_with_anomaly_profile_writes_errors_and_a_journal(tmp_path: Path) -> None:
-    """-o holds the CSV with errors, with its change journal beside it."""
+    """-o holds the CSV with errors; its folder holds the clean CSV, the journal, the summary."""
     dirty_dir = tmp_path / "dir"
     generate_datasets(build_generate_plan(
         PACKAGE, output_dir=dirty_dir, rows=300, seed=42, anomaly_profile="dirty_realistic"))
     target = tmp_path / "out" / "pcs.csv"
     result = generate_datasets(build_generate_plan(
         PACKAGE, output=target, rows=300, seed=42, anomaly_profile="dirty_realistic"))
-    assert sorted(path.name for path in target.parent.iterdir()) == ["pcs.changes.csv", "pcs.csv"]
-    assert result.paths == (target, target.with_name("pcs.changes.csv"))
-    assert target.read_bytes() == (dirty_dir / "computers-en.dirty_realistic.csv").read_bytes()
-    assert target.with_name("pcs.changes.csv").read_bytes() == (
-        dirty_dir / "computers-en.dirty_realistic.changes.csv").read_bytes()
+    folder = target.with_name("pcs")
+    assert sorted(path.name for path in target.parent.iterdir()) == ["pcs", "pcs.csv"]
+    assert sorted(path.name for path in folder.iterdir()) == [
+        "computers-en.csv", "pcs.changes.csv", "pcs.summary.json"]
+    assert result.main_paths == (target,)
+    assert target.read_bytes() == (produced(dirty_dir, "computers-en.dirty_realistic.csv")).read_bytes()
+    assert (folder / "pcs.changes.csv").read_bytes() == (
+        produced(dirty_dir, "computers-en.dirty_realistic.changes.csv")).read_bytes()
     assert result.anomaly_counts["en"] > 0
 
 
 def test_french_locale_alone_writes_only_the_french_csv(tmp_path: Path) -> None:
     """--locales fr skips the English files and records the locale in the metadata."""
     result = CliRunner().invoke(app, ["generate", "--example", "computer", "-d",
-                                      str(tmp_path), "--rows", "5", "--locales", "fr"])
+                                      str(tmp_path), "--rows", "5", "--locales", "fr",
+                                      "--metadata"])
     assert result.exit_code == 0, result.output
     assert sorted(path.name for path in tmp_path.iterdir()) == [
-        "computers-fr.csv", "computers.meta.json"]
-    metadata = json.loads((tmp_path / "computers.meta.json").read_text(encoding="utf-8"))
+        "computers-fr", "computers-fr.csv"]
+    metadata = json.loads((tmp_path / "computers-fr" / "computers.meta.json").read_text(
+        encoding="utf-8"))
     assert metadata["request"]["locales"] == ["fr"]
     assert list(metadata["outputs"]) == ["fr"]
 
@@ -559,7 +568,6 @@ def test_locales_with_anomaly_profile_limit_every_artifact_to_that_locale(tmp_pa
     assert sorted(path.name for path in (artifact.path for artifact in plan.artifacts)) == [
         "computers-en.csv", "computers-en.dirty_realistic.changes.csv",
         "computers-en.dirty_realistic.csv", "computers-en.dirty_realistic.summary.json",
-        "computers.meta.json",
     ]
 
 
@@ -698,12 +706,16 @@ def test_several_anomaly_profiles_share_one_clean_csv_and_match_single_runs(tmp_
                             anomaly_profile="dirty_realistic,dirty_stress"),
         on_progress=events.append,
     )
-    assert sorted(path.name for path in (tmp_path / "both").iterdir()) == [
-        "computers-en.csv",
-        "computers-en.dirty_realistic.changes.csv", "computers-en.dirty_realistic.csv",
-        "computers-en.dirty_realistic.summary.json",
-        "computers-en.dirty_stress.changes.csv", "computers-en.dirty_stress.csv",
-        "computers-en.dirty_stress.summary.json", "computers.meta.json",
+    both = tmp_path / "both"
+    assert sorted(path.relative_to(both).as_posix() for path in both.rglob("*")) == [
+        "computers-en.dirty_realistic", "computers-en.dirty_realistic.csv",
+        "computers-en.dirty_realistic/computers-en.csv",
+        "computers-en.dirty_realistic/computers-en.dirty_realistic.changes.csv",
+        "computers-en.dirty_realistic/computers-en.dirty_realistic.summary.json",
+        "computers-en.dirty_stress", "computers-en.dirty_stress.csv",
+        "computers-en.dirty_stress/computers-en.csv",
+        "computers-en.dirty_stress/computers-en.dirty_stress.changes.csv",
+        "computers-en.dirty_stress/computers-en.dirty_stress.summary.json",
     ]
     for profile in ("dirty_realistic", "dirty_stress"):
         generate_datasets(build_generate_plan(
@@ -711,13 +723,15 @@ def test_several_anomaly_profiles_share_one_clean_csv_and_match_single_runs(tmp_
             anomaly_profile=profile))
         for name in (f"computers-en.{profile}.csv", f"computers-en.{profile}.changes.csv",
                      f"computers-en.{profile}.summary.json", "computers-en.csv"):
-            assert (tmp_path / "both" / name).read_bytes() == (tmp_path / profile / name).read_bytes()
+            assert (both / f"computers-en.{profile}" / name if name != f"computers-en.{profile}.csv"
+                    else both / name).read_bytes() == produced(tmp_path / profile, name).read_bytes()
     assert set(result.anomaly_counts) == {"en/dirty_realistic", "en/dirty_stress"}
     assert {event.stage for event in events if event.stage.startswith("Injecting")} == {
         "Injecting errors (en, dirty_realistic)", "Injecting errors (en, dirty_stress)"}
-    metadata = json.loads((tmp_path / "both" / "computers.meta.json").read_text(encoding="utf-8"))
-    assert metadata["request"]["anomaly_profiles"] == ["dirty_realistic", "dirty_stress"]
-    assert set(metadata["anomalies"]["en"]) == {"dirty_realistic", "dirty_stress"}
+    for profile in ("dirty_realistic", "dirty_stress"):
+        summary = json.loads((both / f"computers-en.{profile}"
+                              / f"computers-en.{profile}.summary.json").read_text(encoding="utf-8"))
+        assert summary["metadata"]["request"]["anomaly_profile"] == profile
 
 
 def test_a_request_may_list_several_anomaly_profiles(tmp_path: Path) -> None:
@@ -780,14 +794,14 @@ def test_rule_breaks_logs_each_broken_rule_with_its_class(tmp_path: Path) -> Non
     generate_datasets(build_generate_plan(
         PACKAGE, output_dir=tmp_path, rows=20000, seed=5, locales="en", anomaly_profile="rule_breaks",
     ))
-    with (tmp_path / "computers-en.rule_breaks.changes.csv").open(encoding="utf-8", newline="") as stream:
+    with (produced(tmp_path, "computers-en.rule_breaks.changes.csv")).open(encoding="utf-8", newline="") as stream:
         changes = list(csv.DictReader(stream))
     classes = Counter(change["class"] for change in changes)
     assert set(classes) == {
         "current_above_list", "threads_below_cores", "vram_vs_gpu_type", "stock_status_vs_quantity",
         "release_after_as_of", "rating_without_reviews", "display_without_size",
     }
-    with (tmp_path / "computers-en.rule_breaks.csv").open(encoding="utf-8", newline="") as stream:
+    with (produced(tmp_path, "computers-en.rule_breaks.csv")).open(encoding="utf-8", newline="") as stream:
         dirty = list(csv.DictReader(stream))
     # row_number counts the header as line 1.
     swapped = {int(change["row_number"]) - 2 for change in changes if change["class"] == "current_above_list"}

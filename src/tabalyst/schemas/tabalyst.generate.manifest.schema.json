@@ -2,7 +2,7 @@
   "$defs": {
     "FileEntry": {
       "additionalProperties": false,
-      "description": "One other file of the run, by role (the artifact kind) and name.",
+      "description": "One other file of the run, by role (the artifact kind), name and place.\n\n``path`` is relative to the folder of the manifest, with forward slashes, so the\nreferences hold wherever the dataset and its folder are moved together.",
       "properties": {
         "role": {
           "title": "Role",
@@ -10,6 +10,10 @@
         },
         "name": {
           "title": "Name",
+          "type": "string"
+        },
+        "path": {
+          "title": "Path",
           "type": "string"
         },
         "bytes": {
@@ -26,12 +30,14 @@
       "required": [
         "role",
         "name",
+        "path",
         "bytes",
         "sha256"
       ],
       "title": "FileEntry",
       "type": "object"
     },
+    "JsonValue": {},
     "ScenarioEntry": {
       "additionalProperties": false,
       "description": "One scenario of the profile: its free description and the operations that serve it.",
@@ -76,7 +82,7 @@
     }
   },
   "additionalProperties": false,
-  "description": "Document tabalyst.generate.manifest, format 0.2.0 revision 1: the inputs and file digests of a scenario profile's run.",
+  "description": "Document tabalyst.generate.manifest, format 0.2.0 revision 2: the inputs and file digests of a scenario profile's run.",
   "properties": {
     "format": {
       "const": "tabalyst.generate.manifest",
@@ -91,8 +97,8 @@
       "type": "string"
     },
     "format_revision": {
-      "const": 1,
-      "default": 1,
+      "const": 2,
+      "default": 2,
       "title": "Format Revision",
       "type": "integer"
     },
@@ -166,6 +172,21 @@
       },
       "title": "Truth Columns",
       "type": "array"
+    },
+    "metadata": {
+      "anyOf": [
+        {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Metadata"
     }
   },
   "required": [

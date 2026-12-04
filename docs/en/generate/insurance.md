@@ -12,14 +12,16 @@ tabalyst generate --example insurance --rows 3000 -d insurance-output/
 ```
 
 ```text
-Created: insurance-output/insurance-main.csv
-Created: insurance-output/insurance-ontario.csv
-Created: insurance-output/insurance-quebec.csv
 Created: insurance-output/insurance-combined.csv
+Other files: insurance-output/insurance-combined/ (4 files)
 Done in 2.6s
 ```
 
-The command needs `-d`, since it writes several files. The times come from one
+The combined file is the main file. From Tabalyst 0.8.4, the three branch files
+and the generation metadata (`insurance-combined.meta.json`) go to the folder
+`insurance-combined/` beside it; `--no-metadata` leaves the metadata out (see
+[Generate output files and folders](outputs.md)). The command needs `-d`,
+since it writes several files. The times come from one
 machine and are not a promise.
 
 ## The branches
@@ -143,20 +145,16 @@ tabalyst generate --example insurance --rows 3000 -d out/ --locales en,fr
 ```
 
 ```text
-Created: out/insurance-main-en.csv
-Created: out/insurance-ontario-en.csv
-Created: out/insurance-quebec-en.csv
 Created: out/insurance-combined-en.csv
-Created: out/insurance-main-fr.csv
-Created: out/insurance-ontario-fr.csv
-Created: out/insurance-quebec-fr.csv
 Created: out/insurance-combined-fr.csv
+Other files: out/insurance-combined-en/ (4 files)
+Other files: out/insurance-combined-fr/ (4 files)
 Done in 3.1s
 ```
 
-When writing both locales, file stems receive `-en` and `-fr` suffixes so both sets coexist cleanly in the target directory. The primary branch is symmetrically named `insurance-main-en.csv` and `insurance-main-fr.csv`.
+When writing both locales, file stems receive `-en` and `-fr` suffixes so both sets coexist cleanly in the target directory. The primary branch is symmetrically named `insurance-main-en.csv` and `insurance-main-fr.csv`, in the folder `insurance-combined-en/`.
 
-In relational mode (`--relational --locales en,fr`), both English tables (`customers.csv`, `contracts.csv`, `claims.csv`, `payments.csv`) and French tables (`clients.csv`, `contrats.csv`, `reclamations.csv`, `paiements.csv`) are written side-by-side.
+In relational mode (`--relational --locales en,fr`), both English tables (`customers.csv`, `contracts.csv`, `claims.csv`, `payments.csv`) and French tables (`clients.csv`, `contrats.csv`, `reclamations.csv`, `paiements.csv`) are written side-by-side, and the ground truth of each language goes to its own folder, `insurance-relational-en/` and `insurance-relational-fr/`.
 
 ### Column mapping between locales
 
@@ -268,15 +266,14 @@ tabalyst generate --example insurance --rows 3000 -d out/ --anomaly-profile dirt
 ```
 
 ```text
-Created: out/insurance-main.csv
-Created: out/insurance-ontario.csv
-Created: out/insurance-quebec.csv
-Created: out/insurance-combined.csv
 Created: out/insurance-combined.dirty_realistic.csv
-Created: out/insurance-combined.dirty_realistic.changes.csv
-Created: out/insurance-combined.dirty_realistic.summary.json
+Other files: out/insurance-combined.dirty_realistic/ (6 files)
 Done in 1.7s, 618 cells changed
 ```
+
+The altered combined file is the main file. Its folder holds the clean combined
+file, the three branch files, the change log and the summary, which also
+records the generation metadata.
 
 | Column | Defect | Rows |
 | --- | --- | ---: |
@@ -304,13 +301,8 @@ tabalyst generate --example insurance --rows 3000 -d out/ --anomaly-profile dirt
 ```
 
 ```text
-Created: out/insurance-main.csv
-Created: out/insurance-ontario.csv
-Created: out/insurance-quebec.csv
-Created: out/insurance-combined.csv
 Created: out/insurance-combined.dirty_stress.csv
-Created: out/insurance-combined.dirty_stress.changes.csv
-Created: out/insurance-combined.dirty_stress.summary.json
+Other files: out/insurance-combined.dirty_stress/ (6 files)
 Done in 2.8s, 1,064 cells changed
 ```
 
@@ -409,7 +401,7 @@ Pass `--relational` with `-d` to generate a normalized 4-table relational databa
 tabalyst generate --example insurance -d out/ --relational
 ```
 
-By default (English), this publishes `customers.csv` (22 columns), `contracts.csv` (23 columns), `claims.csv` (7 columns), and `payments.csv` (7 columns) alongside their table-specific ground-truth artifacts. Pass `--locales fr` to generate French tables (`clients.csv`, `contrats.csv`, `reclamations.csv`, `paiements.csv`), or `--locales en,fr` to write both variants side-by-side.
+By default (English), this publishes `customers.csv` (22 columns), `contracts.csv` (23 columns), `claims.csv` (7 columns), and `payments.csv` (7 columns) at the top of `out/`, and their table-specific ground-truth artifacts in the shared folder `out/insurance-relational/`. Each table's `manifest.json` refers to its table as `../customers.csv`, so the tables and the folder move together. Pass `--locales fr` to generate French tables (`clients.csv`, `contrats.csv`, `reclamations.csv`, `paiements.csv`), or `--locales en,fr` to write both variants side-by-side.
 
 ## Next steps
 

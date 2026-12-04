@@ -209,17 +209,18 @@ def collect(case: str, directory: Path) -> dict[str, str]:
     """Generate one profile and return the SHA-256 of each artifact by file name.
 
     The summary carries the Tabalyst version, which changes at every release, so
-    its digest is taken with that value masked.
+    its digest is taken with that value masked. The run leaves the optional
+    metadata out: it records the Python version and the package digests, not the
+    anomaly output, and without it the summary keeps its earlier bytes. Files are
+    read in the folders of the layout of 0.8.4; their names are unique in a case.
     """
     example, rows, extra, profile = CASES[case]
     generate_datasets(build_generate_plan(
         EXAMPLES / example, rows=rows, seed=42, anomaly_profile=profile,
-        output_dir=directory, **extra,
+        output_dir=directory, metadata=False, **extra,
     ))
     digests: dict[str, str] = {}
-    for path in sorted(directory.iterdir()):
-        if path.name.endswith(".meta.json"):
-            continue  # records engine and resource digests, not the anomaly output
+    for path in sorted(item for item in directory.rglob("*") if item.is_file()):
         data = path.read_bytes()
         if path.name.endswith(".summary.json"):
             data = data.replace(__version__.encode(), b"<version>")

@@ -14,6 +14,7 @@ from datetime import date, timedelta
 from importlib.resources import files
 from pathlib import Path
 
+from generate_outputs import produced
 from typer.testing import CliRunner
 
 from tabalyst import list_available_anomaly_profiles
@@ -39,7 +40,7 @@ US_STATES = {
 
 def _ecommerce_rows(tmp_path: Path, rows: int) -> list[dict[str, str]]:
     generate_datasets(build_generate_plan(example="ecommerce", rows=rows, output_dir=tmp_path))
-    with (tmp_path / "ecommerce-orders.csv").open(encoding="utf-8", newline="") as stream:
+    with (produced(tmp_path, "ecommerce-orders.csv")).open(encoding="utf-8", newline="") as stream:
         return list(csv.DictReader(stream))
 
 
@@ -151,7 +152,7 @@ def test_ecommerce_dirty_realistic_and_rule_breaks(tmp_path: Path) -> None:
         example="ecommerce", rows=5000, anomaly_profile="dirty_realistic", output_dir=dirty_dir,
     ))
     dirty_summary = json.loads(
-        (dirty_dir / "ecommerce-orders.dirty_realistic.summary.json").read_text(encoding="utf-8")
+        (produced(dirty_dir, "ecommerce-orders.dirty_realistic.summary.json")).read_text(encoding="utf-8")
     )
     assert dirty_summary["total_rows"] == 5000
     assert dirty_summary["events"] > 0
@@ -160,7 +161,7 @@ def test_ecommerce_dirty_realistic_and_rule_breaks(tmp_path: Path) -> None:
     generate_datasets(build_generate_plan(
         example="ecommerce", rows=5000, anomaly_profile="rule_breaks", output_dir=rules_dir,
     ))
-    with (rules_dir / "ecommerce-orders.rule_breaks.changes.csv").open(
+    with (produced(rules_dir, "ecommerce-orders.rule_breaks.changes.csv")).open(
         encoding="utf-8", newline=""
     ) as stream:
         changes = list(csv.DictReader(stream))

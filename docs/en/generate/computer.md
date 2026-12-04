@@ -14,23 +14,27 @@ tabalyst generate --example computer --rows 10000 -d computer-output/
 ```text
 Created: computer-output/computers-en.csv
 Created: computer-output/computers-fr.csv
-Created: computer-output/computers.meta.json
 10,000 rows in 3.5s (2,864 rows/s, 3 processes)
 ```
 
 `computers-en.csv` and `computers-fr.csv` describe the same 10,000 offers: only
 the labels change (`Laptop` and `Ordinateur portable`, `Black` and `Noir`).
-`computers.meta.json` records the request, the version of Tabalyst, the anomaly
-profile if any, and a SHA-256 digest of every resource file used, so the
-files can be reproduced. The default is 10 rows; `--rows` and `--seed` change
+From Tabalyst 0.8.4, a run without errors writes the CSV files only.
+`--metadata` adds `computers-en/computers.meta.json` and
+`computers-fr/computers.meta.json`, which record the request, the version of
+Tabalyst and a SHA-256 digest of every resource file used, so each file can be
+reproduced on its own. With an anomaly profile, the same metadata goes into the
+summary of each profile (see
+[Generate output files and folders](outputs.md)). The default is 10 rows; `--rows` and `--seed` change
 the count and the data. The same seed gives the same files. The times come
 from one machine and are not a promise.
 
 ## One file, with or without errors
 
 `-o` writes a single CSV, in English unless you ask for French with
-`--locales fr`. With an anomaly profile, the file holds the errors and a
-`.changes.csv` file beside it lists every changed cell:
+`--locales fr`. With an anomaly profile, the file holds the errors, and a folder
+named after it holds the clean original, the `.changes.csv` file that lists
+every changed cell and the summary:
 
 ```console
 tabalyst generate --example computer --rows 30000 -o pcs.csv --anomaly-profile dirty_realistic
@@ -38,13 +42,15 @@ tabalyst generate --example computer --rows 30000 -o pcs.csv --anomaly-profile d
 
 ```text
 Created: pcs.csv
-Created: pcs.changes.csv
+Other files: pcs/ (3 files)
 30,000 rows in 9.1s (3,286 rows/s, 3 processes), 8,506 cells changed: generating rows 7.9s, injecting errors 1.2s
 ```
 
-No clean copy, summary or metadata file is written with `-o`: use `-d` to get
-them. `--locales en`, `--locales fr` or `--locales en,fr` chooses the
-languages; with `-d`, both are written unless you choose one.
+The folder `pcs/` holds `computers-en.csv` (the clean original),
+`pcs.changes.csv` and `pcs.summary.json`. Before Tabalyst 0.8.4, `-o` wrote
+`pcs.changes.csv` beside `pcs.csv` and no clean copy or summary.
+`--locales en`, `--locales fr` or `--locales en,fr` chooses the languages; with
+`-d`, both are written unless you choose one.
 
 ## Columns, catalog and market
 

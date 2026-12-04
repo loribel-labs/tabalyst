@@ -7,9 +7,11 @@
 from __future__ import annotations
 
 import csv
+import hashlib
 import json
 import os
 import shutil
+import sys
 import tempfile
 import time
 from collections import Counter
@@ -78,6 +80,26 @@ from tabalyst.generate_insurance import (
 from tabalyst.generate_insurance import (
     TRANCHE_C_FIELDS as INSURANCE_TRANCHE_C_FIELDS,
 )
+from tabalyst.generate_layout import (
+    CHANGES,
+    MAIN,
+    MANIFEST,
+    METADATA,
+    ORIGINAL,
+    SUMMARY,
+    SUPPLEMENTARY,
+    TRUTH,
+    Draft,
+    Layout,
+    OutputSet,
+    arrange,
+    created_directories,
+    embedded_metadata,
+    folder_beside,
+    relative_reference,
+    remove_empty_directories,
+    remove_obsolete,
+)
 from tabalyst.generate_ml import (
     is_ml_profile,
     write_latent_csv,
@@ -128,11 +150,22 @@ from tabalyst.generate_values import _stream, generate_rows
 
 @dataclass(frozen=True)
 class GenerateArtifact:
+    """One planned file: what it holds, where it goes and the dataset it belongs to.
+
+    ``role`` is its place in the layout (``main`` at the top of the destination, every
+    other role in the folder of its set, see ``generate_layout``); ``group`` names that
+    set; ``carries_metadata`` marks the one document of the set that holds the metadata
+    of the run, a manifest, a summary or a metadata file of its own.
+    """
+
     dataset_id: str
     kind: str
     path: Path
     profile: str | None = None
     locale: str | None = None
+    role: str = MAIN
+    group: str = ""
+    carries_metadata: bool = False
 
 
 # Kinds and suffixes of the files a scenario profile adds, manifest last (contract 5.1).
@@ -254,6 +287,10 @@ class GeneratePlan:
     # None when no surface asked for a period; the engines then keep their native
     # windows, which rule 1 of the period contract requires byte for byte.
     period: GenerationPeriod | None = None
+    # None is the automatic mode: metadata only where a set has a folder anyway (SRS 12).
+    metadata: bool | None = None
+    # Metadata files of an earlier run of this package that this one replaces by nothing.
+    obsolete: tuple[Path, ...] = ()
 
     def __post_init__(self) -> None:
         if not self.anomaly_profiles and self.anomaly_profile is not None:
@@ -279,6 +316,8 @@ class ComputerPlan:
     request_path: Path | None
     locales: tuple[str, ...] = ("en", "fr")
     workers: int | None = None
+    metadata: bool | None = None
+    obsolete: tuple[Path, ...] = ()
 
     @property
     def anomaly_profile(self) -> str | None:
@@ -302,8 +341,9 @@ class GenerateResult:
     injection) and `publish` (staging, checks and replacing the files); it is
     empty for packages that report only the total. `workers` is the number of
     processes that generated the rows. `artifacts` are the files written with
-    their kind, in the order of `paths` (a scenario profile adds `truth`,
-    `rules`, `metrics` and `manifest`).
+    their kind and role, in the order of `paths` (a scenario profile adds `truth`,
+    `rules`, `metrics` and `manifest`). `removed` are the metadata files of an earlier
+    run that this one, with `force`, made obsolete and deleted.
     """
 
     paths: tuple[Path, ...]
@@ -313,6 +353,21 @@ class GenerateResult:
     timings: dict[str, float] = field(default_factory=dict)
     workers: int = 1
     artifacts: tuple[GenerateArtifact, ...] = ()
+    removed: tuple[Path, ...] = ()
+
+    @property
+    def main_paths(self) -> tuple[Path, ...]:
+        """The main data files, at the top of the destination."""
+        return tuple(artifact.path for artifact in self.artifacts if artifact.role == MAIN)
+
+    @property
+    def folders(self) -> dict[Path, tuple[Path, ...]]:
+        """Each folder of supplementary files, with the files written in it."""
+        found: dict[Path, list[Path]] = {}
+        for artifact in self.artifacts:
+            if artifact.role != MAIN:
+                found.setdefault(artifact.path.parent, []).append(artifact.path)
+        return {folder: tuple(paths) for folder, paths in found.items()}
 
 
 @dataclass(frozen=True)
@@ -515,6 +570,28 @@ def _check_computer_relative_dates(name: str, index: int, kind: str, value: obje
                 f"PACKAGE_PERIOD: operation {index} in {name}: {problem}")
 
 
+def _json_text(document: dict[str, object]) -> str:
+    """A Computer JSON document as it is written: sorted members, two spaces."""
+    return json.dumps(document, ensure_ascii=False, sort_keys=True, indent=2) + "\n"
+
+
+def _computer_metadata(metadata: dict[str, object], locale: str,
+                       profile: str | None) -> dict[str, object]:
+    """The metadata of one Computer set: its locale and its anomaly profile only.
+
+    The rows of a locale do not depend on the other locale being written, so a set
+    records the request that reproduces it alone, which keeps it movable on its own.
+    """
+    document = cast(dict[str, object], json.loads(json.dumps(metadata)))
+    request = cast(dict[str, object], document["request"])
+    request["locales"] = [locale]
+    if profile is not None:
+        request["anomaly_profile"] = profile
+    outputs = cast(dict[str, object], document["outputs"])
+    document["outputs"] = {locale: outputs[locale]}
+    return document
+
+
 def _anomaly_kind(locale: str, profile: str, part: str) -> str:
     """The artifact kind of one file of a profile in one locale."""
     return f"{locale}_{profile}_{part}"
@@ -551,6 +628,7 @@ def _computer_plan(
     unit_columns: str | None,
     anomaly_profile: str | None, force: bool,
     validate_only: bool, workers: int | None = None,
+    metadata: bool | None = None,
 ) -> ComputerPlan:
     package = load_generate_package(path)
     _validate_computer_anomaly_profiles(package)
@@ -575,7 +653,7 @@ def _computer_plan(
         # as unknown fields (period contract 6.2).
         allowed = {"dataset", "rows", "seed", "as_of_date", "generation_profile",
                    "output_profile", "market", "locales", "unit_style", "unit_columns",
-                   "anomaly_profile", *PERIOD_DEFAULTS}
+                   "anomaly_profile", "metadata", *PERIOD_DEFAULTS}
         if not isinstance(raw, dict) or set(raw) - allowed:
             raise ConfigurationError("Generate request has unknown fields or is not an object.")
         if declared := [key for key in PERIOD_DEFAULTS if key in raw]:
@@ -608,6 +686,11 @@ def _computer_plan(
     effective_units = (unit_style if unit_style is not None else
                        raw.get("unit_style", "localized" if requested_columns is not None else "numeric"))
     requested_anomalies = anomaly_profile if anomaly_profile is not None else raw.get("anomaly_profile")
+    # An explicit choice of the command line or the API wins; null in a request is the
+    # automatic mode, as an absent member is (SRS 12.5).
+    effective_metadata = metadata if metadata is not None else raw.get("metadata")
+    if effective_metadata is not None and not isinstance(effective_metadata, bool):
+        raise ConfigurationError("metadata must be true, false or null in a Generate request.")
     if type(effective_rows) is not int or not 1 <= effective_rows <= MAX_ROWS:
         raise ConfigurationError("--rows must be an integer from 1 to 10000000.")
     if workers is not None and (type(workers) is not int or workers < 1):
@@ -686,44 +769,20 @@ def _computer_plan(
     destination = Path(output_dir) if output_dir is not None else None
     if destination is not None and destination.exists() and not destination.is_dir():
         raise InputError(f"Output directory path is a file: {destination}")
-    artifacts_list: list[GenerateArtifact] = []
+    target: Path | None = None
     if output is not None:
         target = Path(output)
         if target.suffix.lower() != ".csv":
             raise ConfigurationError("-o must name a .csv file.")
-        locale = effective_locales[0]
-        if not effective_anomalies:
-            artifacts_list.append(GenerateArtifact("computers", locale, target))
-        else:
-            # The file asked for holds the errors; the clean copy and the summary stay internal.
-            name = effective_anomalies[0]
-            artifacts_list.extend((
-                GenerateArtifact("computers", _anomaly_kind(locale, name, "altered"), target),
-                GenerateArtifact("computers", _anomaly_kind(locale, name, "changes"),
-                                 target.with_name(f"{target.stem}.changes.csv")),
-            ))
         destination = target.parent
-    elif destination is not None:
-        artifacts_list.extend(
-            GenerateArtifact("computers", locale, destination / f"computers-{locale}.csv")
-            for locale in effective_locales
-        )
-        artifacts_list.append(
-            GenerateArtifact("computers", "metadata", destination / "computers.meta.json"))
-        for name in effective_anomalies:
-            for locale in effective_locales:
-                prefix = f"computers-{locale}.{name}"
-                artifacts_list.extend((
-                    GenerateArtifact("computers", _anomaly_kind(locale, name, "altered"),
-                                     destination / f"{prefix}.csv"),
-                    GenerateArtifact("computers", _anomaly_kind(locale, name, "changes"),
-                                     destination / f"{prefix}.changes.csv"),
-                    GenerateArtifact("computers", _anomaly_kind(locale, name, "summary"),
-                                     destination / f"{prefix}.summary.json"),
-                ))
-    if destination is not None and destination.resolve().is_relative_to(package.root):
-        raise InputError("Generate output directory cannot be inside its source package.")
-    artifacts = tuple(artifacts_list)
+    artifacts: tuple[GenerateArtifact, ...] = ()
+    obsolete: tuple[Path, ...] = ()
+    if destination is not None:
+        if destination.resolve().is_relative_to(package.root):
+            raise InputError("Generate output directory cannot be inside its source package.")
+        sets, drafts = _computer_drafts(destination, target, effective_locales,
+                                        effective_anomalies)
+        artifacts, obsolete = _place(sets, drafts, effective_metadata, force, package.id)
     sources = set(package.input_paths)
     if request_path is not None:
         sources.add(request_path.resolve())
@@ -734,7 +793,56 @@ def _computer_plan(
                         effective_output, effective_market, effective_units,
                         ordered_units,
                         effective_anomalies,
-                        force, request_path, effective_locales, workers)
+                        force, request_path, effective_locales, workers,
+                        effective_metadata, obsolete)
+
+
+def _computer_drafts(destination: Path, target: Path | None, locales: tuple[str, ...],
+                     anomalies: tuple[str, ...]) -> tuple[dict[str, OutputSet], list[Draft]]:
+    """The sets and files of a Computer run, one set per locale and anomaly profile.
+
+    With ``-o`` (``target``) the main file is the one asked for, and the files that go with
+    it are named after it as they were (``FILE.changes.csv``), except the clean original and
+    the metadata, which keep the name they have with ``-d`` (SRS 14).
+    """
+    sets: dict[str, OutputSet] = {}
+    drafts: list[Draft] = []
+    for locale in locales:
+        clean = f"computers-{locale}.csv"
+        for name in anomalies or (None,):
+            key = f"{locale}/{name}" if name else locale
+            if target is not None:
+                main = target
+            else:
+                main = destination / (f"computers-{locale}.{name}.csv" if name else clean)
+            sets[key] = OutputSet(key, main.parent, folder_beside(main), "computers.meta.json",
+                                  "computers", locale, name)
+            if name is None:
+                drafts.append(Draft("computers", locale, main.name, MAIN, key, None, locale))
+                continue
+            prefix = main.stem if target is not None else f"computers-{locale}.{name}"
+            drafts.extend((
+                Draft("computers", _anomaly_kind(locale, name, "altered"), main.name, MAIN,
+                      key, name, locale),
+                Draft("computers", _anomaly_kind(locale, name, "original"), clean, ORIGINAL,
+                      key, name, locale),
+                Draft("computers", _anomaly_kind(locale, name, "changes"),
+                      f"{prefix}.changes.csv", CHANGES, key, name, locale),
+                Draft("computers", _anomaly_kind(locale, name, "summary"),
+                      f"{prefix}.summary.json", SUMMARY, key, name, locale),
+            ))
+    return sets, drafts
+
+
+def _place(sets: dict[str, OutputSet], drafts: list[Draft], metadata: bool | None,
+           force: bool, package_id: str) -> tuple[tuple[GenerateArtifact, ...], tuple[Path, ...]]:
+    """The planned artifacts of a layout, and the stale metadata files ``force`` removes."""
+    layout: Layout = arrange(sets, drafts, metadata, force=force, package_id=package_id)
+    artifacts = tuple(
+        GenerateArtifact(draft.dataset_id, draft.kind, path, draft.profile, draft.locale,
+                         draft.role, draft.group, carries)
+        for draft, path, carries in layout.placed)
+    return artifacts, layout.obsolete
 
 
 def build_generate_plan(
@@ -764,13 +872,23 @@ def build_generate_plan(
     relational: bool = False,
     row_order: str = "default",
     english: bool = False,
+    metadata: bool | None = None,
 ) -> GeneratePlan | ComputerPlan:
     """Validate a Generate source and plan every artifact before writing.
 
     The period options of the command line and the Python API are resolved before any
     source is read, so that ``--year`` is already a pair of bounds and every later
     message speaks about the bounds alone (period contract 2).
+
+    Each main file is planned at the top of the destination and every other file in the
+    folder named after it (``generate_layout``). ``metadata`` is ``None`` for the
+    automatic mode (metadata only for a set that has a folder anyway), ``True`` or
+    ``False`` to force it; a Computer request's ``metadata`` counts only when it is None.
+    With ``force``, the plan lists in ``obsolete`` the metadata files of an earlier run of
+    this package that this run no longer writes.
     """
+    if metadata is not None and not isinstance(metadata, bool):
+        raise ConfigurationError("metadata must be True, False or None.")
     requested_period = resolve_generation_period(
         year=year, start_date=start_date, end_date=end_date)
     if package_path is not None:
@@ -805,6 +923,7 @@ def build_generate_plan(
                 force=force,
                 validate_only=validate_only,
                 workers=workers,
+                metadata=metadata,
             )
         package_defaults = package.manifest["defaults"]
         if not isinstance(package_defaults, dict):
@@ -890,7 +1009,7 @@ def build_generate_plan(
                                 output_profile=effective_output, relational=relational,
                                 row_order=row_order, anomaly_profiles=effective_anomalies,
                                 english=effective_english, locales=effective_locales,
-                                period=effective_period)
+                                period=effective_period, metadata=metadata)
     else:
         raise ConfigurationError(
             f"PACKAGE_FORMAT: {source_path} is not a Generate package; "
@@ -941,18 +1060,20 @@ def build_generate_plan(
     for prof_name in effective_anomalies:
         p = profiles[prof_name]
         floor = p.get("min_rows")
-        for target in p["targets"]:
-            if floor is not None and counts[target] < floor:
+        for targeted in p["targets"]:
+            if floor is not None and counts[targeted] < floor:
                 raise ConfigurationError(
-                    f"Profile {prof_name} needs at least {floor:,} rows on {target} "
-                    f"(below that its rare cases are not rare); {counts[target]:,} requested.")
-            _check_counts(p["operations"], counts[target], f"{prof_name} on {target}")
+                    f"Profile {prof_name} needs at least {floor:,} rows on {targeted} "
+                    f"(below that its rare cases are not rare); {counts[targeted]:,} requested.")
+            _check_counts(p["operations"], counts[targeted], f"{prof_name} on {targeted}")
 
+    target: Path | None = None
     if output is not None:
         if len(effective_anomalies) > 1:
             raise ConfigurationError("-o writes one file, so it takes one anomaly profile; use -d for several.")
-        if len(definition.datasets) != 1 or effective_anomalies:
-            raise ConfigurationError("-o requires exactly one clean CSV; use -d.")
+        if len(definition.datasets) != 1:
+            raise ConfigurationError(
+                "-o writes one main file and needs a package with one dataset; use -d.")
         target = Path(output)
         if target.suffix.lower() != ".csv":
             raise ConfigurationError("-o must name a .csv file.")
@@ -962,59 +1083,17 @@ def build_generate_plan(
         destination = Path(output_dir)
         if destination.exists() and not destination.is_dir():
             raise InputError(f"Output directory path is a file: {destination}")
-    artifacts: list[GenerateArtifact] = []
     is_insurance = package is not None and package.id == "insurance"
     if relational:
-        for loc in effective_locales:
-            table_ids = INSURANCE_RELATIONAL_TABLES[loc] if is_insurance else ("clients", "contrats", "reclamations", "paiements")
-            for tbl in table_ids:
-                artifacts.append(GenerateArtifact(tbl, "clean", destination / f"{tbl}.csv", locale=loc))
-                if not effective_anomalies:
-                    for role, suffix in TRUTH_ARTIFACTS:
-                        artifacts.append(GenerateArtifact(tbl, role, Path(f"{destination}/{tbl}.{role}.{suffix}"), locale=loc))
-                else:
-                    for prof_name in effective_anomalies:
-                        prof = profiles[prof_name]
-                        profile_prefix = f"{tbl}.{prof_name}"
-                        ops = prof.get("operations", [])
-                        for role, suffix in TRUTH_ARTIFACTS:
-                            if role == "manifest" and is_ml_profile(prof, ops):
-                                artifacts.append(GenerateArtifact(tbl, "ml_labels", Path(f"{destination}/{profile_prefix}.ml_labels.csv"), profile=prof_name, locale=loc))
-                                artifacts.append(GenerateArtifact(tbl, "splits", Path(f"{destination}/{profile_prefix}.splits.csv"), profile=prof_name, locale=loc))
-                                artifacts.append(GenerateArtifact(tbl, "latent", Path(f"{destination}/{profile_prefix}.latent.csv"), profile=prof_name, locale=loc))
-                            artifacts.append(GenerateArtifact(tbl, role, Path(f"{destination}/{profile_prefix}.{role}.{suffix}"), profile=prof_name, locale=loc))
+        sets, drafts = _relational_drafts(destination, effective_locales, effective_anomalies,
+                                          profiles, is_insurance)
         total_contracts = rows if rows is not None else definition.defaults.get("rows", 275000)
         table_keys = INSURANCE_RELATIONAL_TABLES[effective_locales[0]] if is_insurance else ("clients", "contrats", "reclamations", "paiements")
         counts = {tbl: total_contracts for tbl in table_keys}
     else:
-        multi_loc = len(effective_locales) > 1
-        for loc in effective_locales:
-            for dataset in definition.datasets:
-                name = dataset["id"]
-                if is_insurance:
-                    base_stem = INSURANCE_DATASET_NAMES[loc].get(name, name)
-                    file_stem = f"{base_stem}-{loc}" if multi_loc else base_stem
-                else:
-                    file_stem = name
-                clean = Path(output) if output is not None else destination / f"{file_stem}.csv"
-                artifacts.append(GenerateArtifact(name, "clean", clean, locale=loc))
-                for prof_name in effective_anomalies:
-                    prof = profiles[prof_name]
-                    if name in prof["targets"]:
-                        prefix = destination / f"{file_stem}.{prof_name}"
-                        artifacts.extend((
-                            GenerateArtifact(name, "altered", Path(f"{prefix}.csv"), profile=prof_name, locale=loc),
-                            GenerateArtifact(name, "changes", Path(f"{prefix}.changes.csv"), profile=prof_name, locale=loc),
-                            GenerateArtifact(name, "summary", Path(f"{prefix}.summary.json"), profile=prof_name, locale=loc),
-                        ))
-                        if is_scenario_profile(prof["operations"]):
-                            ops = prof["operations"]
-                            for role, suffix in TRUTH_ARTIFACTS:
-                                if role == "manifest" and is_ml_profile(prof, ops):
-                                    artifacts.append(GenerateArtifact(name, "ml_labels", Path(f"{prefix}.ml_labels.csv"), profile=prof_name, locale=loc))
-                                    artifacts.append(GenerateArtifact(name, "splits", Path(f"{prefix}.splits.csv"), profile=prof_name, locale=loc))
-                                    artifacts.append(GenerateArtifact(name, "latent", Path(f"{prefix}.latent.csv"), profile=prof_name, locale=loc))
-                                artifacts.append(GenerateArtifact(name, role, Path(f"{prefix}.{role}.{suffix}"), profile=prof_name, locale=loc))
+        sets, drafts = _dataset_drafts(definition, profiles, effective_anomalies,
+                                       effective_locales, destination, target, is_insurance)
+    artifacts, obsolete = _place(sets, drafts, metadata, force, definition.id)
     protected = [definition.source]
     if package is not None:
         if destination.resolve().is_relative_to(package.root):
@@ -1031,7 +1110,7 @@ def build_generate_plan(
     if output_dir is not None and path_key(destination) == path_key(definition.source):
         raise InputError("Output directory is the definition file.")
     return GeneratePlan(
-        definition, tuple(artifacts), counts,
+        definition, artifacts, counts,
         seed if seed is not None else definition.defaults.get("seed", 0),
         effective_date, effective_anomalies[0] if effective_anomalies else None, force, package,
         output_profile=effective_output,
@@ -1041,7 +1120,126 @@ def build_generate_plan(
         english=effective_english,
         locales=effective_locales,
         period=effective_period,
+        metadata=metadata,
+        obsolete=obsolete,
     )
+
+
+def _truth_drafts(name: str, prefix: str, profile: dict[str, object], group: str,
+                  profile_id: str | None, locale: str) -> list[Draft]:
+    """The ground-truth files of one profile, named ``<prefix>.<role>.<suffix>``, manifest last."""
+    drafts: list[Draft] = []
+    operations = cast(list[dict[str, object]], profile.get("operations", []))
+    for role, suffix in TRUTH_ARTIFACTS:
+        if role == "manifest" and is_ml_profile(profile, operations):
+            drafts.extend(Draft(name, kind, f"{prefix}.{kind}.csv", TRUTH, group, profile_id,
+                                locale) for kind in ("ml_labels", "splits", "latent"))
+        drafts.append(Draft(name, role, f"{prefix}.{role}.{suffix}",
+                            MANIFEST if role == "manifest" else TRUTH, group, profile_id, locale))
+    return drafts
+
+
+def _relational_drafts(destination: Path, locales: tuple[str, ...], anomalies: tuple[str, ...],
+                       profiles: dict[str, dict], is_insurance: bool,
+                       ) -> tuple[dict[str, OutputSet], list[Draft]]:
+    """The relational tables at the top, their ground truth in one folder per locale (SRS 10).
+
+    Every table is a main file; the folder is ``insurance-relational/``, or one
+    ``insurance-relational-<locale>/`` per locale when several are asked, so each locale
+    keeps its own supplementary files.
+    """
+    sets: dict[str, OutputSet] = {}
+    drafts: list[Draft] = []
+    for loc in locales:
+        key = f"relational/{loc}"
+        folder = "insurance-relational" + (f"-{loc}" if len(locales) > 1 else "")
+        sets[key] = OutputSet(key, destination, destination / folder, f"{folder}.meta.json",
+                              "insurance-relational", loc)
+        table_ids = INSURANCE_RELATIONAL_TABLES[loc] if is_insurance else ("clients", "contrats", "reclamations", "paiements")
+        for tbl in table_ids:
+            drafts.append(Draft(tbl, "clean", f"{tbl}.csv", MAIN, key, None, loc))
+            if not anomalies:
+                drafts.extend(Draft(tbl, role, f"{tbl}.{role}.{suffix}",
+                                    MANIFEST if role == "manifest" else TRUTH, key, None, loc)
+                              for role, suffix in TRUTH_ARTIFACTS)
+                continue
+            for prof_name in anomalies:
+                drafts.extend(_truth_drafts(tbl, f"{tbl}.{prof_name}", profiles[prof_name], key,
+                                            prof_name, loc))
+    return sets, drafts
+
+
+def _dataset_drafts(definition: GenerateDefinition, profiles: dict[str, dict],
+                    anomalies: tuple[str, ...], locales: tuple[str, ...], destination: Path,
+                    target: Path | None, is_insurance: bool,
+                    ) -> tuple[dict[str, OutputSet], list[Draft]]:
+    """The sets and files of a package's datasets, by the roles its definition gives them.
+
+    A dataset is a set of its own, clean at the top, unless an anomaly profile targets it:
+    then each profile is a set whose main file is the altered one, with the clean original,
+    the changes, the summary and any ground truth in its folder (SRS 6, 8). The inputs of a
+    combined dataset are supplementary files of each set of that dataset (SRS 9). Files are
+    listed in the order they are written: the inputs before their combine, the clean data
+    before the profiles that alter it, a manifest after every file it digests.
+    """
+    datasets = definition.datasets
+    parents = {input_id: dataset["id"] for dataset in datasets if "combine" in dataset
+               for input_id in dataset["combine"]["inputs"]}
+    sets: dict[str, OutputSet] = {}
+    drafts: list[Draft] = []
+
+    def targeted(name: str) -> list[str]:
+        return [prof for prof in anomalies if name in profiles[prof]["targets"]]
+
+    def own_sets(name: str, loc: str) -> list[tuple[str, str | None]]:
+        found: list[tuple[str, str | None]] = [(f"{loc}/{name}/{prof}", prof)
+                                               for prof in targeted(name)]
+        if not found and name not in parents:
+            found = [(f"{loc}/{name}", None)]
+        return found
+
+    for loc in locales:
+        stems: dict[str, str] = {}
+        for dataset in datasets:
+            name = dataset["id"]
+            if is_insurance:
+                base_stem = INSURANCE_DATASET_NAMES[loc].get(name, name)
+                stems[name] = f"{base_stem}-{loc}" if len(locales) > 1 else base_stem
+            else:
+                stems[name] = name
+            for key, prof in own_sets(name, loc):
+                if target is not None:
+                    main_path = target
+                else:
+                    main_path = destination / (f"{stems[name]}.{prof}.csv" if prof else
+                                               f"{stems[name]}.csv")
+                sets[key] = OutputSet(key, main_path.parent, folder_beside(main_path),
+                                      f"{stems[name]}.meta.json", name,
+                                      loc if is_insurance else None, prof)
+        for dataset in datasets:
+            name = dataset["id"]
+            stem = stems[name]
+            clean = f"{stem}.csv"
+            owners = [(key, prof, SUPPLEMENTARY) for key, prof in own_sets(parents[name], loc)
+                      ] if name in parents else []
+            owners.extend((key, prof, ORIGINAL if prof else MAIN)
+                          for key, prof in own_sets(name, loc) if prof or name not in parents)
+            for key, prof, role in owners:
+                file_name = target.name if target is not None and role == MAIN else clean
+                drafts.append(Draft(name, "clean", file_name, role, key, prof, loc))
+            for prof_name in targeted(name):
+                key = f"{loc}/{name}/{prof_name}"
+                main = target.name if target is not None else f"{stem}.{prof_name}.csv"
+                prefix = Path(main).stem
+                drafts.extend((
+                    Draft(name, "altered", main, MAIN, key, prof_name, loc),
+                    Draft(name, "changes", f"{prefix}.changes.csv", CHANGES, key, prof_name, loc),
+                    Draft(name, "summary", f"{prefix}.summary.json", SUMMARY, key, prof_name, loc),
+                ))
+                profile = profiles[prof_name]
+                if is_scenario_profile(profile["operations"]):
+                    drafts.extend(_truth_drafts(name, prefix, profile, key, prof_name, loc))
+    return sets, drafts
 
 
 def _publish_artifacts(
@@ -1049,14 +1247,22 @@ def _publish_artifacts(
     writer: Callable[[GenerateArtifact, Path], None],
     anomaly_counts: dict[str, int] | None = None,
     batch_writer: Callable[[dict[Path, Path]], None] | None = None,
+    scratch_cleanup: Callable[[], None] | None = None,
 ) -> GenerateResult:
-    """Stage all files then replace finals, restoring earlier files on failure."""
+    """Stage all files then replace finals, restoring earlier files on failure.
+
+    The folders a failed run created are removed again when nothing else is in them.
+    Only once every file is in place are the obsolete metadata files of the plan deleted,
+    so a failure never costs a valid earlier run its files.
+    """
     if isinstance(plan, ComputerPlan):
+        package_id = plan.package.id
         source = plan.package.root / "dataset.yaml"
         sources = set(plan.package.input_paths)
         if plan.request_path is not None:
             sources.add(plan.request_path.resolve())
     else:
+        package_id = plan.definition.id
         source = plan.definition.source
         sources = {source, *(Path(str(files("tabalyst").joinpath("generate_resources", *name.split("/")))) for name in SCHEMAS)}
         if plan.package is not None:
@@ -1071,6 +1277,8 @@ def _publish_artifacts(
     published: list[Path] = []
     preserve_backups = False
     publishing = False
+    created = created_directories([artifact.path for artifact in plan.artifacts])
+    succeeded = False
     try:
         for artifact in plan.artifacts:
             target = artifact.path
@@ -1110,6 +1318,7 @@ def _publish_artifacts(
                 shutil.copy2(target, backup)
             os.replace(stages[target], target)
             published.append(target)
+        succeeded = True
     except Exception as exc:
         failed_recovery: list[Path] = []
         for target in reversed(published):
@@ -1140,9 +1349,15 @@ def _publish_artifacts(
         if not preserve_backups:
             for path in backups.values():
                 path.unlink(missing_ok=True)
+        if scratch_cleanup is not None:
+            scratch_cleanup()
+        if not succeeded and not preserve_backups:
+            remove_empty_directories(created)
+    removed = remove_obsolete(plan.obsolete, package_id)
     return GenerateResult(
         tuple(artifact.path for artifact in plan.artifacts),
         dict(plan.rows), dict(anomaly_counts or {}), artifacts=plan.artifacts,
+        removed=removed,
     )
 
 
@@ -1151,19 +1366,20 @@ TRUTH_KINDS = frozenset(role for role, _ in TRUTH_ARTIFACTS) | {"ml_labels", "sp
 
 def _write_truth_artifact(
     plan: GeneratePlan, artifact: GenerateArtifact, stage: Path, staged: dict[Path, Path],
-    staged_clean: dict[str, Path], events: dict[tuple[str, str], list[AnomalyEvent]],
-    truths: dict[tuple[str, str], TruthResult], summaries: dict[tuple[str, str], dict], delimiter: str,
+    staged_clean: dict[str, Path], events: dict[tuple[str, str, str], list[AnomalyEvent]],
+    truths: dict[tuple[str, str, str], TruthResult],
+    summaries: dict[tuple[str, str, str], dict], delimiter: str,
     report: Callable[[str, int, int], None],
 ) -> None:
     """Write one ground-truth file of a scenario profile (contract insurance-v2.md 5).
 
     The truth is built once, with the first of these files, from the staged clean and altered
-    files; the manifest digests every other staged file of the plan, so it is written last.
+    files; the manifest digests every other staged file of its set, so it is written last.
     """
     dataset = artifact.dataset_id
     prof_name = artifact.profile or plan.anomaly_profile or ""
     profile = next(p for p in plan.definition.anomaly_profiles if p["id"] == prof_name)
-    truth_key = (dataset, prof_name)
+    truth_key = (dataset, prof_name, artifact.locale or "")
     if truth_key not in truths:
         catalogue = _run_catalogue(plan)
         if catalogue is None:  # validate_generate_mapping refuses this profile already
@@ -1171,7 +1387,7 @@ def _write_truth_artifact(
         used = {operation["rule_id"] for operation in profile["operations"]
                 if "rule_id" in operation}
         altered = next(a.path for a in plan.artifacts
-                       if a.dataset_id == dataset and a.kind == "altered" and (a.profile == prof_name or not a.profile))
+                       if a.group == artifact.group and a.kind == "altered")
         report(f"Writing the truth of {altered.name}", 0, plan.rows[dataset])
         truths[truth_key] = build_truth(
             staged_clean[dataset], staged[altered], events.get(truth_key, []), summaries[truth_key],
@@ -1199,9 +1415,10 @@ def _write_truth_artifact(
     elif artifact.kind == "metrics":
         text = document_text(truth.metrics)
     else:
-        files = [file_entry(other.kind, other.path.name, staged[other.path])
+        files = [file_entry(other.kind, other.path.name, staged[other.path],
+                            relative_reference(other.path, artifact.path))
                  for other in plan.artifacts
-                 if other.kind != "manifest" and (other.profile is None or other.profile == prof_name)]
+                 if other.group == artifact.group and other.kind != "manifest"]
         manifest = ManifestDocument(
             tabalyst_version=__version__, generation_version=GENERATION_VERSION,
             seed=plan.seed, as_of_date=plan.as_of_date, rows=plan.rows[dataset],
@@ -1210,8 +1427,73 @@ def _write_truth_artifact(
             definition_id=plan.definition.id,
             scenarios=scenario_entries(profile["operations"]), files=files,
             truth_columns=list(TRUTH_COLUMNS))
-        text = document_text(manifest)
+        text = document_text(_with_metadata(manifest, plan, artifact))
     stage.write_text(text, encoding="utf-8", newline="\n")
+
+
+def _document_text(document: dict[str, object]) -> str:
+    """A summary or metadata document of a package as it is written: two spaces, in order."""
+    return json.dumps(document, ensure_ascii=False, indent=2) + "\n"
+
+
+def _resource_digests(package: DatasetPackage) -> dict[str, str]:
+    """The SHA-256 of every file of a package, by its path inside the package."""
+    digests: dict[str, str] = {}
+    for path in sorted(package.input_paths):
+        with path.open("rb") as source:
+            digests[path.relative_to(package.root).as_posix()] = (
+                hashlib.file_digest(source, "sha256").hexdigest())
+    return digests
+
+
+def _package_metadata(plan: GeneratePlan, locale: str | None,
+                      profile: str | None) -> dict[str, object]:
+    """The metadata of one set of a package run: what reproduces it, and with what.
+
+    Only the options that mean something for the package are recorded: the locale, the
+    output profile and the row order are Insurance's, the relational flag the relational
+    mode's. ``rows`` holds the rows of each dataset, or for the relational tables the
+    number of contracts asked for.
+    """
+    request: dict[str, object] = {"seed": plan.seed, "as_of_date": plan.as_of_date}
+    if plan.relational:
+        request["relational"] = True
+        request["rows"] = next(iter(plan.rows.values()))
+    else:
+        request["rows"] = dict(plan.rows)
+    if plan.period is not None:
+        request["period"] = {"start_date": plan.period.start_date,
+                             "end_date": plan.period.end_date}
+    is_insurance = plan.package is not None and plan.package.id == "insurance"
+    if is_insurance:
+        request["locale"] = locale or plan.locales[0]
+        request["output_profile"] = plan.output_profile
+        if plan.row_order != "default":
+            request["row_order"] = plan.row_order
+    if profile is not None:
+        request["anomaly_profile"] = profile
+    document: dict[str, object] = {
+        "format": "tabalyst.generate.metadata", "format_version": "0.1.0",
+        "package_id": plan.definition.id,
+        "package_version": plan.package.package_version if plan.package else None,
+    }
+    if plan.package is not None:
+        document["resource_sha256"] = _resource_digests(plan.package)
+    document.update({
+        "request": request, "engine_version": __version__,
+        "python_version": f"{sys.version_info.major}.{sys.version_info.minor}",
+    })
+    return document
+
+
+def _with_metadata(manifest: ManifestDocument, plan: GeneratePlan,
+                   artifact: GenerateArtifact) -> ManifestDocument:
+    """The manifest with the metadata of its set when it is the set's host (SRS 13)."""
+    if not artifact.carries_metadata:
+        return manifest
+    host = manifest.model_dump(mode="json")
+    block = embedded_metadata(_package_metadata(plan, artifact.locale, artifact.profile), host)
+    return manifest.model_copy(update={"metadata": block})
 
 
 def _period_rows_arguments(plan: GeneratePlan) -> tuple[tuple[str, str] | None, int]:
@@ -1417,9 +1699,12 @@ def _generate_relational(
                 stage.write_text(document_text(metrics_doc), encoding="utf-8", newline="\n")
             elif artifact.kind == "manifest":
                 tbl_files = [
-                    file_entry(other.kind, other.path.name, stages[other.path])
+                    file_entry(other.kind, other.path.name, stages[other.path],
+                               relative_reference(other.path, artifact.path))
                     for other in plan.artifacts
-                    if other.dataset_id == tbl and other.kind != "manifest" and (other.profile is None or other.profile == prof_name)
+                    if other.group == artifact.group and other.dataset_id == tbl
+                    and other.kind != "manifest"
+                    and (other.profile is None or other.profile == artifact.profile)
                 ]
                 manifest_doc = ManifestDocument(
                     tabalyst_version=__version__,
@@ -1436,7 +1721,8 @@ def _generate_relational(
                     files=tbl_files,
                     truth_columns=list(TRUTH_COLUMNS),
                 )
-                stage.write_text(document_text(manifest_doc), encoding="utf-8", newline="\n")
+                stage.write_text(document_text(_with_metadata(manifest_doc, plan, artifact)),
+                                 encoding="utf-8", newline="\n")
 
     published = _publish_artifacts(plan, lambda _a, _s: None, batch_writer=write_relational)
     return replace(published, row_counts=actual_counts)
@@ -1478,21 +1764,26 @@ def _generate(plan: GeneratePlan | ComputerPlan,
         workers = worker_count(plan.workers, rows_total)
 
         def write_computer(stages: dict[Path, Path]) -> None:
-            paths = {artifact.kind: stages[artifact.path] for artifact in plan.artifacts}
-            # What the destination does not publish (for -o: the clean copy, the
-            # metadata and the summary) is still needed to build the rest.
             # It sits beside the staged files: millions of rows would fill a small system temp.
-            scratch = Path(stack.enter_context(tempfile.TemporaryDirectory(
-                prefix=".generate-", dir=next(iter(stages.values())).parent)))
+            # It is gone before publication ends, so a failed run leaves no folder behind.
+            with tempfile.TemporaryDirectory(
+                    prefix=".generate-", dir=next(iter(stages.values())).parent) as scratch:
+                write_computer_files(stages, Path(scratch))
+
+        def write_computer_files(stages: dict[Path, Path], scratch: Path) -> None:
+            planned = {artifact.kind: artifact for artifact in plan.artifacts}
+            paths = {artifact.kind: stages[artifact.path] for artifact in plan.artifacts}
+            # The clean rows are generated once per locale (SRS 8): into the first original
+            # they are published as, or into the scratch folder when none is published.
             for locale in plan.locales:
-                paths.setdefault(locale, scratch / f"computers-{locale}.csv")
-                for name in plan.anomaly_profiles:
-                    paths.setdefault(_anomaly_kind(locale, name, "summary"),
-                                     scratch / f"{locale}.{name}.summary.json")
-            paths.setdefault("metadata", scratch / "computers.meta.json")
+                originals = [paths[kind] for name in plan.anomaly_profiles
+                             if (kind := _anomaly_kind(locale, name, "original")) in paths]
+                paths.setdefault(locale, originals[0] if originals else
+                                 scratch / f"computers-{locale}.csv")
             began = time.perf_counter()
             metadata = write_computer_csvs(
-                plan.package, {locale: paths[locale] for locale in plan.locales}, paths["metadata"],
+                plan.package, {locale: paths[locale] for locale in plan.locales},
+                scratch / "computers.meta.json",
                 rows=plan.rows["computers"], seed=plan.seed,
                 as_of_date=date.fromisoformat(plan.as_of_date),
                 generation_profile=plan.generation_profile,
@@ -1503,11 +1794,18 @@ def _generate(plan: GeneratePlan | ComputerPlan,
                 workers=workers,
             )
             timings["rows"] = time.perf_counter() - began
+            for artifact in plan.artifacts:
+                locale = artifact.locale or plan.locales[0]
+                if artifact.role == ORIGINAL and paths[artifact.kind] != paths[locale]:
+                    shutil.copyfile(paths[locale], paths[artifact.kind])
+                elif artifact.role == METADATA:
+                    paths[artifact.kind].write_text(_json_text(
+                        _computer_metadata(metadata, locale, artifact.profile)),
+                        encoding="utf-8", newline="\n")
             if not plan.anomaly_profiles:
                 return
             began = time.perf_counter()
             several = len(plan.anomaly_profiles) > 1
-            summaries: dict[str, dict[str, object]] = {locale: {} for locale in plan.locales}
             for name in plan.anomaly_profiles:
                 profile = _computer_anomaly_profile(plan.package, name, plan.output_profile)
                 for locale in plan.locales:
@@ -1528,38 +1826,19 @@ def _generate(plan: GeneratePlan | ComputerPlan,
                         "format": "tabalyst.generate.package", "format_version": "0.1.0",
                         "package_version": plan.package.package_version,
                     })
-                    paths[_anomaly_kind(locale, name, "summary")].write_text(
-                        json.dumps(summary, ensure_ascii=False, sort_keys=True, indent=2) + "\n",
-                        encoding="utf-8", newline="\n",
-                    )
+                    kind = _anomaly_kind(locale, name, "summary")
+                    if planned[kind].carries_metadata:
+                        summary["metadata"] = embedded_metadata(
+                            _computer_metadata(metadata, locale, name), summary)
+                    paths[kind].write_text(_json_text(summary), encoding="utf-8",
+                                           newline="\n")
                     computer_anomaly_counts[f"{locale}/{name}" if several else locale] = cast(
                         int, summary["changed_cells"])
-                    summaries[locale][name] = {
-                        "altered": f"computers-{locale}.{name}.csv",
-                        "changes": f"computers-{locale}.{name}.changes.csv",
-                        "summary": f"computers-{locale}.{name}.summary.json",
-                        "changed_cells": summary["changed_cells"],
-                    }
-            request = metadata["request"]
-            assert isinstance(request, dict)
-            # One profile keeps the layout earlier files had; several list them by name.
-            if several:
-                request["anomaly_profiles"] = list(plan.anomaly_profiles)
-                metadata["anomalies"] = summaries
-            else:
-                request["anomaly_profile"] = plan.anomaly_profiles[0]
-                metadata["anomalies"] = {locale: found[plan.anomaly_profiles[0]]
-                                         for locale, found in summaries.items()}
-            paths["metadata"].write_text(
-                json.dumps(metadata, ensure_ascii=False, sort_keys=True, indent=2) + "\n",
-                encoding="utf-8", newline="\n",
-            )
             timings["errors"] = time.perf_counter() - began
 
-        with ExitStack() as stack:
-            published = _publish_artifacts(plan, lambda _artifact, _stage: None,
-                                           anomaly_counts=computer_anomaly_counts,
-                                           batch_writer=write_computer)
+        published = _publish_artifacts(plan, lambda _artifact, _stage: None,
+                                       anomaly_counts=computer_anomaly_counts,
+                                       batch_writer=write_computer)
         return replace(published, timings=timings, workers=workers)
     if isinstance(plan, GeneratePlan) and plan.relational:
         return _generate_relational(plan, report)
@@ -1606,11 +1885,13 @@ def _generate(plan: GeneratePlan | ComputerPlan,
         )) for entity in plan.definition.entities
     }
     staged_clean: dict[str, Path] = {}
-    staged_changes: dict[tuple[str, str], Path] = {}
+    clean_staged: dict[tuple[str, str], Path] = {}
+    # Keyed by dataset, profile and locale: two locales of one profile are two runs.
+    staged_changes: dict[tuple[str, str, str], Path] = {}
     staged: dict[Path, Path] = {}
-    events: dict[tuple[str, str], list[AnomalyEvent]] = {}
-    truths: dict[tuple[str, str], TruthResult] = {}
-    summaries: dict[tuple[str, str], dict] = {}
+    events: dict[tuple[str, str, str], list[AnomalyEvent]] = {}
+    truths: dict[tuple[str, str, str], TruthResult] = {}
+    summaries: dict[tuple[str, str, str], dict] = {}
     anomaly_counts: dict[str, int] = {}
     profiles = {profile["id"]: profile for profile in plan.definition.anomaly_profiles}
     delimiter = plan.definition.csv.get("delimiter", ",")
@@ -1639,7 +1920,12 @@ def _generate(plan: GeneratePlan | ComputerPlan,
         staged[artifact.path] = stage
         dataset = datasets[artifact.dataset_id]
         prof_name = artifact.profile or plan.anomaly_profile or ""
-        truth_key = (artifact.dataset_id, prof_name)
+        truth_key = (artifact.dataset_id, prof_name, artifact.locale or "")
+        if artifact.role == METADATA:
+            stage.write_text(_document_text(_package_metadata(plan, artifact.locale,
+                                                              artifact.profile)),
+                             encoding="utf-8", newline="\n")
+            return
         if artifact.kind in TRUTH_KINDS:
             _write_truth_artifact(plan, artifact, stage, staged, staged_clean, events, truths,
                                   summaries, delimiter, report)
@@ -1680,9 +1966,17 @@ def _generate(plan: GeneratePlan | ComputerPlan,
             shutil.copyfile(staged_changes[truth_key], stage)
             return
         if artifact.kind == "summary":
-            stage.write_text(json.dumps(summaries[truth_key],
-                                        ensure_ascii=False, indent=2) + "\n",
-                             encoding="utf-8", newline="\n")
+            summary = summaries[truth_key]
+            if artifact.carries_metadata:
+                summary = {**summary, "metadata": embedded_metadata(
+                    _package_metadata(plan, artifact.locale, artifact.profile), summary)}
+            stage.write_text(_document_text(summary), encoding="utf-8", newline="\n")
+            return
+        clean_key = (artifact.dataset_id, artifact.locale or "")
+        if clean_key in clean_staged:
+            # One generation per dataset and locale; every set that needs the clean file
+            # gets an identical copy of it (SRS 8).
+            shutil.copyfile(clean_staged[clean_key], stage)
             return
         is_insurance = plan.package is not None and plan.package.id == "insurance"
         is_flattened_insurance = is_insurance and plan.output_profile.startswith("flattened")
@@ -1810,8 +2104,9 @@ def _generate(plan: GeneratePlan | ComputerPlan,
         if count != plan.rows[artifact.dataset_id]:
             raise ReportError(f"Generated row count differs for {artifact.dataset_id}")
         staged_clean[artifact.dataset_id] = stage
-    try:
-        return _publish_artifacts(plan, writer, anomaly_counts)
-    finally:
+        clean_staged[clean_key] = stage
+    def remove_journals() -> None:
         for journal in staged_changes.values():
             journal.unlink(missing_ok=True)
+
+    return _publish_artifacts(plan, writer, anomaly_counts, scratch_cleanup=remove_journals)

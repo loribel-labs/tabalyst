@@ -194,8 +194,10 @@ tabalyst generate --example computer -d OUTPUT_DIR/unit-mix --rows 10000 --seed 
 tabalyst generate --example computer -d OUTPUT_DIR/unit-mix-extended --rows 10000 --seed 42 --output-profile extended --anomaly-profile unit_variants_extended
 ```
 
-The command writes aligned `computers-en.csv`, `computers-fr.csv`, and
-`computers.meta.json`. The local Computer package offers the 40-column
+The command writes aligned `computers-en.csv` and `computers-fr.csv`; with
+`--metadata`, each gets a folder of the same name holding `computers.meta.json`,
+and with an anomaly profile the altered file is the main file and its folder
+holds the clean original, the change log and the summary. The local Computer package offers the 40-column
 `compact`, 70-column `standard`, and 111-column `extended`
 profiles with paired `en,fr` locales. The extended profile currently adds
 hardware, connectivity, physical specifications, and synthetic commerce,
@@ -203,8 +205,8 @@ distribution and e-commerce measures. Use `--output-profile extended` to
 review these fields.
 A JSON `--request FILE` can select
 `rows`, `seed`, `as_of_date`, `generation_profile`, `output_profile`, `market`,
-`locales`, `unit_style`, `unit_columns`, and `anomaly_profile`; explicit CLI options override
-the request. `--unit-style localized` formats physical measurements as text
+`locales`, `unit_style`, `unit_columns`, `anomaly_profile`, and `metadata`; explicit CLI
+options override the request. `--unit-style localized` formats physical measurements as text
 with localized units (`4 GB` / `4 Go` for memory); the default keeps numeric
 cells. `--unit-columns` selects measured fields and implies localized output;
 the JSON request uses a list of field names. `unit_variants` injects capacity

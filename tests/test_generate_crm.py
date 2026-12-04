@@ -13,6 +13,8 @@ from collections import Counter
 from datetime import date
 from pathlib import Path
 
+from generate_outputs import produced
+
 from tabalyst.generate_service import build_generate_plan, generate_datasets
 
 
@@ -24,8 +26,8 @@ def test_crm_example_accounts_and_profile(tmp_path: Path) -> None:
         example="crm", rows=500, anomaly_profile="dirty_realistic",
         output_dir=dirty_dir,
     ))
-    clean = clean_dir / "crm-contacts.csv"
-    assert clean.read_bytes() == (dirty_dir / clean.name).read_bytes()
+    clean = produced(clean_dir, "crm-contacts.csv")
+    assert clean.read_bytes() == produced(dirty_dir, clean.name).read_bytes()
 
     with clean.open(encoding="utf-8", newline="") as stream:
         rows = list(csv.DictReader(stream))
@@ -47,7 +49,7 @@ def test_crm_example_accounts_and_profile(tmp_path: Path) -> None:
             ))
     assert len(accounts) == 400
 
-    summary = json.loads((dirty_dir / "crm-contacts.dirty_realistic.summary.json").read_text())
+    summary = json.loads((produced(dirty_dir, "crm-contacts.dirty_realistic.summary.json")).read_text())
     assert summary["total_rows"] == 500
     assert summary["events"] > 0
     assert summary["changed_cells"] == summary["events"]
@@ -76,7 +78,7 @@ def _territory(row: dict[str, str]) -> str:
 
 def _crm_rows(tmp_path: Path, rows: int) -> list[dict[str, str]]:
     generate_datasets(build_generate_plan(example="crm", rows=rows, output_dir=tmp_path))
-    with (tmp_path / "crm-contacts.csv").open(encoding="utf-8", newline="") as stream:
+    with (produced(tmp_path, "crm-contacts.csv")).open(encoding="utf-8", newline="") as stream:
         return list(csv.DictReader(stream))
 
 
@@ -184,7 +186,7 @@ def test_crm_lead_source_depends_on_the_company_size(tmp_path: Path) -> None:
 def test_crm_columns_follow_their_cross_column_rules(tmp_path: Path) -> None:
     """The clean file holds no exception to the rules a cross-column analysis may look for."""
     generate_datasets(build_generate_plan(example="crm", rows=3000, output_dir=tmp_path))
-    with (tmp_path / "crm-contacts.csv").open(encoding="utf-8", newline="") as stream:
+    with (produced(tmp_path, "crm-contacts.csv")).open(encoding="utf-8", newline="") as stream:
         rows = list(csv.DictReader(stream))
     probability = {"Discovery": (10, 25), "Proposal": (30, 50), "Negotiation": (60, 85),
                    "Closed Won": (100, 100), "Closed Lost": (0, 0)}
@@ -221,7 +223,7 @@ def test_crm_rule_breaks_logs_each_broken_rule_with_its_class(tmp_path: Path) ->
     generate_datasets(build_generate_plan(
         example="crm", rows=5000, anomaly_profile="rule_breaks", output_dir=tmp_path,
     ))
-    with (tmp_path / "crm-contacts.rule_breaks.changes.csv").open(encoding="utf-8", newline="") as stream:
+    with (produced(tmp_path, "crm-contacts.rule_breaks.changes.csv")).open(encoding="utf-8", newline="") as stream:
         changes = list(csv.DictReader(stream))
     classes = Counter(change["class"] for change in changes)
     assert set(classes) == {
@@ -229,7 +231,7 @@ def test_crm_rule_breaks_logs_each_broken_rule_with_its_class(tmp_path: Path) ->
         "activity_before_creation", "owner_vs_territory", "company_name_variant",
     }
     assert all(count > 0 for count in classes.values())
-    with (tmp_path / "crm-contacts.rule_breaks.csv").open(encoding="utf-8", newline="") as stream:
+    with (produced(tmp_path, "crm-contacts.rule_breaks.csv")).open(encoding="utf-8", newline="") as stream:
         dirty = list(csv.DictReader(stream))
     # row_number counts the header as line 1.
     broken = {int(change["row_number"]) - 2 for change in changes if change["class"] == "closed_in_future"}
@@ -239,7 +241,7 @@ def test_crm_rule_breaks_logs_each_broken_rule_with_its_class(tmp_path: Path) ->
 
 def test_crm_missing_values_depend_on_other_columns(tmp_path: Path) -> None:
     generate_datasets(build_generate_plan(example="crm", rows=6000, output_dir=tmp_path))
-    with (tmp_path / "crm-contacts.csv").open(encoding="utf-8", newline="") as stream:
+    with (produced(tmp_path, "crm-contacts.csv")).open(encoding="utf-8", newline="") as stream:
         rows = list(csv.DictReader(stream))
 
     def empty(column: str, keep: object) -> float:

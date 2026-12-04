@@ -15,6 +15,7 @@ from importlib.resources import files
 from pathlib import Path
 
 import pytest
+from generate_outputs import produced
 
 from tabalyst.generate_service import build_generate_plan, generate_datasets
 
@@ -108,7 +109,7 @@ def stress(request: pytest.FixtureRequest, tmp_path_factory: pytest.TempPathFact
 
 
 def _changes(out: Path) -> list[dict[str, str]]:
-    path = out / "insurance-combined.dirty_stress.changes.csv"
+    path = produced(out, "insurance-combined.dirty_stress.changes.csv")
     with path.open(encoding="utf-8", newline="") as stream:
         return list(csv.DictReader(stream))
 
@@ -125,7 +126,7 @@ def test_every_class_has_its_absolute_number_of_rows_at_any_size(
 def test_summary_applies_every_requested_row_and_skips_none(stress: tuple[int, Path]) -> None:
     rows, out = stress
     summary = json.loads(
-        (out / "insurance-combined.dirty_stress.summary.json").read_text(encoding="utf-8"))
+        (produced(out, "insurance-combined.dirty_stress.summary.json")).read_text(encoding="utf-8"))
     assert summary["total_rows"] == rows
     assert all(entry["skipped_rows"] == 0 and entry["applied_rows"] == entry["requested_rows"]
                == entry["count"] for entry in summary["operations"])
@@ -140,9 +141,9 @@ def test_summary_applies_every_requested_row_and_skips_none(stress: tuple[int, P
 def test_a_row_carries_one_class_and_the_journal_matches_the_files(
         stress: tuple[int, Path]) -> None:
     _, out = stress
-    with (out / "insurance-combined.csv").open(encoding="utf-8", newline="") as stream:
+    with (produced(out, "insurance-combined.csv")).open(encoding="utf-8", newline="") as stream:
         clean = list(csv.DictReader(stream))
-    with (out / "insurance-combined.dirty_stress.csv").open(encoding="utf-8", newline="") as stream:
+    with (produced(out, "insurance-combined.dirty_stress.csv")).open(encoding="utf-8", newline="") as stream:
         altered = list(csv.DictReader(stream))
     classes: dict[str, set[str]] = defaultdict(set)
     for change in _changes(out):
@@ -169,8 +170,8 @@ def test_clean_file_is_the_same_with_and_without_the_profile(
     if rows != 3000:
         pytest.skip("the clean file is compared once, at the smallest size")
     generate_datasets(build_generate_plan(PACKAGE, rows=rows, seed=42, output_dir=tmp_path))
-    assert (tmp_path / "insurance-combined.csv").read_bytes() == (
-        out / "insurance-combined.csv").read_bytes()
+    assert (produced(tmp_path, "insurance-combined.csv")).read_bytes() == (
+        produced(out, "insurance-combined.csv")).read_bytes()
 
 
 def test_dirty_stress_rejects_a_file_too_small_for_its_classes(tmp_path: Path) -> None:

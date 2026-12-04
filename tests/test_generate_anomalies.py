@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Any, cast
 
 import pytest
+from generate_outputs import produced
 from generate_package_fixture import write_columns_package
 
 from tabalyst.errors import ConfigurationError
@@ -183,7 +184,7 @@ def _run_counts(tmp_path: Path, rows: int) -> list[dict[str, Any]]:
     package = write_columns_package(tmp_path, COUNT_DEFINITION.format(rows=rows))
     out = tmp_path / "out"
     generate_datasets(build_generate_plan(package, output_dir=out, anomaly_profile="stress"))
-    summary = json.loads((out / "people.stress.summary.json").read_text(encoding="utf-8"))
+    summary = json.loads((produced(out, "people.stress.summary.json")).read_text(encoding="utf-8"))
     return cast(list[dict[str, Any]], summary["operations"])
 
 
@@ -249,7 +250,7 @@ def test_computer_profile_accepts_counts_classes_and_new_transforms_and_checks_t
     generate_datasets(build_generate_plan(
         copied, output_dir=out, rows=50, seed=3, output_profile="extended",
         anomaly_profile="dirty_realistic"))
-    summary = json.loads((out / "computers-en.dirty_realistic.summary.json").read_text(
+    summary = json.loads((produced(out, "computers-en.dirty_realistic.summary.json")).read_text(
         encoding="utf-8"))
     first = summary["operations"][0]
     assert (first["count"], first["class"], first["requested_rows"]) == (4, "tagged_cpu", 4)
@@ -414,7 +415,7 @@ def test_every_format_value_is_accepted_by_a_definition_and_runs(tmp_path: Path)
     package = write_columns_package(tmp_path, text)
     out = tmp_path / "out"
     generate_datasets(build_generate_plan(package, output_dir=out, anomaly_profile="stress"))
-    summary = json.loads((out / "people.stress.summary.json").read_text(encoding="utf-8"))
+    summary = json.loads((produced(out, "people.stress.summary.json")).read_text(encoding="utf-8"))
     assert len(summary["operations"]) == len(FORMAT_VALUES - plain)
     assert all(e["requested_rows"] == 2 for e in summary["operations"])
 

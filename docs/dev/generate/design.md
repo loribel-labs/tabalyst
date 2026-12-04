@@ -79,6 +79,44 @@ For each target of a selected profile, add
 Names never include row counts. Insurance therefore plans four clean CSVs and,
 when its combined dataset is targeted, three more artifacts.
 
+### Layout (0.8.4)
+
+`generate_layout.py` places every planned file; no generator decides a folder.
+A generator plans `Draft`s (dataset, kind, file name, role, set) and
+`OutputSet`s; `arrange()` turns them into paths. Roles: `main`, `original`,
+`supplementary`, `changes`, `summary`, `truth`, `manifest`, `metadata`.
+
+- A `main` file goes to the destination (`-d`) or is the `-o` path. Every other
+  role goes to the set's folder: the main file's name without its final
+  `.csv`, or a name the generator gives (`insurance-relational[-<locale>]`).
+  A folder exists only with a file in it.
+- Roles come from the definition, never from file names: a dataset targeted by a
+  profile gives one set per profile, whose main file is the altered one and
+  whose `original` is the clean file; the inputs of a `combine` are
+  `supplementary` files of each set of the combine; any other dataset is its
+  own set with its clean file as main. Relational tables are all main files of
+  one set per locale.
+- The clean file of a dataset and locale is generated once; every other set
+  that needs it gets a byte copy (`clean` kind, copied by the writer).
+- Metadata is tri-state (`None` automatic, `True`, `False`). Automatic means
+  written when the set has any non-main file. The host is the set's manifest,
+  else its summary (member `metadata`, without the members the host states
+  under its own name), else a `<stem>.meta.json` (`computers.meta.json` for
+  Computer, format `tabalyst.generate.computer.metadata`; others
+  `tabalyst.generate.metadata`). Summary members that existed before 0.8.4
+  (`definition_id`, `tabalyst_version`, `as_of_date`, `format`,
+  `package_version`) are structural and stay with `--no-metadata`.
+- Planning refuses a folder path held by a file. With `force`, the plan lists
+  in `obsolete` the set's metadata file when this run does not write it and it
+  is a JSON document of a metadata format with this `package_id`; publication
+  deletes it only after every file is in place, then removes its folder if
+  empty (`rmdir`, never recursive). Top-level files of the flat layout are
+  never touched.
+- A failed run removes the folders it created when they are empty, after its
+  scratch files.
+- Manifest revision 2: `files[].path` is relative to the manifest
+  (`../<main>.csv`), and the optional `metadata` member hosts the metadata.
+
 Planning detects collisions among all artifacts, existing outputs without
 `--force`, collisions with the definition or resources, invalid destinations,
 and a directory used as a file. `--force` only permits replacement after all

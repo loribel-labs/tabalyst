@@ -19,7 +19,7 @@ from dataclasses import astuple, dataclass, replace
 from pathlib import Path
 from typing import Annotated, Any, Final, Literal, cast
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+from pydantic import BaseModel, ConfigDict, Field, JsonValue, StringConstraints
 
 from tabalyst.generate_anomalies import AnomalyEvent
 from tabalyst.generate_insurance import RegimeCalendar
@@ -53,6 +53,9 @@ from tabalyst.generate_scenarios import CATEGORIES
 
 METRICS_FORMAT: Final = "tabalyst.generate.metrics"
 MANIFEST_FORMAT: Final = "tabalyst.generate.manifest"
+# Revision 2 (layout of the outputs): every file has a path relative to the manifest, and
+# the metadata of the run may be embedded; the other documents stay at FORMAT_REVISION.
+MANIFEST_REVISION: Final = 2
 # Raised whenever the bytes of a V2 output change for the same inputs; the reason goes to
 # docs/dev/generate/insurance-v2-changelog.md (contract 5.5).
 GENERATION_VERSION: Final = 2
@@ -242,10 +245,15 @@ class ScenarioEntry(_Model):
 
 
 class FileEntry(_Model):
-    """One other file of the run, by role (the artifact kind) and name."""
+    """One other file of the run, by role (the artifact kind), name and place.
+
+    ``path`` is relative to the folder of the manifest, with forward slashes, so the
+    references hold wherever the dataset and its folder are moved together.
+    """
 
     role: str
     name: str
+    path: str
     bytes: Count
     sha256: Sha256
 
@@ -255,7 +263,7 @@ class ManifestDocument(_Model):
 
     format: Literal["tabalyst.generate.manifest"] = MANIFEST_FORMAT
     format_version: Literal["0.2.0"] = FORMAT_VERSION
-    format_revision: Literal[1] = FORMAT_REVISION
+    format_revision: Literal[2] = MANIFEST_REVISION
     tabalyst_version: str
     generation_version: Annotated[int, Field(ge=1)]
     seed: int
@@ -269,6 +277,9 @@ class ManifestDocument(_Model):
     scenarios: list[ScenarioEntry]
     files: list[FileEntry]
     truth_columns: list[str]
+    # The optional metadata of the run (request, resource digests, versions), absent with
+    # --no-metadata; nothing a consumer needs to check the files lives here.
+    metadata: dict[str, JsonValue] | None = None
 
 
 @dataclass(frozen=True)
@@ -653,17 +664,24 @@ def scenario_entries(operations: Sequence[Mapping[str, object]]) -> list[Scenari
     return list(found.values())
 
 
-def file_entry(role: str, name: str, path: Path) -> FileEntry:
-    """Describe a written file by its size and SHA-256 digest."""
+def file_entry(role: str, name: str, path: Path, reference: str) -> FileEntry:
+    """Describe a written file by its size and SHA-256 digest.
+
+    ``path`` is where the bytes are read now (a staged file); ``reference`` is where the
+    file will be, relative to the manifest.
+    """
     with path.open("rb") as stream:
         digest = hashlib.file_digest(stream, "sha256").hexdigest()
-    return FileEntry(role=role, name=name, bytes=path.stat().st_size, sha256=digest)
+    return FileEntry(role=role, name=name, path=reference, bytes=path.stat().st_size,
+                     sha256=digest)
 
 
 def document_text(document: BaseModel) -> str:
     """The JSON of a document as the files hold it: declared member order, two spaces."""
     data = document.model_dump(mode="json", by_alias=True, exclude_none=isinstance(
         document, RulesDocument))
+    if isinstance(document, ManifestDocument) and document.metadata is None:
+        del data["metadata"]
     return json.dumps(data, ensure_ascii=False, indent=2) + "\n"
 
 
@@ -673,8 +691,9 @@ def _schema(model: type[BaseModel], title: str, what: str) -> dict[str, Any]:
     schema["$schema"] = "https://json-schema.org/draft/2020-12/schema"
     schema["title"] = title
     format_name = model.model_fields["format"].default
+    revision = model.model_fields["format_revision"].default
     schema["description"] = (f"Document {format_name}, format {FORMAT_VERSION} revision "
-                             f"{FORMAT_REVISION}: {what}")
+                             f"{revision}: {what}")
     for node in [schema, *schema.get("$defs", {}).values()]:
         properties = node.get("properties", {})
         required = node.setdefault("required", [])

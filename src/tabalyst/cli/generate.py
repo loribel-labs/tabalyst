@@ -4,6 +4,7 @@
 
 """CLI adapter for Tabalyst Generate."""
 
+import os
 import sys
 from pathlib import Path
 from typing import Annotated
@@ -84,6 +85,20 @@ def timing_report(result: GenerateResult) -> str:
     return f"{text}: {', '.join(parts)}" if len(parts) > 1 else text
 
 
+def created_lines(result: GenerateResult) -> list[str]:
+    """What a run wrote: each main file, then each folder of other files with its count.
+
+    The stale metadata files a forced run deleted follow, so nothing changes in the
+    destination without a line saying so.
+    """
+    lines = [f"Created: {path}" for path in result.main_paths]
+    for folder, paths in result.folders.items():
+        count = f"{len(paths)} file" + ("s" if len(paths) > 1 else "")
+        lines.append(f"Other files: {folder}{os.sep} ({count})")
+    lines.extend(f"Removed: {path}" for path in result.removed)
+    return lines
+
+
 def generate_command(
     definition: Annotated[
         Path | None,
@@ -95,11 +110,11 @@ def generate_command(
     ] = None,
     output: Annotated[
         Path | None,
-        typer.Option("--output", "-o", help="One CSV file (with --anomaly-profile: the CSV with errors, plus FILE.changes.csv)."),
+        typer.Option("--output", "-o", help="The main CSV file (with --anomaly-profile: the CSV with errors); the other files go to the folder FILE/ beside it."),
     ] = None,
     output_dir: Annotated[
         Path | None,
-        typer.Option("--output-dir", "-d", help="Directory for all artifacts."),
+        typer.Option("--output-dir", "-d", help="Directory of the main CSV files; the other files of each go to a folder named after it."),
     ] = None,
     rows: Annotated[
         int | None,
@@ -169,6 +184,14 @@ def generate_command(
         bool,
         typer.Option("--force", "-f", help="Replace existing artifacts."),
     ] = False,
+    metadata: Annotated[
+        bool,
+        typer.Option("--metadata", help="Write the generation metadata, even for a plain CSV. By default it is written only when the dataset has a folder of other files anyway."),
+    ] = False,
+    no_metadata: Annotated[
+        bool,
+        typer.Option("--no-metadata", help="Do not write the optional generation metadata."),
+    ] = False,
     relational: Annotated[
         bool,
         typer.Option("--relational", help="Insurance: generate 4 relational tables (customers/clients, contracts/contrats, claims/reclamations, payments/paiements) with ground truth."),
@@ -196,6 +219,8 @@ def generate_command(
 ) -> None:
     """Validate and generate datasets from a definition or package."""
     try:
+        if metadata and no_metadata:
+            raise ConfigurationError("--metadata and --no-metadata cannot be combined.")
         if list_profiles:
             if output is not None or output_dir is not None:
                 raise ConfigurationError("--list-profiles does not take a destination.")
@@ -238,6 +263,7 @@ def generate_command(
             relational=relational,
             row_order=row_order,
             english=english,
+            metadata=True if metadata else False if no_metadata else None,
         )
         if validate_only:
             typer.echo("Valid Generate package.", err=True)
@@ -248,6 +274,6 @@ def generate_command(
     except TabalystError as exc:
         typer.echo(f"Error: {exc}", err=True)
         raise typer.Exit(error_exit_code(exc)) from exc
-    for path in result.paths:
-        typer.echo(f"Created: {path}", err=True)
+    for line in created_lines(result):
+        typer.echo(line, err=True)
     typer.echo(timing_report(result), err=True)

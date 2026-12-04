@@ -15,6 +15,7 @@ from importlib.resources import files
 from pathlib import Path
 
 import pytest
+from generate_outputs import produced
 
 from tabalyst.errors import ConfigurationError
 from tabalyst.generate_insurance import FIELDS
@@ -65,7 +66,7 @@ def test_insurance_branches_combine_and_profile(tmp_path: Path) -> None:
         example="insurance", rows=3000, seed=42, anomaly_profile="dirty_realistic",
         output_dir=dirty_dir, locales="fr",
     ))
-    combined = _rows(clean_dir / "insurance-combined.csv")
+    combined = _rows(produced(clean_dir, "insurance-combined.csv"))
     assert len(combined) == 3000
     assert list(combined[0]) == [*FIELDS, "filiale"]
     assert [row["filiale"] for row in combined] == (
@@ -81,20 +82,20 @@ def test_insurance_branches_combine_and_profile(tmp_path: Path) -> None:
         ("insurance-ontario.csv", r"\d{2}-\d{2}-\d{4}", "AG-ON-"),
         ("insurance-quebec.csv", r"\d{2}-\d{2}-\d{4}", "AG-QC-"),
     ):
-        rows = _rows(clean_dir / file_name)
+        rows = _rows(produced(clean_dir, file_name))
         assert all(re.fullmatch(pattern, row["date_naissance"]) for row in rows)
         assert all(row["pays_code"] == "CA" for row in rows)
         assert all(row["date_reclamation"] or not row["montant_reclamation"]
                    for row in rows)
         assert all(row["agence_code"].startswith(prefix) for row in rows)
-        assert (clean_dir / file_name).read_bytes() == (
-            dirty_dir / file_name).read_bytes()
-    assert (clean_dir / "insurance-combined.csv").read_bytes() == (
-        dirty_dir / "insurance-combined.csv").read_bytes()
-    assert len(list(dirty_dir.iterdir())) == 7
+        assert produced(clean_dir, file_name).read_bytes() == (
+            produced(dirty_dir, file_name)).read_bytes()
+    assert (produced(clean_dir, "insurance-combined.csv")).read_bytes() == (
+        produced(dirty_dir, "insurance-combined.csv")).read_bytes()
+    assert len([path for path in dirty_dir.rglob("*") if path.is_file()]) == 7
     for name, digest in V1_SHA256.items():
-        assert hashlib.sha256((dirty_dir / name).read_bytes()).hexdigest() == digest
-    summary = json.loads((dirty_dir / "insurance-combined.dirty_realistic.summary.json").read_text())
+        assert hashlib.sha256(produced(dirty_dir, name).read_bytes()).hexdigest() == digest
+    summary = json.loads((produced(dirty_dir, "insurance-combined.dirty_realistic.summary.json")).read_text())
     assert summary["total_rows"] == 3000
     assert summary["events"] == summary["affected_rows"] + 44 == 618
     assert summary["changed_cells"] == summary["events"]
@@ -105,8 +106,11 @@ def test_insurance_branches_combine_and_profile(tmp_path: Path) -> None:
     assert [item["skipped_rows"] for item in summary["operations"]] == [12, 0, 0, 0, 0, 0, 0, 0]
     assert summary["format"] == "tabalyst.generate.package"
     assert summary["format_version"] == summary["package_version"] == "0.1.0"
+    # The generation metadata is new in 0.8.4; the scenario itself kept its bytes.
+    assert summary["metadata"]["request"]["anomaly_profile"] == "dirty_realistic"
     scenario = {key: value for key, value in summary.items()
-                if key not in {"format", "format_version", "package_version", "tabalyst_version"}}
+                if key not in {"format", "format_version", "package_version", "tabalyst_version",
+                               "metadata"}}
     scenario_digest = hashlib.sha256(json.dumps(
         scenario, sort_keys=True, separators=(",", ":"), ensure_ascii=False,
     ).encode()).hexdigest()
@@ -156,7 +160,7 @@ def test_insurance_columns_follow_their_cross_column_rules(tmp_path: Path) -> No
     from datetime import date
     from statistics import median
     generate_datasets(build_generate_plan(example="insurance", rows=8000, seed=7, output_dir=tmp_path, locales="fr"))
-    rows = _rows(tmp_path / "insurance-main.csv")
+    rows = _rows(produced(tmp_path, "insurance-main.csv"))
     as_of = date(2026, 9, 16)
     agencies = {"Montréal": "AG-PR-001", "Sherbrooke": "AG-PR-004", "Toronto": "AG-PR-005"}
     for row in rows:
@@ -196,7 +200,7 @@ def test_insurance_rule_breaks_logs_each_broken_rule_with_its_class(tmp_path: Pa
     generate_datasets(build_generate_plan(
         example="insurance", rows=20000, seed=7, anomaly_profile="rule_breaks", output_dir=tmp_path,
     ))
-    changes = _rows(tmp_path / "insurance-combined.rule_breaks.changes.csv")
+    changes = _rows(produced(tmp_path, "insurance-combined.rule_breaks.changes.csv"))
     classes = Counter(change["class"] for change in changes)
     assert set(classes) == {
         "end_before_start", "status_vs_end_date", "amount_vs_claim_status",
@@ -218,18 +222,18 @@ def test_insurance_english_cli_default_generation(tmp_path: Path) -> None:
         "--rows", "100", "--seed", "42", "-d", str(tmp_path),
     ])
     assert res.exit_code == 0
-    assert (tmp_path / "insurance-main.csv").exists()
-    assert (tmp_path / "insurance-combined.csv").exists()
-    assert not (tmp_path / "insurance-principal.csv").exists()
+    assert (produced(tmp_path, "insurance-main.csv")).exists()
+    assert (produced(tmp_path, "insurance-combined.csv")).exists()
+    assert not (produced(tmp_path, "insurance-principal.csv")).exists()
 
-    rows = _rows(tmp_path / "insurance-main.csv")
+    rows = _rows(produced(tmp_path, "insurance-main.csv"))
     assert "customer_id" in rows[0]
     assert "birth_date" in rows[0]
     assert "first_name" in rows[0]
     titles = {row["title"] for row in rows}
     assert titles <= {"Mr.", "Ms."}
 
-    combined = _rows(tmp_path / "insurance-combined.csv")
+    combined = _rows(produced(tmp_path, "insurance-combined.csv"))
     assert "branch" in combined[0]
     assert "customer_id" in combined[0]
     branches = {row["branch"] for row in combined}

@@ -48,6 +48,7 @@ plan = tabalyst.build_generate_plan(
     relational=False,
     row_order="default",
     english=False,
+    metadata=None,
 )
 ```
 
@@ -55,8 +56,8 @@ plan = tabalyst.build_generate_plan(
 | --- | --- | --- | --- |
 | `definition_path` | `str \| Path \| None` | `None` | Path to a package directory or its `dataset.yaml`. |
 | `example` | `str \| None` | `None` | Packaged example: `"crm"`, `"ecommerce"`, `"insurance"`, or `"computer"`. |
-| `output` | `str \| Path \| None` | `None` | One CSV file destination (requires single clean CSV or single altered file with changes). |
-| `output_dir` | `str \| Path \| None` | `None` | Directory for all planned artifacts. |
+| `output` | `str \| Path \| None` | `None` | The main CSV file. Its other files go to the folder of the same name without `.csv`. Needs one locale, at most one anomaly profile and a package with one dataset. |
+| `output_dir` | `str \| Path \| None` | `None` | Directory of the main CSV files; the other files of each go to a folder named after it. |
 | `rows` | `int \| None` | `None` | Number of generated rows. |
 | `seed` | `int \| None` | `None` | Root random seed for deterministic reproducibility. |
 | `as_of_date` | `str \| None` | `None` | Reference date in `YYYY-MM-DD` format. |
@@ -70,6 +71,7 @@ plan = tabalyst.build_generate_plan(
 | `row_order` | `str` | `"default"` | Insurance row ordering: `"default"`, `"branch"`, `"chronological"`, `"agency"`, `"shuffled"`. |
 | `english` | `bool` | `False` | Insurance: translate column names to English and localize categorical values. |
 | `validate_only` | `bool` | `False` | Validate configuration without creating artifacts. |
+| `metadata` | `bool \| None` | `None` | `None` writes the generation metadata only for a dataset that has a folder of other files anyway; `True` always; `False` never. Needs 0.8.4 or later. |
 
 Returns a `GeneratePlan` (or `ComputerPlan` for the Computer example). When a
 period is requested, `plan.period` is a `tabalyst.GenerationPeriod` with the
@@ -79,6 +81,14 @@ from the `defaults` of a package, and the arguments win over it. Passing any
 period argument for the Computer example raises `ConfigurationError` with the
 code `GENERATION_PERIOD`, and a Computer plan never carries a period. See
 [Choose the period of the data](../../generate/index.md#choose-the-period-of-the-data).
+
+Every path is planned before anything is written, with the same layout as the
+command line ([Generate output files and folders](../../generate/outputs.md)).
+Each `plan.artifacts` item has a `role` (`main`, `original`, `supplementary`,
+`changes`, `summary`, `truth`, `manifest` or `metadata`), a `group` naming its
+dataset set, and `carries_metadata` on the one document that holds the
+metadata of its set. With `force=True`, `plan.obsolete` lists the metadata
+files of an earlier run of the same package that this run will delete.
 
 ### `tabalyst.generate_datasets()`
 
@@ -95,7 +105,10 @@ result = tabalyst.generate_datasets(plan, on_progress=None)
 | `on_progress` | `Callable[[GenerateProgress], None] \| None` | `None` | Optional callback reporting generation stage and row progress. |
 
 Returns a `GenerateResult` object:
-- `result.paths`: tuple of `Path` objects written.
+- `result.paths`: tuple of `Path` objects written, where they really are.
+- `result.main_paths`: the main files, at the top of the destination.
+- `result.folders`: each folder of supplementary files, with the files written in it.
+- `result.removed`: the stale metadata files deleted with `force=True`.
 - `result.row_counts`: dictionary mapping dataset identifiers to written row counts.
 - `result.anomaly_counts`: dictionary mapping dataset/profile keys to changed cells count.
 - `result.artifacts`: tuple of planned `GenerateArtifact` instances with their roles.

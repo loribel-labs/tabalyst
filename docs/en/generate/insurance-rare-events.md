@@ -15,19 +15,13 @@ tabalyst generate --example insurance --rows 100000 -d out/ --anomaly-profile ra
 ```
 
 ```text
-Created: out/insurance-main.csv
-Created: out/insurance-ontario.csv
-Created: out/insurance-quebec.csv
-Created: out/insurance-combined.csv
 Created: out/insurance-combined.rare_events.csv
-Created: out/insurance-combined.rare_events.changes.csv
-Created: out/insurance-combined.rare_events.summary.json
-Created: out/insurance-combined.rare_events.truth.csv
-Created: out/insurance-combined.rare_events.rules.json
-Created: out/insurance-combined.rare_events.metrics.json
-Created: out/insurance-combined.rare_events.manifest.json
+Other files: out/insurance-combined.rare_events/ (10 files)
 Done in 35.0s, 1,251 cells changed
 ```
+
+The ground truth, the clean files, the change log and the summary are in the
+folder `insurance-combined.rare_events/` beside the main file.
 
 The profile keeps the 34 columns of the default file. It needs at least
 **100,000 rows**: with fewer, the command stops before it writes anything,

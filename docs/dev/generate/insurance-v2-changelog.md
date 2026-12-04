@@ -344,3 +344,18 @@ Phase 3 begins on branch `insurance-v2/phase-3` after gate P2 ratification (dire
 
 
 
+
+## generation_version 2, manifest format revision 2 (output layout, 2026-12-04, release 0.8.4)
+
+The ground truth files move into the folder of their main file (`docs/dev/generate/design.md`, Layout).
+Only `manifest.json` changes; `rules.json`, `metrics.json` and the CSV files keep their bytes, so
+`generation_version` stays 2.
+
+- `files[].path`: the file relative to the folder of the manifest, with forward slashes
+  (`../insurance-combined.v2_demo.csv` for the altered main file, the bare name for a file of the
+  folder). `name` stays the file name.
+- `metadata`: optional member holding the generation metadata of the run (request, package file
+  digests, Python version), absent with `--no-metadata`. Members the manifest states under its own
+  name (`package_version`, `tabalyst_version`, `definition_id`) are not repeated in it.
+- `files` lists the files of the manifest's set only: for a multi-locale run, the other locale's
+  files are no longer listed.

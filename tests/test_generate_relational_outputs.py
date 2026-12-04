@@ -12,6 +12,7 @@ from importlib.resources import files
 from pathlib import Path
 
 import pytest
+from generate_outputs import produced
 
 from tabalyst.errors import ConfigurationError
 from tabalyst.generate_population import (
@@ -55,20 +56,20 @@ def test_relational_generation_creates_four_tables_and_truth(tmp_path: Path) -> 
     assert result.row_counts["clients"] < 500  # Multi-contract customers exist
 
     # Verify all 4 tables exist with their headers
-    assert _read_csv_headers(out / "clients.csv") == list(RELATIONAL_CLIENTS_FIELDS)
-    assert _read_csv_headers(out / "contrats.csv") == list(RELATIONAL_CONTRATS_FIELDS)
-    assert _read_csv_headers(out / "reclamations.csv") == list(RELATIONAL_RECLAMATIONS_FIELDS)
-    assert _read_csv_headers(out / "paiements.csv") == list(RELATIONAL_PAIEMENTS_FIELDS)
+    assert _read_csv_headers(produced(out, "clients.csv")) == list(RELATIONAL_CLIENTS_FIELDS)
+    assert _read_csv_headers(produced(out, "contrats.csv")) == list(RELATIONAL_CONTRATS_FIELDS)
+    assert _read_csv_headers(produced(out, "reclamations.csv")) == list(RELATIONAL_RECLAMATIONS_FIELDS)
+    assert _read_csv_headers(produced(out, "paiements.csv")) == list(RELATIONAL_PAIEMENTS_FIELDS)
 
     # Verify truth artifacts exist for each table
     for tbl in expected_tables:
-        assert (out / f"{tbl}.csv").is_file()
-        assert (out / f"{tbl}.truth.csv").is_file()
-        assert (out / f"{tbl}.rules.json").is_file()
-        assert (out / f"{tbl}.metrics.json").is_file()
-        assert (out / f"{tbl}.manifest.json").is_file()
+        assert (produced(out, f"{tbl}.csv")).is_file()
+        assert (produced(out, f"{tbl}.truth.csv")).is_file()
+        assert (produced(out, f"{tbl}.rules.json")).is_file()
+        assert (produced(out, f"{tbl}.metrics.json")).is_file()
+        assert (produced(out, f"{tbl}.manifest.json")).is_file()
 
-        manifest = json.loads((out / f"{tbl}.manifest.json").read_text(encoding="utf-8"))
+        manifest = json.loads((produced(out, f"{tbl}.manifest.json")).read_text(encoding="utf-8"))
         assert manifest["dataset"] == tbl
         assert manifest["rows"] == result.row_counts[tbl]
         assert len(manifest["files"]) == 4  # table.csv, truth.csv, rules.json, metrics.json
@@ -86,10 +87,10 @@ def test_relational_cardinalities_and_referential_integrity(tmp_path: Path) -> N
     )
     generate_datasets(plan)
 
-    clients = _read_csv_rows(out / "clients.csv")
-    contrats = _read_csv_rows(out / "contrats.csv")
-    reclamations = _read_csv_rows(out / "reclamations.csv")
-    paiements = _read_csv_rows(out / "paiements.csv")
+    clients = _read_csv_rows(produced(out, "clients.csv"))
+    contrats = _read_csv_rows(produced(out, "contrats.csv"))
+    reclamations = _read_csv_rows(produced(out, "reclamations.csv"))
+    paiements = _read_csv_rows(produced(out, "paiements.csv"))
 
     client_ids = {c["id_client"] for c in clients}
     contrat_ids = {ct["id_contrat"] for ct in contrats}
@@ -150,8 +151,8 @@ def test_relational_truth_lines_g09_g10_and_m22(tmp_path: Path) -> None:
     )
     generate_datasets(plan)
 
-    client_truth = _read_csv_rows(out / "clients.dirty_realistic.truth.csv")
-    reclamation_truth = _read_csv_rows(out / "reclamations.dirty_realistic.truth.csv")
+    client_truth = _read_csv_rows(produced(out, "clients.dirty_realistic.truth.csv"))
+    reclamation_truth = _read_csv_rows(produced(out, "reclamations.dirty_realistic.truth.csv"))
 
     # G09 and G10 lines exist in clients.truth.csv
     g09_lines = [r for r in client_truth if r["scenario_id"] == "G09"]
@@ -192,7 +193,7 @@ def test_flattened_insurance_profiles(tmp_path: Path) -> None:
         output_dir=out / "base",
     )
     generate_datasets(plan_base)
-    base_headers = _read_csv_headers(out / "base" / "insurance-combined.csv")
+    base_headers = _read_csv_headers(produced(out / "base", "insurance-combined.csv"))
     assert len(base_headers) == 34
     assert base_headers[0] == "id_client"
     assert "id_contrat" in base_headers
@@ -207,7 +208,7 @@ def test_flattened_insurance_profiles(tmp_path: Path) -> None:
         output_dir=out / "ext",
     )
     generate_datasets(plan_ext)
-    ext_headers = _read_csv_headers(out / "ext" / "insurance-combined.csv")
+    ext_headers = _read_csv_headers(produced(out / "ext", "insurance-combined.csv"))
     assert len(ext_headers) == 44
     assert "date_sinistre" in ext_headers
     assert "courtier_id" in ext_headers
@@ -221,7 +222,7 @@ def test_flattened_insurance_profiles(tmp_path: Path) -> None:
         output_dir=out / "cmp",
     )
     generate_datasets(plan_cmp)
-    cmp_headers = _read_csv_headers(out / "cmp" / "insurance-combined.csv")
+    cmp_headers = _read_csv_headers(produced(out / "cmp", "insurance-combined.csv"))
     assert len(cmp_headers) == 51
     assert "taux_remboursement" in cmp_headers
     assert "segment_client" in cmp_headers
@@ -258,6 +259,6 @@ def test_relational_atomic_publication_and_determinism(tmp_path: Path) -> None:
 
     # Check byte-identical determinism
     for name in ["clients.csv", "contrats.csv", "reclamations.csv", "paiements.csv"]:
-        bytes1 = (out1 / name).read_bytes()
-        bytes2 = (out2 / name).read_bytes()
+        bytes1 = produced(out1, name).read_bytes()
+        bytes2 = produced(out2, name).read_bytes()
         assert bytes1 == bytes2

@@ -14,7 +14,7 @@
       "sha256": "54b95b59720c792f4b1d32cf56073c44f0a6849d44536109b766468b60732327"
     },
     "insurance-customers-100k.changes.csv": {
-      "from": "insurance-combined.dirty_stress.changes.csv",
+      "from": "insurance-combined.dirty_stress/insurance-combined.dirty_stress.changes.csv",
       "sha256": "d6033e5d575d70aa1a77e768e12f63c248123a4c2ffb8dc9fc04e4f2e33f4be0"
     }
   }

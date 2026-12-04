@@ -9,6 +9,7 @@ from importlib.resources import files
 from pathlib import Path
 
 import pytest
+from generate_outputs import produced
 from generate_package_fixture import write_columns_package
 from typer.testing import CliRunner
 
@@ -96,15 +97,17 @@ def test_bad_options_and_collisions(tmp_path: Path) -> None:
     with pytest.raises(ReportError, match="--force"):
         build_generate_plan(path, output=output)
     assert build_generate_plan(path, output=output, force=True).force
-    with pytest.raises(ConfigurationError, match="-o requires"):
+    with pytest.raises(ConfigurationError, match="-o writes one main file"):
         build_generate_plan(example="insurance", output=output)
-    with pytest.raises(ConfigurationError, match="-o requires"):
-        build_generate_plan(example="crm", output=output, anomaly_profile="dirty_realistic")
+    single = build_generate_plan(example="crm", output=tmp_path / "fresh.csv",
+                                 anomaly_profile="dirty_realistic")
+    assert [a.path for a in single.artifacts if a.role == "main"] == [tmp_path / "fresh.csv"]
 
 
 def test_staging_failure_leaves_finals_untouched(tmp_path: Path) -> None:
     plan = build_generate_plan(example="insurance", output_dir=tmp_path)
     first = plan.artifacts[0].path
+    first.parent.mkdir(parents=True, exist_ok=True)
     first.write_bytes(b"old")
     plan = build_generate_plan(example="insurance", output_dir=tmp_path, force=True)
 
@@ -122,6 +125,7 @@ def test_staging_failure_leaves_finals_untouched(tmp_path: Path) -> None:
 def test_publication_failure_restores_old_files(tmp_path: Path, monkeypatch) -> None:
     plan = build_generate_plan(example="insurance", output_dir=tmp_path)
     first = plan.artifacts[0].path
+    first.parent.mkdir(parents=True, exist_ok=True)
     first.write_bytes(b"old")
     plan = build_generate_plan(example="insurance", output_dir=tmp_path, force=True)
     real_replace = os.replace
@@ -223,7 +227,7 @@ def test_column_stream_is_independent_and_later_lots_fail_cleanly(tmp_path: Path
     plan = build_generate_plan(example="insurance", output_dir=tmp_path / "insurance", rows=30)
     result = generate_datasets(plan)
     assert result.row_counts["insurance-combined"] == 30
-    assert (tmp_path / "insurance" / "insurance-combined.csv").is_file()
+    assert (produced(tmp_path / "insurance", "insurance-combined.csv")).is_file()
 
 
 @pytest.mark.parametrize("generator, message", [
@@ -701,9 +705,9 @@ def test_crm_relations_cardinality_and_combine(tmp_path: Path) -> None:
     result = generate_datasets(build_generate_plan(source, output_dir=first))
     generate_datasets(build_generate_plan(source, output_dir=second))
     assert result.row_counts == {"contacts-a": 21, "contacts-b": 7, "all-contacts": 28}
-    assert all((first / name).read_bytes() == (second / name).read_bytes()
+    assert all(produced(first, name).read_bytes() == produced(second, name).read_bytes()
                for name in ("contacts-a.csv", "contacts-b.csv", "all-contacts.csv"))
-    with (first / "all-contacts.csv").open(encoding="utf-8", newline="") as stream:
+    with (produced(first, "all-contacts.csv")).open(encoding="utf-8", newline="") as stream:
         rows = list(csv.DictReader(stream))
     assert [row["source"] for row in rows] == ["a"] * 21 + ["b"] * 7
     companies: dict[str, tuple[str, str, str, str]] = {}
@@ -720,7 +724,7 @@ def test_crm_relations_cardinality_and_combine(tmp_path: Path) -> None:
     cli_dir = tmp_path / "cli"
     cli = CliRunner().invoke(app, ["generate", str(source), "-d", str(cli_dir)])
     assert cli.exit_code == 0, cli.output
-    assert (cli_dir / "all-contacts.csv").read_bytes() == (first / "all-contacts.csv").read_bytes()
+    assert (produced(cli_dir, "all-contacts.csv")).read_bytes() == (produced(first, "all-contacts.csv")).read_bytes()
 
 
 @pytest.mark.parametrize("change, message", [

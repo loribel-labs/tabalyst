@@ -17,6 +17,7 @@ from __future__ import annotations
 import csv
 import hashlib
 import json
+import os
 import re
 import shutil
 import tracemalloc
@@ -30,6 +31,7 @@ from typing import NoReturn, TypeVar, cast
 
 import pytest
 import yaml
+from generate_outputs import produced
 
 from tabalyst.errors import ConfigurationError, ReportError
 from tabalyst.generate_anomalies import CHANGE_FIELDS, AnomalyEvent, inject_anomalies
@@ -112,7 +114,7 @@ def test_default_insurance_output_keeps_its_34_columns(tmp_path: Path) -> None:
     plan = build_generate_plan(example="insurance", rows=20, seed=42, output_dir=tmp_path)
     assert plan.rows["insurance-combined"] == 20
     generate_datasets(plan)
-    header = (tmp_path / "insurance-combined.csv").read_text(encoding="utf-8").splitlines()[0]
+    header = (produced(tmp_path, "insurance-combined.csv")).read_text(encoding="utf-8").splitlines()[0]
     assert header.split(",") == [*FIELDS, "filiale"]
     assert len(header.split(",")) == 34
 
@@ -504,7 +506,8 @@ def test_exact_count_fails_when_the_eligible_population_is_too_small(tmp_path: P
     with pytest.raises(ReportError, match=r"operation 1 \(scenario ONT\) asks for count 100 but "
                                           r"only 2\d rows can take it \(eligible population 2\d"):
         generate_datasets(plan)
-    assert list(out.iterdir()) == []
+    # The run created the destination; a failed run leaves no folder it created.
+    assert not out.exists()
 
 
 @contract("1")
@@ -551,7 +554,7 @@ def test_canonical_value_is_captured_in_iso_for_a_branch_convention_date(
                             category="contextual_invalid", when={"filiale": "quebec"})]
     events: list[AnomalyEvent] = []
     inject_anomalies(
-        tmp_path / "clean" / "insurance-combined.csv", tmp_path / "altered.csv",
+        produced(tmp_path / "clean", "insurance-combined.csv"), tmp_path / "altered.csv",
         tmp_path / "changes.csv", dataset="insurance-combined",
         profile={"id": "p", "operations": operations}, seed=42, count=300, delimiter=",",
         on_event=events.append, canonical=insurance_canonical)
@@ -564,7 +567,7 @@ def test_canonical_value_is_captured_in_iso_for_a_branch_convention_date(
     # Without a reader the canonical value is the clean cell itself.
     plain: list[AnomalyEvent] = []
     inject_anomalies(
-        tmp_path / "clean" / "insurance-combined.csv", tmp_path / "altered2.csv",
+        produced(tmp_path / "clean", "insurance-combined.csv"), tmp_path / "altered2.csv",
         tmp_path / "changes2.csv", dataset="insurance-combined",
         profile={"id": "p", "operations": operations}, seed=42, count=300, delimiter=",",
         on_event=plain.append)
@@ -623,10 +626,10 @@ def truth_run(truth_result: tuple[Path, GenerateResult]) -> Path:
 def _file(out: Path, role: str) -> Path:
     suffix = "csv" if role in {"truth", "altered"} else "json"
     if role == "altered":
-        return out / f"insurance-combined.{TRUTH_PROFILE}.csv"
+        return produced(out, f"insurance-combined.{TRUTH_PROFILE}.csv")
     if role == "changes":
-        return out / f"insurance-combined.{TRUTH_PROFILE}.changes.csv"
-    return out / f"insurance-combined.{TRUTH_PROFILE}.{role}.{suffix}"
+        return produced(out, f"insurance-combined.{TRUTH_PROFILE}.changes.csv")
+    return out / f"insurance-combined.{TRUTH_PROFILE}" / f"insurance-combined.{TRUTH_PROFILE}.{role}.{suffix}"
 
 
 def _csv_rows(path: Path) -> list[dict[str, str]]:
@@ -696,7 +699,7 @@ def test_every_changes_line_has_exactly_one_injected_truth_line(truth_run: Path)
 def test_every_cell_that_differs_from_the_clean_file_has_one_net_difference_line(
         tmp_path: Path, truth_run: Path) -> None:
     """5.2: and a cell restored by a later event has none."""
-    clean = _csv_rows(truth_run / "insurance-combined.csv")
+    clean = _csv_rows(produced(truth_run, "insurance-combined.csv"))
     altered = _csv_rows(_file(truth_run, "altered"))
     differs = {(str(number), column) for number, (before, after) in enumerate(
         zip(clean, altered, strict=True), 2) for column in before if before[column] != after[column]}
@@ -745,7 +748,7 @@ def test_truth_row_numbers_count_the_header_as_line_one_like_changes_csv(
             return list(csv.reader(stream))
 
     altered = lines_of(_file(truth_run, "altered"))
-    clean = lines_of(truth_run / "insurance-combined.csv")
+    clean = lines_of(produced(truth_run, "insurance-combined.csv"))
     header = altered[0]
     nets = [line for line in _truth(truth_run) if line["kind"] == "net_difference"]
     assert nets
@@ -757,7 +760,7 @@ def test_truth_row_numbers_count_the_header_as_line_one_like_changes_csv(
     misread = [line for line in _truth(truth_run)
                if line["scenario_id"] == "F19" and line["kind"] == "injected"]
     assert len(misread) == 3
-    clean_rows = _csv_rows(truth_run / "insurance-combined.csv")
+    clean_rows = _csv_rows(produced(truth_run, "insurance-combined.csv"))
     for line in misread:
         day, month, year = clean_rows[int(line["row_number"]) - 2]["date_debut"].split("-")
         assert line["canonical_value"] == f"{year}-{month}-{day}"
@@ -768,8 +771,9 @@ def test_outputs_are_identical_byte_for_byte_for_the_same_inputs(
         tmp_path: Path, truth_run: Path) -> None:
     """1 and 5.5: seed, profile, rows, as-of date and generation version fix every byte."""
     out, result = _run_truth(tmp_path)
-    names = sorted(path.name for path in result.paths)
-    assert names == sorted(path.name for path in truth_run.iterdir())
+    names = sorted(path.relative_to(out).as_posix() for path in result.paths)
+    assert names == sorted(path.relative_to(truth_run).as_posix()
+                           for path in truth_run.rglob("*") if path.is_file())
     for name in names:
         assert (out / name).read_bytes() == (truth_run / name).read_bytes(), name
 
@@ -781,11 +785,14 @@ def test_manifest_lists_the_sha256_of_every_other_artifact(truth_run: Path) -> N
 
     manifest = _json(truth_run, "manifest")
     files_listed = cast(list[dict[str, object]], manifest["files"])
-    own = _file(truth_run, "manifest").name
-    assert {entry["name"] for entry in files_listed} == {
-        path.name for path in truth_run.iterdir()} - {own}
+    own = _file(truth_run, "manifest")
+    # Every other file of the set, by its path relative to the manifest (revision 2).
+    assert {entry["path"] for entry in files_listed} == {
+        Path(os.path.relpath(path, own.parent)).as_posix()
+        for path in truth_run.rglob("*") if path.is_file() and path != own}
     for entry in files_listed:
-        data = (truth_run / cast(str, entry["name"])).read_bytes()
+        assert entry["name"] == Path(cast(str, entry["path"])).name
+        data = (own.parent / cast(str, entry["path"])).read_bytes()
         assert entry["bytes"] == len(data)
         assert entry["sha256"] == hashlib.sha256(data).hexdigest()
     assert [entry["role"] for entry in files_listed][-3:] == ["truth", "rules", "metrics"]
@@ -806,8 +813,8 @@ def test_existing_artifacts_collide_without_force_and_nothing_is_published(
     """5.1: the protection of ``_publish_artifacts`` covers the new kinds."""
     package = _insurance_package(tmp_path, _truth_operations(), profile=TRUTH_PROFILE)
     out = tmp_path / "out"
-    out.mkdir()
     existing = _file(out, "metrics")
+    existing.parent.mkdir(parents=True)
     existing.write_text("mine", encoding="utf-8")
     with pytest.raises(ReportError, match=r"(?s)output already exists.*metrics\.json"):
         build_generate_plan(package, rows=300, seed=42, output_dir=out,
@@ -820,7 +827,8 @@ def test_existing_artifacts_collide_without_force_and_nothing_is_published(
     late.write_text("late", encoding="utf-8")
     with pytest.raises(ReportError, match=r"(?s)output already exists.*manifest\.json"):
         generate_datasets(plan)
-    assert [path.name for path in out.iterdir()] == [late.name]
+    assert [path.relative_to(out) for path in out.rglob("*")] == [
+        late.parent.relative_to(out), late.relative_to(out)]
     assert late.read_text(encoding="utf-8") == "late"
     forced = build_generate_plan(package, rows=300, seed=42, output_dir=out,
                                  anomaly_profile=TRUTH_PROFILE, force=True)
@@ -829,16 +837,19 @@ def test_existing_artifacts_collide_without_force_and_nothing_is_published(
 
 
 @contract("2")
-def test_json_files_carry_format_0_2_0_revision_1_and_match_their_schema(
+def test_json_files_carry_format_0_2_0_their_revision_and_match_their_schema(
         truth_run: Path) -> None:
-    """5.7: ``format``, ``format_version``, ``format_revision`` and the committed schema."""
+    """5.7: ``format``, ``format_version``, ``format_revision`` and the committed schema.
+
+    The manifest is at revision 2 since 0.8.4 (relative ``path``, ``metadata``).
+    """
     import jsonschema
 
     schemas = ROOT / "src/tabalyst/schemas"
-    for role in ("rules", "metrics", "manifest"):
+    for role, revision in (("rules", 1), ("metrics", 1), ("manifest", 2)):
         document = _json(truth_run, role)
         assert (document["format"], document["format_version"], document["format_revision"]) == (
-            f"tabalyst.generate.{role}", "0.2.0", 1)
+            f"tabalyst.generate.{role}", "0.2.0", revision)
         schema = json.loads((schemas / f"tabalyst.generate.{role}.schema.json").read_text(
             encoding="utf-8"))
         jsonschema.Draft202012Validator.check_schema(schema)
@@ -871,7 +882,7 @@ def test_clean_file_satisfies_every_rule_of_the_profile_before_injection(tmp_pat
     catalogue = load_columns_definition(load_generate_package(PACKAGE)).rules
     assert catalogue is not None
     evaluator = RuleEvaluator(catalogue.rules, RuleContext(catalogue.conventions, "2026-09-16"))
-    rows = _csv_rows(tmp_path / "clean" / "insurance-combined.csv")
+    rows = _csv_rows(produced(tmp_path / "clean", "insurance-combined.csv"))
     assert [v for number, row in enumerate(rows, 2) for v in evaluator.check(number, row)] == []
     # A catalogue whose rule the clean file breaks stops the run before anything is published.
     package = _insurance_package(tmp_path / "broken", [
@@ -913,7 +924,7 @@ def rare_run(tmp_path_factory: pytest.TempPathFactory) -> Path:
 
 
 def _rare(out: Path, suffix: str) -> Path:
-    return out / f"insurance-combined.rare_events.{suffix}"
+    return produced(out, f"insurance-combined.rare_events.{suffix}")
 
 
 def _rare_package(base: Path, floor: int, counts: dict[str, int]) -> Path:
@@ -1052,14 +1063,14 @@ def test_one_truth_line_per_rare_case_with_its_scenario_and_level(rare_run: Path
     assert first["group_id"] == f"R01-{first['row_number']}" and first["event_id"] == ""
     assert second["event_id"] != "" and {line["column"] for line in relational} == {"id_contrat"}
     altered = {number: row for number, row in enumerate(
-        _csv_rows(rare_run / "insurance-combined.rare_events.csv"), 2)
+        _csv_rows(produced(rare_run, "insurance-combined.rare_events.csv")), 2)
         if str(number) in {first["row_number"], second["row_number"]}}
     keys = {row["id_contrat"] for row in altered.values()}
     assert len(keys) == 1  # the same key on both rows
     assert first["canonical_value"] != second["canonical_value"]  # each keeps its own key
     # R02 moves the birth date a century on (after the reference date) and the truth keeps the
     # real one as canonical value.
-    rows = _csv_rows(rare_run / "insurance-combined.rare_events.csv")
+    rows = _csv_rows(produced(rare_run, "insurance-combined.rare_events.csv"))
     for line in lines:
         if line["scenario_id"] == "R02" and line["kind"] == "injected":
             assert line["canonical_value"] < "2026-09-16"
@@ -1076,7 +1087,7 @@ def test_valid_boundary_cases_are_valid_atypical_with_info_severity(
     assert len(valid) == 300 and {line["scenario_id"] for line in valid} == {"B01", "B02", "B03"}
     assert {(line["category"], line["severity"], line["expected_detection"]) for line in valid} == {
         ("valid_atypical", "info", "none")}
-    rows = _csv_rows(rare_run / "insurance-combined.rare_events.csv")
+    rows = _csv_rows(produced(rare_run, "insurance-combined.rare_events.csv"))
     for line in valid:
         row = rows[int(line["row_number"]) - 2]
         if line["scenario_id"] == "B01":
@@ -1156,7 +1167,7 @@ def test_a_multi_row_scenario_has_a_null_probability_with_its_reason(rare_run: P
 def test_rare_events_keeps_the_default_34_columns(rare_run: Path) -> None:
     """6.2 and 7: completed rare_events uses the extended output profile (44 columns)."""
     for name in ("insurance-combined.csv", "insurance-combined.rare_events.csv"):
-        header = (rare_run / name).read_text(encoding="utf-8").splitlines()[0]
+        header = produced(rare_run, name).read_text(encoding="utf-8").splitlines()[0]
         assert header.split(",") == [*FIELDS, "filiale", *EXTENDED_FIELDS]
     manifest = _csv_free_json(_rare(rare_run, "manifest.json"))
     assert manifest["output_profile"] == "extended" and manifest["generation_version"] == 2
@@ -1173,9 +1184,9 @@ def test_default_profile_keeps_34_columns_and_combined_35(tmp_path: Path) -> Non
     assert plan.output_profile == "default"
     generate_datasets(plan)
     for branch in ("insurance-main", "insurance-ontario", "insurance-quebec"):
-        header = (out / f"{branch}.csv").read_text(encoding="utf-8").splitlines()[0].split(",")
+        header = (produced(out, f"{branch}.csv")).read_text(encoding="utf-8").splitlines()[0].split(",")
         assert header == list(FIELDS)
-    combined_header = (out / "insurance-combined.csv").read_text(encoding="utf-8").splitlines()[0].split(",")
+    combined_header = (produced(out, "insurance-combined.csv")).read_text(encoding="utf-8").splitlines()[0].split(",")
     assert combined_header == [*FIELDS, "filiale"]
 
 
@@ -1193,9 +1204,9 @@ def test_extended_output_profile_appends_10_columns_in_contract_order(tmp_path: 
 
     # Branches: 43 columns (*FIELDS, *EXTENDED_FIELDS)
     for branch in ("insurance-main", "insurance-ontario", "insurance-quebec"):
-        def_rows = _csv_rows(out_def / f"{branch}.csv")
-        ext_rows = _csv_rows(out_ext / f"{branch}.csv")
-        ext_header = (out_ext / f"{branch}.csv").read_text(encoding="utf-8").splitlines()[0].split(",")
+        def_rows = _csv_rows(produced(out_def, f"{branch}.csv"))
+        ext_rows = _csv_rows(produced(out_ext, f"{branch}.csv"))
+        ext_header = (produced(out_ext, f"{branch}.csv")).read_text(encoding="utf-8").splitlines()[0].split(",")
         assert ext_header == [*FIELDS, *EXTENDED_FIELDS]
         assert len(ext_header) == 43
         # First 33 columns are byte-identical
@@ -1204,9 +1215,9 @@ def test_extended_output_profile_appends_10_columns_in_contract_order(tmp_path: 
                 assert d_row[col] == e_row[col]
 
     # Combined: 44 columns (*FIELDS, "filiale", *EXTENDED_FIELDS)
-    comb_def_rows = _csv_rows(out_def / "insurance-combined.csv")
-    comb_ext_rows = _csv_rows(out_ext / "insurance-combined.csv")
-    comb_ext_header = (out_ext / "insurance-combined.csv").read_text(encoding="utf-8").splitlines()[0].split(",")
+    comb_def_rows = _csv_rows(produced(out_def, "insurance-combined.csv"))
+    comb_ext_rows = _csv_rows(produced(out_ext, "insurance-combined.csv"))
+    comb_ext_header = (produced(out_ext, "insurance-combined.csv")).read_text(encoding="utf-8").splitlines()[0].split(",")
     assert comb_ext_header == [*FIELDS, "filiale", *EXTENDED_FIELDS]
     assert len(comb_ext_header) == 44
     # First 34 columns are byte-identical
@@ -1233,7 +1244,7 @@ def test_clean_extended_file_satisfies_every_rule_on_20000_rows(tmp_path: Path) 
     assert {"M01", "M02", "M03", "M04", "M07", "M08", "M09", "M10", "M11", "M12", "M13", "M14", "M21", "M23", "M24", "M25"} <= rule_ids
 
     evaluator = RuleEvaluator(catalogue.rules, RuleContext(catalogue.conventions, "2026-09-16"))
-    rows = _csv_rows(out / "insurance-combined.csv")
+    rows = _csv_rows(produced(out, "insurance-combined.csv"))
     assert len(rows) == 20000
     violations = [v for number, row in enumerate(rows, 2) for v in evaluator.check(number, row)]
     assert violations == []
@@ -1263,7 +1274,7 @@ def test_extended_columns_invariants_and_structural_absence(tmp_path: Path) -> N
     plan = build_generate_plan(example="insurance", rows=1000, seed=123, output_dir=out,
                                output_profile="extended")
     generate_datasets(plan)
-    rows = _csv_rows(out / "insurance-combined.csv")
+    rows = _csv_rows(produced(out, "insurance-combined.csv"))
 
     for row in rows:
         # Absence structurelle
@@ -1347,8 +1358,8 @@ def test_extended_streams_independence(tmp_path: Path) -> None:
     generate_datasets(plan1)
     generate_datasets(plan2)
 
-    rows1 = _csv_rows(out1 / "insurance-main.csv")
-    rows2 = _csv_rows(out2 / "insurance-main.csv")
+    rows1 = _csv_rows(produced(out1, "insurance-main.csv"))
+    rows2 = _csv_rows(produced(out2, "insurance-main.csv"))
     assert rows1 == rows2
 
     # Verifying that extend_insurance_row uses the column streams deterministically
@@ -1400,7 +1411,7 @@ def test_format_catalogue_v2_profile_generation(tmp_path: Path) -> None:
     res = generate_datasets(plan)
     assert len(res.artifacts) > 0
 
-    truth_file = out / "insurance-combined.v2_formats.truth.csv"
+    truth_file = produced(out, "insurance-combined.v2_formats.truth.csv")
     assert truth_file.is_file()
     truth_rows = _csv_rows(truth_file)
     scenario_ids = {r["scenario_id"] for r in truth_rows}
@@ -1420,11 +1431,11 @@ def test_format_catalogue_f20_ambiguous_date_preserves_canonical_iso_value(tmp_p
     plan = build_generate_plan(pkg, rows=300, seed=42, output_dir=out, anomaly_profile="v2_f20")
     generate_datasets(plan)
 
-    truth_rows = _csv_rows(out / "insurance-combined.v2_f20.truth.csv")
+    truth_rows = _csv_rows(produced(out, "insurance-combined.v2_f20.truth.csv"))
     f20_events = [r for r in truth_rows if r["scenario_id"] == "F20" and r["kind"] == "injected"]
     assert len(f20_events) == 5
 
-    changes_rows = _csv_rows(out / "insurance-combined.v2_f20.changes.csv")
+    changes_rows = _csv_rows(produced(out, "insurance-combined.v2_f20.changes.csv"))
     f20_changes = {c["event_id"]: c for c in changes_rows}
 
     for ev in f20_events:
@@ -1453,7 +1464,7 @@ def test_format_catalogue_canonical_decimal_and_nfc(tmp_path: Path) -> None:
     plan = build_generate_plan(pkg, rows=300, seed=42, output_dir=out, anomaly_profile="v2_canon")
     generate_datasets(plan)
 
-    truth_rows = _csv_rows(out / "insurance-combined.v2_canon.truth.csv")
+    truth_rows = _csv_rows(produced(out, "insurance-combined.v2_canon.truth.csv"))
     f04_events = [r for r in truth_rows if r["scenario_id"] == "F04" and r["kind"] == "injected"]
     assert len(f04_events) == 5
     for ev in f04_events:
@@ -1489,7 +1500,7 @@ def test_format_defects_do_not_cause_spurious_business_rule_violations(tmp_path:
     plan = build_generate_plan(pkg, rows=500, seed=42, output_dir=out, anomaly_profile="v2_kleene")
     generate_datasets(plan)
 
-    truth_rows = _csv_rows(out / "insurance-combined.v2_kleene.truth.csv")
+    truth_rows = _csv_rows(produced(out, "insurance-combined.v2_kleene.truth.csv"))
     rule_violations = [r for r in truth_rows if r["kind"] == "rule_violation"]
     assert len(rule_violations) == 0
 
@@ -1552,7 +1563,7 @@ def test_clean_complete_profile_satisfies_every_rule_on_20000_rows(tmp_path: Pat
     catalogue = load_columns_definition(load_generate_package(PACKAGE)).rules
     assert catalogue is not None
     evaluator = RuleEvaluator(catalogue.rules, RuleContext(catalogue.conventions, "2026-09-16"))
-    rows = _csv_rows(out / "insurance-combined.csv")
+    rows = _csv_rows(produced(out, "insurance-combined.csv"))
     assert len(rows) == 20000
     violations = [v for number, row in enumerate(rows, 2) for v in evaluator.check(number, row)]
     assert violations == []
@@ -1578,10 +1589,10 @@ def test_complete_output_profile_appends_tranche_b_columns_in_contract_order(tmp
 
     # Branches: 50 columns (*FIELDS, *EXTENDED_FIELDS, *TRANCHE_B_FIELDS, *TRANCHE_C_FIELDS)
     for branch in ("insurance-main", "insurance-ontario", "insurance-quebec"):
-        def_rows = _csv_rows(out_def / f"{branch}.csv")
-        ext_rows = _csv_rows(out_ext / f"{branch}.csv")
-        com_rows = _csv_rows(out_com / f"{branch}.csv")
-        com_header = (out_com / f"{branch}.csv").read_text(encoding="utf-8").splitlines()[0].split(",")
+        def_rows = _csv_rows(produced(out_def, f"{branch}.csv"))
+        ext_rows = _csv_rows(produced(out_ext, f"{branch}.csv"))
+        com_rows = _csv_rows(produced(out_com, f"{branch}.csv"))
+        com_header = (produced(out_com, f"{branch}.csv")).read_text(encoding="utf-8").splitlines()[0].split(",")
         assert com_header == [*FIELDS, *EXTENDED_FIELDS, *TRANCHE_B_FIELDS, *TRANCHE_C_FIELDS]
         assert len(com_header) == 50
 
@@ -1595,10 +1606,10 @@ def test_complete_output_profile_appends_tranche_b_columns_in_contract_order(tmp
                 assert c_row[col]
 
     # Combined: 51 columns (*FIELDS, "filiale", *EXTENDED_FIELDS, *TRANCHE_B_FIELDS, *TRANCHE_C_FIELDS)
-    comb_def_rows = _csv_rows(out_def / "insurance-combined.csv")
-    comb_ext_rows = _csv_rows(out_ext / "insurance-combined.csv")
-    comb_com_rows = _csv_rows(out_com / "insurance-combined.csv")
-    comb_com_header = (out_com / "insurance-combined.csv").read_text(encoding="utf-8").splitlines()[0].split(",")
+    comb_def_rows = _csv_rows(produced(out_def, "insurance-combined.csv"))
+    comb_ext_rows = _csv_rows(produced(out_ext, "insurance-combined.csv"))
+    comb_com_rows = _csv_rows(produced(out_com, "insurance-combined.csv"))
+    comb_com_header = (produced(out_com, "insurance-combined.csv")).read_text(encoding="utf-8").splitlines()[0].split(",")
     assert comb_com_header == [*FIELDS, "filiale", *EXTENDED_FIELDS, *TRANCHE_B_FIELDS, *TRANCHE_C_FIELDS]
     assert len(comb_com_header) == 51
 
@@ -1618,7 +1629,7 @@ def test_tranche_b_columns_invariants_and_types(tmp_path: Path) -> None:
     plan = build_generate_plan(example="insurance", rows=1000, seed=777, output_dir=out,
                                output_profile="complete")
     generate_datasets(plan)
-    rows = _csv_rows(out / "insurance-combined.csv")
+    rows = _csv_rows(produced(out, "insurance-combined.csv"))
 
     for row in rows:
         # 1. taux_remboursement: decimal between 0.00 and 1.00
@@ -1661,7 +1672,7 @@ def test_rare_events_completed_scenarios_and_truth_verifiable_from_rules_json_al
     assert len(doc.rules) >= 10
     evaluator = RuleEvaluator(doc.rules, RuleContext(doc.conventions, doc.as_of_date))
 
-    csv_rows = _csv_rows(rare_run / "insurance-combined.rare_events.csv")
+    csv_rows = _csv_rows(produced(rare_run, "insurance-combined.rare_events.csv"))
     re_evaluated_violations = [
         v for number, row in enumerate(csv_rows, 2)
         for v in evaluator.check(number, row)
@@ -1694,7 +1705,7 @@ def test_composite_violations_and_contextual_invalid_behavior(tmp_path: Path) ->
                                anomaly_profile="v2_comp", output_profile="extended")
     generate_datasets(plan)
 
-    truth_rows = _csv_rows(out / "insurance-combined.v2_comp.truth.csv")
+    truth_rows = _csv_rows(produced(out, "insurance-combined.v2_comp.truth.csv"))
     categories = {r["scenario_id"]: r["category"] for r in truth_rows}
     assert categories["R06"] == "contextual_invalid"
     assert categories["R04"] == "business_rule_violation"
@@ -1706,7 +1717,7 @@ def test_composite_violations_and_contextual_invalid_behavior(tmp_path: Path) ->
 
 
 def _profile_json(out: Path, profile: str, role: str) -> dict[str, object]:
-    path = out / f"insurance-combined.{profile}.{role}.json"
+    path = produced(out, f"insurance-combined.{profile}.{role}.json")
     return cast(dict[str, object], json.loads(path.read_text(encoding="utf-8")))
 
 
@@ -1733,7 +1744,7 @@ def test_profile_format_vs_business_has_equal_counts_and_no_cross_contamination(
     assert scenarios["FB_B01"]["applied_cases"] == 250
     assert scenarios["FB_B02"]["applied_cases"] == 250
 
-    truth_rows = _csv_rows(out / "insurance-combined.format_vs_business.truth.csv")
+    truth_rows = _csv_rows(produced(out, "insurance-combined.format_vs_business.truth.csv"))
     rule_violations = [r for r in truth_rows if r["kind"] == "rule_violation"]
     violation_scenarios = {r["scenario_id"] for r in rule_violations}
     assert violation_scenarios == {"FB_B01", "FB_B02"}
@@ -1754,7 +1765,7 @@ def test_profile_anomaly_diversity_covers_all_categories_and_detection_families(
                 "business_rule_violation", "contextual_invalid", "valid_atypical"):
         assert categories[cat] > 0, f"Category {cat} must have positive cases"
 
-    truth_rows = _csv_rows(out / "insurance-combined.anomaly_diversity.truth.csv")
+    truth_rows = _csv_rows(produced(out, "insurance-combined.anomaly_diversity.truth.csv"))
     all_detections = set()
     for r in truth_rows:
         if r["expected_detection"]:
@@ -1786,11 +1797,11 @@ def test_profile_clustered_errors_measures_branch_agency_period_clusters(
     assert ontario_metrics["scenarios"] == ["CE_ON_AMOUNT", "CE_ON_DATE", "CE_ON_PHONE"]
     assert 150 <= cast(int, ontario_metrics["rows_touched"]) <= 450
 
-    truth_rows = _csv_rows(out / "insurance-combined.clustered_errors.truth.csv")
+    truth_rows = _csv_rows(produced(out, "insurance-combined.clustered_errors.truth.csv"))
     ontario_rows = [r for r in truth_rows if r["root_cause_id"] == "ontario_import" and r["kind"] == "injected"]
     assert len(ontario_rows) == 450
 
-    altered_rows = _csv_rows(out / "insurance-combined.clustered_errors.csv")
+    altered_rows = _csv_rows(produced(out, "insurance-combined.clustered_errors.csv"))
     for r in ontario_rows:
         row_idx = int(r["row_number"]) - 2
         assert altered_rows[row_idx]["filiale"] == "ontario"
@@ -1832,7 +1843,7 @@ def test_root_cause_id_traceability_in_truth_and_metrics(tmp_path: Path) -> None
     assert rc_metric["events"] == 20
     assert rc_metric["scenarios"] == ["RC01", "RC02"]
 
-    truth_rows = _csv_rows(out / "insurance-combined.v2_rc.truth.csv")
+    truth_rows = _csv_rows(produced(out, "insurance-combined.v2_rc.truth.csv"))
     for r in truth_rows:
         if r["scenario_id"] in {"RC01", "RC02"}:
             assert r["root_cause_id"] == "batch_failure"
@@ -1851,7 +1862,7 @@ def test_interaction_c03_inadvertent_compensation(tmp_path: Path) -> None:
     plan = build_generate_plan(pkg, rows=20, seed=42, output_dir=out, anomaly_profile="v2_c03")
     generate_datasets(plan)
 
-    truth_rows = _csv_rows(out / "insurance-combined.v2_c03.truth.csv")
+    truth_rows = _csv_rows(produced(out, "insurance-combined.v2_c03.truth.csv"))
     injected = [r for r in truth_rows if r["kind"] == "injected"]
     # 20 rows * 2 cells * 2 operations = 80 injected events
     assert len(injected) == 80
@@ -1891,7 +1902,7 @@ def test_interactions_c01_to_c10_comprehensive(tmp_path: Path) -> None:
     plan = build_generate_plan(pkg, rows=500, seed=42, output_dir=out, anomaly_profile="v2_inter")
     generate_datasets(plan)
 
-    truth_rows = _csv_rows(out / "insurance-combined.v2_inter.truth.csv")
+    truth_rows = _csv_rows(produced(out, "insurance-combined.v2_inter.truth.csv"))
 
     # C01 & C08: Both telephone and courriel affected with overlap
     c01_rows = {r["row_number"] for r in truth_rows if r["scenario_id"] in {"C01_P", "C01_M"}}
@@ -1937,13 +1948,13 @@ def test_lot9_relational_tables_structure_and_manifests(tmp_path: Path) -> None:
 
     tables = ("clients", "contrats", "reclamations", "paiements")
     for tbl in tables:
-        assert (out / f"{tbl}.csv").is_file()
-        assert (out / f"{tbl}.truth.csv").is_file()
-        assert (out / f"{tbl}.rules.json").is_file()
-        assert (out / f"{tbl}.metrics.json").is_file()
-        assert (out / f"{tbl}.manifest.json").is_file()
+        assert (produced(out, f"{tbl}.csv")).is_file()
+        assert (produced(out, f"{tbl}.truth.csv")).is_file()
+        assert (produced(out, f"{tbl}.rules.json")).is_file()
+        assert (produced(out, f"{tbl}.metrics.json")).is_file()
+        assert (produced(out, f"{tbl}.manifest.json")).is_file()
 
-        manifest = json.loads((out / f"{tbl}.manifest.json").read_text(encoding="utf-8"))
+        manifest = json.loads((produced(out, f"{tbl}.manifest.json")).read_text(encoding="utf-8"))
         assert manifest["dataset"] == tbl
         assert manifest["rows"] == res.row_counts[tbl]
         assert len(manifest["files"]) == 4
@@ -1968,8 +1979,8 @@ def test_lot9_relational_truth_g09_g10_and_m22(tmp_path: Path) -> None:
     )
     generate_datasets(plan)
 
-    client_truth = _csv_rows(out / "clients.dirty_realistic.truth.csv")
-    reclamation_truth = _csv_rows(out / "reclamations.dirty_realistic.truth.csv")
+    client_truth = _csv_rows(produced(out, "clients.dirty_realistic.truth.csv"))
+    reclamation_truth = _csv_rows(produced(out, "reclamations.dirty_realistic.truth.csv"))
 
     # G09 shared address without duplicate: valid_atypical & relational
     g09 = [r for r in client_truth if r["scenario_id"] == "G09"]
@@ -2007,7 +2018,7 @@ def test_lot9_flattened_multi_contract_profiles(tmp_path: Path) -> None:
             output_dir=out,
         )
         generate_datasets(plan)
-        combined_file = out / "insurance-combined.csv"
+        combined_file = produced(out, "insurance-combined.csv")
         assert combined_file.is_file()
         header = combined_file.read_text(encoding="utf-8").splitlines()[0].split(",")
         assert len(header) == expected_cols
@@ -2317,7 +2328,7 @@ def test_lot11_profile_missing_mechanisms_execution(tmp_path: Path) -> None:
     result = generate_datasets(plan)
     assert len(result.artifacts) > 0
 
-    metrics = json.loads((out / "insurance-combined.missing_mechanisms.metrics.json").read_text(encoding="utf-8"))
+    metrics = json.loads((produced(out, "insurance-combined.missing_mechanisms.metrics.json")).read_text(encoding="utf-8"))
     scenarios = metrics["scenarios"]
 
     # 7 scenarios with exact applied cases
@@ -2348,8 +2359,8 @@ def test_lot11_truth_group_id_and_canonical_values(tmp_path: Path) -> None:
     )
     generate_datasets(plan)
 
-    truth_file = out / "insurance-combined.missing_mechanisms.truth.csv"
-    dirty_file = out / "insurance-combined.missing_mechanisms.csv"
+    truth_file = produced(out, "insurance-combined.missing_mechanisms.truth.csv")
+    dirty_file = produced(out, "insurance-combined.missing_mechanisms.csv")
     assert truth_file.is_file() and dirty_file.is_file()
 
     with truth_file.open("r", encoding="utf-8", newline="") as f:
@@ -2396,7 +2407,7 @@ def test_lot11_metrics_missing_data_structure(tmp_path: Path) -> None:
     )
     generate_datasets(plan)
 
-    metrics = json.loads((out / "insurance-combined.missing_mechanisms.metrics.json").read_text(encoding="utf-8"))
+    metrics = json.loads((produced(out, "insurance-combined.missing_mechanisms.metrics.json")).read_text(encoding="utf-8"))
     assert "missing_data" in metrics
     md = metrics["missing_data"]
 
@@ -2449,8 +2460,8 @@ def test_lot11_spatial_and_temporal_concentrations(tmp_path: Path) -> None:
     )
     generate_datasets(plan)
 
-    clean_file = out / "insurance-combined.csv"
-    truth_file = out / "insurance-combined.missing_mechanisms.truth.csv"
+    clean_file = produced(out, "insurance-combined.csv")
+    truth_file = produced(out, "insurance-combined.missing_mechanisms.truth.csv")
 
     with clean_file.open("r", encoding="utf-8", newline="") as f:
         clean_rows = list(csv.DictReader(f))
@@ -2587,7 +2598,7 @@ def test_lot12_tranche_c_columns_in_complete_profile(tmp_path: Path) -> None:
     )
     generate_datasets(plan)
 
-    combined_file = out / "insurance-combined.csv"
+    combined_file = produced(out, "insurance-combined.csv")
     assert combined_file.is_file()
     with combined_file.open("r", encoding="utf-8", newline="") as f:
         reader = csv.DictReader(f)
@@ -2604,7 +2615,7 @@ def test_lot12_tranche_c_columns_in_complete_profile(tmp_path: Path) -> None:
         ("quebec", "insurance-quebec.csv"),
         ("ontario", "insurance-ontario.csv"),
     ):
-        bf = out / file_name
+        bf = produced(out, file_name)
         assert bf.is_file()
         with bf.open("r", encoding="utf-8", newline="") as f:
             bfields = (csv.DictReader(f).fieldnames or [])
@@ -2633,7 +2644,7 @@ def test_lot12_schema_drift_execution_and_metrics(tmp_path: Path) -> None:
     generate_datasets(plan)
 
     # 1. Output profile defaults to complete (51 columns on combined)
-    combined_file = out / "insurance-combined.csv"
+    combined_file = produced(out, "insurance-combined.csv")
     with combined_file.open("r", encoding="utf-8", newline="") as f:
         header = f.readline().strip().split(",")
     assert len(header) == 51
@@ -2653,10 +2664,10 @@ def test_lot12_schema_drift_execution_and_metrics(tmp_path: Path) -> None:
         "insurance-ontario.csv",
     ]
     for fn in expected_files:
-        assert (out / fn).is_file(), f"Missing artifact: {fn}"
+        assert produced(out, fn).is_file(), f"Missing artifact: {fn}"
 
     # 3. Metrics.json structure
-    metrics = json.loads((out / "insurance-combined.schema_drift.metrics.json").read_text(encoding="utf-8"))
+    metrics = json.loads((produced(out, "insurance-combined.schema_drift.metrics.json")).read_text(encoding="utf-8"))
     assert "temporal_drift" in metrics
     td = metrics["temporal_drift"]
 
@@ -2710,7 +2721,7 @@ def test_lot12_schema_drift_valid_atypical_cases(tmp_path: Path) -> None:
     )
     generate_datasets(plan)
 
-    truth_file = out / "insurance-combined.schema_drift.truth.csv"
+    truth_file = produced(out, "insurance-combined.schema_drift.truth.csv")
     with truth_file.open("r", encoding="utf-8", newline="") as f:
         truth_rows = list(csv.DictReader(f))
 
@@ -2742,7 +2753,7 @@ def test_lot12_rules_json_contains_periods_and_temporal_attributes(tmp_path: Pat
     )
     generate_datasets(plan)
 
-    rules_doc = json.loads((out / "insurance-combined.schema_drift.rules.json").read_text(encoding="utf-8"))
+    rules_doc = json.loads((produced(out, "insurance-combined.schema_drift.rules.json")).read_text(encoding="utf-8"))
     assert "conventions" in rules_doc
     conventions = rules_doc["conventions"]
     assert "periods" in conventions
@@ -2796,13 +2807,13 @@ def test_lot13_ml_labels_artifact_and_manifest(tmp_path: Path) -> None:
     generate_datasets(plan)
 
     # 1. Output profile defaults to extended (44 columns on combined)
-    combined_file = out / "insurance-combined.csv"
+    combined_file = produced(out, "insurance-combined.csv")
     with combined_file.open("r", encoding="utf-8", newline="") as f:
         header = f.readline().strip().split(",")
     assert len(header) == 44
 
     # 2. Separate ml_labels.csv exists
-    labels_file = out / "insurance-combined.ml_fraud_imbalanced.ml_labels.csv"
+    labels_file = produced(out, "insurance-combined.ml_fraud_imbalanced.ml_labels.csv")
     assert labels_file.is_file(), "Missing ml_labels.csv"
 
     # 3. CSV columns check (exact 7 columns)
@@ -2820,7 +2831,7 @@ def test_lot13_ml_labels_artifact_and_manifest(tmp_path: Path) -> None:
     ]
 
     # 4. Manifest includes ml_labels with role "ml_labels"
-    manifest_file = out / "insurance-combined.ml_fraud_imbalanced.manifest.json"
+    manifest_file = produced(out, "insurance-combined.ml_fraud_imbalanced.manifest.json")
     manifest = json.loads(manifest_file.read_text(encoding="utf-8"))
     files_by_role = {entry["role"]: entry for entry in manifest["files"]}
     assert "ml_labels" in files_by_role
@@ -2843,7 +2854,7 @@ def test_lot13_fraud_rates_and_imbalance(tmp_path: Path) -> None:
     )
     generate_datasets(plan)
 
-    metrics_file = out / "insurance-combined.ml_fraud_imbalanced.metrics.json"
+    metrics_file = produced(out, "insurance-combined.ml_fraud_imbalanced.metrics.json")
     metrics = json.loads(metrics_file.read_text(encoding="utf-8"))
     assert "ml_fraud" in metrics
     ml_m = metrics["ml_fraud"]
@@ -2877,7 +2888,7 @@ def test_lot13_fraud_typologies_coverage(tmp_path: Path) -> None:
     )
     generate_datasets(plan)
 
-    metrics = json.loads((out / "insurance-combined.ml_fraud_imbalanced.metrics.json").read_text(encoding="utf-8"))
+    metrics = json.loads((produced(out, "insurance-combined.ml_fraud_imbalanced.metrics.json")).read_text(encoding="utf-8"))
     ml_m = metrics["ml_fraud"]
     fraud_types = ml_m["fraud_types"]
 
@@ -2888,7 +2899,7 @@ def test_lot13_fraud_typologies_coverage(tmp_path: Path) -> None:
     assert "organized_fraud" in fraud_types and fraud_types["organized_fraud"] >= 10
 
     # Check distinct values in ml_labels.csv
-    labels_file = out / "insurance-combined.ml_fraud_imbalanced.ml_labels.csv"
+    labels_file = produced(out, "insurance-combined.ml_fraud_imbalanced.ml_labels.csv")
     with labels_file.open("r", encoding="utf-8", newline="") as f:
         rows = list(csv.DictReader(f))
 
@@ -2909,7 +2920,7 @@ def test_lot13_hard_cases_and_continuous_overlap(tmp_path: Path) -> None:
     )
     generate_datasets(plan)
 
-    labels_file = out / "insurance-combined.ml_fraud_imbalanced.ml_labels.csv"
+    labels_file = produced(out, "insurance-combined.ml_fraud_imbalanced.ml_labels.csv")
     with labels_file.open("r", encoding="utf-8", newline="") as f:
         rows = list(csv.DictReader(f))
 
@@ -2947,7 +2958,7 @@ def test_lot13_plausible_false_positives_and_atypical(tmp_path: Path) -> None:
     )
     generate_datasets(plan)
 
-    truth_file = out / "insurance-combined.ml_fraud_imbalanced.truth.csv"
+    truth_file = produced(out, "insurance-combined.ml_fraud_imbalanced.truth.csv")
     with truth_file.open("r", encoding="utf-8", newline="") as f:
         trows = list(csv.DictReader(f))
 
@@ -2963,7 +2974,7 @@ def test_lot13_plausible_false_positives_and_atypical(tmp_path: Path) -> None:
     assert all(t["expected_detection"] == "none" for t in atyp_events)
 
     # In ml_labels.csv, these cases are strictly non-fraud (is_fraud == "0")
-    labels_file = out / "insurance-combined.ml_fraud_imbalanced.ml_labels.csv"
+    labels_file = produced(out, "insurance-combined.ml_fraud_imbalanced.ml_labels.csv")
     with labels_file.open("r", encoding="utf-8", newline="") as f:
         lrows = {int(r["row_number"]): r for r in csv.DictReader(f)}
 
@@ -2987,11 +2998,11 @@ def test_lot13_noisy_and_delayed_labels(tmp_path: Path) -> None:
     )
     generate_datasets(plan)
 
-    labels_file = out / "insurance-combined.ml_fraud_imbalanced.ml_labels.csv"
+    labels_file = produced(out, "insurance-combined.ml_fraud_imbalanced.ml_labels.csv")
     with labels_file.open("r", encoding="utf-8", newline="") as f:
         rows = list(csv.DictReader(f))
 
-    metrics = json.loads((out / "insurance-combined.ml_fraud_imbalanced.metrics.json").read_text(encoding="utf-8"))
+    metrics = json.loads((produced(out, "insurance-combined.ml_fraud_imbalanced.metrics.json")).read_text(encoding="utf-8"))
     ml_m = metrics["ml_fraud"]
 
     # ML08: Delayed labels have is_fraud == "1", observed_label == "", confirmation_date == ""
@@ -3022,9 +3033,9 @@ def test_lot13_no_trivial_artifacts(tmp_path: Path) -> None:
     )
     generate_datasets(plan)
 
-    labels_file = out / "insurance-combined.ml_fraud_imbalanced.ml_labels.csv"
-    data_file = out / "insurance-combined.ml_fraud_imbalanced.csv"
-    truth_file = out / "insurance-combined.ml_fraud_imbalanced.truth.csv"
+    labels_file = produced(out, "insurance-combined.ml_fraud_imbalanced.ml_labels.csv")
+    data_file = produced(out, "insurance-combined.ml_fraud_imbalanced.csv")
+    truth_file = produced(out, "insurance-combined.ml_fraud_imbalanced.truth.csv")
 
     with labels_file.open("r", encoding="utf-8", newline="") as f:
         lrows = list(csv.DictReader(f))
@@ -3082,7 +3093,7 @@ def test_lot14_ml_targets_and_features(tmp_path: Path) -> None:
     )
     generate_datasets(plan)
 
-    labels_file = out / "insurance-combined.ml_leakage_test.ml_labels.csv"
+    labels_file = produced(out, "insurance-combined.ml_leakage_test.ml_labels.csv")
     assert labels_file.is_file(), "ml_labels.csv must be produced for ml_leakage_test"
     with labels_file.open("r", encoding="utf-8", newline="") as f:
         rows = list(csv.DictReader(f))
@@ -3154,8 +3165,8 @@ def test_lot14_calculated_antecedent_features(tmp_path: Path) -> None:
     )
     generate_datasets(plan)
 
-    labels_file = out / "insurance-combined.ml_leakage_test.ml_labels.csv"
-    splits_file = out / "insurance-combined.ml_leakage_test.splits.csv"
+    labels_file = produced(out, "insurance-combined.ml_leakage_test.ml_labels.csv")
+    splits_file = produced(out, "insurance-combined.ml_leakage_test.splits.csv")
     with labels_file.open("r", encoding="utf-8", newline="") as f:
         lrows = list(csv.DictReader(f))
     with splits_file.open("r", encoding="utf-8", newline="") as f:
@@ -3191,7 +3202,7 @@ def test_lot14_leakage_and_shortcut_scenarios(tmp_path: Path) -> None:
     )
     generate_datasets(plan)
 
-    truth_file = out / "insurance-combined.ml_leakage_test.truth.csv"
+    truth_file = produced(out, "insurance-combined.ml_leakage_test.truth.csv")
     with truth_file.open("r", encoding="utf-8", newline="") as f:
         trows = list(csv.DictReader(f))
 
@@ -3232,7 +3243,7 @@ def test_lot14_splits_client_grouping_no_leakage(tmp_path: Path) -> None:
     )
     generate_datasets(plan)
 
-    splits_file = out / "insurance-combined.ml_leakage_test.splits.csv"
+    splits_file = produced(out, "insurance-combined.ml_leakage_test.splits.csv")
     assert splits_file.is_file(), "splits.csv must be published"
     with splits_file.open("r", encoding="utf-8", newline="") as f:
         rows = list(csv.DictReader(f))
@@ -3278,7 +3289,7 @@ def test_lot14_splits_client_grouping_no_leakage(tmp_path: Path) -> None:
     assert 1200 <= c_counts["test"] <= 1800
 
     # Also check metrics.json
-    metrics = json.loads((out / "insurance-combined.ml_leakage_test.metrics.json").read_text(encoding="utf-8"))
+    metrics = json.loads((produced(out, "insurance-combined.ml_leakage_test.metrics.json")).read_text(encoding="utf-8"))
     assert "splits" in metrics
     sp_m = metrics["splits"]
     assert sp_m["client_leakage_cases"] == 0
@@ -3298,8 +3309,8 @@ def test_lot14_splits_temporal_chronology(tmp_path: Path) -> None:
     )
     generate_datasets(plan)
 
-    splits_file = out / "insurance-combined.ml_leakage_test.splits.csv"
-    data_file = out / "insurance-combined.ml_leakage_test.csv"
+    splits_file = produced(out, "insurance-combined.ml_leakage_test.splits.csv")
+    data_file = produced(out, "insurance-combined.ml_leakage_test.csv")
     with splits_file.open("r", encoding="utf-8", newline="") as f:
         srows = list(csv.DictReader(f))
     with data_file.open("r", encoding="utf-8", newline="") as f:
@@ -3357,7 +3368,7 @@ def test_lot14_splits_resampling_train_isolation(tmp_path: Path) -> None:
     )
     generate_datasets(plan)
 
-    splits_file = out / "insurance-combined.ml_leakage_test.splits.csv"
+    splits_file = produced(out, "insurance-combined.ml_leakage_test.splits.csv")
     with splits_file.open("r", encoding="utf-8", newline="") as f:
         rows = list(csv.DictReader(f))
 
@@ -3408,7 +3419,7 @@ def test_lot14_manifest_includes_splits(tmp_path: Path) -> None:
     )
     generate_datasets(plan)
 
-    manifest_file = out / "insurance-combined.ml_leakage_test.manifest.json"
+    manifest_file = produced(out, "insurance-combined.ml_leakage_test.manifest.json")
     manifest = json.loads(manifest_file.read_text(encoding="utf-8"))
     files_by_role = {entry["role"]: entry for entry in manifest["files"]}
 
@@ -3421,7 +3432,7 @@ def test_lot14_manifest_includes_splits(tmp_path: Path) -> None:
     # Verify sha256 digest against actual file on disk
     import hashlib
 
-    splits_file = out / "insurance-combined.ml_leakage_test.splits.csv"
+    splits_file = produced(out, "insurance-combined.ml_leakage_test.splits.csv")
     assert splits_file.is_file()
     actual_hash = hashlib.sha256(splits_file.read_bytes()).hexdigest()
     assert sp_entry["sha256"] == actual_hash
@@ -3455,18 +3466,18 @@ def test_lot15_ml_profiles_trio_assembly_and_manifest(tmp_path: Path) -> None:
     generate_datasets(plan)
 
     # 3. Output profile defaults to extended (44 columns)
-    combined_file = out / "insurance-combined.csv"
+    combined_file = produced(out, "insurance-combined.csv")
     with combined_file.open("r", encoding="utf-8", newline="") as f:
         header = f.readline().strip().split(",")
     assert len(header) == 44
 
     # 4. All phase 4 ML artifacts are generated
     for suffix in ("ml_labels.csv", "splits.csv", "latent.csv"):
-        art_path = out / f"insurance-combined.ml_multitask.{suffix}"
+        art_path = out / "insurance-combined.ml_multitask" / f"insurance-combined.ml_multitask.{suffix}"
         assert art_path.is_file(), f"Missing artifact {art_path.name}"
 
     # 5. Manifest registers role "latent", "ml_labels", and "splits"
-    manifest_file = out / "insurance-combined.ml_multitask.manifest.json"
+    manifest_file = produced(out, "insurance-combined.ml_multitask.manifest.json")
     manifest = json.loads(manifest_file.read_text(encoding="utf-8"))
     files_by_role = {entry["role"]: entry for entry in manifest["files"]}
 
@@ -3480,7 +3491,7 @@ def test_lot15_ml_profiles_trio_assembly_and_manifest(tmp_path: Path) -> None:
         assert entry["name"] == filename
         assert len(entry["sha256"]) == 64
         assert entry["bytes"] > 0
-        actual_hash = hashlib.sha256((out / filename).read_bytes()).hexdigest()
+        actual_hash = hashlib.sha256(produced(out, filename).read_bytes()).hexdigest()
         assert entry["sha256"] == actual_hash
 
 
@@ -3497,7 +3508,7 @@ def test_lot15_latent_csv_structure_and_exclusion(tmp_path: Path) -> None:
     )
     generate_datasets(plan)
 
-    latent_file = out / "insurance-combined.ml_multitask.latent.csv"
+    latent_file = produced(out, "insurance-combined.ml_multitask.latent.csv")
     assert latent_file.is_file(), "latent.csv must exist"
     with latent_file.open("r", encoding="utf-8", newline="") as f:
         rows = list(csv.DictReader(f))
@@ -3518,7 +3529,7 @@ def test_lot15_latent_csv_structure_and_exclusion(tmp_path: Path) -> None:
 
     # D11 & Contract 5.6: STRICT EXCLUSION
     # No latent score or generator variable may appear in the input data table
-    combined_file = out / "insurance-combined.csv"
+    combined_file = produced(out, "insurance-combined.csv")
     with combined_file.open("r", encoding="utf-8", newline="") as f:
         data_header = set(f.readline().strip().split(","))
 
@@ -3575,7 +3586,7 @@ def test_lot15_ml_multitask_profile_coverage(tmp_path: Path) -> None:
     )
     generate_datasets(plan)
 
-    labels_file = out / "insurance-combined.ml_multitask.ml_labels.csv"
+    labels_file = produced(out, "insurance-combined.ml_multitask.ml_labels.csv")
     with labels_file.open("r", encoding="utf-8", newline="") as f:
         lrows = list(csv.DictReader(f))
 
@@ -3619,7 +3630,7 @@ def test_lot15_phase4_metrics_consolidation(tmp_path: Path) -> None:
     )
     generate_datasets(plan)
 
-    metrics_file = out / "insurance-combined.ml_multitask.metrics.json"
+    metrics_file = produced(out, "insurance-combined.ml_multitask.metrics.json")
     metrics = json.loads(metrics_file.read_text(encoding="utf-8"))
 
     # Phase 4 keys in metrics.json
@@ -3671,8 +3682,8 @@ def test_lot15_latent_calibration_consistency(tmp_path: Path) -> None:
     )
     generate_datasets(plan)
 
-    latent_file = out / "insurance-combined.ml_multitask.latent.csv"
-    labels_file = out / "insurance-combined.ml_multitask.ml_labels.csv"
+    latent_file = produced(out, "insurance-combined.ml_multitask.latent.csv")
+    labels_file = produced(out, "insurance-combined.ml_multitask.ml_labels.csv")
 
     with latent_file.open("r", encoding="utf-8", newline="") as f:
         lat_rows = list(csv.DictReader(f))
@@ -3793,7 +3804,7 @@ def test_lot16_t03_to_t07_cell_content_stress(tmp_path: Path) -> None:
     )
     generate_datasets(plan)
 
-    combined_csv = out / "insurance-combined.technical_stress.csv"
+    combined_csv = produced(out, "insurance-combined.technical_stress.csv")
     with combined_csv.open("r", encoding="utf-8", newline="") as f:
         reader = list(csv.DictReader(f))
 
@@ -3840,7 +3851,7 @@ def test_lot16_t08_to_t11_statistical_and_distribution_stress(tmp_path: Path) ->
     )
     generate_datasets(plan)
 
-    combined_csv = out / "insurance-combined.technical_stress.csv"
+    combined_csv = produced(out, "insurance-combined.technical_stress.csv")
     with combined_csv.open("r", encoding="utf-8", newline="") as f:
         reader = list(csv.DictReader(f))
 
@@ -3876,8 +3887,8 @@ def test_lot16_t12_heterogeneous_branch_schemas(tmp_path: Path) -> None:
     out.mkdir(parents=True, exist_ok=True)
 
     # Create two temporary subsidiary branch CSVs with distinct column schemas
-    branch_a_csv = out / "branch_a.csv"
-    branch_b_csv = out / "branch_b.csv"
+    branch_a_csv = produced(out, "branch_a.csv")
+    branch_b_csv = produced(out, "branch_b.csv")
 
     branch_a_rows = [
         {"id": "A1", "client": "Dupont", "tax_id_on": "ON-999"},
@@ -3899,7 +3910,7 @@ def test_lot16_t12_heterogeneous_branch_schemas(tmp_path: Path) -> None:
         writer.writerows(branch_b_rows)
 
     # Combine them simulating heterogeneous branch merging
-    combined_csv = out / "combined_heterogeneous.csv"
+    combined_csv = produced(out, "combined_heterogeneous.csv")
     # Order-preserving union of column headers
     combined_headers = ["id", "client", "tax_id_on", "saaq_no_qc", "filiale"]
 
@@ -3948,7 +3959,7 @@ def test_lot16_d13_isolated_malformed_csv_files(tmp_path: Path) -> None:
     )
     generate_datasets(plan)
 
-    clean_csv = clean_dir / "insurance-combined.csv"
+    clean_csv = produced(clean_dir, "insurance-combined.csv")
     assert clean_csv.is_file()
 
     # Generate isolated malformed test suite into separate test directory
@@ -4003,7 +4014,7 @@ def test_lot16_technical_stress_metrics_traceability(tmp_path: Path) -> None:
     )
     generate_datasets(plan)
 
-    metrics_file = out / "insurance-combined.technical_stress.metrics.json"
+    metrics_file = produced(out, "insurance-combined.technical_stress.metrics.json")
     assert metrics_file.is_file()
     metrics = json.loads(metrics_file.read_text(encoding="utf-8"))
 
@@ -4039,7 +4050,7 @@ def test_lot16_non_regression_defaults_and_other_profiles(tmp_path: Path) -> Non
     generate_datasets(plan)
 
     # Clean CSV has no multiline cells or unclosed quotes
-    clean_csv = out / "insurance-combined.csv"
+    clean_csv = produced(out, "insurance-combined.csv")
     with clean_csv.open("r", encoding="utf-8", newline="") as f:
         reader = list(csv.DictReader(f))
 
@@ -4076,17 +4087,17 @@ def test_lot17_multi_anomaly_profile_insurance(tmp_path: Path) -> None:
 
     # Both profiles generated distinct altered CSVs and ground-truth artifact suites
     for prof in ("format_vs_business", "anomaly_diversity"):
-        assert (out / f"insurance-combined.{prof}.csv").is_file()
-        assert (out / f"insurance-combined.{prof}.changes.csv").is_file()
-        assert (out / f"insurance-combined.{prof}.summary.json").is_file()
-        assert (out / f"insurance-combined.{prof}.truth.csv").is_file()
-        assert (out / f"insurance-combined.{prof}.rules.json").is_file()
-        assert (out / f"insurance-combined.{prof}.metrics.json").is_file()
-        assert (out / f"insurance-combined.{prof}.manifest.json").is_file()
+        assert (produced(out, f"insurance-combined.{prof}.csv")).is_file()
+        assert (produced(out, f"insurance-combined.{prof}.changes.csv")).is_file()
+        assert (produced(out, f"insurance-combined.{prof}.summary.json")).is_file()
+        assert (produced(out, f"insurance-combined.{prof}.truth.csv")).is_file()
+        assert (produced(out, f"insurance-combined.{prof}.rules.json")).is_file()
+        assert (produced(out, f"insurance-combined.{prof}.metrics.json")).is_file()
+        assert (produced(out, f"insurance-combined.{prof}.manifest.json")).is_file()
 
     # Manifest isolation: manifest of profile A never references artifacts of profile B
-    man_fmt = json.loads((out / "insurance-combined.format_vs_business.manifest.json").read_text(encoding="utf-8"))
-    man_div = json.loads((out / "insurance-combined.anomaly_diversity.manifest.json").read_text(encoding="utf-8"))
+    man_fmt = json.loads((produced(out, "insurance-combined.format_vs_business.manifest.json")).read_text(encoding="utf-8"))
+    man_div = json.loads((produced(out, "insurance-combined.anomaly_diversity.manifest.json")).read_text(encoding="utf-8"))
 
     files_fmt = {f["name"] for f in man_fmt["files"]}
     files_div = {f["name"] for f in man_div["files"]}
@@ -4122,13 +4133,13 @@ def test_lot17_multi_anomaly_profile_crm(tmp_path: Path) -> None:
 
     res = generate_datasets(plan)
 
-    assert (out / "crm-contacts.dirty_realistic.csv").is_file()
-    assert (out / "crm-contacts.dirty_realistic.changes.csv").is_file()
-    assert (out / "crm-contacts.dirty_realistic.summary.json").is_file()
+    assert (produced(out, "crm-contacts.dirty_realistic.csv")).is_file()
+    assert (produced(out, "crm-contacts.dirty_realistic.changes.csv")).is_file()
+    assert (produced(out, "crm-contacts.dirty_realistic.summary.json")).is_file()
 
-    assert (out / "crm-contacts.rule_breaks.csv").is_file()
-    assert (out / "crm-contacts.rule_breaks.changes.csv").is_file()
-    assert (out / "crm-contacts.rule_breaks.summary.json").is_file()
+    assert (produced(out, "crm-contacts.rule_breaks.csv")).is_file()
+    assert (produced(out, "crm-contacts.rule_breaks.changes.csv")).is_file()
+    assert (produced(out, "crm-contacts.rule_breaks.summary.json")).is_file()
 
     assert "crm-contacts/dirty_realistic" in res.anomaly_counts
     assert "crm-contacts/rule_breaks" in res.anomaly_counts
@@ -4297,9 +4308,9 @@ def test_lot19_english_option_insurance_columns_and_categoricals(tmp_path: Path)
     )
     assert plan.english is True
     _res = generate_datasets(plan)
-    assert (out / "insurance-combined.csv").is_file()
+    assert (produced(out, "insurance-combined.csv")).is_file()
 
-    with (out / "insurance-combined.csv").open("r", encoding="utf-8") as f:
+    with (produced(out, "insurance-combined.csv")).open("r", encoding="utf-8") as f:
         reader = csv.DictReader(f)
         headers = reader.fieldnames or []
         assert "customer_id" in headers
@@ -4353,7 +4364,7 @@ def test_lot19_english_option_extended_and_complete(tmp_path: Path) -> None:
     assert plan.english is True
     generate_datasets(plan)
 
-    with (out / "insurance-combined.csv").open("r", encoding="utf-8") as f:
+    with (produced(out, "insurance-combined.csv")).open("r", encoding="utf-8") as f:
         reader = csv.DictReader(f)
         headers = set(reader.fieldnames or [])
 
@@ -4408,7 +4419,7 @@ def test_lot19_english_option_relational(tmp_path: Path) -> None:
     generate_datasets(plan)
 
     # 1. customers.csv
-    with (out / "customers.csv").open("r", encoding="utf-8") as f:
+    with (produced(out, "customers.csv")).open("r", encoding="utf-8") as f:
         reader = csv.DictReader(f)
         headers = set(reader.fieldnames or [])
         assert "customer_id" in headers
@@ -4420,7 +4431,7 @@ def test_lot19_english_option_relational(tmp_path: Path) -> None:
         assert "communication_consent" in headers
 
     # 2. contracts.csv
-    with (out / "contracts.csv").open("r", encoding="utf-8") as f:
+    with (produced(out, "contracts.csv")).open("r", encoding="utf-8") as f:
         reader = csv.DictReader(f)
         headers = set(reader.fieldnames or [])
         assert "contract_id" in headers
@@ -4432,7 +4443,7 @@ def test_lot19_english_option_relational(tmp_path: Path) -> None:
         assert "previous_contract_id" in headers
 
     # 3. claims.csv
-    with (out / "claims.csv").open("r", encoding="utf-8") as f:
+    with (produced(out, "claims.csv")).open("r", encoding="utf-8") as f:
         reader = csv.DictReader(f)
         headers = set(reader.fieldnames or [])
         assert "claim_id" in headers
@@ -4442,7 +4453,7 @@ def test_lot19_english_option_relational(tmp_path: Path) -> None:
         assert "claim_status" in headers
 
     # 4. payments.csv
-    with (out / "payments.csv").open("r", encoding="utf-8") as f:
+    with (produced(out, "payments.csv")).open("r", encoding="utf-8") as f:
         reader = csv.DictReader(f)
         headers = set(reader.fieldnames or [])
         assert "payment_id" in headers
@@ -4482,7 +4493,7 @@ def test_lot19_english_cli(tmp_path: Path) -> None:
         "--rows", "20", "--seed", "42", "-d", str(target_dir),
     ])
     assert res.exit_code == 0
-    target_csv = target_dir / "insurance-combined.csv"
+    target_csv = produced(target_dir, "insurance-combined.csv")
     assert target_csv.is_file()
 
     with target_csv.open("r", encoding="utf-8") as f:
@@ -4509,7 +4520,7 @@ def test_lot19_english_non_regression_default_french(tmp_path: Path) -> None:
     assert plan.locales == ("fr",)
     generate_datasets(plan)
 
-    with (out / "insurance-combined.csv").open("r", encoding="utf-8") as f:
+    with (produced(out, "insurance-combined.csv")).open("r", encoding="utf-8") as f:
         reader = csv.DictReader(f)
         headers = set(reader.fieldnames or [])
         assert "id_client" in headers
@@ -4538,8 +4549,8 @@ def test_lot19_english_default_and_locales(tmp_path: Path) -> None:
         "--rows", "20", "--seed", "42", "-d", str(out_cli_default),
     ])
     assert res.exit_code == 0
-    assert (out_cli_default / "insurance-main.csv").is_file()
-    assert (out_cli_default / "insurance-combined.csv").is_file()
+    assert (produced(out_cli_default, "insurance-main.csv")).is_file()
+    assert (produced(out_cli_default, "insurance-combined.csv")).is_file()
 
     # 2. CLI relational defaults to English table names
     out_cli_rel = tmp_path / "cli_rel_en"
@@ -4548,10 +4559,10 @@ def test_lot19_english_default_and_locales(tmp_path: Path) -> None:
         "--rows", "20", "--seed", "42", "-d", str(out_cli_rel),
     ])
     assert res.exit_code == 0
-    assert (out_cli_rel / "customers.csv").is_file()
-    assert (out_cli_rel / "contracts.csv").is_file()
-    assert (out_cli_rel / "claims.csv").is_file()
-    assert (out_cli_rel / "payments.csv").is_file()
+    assert (produced(out_cli_rel, "customers.csv")).is_file()
+    assert (produced(out_cli_rel, "contracts.csv")).is_file()
+    assert (produced(out_cli_rel, "claims.csv")).is_file()
+    assert (produced(out_cli_rel, "payments.csv")).is_file()
 
     # 3. API with locales="en" produces English
     out_default = tmp_path / "default_en"
@@ -4565,8 +4576,8 @@ def test_lot19_english_default_and_locales(tmp_path: Path) -> None:
     assert plan_default.english is True
     assert plan_default.locales == ("en",)
     generate_datasets(plan_default)
-    assert (out_default / "insurance-main.csv").is_file()
-    assert (out_default / "insurance-combined.csv").is_file()
+    assert (produced(out_default, "insurance-main.csv")).is_file()
+    assert (produced(out_default, "insurance-combined.csv")).is_file()
 
     # 4. Relational with locales="en" produces English tables
     out_rel = tmp_path / "rel_default"
@@ -4580,10 +4591,10 @@ def test_lot19_english_default_and_locales(tmp_path: Path) -> None:
     )
     assert plan_rel.english is True
     generate_datasets(plan_rel)
-    assert (out_rel / "customers.csv").is_file()
-    assert (out_rel / "contracts.csv").is_file()
-    assert (out_rel / "claims.csv").is_file()
-    assert (out_rel / "payments.csv").is_file()
+    assert (produced(out_rel, "customers.csv")).is_file()
+    assert (produced(out_rel, "contracts.csv")).is_file()
+    assert (produced(out_rel, "claims.csv")).is_file()
+    assert (produced(out_rel, "payments.csv")).is_file()
 
     # 5. Relational with locales="fr" produces French file names
     out_rel_fr = tmp_path / "rel_fr"
@@ -4597,10 +4608,10 @@ def test_lot19_english_default_and_locales(tmp_path: Path) -> None:
     )
     assert plan_rel_fr.english is False
     generate_datasets(plan_rel_fr)
-    assert (out_rel_fr / "clients.csv").is_file()
-    assert (out_rel_fr / "contrats.csv").is_file()
-    assert (out_rel_fr / "reclamations.csv").is_file()
-    assert (out_rel_fr / "paiements.csv").is_file()
+    assert (produced(out_rel_fr, "clients.csv")).is_file()
+    assert (produced(out_rel_fr, "contrats.csv")).is_file()
+    assert (produced(out_rel_fr, "reclamations.csv")).is_file()
+    assert (produced(out_rel_fr, "paiements.csv")).is_file()
 
 
 

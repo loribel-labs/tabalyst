@@ -7,8 +7,11 @@ description: The inputs, outputs and options of the tabalyst generate command.
 The command exists since Tabalyst 0.6.2; packages, `--example computer` and the
 options marked Computer need 0.7.0 or later. `-o` and `--locales en` or `fr` for
 Computer, several names in `--anomaly-profile`, `--workers`, `--no-progress` and
-the progress and timing output need 0.7.3 or later. See
-[Tabalyst Generate](../../generate/index.md) for a walkthrough.
+the progress and timing output need 0.7.3 or later. The layout of the outputs
+(main files at the top, the others in a folder beside each), `--metadata` and
+`--no-metadata` need 0.8.4 or later. See
+[Tabalyst Generate](../../generate/index.md) for a walkthrough and
+[Generate output files and folders](../../generate/outputs.md) for the layout.
 
 ```text
 tabalyst generate PACKAGE (-o FILE.csv | -d DIR) [options]
@@ -25,8 +28,8 @@ destination is required, except with `--validate-only` and `--list-profiles`. A
 | Option | Meaning |
 | --- | --- |
 | `--example NAME` | Use the packaged `crm`, `ecommerce`, `insurance` or `computer` example. |
-| `-o`, `--output FILE` | Write one CSV. Computer: one locale (English unless `--locales fr`); with `--anomaly-profile`, the CSV holds the errors and `FILE.changes.csv` lists the changed cells, with no clean copy, summary or metadata. |
-| `-d`, `--output-dir DIR` | Write all planned artifacts to a directory. |
+| `-o`, `--output FILE` | Write the main CSV to `FILE`; the other files go to the folder `FILE` without `.csv`. One locale (Computer: English unless `--locales fr`), one anomaly profile, a package with one dataset (Computer, CRM, e-commerce). With `--anomaly-profile`, the CSV holds the errors and the folder holds the clean original, `FILE.changes.csv` and `FILE.summary.json`. |
+| `-d`, `--output-dir DIR` | Write the main CSV files to a directory, and the other files of each to a folder named after it. |
 | `--rows N` | Override the generated row count; for insurance, allocate the combined total across its branches. |
 | `--seed INTEGER` | Override the root random seed. |
 | `--year YYYY` | Place the main date of every row in that calendar year, 1 January to 31 December. Not for Computer, which refuses it. Needs 0.8.4 or later. |
@@ -35,7 +38,7 @@ destination is required, except with `--validate-only` and `--list-profiles`. A
 | `--as-of-date YYYY-MM-DD` | Override the reference date. With a period, it defaults to the end of the period. |
 | `--anomaly-profile NAME` | Produce the selected anomaly variant, cell change log and summary (with `-d`). Available across packages (Computer, CRM, Insurance). Give several names separated by commas (`--anomaly-profile a,b`) to get one variant of each (with `-d`). An unknown name lists the available ones. |
 | `--list-profiles` | List available anomaly profiles for the package, or for all built-in examples when used without a package. |
-| `--request FILE` | Read `rows`, `seed`, `as_of_date`, `generation_profile`, `output_profile`, `market`, `locales`, `unit_style`, `unit_columns` and `anomaly_profile` from a JSON object. Explicit options win. |
+| `--request FILE` | Computer: read `rows`, `seed`, `as_of_date`, `generation_profile`, `output_profile`, `market`, `locales`, `unit_style`, `unit_columns`, `anomaly_profile` and `metadata` (`true`, `false` or `null`) from a JSON object. Explicit options win. |
 | `--generation-profile NAME` | Computer: bias the catalog selection. |
 | `--output-profile NAME` | Choose the columns written. Computer: `compact`, `standard`, `extended`. Insurance: `default` (33 columns on branches, 34 combined), `extended` (43 columns on branches, 44 combined), `complete` (50 columns on branches, 51 combined), or flattened profiles (`flattened`, `flattened-extended`, `flattened-complete`). |
 | `--relational` | Insurance: generate 4 relational tables (`customers.csv`, `contracts.csv`, `claims.csv`, `payments.csv` in English; `clients.csv`, `contrats.csv`, `reclamations.csv`, `paiements.csv` in French) alongside their full ground truth. |
@@ -46,7 +49,9 @@ destination is required, except with `--validate-only` and `--list-profiles`. A
 | `--unit-style numeric\|localized` | Computer: plain numbers or values with units. |
 | `--unit-columns A,B` | Computer: the measurement columns to write with units; implies `localized`. |
 | `--validate-only` | Validate the package and write nothing. |
-| `-f`, `--force` | Replace existing generated artifacts. |
+| `-f`, `--force` | Replace existing generated artifacts, and delete a metadata file of an earlier run of the same package that this run no longer writes. |
+| `--metadata` | Write the generation metadata even when the dataset would otherwise be one CSV alone. |
+| `--no-metadata` | Do not write the optional generation metadata. Cannot be combined with `--metadata`. Without either, the metadata is written only when the dataset has a folder of other files anyway. |
 | `--no-progress` | Hide the progress line. It is also hidden outside a terminal. |
 | `--workers N` | Computer: processes that generate the rows; 1 uses one process. By default, 5,000 rows or more use one per spare processor, at most 6. |
 
@@ -64,9 +69,13 @@ the time went. This line is printed outside a terminal too, so a log keeps it:
 
 ```text
 Created: pcs.csv
-Created: pcs.changes.csv
+Other files: pcs/ (3 files)
 20,000 rows in 9.2s (2,170 rows/s), 5,672 cells changed: generating rows 8.7s, injecting errors 0.5s
 ```
+
+`Created` names each main file and `Other files` each folder of supplementary
+files with the number of files written there. A `Removed` line names a stale
+metadata file that `--force` deleted.
 
 With several processes, the line gives their number, for example
 `(5,495 rows/s, 3 processes)`. The files are the same whatever the number of
@@ -82,11 +91,13 @@ release dates come from the catalog; use `--as-of-date` instead. See
 
 Explicit options override package defaults. Paths are checked before generation;
 the package and packaged resources cannot be overwritten. A selected
-anomaly profile keeps the clean CSV alongside its altered variant.
+anomaly profile makes the altered CSV the main file and keeps the clean CSV in
+its folder.
 
 An insurance scenario profile (its operations declare `scenario_id`) also
 writes `<dataset>.<profile>.truth.csv`, `.rules.json`, `.metrics.json` and
-`.manifest.json`, published with the other files and protected the same way:
+`.manifest.json` in the folder of the altered file, published with the other
+files and protected the same way:
 an existing one needs `--force`. See
 [Insurance ground truth files](../../generate/insurance-ground-truth.md).
 A profile can set a minimum number of rows: `rare_events` stops below

@@ -15,19 +15,15 @@ tabalyst generate my-insurance/ --rows 3000 -d out/ --anomaly-profile v2_demo
 ```
 
 ```text
-Created: out/insurance-main.csv
-Created: out/insurance-ontario.csv
-Created: out/insurance-quebec.csv
-Created: out/insurance-combined.csv
 Created: out/insurance-combined.v2_demo.csv
-Created: out/insurance-combined.v2_demo.changes.csv
-Created: out/insurance-combined.v2_demo.summary.json
-Created: out/insurance-combined.v2_demo.truth.csv
-Created: out/insurance-combined.v2_demo.rules.json
-Created: out/insurance-combined.v2_demo.metrics.json
-Created: out/insurance-combined.v2_demo.manifest.json
+Other files: out/insurance-combined.v2_demo/ (10 files)
 Done in 1.0s, 51 cells changed
 ```
+
+The altered combined file is the main file. From Tabalyst 0.8.4, every other
+file of the run, the clean files, the change log, the summary and the four
+files below, goes to the folder `insurance-combined.v2_demo/` beside it (see
+[Generate output files and folders](outputs.md)).
 
 | File | What it holds |
 | --- | --- |
@@ -39,7 +35,8 @@ Done in 1.0s, 51 cells changed
 The `dirty_realistic`, `dirty_stress` and `rule_breaks` profiles are not
 scenario profiles: they write the same files as before and no truth file.
 The JSON formats are experimental during the beta (`format_version` `0.2.0`,
-`format_revision` 1): their structure can still change.
+`format_revision` 1, and 2 for the manifest): their structure can still
+change.
 
 ## Declare a scenario profile
 
@@ -204,7 +201,12 @@ that a sample misses all its cases (see
 Tabalyst, of the package and of the generation logic (`generation_version`),
 the scenarios with their description, operations and expected cases, the
 columns of `truth.csv`, and the name, size and SHA-256 of every other file of
-the run. The same package, options and version give the same bytes.
+the run. Each file also has a `path` relative to the manifest: the altered
+main file is `../insurance-combined.v2_demo.csv`, the files of the folder are
+their name alone. The optional `metadata` member holds the generation metadata
+(the request, the SHA-256 of the package files, the version of Python), absent
+with `--no-metadata`. Revision 2 of the manifest (Tabalyst 0.8.4) added `path`
+and `metadata`. The same package, options and version give the same bytes.
 
 The JSON Schemas of the three JSON files are in the `schemas/` directory of
 the installed `tabalyst` package (`tabalyst.generate.rules.schema.json`,

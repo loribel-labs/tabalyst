@@ -198,9 +198,9 @@ operation can therefore no longer begin with a literal `@`.
 
 ## Create an anomaly variant
 
-An anomaly profile adds an altered CSV, a cell change log and a JSON summary
-beside an untouched clean CSV. The insurance profile changes only the combined
-dataset:
+An anomaly profile writes an altered CSV as the main file, with the untouched
+clean CSV, a cell change log and a JSON summary in a folder named after it. The
+insurance profile changes only the combined dataset:
 
 ```console
 tabalyst generate --example insurance --rows 3000 --anomaly-profile dirty_realistic -d insurance-dirty/
@@ -224,9 +224,11 @@ file and every variant describe the same rows:
 tabalyst generate --example computer --rows 30000 -d out/ --locales en --anomaly-profile dirty_realistic,dirty_stress
 ```
 
-This writes `computers-en.csv`, then `computers-en.dirty_realistic.csv` and
-`computers-en.dirty_stress.csv`, each with its `.changes.csv` log and
-`.summary.json`. With `-o`, only one profile is allowed.
+This writes `computers-en.dirty_realistic.csv` and
+`computers-en.dirty_stress.csv`, each with a folder of the same name that holds
+the clean `computers-en.csv`, its `.changes.csv` log and its `.summary.json`.
+With `-o`, only one profile is allowed. See
+[Generate output files and folders](outputs.md).
 
 An unknown profile name stops the command with the list of available names.
 
@@ -292,11 +294,20 @@ equals the text. With `rate`, a request that cannot apply, such as
 `double_hyphen` on a cell without a hyphen, is not counted as a defect. The
 summary reports the rows requested, applied and skipped for every operation.
 
-Choose `-o` when the result is one CSV. Only Computer accepts an anomaly
-profile with `-o` (it adds a `.changes.csv` file beside the CSV); the CRM,
-e-commerce and insurance examples need `-d` for that. Use `-d` for several CSVs,
-the clean copy and the summary. Existing output files require `--force`. Nothing is
-written beside the package or into the current directory by default.
+Choose `-o` to name the main CSV yourself: with an anomaly profile, the CSV
+holds the errors and the folder of the same name the other files. `-o` takes one
+profile and a package with one dataset (Computer, CRM, e-commerce); insurance
+needs `-d`. Use `-d` for several CSVs. Existing output files require `--force`.
+Nothing is written beside the package or into the current directory by default.
+
+## Output files and folders
+
+From Tabalyst 0.8.4, the main CSV files sit at the top of the destination and
+every other file (clean original, change log, summary, ground truth, branch
+files, metadata) goes to a folder named after its main file. A simple run writes
+one CSV and nothing else; `--metadata` adds the generation metadata and
+`--no-metadata` leaves it out. See
+[Generate output files and folders](outputs.md).
 
 Use `--seed` and `--as-of-date YYYY-MM-DD` to override the package defaults.
 Generation is reproducible with the same package, options and environment.
