@@ -65,7 +65,8 @@ Carrying the period in a request file therefore means first extending
 `--request` to the declarative path, which is a separate piece of work with
 its own key allowlist and its own error cases. Until then, the period lives on
 the other three surfaces, and the Computer refusal of 6.2 still covers the
-request file, so a `year` key there cannot pass unnoticed.
+request file: `year`, `start_date` and `end_date` are known keys of a Computer
+request, so that they are refused by name rather than as unknown fields.
 
 The message of that rejection is also wrong as it stands: it blames a missing
 package path for an option that is in fact Computer-only. Worth fixing, but
@@ -291,7 +292,10 @@ Computer keeps `--as-of-date` alone and refuses the period options with an
 explicit error:
 
 ```text
-GENERATION_PERIOD: the computer package does not support a generation period
+GENERATION_PERIOD: the computer package does not support a generation period:
+its release_date comes from the catalog model_year, so a period could only
+filter which models exist rather than move their dates. Use --as-of-date to set
+the date the data is observed.
 ```
 
 The message names the reason. `release_date` is derived from the catalog
@@ -299,11 +303,30 @@ The message names the reason. `release_date` is derived from the catalog
 restrict which models exist. That is catalog filtering, a different feature
 with a different contract.
 
-The refusal applies to all three input surfaces: the command line, a
-`--request` file and the package `defaults`. The option is therefore not
-uniform across the four packages in this iteration. That is a deliberate
-limit, and the public documentation says so, so that the error does not read
-as a bug.
+The refusal applies to all three input surfaces, and to the declarations a
+Computer package could otherwise carry without anything reading them. Each one
+fails with the same sentence, plus where the period came from:
+
+| Source | Code | When |
+| --- | --- | --- |
+| `--year`, `--start-date`, `--end-date`, or the same arguments of `build_generate_plan` | `GENERATION_PERIOD` | planning, `--validate-only` included |
+| `year`, `start_date` or `end_date` in a `--request` file, even a single bound | `GENERATION_PERIOD` | once the request file is read |
+| `year`, `start_date` or `end_date` in the package `defaults` | `PACKAGE_PERIOD` | loading the package, so `validate_generate_package` too |
+| a `period` block in the manifest | `PACKAGE_PERIOD` | loading the package |
+| `period_role` on a column of a Computer output schema | `PACKAGE_PERIOD` | loading the package |
+| a relative date based on `period.start` or `period.end` in an anomaly profile | `PACKAGE_PERIOD` | validating the profile |
+
+The last three would be inert rather than wrong: nothing in Computer reads a
+period block or a period role, and a period bound has nothing to resolve
+against. Refusing them keeps rule 8 true for declarations as well as options.
+A relative date based on `as_of` or on a Computer column remains valid (8.1),
+and is held to the checks of the declarative path when the profile is
+validated, instead of failing once rows are written.
+
+The option is therefore not uniform across the four packages in this
+iteration. That is a deliberate limit, and the public documentation says so, so
+that the error does not read as a bug. `ComputerPlan` has no `period` field:
+a Computer plan never carries one.
 
 ## 7. Temporal realism preserved
 
@@ -426,8 +449,11 @@ contract, which is what M28 forbids. Its condition on `version_source` and the
 five conditions `when: {date_creation: ">=2024-01-01"}` are part of the
 calendar of 6.1, converted with it by lot 4b; those five also compare a cell
 written in the convention of its branch with an ISO date, which only holds for
-`principal` today. The `2027-06-15` of `computer` stays literal: that package
-refuses a period (6.2), so the date never meets one.
+`principal` today. The `2027-06-15` of `computer` is `@as_of+258d`: that
+package refuses a period (6.2), but it keeps `--as-of-date`, and a literal
+release date would stop being after the reference date once `--as-of-date`
+passes it. 258 days reproduce `2027-06-15` exactly under the packaged
+reference date, `2026-09-30`.
 
 The expectations of `tests/test_generate_anomalies_regression.py` are updated
 accordingly: `crm-rule_breaks` writes one date per row for

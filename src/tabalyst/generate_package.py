@@ -27,6 +27,13 @@ MAX_DATASETS = 64
 MAX_COLUMNS = 256
 MAX_PROFILES = 32
 MAX_ROWS = 10_000_000
+# The refusal of period contract 6.2, shared by every surface a period can come from: the
+# reason is the catalog, so the message names it and points to the option that remains.
+COMPUTER_PERIOD_REFUSAL = (
+    "the computer package does not support a generation period{where}: its release_date "
+    "comes from the catalog model_year, so a period could only filter which models exist "
+    "rather than move their dates. Use --as-of-date to set the date the data is observed")
+PERIOD_DEFAULTS = ("year", "start_date", "end_date")
 ROLES = frozenset({
     "dictionary", "entity", "relation", "weighted_relation",
     "constraint", "resource",
@@ -441,12 +448,14 @@ def _manifest(path: Path) -> dict[str, object]:
     return root
 
 
-def _output_schema(path: Path) -> None:
+def _output_schema(path: Path) -> list[str]:
+    """Validate a generated dataset's output schema; return the columns with a period role."""
     schema = _mapping(_yaml(path), path, {"columns"}, {"columns"})
     columns = schema["columns"]
     if not isinstance(columns, list) or not 1 <= len(columns) <= MAX_COLUMNS:
         _fail("PACKAGE_SCHEMA", path, "output schema needs 1 to 256 columns")
     seen: set[str] = set()
+    roles: list[str] = []
     for raw in columns:
         column = _mapping(raw, path, {
             "name", "type", "from", "generate", "depends_on", "missing",
@@ -458,6 +467,8 @@ def _output_schema(path: Path) -> None:
         if name in seen:
             _fail("PACKAGE_SCHEMA", path, f"duplicate output column {name!r}")
         seen.add(name)
+        if "period_role" in column:
+            roles.append(name)
         if not isinstance(column["type"], str) or column["type"] not in OUTPUT_TYPES:
             _fail("PACKAGE_SCHEMA", path, f"{name}: invalid output type")
         if ("from" in column) == ("generate" in column):
@@ -475,6 +486,25 @@ def _output_schema(path: Path) -> None:
             or any(not isinstance(dep, str) for dep in column["depends_on"])
         ):
             _fail("PACKAGE_SCHEMA", path, f"{name}: depends_on must list columns")
+    return roles
+
+
+def _refuse_computer_period(manifest: dict[str, object], manifest_path: Path) -> None:
+    """Refuse a period declared by a Computer package (period contract 6.2).
+
+    Computer reads none of these declarations, so each would be inert: a period in its
+    ``defaults`` would leave every date where it is, which rule 8 forbids, and a ``period``
+    block names an anchor no Computer column can be. Refused here, at load time, so that
+    ``validate_generate_package`` and ``--validate-only`` refuse them too.
+    """
+    defaults = manifest["defaults"]
+    declared = [key for key in PERIOD_DEFAULTS if isinstance(defaults, dict) and key in defaults]
+    if declared:
+        _fail("PACKAGE_PERIOD", manifest_path, COMPUTER_PERIOD_REFUSAL.format(
+            where=f" ({', '.join(declared)} in its defaults)"))
+    if "period" in manifest:
+        _fail("PACKAGE_PERIOD", manifest_path, COMPUTER_PERIOD_REFUSAL.format(
+            where=" (its period block)"))
 
 
 def _steps(items: object, path: Path, tables: dict[str, PackageTable],
@@ -570,6 +600,10 @@ def load_generate_package(path: Path | str) -> DatasetPackage:
         _fail("PACKAGE_FILE_MISSING", manifest_path, "expected dataset.yaml")
     root = manifest_path.parent.resolve()
     manifest = _manifest(manifest_path)
+    declared_datasets = manifest["datasets"]
+    assert isinstance(declared_datasets, list)
+    if any(raw.get("row_source") == "catalog_steps" for raw in declared_datasets):
+        _refuse_computer_period(manifest, manifest_path)
     catalog_path = _relative(root, manifest["catalog"], manifest_path)
     catalog = _mapping(_yaml(catalog_path), catalog_path, {"tables"}, {"tables"})
     entries = catalog["tables"]
@@ -628,8 +662,11 @@ def load_generate_package(path: Path | str) -> DatasetPackage:
         if raw["mode"] == "generated":
             schema_path = _relative(root, raw["schema"], manifest_path, schema=True)
             paths.add(schema_path)
-            _output_schema(schema_path)
+            roles = _output_schema(schema_path)
             if raw["row_source"] == "catalog_steps":
+                if roles:
+                    _fail("PACKAGE_PERIOD", schema_path, COMPUTER_PERIOD_REFUSAL.format(
+                        where=f" (period_role on {', '.join(roles)})"))
                 _steps(raw.get("steps"), manifest_path, tables,
                        has_profiles=bool(manifest.get("generation_profiles")))
     raw_entities = manifest.get("entities", [])
@@ -640,7 +677,10 @@ def load_generate_package(path: Path | str) -> DatasetPackage:
             _fail("PACKAGE_SCHEMA", manifest_path, "entity requires a schema")
         schema_path = _relative(root, raw["schema"], manifest_path, schema=True)
         paths.add(schema_path)
-        _output_schema(schema_path)
+        roles = _output_schema(schema_path)
+        if roles and any(item.get("row_source") == "catalog_steps" for item in datasets):
+            _fail("PACKAGE_PERIOD", schema_path, COMPUTER_PERIOD_REFUSAL.format(
+                where=f" (period_role on {', '.join(roles)})"))
     package = DatasetPackage(root, manifest["id"], manifest["package_version"],
                              manifest, catalog, tables, frozenset(paths), values, relations)
     from tabalyst.generate_selection import validate_selection_package

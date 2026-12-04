@@ -13,7 +13,7 @@ import shutil
 import tempfile
 import time
 from collections import Counter
-from collections.abc import Callable
+from collections.abc import Callable, Collection
 from contextlib import ExitStack
 from dataclasses import dataclass, field, replace
 from datetime import MAXYEAR, MINYEAR, date
@@ -33,7 +33,12 @@ from tabalyst.generate_anomalies import (
     AnomalyEvent,
     PeriodContext,
     check_operation_counts,
+    condition_relative_date,
+    is_relative_date,
     operation_option_error,
+    relative_date_base,
+    relative_date_error,
+    relative_date_needs_period,
 )
 from tabalyst.generate_columns_package import load_columns_definition
 from tabalyst.generate_computer_output import (
@@ -77,7 +82,13 @@ from tabalyst.generate_ml import (
     write_ml_labels_csv,
     write_splits_csv,
 )
-from tabalyst.generate_package import MAX_ROWS, DatasetPackage, load_generate_package
+from tabalyst.generate_package import (
+    COMPUTER_PERIOD_REFUSAL,
+    MAX_ROWS,
+    PERIOD_DEFAULTS,
+    DatasetPackage,
+    load_generate_package,
+)
 from tabalyst.generate_population import (
     RELATIONAL_CLIENTS_FIELDS,
     RELATIONAL_CONTRATS_FIELDS,
@@ -266,9 +277,6 @@ class ComputerPlan:
     request_path: Path | None
     locales: tuple[str, ...] = ("en", "fr")
     workers: int | None = None
-    # Carried, not honored: Computer derives release_date from the catalog model_year
-    # (period contract 6.2), and lot 5 turns a period here into an explicit refusal.
-    period: GenerationPeriod | None = None
 
     @property
     def anomaly_profile(self) -> str | None:
@@ -460,6 +468,7 @@ def _computer_anomaly_profile(
         if kind in {"replace", "swap"} and (not isinstance(value, str)
                                                 or kind == "swap" and (value not in fields or value == column)):
             raise ConfigurationError(f"PACKAGE_ANOMALY: invalid value in operation {index}")
+        _check_computer_relative_dates(name, index, kind, value, when, fields)
         if kind == "format" and (not isinstance(value, str) or value not in {
             *FORMAT_VALUES, "unit_gb", "unit_suffix",
         }):
@@ -471,6 +480,33 @@ def _computer_anomaly_profile(
         if kind in {"set_missing", "duplicate"} and "value" in operation:
             raise ConfigurationError(f"PACKAGE_ANOMALY: unused value in operation {index}")
     return {"id": name, "operations": operations}
+
+
+def _check_computer_relative_dates(name: str, index: int, kind: str, value: object,
+                                   when: dict[str, str], fields: Collection[str]) -> None:
+    """Hold a Computer relative date to the checks of the declarative path (contract 8).
+
+    Only ``as_of`` and a column of the row can serve as a base: a bound of the period has
+    nothing to resolve against, since Computer takes no period (contract 6.2), and would
+    otherwise fail only once the rows are written.
+    """
+    if is_relative_date(value) and kind != "replace":
+        raise ConfigurationError(
+            f"PACKAGE_PERIOD: operation {index} in {name}: a relative date is the value "
+            f"of a replace operation, not of {kind}")
+    expressions = [value] if isinstance(value, str) and is_relative_date(value) else []
+    expressions.extend(expression for condition in when.values()
+                       if (expression := condition_relative_date(condition)) is not None)
+    for expression in expressions:
+        problem = relative_date_error(expression)
+        if problem is None and relative_date_needs_period(expression):
+            problem = COMPUTER_PERIOD_REFUSAL.format(where=f" ({expression})")
+        base = relative_date_base(expression)
+        if problem is None and base is not None and base not in fields:
+            problem = f"{expression} is measured from {base}, which is not a computers column"
+        if problem is not None:
+            raise ConfigurationError(
+                f"PACKAGE_PERIOD: operation {index} in {name}: {problem}")
 
 
 def _anomaly_kind(locale: str, profile: str, part: str) -> str:
@@ -512,6 +548,11 @@ def _computer_plan(
 ) -> ComputerPlan:
     package = load_generate_package(path)
     _validate_computer_anomaly_profiles(package)
+    if period is not None:
+        # The command line and the API; the defaults of the package were refused when it
+        # was loaded, and a request file is refused once it is read (contract 6.2).
+        raise ConfigurationError(
+            "GENERATION_PERIOD: " + COMPUTER_PERIOD_REFUSAL.format(where="") + ".")
     if validate_only and (output_dir is not None or output is not None):
         raise ConfigurationError("--validate-only does not take a destination.")
     if (output is None) == (output_dir is None) and not validate_only:
@@ -524,11 +565,16 @@ def _computer_plan(
             raw = json.loads(request_path.read_text(encoding="utf-8"))
         except (OSError, UnicodeError, json.JSONDecodeError) as exc:
             raise ConfigurationError(f"Invalid Generate request {request_path}: {exc}") from exc
+        # The period keys are known so that they are refused by name below, rather than
+        # as unknown fields (period contract 6.2).
         allowed = {"dataset", "rows", "seed", "as_of_date", "generation_profile",
                    "output_profile", "market", "locales", "unit_style", "unit_columns",
-                   "anomaly_profile"}
+                   "anomaly_profile", *PERIOD_DEFAULTS}
         if not isinstance(raw, dict) or set(raw) - allowed:
             raise ConfigurationError("Generate request has unknown fields or is not an object.")
+        if declared := [key for key in PERIOD_DEFAULTS if key in raw]:
+            raise ConfigurationError("GENERATION_PERIOD: " + COMPUTER_PERIOD_REFUSAL.format(
+                where=f" ({', '.join(declared)} in {request_path.name})") + ".")
     else:
         raw = {}
         request_path = None
@@ -545,11 +591,9 @@ def _computer_plan(
         raise ConfigurationError("PACKAGE_SCHEMA: invalid defaults")
     effective_rows = rows if rows is not None else raw.get("rows", defaults.get("rows", 10))
     effective_seed = seed if seed is not None else raw.get("seed", defaults.get("seed", 0))
-    packaged_period = _period_from_defaults(defaults)
-    effective_period = period or packaged_period
     effective_date = _reference_date(
         as_of_date if as_of_date is not None else raw.get("as_of_date"),
-        effective_period, defaults.get("as_of_date"))
+        None, defaults.get("as_of_date"))
     effective_generation = generation_profile if generation_profile is not None else raw.get("generation_profile", "balanced")
     effective_output = output_profile if output_profile is not None else raw.get("output_profile", "compact")
     effective_market = market if market is not None else raw.get("market", "ca")
@@ -684,8 +728,7 @@ def _computer_plan(
                         effective_output, effective_market, effective_units,
                         ordered_units,
                         effective_anomalies,
-                        force, request_path, effective_locales, workers,
-                        effective_period)
+                        force, request_path, effective_locales, workers)
 
 
 def build_generate_plan(

@@ -231,7 +231,7 @@ tabalyst generate --example computer --rows 30000 -d out/ --anomaly-profile rule
 | `threads_below_cores` | `cpu_cores` and `cpu_threads` swapped, so there are fewer threads than cores | 39 |
 | `vram_vs_gpu_type` | `gpu_vram_gb` set to `8` on an integrated GPU | 93 |
 | `stock_status_vs_quantity` | `stock_status` set to `out_of_stock` while there is stock | 117 |
-| `release_after_as_of` | `release_date` set to `2027-06-15`, after the reference date and the model year | 90 |
+| `release_after_as_of` | `release_date` set 258 days after the reference date (`2027-06-15` with the packaged `2026-09-30`), so after it and after the model year | 90 |
 | `rating_without_reviews` | `review_count` set to `0` on a rated product | 120 |
 | `display_without_size` | `display_type` set to `ips` on a machine without a built-in display | 64 |
 

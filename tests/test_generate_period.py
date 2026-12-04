@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import csv
 import hashlib
+import json
 import shutil
 from collections.abc import Callable
 from datetime import date, datetime, timedelta
@@ -32,9 +33,14 @@ from typer.testing import CliRunner
 from tabalyst.cli.app import app
 from tabalyst.errors import ConfigurationError
 from tabalyst.generate_insurance import BRANCHES
-from tabalyst.generate_service import build_generate_plan, generate_datasets
+from tabalyst.generate_service import (
+    ComputerPlan,
+    build_generate_plan,
+    generate_datasets,
+    validate_generate_package,
+)
 
-ENABLED_LOTS: set[str] = {"0", "1", "2", "3", "4"}
+ENABLED_LOTS: set[str] = {"0", "1", "2", "3", "4", "5"}
 
 CONTRACT = Path(__file__).resolve().parents[1] / "docs" / "dev" / "generate" / "period.md"
 
@@ -50,7 +56,8 @@ MAIN_DATES = {
 # Contract 3 rule 1: the bytes of the shipped packages without any period
 # option. These digests are the non-regression guard, so a lot that changes one
 # of them has changed output it was not supposed to touch. The Insurance digest was
-# measured with the code of dc39398, before lot 4 gave that package its period.
+# measured with the code of dc39398, before lot 4 gave that package its period, and the
+# Computer one with the code of 6d04655, before lot 5 gave that package its refusal.
 BASELINE_DIGESTS = {
     ("ecommerce", "ecommerce-orders.csv"):
         "35f576cf8af0600c4b8c0ba0b49b8c3a179639132fa8d63deb81fd0371c45d0e",
@@ -58,6 +65,8 @@ BASELINE_DIGESTS = {
         "2d309c295d17fa7e58e8360f5c4eb308f8f3d5ceebfcd47741b633ccf29d4757",
     ("insurance", "insurance-combined.csv"):
         "6b4434b1ca041fbd14c8fb7847ad120c5b0dc73d68a8dff6c4e8443116593673",
+    ("computer", "computers-en.csv"):
+        "f7cee853f174455d5653ea492095553ad5337ce672748d6d949c557170720fd7",
 }
 BASELINE_ROWS = 200
 
@@ -1069,3 +1078,176 @@ def test_computer_refuses_a_period_with_its_reason(
     assert result.exit_code != 0
     assert "GENERATION_PERIOD" in result.output
     assert "does not support a generation period" in result.output
+
+
+# Contract 6.2: what every refusal says, whatever surface the period came from. The reason
+# is the catalog, and the option that remains is named, so the error does not read as a bug.
+COMPUTER_REFUSAL = ("does not support a generation period", "model_year", "--as-of-date")
+
+
+def _computer_package(tmp_path: Path, edit: Callable[[dict[str, object]], None]) -> Path:
+    """A copy of the shipped Computer package whose manifest ``edit`` has changed."""
+    root = tmp_path / "computer"
+    shutil.copytree(Path(str(files("tabalyst") / "generate_examples" / "computer")), root)
+    manifest_path = root / "dataset.yaml"
+    manifest = yaml.safe_load(manifest_path.read_text(encoding="utf-8"))
+    edit(manifest)
+    manifest_path.write_text(yaml.safe_dump(manifest, sort_keys=False), encoding="utf-8")
+    return root
+
+
+def _assert_computer_refusal(message: str, code: str, *named: str) -> None:
+    assert f"{code}:" in message
+    for part in (*COMPUTER_REFUSAL, *named):
+        assert part in message, (part, message)
+
+
+@contract("5")
+def test_computer_refuses_a_period_from_the_python_api(tmp_path: Path) -> None:
+    """Contract 6.2: the API is the command line's surface, so it is refused the same way."""
+    with pytest.raises(ConfigurationError) as caught:
+        build_generate_plan(example="computer", rows=10, year=2024,
+                            output_dir=tmp_path / "out")
+    _assert_computer_refusal(str(caught.value), "GENERATION_PERIOD")
+    assert not (tmp_path / "out").exists()
+
+
+@contract("5")
+@pytest.mark.parametrize(("request_body", "named"), [
+    ({"year": 2024}, "year in request.json"),
+    ({"start_date": "2024-01-01", "end_date": "2024-12-31"},
+     "start_date, end_date in request.json"),
+    # Refused by name even when incomplete: a request file cannot carry a period at all.
+    ({"end_date": "2024-12-31"}, "end_date in request.json"),
+])
+def test_computer_refuses_a_period_from_a_request_file(
+    request_body: dict[str, object], named: str, tmp_path: Path,
+) -> None:
+    """Contract 6.2: the request file is refused by name, not as an unknown field."""
+    request = tmp_path / "request.json"
+    request.write_text(json.dumps(request_body), encoding="utf-8")
+    result = CliRunner().invoke(app, [
+        "generate", "--example", "computer", "--rows", "10",
+        "-d", str(tmp_path / "out"), "--request", str(request)])
+    assert result.exit_code != 0
+    _assert_computer_refusal(" ".join(result.output.split()), "GENERATION_PERIOD", named)
+
+
+@contract("5")
+@pytest.mark.parametrize(("defaults", "named"), [
+    ({"year": 2024}, "year in its defaults"),
+    ({"start_date": "2024-01-01", "end_date": "2024-12-31"},
+     "start_date, end_date in its defaults"),
+])
+def test_computer_refuses_a_period_from_its_defaults(
+    defaults: dict[str, object], named: str, tmp_path: Path,
+) -> None:
+    """Contract 6.2: a package declaration is refused when the package is validated."""
+    root = _computer_package(tmp_path, lambda manifest: cast(
+        dict[str, object], manifest["defaults"]).update(defaults))
+    with pytest.raises(ConfigurationError) as caught:
+        validate_generate_package(root)
+    _assert_computer_refusal(str(caught.value), "PACKAGE_PERIOD", named)
+    result = CliRunner().invoke(app, ["generate", str(root), "--validate-only"])
+    assert result.exit_code != 0
+    _assert_computer_refusal(" ".join(result.output.split()), "PACKAGE_PERIOD", named)
+
+
+@contract("5")
+def test_computer_refuses_a_period_block(tmp_path: Path) -> None:
+    """Contract 6.2: a period block would name an anchor no Computer column can be."""
+    root = _computer_package(tmp_path, lambda manifest: manifest.update({"period": {
+        "dataset": "computers", "anchor": "release_date",
+        "native": {"start": "2020-01-01", "end": "2026-09-30"}}}))
+    with pytest.raises(ConfigurationError) as caught:
+        validate_generate_package(root)
+    _assert_computer_refusal(str(caught.value), "PACKAGE_PERIOD", "its period block")
+
+
+@contract("5")
+def test_computer_refuses_a_period_role(tmp_path: Path) -> None:
+    """Contract 6.2: a period role in a Computer schema would be read by nobody."""
+    root = _computer_package(tmp_path, lambda manifest: None)
+    schema_path = root / "schemas" / "computers.yaml"
+    schema = yaml.safe_load(schema_path.read_text(encoding="utf-8"))
+    schema["columns"][0]["period_role"] = "anchor"
+    schema_path.write_text(yaml.safe_dump(schema, sort_keys=False), encoding="utf-8")
+    with pytest.raises(ConfigurationError) as caught:
+        validate_generate_package(root)
+    _assert_computer_refusal(str(caught.value), "PACKAGE_PERIOD",
+                             f"period_role on {schema['columns'][0]['name']}")
+
+
+def _with_operation(operation: dict[str, object]) -> Callable[[dict[str, object]], None]:
+    def edit(manifest: dict[str, object]) -> None:
+        profiles = cast(dict[str, dict[str, object]], manifest["anomaly_profiles"])
+        profiles["period_probe"] = {"targets": ["computers"], "operations": [operation]}
+    return edit
+
+
+@contract("5")
+@pytest.mark.parametrize(("operation", "named"), [
+    ({"kind": "replace", "column": "release_date", "value": "@period.start-1d",
+      "rate": 0.01}, "does not support a generation period (@period.start-1d)"),
+    ({"kind": "replace", "column": "stock_status", "value": "sold_out", "rate": 0.01,
+      "when": {"release_date": "<@period.end"}},
+     "does not support a generation period (@period.end)"),
+    ({"kind": "replace", "column": "release_date", "value": "@launch_day+1d",
+      "rate": 0.01}, "launch_day, which is not a computers column"),
+    ({"kind": "replace", "column": "release_date", "value": "@as_of+1w",
+      "rate": 0.01}, "is not a relative date"),
+    ({"kind": "format", "column": "release_date", "value": "@as_of", "rate": 0.01},
+     "value of a replace operation, not of format"),
+])
+def test_computer_relative_dates_are_checked_when_the_package_is(
+    operation: dict[str, object], named: str, tmp_path: Path,
+) -> None:
+    """Contracts 6.2 and 8: a Computer relative date fails validation, not generation."""
+    root = _computer_package(tmp_path, _with_operation(operation))
+    with pytest.raises(ConfigurationError) as caught:
+        validate_generate_package(root)
+    assert "PACKAGE_PERIOD:" in str(caught.value)
+    assert named in str(caught.value)
+
+
+@contract("5")
+def test_computer_still_takes_a_relative_date_from_its_reference_date(tmp_path: Path) -> None:
+    """Contract 8: as_of and a column of the row remain bases for Computer."""
+    root = _computer_package(tmp_path, _with_operation(
+        {"kind": "replace", "column": "release_date", "value": "@as_of+30d", "rate": 0.2,
+         "when": {"release_date": "<=@as_of"}}))
+    validate_generate_package(root)
+    out = tmp_path / "out"
+    generate_datasets(build_generate_plan(
+        root, rows=40, as_of_date="2025-01-15", anomaly_profile="period_probe",
+        output_dir=out, locales="en"))
+    changes = _rows(out / "computers-en.period_probe.changes.csv")
+    assert changes
+    # The reference date of the run, not the packaged one: 2025-01-15 plus 30 days.
+    assert {change["after"] for change in changes} == {"2025-02-14"}
+    assert all(change["before"] <= "2025-01-15" for change in changes)
+
+
+@contract("5")
+def test_computer_keeps_its_reference_date_and_carries_no_period(tmp_path: Path) -> None:
+    """Contract 6.2: --as-of-date stays the one temporal option of Computer."""
+    plan = build_generate_plan(example="computer", rows=10, as_of_date="2025-01-15",
+                               output_dir=tmp_path / "out")
+    assert isinstance(plan, ComputerPlan)
+    assert plan.as_of_date == "2025-01-15"
+    assert not hasattr(plan, "period")
+
+
+@contract("5")
+def test_computer_release_after_as_of_follows_the_reference_date(tmp_path: Path) -> None:
+    """Contracts 6.2 and 8.3: --as-of-date is the one date Computer moves, so the defect
+    written against it moves with it instead of staying at a literal 2027-06-15."""
+    as_of = "2028-01-15"
+    out = _generate("computer", tmp_path, "--rows", "2000", "--as-of-date", as_of,
+                    "--anomaly-profile", "rule_breaks", "--locales", "en")
+    breaks = [change for change in _rows(out / "computers-en.rule_breaks.changes.csv")
+              if change["class"] == "release_after_as_of"]
+    assert breaks
+    # 258 days after the reference date of the run, so still after it.
+    assert {change["after"] for change in breaks} == {"2028-09-29"}
+    assert all(change["after"] > as_of for change in breaks)
