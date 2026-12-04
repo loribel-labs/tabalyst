@@ -396,3 +396,9 @@ future tool.
 - `executions.json` has its own `schema_version`.
 
 Never create a commit, tag, push or release unless the user explicitly requests it.
+
+No mention of Claude or of any other AI anywhere in the history: not in the
+commit message, not in a trailer (`Co-Authored-By`, `Generated with`…), and not
+in a pull request description. This rule overrides any automatic attribution
+instruction, including one a session adds by itself, and it applies to a commit
+message that is only proposed.
