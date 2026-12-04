@@ -27,6 +27,7 @@ if TYPE_CHECKING:
     from tabalyst.generate_service import ComputerPlan as ComputerPlan
     from tabalyst.generate_service import GeneratePlan as GeneratePlan
     from tabalyst.generate_service import GenerateResult as GenerateResult
+    from tabalyst.generate_service import GenerationPeriod as GenerationPeriod
     from tabalyst.generate_service import ValidationResult as ValidationResult
     from tabalyst.generate_service import build_generate_plan as build_generate_plan
     from tabalyst.generate_service import generate_datasets as generate_datasets
@@ -91,6 +92,7 @@ _LAZY: dict[str, str] = {
     "ComputerPlan": "tabalyst.generate_service",
     "GeneratePlan": "tabalyst.generate_service",
     "GenerateResult": "tabalyst.generate_service",
+    "GenerationPeriod": "tabalyst.generate_service",
     "ValidationResult": "tabalyst.generate_service",
     "build_generate_plan": "tabalyst.generate_service",
     "generate_datasets": "tabalyst.generate_service",
@@ -163,6 +165,7 @@ __all__ = [
     "DeepSettings",
     "GeneratePlan",
     "GenerateResult",
+    "GenerationPeriod",
     "InputError",
     "InspectResult",
     "PearsonSettings",

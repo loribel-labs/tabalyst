@@ -1487,3 +1487,15 @@ def test_computer_release_after_as_of_follows_the_reference_date(tmp_path: Path)
     # 258 days after the reference date of the run, so still after it.
     assert {change["after"] for change in breaks} == {"2028-09-29"}
     assert all(change["after"] > as_of for change in breaks)
+
+
+def test_the_period_type_of_a_plan_is_public() -> None:
+    """A caller of the public API can name the type of ``plan.period``."""
+    import tabalyst
+
+    assert "GenerationPeriod" in tabalyst.__all__
+    plan = tabalyst.build_generate_plan(
+        example="ecommerce", year=2024, validate_only=True
+    )
+    assert isinstance(plan.period, tabalyst.GenerationPeriod)
+    assert (plan.period.start_date, plan.period.end_date) == ("2024-01-01", "2024-12-31")

@@ -29,7 +29,10 @@ destination is required, except with `--validate-only` and `--list-profiles`. A
 | `-d`, `--output-dir DIR` | Write all planned artifacts to a directory. |
 | `--rows N` | Override the generated row count; for insurance, allocate the combined total across its branches. |
 | `--seed INTEGER` | Override the root random seed. |
-| `--as-of-date YYYY-MM-DD` | Override the reference date. |
+| `--year YYYY` | Place the main date of every row in that calendar year, 1 January to 31 December. Not for Computer, which refuses it. Needs 0.8.4 or later. |
+| `--start-date YYYY-MM-DD` | First day of the period, included. Comes with `--end-date`. Not for Computer. |
+| `--end-date YYYY-MM-DD` | Last day of the period, included, not before `--start-date`. Comes with `--start-date`. Not for Computer. |
+| `--as-of-date YYYY-MM-DD` | Override the reference date. With a period, it defaults to the end of the period. |
 | `--anomaly-profile NAME` | Produce the selected anomaly variant, cell change log and summary (with `-d`). Available across packages (Computer, CRM, Insurance). Give several names separated by commas (`--anomaly-profile a,b`) to get one variant of each (with `-d`). An unknown name lists the available ones. |
 | `--list-profiles` | List available anomaly profiles for the package, or for all built-in examples when used without a package. |
 | `--request FILE` | Read `rows`, `seed`, `as_of_date`, `generation_profile`, `output_profile`, `market`, `locales`, `unit_style`, `unit_columns` and `anomaly_profile` from a JSON object. Explicit options win. |
@@ -68,6 +71,14 @@ Created: pcs.changes.csv
 With several processes, the line gives their number, for example
 `(5,495 rows/s, 3 processes)`. The files are the same whatever the number of
 processes, so a seed still gives the same data.
+
+`--year` cannot be combined with `--start-date` or `--end-date`. A period is
+read from the command line, the Python API or the `defaults` of a package, and
+the command line wins; a `--request` file does not carry it. A wrong period
+stops the command with `GENERATION_PERIOD`, and a wrong period declared by a
+package with `PACKAGE_PERIOD`. Computer refuses the three options because its
+release dates come from the catalog; use `--as-of-date` instead. See
+[Choose the period of the data](../../generate/index.md#choose-the-period-of-the-data).
 
 Explicit options override package defaults. Paths are checked before generation;
 the package and packaged resources cannot be overwritten. A selected

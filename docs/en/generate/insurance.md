@@ -386,6 +386,21 @@ Insurance V2 provides dedicated scenario profiles targeting specific quality and
 - `ml_multitask`: comprehensive multi-target supervised benchmark combining claim occurrence, claim cost regression, and customer retention.
 - `technical_stress`: volumetric stress, multiline CSV text, complex Unicode, UUID high-cardinality columns, and extreme float precision.
 
+### Choose the period
+
+Tabalyst 0.8.4 or later generates the contracts signed in a period:
+
+```console
+tabalyst generate --example insurance --year 2024 --rows 3000 -d out/
+```
+
+Only contracts that start in the period exist, so no customer has more
+seniority than the period is long, and the renewal chains start inside it. The
+end date, the claims, the payments and the birth dates leave the period freely.
+The dated regimes (core system, schema v2.0, schema v2.1, modern tariff) are
+spread over the period in the same proportions as over the default ten years.
+See [Choose the period of the data](index.md#choose-the-period-of-the-data).
+
 ### Relational database generation
 
 Pass `--relational` with `-d` to generate a normalized 4-table relational database:

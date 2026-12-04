@@ -240,6 +240,16 @@ without a discount, and a rule applies only to the rows it targets, so the
 summary gives the number of rows changed for every operation. The English and
 French files change the same rows.
 
+## No period option
+
+Computer does not take `--year`, `--start-date` or `--end-date`: it stops with
+`GENERATION_PERIOD`. The release date of an offer comes from the model year of
+a real catalog entry, so a period could not move a date, only remove the
+models outside it. That is a filter on the catalog, not implemented, and the
+refusal is a limit of the catalog, not a bug. Use `--as-of-date` to set the
+day the data is observed. See
+[Choose the period of the data](index.md#choose-the-period-of-the-data).
+
 ## Large files
 
 From 5,000 rows, Computer generates the rows in several processes, one per

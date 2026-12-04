@@ -46,6 +46,156 @@ files, which Tabalyst 0.6.2 accepted, are no longer read: the command stops
 with the error `PACKAGE_FORMAT` and there is no automatic conversion. Install
 Tabalyst 0.6.2 to keep using such a file.
 
+## Choose the period of the data
+
+Tabalyst 0.8.4 or later can place the data in a period of your choice instead
+of the window the example was written for. `--year` is the short form, and
+`--start-date` with `--end-date` gives the exact days:
+
+```console
+tabalyst generate --example ecommerce --year 2024 -o 2024.csv
+tabalyst generate --example crm --start-date 2025-01-01 --end-date 2025-03-31 -o q1.csv
+```
+
+The period is a closed interval: both days are included, and a single day is a
+valid period. It says when the business happened. It works with `ecommerce`,
+`crm` and `insurance`, and with the packages you write yourself (see below).
+`computer` refuses it.
+
+The period constrains the **main date** of each row, the event that makes the
+row belong to the period. Every other date follows from it and may leave the
+period, as a delivery in January for an order placed on 30 December does.
+
+| Example | Main date, always inside the period | Dates free to leave it |
+| --- | --- | --- |
+| `ecommerce` | `order_date` | `ship_date`, `delivery_date` |
+| `crm` | `created_at` | `last_activity_at`, `opportunity_close_date` |
+| `insurance` | contract start (`start_date`, `date_debut` in French) | birth date, end date, claim and payment dates |
+
+The rules are the same everywhere:
+
+- `--year` cannot be combined with `--start-date` or `--end-date`.
+- `--start-date` and `--end-date` come together: one without the other is an
+  error, and the end cannot be before the start.
+- The row count is kept. A period never silently gives a shorter file.
+- The same seed and the same period give the same file.
+- Without a period option, the data is what it was before. The one exception
+  is a fix to the Insurance profiles `missing_mechanisms`, `ml_leakage_test`
+  and `ml_multitask`, which no longer touch Quebec rows from before 2024.
+- Anomaly profiles keep breaking their rule on any period: the dates they write
+  are measured from the row or from the period, not fixed in the past.
+
+A problem with the period stops the command with the code
+`GENERATION_PERIOD` (or `PACKAGE_PERIOD` when a package declares a wrong
+period):
+
+```text
+Error: GENERATION_PERIOD: year cannot be combined with start_date or end_date.
+Error: GENERATION_PERIOD: a period needs both start_date and end_date; end_date is missing.
+```
+
+### The reference date follows the period
+
+`--as-of-date` is the day the data is observed. It decides the statuses (an
+order still in transit, a contact's last activity) and is not the same
+question as the period: contracts signed in 2025 can be observed in 2027.
+With a period and no `--as-of-date`, the reference date is the last day of the
+period, so a 2024 file is observed on 31 December 2024. An explicit
+`--as-of-date` always wins, even before the start of the period:
+
+```console
+tabalyst generate --example ecommerce --year 2024 --as-of-date 2024-06-30 -o orders.csv
+```
+
+### What a short period changes
+
+The shape of the data survives a short period: the monthly seasonality of
+`ecommerce` amounts, its yearly growth, and the weekdays on which `crm` records
+activity. Details that are tied to the observation day keep their distance from
+it, so orders in transit are still dated the last days before the reference
+date. On a very short period they gather on the days there are: over one day,
+every order in transit is dated that day.
+
+### Insurance: a cohort, not a portfolio
+
+For `insurance` the period selects the contracts **signed** in it. Nothing is
+generated that started before the start date, so:
+
+- the seniority of a customer is at most the length of the period: a one-year
+  period holds no contract older than a year;
+- renewals stay chained but start inside the period, so a contract cannot have
+  more renewals than the period allows;
+- the contract start is never after the reference date: with `--as-of-date`
+  inside the period, the cohort stops that day.
+
+The dated regimes of the insurer (the migration of the Ontario branch, schema
+v2.0, the launch of a travel product, the modern tariff, schema v2.1) are
+spread over the period in the same proportions as over the native ten years,
+so the files that depend on them, such as the `schema_drift` profile, still
+find every regime on a one-year period. They last proportionally less. A
+period of a few days can leave one regime empty, and a scenario that needs it
+then fails with its count instead of passing silently. A period that ends
+before 1958, or a reference date before the start date, is refused.
+
+The other reading, every contract active during the period whatever its start,
+is a different feature and is not available.
+
+### Computer does not take a period
+
+`computer` refuses `--year`, `--start-date` and `--end-date` on purpose:
+
+```text
+Error: GENERATION_PERIOD: the computer package does not support a generation period: its release_date comes from the catalog model_year, so a period could only filter which models exist rather than move their dates. Use --as-of-date to set the date the data is observed.
+```
+
+The release date of an offer comes from the model year of a real catalog entry,
+so a period could not move a date, only remove the models that fall outside
+it. That is a filter on the catalog, a different feature, and it is not
+implemented. The limit is the catalog, not an oversight. `--as-of-date` still
+works for Computer.
+
+### Periods in your own package
+
+A package can declare a period in its `defaults`, next to `seed` and
+`as_of_date`. The command line wins over the package:
+
+```yaml
+defaults:
+  rows: 20000
+  start_date: '2024-01-01'
+  end_date: '2024-12-31'
+```
+
+To let a period move a package's dates, the package names one main date and
+the role of each other date. The period applies to a column that carries
+`period_role: anchor`; a date that must keep its distance from the observation
+carries `period_role: follow`; any other date is left alone. The package also
+declares the window the anchor covers without a period:
+
+```yaml
+period:
+  dataset: ecommerce-orders
+  anchor: order_date
+  native:
+    start: '2022-01-01'
+    end: '2026-09-24'
+```
+
+`native` must match the `min` and `max` of the anchor column in its schema.
+Asking a period of a package with no anchor fails with `GENERATION_PERIOD`
+rather than writing the native window. `--validate-only` still validates such
+a package. A period declared in a `--request` file is not supported: that file
+is read by Computer only, which refuses the period.
+
+An anomaly operation that writes a date can name it relative to the row or to
+the period, so that the defect stays a defect on any period. A date written
+`@order_date-365d` is 365 days before `order_date` of the same row;
+`@as_of+166d` is 166 days after the reference date; `@period.start` and
+`@period.end` are the bounds of the period (the native window when no period
+is asked, once the package declares one). The same forms work in a `when`
+condition, after a comparison sign: `'>=@as_of-90d'`. A value of a `replace`
+operation can therefore no longer begin with a literal `@`.
+
 ## Create an anomaly variant
 
 An anomaly profile adds an altered CSV, a cell change log and a JSON summary

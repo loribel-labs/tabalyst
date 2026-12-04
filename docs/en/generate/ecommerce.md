@@ -58,6 +58,22 @@ Rules tie the columns together. The clean file holds no exception to them:
 
 These are synthetic records. Nothing in them comes from an actual store.
 
+## Choose the period
+
+Tabalyst 0.8.4 or later places the orders in a year or in any range of days:
+
+```console
+tabalyst generate --example ecommerce --year 2024 -o 2024.csv
+tabalyst generate --example ecommerce --start-date 2025-01-01 --end-date 2025-03-31 -o q1.csv
+```
+
+`order_date` falls inside the period, both days included. `ship_date` and
+`delivery_date` follow it and can fall after the end of the period. The
+reference date becomes the end of the period unless you give `--as-of-date`, so
+the orders placed in the last five days are still `Shipped`. Seasonality,
+growth and the `rule_breaks` defects hold on any period. See
+[Choose the period of the data](index.md#choose-the-period-of-the-data).
+
 ## Add defects on purpose
 
 The `dirty_realistic` anomaly profile keeps the clean file and writes an altered

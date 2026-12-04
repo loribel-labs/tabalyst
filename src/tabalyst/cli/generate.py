@@ -115,15 +115,15 @@ def generate_command(
     ] = None,
     year: Annotated[
         int | None,
-        typer.Option("--year", help="Generation period: the whole calendar year. Excludes --start-date and --end-date."),
+        typer.Option("--year", help="Generation period: the whole calendar year. Excludes --start-date and --end-date. Refused by Computer."),
     ] = None,
     start_date: Annotated[
         str | None,
-        typer.Option("--start-date", help="First day of the generation period, included (YYYY-MM-DD). Needs --end-date."),
+        typer.Option("--start-date", help="First day of the generation period, included (YYYY-MM-DD). Needs --end-date. Refused by Computer."),
     ] = None,
     end_date: Annotated[
         str | None,
-        typer.Option("--end-date", help="Last day of the generation period, included (YYYY-MM-DD). Needs --start-date."),
+        typer.Option("--end-date", help="Last day of the generation period, included (YYYY-MM-DD). Needs --start-date. Refused by Computer."),
     ] = None,
     anomaly_profile: Annotated[
         str | None,

@@ -39,6 +39,9 @@ plan = tabalyst.build_generate_plan(
     rows=10000,
     seed=42,
     as_of_date="2026-09-16",
+    year=None,
+    start_date=None,
+    end_date=None,
     anomaly_profile="format_vs_business",
     force=False,
     output_profile="default",
@@ -57,6 +60,9 @@ plan = tabalyst.build_generate_plan(
 | `rows` | `int \| None` | `None` | Number of generated rows. |
 | `seed` | `int \| None` | `None` | Root random seed for deterministic reproducibility. |
 | `as_of_date` | `str \| None` | `None` | Reference date in `YYYY-MM-DD` format. |
+| `year` | `int \| None` | `None` | Shorthand for 1 January to 31 December of that year. Cannot be combined with `start_date` or `end_date`. Needs 0.8.4 or later. |
+| `start_date` | `str \| None` | `None` | First day of the period, `YYYY-MM-DD`, included. Needs `end_date`. |
+| `end_date` | `str \| None` | `None` | Last day of the period, included, not before `start_date`. Needs `start_date`. |
 | `anomaly_profile` | `str \| tuple[str, ...] \| None` | `None` | Profile name or comma-separated list of profiles to inject. |
 | `force` | `bool` | `False` | Overwrite existing files. |
 | `output_profile` | `str \| None` | `None` | Output column profile. Computer: `"compact"`, `"standard"`, `"extended"`. Insurance: `"default"` (34 cols), `"extended"` (44 cols), `"complete"` (51 cols), or flattened profiles (`"flattened"`, `"flattened-extended"`, `"flattened-complete"`). |
@@ -65,7 +71,14 @@ plan = tabalyst.build_generate_plan(
 | `english` | `bool` | `False` | Insurance: translate column names to English and localize categorical values. |
 | `validate_only` | `bool` | `False` | Validate configuration without creating artifacts. |
 
-Returns a `GeneratePlan` (or `ComputerPlan` for the Computer example).
+Returns a `GeneratePlan` (or `ComputerPlan` for the Computer example). When a
+period is requested, `plan.period` is a `tabalyst.GenerationPeriod` with the
+ISO strings `start_date` and `end_date`, both included; it is `None` otherwise.
+A `year` is already expanded into these two bounds. The period can also come
+from the `defaults` of a package, and the arguments win over it. Passing any
+period argument for the Computer example raises `ConfigurationError` with the
+code `GENERATION_PERIOD`, and a Computer plan never carries a period. See
+[Choose the period of the data](../../generate/index.md#choose-the-period-of-the-data).
 
 ### `tabalyst.generate_datasets()`
 

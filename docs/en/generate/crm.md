@@ -108,6 +108,21 @@ across columns. The clean file holds no exception to them:
 
 These are synthetic records. Nothing in them comes from a customer file.
 
+## Choose the period
+
+Tabalyst 0.8.4 or later creates the contacts in a period of your choice:
+
+```console
+tabalyst generate --example crm --start-date 2025-01-01 --end-date 2025-03-31 -o q1.csv
+```
+
+`created_at` falls inside the period, both days included. `last_activity_at`
+and `opportunity_close_date` keep their distance from the reference date, which
+becomes the end of the period unless you give `--as-of-date`: a last activity is
+never after the day the data is observed, and a forecast close date can fall
+after the end of the period. See
+[Choose the period of the data](index.md#choose-the-period-of-the-data).
+
 ## Add defects on purpose
 
 The `dirty_realistic` anomaly profile keeps the clean file and writes an
