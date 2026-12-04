@@ -24,7 +24,12 @@ from tabalyst.generate_anomalies import (
     OPERATION_KINDS,
     ROW_KINDS,
     SCENARIO_KINDS,
+    condition_relative_date,
+    is_relative_date,
     operation_option_error,
+    relative_date_base,
+    relative_date_error,
+    relative_date_needs_period,
 )
 from tabalyst.generate_rules import RuleCatalogue
 from tabalyst.generate_scenarios import (
@@ -59,6 +64,10 @@ MAX_CONDITIONS = 64
 # A day of the week holds 1/7 of uniform dates: `weekend` can only keep fewer.
 MAX_WEEKEND_SHARE = 1 / 7
 ALLOCATIONS = {"random", "proportional"}
+# The temporal role of a date column, declared by its package (period contract 5): the
+# main date, a date whose window follows it, or a date with no relative meaning. An
+# absent role means `fixed`, which keeps every package written before the period valid.
+PERIOD_ROLES = {"anchor", "follow", "fixed"}
 # What a `by_case` entry may replace, by generator kind.
 CASE_KEYS = {
     "choice": {"weights"}, "integer": {"min", "max", "mean", "sigma"}, "decimal": {"min", "max"},
@@ -156,6 +165,9 @@ class GenerateDefinition:
     anomaly_profiles: tuple[dict[str, Any], ...]
     # The rules catalogue of the package, read by the scenario profiles (insurance-v2.md 5.3).
     rules: RuleCatalogue | None = None
+    # The period block the package declares: its anchor dataset and column, and the native
+    # window of that column (period contract 5). None when the package declares no period.
+    period: dict[str, Any] | None = None
 
 
 def _fail(source: Path, value: Any, message: str) -> NoReturn:
@@ -334,6 +346,114 @@ def _by_case(source: Path, item: dict, dependencies: list, where: str) -> None:
         _columns(source, [alone], f"{where}.by_case.{case}")
 
 
+def period_overrides(generator: dict[str, Any]) -> list[dict[str, Any]]:
+    """The nested mappings of a generator that may carry bounds of their own.
+
+    A ``by_case`` case and a ``by_condition`` rule both replace parameters of the
+    declared generator, so a date column holds its bounds in up to three places and the
+    period has to reach all of them.
+    """
+    nested = list(generator.get("by_case", {}).get("cases", {}).values())
+    nested.extend(generator.get("by_condition", []))
+    return nested
+
+
+def period_shift_required(columns: list[dict[str, Any]]) -> bool:
+    """Whether applying a period to these columns needs the native reference date.
+
+    A ``follow`` window and the nested bounds of an anchor are written relative to the
+    day the shipped data is observed, so both are translated by the shift of the
+    reference date and neither can be resolved without the date they were written for
+    (period contract 5). An anchor without nested bounds needs nothing but the period.
+    """
+    for column in columns:
+        role = column.get("period_role", "fixed")
+        if role == "follow":
+            return True
+        if role == "anchor" and any(bound in override
+                                    for override in period_overrides(column["generate"])
+                                    for bound in ("min", "max")):
+            return True
+    return False
+
+
+def _period(source: Path, root: dict, known: dict[str, dict], schemas: dict[str, Any],
+            entities: list[dict], defaults: dict[str, Any]) -> dict[str, Any] | None:
+    """Check the ``period`` block of a package against its columns (period contract 5).
+
+    The block names the dataset the period constrains, its anchor column and the native
+    window of that column. The window is checked against the declared bounds of the
+    anchor, so a package cannot say one thing and generate another. Roles without a
+    block, or a block without an anchor, are refused rather than ignored: a period that
+    moves nothing is the silent fallback rule 8 forbids.
+
+    An entity may declare a ``follow`` date, since its pool is periodized with the rest,
+    but never the anchor: the main date belongs to the rows of a dataset.
+    """
+    def columns_of(item: dict) -> list[dict]:
+        return item.get("columns") or schemas[item["schema"]]["columns"]
+
+    generated = {name: item for name, item in known.items() if "combine" not in item}
+    # Keyed by where the declaration is written, not by the dataset that reads it: one
+    # schema annotated once stays one anchor even when several datasets share it.
+    anchors = {(f"schema {item['schema']}" if "schema" in item else f"dataset {name}",
+                column["name"]): (name, column)
+               for name, item in generated.items()
+               for column in columns_of(item) if column.get("period_role") == "anchor"}
+    entity_columns = [column for entity in entities for column in entity["columns"]]
+    stray = next((column for column in entity_columns
+                  if column.get("period_role") == "anchor"), None)
+    if stray is not None:
+        _fail(source, stray, "PACKAGE_PERIOD: an entity column cannot be the period anchor; "
+                             "the anchor is a column of the dataset the period constrains")
+    roles = any(column.get("period_role") in {"anchor", "follow"}
+                for columns in (*(columns_of(item) for item in generated.values()),
+                                entity_columns)
+                for column in columns)
+    block = root.get("period")
+    if block is None:
+        if roles:
+            _fail(source, root, "PACKAGE_PERIOD: a column declares a period_role, so the "
+                                "package must declare its period block")
+        return None
+    block = _mapping(source, block, "period", {"dataset", "anchor", "native"})
+    if set(block) != {"dataset", "anchor", "native"}:
+        _fail(source, block, "PACKAGE_PERIOD: period needs dataset, anchor and native")
+    native = _mapping(source, block["native"], "period.native", {"start", "end"})
+    if set(native) != {"start", "end"}:
+        _fail(source, block, "PACKAGE_PERIOD: period.native needs start and end")
+    for bound in ("start", "end"):
+        _date(source, native[bound], f"PACKAGE_PERIOD: period.native.{bound}")
+    dataset, anchor = block["dataset"], block["anchor"]
+    if dataset not in generated:
+        _fail(source, block, f"PACKAGE_PERIOD: period.dataset {dataset!r} is not a "
+                             "generated dataset of the package")
+    column = next((item for item in columns_of(generated[dataset])
+                   if item["name"] == anchor), None)
+    if column is None or column.get("period_role") != "anchor":
+        _fail(source, block, f"PACKAGE_PERIOD: period.anchor {anchor!r} must be a column of "
+                             f"{dataset} declaring period_role: anchor")
+    assert column is not None
+    if {"min", "max"} - set(column["generate"]):
+        _fail(source, block, f"PACKAGE_PERIOD: the anchor {anchor!r} must declare its native "
+                             "min and max, which period.native repeats")
+    if (column["generate"]["min"], column["generate"]["max"]) != (native["start"], native["end"]):
+        _fail(source, block, f"PACKAGE_PERIOD: period.native must be the declared window of "
+                             f"{anchor!r}, {column['generate']['min']} to "
+                             f"{column['generate']['max']}")
+    if len(anchors) > 1:
+        where, other = sorted(anchors)[:2]
+        _fail(source, block, "PACKAGE_PERIOD: a package declares one period anchor, and "
+                             f"{where[0]} declares {where[1]!r} while {other[0]} declares "
+                             f"{other[1]!r}")
+    if "as_of_date" not in defaults and any(
+            period_shift_required(columns_of(item)) for item in generated.values()):
+        _fail(source, block, "PACKAGE_PERIOD: a follow column, or an anchor with by_case "
+                             "bounds, is written relative to the reference date, so the "
+                             "package must declare defaults.as_of_date")
+    return block
+
+
 def _by_value(source: Path, generator: dict, lower: float, upper: float) -> None:
     """Check the factors of a decimal by the value of another column."""
     by_value = _mapping(source, generator["by_value"], "decimal.by_value", {"from", "factors"})
@@ -380,6 +500,7 @@ def _columns(source: Path, value: Any, where: str) -> None:
     for column in columns:
         item = _mapping(source, column, f"{where} column", {
             "name", "type", "generate", "depends_on", "missing", "cohort", "missing_by",
+            "period_role",
         })
         name = item.get("name")
         if not isinstance(name, str) or not COLUMN_NAME.fullmatch(name):
@@ -404,6 +525,12 @@ def _columns(source: Path, value: Any, where: str) -> None:
         extra = set(generator) - GENERATOR_KEYS[kind] - {"kind"}
         if extra:
             _fail(source, generator, f"{where}.{name}.{kind} has invalid parameter {min(extra)!r}")
+        if "period_role" in item and (item["period_role"] not in PERIOD_ROLES
+                                      or kind not in {"date", "datetime"}):
+            # relative_date needs no role: it is a fixed offset from another column, so it
+            # follows its source on its own (period contract 5).
+            _fail(source, item, f"PACKAGE_PERIOD: {where}.{name}.period_role must be "
+                                "anchor, follow or fixed on a date or datetime column")
         if kind == "common":
             from tabalyst.generate_references import FIELDS
 
@@ -672,7 +799,7 @@ def validate_generate_mapping(root: Any, source: Path, *, scenarios: bool = Fals
     """
     root = _mapping(source, root, "definition", {
         "id", "defaults", "csv", "schemas", "entities",
-        "cohorts", "datasets", "anomaly_profiles", "output_profiles",
+        "cohorts", "datasets", "anomaly_profiles", "output_profiles", "period",
     })
     output_profiles = root.get("output_profiles")
     identifier = _id(source, root.get("id"), "definition id")
@@ -769,6 +896,7 @@ def validate_generate_mapping(root: Any, source: Path, *, scenarios: bool = Fals
             if any(c["generate"]["kind"] == "insurance" for c in columns) and item.get("source") not in {"principal", "ontario", "quebec"}:
                 _fail(source, item, "insurance columns require a supported dataset source")
         known[name] = item
+    period = _period(source, root, known, schemas, entities, defaults)
     pools = {entity["id"]: {column["name"]: column for column in entity["columns"]}
              for entity in entities}
     cohort_ids = {cohort["id"] for cohort in cohorts}
@@ -840,6 +968,32 @@ def validate_generate_mapping(root: Any, source: Path, *, scenarios: bool = Fals
                 _fail(source, operation, "operation.value must be text")
             if operation["kind"] in {"set_missing", "duplicate"} and "value" in operation:
                 _fail(source, operation, "operation.value is unused for this kind")
+            # A relative date is the period form of an absolute one (period contract 8), so it
+            # stands where a literal date stands: the replaced value and a when condition.
+            relative = [value] if operation["kind"] == "replace" and is_relative_date(value) else []
+            if is_relative_date(value) and operation["kind"] != "replace":
+                _fail(source, operation,
+                      f"PACKAGE_PERIOD: profile {name}: operations[{position}]: a relative "
+                      f"date is the value of a replace operation, not of {operation['kind']}")
+            # The shape of `when` is checked below, so only a mapping is read here.
+            conditions = operation["when"].values() if isinstance(
+                operation.get("when"), dict) else ()
+            for condition in conditions:
+                if isinstance(condition, str) and (
+                        expression := condition_relative_date(condition)) is not None:
+                    relative.append(expression)
+            for expression in relative:
+                problem = relative_date_error(expression)
+                if problem is not None:
+                    _fail(source, operation,
+                          f"PACKAGE_PERIOD: profile {name}: operations[{position}]: {problem}")
+                if period is None and relative_date_needs_period(expression):
+                    # Without a period block there is no native window to fall back on, so
+                    # the expression would only fail at generation time.
+                    _fail(source, operation,
+                          f"PACKAGE_PERIOD: profile {name}: operations[{position}]: "
+                          f"{expression} is measured from the period, so the package must "
+                          "declare its period block")
             contextual = CONTEXTUAL_VALUES if "scenario_id" in operation else frozenset()
             if operation["kind"] == "format" and value not in {
                     *FORMAT_VALUES, "unit_gb", *contextual}:
@@ -851,6 +1005,8 @@ def validate_generate_mapping(root: Any, source: Path, *, scenarios: bool = Fals
             for target in targets:
                 names = _dataset_column_names(known[target], known, schemas, output_profiles)
                 required = {column} if column is not None else set()
+                required.update(base for expression in relative
+                                if (base := relative_date_base(expression)) is not None)
                 if operation["kind"] in {"swap", "copy_column"}:
                     required.add(value)
                     if value == column:
@@ -871,7 +1027,7 @@ def validate_generate_mapping(root: Any, source: Path, *, scenarios: bool = Fals
                                   for target in targets})
     return GenerateDefinition(
         source, identifier, defaults, csv_settings, schemas, tuple(entities),
-        tuple(cohorts), tuple(datasets), tuple(profiles), rules,
+        tuple(cohorts), tuple(datasets), tuple(profiles), rules, period,
     )
 
 

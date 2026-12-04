@@ -18,7 +18,7 @@ from __future__ import annotations
 import csv
 import hashlib
 from collections.abc import Callable
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import TypeVar, cast
 
@@ -32,7 +32,7 @@ from tabalyst.errors import ConfigurationError
 from tabalyst.generate_insurance import BRANCHES
 from tabalyst.generate_service import build_generate_plan, generate_datasets
 
-ENABLED_LOTS: set[str] = {"0", "1"}
+ENABLED_LOTS: set[str] = {"0", "1", "2", "3"}
 
 CONTRACT = Path(__file__).resolve().parents[1] / "docs" / "dev" / "generate" / "period.md"
 
@@ -67,6 +67,10 @@ INSURANCE_ALL_BRANCHES = "insurance-combined.csv"
 PERIOD_DEFAULTS_PACKAGE = """
 id: period-defaults
 defaults: {{rows: 300, seed: 3, start_date: '{start}', end_date: '{end}'}}
+period:
+  dataset: events
+  anchor: event_date
+  native: {{start: '2019-01-01', end: '2024-12-31'}}
 datasets:
   - id: events
     rows: 300
@@ -78,6 +82,64 @@ datasets:
         type: date
         period_role: anchor
         generate: {{kind: date, min: '2019-01-01', max: '2024-12-31'}}
+"""
+
+# Contract 5: the declarations of the declarative engine, on their own. The native
+# window must be the declared window of the anchor, so a package cannot say one
+# thing in its manifest and another in its schema.
+PERIOD_DECLARATION_PACKAGE = """
+id: period-declared
+defaults: {{rows: 20, seed: 3, as_of_date: '2024-12-31'}}
+period:
+  dataset: events
+  anchor: event_date
+  native: {{start: '2019-01-01', end: '{native_end}'}}
+datasets:
+  - id: events
+    rows: 20
+    columns:
+      - name: event_date
+        type: date
+        period_role: anchor
+        generate: {{kind: date, min: '2019-01-01', max: '2024-12-31'}}
+"""
+
+# Contract 5: an entity that declares the anchor. The pool of an entity is periodized
+# with the rest, so it may follow a period, but the main date belongs to a dataset.
+PERIOD_ENTITY_ANCHOR_PACKAGE = """
+id: period-entity
+defaults: {rows: 20, seed: 3, as_of_date: '2024-12-31'}
+entities:
+  - id: people
+    count: 5
+    generator: person
+    columns:
+      - name: signed_at
+        type: date
+        period_role: anchor
+        generate: {kind: date, min: '2019-01-01', max: '2024-12-31'}
+datasets:
+  - id: events
+    rows: 20
+    columns:
+      - name: signed_at
+        type: string
+        generate: {kind: reference, entity: people, field: signed_at}
+"""
+
+# Contract 5: the same columns without the manifest block. A role that moves nothing
+# is the silent fallback rule 8 forbids, so the package is refused.
+PERIOD_ROLE_WITHOUT_BLOCK_PACKAGE = """
+id: period-roleless
+defaults: {rows: 20, seed: 3, as_of_date: '2024-12-31'}
+datasets:
+  - id: events
+    rows: 20
+    columns:
+      - name: event_date
+        type: date
+        period_role: anchor
+        generate: {kind: date, min: '2019-01-01', max: '2024-12-31'}
 """
 
 # Contract 2.1: the same surface as PERIOD_DEFAULTS_PACKAGE without the declarative
@@ -94,6 +156,58 @@ datasets:
         type: string
         generate: {{kind: sequence, prefix: 'E-', width: 5}}
 """
+
+# Contract 8: a package whose anomaly profile is written with relative dates, both in the
+# value of a replace and in the condition that selects the rows. The condition keeps the
+# shape of the five Insurance ones the audit found, a lower bound on a date, which selects
+# nothing at all once the period moves away from the literal it was written with.
+PERIOD_ANOMALY_PACKAGE = """
+id: period-anomaly
+defaults: {rows: 400, seed: 5, as_of_date: '2024-12-31'}
+period:
+  dataset: events
+  anchor: event_date
+  native: {start: '2019-01-01', end: '2024-12-31'}
+datasets:
+  - id: events
+    rows: 400
+    columns:
+      - name: event_date
+        type: date
+        period_role: anchor
+        generate: {kind: date, min: '2019-01-01', max: '2024-12-31'}
+      - name: closed_at
+        type: date
+        depends_on: [event_date]
+        generate: {kind: relative_date, from: event_date, offset: 10}
+anomaly_profiles:
+  - id: recent_only
+    targets: [events]
+    operations:
+      - kind: replace
+        column: closed_at
+        value: '@event_date-30d'
+        rate: 1.0
+        when: {event_date: '>=@as_of-90d'}
+        class: closed_before_event
+"""
+
+# Contract 8: three periods for the anomaly classes, one long before and one long after the
+# native window of the declarative packages (2019 to 2026), plus one inside it.
+ANOMALY_PERIODS = [("2019-01-01", "2019-12-31"),
+                   ("2024-04-01", "2024-06-30"),
+                   ("2031-01-01", "2031-12-31")]
+
+# Contract 8: every class the rule_breaks profile of a declarative package declares. A class
+# that applies to no row at all is the silent defect of the lot, one step earlier than a
+# date that stopped being wrong, so the journal is asked for all of them on every period.
+RULE_BREAK_CLASSES = {
+    "ecommerce": {"delivery_before_order", "delivered_when_cancelled", "currency_vs_country",
+                  "state_vs_country", "apple_pay_on_web", "negative_amount"},
+    "crm": {"probability_vs_stage", "lifecycle_vs_stage", "status_vs_lifecycle",
+            "closed_in_future", "activity_before_creation", "owner_vs_territory",
+            "company_name_variant"},
+}
 
 F = TypeVar("F", bound=Callable[..., object])
 
@@ -129,28 +243,20 @@ def _years(rows: list[dict[str, str]], column: str) -> set[int]:
     return {date.fromisoformat(row[column]).year for row in rows if row[column]}
 
 
+def _classes(journal: Path) -> set[str]:
+    """The classes an anomaly journal carries, so that none of them applied nowhere."""
+    return {row["class"] for row in _rows(journal) if row["class"]}
+
+
 def _insurance_start(row: dict[str, str]) -> date:
     """Read ``date_debut`` in the date convention of the row's branch (contract 6.1)."""
     return datetime.strptime(row["date_debut"], BRANCHES[row["filiale"]][2]).date()  # noqa: DTZ007
 
 
 def _period_package(destination: Path, *, start: str, end: str) -> Path:
-    """A minimal package that declares a period in its ``defaults`` (contract 2.1).
-
-    The fixture builder does not know the ``period`` root key, so the block is
-    added to the written manifest here; lot 2 teaches the builder about it.
-    """
-    source = write_columns_package(destination, PERIOD_DEFAULTS_PACKAGE.format(
+    """A minimal package that declares a period in its ``defaults`` (contract 2.1)."""
+    return write_columns_package(destination, PERIOD_DEFAULTS_PACKAGE.format(
         start=start, end=end))
-    manifest_path = source / "dataset.yaml"
-    manifest = yaml.safe_load(manifest_path.read_text(encoding="utf-8"))
-    manifest["period"] = {
-        "dataset": "events", "anchor": "event_date",
-        "native": {"start": "2019-01-01", "end": "2024-12-31"},
-    }
-    manifest_path.write_text(
-        yaml.safe_dump(manifest, sort_keys=False, allow_unicode=True), encoding="utf-8")
-    return source
 
 
 # --- Lot 0: the contract and these tests agree (enabled) -------------------------------
@@ -464,20 +570,274 @@ def test_monthly_seasonality_survives_a_period(tmp_path: Path) -> None:
     assert december > february, "the December factor of 1.35 must still lift the amounts"
 
 
+@contract("2")
+def test_follow_dates_keep_their_distance_to_the_reference_date(tmp_path: Path) -> None:
+    """Contract 5: a follow window is translated, so it keeps its distance to the reference.
+
+    The windows of ``crm`` are written relative to the day the data is observed: the last
+    activity stops there, a forecast closing runs up to a year past it. Both must still
+    hold once the period moved the reference date with it.
+    """
+    out = _generate("crm", tmp_path, "--rows", "3000",
+                    "--start-date", "2023-04-01", "--end-date", "2023-06-30")
+    rows = _rows(out / "crm-contacts.csv")
+    reference = date(2023, 6, 30)
+    # The guarantee first: the rest of this test would hold on the native window too.
+    for row in rows:
+        assert date(2023, 4, 1) <= date.fromisoformat(row["created_at"]) <= reference
+    activity = [date.fromisoformat(row["last_activity_at"])
+                for row in rows if row["last_activity_at"]]
+    assert activity, "the period must still produce activity dates"
+    assert max(activity) <= reference, (
+        "a last activity after the reference date would be an activity in the future")
+    closing = [date.fromisoformat(row["opportunity_close_date"])
+               for row in rows if row["opportunity_close_date"]]
+    assert any(value > reference for value in closing), (
+        "an opportunity still open must keep a closing date in the future")
+
+
+@contract("2")
+def test_the_anchor_by_case_is_held_inside_a_short_period(tmp_path: Path) -> None:
+    """Contract 5.1: the five last days before the reference fit inside a shorter period.
+
+    The ``Shipped`` case of ``order_date`` asks for a five-day window, which a period of
+    three days cannot hold. Holding its bounds inside the period keeps the guarantee,
+    where refusing the run would reject a period the contract calls valid (rule 4).
+    """
+    out = _generate("ecommerce", tmp_path, "--rows", "400",
+                    "--start-date", "2024-06-10", "--end-date", "2024-06-12")
+    rows = _rows(out / "ecommerce-orders.csv")
+    for row in rows:
+        assert date(2024, 6, 10) <= date.fromisoformat(row["order_date"]) <= date(2024, 6, 12)
+    shipped = [row["order_date"] for row in rows if row["order_status"] == "Shipped"]
+    assert shipped, "400 rows must still hold orders in transit"
+
+
+@contract("2")
+def test_a_package_without_a_period_anchor_refuses_a_period(tmp_path: Path) -> None:
+    """Contract 3 rule 8: a period that would move nothing fails instead of being ignored."""
+    source = write_columns_package(tmp_path, PERIOD_DEFAULTS_ONLY_PACKAGE.format(
+        start="2021-02-01", end="2021-04-30"))
+    with pytest.raises(ConfigurationError, match="GENERATION_PERIOD"):
+        generate_datasets(build_generate_plan(source, output_dir=tmp_path / "out"))
+
+
+@contract("2")
+def test_a_native_window_that_contradicts_the_anchor_is_refused(tmp_path: Path) -> None:
+    """Contract 5: period.native is the declared window of the anchor, or an error."""
+    source = write_columns_package(tmp_path, PERIOD_DECLARATION_PACKAGE.format(
+        native_end="2024-06-30"))
+    with pytest.raises(ConfigurationError, match="PACKAGE_PERIOD"):
+        build_generate_plan(source, validate_only=True)
+
+
+@contract("2")
+def test_a_period_role_without_the_period_block_is_refused(tmp_path: Path) -> None:
+    """Contract 5: a role the package never anchors would move nothing, silently."""
+    source = write_columns_package(tmp_path, PERIOD_ROLE_WITHOUT_BLOCK_PACKAGE)
+    with pytest.raises(ConfigurationError, match="PACKAGE_PERIOD"):
+        build_generate_plan(source, validate_only=True)
+
+
+@contract("2")
+def test_an_entity_column_cannot_be_the_period_anchor(tmp_path: Path) -> None:
+    """Contract 5: the main date belongs to the rows of a dataset, not to a pool."""
+    source = write_columns_package(tmp_path, PERIOD_ENTITY_ANCHOR_PACKAGE)
+    with pytest.raises(ConfigurationError, match="PACKAGE_PERIOD"):
+        build_generate_plan(source, validate_only=True)
+
+
+@contract("2")
+def test_a_malformed_native_bound_is_a_period_error(tmp_path: Path) -> None:
+    """Contract 3: an error in a package's own period declaration is PACKAGE_PERIOD."""
+    source = write_columns_package(tmp_path, PERIOD_DECLARATION_PACKAGE.format(
+        native_end="yesterday"))
+    with pytest.raises(ConfigurationError, match="PACKAGE_PERIOD"):
+        build_generate_plan(source, validate_only=True)
+
+
 # --- Lot 3: anomalies stay anomalies ---------------------------------------------------
 
 
 @contract("3")
 def test_a_delivery_before_order_break_still_violates_its_rule(tmp_path: Path) -> None:
-    """Contract 8: the class must violate its rule on a period away from the native one."""
+    """Contract 8: the class must violate its rule on a period away from the native one.
+
+    The violation is read in the altered file: the clean one is the file the profile was
+    applied to, so no anomaly of any period could ever show there.
+    """
     out = _generate("ecommerce", tmp_path, "--rows", "5000", "--year", "2019",
                     "--anomaly-profile", "rule_breaks")
-    rows = _rows(out / "ecommerce-orders.csv")
+    rows = _rows(out / "ecommerce-orders.rule_breaks.csv")
+    for row in rows:
+        assert date.fromisoformat(row["order_date"]).year == 2019
     broken = [row for row in rows
               if row["delivery_date"] and row["order_date"]
               and date.fromisoformat(row["delivery_date"])
               < date.fromisoformat(row["order_date"])]
     assert broken, "delivery_before_order produced no violation on a 2019 period"
+
+
+@contract("3")
+@pytest.mark.parametrize(("start", "end"), ANOMALY_PERIODS)
+def test_the_ecommerce_rule_breaks_still_violate_their_rules(
+    start: str, end: str, tmp_path: Path,
+) -> None:
+    """Contract 8: both delivery classes of ``ecommerce`` break their rule on any period."""
+    out = _generate("ecommerce", tmp_path, "--rows", "5000",
+                    "--start-date", start, "--end-date", end,
+                    "--anomaly-profile", "rule_breaks")
+    rows = _rows(out / "ecommerce-orders.rule_breaks.csv")
+    lower, upper = date.fromisoformat(start), date.fromisoformat(end)
+    # The period first: on the native window both classes would hold whatever the dates
+    # of the profile are, which is exactly the defect this lot is about.
+    for row in rows:
+        assert lower <= date.fromisoformat(row["order_date"]) <= upper
+    assert _classes(out / "ecommerce-orders.rule_breaks.changes.csv")         == RULE_BREAK_CLASSES["ecommerce"]
+    before_order = [row for row in rows
+                    if row["delivery_date"]
+                    and date.fromisoformat(row["delivery_date"])
+                    < date.fromisoformat(row["order_date"])]
+    assert before_order, "delivery_before_order produced no violation"
+    cancelled = [row for row in rows
+                 if row["order_status"] == "Cancelled" and row["delivery_date"]]
+    assert cancelled, "delivered_when_cancelled produced no violation"
+    for row in cancelled:
+        # A plausible delivery, so the row is a defect by its rule and not by a date that
+        # sits outside the period for everyone to see.
+        delay = (date.fromisoformat(row["delivery_date"])
+                 - date.fromisoformat(row["order_date"])).days
+        assert 0 <= delay <= 30
+
+
+@contract("3")
+@pytest.mark.parametrize(("start", "end"), ANOMALY_PERIODS)
+def test_the_crm_rule_breaks_still_violate_their_rules(
+    start: str, end: str, tmp_path: Path,
+) -> None:
+    """Contract 8: the two date classes of ``crm`` break their rule on any period."""
+    out = _generate("crm", tmp_path, "--rows", "5000",
+                    "--start-date", start, "--end-date", end,
+                    "--anomaly-profile", "rule_breaks")
+    rows = _rows(out / "crm-contacts.rule_breaks.csv")
+    lower, upper = date.fromisoformat(start), date.fromisoformat(end)
+    # The period first: the reference date follows it by rule 5, and a closing date in the
+    # future is only in the future with respect to that date.
+    for row in rows:
+        assert lower <= date.fromisoformat(row["created_at"]) <= upper
+    assert _classes(out / "crm-contacts.rule_breaks.changes.csv") == RULE_BREAK_CLASSES["crm"]
+    future = [row for row in rows
+              if row["opportunity_stage"] == "Closed Won" and row["opportunity_close_date"]
+              and date.fromisoformat(row["opportunity_close_date"]) > upper]
+    assert future, "closed_in_future produced no violation"
+    early = [row for row in rows
+             if row["last_activity_at"]
+             and date.fromisoformat(row["last_activity_at"])
+             < date.fromisoformat(row["created_at"])]
+    assert early, "activity_before_creation produced no violation"
+
+
+@contract("3")
+def test_a_relative_anomaly_date_follows_the_reference_date_alone(tmp_path: Path) -> None:
+    """Contract 8.1: ``as_of`` follows the run even when no period is asked for.
+
+    No assertion on the period here, since there is none: the closing dates being past
+    2030 is itself the proof that the reference date carried them, as the literal
+    ``2027-03-15`` the class used to write would sit years in the past of this run.
+    """
+    out = _generate("crm", tmp_path, "--rows", "5000", "--as-of-date", "2030-01-01",
+                    "--anomaly-profile", "rule_breaks")
+    rows = _rows(out / "crm-contacts.rule_breaks.csv")
+    future = [row for row in rows
+              if row["opportunity_stage"] == "Closed Won" and row["opportunity_close_date"]
+              and date.fromisoformat(row["opportunity_close_date"]) > date(2030, 1, 1)]
+    assert future, "closed_in_future stopped violating its rule under --as-of-date alone"
+
+
+@contract("3")
+def test_a_relative_when_condition_still_selects_rows_on_a_shifted_period(
+    tmp_path: Path,
+) -> None:
+    """Contract 8: a date in a condition is relative too, or the operation selects nothing.
+
+    The five ``when: {date_creation: ">=2024-01-01"}`` of Insurance are of this shape: on a
+    period before the literal they carry, they retain no row at all, so the operation
+    applies nowhere, without an error and without a count.
+    """
+    source = write_columns_package(tmp_path, PERIOD_ANOMALY_PACKAGE)
+    out = tmp_path / "out"
+    generate_datasets(build_generate_plan(
+        source, output_dir=out, anomaly_profile="recent_only",
+        start_date="2015-02-01", end_date="2015-12-31"))
+    rows = _rows(out / "events.recent_only.csv")
+    assert rows
+    # The period first: the condition is written relative to the reference date, which rule
+    # 5 puts at the end of the period, so the window it selects moved with it.
+    for row in rows:
+        assert date(2015, 2, 1) <= date.fromisoformat(row["event_date"]) <= date(2015, 12, 31)
+    recent = date(2015, 12, 31) - timedelta(days=90)
+    broken = [row for row in rows
+              if date.fromisoformat(row["closed_at"])
+              < date.fromisoformat(row["event_date"])]
+    assert broken, "the relative condition retained no row on a period before 2024"
+    assert all(date.fromisoformat(row["event_date"]) >= recent for row in broken), (
+        "the condition must still select the last 90 days only, not every row")
+    assert any(date.fromisoformat(row["event_date"]) < recent for row in rows), (
+        "the period must still hold rows the condition leaves alone")
+
+
+@contract("3")
+def test_a_period_base_writes_the_bound_of_the_requested_period(tmp_path: Path) -> None:
+    """Contract 8.1: ``period.start`` and ``period.end`` are the bounds of the run."""
+    source = write_columns_package(
+        tmp_path, PERIOD_ANOMALY_PACKAGE.replace("'@event_date-30d'", "'@period.start-1d'"))
+    out = tmp_path / "out"
+    generate_datasets(build_generate_plan(
+        source, output_dir=out, anomaly_profile="recent_only",
+        start_date="2015-02-01", end_date="2015-12-31"))
+    rows = _rows(out / "events.recent_only.csv")
+    # The period first: the bound written is the one of this run, not the native 2019.
+    for row in rows:
+        assert date(2015, 2, 1) <= date.fromisoformat(row["event_date"]) <= date(2015, 12, 31)
+    written = {row["closed_at"] for row in rows
+               if date.fromisoformat(row["closed_at"])
+               < date.fromisoformat(row["event_date"])}
+    assert written == {"2015-01-31"}, "the day before the start of the requested period"
+
+
+@contract("3")
+def test_a_period_base_needs_a_package_that_declares_its_period(tmp_path: Path) -> None:
+    """Contract 8.1: without a period block there is no window to fall back on."""
+    dropped = {"period:", "  dataset: events", "  anchor: event_date",
+               "  native: {start: '2019-01-01', end: '2024-12-31'}",
+               "        period_role: anchor"}
+    text = "\n".join(line for line in PERIOD_ANOMALY_PACKAGE.splitlines()
+                     if line not in dropped)
+    source = write_columns_package(
+        tmp_path, text.replace("'@event_date-30d'", "'@period.end-30d'"))
+    with pytest.raises(ConfigurationError, match="PACKAGE_PERIOD"):
+        build_generate_plan(source, validate_only=True)
+
+
+@contract("3")
+@pytest.mark.parametrize("value", ["@event_date-30", "@period.middle", "@event_date+30days"])
+def test_a_malformed_relative_date_in_an_anomaly_is_a_period_error(
+    value: str, tmp_path: Path,
+) -> None:
+    """Contract 3: an error in a package's own period declaration is PACKAGE_PERIOD."""
+    source = write_columns_package(
+        tmp_path, PERIOD_ANOMALY_PACKAGE.replace("'@event_date-30d'", f"'{value}'"))
+    with pytest.raises(ConfigurationError, match="PACKAGE_PERIOD"):
+        build_generate_plan(source, validate_only=True)
+
+
+@contract("3")
+def test_a_relative_date_base_must_be_a_column_of_the_target(tmp_path: Path) -> None:
+    """Contract 8: a base that names no column of the dataset is refused, not read as empty."""
+    source = write_columns_package(
+        tmp_path, PERIOD_ANOMALY_PACKAGE.replace("'@event_date-30d'", "'@opened_at-30d'"))
+    with pytest.raises(ConfigurationError, match="unknown column"):
+        build_generate_plan(source, validate_only=True)
 
 
 # --- Lot 4: Insurance, cohort semantics ------------------------------------------------

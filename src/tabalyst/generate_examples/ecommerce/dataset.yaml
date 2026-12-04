@@ -7,6 +7,12 @@ defaults:
   rows: 20000
   seed: 42
   as_of_date: '2026-09-30'
+period:
+  dataset: ecommerce-orders
+  anchor: order_date
+  native:
+    start: '2022-01-01'
+    end: '2026-09-24'
 entities:
 - id: customers
   count: 2000
@@ -74,14 +80,14 @@ anomaly_profiles:
     operations:
     - kind: replace
       column: delivery_date
-      value: '2021-01-15'
+      value: '@order_date-365d'
       rate: 0.015
       when:
         order_status: Delivered
       class: delivery_before_order
     - kind: replace
       column: delivery_date
-      value: '2026-06-15'
+      value: '@order_date+5d'
       rate: 0.1
       when:
         order_status: Cancelled

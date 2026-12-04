@@ -332,6 +332,7 @@ columns:
     true_share: 0.3
 - name: created_at
   type: date
+  period_role: anchor
   generate:
     kind: date
     min: '2019-01-01'
@@ -339,6 +340,7 @@ columns:
     growth: 0.25
 - name: last_activity_at
   type: date
+  period_role: follow
   depends_on:
   - created_at
   - lifecycle_stage
@@ -451,6 +453,7 @@ columns:
   missing: 0.03
 - name: opportunity_close_date
   type: date
+  period_role: follow
   cohort: pipeline
   depends_on:
   - opportunity_stage

@@ -42,6 +42,85 @@ def _date_bound(value: Any, fallback: str, *, timestamp: bool) -> date | datetim
     return parsed
 
 
+def _moved_bound(value: str, days: int, timestamp: bool) -> str:
+    """Translate one canonical ISO bound by a whole number of days, time part kept.
+
+    A bound near the calendar limits can leave them once translated, which is a period
+    the package cannot answer rather than a defect of the run (period contract 3 rule 8).
+    """
+    parsed = datetime.fromisoformat(value) if timestamp else date.fromisoformat(value)
+    try:
+        return (parsed + timedelta(days=days)).isoformat()
+    except OverflowError as exc:
+        raise ConfigurationError(
+            f"GENERATION_PERIOD: the bound {value} leaves the calendar when moved "
+            f"{days} days by the period") from exc
+
+
+def _periodized_bounds(override: dict[str, Any], *, days: int, timestamp: bool,
+                       window: tuple[str, str] | None) -> dict[str, Any]:
+    """Translate the date bounds of a nested override, and hold them inside ``window``.
+
+    ``window`` is the requested period, given for an anchor and omitted for a ``follow``
+    column, whose dates are free to leave it. Clamping each bound separately keeps
+    ``min <= max``, and it is what holds the period guarantee when the period is shorter
+    than the window a ``by_case`` asks for: the five last days before the reference date
+    collapse onto the end of a one-day period rather than falling before it.
+    """
+    if not any(bound in override for bound in ("min", "max")):
+        return override
+    moved = dict(override)
+    for bound in ("min", "max"):
+        if bound in moved:
+            value = _moved_bound(moved[bound], days, timestamp)
+            moved[bound] = value if window is None else min(max(value, window[0]), window[1])
+    return moved
+
+
+def apply_generation_period(columns: list[dict], *, start_date: str, end_date: str,
+                            days: int) -> list[dict]:
+    """Rewrite the date bounds of the columns for a requested period (period contract 5).
+
+    The role each column declares decides what happens to it: an ``anchor`` takes the
+    period as its window, a ``follow`` column keeps its distance to the reference date,
+    and anything else, a ``fixed`` date or a column with no role, is returned as it
+    stands. ``days`` is the shift of the reference date, the days from the one the
+    package was written for to the one of this run; bounds nested in a ``by_case`` or a
+    ``by_condition`` are written relative to that date and move with it.
+
+    A ``relative_date`` column is never touched: it is a fixed offset from another
+    column, so it follows its source on its own.
+    """
+    applied: list[dict] = []
+    for column in columns:
+        role = column.get("period_role", "fixed")
+        kind = column["generate"]["kind"]
+        if role == "fixed" or kind not in {"date", "datetime"}:
+            applied.append(column)
+            continue
+        timestamp = kind == "datetime"
+        window = (f"{start_date}T00:00:00", f"{end_date}T23:59:59") if timestamp else (
+            start_date, end_date)
+        generator = dict(column["generate"])
+        if role == "anchor":
+            generator["min"], generator["max"] = window
+        else:
+            for bound in ("min", "max"):
+                if bound in generator:
+                    generator[bound] = _moved_bound(generator[bound], days, timestamp)
+        held = window if role == "anchor" else None
+        if "by_case" in generator:
+            generator["by_case"] = {**generator["by_case"], "cases": {
+                case: _periodized_bounds(override, days=days, timestamp=timestamp, window=held)
+                for case, override in generator["by_case"]["cases"].items()}}
+        if "by_condition" in generator:
+            generator["by_condition"] = [
+                _periodized_bounds(rule, days=days, timestamp=timestamp, window=held)
+                for rule in generator["by_condition"]]
+        applied.append({**column, "generate": generator})
+    return applied
+
+
 def _lognormal(config: dict, rng: random.Random, factor: int, lower: int, upper: int) -> int:
     """Draw a log-normal value truncated to [min, max], in units of the scale."""
     drawn = truncated_lognormal(rng, config["median"], config["sigma"], lower / factor, upper / factor)
@@ -262,9 +341,20 @@ def generate_rows(dataset: str, columns: list[dict], count: int, seed: int,
                   references: CommonReferences | None = None,
                   cohorts: tuple[dict, ...] = (), fixed_cohort: str | None = None,
                   source: str | None = None,
-                  insurance_provider: InsuranceProvider | None = None):
-    """Yield rows with independent value and missingness streams per column."""
+                  insurance_provider: InsuranceProvider | None = None,
+                  period: tuple[str, str] | None = None,
+                  period_days: int = 0):
+    """Yield rows with independent value and missingness streams per column.
+
+    ``period`` is the requested generation period, the bounds of which replace or move
+    the windows of the date columns by the role each one declares; ``period_days`` is
+    the shift of the reference date that goes with it (period contract 5). Without a
+    period the columns are used exactly as declared, which rule 1 requires.
+    """
     pools = pools or {}
+    if period is not None:
+        columns = apply_generation_period(columns, start_date=period[0],
+                                          end_date=period[1], days=period_days)
     ordered = _ordered_columns(columns)
     streams = {
         column["name"]: (

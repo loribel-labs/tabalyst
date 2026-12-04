@@ -5,7 +5,11 @@
 """Pin the bytes of every shipped anomaly profile so engine changes cannot alter them.
 
 The dirty_stress profile of Insurance (lot G2) was added after the others, with the
-digests of its first accepted output.
+digests of its first accepted output. The two altered files of ``crm-rule_breaks`` were
+accepted again when ``activity_before_creation`` became a date relative to the creation of
+the row (period contract 8): the class now writes one date per row instead of a literal,
+which the period lot 3 of ``docs/dev/generate/period.md`` requires. The counts did not
+move, so the summary keeps its digest.
 """
 
 from __future__ import annotations
@@ -141,9 +145,9 @@ EXPECTED: dict[str, dict[str, str]] = {
         "crm-contacts.csv":
             "97c4d1fb69ca2238bf2140beab20dfa1783af7d46927be56a4429cc5e388a056",
         "crm-contacts.rule_breaks.changes.csv":
-            "7f770ed9d327c0bb727f0fa8b09038a3fc6f536f7c485a83e1be8a614af58f20",
+            "7a1da14a31177b9ddf96b268cd13982dd368542d19c4227c58e59dec08e3c43e",
         "crm-contacts.rule_breaks.csv":
-            "e31ad1e65d2ce69c45791ea4185fd1140cf4457f009a39efe30dce43b1b771d2",
+            "e77e2f8b3fd82bd48892a18dc7fa1292ab944a80683db258c6c7c5c47151a0e6",
         "crm-contacts.rule_breaks.summary.json":
             "e0641c38cbae7d2f117bb00a59fada49e717e0e366b8d446f9648a538f8c6909",
     },

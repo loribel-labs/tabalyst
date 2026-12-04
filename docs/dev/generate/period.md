@@ -135,18 +135,30 @@ period:
     end: '2026-09-24'
 ```
 
+`native` is the declared window of the anchor column: its `start` and `end`
+must be the `min` and `max` the anchor declares in its schema, so a package
+cannot say one thing in its manifest and generate another. The anchor
+therefore has to declare both bounds.
+
 In a column schema, `period_role` takes one of three values:
 
 - **`anchor`** for the main date. Its `min` and `max` are replaced by the
-  requested period. A `by_case` on that column is expressed as an offset from
-  `end_date` rather than as absolute dates.
+  requested period. The bounds of a `by_case` or a `by_condition` on that
+  column are translated by the shift of the reference date (5.2) and then held
+  inside `[start_date, end_date]`.
 - **`follow`** for a date whose window is meaningful relative to the anchor.
-  Its bounds are translated by the same shift as the anchor, keeping their
-  relative distance.
+  Its bounds, nested ones included, are translated by the shift of the
+  reference date, keeping their relative distance. They are not held inside the
+  period: a dependent date is free to leave it.
 - **`fixed`** for a date with no relative meaning, such as a birth date.
   Untouched.
 
-An absent `period_role` means `fixed`.
+An absent `period_role` means `fixed`. A role is declared on a `date` or
+`datetime` column only, and a package that declares one must declare its
+`period` block: a role that no block anchors would move nothing, which rule 8
+forbids. For the same reason, a period asked of a package that declares no
+anchor fails with `GENERATION_PERIOD` rather than generating its native
+window.
 
 `relative_date` needs no role. It is a fixed integer offset from another
 column, so it follows its source on its own. `growth`, `by_month`, `weekdays`
@@ -160,8 +172,47 @@ intent. In `ecommerce/schemas/orders.yaml`, `order_date` has a `by_case` on
 `order_status = Shipped` fixed to `2026-09-25` through `2026-09-29`. That is
 "the last five days before `as_of_date`" written as literal dates: an order
 still in transit has to be recent. Translating those bounds blindly would keep
-the dates and lose the intent, so the anchor rule restates them as an offset
-from `end_date`.
+the dates and lose the intent.
+
+Note where those two days are: `2026-09-25` is *after* the `max` of
+`order_date`, `2026-09-24`, and `2026-09-29` is the day before
+`as_of_date`, `2026-09-30`. The case is not written relative to the window of
+the anchor at all. It is written relative to the day the data is observed,
+which is what 5.2 translates.
+
+### 5.2 The shift is the shift of the reference date
+
+A bound that moves is translated by `as_of_date` of the run minus the
+`as_of_date` the package declares in its `defaults`. The reference date
+follows the period by rule 5, so in the common case this is the shift of the
+period itself; with an explicit `--as-of-date` it is the shift of the question
+being asked.
+
+The reason is that every dependent window of the shipped packages is written
+relative to the observation, not to the edge of the anchor's window. In
+`crm/schemas/contacts.yaml`, `last_activity_at` stops at `2026-09-30`, which is
+`as_of_date`; `opportunity_close_date` runs a year past it, a forecast; its
+`by_case` on `Closed Won` stops at `as_of_date` again. Measuring the shift from
+`native.end` instead, `2026-06-30` for `crm`, would push all three 92 days
+further, so a *last* activity would fall after the day the data is looked at.
+That is a realism defect, not a translation.
+
+A package with a `follow` column, or with an anchor whose `by_case` carries
+bounds, must therefore declare `defaults.as_of_date`: without it the shift has
+no origin. The error is `PACKAGE_PERIOD`.
+
+The shift is applied only when a period is asked for. `--as-of-date` alone
+keeps the behavior it has today, which rule 1 does not require but which is
+cheaper than a change nobody asked for.
+
+### 5.3 A period shorter than a case needs
+
+Holding the nested bounds of the anchor inside the period is what keeps the
+guarantee when the period is shorter than the window a case asks for. Over a
+period of one day, the five last days before the reference date collapse onto
+that day: the orders in transit are dated the only day there is, instead of
+falling five days before the period. Refusing the run would be the other
+option, and it is worse, since rule 4 declares a one-day period valid.
 
 ## 6. Population and catalog engines
 
@@ -228,9 +279,102 @@ because the native period is 2022 to 2026. Generated over 2019,
 `2021-01-15` would fall after the order and the violation would disappear
 without any error.
 
-Absolute dates in anomaly operations therefore become offsets, from the main
-date of the row or from the bounds of the period. The expectations of
-`tests/test_generate_anomalies_regression.py` are updated accordingly.
+Absolute dates in anomaly operations therefore become offsets, from a date of
+the row or from a date of the run.
+
+### 8.1 A date written as an offset
+
+An operation writes a relative date where it would write a literal one, marked
+by `@`:
+
+```text
+@<base>            @<base>+<n>d            @<base>-<n>d
+```
+
+The marker cannot begin a literal date, a `format` name or a category, so the
+two forms never collide. The price of the marker is that a replacement value
+can no longer begin with a literal `@`, a social handle for instance: such a
+value is read as a malformed relative date and refused. No shipped package has
+one, and the alternative, an operation key of its own, would need a second form
+for a condition as well. `<n>` is a whole number of days. `<base>` is either a
+column of the row, which may be the main date or any other date it carries, or
+one of three dates of the run:
+
+| Base | Value |
+| --- | --- |
+| `period.start` | `start_date` of the requested period |
+| `period.end` | `end_date` of the requested period |
+| `as_of` | `as_of_date` of the run, the reference date of rule 5 |
+
+Without a period option, `period.start` and `period.end` take the `native`
+window the package declares (5), so an offset keeps in the shipped files the
+meaning it has under a period. A package that declares no `period` block has
+neither bound, and an expression that needs one fails the run rather than
+resolving to an invented window.
+
+`as_of` is always the reference date of the run, period or no period. This is
+deliberately unlike the window shift of 5.2, which is applied only when a
+period is asked for: an anomaly measured from the day the data is observed has
+to follow that day, since `--as-of-date 2030-01-01` alone would otherwise leave
+`closed_in_future` with a closing date in the past, which is the silent defect
+this section exists for. Rule 1 is untouched, since it pins the output of a
+command with no period option and no reference date of its own.
+
+The resolved value is a calendar day in ISO form. A base read from the row is
+read in ISO too, which is what the declarative packages write; a package whose
+dates are written in another convention, `insurance` and its formats per
+branch, therefore cannot use a column as a base yet.
+
+A row that cannot answer, because the base cell is empty or no longer reads as
+a date, is not eligible for the operation: it is neither selected nor counted
+as applied, so the journal keeps describing the file. A malformed expression,
+or a base that names neither a column of the target dataset nor a date of the
+run, is a package error: `PACKAGE_PERIOD`, except for an unknown column, which
+keeps the message every other operation gets.
+
+### 8.2 The condition is covered too, not only the value
+
+A date in the `when` of an operation is the other half of the problem, and the
+one the first audit missed. `insurance` carries five conditions
+`when: {date_creation: ">=2024-01-01"}`: over a period before 2024 they retain
+no row at all, so the operation applies nowhere, with no error and no count.
+A relative date is therefore read in a condition as well, behind a comparison
+prefix when there is one:
+
+```yaml
+when: {date_creation: '>=@as_of-90d'}
+```
+
+A condition whose relative date the row cannot answer is false, so the
+operation skips the row instead of comparing a cell against an expression.
+
+### 8.3 The dates converted
+
+| Package | Class | Value |
+| --- | --- | --- |
+| `ecommerce` | `delivery_before_order` | `@order_date-365d` |
+| `ecommerce` | `delivered_when_cancelled` | `@order_date+5d` |
+| `crm` | `closed_in_future` | `@as_of+166d` |
+| `crm` | `activity_before_creation` | `@created_at-214d` |
+
+Each offset carries the rule it breaks. A delivery a year before its order is
+before it on any period. `+5d` is the clean delay of the package, `+1` to ship
+and `+4` to deliver, so a cancelled order with a delivery date is a defect by
+its rule and not by a date that sits outside the period for everyone to see.
+`@as_of+166d` reproduces `2027-03-15` exactly under the native reference date,
+and a closing date is only in the future with respect to that date.
+`@created_at-214d` compares to the creation, which is what the class is about.
+
+The three dates of the scenario profiles of `insurance` and its five
+conditions are converted by lot 4, which gives that package its period: a
+conversion before then could not be tested, and a column of the row as a base
+needs the date format of the branch first. The `2027-06-15` of `computer`
+stays literal: that package refuses a period (6.2), so the date never meets
+one.
+
+The expectations of `tests/test_generate_anomalies_regression.py` are updated
+accordingly: `crm-rule_breaks` writes one date per row for
+`activity_before_creation` instead of a literal, and the counts do not move.
 
 ## 9. Out of scope
 

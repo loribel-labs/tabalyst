@@ -31,6 +31,7 @@ from tabalyst.generate_anomalies import (
     OPERATION_KINDS,
     ROW_KINDS,
     AnomalyEvent,
+    PeriodContext,
     check_operation_counts,
     operation_option_error,
 )
@@ -43,7 +44,7 @@ from tabalyst.generate_computer_output import (
 )
 from tabalyst.generate_computer_parallel import worker_count
 from tabalyst.generate_csv import write_csv
-from tabalyst.generate_definition import GenerateDefinition
+from tabalyst.generate_definition import GenerateDefinition, period_shift_required
 from tabalyst.generate_insurance import (
     COLUMN_TRANSLATIONS_EN,
     INSURANCE_DATASET_NAMES,
@@ -1163,6 +1164,53 @@ def _write_truth_artifact(
     stage.write_text(text, encoding="utf-8", newline="\n")
 
 
+def _period_rows_arguments(plan: GeneratePlan) -> tuple[tuple[str, str] | None, int]:
+    """The period the row engine honors, and the shift of the reference date (contract 5).
+
+    Refuses a period that no column could answer: a declarative package says which date
+    is its anchor, and without one a period would change nothing, which rule 8 forbids.
+    The shift is the days from the reference date the package was written for to the one
+    of this run, and ``validate_generate_mapping`` has already refused a package that
+    needs it without declaring ``defaults.as_of_date``.
+    """
+    if plan.period is None:
+        return None, 0
+    columns = [column
+               for dataset in plan.definition.datasets if "combine" not in dataset
+               for column in (dataset.get("columns")
+                              or plan.definition.schemas[dataset["schema"]]["columns"])]
+    if not any(column.get("period_role") == "anchor" for column in columns):
+        raise ConfigurationError(
+            f"GENERATION_PERIOD: the {plan.definition.id} package declares no period "
+            "anchor, so a generation period would leave its dates where they are")
+    days = 0
+    native = plan.definition.defaults.get("as_of_date")
+    if isinstance(native, str):
+        days = (date.fromisoformat(plan.as_of_date) - date.fromisoformat(native)).days
+    elif period_shift_required(columns):
+        raise ConfigurationError(
+            f"GENERATION_PERIOD: the {plan.definition.id} package has dates written "
+            "relative to its reference date but declares no defaults.as_of_date")
+    return (plan.period.start_date, plan.period.end_date), days
+
+
+def _anomaly_period(plan: GeneratePlan) -> PeriodContext:
+    """The dates the relative dates of an anomaly profile are measured from (contract 8).
+
+    Without a period option the native window of the package stands in for the period, so
+    an offset written in a profile keeps the meaning it has in the shipped files. A package
+    that declares no period block leaves both bounds unknown, and an expression that needs
+    one then fails the run rather than resolving to an invented window.
+    """
+    if plan.period is not None:
+        return PeriodContext(as_of=plan.as_of_date, start=plan.period.start_date,
+                             end=plan.period.end_date)
+    native = (plan.definition.period or {}).get("native")
+    if native is None:
+        return PeriodContext(as_of=plan.as_of_date)
+    return PeriodContext(as_of=plan.as_of_date, start=native["start"], end=native["end"])
+
+
 def _generate_relational(
     plan: GeneratePlan,
     report: Callable[[str, int, int], None],
@@ -1389,6 +1437,9 @@ def _generate(plan: GeneratePlan | ComputerPlan,
                         profile=profile, seed=plan.seed, count=plan.rows["computers"],
                         delimiter=",", locale=locale, unit_suffixes=UNIT_COLUMNS,
                         on_row=partial(_report_stage, report, stage, rows_total),
+                        # Computer takes no period (contract 6.2), so only its reference
+                        # date can serve as a base.
+                        period=PeriodContext(as_of=plan.as_of_date),
                     )
                     summary.update({
                         "locale": locale, "definition_id": plan.package.id,
@@ -1461,11 +1512,14 @@ def _generate(plan: GeneratePlan | ComputerPlan,
     is_insurance = plan.package is not None and plan.package.id == "insurance"
     insurance = (InsuranceProvider(references, plan.package, locale=plan.locales[0] if is_insurance else "en")
                  if needs_insurance and references is not None and plan.package is not None else None)
+    period_bounds, period_days = _period_rows_arguments(plan)
+    anomaly_period = _anomaly_period(plan)
     pools = {
         entity["id"]: list(generate_rows(
             f"entity:{entity['id']}", entity["columns"], entity["count"],
             plan.seed, plan.as_of_date, references=references,
             cohorts=plan.definition.cohorts,
+            period=period_bounds, period_days=period_days,
         )) for entity in plan.definition.entities
     }
     staged_clean: dict[str, Path] = {}
@@ -1524,6 +1578,7 @@ def _generate(plan: GeneratePlan | ComputerPlan,
                 on_event=found.append if scenarios else None,
                 canonical=insurance_canonical if scenarios else None,
                 contextual=insurance_contextual(references) if scenarios and references else None,
+                period=anomaly_period,
             )
             summary.update({
                 "definition_id": plan.definition.id,
@@ -1620,6 +1675,7 @@ def _generate(plan: GeneratePlan | ComputerPlan,
                 cohorts=plan.definition.cohorts, fixed_cohort=dataset.get("cohort"),
                 source=dataset.get("source"),
                 insurance_provider=insurance,
+                period=period_bounds, period_days=period_days,
             )
             if is_extended_insurance:
                 headers.extend(INSURANCE_EXTENDED_FIELDS)

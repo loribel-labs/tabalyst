@@ -7,6 +7,12 @@ defaults:
   rows: 20000
   seed: 42
   as_of_date: '2026-09-30'
+period:
+  dataset: crm-contacts
+  anchor: created_at
+  native:
+    start: '2019-01-01'
+    end: '2026-06-30'
 entities:
 - id: accounts
   count: 400
@@ -128,14 +134,14 @@ anomaly_profiles:
       class: status_vs_lifecycle
     - kind: replace
       column: opportunity_close_date
-      value: '2027-03-15'
+      value: '@as_of+166d'
       rate: 0.03
       when:
         opportunity_stage: Closed Won
       class: closed_in_future
     - kind: replace
       column: last_activity_at
-      value: '2018-06-01'
+      value: '@created_at-214d'
       rate: 0.005
       class: activity_before_creation
     - kind: replace

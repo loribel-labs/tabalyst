@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal, InvalidOperation
 from pathlib import Path, PureWindowsPath
-from typing import Literal
+from typing import Literal, NoReturn
 
 import yaml
 
@@ -86,7 +86,7 @@ class DatasetPackage:
     relation_index: dict[str, dict[str, dict[Cell, tuple[dict[str, Cell], ...]]]]
 
 
-def _fail(code: str, path: Path, message: str, row: int = 1, column: str = "-") -> None:
+def _fail(code: str, path: Path, message: str, row: int = 1, column: str = "-") -> NoReturn:
     raise ConfigurationError(f"{code}: {path}:{row}:{column}: {message}")
 
 
@@ -347,11 +347,40 @@ def _check_orphans(tables: dict[str, PackageTable],
                       f"required {entity.id} ID {row['id']!r} has no relation", line, "id")
 
 
+def _period_block(value: object, path: Path) -> None:
+    """Check the shape of the ``period`` block of a manifest (period contract 5).
+
+    Only the shape: that the dataset and the column it names exist, and that the native
+    window matches the bounds of the anchor column, is checked once the columns are
+    known, by ``validate_generate_mapping``.
+    """
+    if not isinstance(value, dict) or set(value) != {"dataset", "anchor", "native"}:
+        _fail("PACKAGE_PERIOD", path, "period needs dataset, anchor and native")
+    if not all(isinstance(value[key], str) and value[key] for key in ("dataset", "anchor")):
+        _fail("PACKAGE_PERIOD", path, "period.dataset and period.anchor must name a dataset "
+                                      "and one of its date columns")
+    native = value["native"]
+    if not isinstance(native, dict) or set(native) != {"start", "end"}:
+        _fail("PACKAGE_PERIOD", path, "period.native needs start and end")
+    for key in ("start", "end"):
+        # Parsed here rather than with _scalar, which reports a CSV type error: an error in
+        # a package's own period declaration carries PACKAGE_PERIOD (contract 3).
+        bound = native[key]
+        try:
+            canonical = isinstance(bound, str) and date.fromisoformat(bound).isoformat() == bound
+        except ValueError:
+            canonical = False
+        if not canonical:
+            _fail("PACKAGE_PERIOD", path, f"period.native.{key} must be YYYY-MM-DD")
+    if native["end"] < native["start"]:
+        _fail("PACKAGE_PERIOD", path, "period.native.end precedes period.native.start")
+
+
 def _manifest(path: Path) -> dict[str, object]:
     root = _mapping(_yaml(path), path, {
         "format", "format_version", "id", "package_version", "catalog", "defaults",
         "entities", "cohorts", "datasets", "generation_profiles",
-        "output_profiles", "anomaly_profiles", "rules",
+        "output_profiles", "anomaly_profiles", "rules", "period",
     }, {"format", "format_version", "id", "package_version", "catalog", "defaults", "datasets"})
     if root["format"] != "tabalyst.generate.package" or root["format_version"] != "0.1.0":
         _fail("PACKAGE_FORMAT", path, "unsupported package format or version")
@@ -377,6 +406,8 @@ def _manifest(path: Path) -> dict[str, object]:
         _fail("PACKAGE_SCHEMA", path, "defaults.seed must be an integer")
     if "as_of_date" in defaults:
         _scalar(str(defaults["as_of_date"]), "date", path, 1, "as_of_date")
+    if "period" in root:
+        _period_block(root["period"], path)
     datasets = root["datasets"]
     if not isinstance(datasets, list) or not 1 <= len(datasets) <= MAX_DATASETS:
         _fail("PACKAGE_LIMIT", path, "datasets must contain 1 to 64 entries")
@@ -419,7 +450,7 @@ def _output_schema(path: Path) -> None:
     for raw in columns:
         column = _mapping(raw, path, {
             "name", "type", "from", "generate", "depends_on", "missing",
-            "cohort", "label_table", "missing_by",
+            "cohort", "label_table", "missing_by", "period_role",
         }, {"name", "type"})
         name = column["name"]
         if not isinstance(name, str) or not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", name):

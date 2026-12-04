@@ -62,6 +62,8 @@ def write_columns_package(destination: Path, text: str) -> Path:
         manifest["entities"] = entities
     if "cohorts" in source:
         manifest["cohorts"] = source["cohorts"]
+    if "period" in source:
+        manifest["period"] = source["period"]
     if profiles:
         manifest["anomaly_profiles"] = profiles
     (root / "dataset.yaml").write_text(

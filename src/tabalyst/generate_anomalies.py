@@ -16,6 +16,7 @@ import unicodedata
 from collections import Counter, deque
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
+from datetime import date, timedelta
 from decimal import Decimal
 from itertools import compress
 from pathlib import Path
@@ -52,6 +53,151 @@ def _resolve_condition_value(field: str, value: str, actual_col: str) -> str:
         if trans_cat and value in trans_cat:
             return trans_cat[value]
     return value
+
+
+# A date written as a whole number of days from a date of the row or of the run, so that an
+# anomaly keeps violating its rule on any period (period contract 8). The ``@`` marker cannot
+# begin a literal date, a format name or a category, so the two forms never collide.
+RELATIVE_DATE = re.compile(
+    r"@(?P<base>[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)?)"
+    r"(?:(?P<sign>[+-])(?P<days>\d{1,6})d)?\Z")
+RELATIVE_DATE_FORM = "@<base>, @<base>+<n>d or @<base>-<n>d"
+# The bases that come from the run rather than from the row (period contract 8).
+PERIOD_BASES = frozenset({"period.start", "period.end", "as_of"})
+# The comparison prefixes of a ``when`` condition, longest first so ">=" wins over ">".
+COMPARISONS = (">=", "<=", "!=", ">", "<")
+
+
+@dataclass(frozen=True)
+class PeriodContext:
+    """The dates a relative anomaly date is measured from (period contract 8).
+
+    ``as_of`` is the reference date of the run, always known. ``start`` and ``end`` are the
+    bounds of the requested period, or the native window of the package when no period was
+    asked for; they are None for a package that declares neither, where an expression based
+    on them fails the run instead of resolving to something invented.
+    """
+
+    as_of: str
+    start: str | None = None
+    end: str | None = None
+
+
+def is_relative_date(value: object) -> bool:
+    """Tell whether an operation value or condition target is written as a relative date."""
+    return isinstance(value, str) and value.startswith("@")
+
+
+def relative_date_error(expression: str) -> str | None:
+    """Return why a relative date expression is malformed, or None when it is well formed.
+
+    The base is not checked against the columns of a dataset: the caller knows its schema
+    (``relative_date_base`` names the column an expression reads).
+    """
+    match = RELATIVE_DATE.fullmatch(expression)
+    if match is None:
+        return f"{expression!r} is not a relative date ({RELATIVE_DATE_FORM})"
+    base = match.group("base")
+    if "." in base and base not in PERIOD_BASES:
+        return (f"unknown relative date base {base!r}; the bases of the run are "
+                f"{', '.join(sorted(PERIOD_BASES))}")
+    return None
+
+
+def relative_date_base(expression: str) -> str | None:
+    """The column of the row a relative date reads, None when its base comes from the run."""
+    match = RELATIVE_DATE.fullmatch(expression)
+    if match is None:
+        return None
+    base = match.group("base")
+    return None if base in PERIOD_BASES else base
+
+
+def relative_date_needs_period(expression: str) -> bool:
+    """Whether a relative date is measured from a bound of the period rather than a date.
+
+    An expression based on ``period.start`` or ``period.end`` needs a package that declares
+    its period, since there is no window for it to fall back on otherwise.
+    """
+    match = RELATIVE_DATE.fullmatch(expression)
+    return match is not None and match.group("base") in {"period.start", "period.end"}
+
+
+def split_condition(condition: str) -> tuple[str, str]:
+    """A ``when`` condition split into its comparison prefix and the value compared against."""
+    for operator in COMPARISONS:
+        if condition.startswith(operator):
+            return operator, condition[len(operator):].strip()
+    return "", condition
+
+
+def condition_relative_date(condition: str) -> str | None:
+    """The relative date a ``when`` condition compares against, None when it compares a value."""
+    _, target = split_condition(condition)
+    return target if is_relative_date(target) else None
+
+
+def resolve_relative_date(expression: str, row: Mapping[str, str],
+                          period: PeriodContext | None) -> str | None:
+    """The calendar day a relative date names for this row, as ISO text.
+
+    None when the row cannot answer: an empty base cell, or one an earlier operation left
+    unreadable as a date. The caller then treats the operation as inapplicable to the row,
+    so a defect is never written from a date nobody could compute. Raises ValueError when
+    the expression needs a period bound the run has none for, which is a declaration the
+    package should not have made.
+    """
+    match = RELATIVE_DATE.fullmatch(expression)
+    if match is None:
+        raise ValueError(f"{expression!r} is not a relative date ({RELATIVE_DATE_FORM})")
+    base = match.group("base")
+    if base in PERIOD_BASES:
+        if period is None:
+            raise ValueError(f"{expression} needs the generation period of the run")
+        origin = {"period.start": period.start, "period.end": period.end,
+                  "as_of": period.as_of}[base]
+        if origin is None:
+            raise ValueError(f"{expression} needs a period the package does not declare")
+    else:
+        # A datetime cell carries its day first, and the offset is in days.
+        origin = row.get(_resolve_column(base, row), "")[:10]
+    try:
+        anchor = date.fromisoformat(origin)
+    except ValueError:
+        return None
+    days = int(match.group("days") or 0)
+    try:
+        return (anchor - timedelta(days=days) if match.group("sign") == "-"
+                else anchor + timedelta(days=days)).isoformat()
+    except OverflowError:
+        return None
+
+
+def _condition_target(field: str, condition: str, actual_col: str, row: Mapping[str, str],
+                      period: PeriodContext | None) -> str | None:
+    """What a ``when`` condition compares against, with a relative date resolved for this row.
+
+    None when a relative date cannot be computed, which makes the condition false rather
+    than comparing a cell against an unresolved expression.
+    """
+    operator, target = split_condition(condition)
+    if is_relative_date(target):
+        resolved = resolve_relative_date(target, row, period)
+        return None if resolved is None else f"{operator}{resolved}"
+    return _resolve_condition_value(field, condition, actual_col)
+
+
+def _when_matches(row: Mapping[str, str], operation: Mapping[str, object],
+                  period: PeriodContext | None) -> bool:
+    """Tell whether the ``when`` conditions of an operation hold for this row."""
+    when = cast(dict[str, str], operation.get("when", {}))
+    for field, value in when.items():
+        actual_col = _resolve_column(field, row)
+        target = _condition_target(field, str(value), actual_col, row, period)
+        if target is None or not _match_condition(row.get(actual_col, ""), target):
+            return False
+    return True
+
 
 # Shared by the definition and the Computer package validators: one rule, one place.
 OPERATION_KINDS = frozenset({"set_missing", "replace", "duplicate", "format", "swap",
@@ -646,13 +792,19 @@ def _mutate(row: dict[str, str], operation: Mapping[str, object],
             history: dict[str, list[str]],
             rng: random.Random, locale: str,
             unit_suffixes: Mapping[str, tuple[str, str]] | None,
-            contextual: ContextualValues | None = None) -> dict[str, str]:
+            contextual: ContextualValues | None = None,
+            period: PeriodContext | None = None) -> dict[str, str]:
     orig_column = cast(str, operation["column"])
     column = _resolve_column(orig_column, row)
     before = row[column]
     kind = operation["kind"]
     if kind == "set_missing":
         return {column: ""} if before else {}
+    if kind == "replace" and is_relative_date(operation["value"]):
+        # A date measured from the row or from the run, so the defect survives a period
+        # (period contract 8); a row that cannot answer is left alone.
+        resolved = resolve_relative_date(cast(str, operation["value"]), row, period)
+        return {column: resolved} if resolved is not None and resolved != before else {}
     if kind == "replace":
         value = cast(str, operation["value"])
         if column != orig_column:
@@ -739,28 +891,25 @@ def _match_condition(cell_value: str, condition: str) -> bool:
 def _can_apply(row: dict[str, str], operation: Mapping[str, object], row_index: int,
                probe: random.Random, locale: str,
                unit_suffixes: Mapping[str, tuple[str, str]] | None,
-               contextual: ContextualValues | None = None) -> bool:
+               contextual: ContextualValues | None = None,
+               period: PeriodContext | None = None) -> bool:
     """Tell whether an operation would change this clean row."""
-    when = cast(dict[str, str], operation.get("when", {}))
-    for field, value in when.items():
-        actual_col = _resolve_column(field, row)
-        actual_val = row.get(actual_col, "")
-        target_val = _resolve_condition_value(field, str(value), actual_col)
-        if not _match_condition(actual_val, target_val):
-            return False
+    if not _when_matches(row, operation, period):
+        return False
     kind = operation["kind"]
     if kind == "duplicate_row":
         return row_index > 0
     if kind in {"duplicate", "reuse_value"}:
         col = _resolve_column(cast(str, operation["column"]), row)
         return row_index > 0 and bool(row.get(col))
-    return bool(_mutate(row, operation, {}, probe, locale, unit_suffixes, contextual))
+    return bool(_mutate(row, operation, {}, probe, locale, unit_suffixes, contextual, period))
 
 
 def _choose_rows(clean: Path, delimiter: str, operations: Sequence[Mapping[str, object]],
                  rows: int, selection_rngs: Sequence[random.Random], where: str, locale: str,
                  unit_suffixes: Mapping[str, tuple[str, str]] | None,
                  contextual: ContextualValues | None = None,
+                 period: PeriodContext | None = None,
                  ) -> tuple[dict[int, set[int]], dict[int, int]]:
     """Pick exactly ``count`` rows for every absolute-count operation.
 
@@ -787,7 +936,7 @@ def _choose_rows(clean: Path, delimiter: str, operations: Sequence[Mapping[str, 
                 break
             for i in indexes:
                 if _can_apply(row, operations[i], row_index, probe, locale, unit_suffixes,
-                              contextual):
+                              contextual, period):
                     eligible[i][row_index] = 1
     conflicts = conflict_map(operations)
     exclusive = bytearray(rows)
@@ -867,7 +1016,8 @@ def inject_anomalies(clean: Path, altered: Path, changes: Path, *,
                      on_row: Callable[[int], None] | None = None,
                      on_event: Callable[[AnomalyEvent], None] | None = None,
                      canonical: CanonicalReader | None = None,
-                     contextual: ContextualValues | None = None) -> dict[str, object]:
+                     contextual: ContextualValues | None = None,
+                     period: PeriodContext | None = None) -> dict[str, object]:
     """Write altered CSV and cell log; return requested and actual counts.
 
     Computer unit suffixes are supplied by its output register. An operation
@@ -894,6 +1044,9 @@ def inject_anomalies(clean: Path, altered: Path, changes: Path, *,
     value of the clean cell (``canonical(column, clean value, clean row)``, the clean cell
     itself when not given); it never changes the files. ``contextual`` supplies the ``format``
     values that read the whole row (``CONTEXTUAL_VALUES``); one that is missing fails the run.
+    ``period`` holds the dates a relative anomaly date is measured from (period contract 8),
+    in a ``replace`` value as in a ``when`` condition; an operation whose row cannot answer
+    one is inapplicable to that row, so it is neither selected nor counted as applied.
     A ``reuse_value`` event copies the cell of one of the 1,000 rows before it (its
     ``related_row``): the key of a case that spans two rows.
     """
@@ -922,7 +1075,7 @@ def inject_anomalies(clean: Path, altered: Path, changes: Path, *,
     selection_rngs = [_stream(seed, dataset, key, "anomaly_selection") for key in stream_keys]
     chosen, eligible_population = _choose_rows(
         clean, delimiter, operations, count, selection_rngs,
-        f"{profile_id} on {dataset}", locale, unit_suffixes, contextual)
+        f"{profile_id} on {dataset}", locale, unit_suffixes, contextual, period)
     mutation_rngs = [_stream(seed, dataset, key, "anomaly_value") for key in stream_keys]
     applied: Counter[int] = Counter()
     skipped: Counter[int] = Counter()
@@ -985,16 +1138,7 @@ def inject_anomalies(clean: Path, altered: Path, changes: Path, *,
                     if not selected:
                         continue
                     remaining[index] -= 1
-                when = cast(dict[str, str], operation.get("when", {}))
-                matches_when = True
-                for field, value in when.items():
-                    actual_col = _resolve_column(field, row)
-                    actual_val = row.get(actual_col, "")
-                    target_val = _resolve_condition_value(field, str(value), actual_col)
-                    if not _match_condition(actual_val, target_val):
-                        matches_when = False
-                        break
-                if not matches_when:
+                if not _when_matches(row, operation, period):
                     skipped[index] += 1
                     continue
                 cause = f"{profile_id}.operations[{index}]"
@@ -1025,7 +1169,7 @@ def inject_anomalies(clean: Path, altered: Path, changes: Path, *,
                         cause += f" reused_from_row={related}"
                 else:
                     updates = _mutate(row, operation, history, mutation_rngs[index], locale,
-                                      unit_suffixes, contextual)
+                                      unit_suffixes, contextual, period)
                 if not updates:
                     skipped[index] += 1
                     continue
