@@ -23,13 +23,11 @@ if defined DO_GEN (
   echo == generate en
   "%PY%" -m tabalyst generate --example computer --rows 100000 --seed 42 --locales en -d "%DEMO_DIR%\computers-100k.en" --force
   "%PY%" -m tabalyst generate --example computer --rows 100000 --seed 42 --locales en --anomaly-profile dirty_realistic -d "%DEMO_DIR%\computers-100k.en.dr" --force
-  del "%DEMO_DIR%\computers-100k.en.dr\computers-en.csv"
 
   echo.
   echo == generate fr
   "%PY%" -m tabalyst generate --example computer --rows 100000 --seed 42 --locales fr -d "%DEMO_DIR%\computers-100k.fr" --force
   "%PY%" -m tabalyst generate --example computer --rows 100000 --seed 42 --locales fr --anomaly-profile dirty_realistic -d "%DEMO_DIR%\computers-100k.fr.dr" --force
-  del "%DEMO_DIR%\computers-100k.fr.dr\computers-fr.csv"
 )
 
 if defined DO_REP (

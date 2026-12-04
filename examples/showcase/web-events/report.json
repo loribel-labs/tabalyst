@@ -27,17 +27,17 @@
   },
   "status": "partial",
   "run": {
-    "started_at": "2026-11-28T23:15:33.007984Z",
-    "duration_seconds": 0.064972,
+    "started_at": "2026-12-03T23:39:59.376015Z",
+    "duration_seconds": 0.056546,
     "timings": {
-      "reading": 0.007657,
-      "analysis": 0.008654,
-      "finalize": 0.042187,
-      "derived": 0.005931,
-      "other": 0.000543
+      "reading": 0.006126,
+      "analysis": 0.007708,
+      "finalize": 0.036633,
+      "derived": 0.005673,
+      "other": 0.000406
     },
     "workers": 1,
-    "peak_memory_bytes": 79605760
+    "peak_memory_bytes": 80592896
   },
   "source": {
     "format": "jsonl",
@@ -15526,7 +15526,7 @@
   },
   "analyses": {
     "mode": "auto",
-    "outcome": "ran",
+    "outcome": "reused",
     "deep": {
       "format": "tabalyst.scan.deep",
       "format_version": "0.2.0",
@@ -18580,21 +18580,21 @@
         ]
       },
       "run": {
-        "started_at": "2026-11-28T23:15:33.127340Z",
-        "duration_seconds": 0.021527,
+        "started_at": "2026-12-03T23:45:11.591954Z",
+        "duration_seconds": 0.000142,
         "timings": {
-          "reading": 0.005552,
-          "analysis": 0.008614,
-          "other": 0.007361
+          "reading": 0.0,
+          "analysis": 0.0,
+          "other": 0.000142
         },
         "workers": 1,
-        "peak_memory_bytes": 85676032,
-        "source_read": true,
-        "source_verified": true,
-        "records_read": 300,
-        "cells_read": 876,
-        "executed": 11,
-        "reused": 0,
+        "peak_memory_bytes": 85090304,
+        "source_read": false,
+        "source_verified": false,
+        "records_read": 0,
+        "cells_read": 0,
+        "executed": 0,
+        "reused": 11,
         "skipped": 0
       },
       "analyses": [
@@ -23074,12 +23074,12 @@
     }
   },
   "report": {
-    "generated_at": "2026-11-28T23:15:33.457454Z",
+    "generated_at": "2026-12-03T23:45:11.845264Z",
     "generator": {
       "name": "tabalyst",
       "version": "0.8.3"
     },
-    "processing_seconds": 0.5027,
+    "processing_seconds": 0.3448,
     "config": {
       "string_analysis": {
         "length_distribution_max_length": 50,

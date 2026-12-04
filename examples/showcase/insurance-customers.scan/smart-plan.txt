@@ -1,4 +1,4 @@
-Plan for insurance-customers-100k.csv (plan 90a4056e3ebe, planner 1).
+Plan for insurance-customers-100k.csv (plan b4a7512438cb, planner 1).
 410 candidates: 48 selected, 125 already answered by the scan, 237 left out.
 
 Selected:
@@ -258,7 +258,7 @@ Not applicable:
   1 x too few distinct values to infer patterns
 
 A second reading of the source is needed (3,400,000 cells, CPU low). Memory: 28.3 MiB to 111.9 MiB, about 56.7 MiB.
-Estimated time: 3 s to 11 s (a guide from the first pass, not a promise).
+Estimated time: 2 s to 8 s (a guide from the first pass, not a promise).
 Running it would not ask for a confirmation.
 
 Smart sample plan for insurance-customers-100k.csv (dataset rows, 100,000 rows)
