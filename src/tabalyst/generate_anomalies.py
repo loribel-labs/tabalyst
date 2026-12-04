@@ -16,6 +16,7 @@ import unicodedata
 from collections import Counter, deque
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
+from dataclasses import field as dataclass_field
 from datetime import date, timedelta
 from decimal import Decimal
 from itertools import compress
@@ -64,6 +65,9 @@ RELATIVE_DATE = re.compile(
 RELATIVE_DATE_FORM = "@<base>, @<base>+<n>d or @<base>-<n>d"
 # The bases that come from the run rather than from the row (period contract 8).
 PERIOD_BASES = frozenset({"period.start", "period.end", "as_of"})
+# A base that names a dated regime of the package, ``@regime.schema_v2``: the start of that
+# period of its rules conventions, where the run places it (period contract 6.1 and 8).
+REGIME_PREFIX = "regime."
 # The comparison prefixes of a ``when`` condition, longest first so ">=" wins over ">".
 COMPARISONS = (">=", "<=", "!=", ">", "<")
 
@@ -75,12 +79,14 @@ class PeriodContext:
     ``as_of`` is the reference date of the run, always known. ``start`` and ``end`` are the
     bounds of the requested period, or the native window of the package when no period was
     asked for; they are None for a package that declares neither, where an expression based
-    on them fails the run instead of resolving to something invented.
+    on them fails the run instead of resolving to something invented. ``regimes`` maps the
+    name of each dated regime of the package to the day it starts on in this run.
     """
 
     as_of: str
     start: str | None = None
     end: str | None = None
+    regimes: Mapping[str, str] = dataclass_field(default_factory=dict)
 
 
 def is_relative_date(value: object) -> bool:
@@ -98,9 +104,9 @@ def relative_date_error(expression: str) -> str | None:
     if match is None:
         return f"{expression!r} is not a relative date ({RELATIVE_DATE_FORM})"
     base = match.group("base")
-    if "." in base and base not in PERIOD_BASES:
+    if "." in base and base not in PERIOD_BASES and not base.startswith(REGIME_PREFIX):
         return (f"unknown relative date base {base!r}; the bases of the run are "
-                f"{', '.join(sorted(PERIOD_BASES))}")
+                f"{', '.join(sorted(PERIOD_BASES))} and {REGIME_PREFIX}<name>")
     return None
 
 
@@ -110,7 +116,18 @@ def relative_date_base(expression: str) -> str | None:
     if match is None:
         return None
     base = match.group("base")
-    return None if base in PERIOD_BASES else base
+    return None if base in PERIOD_BASES or base.startswith(REGIME_PREFIX) else base
+
+
+def relative_date_regime(expression: str) -> str | None:
+    """The dated regime a relative date is measured from, None for any other base.
+
+    The caller checks the name against the regimes its package declares.
+    """
+    match = RELATIVE_DATE.fullmatch(expression)
+    if match is None or not match.group("base").startswith(REGIME_PREFIX):
+        return None
+    return match.group("base")[len(REGIME_PREFIX):]
 
 
 def relative_date_needs_period(expression: str) -> bool:
@@ -151,7 +168,14 @@ def resolve_relative_date(expression: str, row: Mapping[str, str],
     if match is None:
         raise ValueError(f"{expression!r} is not a relative date ({RELATIVE_DATE_FORM})")
     base = match.group("base")
-    if base in PERIOD_BASES:
+    origin: str | None
+    if base.startswith(REGIME_PREFIX):
+        name = base[len(REGIME_PREFIX):]
+        regime = None if period is None else period.regimes.get(name)
+        if regime is None:
+            raise ValueError(f"{expression} needs a regime {name!r} the package does not declare")
+        origin = regime
+    elif base in PERIOD_BASES:
         if period is None:
             raise ValueError(f"{expression} needs the generation period of the run")
         origin = {"period.start": period.start, "period.end": period.end,
@@ -188,13 +212,27 @@ def _condition_target(field: str, condition: str, actual_col: str, row: Mapping[
 
 
 def _when_matches(row: Mapping[str, str], operation: Mapping[str, object],
-                  period: PeriodContext | None) -> bool:
-    """Tell whether the ``when`` conditions of an operation hold for this row."""
+                  period: PeriodContext | None,
+                  canonical: CanonicalReader | None = None) -> bool:
+    """Tell whether the ``when`` conditions of an operation hold for this row.
+
+    A relative date names a day, so with ``canonical`` the cell it is compared with is read
+    as one in the convention of its row (a Quebec ``05-10-2026``), not compared as text. A
+    cell that does not read as a date in that convention makes the condition false.
+    """
     when = cast(dict[str, str], operation.get("when", {}))
     for field, value in when.items():
         actual_col = _resolve_column(field, row)
         target = _condition_target(field, str(value), actual_col, row, period)
-        if target is None or not _match_condition(row.get(actual_col, ""), target):
+        if target is None:
+            return False
+        cell = row.get(actual_col, "")
+        if canonical is not None and cell and condition_relative_date(str(value)) is not None:
+            try:
+                cell = canonical(actual_col, cell, row)
+            except ValueError:
+                return False
+        if not _match_condition(cell, target):
             return False
     return True
 
@@ -892,9 +930,10 @@ def _can_apply(row: dict[str, str], operation: Mapping[str, object], row_index: 
                probe: random.Random, locale: str,
                unit_suffixes: Mapping[str, tuple[str, str]] | None,
                contextual: ContextualValues | None = None,
-               period: PeriodContext | None = None) -> bool:
+               period: PeriodContext | None = None,
+               canonical: CanonicalReader | None = None) -> bool:
     """Tell whether an operation would change this clean row."""
-    if not _when_matches(row, operation, period):
+    if not _when_matches(row, operation, period, canonical):
         return False
     kind = operation["kind"]
     if kind == "duplicate_row":
@@ -910,6 +949,7 @@ def _choose_rows(clean: Path, delimiter: str, operations: Sequence[Mapping[str, 
                  unit_suffixes: Mapping[str, tuple[str, str]] | None,
                  contextual: ContextualValues | None = None,
                  period: PeriodContext | None = None,
+                 canonical: CanonicalReader | None = None,
                  ) -> tuple[dict[int, set[int]], dict[int, int]]:
     """Pick exactly ``count`` rows for every absolute-count operation.
 
@@ -936,7 +976,7 @@ def _choose_rows(clean: Path, delimiter: str, operations: Sequence[Mapping[str, 
                 break
             for i in indexes:
                 if _can_apply(row, operations[i], row_index, probe, locale, unit_suffixes,
-                              contextual, period):
+                              contextual, period, canonical):
                     eligible[i][row_index] = 1
     conflicts = conflict_map(operations)
     exclusive = bytearray(rows)
@@ -1042,7 +1082,8 @@ def inject_anomalies(clean: Path, altered: Path, changes: Path, *,
     ``on_row`` receives the number of rows written, about 200 times per file and at the end.
     ``on_event`` receives one ``AnomalyEvent`` per line of the journal, with the canonical
     value of the clean cell (``canonical(column, clean value, clean row)``, the clean cell
-    itself when not given); it never changes the files. ``contextual`` supplies the ``format``
+    itself when not given); it never changes the files. It also reads, in the convention of
+    its row, a cell a ``when`` condition compares with a relative date. ``contextual`` supplies the ``format``
     values that read the whole row (``CONTEXTUAL_VALUES``); one that is missing fails the run.
     ``period`` holds the dates a relative anomaly date is measured from (period contract 8),
     in a ``replace`` value as in a ``when`` condition; an operation whose row cannot answer
@@ -1075,7 +1116,7 @@ def inject_anomalies(clean: Path, altered: Path, changes: Path, *,
     selection_rngs = [_stream(seed, dataset, key, "anomaly_selection") for key in stream_keys]
     chosen, eligible_population = _choose_rows(
         clean, delimiter, operations, count, selection_rngs,
-        f"{profile_id} on {dataset}", locale, unit_suffixes, contextual, period)
+        f"{profile_id} on {dataset}", locale, unit_suffixes, contextual, period, canonical)
     mutation_rngs = [_stream(seed, dataset, key, "anomaly_value") for key in stream_keys]
     applied: Counter[int] = Counter()
     skipped: Counter[int] = Counter()
@@ -1138,7 +1179,7 @@ def inject_anomalies(clean: Path, altered: Path, changes: Path, *,
                     if not selected:
                         continue
                     remaining[index] -= 1
-                if not _when_matches(row, operation, period):
+                if not _when_matches(row, operation, period, canonical):
                     skipped[index] += 1
                     continue
                 cause = f"{profile_id}.operations[{index}]"

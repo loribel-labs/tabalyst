@@ -1323,7 +1323,7 @@ anomaly_profiles:
     - kind: set_missing
       column: code_postal
       count: 100
-      when: {date_creation: ">=2024-01-01"}
+      when: {date_creation: ">=@regime.schema_v2"}
       scenario_id: MM_MAR_PERIOD
       missing_mechanism: mar
       missing_reason: unreported
@@ -1620,7 +1620,7 @@ anomaly_profiles:
       column: canal_acquisition
       value: web
       count: 100
-      when: {date_creation: ">=2024-01-01"}
+      when: {date_creation: ">=@regime.schema_v2"}
       can_overlap: true
       scenario_id: ML13_DRIFT
       category: contextual_invalid
@@ -1632,7 +1632,7 @@ anomaly_profiles:
       column: produit_code
       value: VOY_MULTI
       count: 25
-      when: {type_contrat: "voyage", date_creation: ">=2024-01-01"}
+      when: {type_contrat: "voyage", date_creation: ">=@regime.schema_v2"}
       can_overlap: true
       scenario_id: ML14_UNSEEN
       category: valid_atypical
@@ -1853,7 +1853,7 @@ anomaly_profiles:
       column: canal_acquisition
       value: web
       count: 100
-      when: {date_creation: ">=2024-01-01"}
+      when: {date_creation: ">=@regime.schema_v2"}
       can_overlap: true
       conflicts_with: [ML04_PHANTOM, ML05_HARD_CASES, ML08_DELAYED]
       scenario_id: ML13_DRIFT
@@ -1866,7 +1866,7 @@ anomaly_profiles:
       column: produit_code
       value: VOY_MULTI
       count: 25
-      when: {type_contrat: "voyage", date_creation: ">=2024-01-01"}
+      when: {type_contrat: "voyage", date_creation: ">=@regime.schema_v2"}
       can_overlap: true
       scenario_id: ML14_UNSEEN
       category: valid_atypical

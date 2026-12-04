@@ -31,6 +31,7 @@ from tabalyst.generate_anomalies import (
     relative_date_base,
     relative_date_error,
     relative_date_needs_period,
+    relative_date_regime,
 )
 from tabalyst.generate_rules import RuleCatalogue
 from tabalyst.generate_scenarios import (
@@ -1040,6 +1041,16 @@ def validate_generate_mapping(root: Any, source: Path, *, scenarios: bool = Fals
                           f"PACKAGE_PERIOD: profile {name}: operations[{position}]: "
                           f"{expression} is measured from the period, so the package must "
                           "declare its period block")
+                regime = relative_date_regime(expression)
+                declared = {} if rules is None else rules.conventions.periods
+                if regime is not None and (regime not in declared
+                                           or declared[regime].start is None):
+                    # A regime is the start of a named period of the rules conventions,
+                    # which the run places (period contract 6.1).
+                    _fail(source, operation,
+                          f"PACKAGE_PERIOD: profile {name}: operations[{position}]: "
+                          f"{expression} names no regime with a start in the rules "
+                          f"conventions ({', '.join(sorted(declared)) or 'none declared'})")
             contextual = CONTEXTUAL_VALUES if "scenario_id" in operation else frozenset()
             if operation["kind"] == "format" and value not in {
                     *FORMAT_VALUES, "unit_gb", *contextual}:

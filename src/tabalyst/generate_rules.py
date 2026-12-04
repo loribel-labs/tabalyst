@@ -15,7 +15,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from datetime import date, datetime
 from decimal import Decimal, InvalidOperation
-from typing import Annotated, Final, Literal
+from typing import Annotated, Final, Literal, Protocol
 
 from pydantic import (
     BaseModel,
@@ -26,6 +26,11 @@ from pydantic import (
     model_validator,
 )
 
+from tabalyst.generate_anomalies import (
+    PeriodContext,
+    is_relative_date,
+    resolve_relative_date,
+)
 from tabalyst.generate_scenarios import DETECTION_FAMILIES
 
 RULES_FORMAT: Final = "tabalyst.generate.rules"
@@ -43,6 +48,9 @@ Category = Literal["format_variant", "format_invalid", "semantic_invalid",
 Severity = Literal["info", "minor", "major", "critical"]
 _PLAIN_DECIMAL = re.compile(r"[+-]?\d+(?:\.\d+)?")
 _ISO_DATE = "%Y-%m-%d"
+# The one relative form a constant takes (period contract 8): a day measured from the
+# reference date, which a rule of age follows rather than a date written once.
+_AS_OF_RELATIVE = re.compile(r"@as_of(?:[+-]\d{1,6}d)?\Z")
 
 
 class _Model(BaseModel):
@@ -50,9 +58,29 @@ class _Model(BaseModel):
 
 
 class Constant(_Model):
-    """A constant operand, written as text and read with the type of its comparison."""
+    """A constant operand, written as text and read with the type of its comparison.
+
+    In a comparison read ``as: date``, a date measured from the reference date is written
+    ``@as_of-6574d`` (period contract 8): the rule then follows the day the data is
+    observed. A run writes it as the day it names in its ``rules.json``, so a reader of
+    that file meets only ISO dates. In any other comparison ``@`` is plain text.
+    """
 
     value: str
+
+
+def _relative_constants(operands: Sequence[object], kind: ValueType) -> None:
+    """Refuse a relative constant of a date comparison that is not measured from as_of.
+
+    Only a date comparison reads a constant as a relative date, so a text such as ``@none``
+    compared as text stays the literal it is.
+    """
+    for operand in operands:
+        if (kind == "date" and isinstance(operand, Constant)
+                and is_relative_date(operand.value)
+                and not _AS_OF_RELATIVE.fullmatch(operand.value)):
+            raise ValueError("a relative constant is measured from the reference date: "
+                             "@as_of, @as_of+<n>d or @as_of-<n>d")
 
 
 class Parameter(_Model):
@@ -73,6 +101,11 @@ class Compare(_Model):
     right: Operand
     as_: ValueType = Field("text", alias="as")
 
+    @model_validator(mode="after")
+    def _relative(self) -> Compare:
+        _relative_constants((self.left, self.right), self.as_)
+        return self
+
 
 class Between(_Model):
     """``low <= column <= high`` read as ``as``."""
@@ -82,6 +115,11 @@ class Between(_Model):
     low: Operand
     high: Operand
     as_: ValueType = Field("text", alias="as")
+
+    @model_validator(mode="after")
+    def _relative(self) -> Between:
+        _relative_constants((self.low, self.high), self.as_)
+        return self
 
 
 class Membership(_Model):
@@ -309,11 +347,15 @@ class RuleContext:
         self.conventions = conventions
         self.as_of_date = as_of_date
 
-    def _operand(self, operand: Operand, row: Mapping[str, str]) -> tuple[str, bool]:
+    def _operand(self, operand: Operand, row: Mapping[str, str],
+                 kind: ValueType) -> tuple[str, bool]:
         """Return the text of an operand and whether it is a cell (read in the row's format)."""
         if isinstance(operand, str):
             return row.get(operand, ""), True
         if isinstance(operand, Constant):
+            if kind == "date" and is_relative_date(operand.value):
+                day = resolve_relative_date(operand.value, row, PeriodContext(self.as_of_date))
+                return day or "", False
             return operand.value, False
         return self.as_of_date, False
 
@@ -324,7 +366,7 @@ class RuleContext:
         A date cell is read with the format of its row's branch and must be written exactly
         that way (``2026-1-5`` is not ``2026-01-05``); a constant date is ISO 8601.
         """
-        text, cell = self._operand(operand, row)
+        text, cell = self._operand(operand, row, kind)
         if not text:
             return None
         if kind == "text":
@@ -484,6 +526,65 @@ class RuleEvaluator:
         return found
 
 
+class RegimePlacement(Protocol):
+    """Where the dated regimes of a package fall in one run (period contract 6.1)."""
+
+    def day(self, native: date) -> date:
+        """The day a regime written to start on ``native`` starts on."""
+        ...
+
+    def last_day(self, native: date) -> date:
+        """The day a regime written to end on ``native`` ends on."""
+        ...
+
+
+def _resolve_constant(operand: object, as_of_date: str) -> object:
+    """A dumped operand of a date comparison, written as the day it names if relative."""
+    if isinstance(operand, dict) and set(operand) == {"value"}:
+        value = operand["value"]
+        if isinstance(value, str) and is_relative_date(value):
+            return {"value": resolve_relative_date(value, {}, PeriodContext(as_of_date))}
+    return operand
+
+
+def _resolve_constants(node: object, as_of_date: str) -> object:
+    """A dumped expression with every relative constant written as the day it names.
+
+    Only the operands of a comparison read ``as: date`` are relative (``Constant``).
+    """
+    if isinstance(node, dict):
+        if node.get("as") == "date":
+            node = {key: _resolve_constant(item, as_of_date) for key, item in node.items()}
+        return {key: _resolve_constants(item, as_of_date) for key, item in node.items()}
+    if isinstance(node, list):
+        return [_resolve_constants(item, as_of_date) for item in node]
+    return node
+
+
+def place_catalogue(catalogue: RuleCatalogue, calendar: RegimePlacement,
+                    as_of_date: str) -> RuleCatalogue:
+    """The catalogue of one run: its regimes placed by ``calendar``, its relative dates resolved.
+
+    The named periods of the conventions and the ``valid_from`` and ``valid_until`` of the
+    rules move with the regimes of the generator, so the clean file still satisfies every
+    rule under a period. A run writes this catalogue to ``rules.json``, so a reader checks
+    the files against the days they were generated with, and only ISO dates.
+    """
+    def start(day: str | None) -> str | None:
+        return None if day is None else calendar.day(date.fromisoformat(day)).isoformat()
+
+    def end(day: str | None) -> str | None:
+        return None if day is None else calendar.last_day(date.fromisoformat(day)).isoformat()
+
+    document = catalogue.model_dump(by_alias=True)
+    for period in document["conventions"]["periods"].values():
+        period["start"], period["end"] = start(period["start"]), end(period["end"])
+    for rule in document["rules"]:
+        rule["valid_from"], rule["valid_until"] = start(rule["valid_from"]), end(rule["valid_until"])
+    document["rules"] = _resolve_constants(document["rules"], as_of_date)
+    return RuleCatalogue.model_validate(document)
+
+
 def parse_catalogue(document: object) -> RuleCatalogue:
     """Validate the rules catalogue of a package.
 
@@ -493,6 +594,10 @@ def parse_catalogue(document: object) -> RuleCatalogue:
     try:
         return RuleCatalogue.model_validate(document)
     except ValidationError as exc:
-        first = exc.errors()[0]
+        errors = exc.errors()
+        # An expression is one of several models, so a comparison with a malformed relative
+        # constant also fails all the others; its own reason is the one worth reporting.
+        first = next((error for error in errors if "relative constant" in error["msg"]),
+                     errors[0])
         where = ".".join(str(part) for part in first["loc"]) or "catalogue"
         raise ValueError(f"{where}: {first['msg']}") from exc

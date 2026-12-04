@@ -61,6 +61,14 @@ BIRTH_FLOOR = date(1940, 1, 1)
 ADULT_DAYS = 18 * 365 + 5
 # The column the Insurance engine places in a generation period (period contract 4, 6.1).
 PERIOD_ANCHOR = "date_debut"
+# The dated regimes of the company, written as days of the native window: the Ontario
+# migration to the core system, schema v2.0 (and the VOY_MULTI launch), the modern
+# tariff schedule and schema v2.1. rules.yaml repeats them in conventions.periods, and a
+# run moves them all through one RegimeCalendar (period contract 6.1).
+ONTARIO_MIGRATION = date(2023, 6, 1)
+SCHEMA_V2 = date(2024, 1, 1)
+MODERN_TARIFF = date(2025, 1, 1)
+SCHEMA_V21 = date(2025, 7, 1)
 # A claim older than a year is settled; one under a month is still being handled.
 SETTLED_CLAIM_DAYS = 365
 FRESH_CLAIM_DAYS = 30
@@ -126,6 +134,54 @@ class UnderwritingWindow:
                 f"{earliest.isoformat()} at least")
         return cls(birth_last=birth_last, start_first=first, trip_first=first,
                    start_last=last)
+
+
+@dataclass(frozen=True)
+class RegimeCalendar:
+    """Where the dated regimes of the package fall in one run (period contract 6.1).
+
+    The regimes are written as days of the native window of ``date_debut``. Without a
+    period they stay where they are written. With one, the native window is projected onto
+    the days a contract can start in, ``[start_date, min(end_date, as_of_date)]``, so each
+    regime keeps its place in the history of the contracts and every regime is present
+    whatever the length of the period; on a short period each lasts proportionally less.
+    A projection rounds to the nearest day, so two native days can land on the same one.
+    """
+
+    # (native first, native last, run first, run last); None is the identity.
+    projection: tuple[date, date, date, date] | None = None
+
+    @classmethod
+    def for_run(cls, native: tuple[str, str] | None, period: tuple[str, str] | None,
+                as_of: date) -> RegimeCalendar:
+        """The calendar of one run: the identity without a period or a native window."""
+        if period is None or native is None:
+            return cls()
+        native_first, native_last = (date.fromisoformat(day) for day in native)
+        first = date.fromisoformat(period[0])
+        last = max(first, min(date.fromisoformat(period[1]), as_of))
+        return cls((native_first, native_last, first, last))
+
+    def day(self, native: date) -> date:
+        """The day of this run a regime written for ``native`` starts on."""
+        if self.projection is None:
+            return native
+        native_first, native_last, first, last = self.projection
+        span = (native_last - native_first).days
+        if span <= 0:
+            return first
+        offset = (native - native_first).days * (last - first).days
+        # Integer rounding to the nearest day, so the projection is the same on any machine.
+        return first + timedelta(days=(2 * offset + span) // (2 * span))
+
+    def last_day(self, native: date) -> date:
+        """The day of this run a regime that ends on ``native`` (inclusive) ends on.
+
+        It is the eve of the day the next regime starts, so a regime that ends and the one
+        that follows it never overlap and never leave a gap, even where the projection
+        lands two native days on the same one.
+        """
+        return self.day(native + timedelta(days=1)) - timedelta(days=1)
 
 
 def _pick(rng: random.Random, rows: list[dict[str, str]]) -> dict[str, str]:
@@ -868,12 +924,15 @@ def extend_tranche_b_row(row: Mapping[str, str],
 
 def extend_tranche_c_row(row: Mapping[str, str], branch: str,
                          streams: Mapping[str, random.Random],
-                         as_of_date: str) -> dict[str, str]:
+                         as_of_date: str,
+                         calendar: RegimeCalendar | None = None) -> dict[str, str]:
     """Extend an Insurance row with the 3 columns of tranche C (contract 7, lot 12).
 
     Each column draws exclusively from its dedicated stream in ``streams``, so draws remain
-    deterministic and independent of other columns.
+    deterministic and independent of other columns. ``calendar`` places the schema
+    versions and the Ontario migration; None keeps them where they are written.
     """
+    calendar = calendar or RegimeCalendar()
     if branch not in BRANCHES:
         raise ConfigurationError(f"unknown Insurance branch {branch!r}")
     date_format = BRANCHES[branch][2]
@@ -886,9 +945,9 @@ def extend_tranche_c_row(row: Mapping[str, str], branch: str,
     creation_str = row.get("date_creation", "")
     if creation_str:
         creation_date = _parse_branch_date(creation_str, date_format)
-        if creation_date < date(2024, 1, 1):
+        if creation_date < calendar.day(SCHEMA_V2):
             ver = "v1.0"
-        elif creation_date < date(2025, 7, 1):
+        elif creation_date < calendar.day(SCHEMA_V21):
             ver = "v2.0"
         else:
             ver = "v2.1"
@@ -903,7 +962,8 @@ def extend_tranche_c_row(row: Mapping[str, str], branch: str,
     else:  # ontario
         if creation_str:
             creation_date = _parse_branch_date(creation_str, date_format)
-            src = "SYS_ON_LEGACY" if creation_date < date(2023, 6, 1) else "SYS_ON_CORE"
+            src = ("SYS_ON_LEGACY" if creation_date < calendar.day(ONTARIO_MIGRATION)
+                   else "SYS_ON_CORE")
         else:
             src = "SYS_ON_CORE"
 

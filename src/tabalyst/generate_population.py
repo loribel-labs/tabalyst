@@ -33,12 +33,16 @@ from tabalyst.generate_insurance import (
     DEDUCTIBLES,
     FRESH_CLAIM_DAYS,
     MONTHLY_METHODS,
+    ONTARIO_MIGRATION,
     PAYMENT_STATUSES,
     PRODUCT_CODES,
     REIMBURSEMENT_RATES,
+    SCHEMA_V2,
+    SCHEMA_V21,
     SETTLED_CLAIM_DAYS,
     TRIP_DAYS,
     InsuranceReferences,
+    RegimeCalendar,
     UnderwritingWindow,
     _age,
     _claim_amount,
@@ -498,7 +502,8 @@ class PopulationModel:
 
     ``period`` is the generation period of the run: every contract, renewals included,
     starts inside it (cohort semantics, period contract 6.1). None keeps the windows
-    relative to the reference date.
+    relative to the reference date. ``calendar`` places the dated regimes (VOY_MULTI
+    launch, schema versions, Ontario migration); None keeps them where they are written.
     """
 
     def __init__(
@@ -513,6 +518,7 @@ class PopulationModel:
         row_order: str = "default",
         locale: str = "en",
         period: tuple[str, str] | None = None,
+        calendar: RegimeCalendar | None = None,
     ) -> None:
         if row_order not in ROW_ORDERS:
             from tabalyst.errors import ConfigurationError
@@ -527,6 +533,7 @@ class PopulationModel:
         self.as_of_date_str = as_of_date
         self.as_of = date.fromisoformat(as_of_date)
         self.window = UnderwritingWindow.for_run(self.as_of, period)
+        self.calendar = calendar or RegimeCalendar()
         self.target_branch = branch
         self.m22_cases = m22_cases
         self.row_order = row_order
@@ -812,8 +819,8 @@ class PopulationModel:
                     franchise = f"{Decimal(ded_val):.2f}"
 
                     prd_opts, prd_weights = PRODUCT_CODES.get(product_id, (["STD"], [1]))
-                    # E18: Unseen category - VOY_MULTI was introduced only on 2024-01-01
-                    if creation_date < date(2024, 1, 1) and "VOY_MULTI" in prd_opts:
+                    # E18: Unseen category - VOY_MULTI was introduced with schema v2.0
+                    if creation_date < self.calendar.day(SCHEMA_V2) and "VOY_MULTI" in prd_opts:
                         valid_pairs = [(c, w) for c, w in zip(prd_opts, prd_weights) if c != "VOY_MULTI"]
                         prd_opts_eff = [p[0] for p in valid_pairs]
                         prd_weights_eff = [p[1] for p in valid_pairs]
@@ -1076,9 +1083,9 @@ class PopulationModel:
 
         if output_profile == "complete":
             creation_d = contract.date_creation
-            if creation_d < date(2024, 1, 1):
+            if creation_d < self.calendar.day(SCHEMA_V2):
                 ver = "v1.0"
-            elif creation_d < date(2025, 7, 1):
+            elif creation_d < self.calendar.day(SCHEMA_V21):
                 ver = "v2.0"
             else:
                 ver = "v2.1"
@@ -1088,7 +1095,8 @@ class PopulationModel:
             elif contract.filiale == "quebec":
                 src = "SYS_QC"
             else:
-                src = "SYS_ON_LEGACY" if creation_d < date(2023, 6, 1) else "SYS_ON_CORE"
+                src = ("SYS_ON_LEGACY" if creation_d < self.calendar.day(ONTARIO_MIGRATION)
+                       else "SYS_ON_CORE")
 
             row.update({
                 "taux_remboursement": contract.taux_remboursement,

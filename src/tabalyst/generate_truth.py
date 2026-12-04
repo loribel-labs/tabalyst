@@ -22,6 +22,7 @@ from typing import Annotated, Any, Final, Literal, cast
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 from tabalyst.generate_anomalies import AnomalyEvent
+from tabalyst.generate_insurance import RegimeCalendar
 from tabalyst.generate_ml import (
     LatentDocument,
     LatentMetrics,
@@ -305,13 +306,16 @@ def build_truth(clean: Path, altered: Path, events: Sequence[AnomalyEvent],
                 summary: Mapping[str, object], *, dataset: str,
                 profile: Mapping[str, object], rules: Sequence[Rule],
                 conventions: Conventions, as_of_date: str, delimiter: str,
-                canonical: CanonicalReader, seed: int = 0) -> TruthResult:
+                canonical: CanonicalReader, seed: int = 0,
+                calendar: RegimeCalendar | None = None) -> TruthResult:
     """Read the clean and altered files together once and return their truth.
 
     The clean file must satisfy every rule of the profile (ADR 2026-11-11, contract 5.3):
     a violation there is a fault of the generator and raises ValueError naming the rule and
     the row. Raises ValueError as well when the recount disagrees with ``summary`` or a cell
     differs from the clean file without an event: the truth always describes the files.
+    ``rules`` and ``conventions`` are those of the run, their regimes already placed by
+    ``calendar``, which the temporal partitions of an ML profile follow too.
     """
     operations = cast(list[dict[str, object]], profile["operations"])
     profile_id = cast(str, profile["id"])
@@ -405,11 +409,11 @@ def build_truth(clean: Path, altered: Path, events: Sequence[AnomalyEvent],
         is_ext_ml = is_extended_ml_profile(profile, operations)
         ml_labels_tuple, ml_fraud = build_ml_labels(
             clean_collected, altered_collected, events, profile,
-            seed=seed, as_of_date=as_of_date, dataset=dataset,
+            seed=seed, as_of_date=as_of_date, dataset=dataset, calendar=calendar,
         )
         splits_tuple, splits_metrics = build_splits(
             clean_collected, altered_collected, ml_labels_tuple, profile,
-            seed=seed, dataset=dataset, as_of_date=as_of_date,
+            seed=seed, dataset=dataset, as_of_date=as_of_date, calendar=calendar,
         )
         latent_tuple, latent_metrics = build_latent(
             clean_collected, altered_collected, ml_labels_tuple, profile,

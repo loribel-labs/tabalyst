@@ -32,7 +32,18 @@ from typer.testing import CliRunner
 
 from tabalyst.cli.app import app
 from tabalyst.errors import ConfigurationError
-from tabalyst.generate_insurance import BRANCHES
+from tabalyst.generate_insurance import (
+    BRANCHES,
+    MODERN_TARIFF,
+    SCHEMA_V2,
+    RegimeCalendar,
+)
+from tabalyst.generate_rules import (
+    Constant,
+    RuleContext,
+    parse_catalogue,
+    place_catalogue,
+)
 from tabalyst.generate_service import (
     ComputerPlan,
     build_generate_plan,
@@ -1060,6 +1071,228 @@ def test_the_insurance_rule_breaks_still_violate_their_rules(
         assert not _adult_on(_insurance_date(row, "birth_date"), upper)
 
 
+# --- Lot 4b: the dated regimes of Insurance --------------------------------------------
+
+# Contract 6.1: the native window of date_debut, which the regimes are written in.
+INSURANCE_NATIVE = ("2016-09-18", "2026-09-15")
+# The min_rows of the scenario and ML profiles of Insurance.
+INSURANCE_SCENARIO_ROWS = 10000
+INSURANCE_PACKAGE = Path(str(files("tabalyst") / "generate_examples" / "insurance"))
+
+
+def _insurance_regimes(rows: list[dict[str, str]]) -> dict[str, tuple[date, date]]:
+    """The first and last creation day of each schema version of the combined file."""
+    days: dict[str, list[date]] = {}
+    for row in rows:
+        days.setdefault(row["source_version"], []).append(_insurance_date(row, "creation_date"))
+    return {version: (min(found), max(found)) for version, found in days.items()}
+
+
+def _assert_insurance_period(rows: list[dict[str, str]], start: str, end: str) -> None:
+    lower, upper = date.fromisoformat(start), date.fromisoformat(end)
+    assert rows
+    assert all(lower <= _insurance_date(row, "start_date") <= upper for row in rows)
+
+
+def _insurance_date_fr(row: dict[str, str], column: str) -> date:
+    """Read a date of the French combined file in the convention of its row's branch."""
+    return datetime.strptime(row[column], BRANCHES[row["filiale"]][2]).date()  # noqa: DTZ007
+
+
+def _insurance_fr(out: Path, start: str, end: str) -> list[dict[str, str]]:
+    """The rows of a French combined file, once their contracts are checked to be in the period.
+
+    The rules of the package name the French columns, so only a French file is checked
+    against them and only there do the truth and the temporal partitions read the dates.
+    """
+    rows = _rows(out / INSURANCE_ALL_BRANCHES)
+    lower, upper = date.fromisoformat(start), date.fromisoformat(end)
+    assert rows
+    assert all(lower <= _insurance_date_fr(row, "date_debut") <= upper for row in rows)
+    return rows
+
+
+@contract("4")
+@pytest.mark.parametrize("profile", ["complete", "flattened-complete"])
+@pytest.mark.parametrize(("start", "end"), [INSURANCE_PERIODS[0], INSURANCE_PERIODS[2]])
+def test_every_insurance_regime_is_present_on_a_period(
+    profile: str, start: str, end: str, tmp_path: Path,
+) -> None:
+    """Contract 6.1: the regimes are projected onto the period, so a short one keeps them all.
+
+    Moved by the shift of the reference date instead, a one-year period would only hold the
+    latest schema version, the Ontario core system and no product launch.
+    """
+    out = _generate("insurance", tmp_path, "--rows", "2000", "--start-date", start,
+                    "--end-date", end, "--output-profile", profile)
+    rows = _rows(out / INSURANCE_ALL_BRANCHES)
+    # The period first: on the native window every regime is present anyway.
+    _assert_insurance_period(rows, start, end)
+    spans = _insurance_regimes(rows)
+    assert set(spans) == {"v1.0", "v2.0", "v2.1"}
+    assert spans["v1.0"][1] < spans["v2.0"][0] <= spans["v2.0"][1] < spans["v2.1"][0]
+    assert {row["source_system"] for row in rows if row["branch"] == "ontario"} == {
+        "SYS_ON_LEGACY", "SYS_ON_CORE"}
+    if profile == "flattened-complete":
+        # The population engine launches VOY_MULTI with schema v2.0 (scenario E18).
+        launches = [_insurance_date(row, "creation_date") for row in rows
+                    if row["product_code"] == "VOY_MULTI"]
+        assert launches
+        assert min(launches) >= spans["v2.0"][0]
+
+
+@contract("4")
+@pytest.mark.parametrize(("start", "end"), [INSURANCE_PERIODS[0], INSURANCE_PERIODS[2]])
+def test_the_insurance_schema_drift_breaks_its_rules_on_a_period(
+    start: str, end: str, tmp_path: Path,
+) -> None:
+    """Contract 6.1: rules.json and the generator place the regimes on the same days.
+
+    Each scenario of schema_drift takes rows of one regime, and the truth checks the clean
+    file against the rules, so a rule left on its native day would either fail the run
+    (a clean row breaking it) or find no row to break.
+    """
+    out = _generate("insurance", tmp_path, "--rows", str(INSURANCE_SCENARIO_ROWS),
+                    "--start-date", start, "--end-date", end, "--output-profile", "complete",
+                    "--anomaly-profile", "schema_drift", "--locales", "fr")
+    rows = _insurance_fr(out, start, end)
+    rules = json.loads((out / "insurance-combined.schema_drift.rules.json").read_text(
+        encoding="utf-8"))
+    periods = rules["conventions"]["periods"]
+    schema_v2 = date.fromisoformat(periods["schema_v2"]["start"])
+    assert date.fromisoformat(start) < schema_v2 <= date.fromisoformat(end)
+    assert date.fromisoformat(periods["legacy_tariff"]["end"]) == schema_v2 - timedelta(days=1)
+    for row in rows:
+        created = _insurance_date_fr(row, "date_creation")
+        assert (row["version_source"] == "v1.0") == (created < schema_v2)
+    by_id = {rule["id"]: rule for rule in rules["rules"]}
+    assert by_id["M26"]["valid_from"] == periods["schema_v2"]["start"]
+    assert by_id["M29"]["valid_until"] == periods["legacy_tariff"]["end"]
+    broken = {line["rule_id"] for line in _rows(out / "insurance-combined.schema_drift.truth.csv")
+              if line["kind"] == "rule_violation"}
+    assert {"M26", "M27", "M28", "M29", "M30"} <= broken
+
+
+@contract("4")
+def test_the_insurance_ml_partitions_and_drift_follow_the_period(tmp_path: Path) -> None:
+    """Contracts 6.1 and 8: the temporal partitions and the post-v2 drift move with the regimes.
+
+    ML13 is written ``>=@regime.schema_v2`` and compares each creation date in the
+    convention of its branch, so it takes rows of every branch, all from schema v2.0 on.
+    """
+    start, end = INSURANCE_PERIODS[0]
+    out = _generate("insurance", tmp_path, "--rows", str(INSURANCE_SCENARIO_ROWS),
+                    "--year", start[:4], "--output-profile", "complete",
+                    "--anomaly-profile", "ml_leakage_test", "--locales", "fr")
+    rows = _insurance_fr(out, start, end)
+    calendar = RegimeCalendar.for_run(INSURANCE_NATIVE, (start, end), date.fromisoformat(end))
+    validation, test = calendar.day(SCHEMA_V2), calendar.day(MODERN_TARIFF)
+    metrics = json.loads((out / "insurance-combined.ml_leakage_test.metrics.json").read_text(
+        encoding="utf-8"))
+    splits = metrics["splits"]
+    assert set(splits["temporal_mode_counts"]) == {"train", "validation", "test"}
+    assert splits["temporal_cutoffs"]["val_start"] == validation.isoformat()
+    assert splits["temporal_cutoffs"]["test_start"] == test.isoformat()
+    # Each principal row sits in the partition of its start date (ISO in that branch).
+    for line in _rows(out / "insurance-combined.ml_leakage_test.splits.csv"):
+        row = rows[int(line["row_number"]) - 2]
+        if row["filiale"] == "principal":
+            day = _insurance_date_fr(row, "date_debut")
+            expected = "train" if day < validation else "validation" if day < test else "test"
+            assert line["split_temporal"] == expected
+    truth = _rows(out / "insurance-combined.ml_leakage_test.truth.csv")
+    drift = {int(line["row_number"]) for line in truth
+             if line["kind"] == "injected" and line["scenario_id"] == "ML13_DRIFT"}
+    assert drift
+    touched = [rows[number - 2] for number in drift]
+    assert all(_insurance_date_fr(row, "date_creation") >= validation for row in touched)
+    assert {row["filiale"] for row in touched} == {"principal", "ontario", "quebec"}
+
+
+@contract("4")
+def test_the_regime_calendar_projects_the_native_window_onto_the_period() -> None:
+    """Contract 6.1: the identity without a period, bounds onto bounds with one."""
+    regime = date(2023, 12, 31)
+    identity = RegimeCalendar.for_run(INSURANCE_NATIVE, None, date(2026, 9, 16))
+    assert identity.day(SCHEMA_V2) == SCHEMA_V2
+    assert identity.last_day(regime) == regime
+    year = RegimeCalendar.for_run(INSURANCE_NATIVE, ("2019-01-01", "2019-12-31"),
+                                  date(2019, 12, 31))
+    assert year.day(date(2016, 9, 18)) == date(2019, 1, 1)
+    assert year.day(date(2026, 9, 15)) == date(2019, 12, 31)
+    # A regime that ends is the eve of the next one, even where two native days meet.
+    assert year.last_day(regime) == year.day(SCHEMA_V2) - timedelta(days=1)
+    # The reference date before the end of the period truncates the window (rule 5).
+    truncated = RegimeCalendar.for_run(INSURANCE_NATIVE, ("2019-01-01", "2019-12-31"),
+                                       date(2019, 6, 30))
+    assert truncated.day(date(2026, 9, 15)) == date(2019, 6, 30)
+    one_day = RegimeCalendar.for_run(INSURANCE_NATIVE, ("2019-05-01", "2019-05-01"),
+                                     date(2019, 5, 1))
+    assert one_day.day(SCHEMA_V2) == date(2019, 5, 1)
+
+
+@contract("4")
+def test_the_insurance_age_rule_follows_the_reference_date() -> None:
+    """Contract 8: M05 is written @as_of-6574d, the day it always named for the defaults."""
+    catalogue = parse_catalogue(yaml.safe_load(
+        (INSURANCE_PACKAGE / "rules.yaml").read_text(encoding="utf-8")))
+
+    def threshold(as_of: str) -> str:
+        placed = place_catalogue(catalogue, RegimeCalendar(), as_of)
+        m05 = next(rule for rule in placed.rules if rule.id == "M05")
+        return cast(str, m05.model_dump(by_alias=True)["assert"]["then"]["right"]["value"])
+
+    assert threshold("2026-09-16") == "2008-09-16"
+    assert threshold("2035-01-01") == (date(2035, 1, 1) - timedelta(days=6574)).isoformat()
+    # Without a period nothing else moves.
+    placed = place_catalogue(catalogue, RegimeCalendar(), "2026-09-16")
+    assert placed.conventions == catalogue.conventions
+    assert [rule for rule in placed.rules if rule.id != "M05"] == [
+        rule for rule in catalogue.rules if rule.id != "M05"]
+
+
+@contract("4")
+def test_a_relative_rule_constant_is_measured_from_the_reference_date() -> None:
+    """Contract 8: the one relative form a rule constant takes is @as_of±<n>d."""
+    document = yaml.safe_load((INSURANCE_PACKAGE / "rules.yaml").read_text(encoding="utf-8"))
+    m05 = next(rule for rule in document["rules"] if rule["id"] == "M05")
+    m05["assert"]["then"]["right"]["value"] = "@date_debut-6574d"
+    with pytest.raises(ValueError, match="measured from the reference date"):
+        parse_catalogue(document)
+
+
+@contract("4")
+def test_a_constant_starting_with_at_stays_text_outside_a_date_comparison() -> None:
+    """Contract 8: only a comparison read as a date reads its constant as relative."""
+    document = yaml.safe_load((INSURANCE_PACKAGE / "rules.yaml").read_text(encoding="utf-8"))
+    m05 = next(rule for rule in document["rules"] if rule["id"] == "M05")
+    m05["assert"]["then"] = {"op": "eq", "left": "statut_contrat",
+                             "right": {"value": "@as_of"}, "as": "text"}
+    m05["columns"] = ["statut_contrat", "type_contrat"]
+    placed = place_catalogue(parse_catalogue(document), RegimeCalendar(), "2026-09-16")
+    m05_placed = next(rule for rule in placed.model_dump(by_alias=True)["rules"]
+                      if rule["id"] == "M05")
+    assert m05_placed["assert"]["then"]["right"] == {"value": "@as_of"}
+    context = RuleContext(placed.conventions, "2026-09-16")
+    assert context.read(Constant(value="@none"), {}, "text") == "@none"
+    assert context.read(Constant(value="@as_of-1d"), {}, "date") == date(2026, 9, 15)
+
+
+@contract("4")
+def test_a_regime_an_anomaly_names_must_be_declared(tmp_path: Path) -> None:
+    """Contract 8: @regime.<name> is the start of a period of the rules conventions."""
+    source = tmp_path / "insurance"
+    shutil.copytree(INSURANCE_PACKAGE, source)
+    manifest = source / "dataset.yaml"
+    text = manifest.read_text(encoding="utf-8")
+    assert ">=@regime.schema_v2" in text
+    manifest.write_text(text.replace(">=@regime.schema_v2", ">=@regime.schema_v3", 1),
+                        encoding="utf-8")
+    with pytest.raises(ConfigurationError,
+                       match=r"PACKAGE_PERIOD.*@regime\.schema_v3 names no regime"):
+        build_generate_plan(source, validate_only=True)
+
+
 # --- Lot 5: Computer refuses the period ------------------------------------------------
 
 
@@ -1192,6 +1425,9 @@ def _with_operation(operation: dict[str, object]) -> Callable[[dict[str, object]
     ({"kind": "replace", "column": "stock_status", "value": "sold_out", "rate": 0.01,
       "when": {"release_date": "<@period.end"}},
      "does not support a generation period (@period.end)"),
+    ({"kind": "replace", "column": "stock_status", "value": "sold_out", "rate": 0.01,
+      "when": {"release_date": ">=@regime.schema_v2"}},
+     "measured from a dated regime, and the computer package declares none"),
     ({"kind": "replace", "column": "release_date", "value": "@launch_day+1d",
       "rate": 0.01}, "launch_day, which is not a computers column"),
     ({"kind": "replace", "column": "release_date", "value": "@as_of+1w",

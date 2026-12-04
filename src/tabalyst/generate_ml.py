@@ -22,6 +22,7 @@ from typing import Annotated, Final, Literal, cast
 from pydantic import BaseModel, ConfigDict, Field
 
 from tabalyst.generate_anomalies import AnomalyEvent
+from tabalyst.generate_insurance import MODERN_TARIFF, SCHEMA_V2, RegimeCalendar
 from tabalyst.generate_rules import FORMAT_REVISION, FORMAT_VERSION
 
 ML_LABELS_FORMAT: Final = "tabalyst.generate.ml_labels"
@@ -327,12 +328,15 @@ def build_ml_labels(
     seed: int,
     as_of_date: str,
     dataset: str,
+    calendar: RegimeCalendar | None = None,
 ) -> tuple[tuple[MLLabelRow, ...], MLFraudMetrics]:
     """Build the ground truth ML labels and metrics for an ML profile.
 
     Ensures no trivial artifacts exist (amounts and premiums remain within normal
-    statistical envelopes and valid business boundaries).
+    statistical envelopes and valid business boundaries). ``calendar`` places the
+    renewal date of a row without a contract date on the modern tariff schedule.
     """
+    calendar = calendar or RegimeCalendar()
     operations = cast(list[dict[str, object]], profile.get("operations", []))
     events_by_row: dict[int, list[AnomalyEvent]] = {}
     for ev in events:
@@ -478,7 +482,7 @@ def build_ml_labels(
             if dt_fin:
                 date_renouvellement = (dt_fin + timedelta(days=1)).isoformat()
             else:
-                date_renouvellement = "2025-01-01"
+                date_renouvellement = calendar.day(MODERN_TARIFF).isoformat()
         else:
             renouvellement = 0
             date_renouvellement = ""
@@ -575,13 +579,20 @@ def build_splits(
     seed: int,
     dataset: str,
     as_of_date: str,
+    calendar: RegimeCalendar | None = None,
 ) -> tuple[tuple[SplitRow, ...], SplitMetrics]:
     """Build leakage-free dataset partitions for client-grouped and temporal evaluations.
 
     - Random by client: guarantees 0 shared clients between train, validation and test.
     - Temporal: chronological past (train), intermediate (validation), and future (test).
     - Resampling: strictly isolated to train only; validation and test retain true distributions.
+
+    The temporal cutoffs are schema v2.0 (validation) and the modern tariff schedule (test),
+    placed by ``calendar`` (period contract 6.1), so a period keeps all three partitions.
     """
+    calendar = calendar or RegimeCalendar()
+    validation_start = calendar.day(SCHEMA_V2)
+    test_start = calendar.day(MODERN_TARIFF)
     total_rows = len(altered_rows)
     client_mode_counts: Counter[str] = Counter()
     temporal_mode_counts: Counter[str] = Counter()
@@ -612,9 +623,9 @@ def build_splits(
         date_str = clean_row.get("date_debut") or clean_row.get("date_creation", "")
         dt = _parse_flexible_date(date_str)
         if dt:
-            if dt < date(2024, 1, 1):
+            if dt < validation_start:
                 split_temporal = "train"
-            elif dt < date(2025, 1, 1):
+            elif dt < test_start:
                 split_temporal = "validation"
             else:
                 split_temporal = "test"
@@ -657,10 +668,10 @@ def build_splits(
         client_leakage_cases=0,  # Strict guarantee: 0 clients shared between partitions
         resampled_train_rows=resampled_train_rows,
         temporal_cutoffs={
-            "train_end": "2023-12-31",
-            "val_start": "2024-01-01",
-            "val_end": "2024-12-31",
-            "test_start": "2025-01-01",
+            "train_end": (validation_start - timedelta(days=1)).isoformat(),
+            "val_start": validation_start.isoformat(),
+            "val_end": (test_start - timedelta(days=1)).isoformat(),
+            "test_start": test_start.isoformat(),
         },
     )
 

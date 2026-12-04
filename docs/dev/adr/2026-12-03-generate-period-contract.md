@@ -63,6 +63,21 @@ the period. The alternative, a portfolio of every contract active during the
 period, is more realistic but is a different question and would give the option
 a different meaning for one package out of four.
 
+**The dated regimes of Insurance are projected onto the period, not shifted.**
+Added by the lot that placed them (4b), and a reversal of the first choice,
+which was to move them with the reference date like the dependent dates of the
+declarative engine. Its schema versions, Ontario migration, product launch,
+tariff schedule and ML partitions sit 442 to 1,203 days before the reference
+date, so a shifted one-year period held only the latest of each: the
+`schema_drift` scenarios found no row to break and failed, and the temporal
+partitions put every row in `test` without an error. One function now maps the
+native window of `date_debut` onto the window of the run, for the generator,
+`rules.yaml` (hence `rules.json`) and the partitions alike; without a period it
+is the identity. A regime is a phase of the history of the contracts, not a
+distance to the day the data is observed, which is what separates it from a
+dependent date. The conditions that named one of them by its date name it by
+its name instead, `@regime.schema_v2`.
+
 **Computer does not support a period.** It refuses the options with
 `GENERATION_PERIOD` and a reason. `release_date` comes from the catalog
 `model_year`, so a period could only restrict which models exist, which is
@@ -109,6 +124,10 @@ which is the same silent defect one step earlier.
   the command line, a `--request` file and the package `defaults`. The key
   allowlists at `generate_service.py` (the `allowed` set of `_computer_plan`),
   `generate_package.py` and `generate_definition.py` each have to be extended.
+- On a short period each Insurance regime lasts proportionally less: schema
+  v2.0, a year and a half natively, holds about two months of a one-year
+  period. Only a period of a few days can still leave a regime empty, and a
+  scenario that needs it then fails with its count rather than in silence.
 - `--date-field`, Computer catalog filtering and an active Insurance portfolio
   are named as out of scope rather than left implicit, so a later lot does not
   have to rediscover why they were not done.

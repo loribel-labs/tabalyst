@@ -130,7 +130,7 @@
     },
     "Constant": {
       "additionalProperties": false,
-      "description": "A constant operand, written as text and read with the type of its comparison.",
+      "description": "A constant operand, written as text and read with the type of its comparison.\n\nIn a comparison read ``as: date``, a date measured from the reference date is written\n``@as_of-6574d`` (period contract 8): the rule then follows the day the data is\nobserved. A run writes it as the day it names in its ``rules.json``, so a reader of\nthat file meets only ISO dates. In any other comparison ``@`` is plain text.",
       "properties": {
         "value": {
           "title": "Value",

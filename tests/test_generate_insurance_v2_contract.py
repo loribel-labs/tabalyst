@@ -2469,10 +2469,14 @@ def test_lot11_spatial_and_temporal_concentrations(tmp_path: Path) -> None:
     assert len(agency_rows) == 100
     assert all(r["agence_code"] == "AG-QC-001" for r in agency_rows)
 
-    # 3. Temporal concentration: MM_MAR_PERIOD rows must all have date_creation >= 2024-01-01
+    # 3. Temporal concentration: MM_MAR_PERIOD rows must all be created from schema v2.0 on,
+    # 2024-01-01 without a period, read in the date convention of their branch (period
+    # contract 8.2): as text, a Quebec 31-12-2019 would pass and an Ontario 2025 would not.
     period_rows = [clean_rows[int(r["row_number"]) - 2] for r in injected if r["scenario_id"] == "MM_MAR_PERIOD"]
     assert len(period_rows) == 100
-    assert all(r["date_creation"] >= "2024-01-01" for r in period_rows)
+    assert all(insurance_canonical("date_creation", r["date_creation"], r) >= "2024-01-01"
+               for r in period_rows)
+    assert {r["filiale"] for r in period_rows} == {"principal", "ontario", "quebec"}
 
     # 4. MNAR value condition: MM_MNAR_PREM rows must all have original clean prime_annuelle >= 1500
     mnar_prem_rows = [clean_rows[int(r["row_number"]) - 2] for r in injected if r["scenario_id"] == "MM_MNAR_PREM"]

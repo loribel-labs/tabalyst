@@ -39,6 +39,7 @@ from tabalyst.generate_anomalies import (
     relative_date_base,
     relative_date_error,
     relative_date_needs_period,
+    relative_date_regime,
 )
 from tabalyst.generate_columns_package import load_columns_definition
 from tabalyst.generate_computer_output import (
@@ -56,6 +57,7 @@ from tabalyst.generate_insurance import (
     INSURANCE_RELATIONAL_TABLES,
     RELATIONAL_TABLE_CANONICAL,
     InsuranceProvider,
+    RegimeCalendar,
     extend_insurance_row,
     extend_tranche_b_row,
     extend_tranche_c_row,
@@ -97,7 +99,7 @@ from tabalyst.generate_population import (
     PopulationModel,
 )
 from tabalyst.generate_references import SCHEMAS, CommonReferences
-from tabalyst.generate_rules import Conventions
+from tabalyst.generate_rules import Conventions, RuleCatalogue, place_catalogue
 from tabalyst.generate_scenarios import (
     CATEGORIES,
     foreign_scenario_key,
@@ -487,8 +489,9 @@ def _check_computer_relative_dates(name: str, index: int, kind: str, value: obje
     """Hold a Computer relative date to the checks of the declarative path (contract 8).
 
     Only ``as_of`` and a column of the row can serve as a base: a bound of the period has
-    nothing to resolve against, since Computer takes no period (contract 6.2), and would
-    otherwise fail only once the rows are written.
+    nothing to resolve against, since Computer takes no period (contract 6.2), nor has a
+    dated regime, since Computer has no rules catalogue, and either would otherwise fail
+    only once the rows are written.
     """
     if is_relative_date(value) and kind != "replace":
         raise ConfigurationError(
@@ -501,6 +504,9 @@ def _check_computer_relative_dates(name: str, index: int, kind: str, value: obje
         problem = relative_date_error(expression)
         if problem is None and relative_date_needs_period(expression):
             problem = COMPUTER_PERIOD_REFUSAL.format(where=f" ({expression})")
+        if problem is None and relative_date_regime(expression) is not None:
+            problem = (f"{expression} is measured from a dated regime, and the computer "
+                       "package declares none")
         base = relative_date_base(expression)
         if problem is None and base is not None and base not in fields:
             problem = f"{expression} is measured from {base}, which is not a computers column"
@@ -1159,7 +1165,7 @@ def _write_truth_artifact(
     profile = next(p for p in plan.definition.anomaly_profiles if p["id"] == prof_name)
     truth_key = (dataset, prof_name)
     if truth_key not in truths:
-        catalogue = plan.definition.rules
+        catalogue = _run_catalogue(plan)
         if catalogue is None:  # validate_generate_mapping refuses this profile already
             raise ConfigurationError(f"{profile['id']}: a scenario profile needs rules")
         used = {operation["rule_id"] for operation in profile["operations"]
@@ -1172,7 +1178,8 @@ def _write_truth_artifact(
             dataset=dataset, profile=profile,
             rules=[rule for rule in catalogue.rules if rule.id in used],
             conventions=catalogue.conventions, as_of_date=plan.as_of_date,
-            delimiter=delimiter, canonical=insurance_canonical, seed=plan.seed)
+            delimiter=delimiter, canonical=insurance_canonical, seed=plan.seed,
+            calendar=_regime_calendar(plan))
         report(f"Writing the truth of {altered.name}", plan.rows[dataset], plan.rows[dataset])
     truth = truths[truth_key]
     if artifact.kind == "truth":
@@ -1244,15 +1251,42 @@ def _anomaly_period(plan: GeneratePlan) -> PeriodContext:
     Without a period option the native window of the package stands in for the period, so
     an offset written in a profile keeps the meaning it has in the shipped files. A package
     that declares no period block leaves both bounds unknown, and an expression that needs
-    one then fails the run rather than resolving to an invented window.
+    one then fails the run rather than resolving to an invented window. The regimes are the
+    named periods of the rules conventions, each at the day this run starts it on.
     """
+    catalogue = _run_catalogue(plan)
+    regimes = {} if catalogue is None else {
+        name: regime.start for name, regime in catalogue.conventions.periods.items()
+        if regime.start is not None}
     if plan.period is not None:
         return PeriodContext(as_of=plan.as_of_date, start=plan.period.start_date,
-                             end=plan.period.end_date)
+                             end=plan.period.end_date, regimes=regimes)
     native = (plan.definition.period or {}).get("native")
     if native is None:
-        return PeriodContext(as_of=plan.as_of_date)
-    return PeriodContext(as_of=plan.as_of_date, start=native["start"], end=native["end"])
+        return PeriodContext(as_of=plan.as_of_date, regimes=regimes)
+    return PeriodContext(as_of=plan.as_of_date, start=native["start"], end=native["end"],
+                         regimes=regimes)
+
+
+def _regime_calendar(plan: GeneratePlan) -> RegimeCalendar:
+    """Where the dated regimes of the package fall in this run (period contract 6.1).
+
+    The identity without a period, so nothing moves; with one, the native window of the
+    package projected onto the days a contract can start in.
+    """
+    native = (plan.definition.period or {}).get("native")
+    return RegimeCalendar.for_run(
+        None if native is None else (str(native["start"]), str(native["end"])),
+        None if plan.period is None else (plan.period.start_date, plan.period.end_date),
+        date.fromisoformat(plan.as_of_date))
+
+
+def _run_catalogue(plan: GeneratePlan) -> RuleCatalogue | None:
+    """The rules catalogue of the package as this run checks and writes it (contract 6.1, 8)."""
+    catalogue = plan.definition.rules
+    if catalogue is None:
+        return None
+    return place_catalogue(catalogue, _regime_calendar(plan), plan.as_of_date)
 
 
 def _generate_relational(
@@ -1275,6 +1309,7 @@ def _generate_relational(
         row_order=plan.row_order,
         locale=plan.locales[0] if plan.locales else "en",
         period=period_bounds,
+        calendar=_regime_calendar(plan),
     )
 
     actual_counts = {
@@ -1309,7 +1344,7 @@ def _generate_relational(
                 )
 
         # 2. Ground truth per table
-        catalogue = plan.definition.rules
+        catalogue = _run_catalogue(plan)
         for artifact in plan.artifacts:
             if artifact.kind not in TRUTH_KINDS:
                 continue
@@ -1557,6 +1592,7 @@ def _generate(plan: GeneratePlan | ComputerPlan,
         references = CommonReferences()
     is_insurance = plan.package is not None and plan.package.id == "insurance"
     period_bounds, period_days = _period_rows_arguments(plan)
+    regimes = _regime_calendar(plan)
     insurance = (InsuranceProvider(references, plan.package, locale=plan.locales[0] if is_insurance else "en",
                                    period=period_bounds)
                  if needs_insurance and references is not None and plan.package is not None else None)
@@ -1679,6 +1715,7 @@ def _generate(plan: GeneratePlan | ComputerPlan,
                 row_order=plan.row_order,
                 locale=loc,
                 period=period_bounds,
+                calendar=regimes,
             )
             headers_set = set(headers)
             rows = (
@@ -1753,6 +1790,7 @@ def _generate(plan: GeneratePlan | ComputerPlan,
                             branch,
                             streams_c,
                             plan.as_of_date,
+                            regimes,
                         )
                         for row in ext_rows
                     )

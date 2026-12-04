@@ -273,14 +273,42 @@ Consequences, accepted and documented rather than worked around:
   windows derived from the period when a period is given, and are kept as they
   are otherwise.
 
-**The calendar of the engine.** Insurance also carries dated regimes: the
-launch of `VOY_MULTI` on `2024-01-01`, the `version_source` and
-`source_system` cut-overs, the validity periods of `rules.yaml`, the age
-threshold of rule M05 and the ML partitions of `generate_ml.py`. They are
-translated by the shift of the reference date of 5.2 under a period, so they
-keep their distance to the observation; this is the second half of lot 4
-(4b), not yet implemented. Until then, a scenario or ML profile whose regimes
-do not meet the period sees them as on the native calendar.
+**The calendar of the regimes.** Insurance also carries dated regimes, written
+as days of its native window: the Ontario migration to the core system
+(`2023-06-01`, `source_system`), schema v2.0 and the launch of `VOY_MULTI`
+(`2024-01-01`), the modern tariff schedule (`2025-01-01`) and schema v2.1
+(`2025-07-01`). `rules.yaml` names them in `conventions.periods`, its rules
+M26, M27, M29 and M30 apply from or until them, and the temporal partitions of
+`generate_ml.py` cut at schema v2.0 (validation) and the modern tariff (test).
+
+Under a period they move together, through one function (`RegimeCalendar` in
+`generate_insurance.py`): the native window of `date_debut` is projected onto
+the window of the run, `[start_date, min(end_date, as_of_date)]`, and each
+regime keeps its place in the history of the contracts. A regime that starts on
+day `d` starts on `first + round((d - native_first) * run_span / native_span)`;
+one that ends on day `d` (inclusive) ends on the eve of the day `d + 1` starts
+on, so two regimes never overlap and never leave a gap, even where the
+rounding lands two native days on the same one. Without a period the calendar
+is the identity: nothing moves, and rule 1 holds byte for byte.
+
+The projection replaced the first decision, a translation by the shift of the
+reference date of 5.2, once lot 4b measured it: the regimes sit 442 to 1,203
+days before the reference date, so a translated one-year period holds only
+schema v2.1, the core system and the modern tariff. The `schema_drift` profile
+then fails on every period shorter than about three years (its scenarios look
+for v1.0 and v2.0 rows that do not exist), and the temporal partitions put
+every row in `test` without an error. Projected, every regime is present on any
+period, each lasting proportionally less on a short one; only a period of a
+few days, where several regimes land on the same day, can still leave one
+empty, and a scenario that needs it then fails with its count, not in silence.
+
+The generator, `rules.yaml` and the partitions read the same calendar, so the
+clean file still satisfies every rule: a run writes its `rules.json` with the
+periods and the `valid_from` and `valid_until` it was generated with, and a
+reader checks the files against those days. Rule M05, the age of a customer, is
+not a regime: it is written `@as_of-6574d` (8.1) and follows the reference
+date. The inflation of the premiums (+2.5 % a year from `2018-01-01`, D11) is
+economic time, not a regime of the company, and does not move.
 
 The other reading, a portfolio of every contract active during the period
 whatever its start date, is a different feature. It is not this one, and it is
@@ -376,6 +404,12 @@ one of three dates of the run:
 | `period.start` | `start_date` of the requested period |
 | `period.end` | `end_date` of the requested period |
 | `as_of` | `as_of_date` of the run, the reference date of rule 5 |
+| `regime.<name>` | start of the named period of the rules conventions, where the run places it (6.1) |
+
+A `regime.<name>` base needs a package whose rules conventions declare that
+period with a `start`; any other name is refused when the package is validated
+(`PACKAGE_PERIOD`), and Computer, which has no rules catalogue, refuses the
+base altogether.
 
 Without a period option, `period.start` and `period.end` take the `native`
 window the package declares (5), so an offset keeps in the shipped files the
@@ -404,6 +438,14 @@ or a base that names neither a column of the target dataset nor a date of the
 run, is a package error: `PACKAGE_PERIOD`, except for an unknown column, which
 keeps the message every other operation gets.
 
+A rule constant of `rules.yaml` takes one relative form, `@as_of`,
+`@as_of+<n>d` or `@as_of-<n>d`, for a rule measured from the day the data is
+observed. Only a comparison read `as: date` reads its constant that way, and
+there any other base is refused when the catalogue is read; in a text or
+decimal comparison a constant such as `@none` stays the literal it is. A run
+writes the day it names in its `rules.json`, so a reader of that file meets
+only ISO dates.
+
 ### 8.2 The condition is covered too, not only the value
 
 A date in the `when` of an operation is the other half of the problem, and the
@@ -420,6 +462,13 @@ when: {date_creation: '>=@as_of-90d'}
 A condition whose relative date the row cannot answer is false, so the
 operation skips the row instead of comparing a cell against an expression.
 
+A relative date names a day, so the cell it is compared with is read as one: a
+package that supplies a canonical reader (Insurance, for its scenario profiles)
+reads the cell in the convention of its row's branch before comparing, and a
+cell that does not read as a date in that convention makes the condition false.
+A literal compared value keeps the comparison as text, which leaves the
+profiles that use none byte for byte unchanged.
+
 ### 8.3 The dates converted
 
 | Package | Class | Value |
@@ -431,6 +480,8 @@ operation skips the row instead of comparing a cell against an expression.
 | `insurance` | `end_before_start` | `@date_debut-365d` |
 | `insurance` | `customer_under_18` | `@as_of-4152d` |
 | `insurance` | `SD_OBS_ANACH` (M28) | `@date_creation-1461d` |
+| `insurance` | `MM_MAR_PERIOD`, `ML13_DRIFT`, `ML14_UNSEEN` (five conditions) | `>=@regime.schema_v2` |
+| `insurance` | M05, a rule constant | `@as_of-6574d` |
 
 Each offset carries the rule it breaks. A delivery a year before its order is
 before it on any period. `+5d` is the clean delay of the package, `+1` to ship
@@ -445,11 +496,21 @@ written in ISO. A contract that ends a year before it starts breaks M01 on any
 period. `@as_of-4152d` reproduces `2015-05-05` exactly under the native
 reference date, and a customer is a minor with respect to that date.
 `SD_OBS_ANACH` writes an observation four years before the creation of the
-contract, which is what M28 forbids. Its condition on `version_source` and the
-five conditions `when: {date_creation: ">=2024-01-01"}` are part of the
-calendar of 6.1, converted with it by lot 4b; those five also compare a cell
-written in the convention of its branch with an ISO date, which only holds for
-`principal` today. The `2027-06-15` of `computer` is `@as_of+258d`: that
+contract, which is what M28 forbids. Its condition on `version_source` needs no
+change: the version follows the calendar of 6.1. The five conditions
+`when: {date_creation: ">=2024-01-01"}` were that calendar too, the start of
+schema v2.0, and are now `>=@regime.schema_v2`, which follows the regime
+wherever the run places it. They used to compare a cell written in the
+convention of its branch with an ISO text, which only held for `principal`:
+a Quebec `31-12-2019` was after `2024-01-01` as text, and an Ontario contract
+of 2025 never was. Read as dates (8.2), they now take every branch, and only
+rows from schema v2.0 on, so `missing_mechanisms`, `ml_leakage_test` and
+`ml_multitask` change without a period, which is that fix and nothing else.
+M05 was the literal `2008-09-16`, eighteen years before the native reference
+date; `@as_of-6574d` names that day under it, and follows `--as-of-date`, which
+the literal did not (under a later reference date, an adult customer born after
+`2008-09-16` would have broken it; no shipped profile names M05 yet). The
+`2027-06-15` of `computer` is `@as_of+258d`: that
 package refuses a period (6.2), but it keeps `--as-of-date`, and a literal
 release date would stop being after the reference date once `--as-of-date`
 passes it. 258 days reproduce `2027-06-15` exactly under the packaged

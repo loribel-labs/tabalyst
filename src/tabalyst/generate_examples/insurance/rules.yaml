@@ -9,6 +9,10 @@ conventions:
     ontario: "%m-%d-%Y"
     quebec: "%d-%m-%Y"
   decimal: plain
+  # The dated regimes of the company, as days of the native window; the generator
+  # writes the same days (generate_insurance), and a run with a period moves both
+  # together (period contract 6.1). A relative date @regime.<name> of an anomaly
+  # profile is the start of one of them.
   periods:
     legacy_tariff:
       end: "2023-12-31"
@@ -74,7 +78,9 @@ rules:
   assert:
     op: implies
     if: {op: in, column: type_contrat, values: [auto, habitation, vie, voyage]}
-    then: {op: lte, left: date_naissance, right: {value: "2008-09-16"}, as: date}
+    # 18 years before the reference date (2008-09-16 for its default): a rule of age
+    # follows the day the data is observed (period contract 8).
+    then: {op: lte, left: date_naissance, right: {value: "@as_of-6574d"}, as: date}
 - id: M06
   family: business
   title: Contract status coherent with expiry date and observation date
