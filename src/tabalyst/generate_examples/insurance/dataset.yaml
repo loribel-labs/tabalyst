@@ -8,6 +8,12 @@ defaults:
   rows: 275000
   seed: 20260916
   as_of_date: '2026-09-16'
+period:
+  dataset: insurance-principal
+  anchor: date_debut
+  native:
+    start: '2016-09-18'
+    end: '2026-09-15'
 datasets:
 - id: insurance-principal
   mode: generated
@@ -740,7 +746,7 @@ anomaly_profiles:
     operations:
     - kind: replace
       column: date_fin
-      value: "2016-01-01"
+      value: "@date_debut-365d"
       rate: 0.004
       when: {filiale: "principal"}
       class: end_before_start
@@ -781,7 +787,7 @@ anomaly_profiles:
       class: agency_vs_branch
     - kind: replace
       column: date_naissance
-      value: "2015-05-05"
+      value: "@as_of-4152d"
       rate: 0.002
       when: {filiale: "principal"}
       class: customer_under_18
@@ -1405,7 +1411,7 @@ anomaly_profiles:
       description: Home insurance policy breaching post-2025 regulatory minimum deductible floor
     - kind: replace
       column: date_observation
-      value: "2020-01-01"
+      value: "@date_creation-1461d"
       count: 50
       when: {filiale: "principal", version_source: "v2.0"}
       scenario_id: SD_OBS_ANACH

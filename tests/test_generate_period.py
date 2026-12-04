@@ -17,8 +17,10 @@ from __future__ import annotations
 
 import csv
 import hashlib
+import shutil
 from collections.abc import Callable
 from datetime import date, datetime, timedelta
+from importlib.resources import files
 from pathlib import Path
 from typing import TypeVar, cast
 
@@ -32,7 +34,7 @@ from tabalyst.errors import ConfigurationError
 from tabalyst.generate_insurance import BRANCHES
 from tabalyst.generate_service import build_generate_plan, generate_datasets
 
-ENABLED_LOTS: set[str] = {"0", "1", "2", "3"}
+ENABLED_LOTS: set[str] = {"0", "1", "2", "3", "4"}
 
 CONTRACT = Path(__file__).resolve().parents[1] / "docs" / "dev" / "generate" / "period.md"
 
@@ -47,12 +49,15 @@ MAIN_DATES = {
 
 # Contract 3 rule 1: the bytes of the shipped packages without any period
 # option. These digests are the non-regression guard, so a lot that changes one
-# of them has changed output it was not supposed to touch.
+# of them has changed output it was not supposed to touch. The Insurance digest was
+# measured with the code of dc39398, before lot 4 gave that package its period.
 BASELINE_DIGESTS = {
     ("ecommerce", "ecommerce-orders.csv"):
         "35f576cf8af0600c4b8c0ba0b49b8c3a179639132fa8d63deb81fd0371c45d0e",
     ("crm", "crm-contacts.csv"):
         "2d309c295d17fa7e58e8360f5c4eb308f8f3d5ceebfcd47741b633ccf29d4757",
+    ("insurance", "insurance-combined.csv"):
+        "6b4434b1ca041fbd14c8fb7847ad120c5b0dc73d68a8dff6c4e8443116593673",
 }
 BASELINE_ROWS = 200
 
@@ -60,6 +65,20 @@ BASELINE_ROWS = 200
 # 6.1 is a property of the whole population, so the tests name the combined file
 # instead of taking whichever the filesystem lists first.
 INSURANCE_ALL_BRANCHES = "insurance-combined.csv"
+# Insurance writes English headers by default, and each branch its own date convention;
+# the combined file names the branch of each row in English.
+INSURANCE_FORMATS = {"main": BRANCHES["principal"][2], "ontario": BRANCHES["ontario"][2],
+                     "quebec": BRANCHES["quebec"][2]}
+# Contract 6.1: one period long before the native window of Insurance (2016-09-18 to
+# 2026-09-15), one inside it and one long after it.
+INSURANCE_PERIODS = [("2012-01-01", "2012-12-31"),
+                     ("2022-04-01", "2022-06-30"),
+                     ("2031-01-01", "2031-12-31")]
+# Contract 6.1: the engines of Insurance. The default output profile writes its rows through
+# the provider of the declarative engine; a flattened profile and --relational go through the
+# population model, which also chains renewals.
+INSURANCE_ENGINES = {"provider": [], "flattened": ["--output-profile", "flattened"],
+                     "relational": ["--relational"]}
 
 # Contract 2.1: a package whose own defaults carry the period. Its native window
 # is far wider than the requested one, so a date inside the request proves the
@@ -248,9 +267,25 @@ def _classes(journal: Path) -> set[str]:
     return {row["class"] for row in _rows(journal) if row["class"]}
 
 
-def _insurance_start(row: dict[str, str]) -> date:
-    """Read ``date_debut`` in the date convention of the row's branch (contract 6.1)."""
-    return datetime.strptime(row["date_debut"], BRANCHES[row["filiale"]][2]).date()  # noqa: DTZ007
+def _insurance_date(row: dict[str, str], column: str) -> date:
+    """Read an Insurance date of the combined file in the convention of its row's branch."""
+    return datetime.strptime(row[column], INSURANCE_FORMATS[row["branch"]]).date()  # noqa: DTZ007
+
+
+def _insurance_starts(out: Path, engine: str) -> list[date]:
+    """The start dates of every contract an Insurance engine wrote (contract 6.1).
+
+    The relational tables are written in ISO; the other engines write the combined file,
+    with each branch in its own convention.
+    """
+    if engine == "relational":
+        return [date.fromisoformat(row["start_date"]) for row in _rows(out / "contracts.csv")]
+    return [_insurance_date(row, "start_date") for row in _rows(out / INSURANCE_ALL_BRANCHES)]
+
+
+def _adult_on(birth: date, day: date) -> bool:
+    """Whether someone born on ``birth`` is at least 18 years old on ``day``."""
+    return day.year - birth.year - ((day.month, day.day) < (birth.month, birth.day)) >= 18
 
 
 def _period_package(destination: Path, *, start: str, end: str) -> Path:
@@ -850,19 +885,170 @@ def test_insurance_generates_only_contracts_underwritten_in_the_period(
     """Contract 6.1: the cohort reading of the period, on date_debut."""
     out = _generate("insurance", tmp_path, "--rows", "2000", "--year", "2022")
     rows = _rows(out / INSURANCE_ALL_BRANCHES)
-    assert rows
+    assert len(rows) == 2000
     for row in rows:
-        assert _insurance_start(row).year == 2022
+        assert _insurance_date(row, "start_date").year == 2022
 
 
 @contract("4")
 def test_insurance_birth_dates_stay_outside_the_period(tmp_path: Path) -> None:
-    """Contract 6.1: a birth date is a fixed date, never pulled into the period."""
+    """Contract 6.1: a birth date is a fixed date, never pulled into the period.
+
+    Every customer still signs as an adult, which is what bounds a birth on a period: the
+    window of the births ends 18 years before the last day a contract can start.
+    """
     out = _generate("insurance", tmp_path, "--rows", "2000", "--year", "2022")
     rows = _rows(out / INSURANCE_ALL_BRANCHES)
-    births = {row["date_naissance"] for row in rows if row["date_naissance"]}
-    assert births, "the package must still write birth dates"
-    assert any("2022" not in value for value in births)
+    starts = [_insurance_date(row, "start_date") for row in rows]
+    assert {start.year for start in starts} == {2022}
+    births = [_insurance_date(row, "birth_date") for row in rows]
+    assert all(birth.year < 2022 for birth in births)
+    assert all(_adult_on(birth, start) for birth, start in zip(births, starts, strict=True))
+
+
+@contract("4")
+@pytest.mark.parametrize(("start", "end"), INSURANCE_PERIODS)
+@pytest.mark.parametrize("engine", sorted(INSURANCE_ENGINES))
+def test_every_insurance_engine_keeps_its_contracts_inside_the_period(
+    engine: str, start: str, end: str, tmp_path: Path,
+) -> None:
+    """Contract 4 and 6.1: the period guarantee, on each engine and far from the native window.
+
+    The count is checked too: a cohort that cannot be filled is an error (rule 6), never a
+    shorter file.
+    """
+    out = _generate("insurance", tmp_path, "--rows", "300", "--start-date", start,
+                    "--end-date", end, *INSURANCE_ENGINES[engine])
+    starts = _insurance_starts(out, engine)
+    assert len(starts) == 300
+    lower, upper = date.fromisoformat(start), date.fromisoformat(end)
+    assert all(lower <= day <= upper for day in starts)
+    # A cohort spread over the period, not piled on one edge of it.
+    assert min(starts) < lower + (upper - lower) / 4 and max(starts) > upper - (upper - lower) / 4
+
+
+@contract("4")
+def test_insurance_renewals_start_inside_the_period(tmp_path: Path) -> None:
+    """Contract 6.1: renewals stay chained, and the chain stays in the cohort."""
+    out = _generate("insurance", tmp_path, "--rows", "2000", "--year", "2022", "--relational")
+    contracts = {row["contract_id"]: row for row in _rows(out / "contracts.csv")}
+    renewals = [row for row in contracts.values() if row["previous_contract_id"]]
+    assert renewals, "the population model chained no renewal over a year"
+    for row in renewals:
+        start = date.fromisoformat(row["start_date"])
+        assert start.year == 2022
+        previous = contracts[row["previous_contract_id"]]
+        assert start == date.fromisoformat(previous["end_date"])
+        assert date.fromisoformat(previous["start_date"]).year == 2022
+
+
+@contract("4")
+def test_the_insurance_relational_tables_follow_the_cohort(tmp_path: Path) -> None:
+    """Contract 6.1: the four tables and their truth describe the cohort, not the native one.
+
+    Claims, payments and customers hang from the contracts that were written, so the
+    population model never leaves a reference to a contract outside the period.
+    """
+    out = _generate("insurance", tmp_path, "--rows", "500", "--year", "2022", "--relational")
+    contracts = {row["contract_id"]: row for row in _rows(out / "contracts.csv")}
+    assert {date.fromisoformat(row["start_date"]).year for row in contracts.values()} == {2022}
+    customers = {row["customer_id"]: row for row in _rows(out / "customers.csv")}
+    assert {row["customer_id"] for row in contracts.values()} == set(customers)
+    claims = _rows(out / "claims.csv")
+    assert claims
+    for claim in claims:
+        contract = contracts[claim["contract_id"]]
+        assert date.fromisoformat(claim["loss_date"]) >= date.fromisoformat(contract["start_date"])
+    claim_ids = {claim["claim_id"] for claim in claims}
+    assert all(payment["claim_id"] in claim_ids for payment in _rows(out / "payments.csv"))
+    truth = _rows(out / "customers.truth.csv")
+    assert truth
+    assert all(2 <= int(line["row_number"]) <= len(customers) + 1 for line in truth)
+
+
+@contract("4")
+def test_an_insurance_reference_date_inside_the_period_truncates_the_cohort(
+    tmp_path: Path,
+) -> None:
+    """Contract 3 rule 5 and 6.1: a contract signed after the day of observation cannot exist.
+
+    An explicit reference date mid-period is a legitimate question, so the cohort stops on
+    that day instead of the run being refused.
+    """
+    out = _generate("insurance", tmp_path, "--rows", "500", "--year", "2022",
+                    "--as-of-date", "2022-06-30")
+    starts = _insurance_starts(out, "provider")
+    assert all(date(2022, 1, 1) <= day <= date(2022, 6, 30) for day in starts)
+
+
+@contract("4")
+@pytest.mark.parametrize("engine", ["provider", "relational"])
+def test_a_single_day_period_writes_insurance_contracts_on_that_day(
+    engine: str, tmp_path: Path,
+) -> None:
+    """Contract 3 rule 4: one day is a period, so the reference date of rule 5 is a valid start."""
+    out = _generate("insurance", tmp_path, "--rows", "200", "--start-date", "2023-05-01",
+                    "--end-date", "2023-05-01", *INSURANCE_ENGINES[engine])
+    assert set(_insurance_starts(out, engine)) == {date(2023, 5, 1)}
+
+
+@contract("4")
+@pytest.mark.parametrize(("options", "message"), [
+    (["--year", "2022", "--as-of-date", "2021-06-01"], "cannot precede start_date 2022-01-01"),
+    (["--year", "1950"], "must reach 1958-01-01"),
+])
+def test_an_insurance_period_no_customer_could_sign_in_is_refused(
+    options: list[str], message: str, tmp_path: Path,
+) -> None:
+    """Contract 3 rule 8: a period the cohort cannot fill fails with a code and its reason."""
+    result = CliRunner().invoke(app, [
+        "generate", "--example", "insurance", "--rows", "10",
+        "-d", str(tmp_path / "out"), *options])
+    assert result.exit_code != 0
+    assert "GENERATION_PERIOD" in result.output
+    assert message in result.output
+
+
+@contract("4")
+def test_the_insurance_native_window_must_be_the_engine_window(tmp_path: Path) -> None:
+    """Contract 5: period.native repeats the window the engine starts its contracts in."""
+    source = tmp_path / "insurance"
+    shutil.copytree(Path(str(files("tabalyst") / "generate_examples" / "insurance")), source)
+    manifest = source / "dataset.yaml"
+    text = manifest.read_text(encoding="utf-8")
+    assert "    end: '2026-09-15'\n" in text
+    manifest.write_text(text.replace("    end: '2026-09-15'\n", "    end: '2026-06-30'\n"),
+                        encoding="utf-8")
+    with pytest.raises(ConfigurationError, match="PACKAGE_PERIOD.*2016-09-18 to 2026-09-15"):
+        build_generate_plan(source, validate_only=True)
+
+
+@contract("4")
+@pytest.mark.parametrize(("start", "end"), INSURANCE_PERIODS)
+def test_the_insurance_rule_breaks_still_violate_their_rules(
+    start: str, end: str, tmp_path: Path,
+) -> None:
+    """Contract 8: the two date classes of the Insurance rule_breaks break their rule anywhere.
+
+    The cases are read through the journal, so a class that applied nowhere fails here
+    rather than passing on rows the profile never touched.
+    """
+    out = _generate("insurance", tmp_path, "--rows", "3000", "--start-date", start,
+                    "--end-date", end, "--anomaly-profile", "rule_breaks")
+    rows = _rows(out / "insurance-combined.rule_breaks.csv")
+    lower, upper = date.fromisoformat(start), date.fromisoformat(end)
+    # The period first: on the native window both literals were violations anyway.
+    assert all(lower <= _insurance_date(row, "start_date") <= upper for row in rows)
+    changes = _rows(out / "insurance-combined.rule_breaks.changes.csv")
+    cases = {cls: [rows[int(change["row_number"]) - 2] for change in changes
+                   if change["class"] == cls]
+             for cls in ("end_before_start", "customer_under_18")}
+    assert all(cases.values()), cases.keys()
+    for row in cases["end_before_start"]:
+        assert _insurance_date(row, "end_date") < _insurance_date(row, "start_date")
+    for row in cases["customer_under_18"]:
+        # The rule compares the birth with the reference date, the end of the period here.
+        assert not _adult_on(_insurance_date(row, "birth_date"), upper)
 
 
 # --- Lot 5: Computer refuses the period ------------------------------------------------

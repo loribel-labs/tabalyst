@@ -24,6 +24,8 @@ from tabalyst.generate_draws import (
     truncated_pareto,
 )
 from tabalyst.generate_insurance import (
+    ADULT_DAYS,
+    BIRTH_FLOOR,
     BRANCHES,
     CLAIM_COUNTS,
     CLIENT_SEGMENTS,
@@ -36,8 +38,8 @@ from tabalyst.generate_insurance import (
     REIMBURSEMENT_RATES,
     SETTLED_CLAIM_DAYS,
     TRIP_DAYS,
-    TRIP_WINDOW_DAYS,
     InsuranceReferences,
+    UnderwritingWindow,
     _age,
     _claim_amount,
     _day,
@@ -493,6 +495,10 @@ class PopulationModel:
     Orchestrates households, customers, brokers, contracts, renewals, claims, and payments
     in memory under 150 MB for 500,000 contracts, supporting both flattened multi-contract CSV
     projections and four relational table projections (clients, contrats, reclamations, paiements).
+
+    ``period`` is the generation period of the run: every contract, renewals included,
+    starts inside it (cohort semantics, period contract 6.1). None keeps the windows
+    relative to the reference date.
     """
 
     def __init__(
@@ -506,6 +512,7 @@ class PopulationModel:
         m22_cases: int = 0,
         row_order: str = "default",
         locale: str = "en",
+        period: tuple[str, str] | None = None,
     ) -> None:
         if row_order not in ROW_ORDERS:
             from tabalyst.errors import ConfigurationError
@@ -519,6 +526,7 @@ class PopulationModel:
         self.total_contracts = total_contracts
         self.as_of_date_str = as_of_date
         self.as_of = date.fromisoformat(as_of_date)
+        self.window = UnderwritingWindow.for_run(self.as_of, period)
         self.target_branch = branch
         self.m22_cases = m22_cases
         self.row_order = row_order
@@ -649,7 +657,7 @@ class PopulationModel:
                     "Ms." if sex == "F" else "Mr."
                 )
 
-                birth = _day(rng, date(1940, 1, 1), self.as_of - timedelta(days=18 * 365 + 6))
+                birth = _day(rng, BIRTH_FLOOR, self.window.birth_last)
                 c_age = _age(birth, self.as_of)
                 has_email = rng.random() >= _email_missing(c_age)
 
@@ -686,12 +694,14 @@ class PopulationModel:
                     contract_seq += 1
                     contracts_created += 1
 
-                    # G07 Renewal selection
+                    # G07 Renewal selection. A renewal starts the day its predecessor ends, so
+                    # it needs that day inside the window: under a period the chain stays in
+                    # the cohort, without one this is the day before the reference date.
                     is_renewal = (
                         contract_idx > 0
                         and prior_contract_for_renewal is not None
                         and prior_contract_for_renewal.date_fin is not None
-                        and prior_contract_for_renewal.date_fin < self.as_of
+                        and prior_contract_for_renewal.date_fin <= self.window.start_last
                         and rng.random() < 0.40
                     )
 
@@ -711,7 +721,7 @@ class PopulationModel:
                     product_row = next(r for r in self.refs.tables["contract_types.csv"]
                                        if r["contract_type"] == product_id)
 
-                    adult_start = birth + timedelta(days=18 * 365 + 5)
+                    adult_start = birth + timedelta(days=ADULT_DAYS)
 
                     end_date: date | None
                     if is_renewal and prior_contract_for_renewal and prior_contract_for_renewal.date_fin:
@@ -719,18 +729,21 @@ class PopulationModel:
                         end_date = start_date + timedelta(days=365)
                         c_status = "actif" if end_date >= self.as_of else "expiré"
                     elif product_id == "voyage":
-                        start_date = _day(rng, max(adult_start, self.as_of - timedelta(days=TRIP_WINDOW_DAYS)),
-                                          self.as_of - timedelta(days=1))
+                        start_date = _day(rng, max(adult_start, self.window.trip_first),
+                                          self.window.start_last)
                         end_date = start_date + timedelta(days=rng.randint(*TRIP_DAYS))
                         c_status = "expiré" if end_date < self.as_of else "actif"
                     else:
                         status_pick = _pick(rng, self.refs.tables["contract_statuses.csv"])
                         c_status = status_pick["status"]
-                        start_date = _day(rng, max(adult_start, self.as_of - timedelta(days=3650)),
-                                          self.as_of - timedelta(days=1))
+                        start_date = _day(rng, max(adult_start, self.window.start_first),
+                                          self.window.start_last)
                         terminal = status_pick["date_end_policy"] == "required_past"
                         end_date = (
-                            _day(rng, start_date + timedelta(days=1), self.as_of) if terminal
+                            # Only a period lets a contract start on the reference date; a
+                            # terminal one then ends that same day, the only past day it has.
+                            _day(rng, min(start_date + timedelta(days=1), self.as_of), self.as_of)
+                            if terminal
                             else _day(rng, self.as_of + timedelta(days=30), self.as_of + timedelta(days=365))
                             if rng.random() < 0.80 else None
                         )

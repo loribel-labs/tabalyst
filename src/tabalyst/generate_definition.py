@@ -6,6 +6,7 @@
 
 from __future__ import annotations
 
+import json
 import math
 import re
 from dataclasses import dataclass
@@ -358,6 +359,20 @@ def period_overrides(generator: dict[str, Any]) -> list[dict[str, Any]]:
     return nested
 
 
+def _engine_anchor(column: dict[str, Any]) -> bool:
+    """Whether a column is the main date the Insurance engine places in a period.
+
+    Its dates come from the engine rather than from bounds in the schema, so the column can
+    carry the anchor role and nothing else: the engine has no window a follow role could move
+    (period contract 6.1).
+    """
+    from tabalyst.generate_insurance import PERIOD_ANCHOR
+
+    generator = column.get("generate")
+    return (column.get("period_role") == "anchor" and isinstance(generator, dict)
+            and generator.get("kind") == "insurance" and generator.get("field") == PERIOD_ANCHOR)
+
+
 def period_shift_required(columns: list[dict[str, Any]]) -> bool:
     """Whether applying a period to these columns needs the native reference date.
 
@@ -388,18 +403,25 @@ def _period(source: Path, root: dict, known: dict[str, dict], schemas: dict[str,
     moves nothing is the silent fallback rule 8 forbids.
 
     An entity may declare a ``follow`` date, since its pool is periodized with the rest,
-    but never the anchor: the main date belongs to the rows of a dataset.
+    but never the anchor: the main date belongs to the rows of a dataset. The main date
+    of the Insurance engine has no bounds of its own, so its window is checked against
+    the one the engine uses instead (contract 6.1).
     """
     def columns_of(item: dict) -> list[dict]:
         return item.get("columns") or schemas[item["schema"]]["columns"]
 
     generated = {name: item for name, item in known.items() if "combine" not in item}
-    # Keyed by where the declaration is written, not by the dataset that reads it: one
-    # schema annotated once stays one anchor even when several datasets share it.
-    anchors = {(f"schema {item['schema']}" if "schema" in item else f"dataset {name}",
-                column["name"]): (name, column)
-               for name, item in generated.items()
-               for column in columns_of(item) if column.get("period_role") == "anchor"}
+    # Keyed by what the declaration says, not by the dataset that reads it: one schema
+    # annotated once stays one anchor even when several datasets share it. A package
+    # resolves each dataset's schema into columns of its own, so the place a declaration
+    # was written is lost by then, and the Insurance branches all read one schema.
+    anchors: dict[str, tuple[str, str]] = {}
+    for name, item in sorted(generated.items()):
+        for declared in columns_of(item):
+            if declared.get("period_role") == "anchor":
+                place = f"schema {item['schema']}" if "schema" in item else f"dataset {name}"
+                anchors.setdefault(json.dumps(declared, sort_keys=True, default=str),
+                                   (place, declared["name"]))
     entity_columns = [column for entity in entities for column in entity["columns"]]
     stray = next((column for column in entity_columns
                   if column.get("period_role") == "anchor"), None)
@@ -434,15 +456,17 @@ def _period(source: Path, root: dict, known: dict[str, dict], schemas: dict[str,
         _fail(source, block, f"PACKAGE_PERIOD: period.anchor {anchor!r} must be a column of "
                              f"{dataset} declaring period_role: anchor")
     assert column is not None
-    if {"min", "max"} - set(column["generate"]):
+    if _engine_anchor(column):
+        _engine_native(source, block, native, defaults)
+    elif {"min", "max"} - set(column["generate"]):
         _fail(source, block, f"PACKAGE_PERIOD: the anchor {anchor!r} must declare its native "
                              "min and max, which period.native repeats")
-    if (column["generate"]["min"], column["generate"]["max"]) != (native["start"], native["end"]):
+    elif (column["generate"]["min"], column["generate"]["max"]) != (native["start"], native["end"]):
         _fail(source, block, f"PACKAGE_PERIOD: period.native must be the declared window of "
                              f"{anchor!r}, {column['generate']['min']} to "
                              f"{column['generate']['max']}")
     if len(anchors) > 1:
-        where, other = sorted(anchors)[:2]
+        where, other = sorted(anchors.values())[:2]
         _fail(source, block, "PACKAGE_PERIOD: a package declares one period anchor, and "
                              f"{where[0]} declares {where[1]!r} while {other[0]} declares "
                              f"{other[1]!r}")
@@ -452,6 +476,26 @@ def _period(source: Path, root: dict, known: dict[str, dict], schemas: dict[str,
                              "bounds, is written relative to the reference date, so the "
                              "package must declare defaults.as_of_date")
     return block
+
+
+def _engine_native(source: Path, block: dict, native: dict, defaults: dict[str, Any]) -> None:
+    """Check the native window of an engine anchor against the window the engine uses.
+
+    The Insurance engine starts its contracts in the ten years before the reference date, so
+    the window the block repeats is that of ``defaults.as_of_date``, which the package must
+    therefore declare (period contract 5, 6.1).
+    """
+    from tabalyst.generate_insurance import native_window
+
+    as_of = defaults.get("as_of_date")
+    if not isinstance(as_of, str):
+        _fail(source, block, "PACKAGE_PERIOD: the insurance engine measures its native window "
+                             "from the reference date, so the package must declare "
+                             "defaults.as_of_date")
+    first, last = (day.isoformat() for day in native_window(date.fromisoformat(as_of)))
+    if (native["start"], native["end"]) != (first, last):
+        _fail(source, block, "PACKAGE_PERIOD: period.native must be the window of the "
+                             f"insurance engine for as_of_date {as_of}, {first} to {last}")
 
 
 def _by_value(source: Path, generator: dict, lower: float, upper: float) -> None:
@@ -526,11 +570,13 @@ def _columns(source: Path, value: Any, where: str) -> None:
         if extra:
             _fail(source, generator, f"{where}.{name}.{kind} has invalid parameter {min(extra)!r}")
         if "period_role" in item and (item["period_role"] not in PERIOD_ROLES
-                                      or kind not in {"date", "datetime"}):
+                                      or (kind not in {"date", "datetime"}
+                                          and not _engine_anchor(item))):
             # relative_date needs no role: it is a fixed offset from another column, so it
             # follows its source on its own (period contract 5).
             _fail(source, item, f"PACKAGE_PERIOD: {where}.{name}.period_role must be "
-                                "anchor, follow or fixed on a date or datetime column")
+                                "anchor, follow or fixed on a date or datetime column, "
+                                "or anchor on the main date of the insurance engine")
         if kind == "common":
             from tabalyst.generate_references import FIELDS
 

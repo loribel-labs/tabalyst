@@ -1167,8 +1167,9 @@ def _write_truth_artifact(
 def _period_rows_arguments(plan: GeneratePlan) -> tuple[tuple[str, str] | None, int]:
     """The period the row engine honors, and the shift of the reference date (contract 5).
 
-    Refuses a period that no column could answer: a declarative package says which date
-    is its anchor, and without one a period would change nothing, which rule 8 forbids.
+    Refuses a period that no column could answer: a package says which date is its
+    anchor, a bounded date column or the main date of the Insurance engine (contract
+    6.1), and without one a period would change nothing, which rule 8 forbids.
     The shift is the days from the reference date the package was written for to the one
     of this run, and ``validate_generate_mapping`` has already refused a package that
     needs it without declaring ``defaults.as_of_date``.
@@ -1220,6 +1221,7 @@ def _generate_relational(
     total_contracts = plan.rows.get("contrats", plan.rows.get("contracts", 275000))
     m22_count = 1 if (plan.anomaly_profile or plan.anomaly_profiles) else 0
     assert plan.package is not None
+    period_bounds, _ = _period_rows_arguments(plan)
     model = PopulationModel(
         common=references,
         package=plan.package,
@@ -1229,6 +1231,7 @@ def _generate_relational(
         m22_cases=m22_count,
         row_order=plan.row_order,
         locale=plan.locales[0] if plan.locales else "en",
+        period=period_bounds,
     )
 
     actual_counts = {
@@ -1510,9 +1513,10 @@ def _generate(plan: GeneratePlan | ComputerPlan,
     if needs_insurance and references is None:
         references = CommonReferences()
     is_insurance = plan.package is not None and plan.package.id == "insurance"
-    insurance = (InsuranceProvider(references, plan.package, locale=plan.locales[0] if is_insurance else "en")
-                 if needs_insurance and references is not None and plan.package is not None else None)
     period_bounds, period_days = _period_rows_arguments(plan)
+    insurance = (InsuranceProvider(references, plan.package, locale=plan.locales[0] if is_insurance else "en",
+                                   period=period_bounds)
+                 if needs_insurance and references is not None and plan.package is not None else None)
     anomaly_period = _anomaly_period(plan)
     pools = {
         entity["id"]: list(generate_rows(
@@ -1631,6 +1635,7 @@ def _generate(plan: GeneratePlan | ComputerPlan,
                 branch=dataset.get("source"),
                 row_order=plan.row_order,
                 locale=loc,
+                period=period_bounds,
             )
             headers_set = set(headers)
             rows = (

@@ -11,7 +11,7 @@ same lot.
 | Engine | `row_source` | Examples | Where dates come from |
 | --- | --- | --- | --- |
 | Declarative | `columns` | `ecommerce`, `crm` | `min` and `max` in the column schemas, read by `generate_values.py` |
-| Population | n/a | `insurance` | Windows computed from `as_of` in `generate_population.py` |
+| Population | `columns`, through the `insurance` provider | `insurance` | Windows computed from `as_of` in `generate_insurance.py` and `generate_population.py` |
 | Catalog | `catalog_steps` | `computer` | `release_date` derived from the catalog `model_year` |
 
 ## 1. Vocabulary
@@ -116,7 +116,9 @@ guarantee, but only deliberately and documented as such.
 | `computer` | `release_date` | not applicable, see 6.2 |
 
 A package declares its main date even when it does not support a period, so
-that a later `--date-field` option has something to attach to.
+that a later `--date-field` option has something to attach to. `ecommerce`, `crm`
+and `insurance` declare it with their `period` block (5); `computer` refuses a
+period (6.2).
 
 ## 5. Declarative engine
 
@@ -154,7 +156,9 @@ In a column schema, `period_role` takes one of three values:
   Untouched.
 
 An absent `period_role` means `fixed`. A role is declared on a `date` or
-`datetime` column only, and a package that declares one must declare its
+`datetime` column only, with one exception: the main date of an engine that
+writes its own dates, `date_debut` of the `insurance` provider, takes
+`period_role: anchor` and no other role (6.1). A package that declares one must declare its
 `period` block: a role that no block anchors would move nothing, which rule 8
 forbids. For the same reason, a period asked of a package that declares no
 anchor fails with `GENERATION_PERIOD` rather than generating its native
@@ -222,6 +226,41 @@ The period applies to `date_debut`: only contracts underwritten inside the
 period are generated. This is the same definition as the other packages, and
 it was chosen over the alternative on purpose.
 
+Insurance writes its rows through two engines that share one window
+(`UnderwritingWindow` in `generate_insurance.py`): the `insurance` provider of
+the declarative engine, for the default, `extended` and `complete` output
+profiles, and the population model of `generate_population.py`, for the
+`flattened` profiles and `--relational`. Both honor the period the same way.
+
+**Declaration.** The dates of Insurance come from its engine, not from bounds
+in a schema, so its anchor carries no `min` and `max`. `date_debut` declares
+`period_role: anchor` in `schemas/customers.yaml`, and the `period` block of
+`dataset.yaml` repeats the window the engine starts its contracts in without a
+period: the ten years before the reference date, `2016-09-18` to `2026-09-15`
+for the `as_of_date` of its `defaults`. The validator checks that window
+against the engine (`native_window`) the way it checks a declarative anchor
+against its `min` and `max`, so the package must declare
+`defaults.as_of_date`. Several datasets reading one annotated schema are one
+anchor, the three branches of Insurance included.
+
+**The window.** Under a period, every contract starts in
+`[start_date, min(end_date, as_of_date)]`, travel contracts included. The
+reference date stays in the window: rule 5 makes it the end of the period by
+default, and a one-day period has no other day. An explicit `--as-of-date`
+inside the period truncates the cohort on that day, since a contract
+underwritten after the day the data is observed cannot be in it. A terminal
+contract that starts on the reference date ends that same day, the only past
+day it has. Two periods no customer could sign in fail with
+`GENERATION_PERIOD` (rule 8): a reference date before `start_date`, and a
+period that ends before `1958-01-01`, the first day a customer born on the
+1 January 1940 floor of the engine is an adult. Without a period the windows
+stay where they were, and the same rows are drawn: rule 1 holds byte for byte
+on the four output paths.
+
+**Customers.** A customer is born early enough to be an adult on the last day a
+contract can start, so every customer signs as an adult. The 1940 floor of
+the births does not move.
+
 Consequences, accepted and documented rather than worked around:
 
 - No contract predates the period, so observable seniority is bounded by the
@@ -232,6 +271,15 @@ Consequences, accepted and documented rather than worked around:
 - The hard-coded windows `as_of - 3650 days` and `TRIP_WINDOW_DAYS` become
   windows derived from the period when a period is given, and are kept as they
   are otherwise.
+
+**The calendar of the engine.** Insurance also carries dated regimes: the
+launch of `VOY_MULTI` on `2024-01-01`, the `version_source` and
+`source_system` cut-overs, the validity periods of `rules.yaml`, the age
+threshold of rule M05 and the ML partitions of `generate_ml.py`. They are
+translated by the shift of the reference date of 5.2 under a period, so they
+keep their distance to the observation; this is the second half of lot 4
+(4b), not yet implemented. Until then, a scenario or ML profile whose regimes
+do not meet the period sees them as on the native calendar.
 
 The other reading, a portfolio of every contract active during the period
 whatever its start date, is a different feature. It is not this one, and it is
@@ -321,9 +369,10 @@ this section exists for. Rule 1 is untouched, since it pins the output of a
 command with no period option and no reference date of its own.
 
 The resolved value is a calendar day in ISO form. A base read from the row is
-read in ISO too, which is what the declarative packages write; a package whose
-dates are written in another convention, `insurance` and its formats per
-branch, therefore cannot use a column as a base yet.
+read in ISO too, which is what the declarative packages write. `insurance`
+writes each branch in its own convention, so its operations use a column as a
+base only on the rows of the `principal` branch, which is written in ISO, and
+every such operation says so in its `when`.
 
 A row that cannot answer, because the base cell is empty or no longer reads as
 a date, is not eligible for the operation: it is neither selected nor counted
@@ -356,6 +405,9 @@ operation skips the row instead of comparing a cell against an expression.
 | `ecommerce` | `delivered_when_cancelled` | `@order_date+5d` |
 | `crm` | `closed_in_future` | `@as_of+166d` |
 | `crm` | `activity_before_creation` | `@created_at-214d` |
+| `insurance` | `end_before_start` | `@date_debut-365d` |
+| `insurance` | `customer_under_18` | `@as_of-4152d` |
+| `insurance` | `SD_OBS_ANACH` (M28) | `@date_creation-1461d` |
 
 Each offset carries the rule it breaks. A delivery a year before its order is
 before it on any period. `+5d` is the clean delay of the package, `+1` to ship
@@ -365,16 +417,23 @@ its rule and not by a date that sits outside the period for everyone to see.
 and a closing date is only in the future with respect to that date.
 `@created_at-214d` compares to the creation, which is what the class is about.
 
-The three dates of the scenario profiles of `insurance` and its five
-conditions are converted by lot 4, which gives that package its period: a
-conversion before then could not be tested, and a column of the row as a base
-needs the date format of the branch first. The `2027-06-15` of `computer`
-stays literal: that package refuses a period (6.2), so the date never meets
-one.
+The three operations of `insurance` act on rows of the `principal` branch,
+written in ISO. A contract that ends a year before it starts breaks M01 on any
+period. `@as_of-4152d` reproduces `2015-05-05` exactly under the native
+reference date, and a customer is a minor with respect to that date.
+`SD_OBS_ANACH` writes an observation four years before the creation of the
+contract, which is what M28 forbids. Its condition on `version_source` and the
+five conditions `when: {date_creation: ">=2024-01-01"}` are part of the
+calendar of 6.1, converted with it by lot 4b; those five also compare a cell
+written in the convention of its branch with an ISO date, which only holds for
+`principal` today. The `2027-06-15` of `computer` stays literal: that package
+refuses a period (6.2), so the date never meets one.
 
 The expectations of `tests/test_generate_anomalies_regression.py` are updated
 accordingly: `crm-rule_breaks` writes one date per row for
-`activity_before_creation` instead of a literal, and the counts do not move.
+`activity_before_creation` instead of a literal, and `insurance-rule_breaks`
+one per row for `end_before_start`; the counts do not move, and
+`customer_under_18` writes the literal it replaced.
 
 ## 9. Out of scope
 

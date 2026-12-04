@@ -148,6 +148,7 @@ columns:
     name: insurance
 - name: date_debut
   type: string
+  period_role: anchor
   generate:
     kind: provider
     field: date_debut

@@ -9,6 +9,7 @@ from __future__ import annotations
 import random
 import re
 from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 from decimal import Decimal
 
@@ -53,11 +54,78 @@ MONTHLY_METHODS = frozenset({"prélèvement", "carte"})
 # A travel contract covers one trip, started in the last three years.
 TRIP_DAYS = (3, 90)
 TRIP_WINDOW_DAYS = 3 * 365
+# A contract without a period starts in the ten years before the reference date.
+NATIVE_WINDOW_DAYS = 3650
+# Customers are born from 1940 and sign as adults: 18 years and the leap days they hold.
+BIRTH_FLOOR = date(1940, 1, 1)
+ADULT_DAYS = 18 * 365 + 5
+# The column the Insurance engine places in a generation period (period contract 4, 6.1).
+PERIOD_ANCHOR = "date_debut"
 # A claim older than a year is settled; one under a month is still being handled.
 SETTLED_CLAIM_DAYS = 365
 FRESH_CLAIM_DAYS = 30
 # Spread of the claim amounts around the geometric mean of the product's range.
 CLAIM_SIGMA = 1.0
+
+
+def native_window(as_of: date) -> tuple[date, date]:
+    """The days a contract starts on without a period: the ten years before ``as_of``.
+
+    This is what the ``period.native`` block of the Insurance package repeats, for the
+    reference date of its ``defaults`` (period contract 5).
+    """
+    return as_of - timedelta(days=NATIVE_WINDOW_DAYS), as_of - timedelta(days=1)
+
+
+@dataclass(frozen=True)
+class UnderwritingWindow:
+    """Where the Insurance engines place a customer's birth and a contract's start.
+
+    Without a period these are the windows the engines always used, relative to the
+    reference date, a travel contract taking only the last three years. With a period
+    every contract starts inside it (cohort semantics, period contract 6.1), travel
+    included, and the last day is the reference date when that comes first, since a
+    contract underwritten after the day the data is observed cannot be in it. The
+    reference date itself stays in the window, so the default of rule 5, the end of the
+    period, keeps its last day and a one-day period stays valid. The birth ceiling makes
+    the customer an adult on the last day of the window, so every draw of a start date
+    has a day to fall on.
+    """
+
+    birth_last: date
+    start_first: date
+    trip_first: date
+    start_last: date
+
+    @classmethod
+    def for_run(cls, as_of: date, period: tuple[str, str] | None) -> UnderwritingWindow:
+        """The windows of one run, or a ConfigurationError when no customer could sign.
+
+        Without a period, the message is the one an early ``as_of_date`` always got; with
+        one, ``GENERATION_PERIOD`` says which bound of the period is at fault.
+        """
+        if period is None:
+            if as_of - timedelta(days=ADULT_DAYS + 1) < BIRTH_FLOOR:
+                raise ConfigurationError("Insurance as_of_date is too early for adult customers")
+            first, last = native_window(as_of)
+            return cls(birth_last=as_of - timedelta(days=ADULT_DAYS + 1), start_first=first,
+                       trip_first=as_of - timedelta(days=TRIP_WINDOW_DAYS), start_last=last)
+        first = date.fromisoformat(period[0])
+        last = min(date.fromisoformat(period[1]), as_of)
+        if last < first:
+            raise ConfigurationError(
+                "GENERATION_PERIOD: the insurance package only writes contracts "
+                f"underwritten by its reference date, so as_of_date {as_of.isoformat()} "
+                f"cannot precede start_date {period[0]}")
+        birth_last = last - timedelta(days=ADULT_DAYS)
+        if birth_last < BIRTH_FLOOR:
+            earliest = BIRTH_FLOOR + timedelta(days=ADULT_DAYS)
+            raise ConfigurationError(
+                "GENERATION_PERIOD: the insurance package has customers born from "
+                f"{BIRTH_FLOOR.isoformat()} who sign as adults, so its period must reach "
+                f"{earliest.isoformat()} at least")
+        return cls(birth_last=birth_last, start_first=first, trip_first=first,
+                   start_last=last)
 
 
 def _pick(rng: random.Random, rows: list[dict[str, str]]) -> dict[str, str]:
@@ -176,12 +244,19 @@ class InsuranceReferences:
 
 
 class InsuranceProvider:
-    """Generate coherent branch rows from declared Insurance resources."""
+    """Generate coherent branch rows from declared Insurance resources.
 
-    def __init__(self, common: CommonReferences, package: DatasetPackage, locale: str = "en") -> None:
+    ``period`` is the generation period of the run, whose bounds every contract starts
+    within (period contract 6.1); None keeps the windows relative to the reference date.
+    """
+
+    def __init__(self, common: CommonReferences, package: DatasetPackage, locale: str = "en",
+                 period: tuple[str, str] | None = None) -> None:
         self.common: CommonProvider = CommonProvider(common)
         self.refs: InsuranceReferences = InsuranceReferences(common, package)
         self.locale: str = locale
+        self.period: tuple[str, str] | None = period
+        self._windows: dict[str, UnderwritingWindow] = {}
 
     def row(self, branch: str | None, number: int, rng: random.Random,
             as_of_date: str) -> dict[str, str]:
@@ -189,8 +264,10 @@ class InsuranceProvider:
             raise ConfigurationError("Insurance generation requires a valid branch source")
         home, share, date_format, prefix, width, contract_prefix = BRANCHES[branch]
         as_of = date.fromisoformat(as_of_date)
-        if as_of - timedelta(days=18 * 365 + 6) < date(1940, 1, 1):
-            raise ConfigurationError("Insurance as_of_date is too early for adult customers")
+        window = self._windows.get(as_of_date)
+        if window is None:
+            window = self._windows.setdefault(
+                as_of_date, UnderwritingWindow.for_run(as_of, self.period))
         if rng.random() < share:
             province = home
         else:
@@ -211,29 +288,29 @@ class InsuranceProvider:
             {"prenom": person["first_name"], "nom": person["family_name"],
              "province_code": province, "langue_preferee": language}, rng,
         )
-        birth = _day(rng, date(1940, 1, 1), as_of - timedelta(days=18 * 365 + 6))
+        birth = _day(rng, BIRTH_FLOOR, window.birth_last)
         products = self.refs.tables["contract_types.csv"]
         branch_weights = [r for r in self.refs.tables["branch_contract_weights.csv"]
                           if r["filiale"] == branch]
         product_id = _pick(rng, branch_weights)["contract_type"]
         product = next(r for r in products if r["contract_type"] == product_id)
         statuses = {row["status"]: row for row in self.refs.tables["contract_statuses.csv"]}
-        adult = birth + timedelta(days=18 * 365 + 5)
+        adult = birth + timedelta(days=ADULT_DAYS)
         end: date | None
         if product_id == "voyage":
-            start = _day(rng, max(adult, as_of - timedelta(days=TRIP_WINDOW_DAYS)),
-                         as_of - timedelta(days=1))
+            start = _day(rng, max(adult, window.trip_first), window.start_last)
             end = start + timedelta(days=rng.randint(*TRIP_DAYS))
             status = statuses["expiré" if end < as_of else "actif"]
         else:
             status = _pick(rng, self.refs.tables["contract_statuses.csv"])
-            start = _day(rng, max(adult, as_of - timedelta(days=3650)), as_of - timedelta(days=1))
+            start = _day(rng, max(adult, window.start_first), window.start_last)
             terminal = status["date_end_policy"] == "required_past"
-            end = (_day(rng, start + timedelta(days=1), as_of) if terminal else
+            # Only a period lets a contract start on the reference date; a terminal one
+            # then ends that same day, the only past day it has.
+            end = (_day(rng, min(start + timedelta(days=1), as_of), as_of) if terminal else
                    _day(rng, as_of + timedelta(days=30), as_of + timedelta(days=365))
                    if rng.random() < 0.80 else None)
-        creation = _day(rng, max(birth + timedelta(days=18 * 365 + 5),
-                                 start - timedelta(days=30)), start)
+        creation = _day(rng, max(adult, start - timedelta(days=30)), start)
         claim_date: date | str = ""
         claim_amount, claim_status = "", ""
         last_event = creation

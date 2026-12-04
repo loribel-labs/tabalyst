@@ -9,7 +9,10 @@ digests of its first accepted output. The two altered files of ``crm-rule_breaks
 accepted again when ``activity_before_creation`` became a date relative to the creation of
 the row (period contract 8): the class now writes one date per row instead of a literal,
 which the period lot 3 of ``docs/dev/generate/period.md`` requires. The counts did not
-move, so the summary keeps its digest.
+move, so the summary keeps its digest. The two altered files of ``insurance-rule_breaks`` were
+accepted again for the same reason when ``end_before_start`` became a date a year before the
+start of its contract (period lot 4); its other relative date, ``customer_under_18``, resolves
+to the literal it replaced, so only the rows of that one class changed.
 """
 
 from __future__ import annotations
@@ -187,9 +190,9 @@ EXPECTED: dict[str, dict[str, str]] = {
         "insurance-combined.csv":
             "a012c2832926b85332df9370a3814af4dcb92d8671113a4cf5039038d053afef",
         "insurance-combined.rule_breaks.changes.csv":
-            "7b03f8ac61a37db384574613703470b9dde2dabad450ca42b63f6c2610727099",
+            "cad96d5ccd84885e6608d239004ec5fd910ecd0ecd6264050c0b90dc43208f2e",
         "insurance-combined.rule_breaks.csv":
-            "88effb23db706520c8769b1d0504ceb182a87b6125c985396170e8c0d439740f",
+            "97236b26ccb4a4d864e9f3806885af705ad883c060c631a7d784debf6500024c",
         "insurance-combined.rule_breaks.summary.json":
             "68820e51ee60d9d4de7e2565fb3f9da43e302e02a08155c01853e383865c1b02",
         "insurance-ontario.csv":
