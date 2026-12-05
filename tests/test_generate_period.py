@@ -290,7 +290,7 @@ def _classes(journal: Path) -> set[str]:
 
 def _insurance_date(row: dict[str, str], column: str) -> date:
     """Read an Insurance date of the combined file in the convention of its row's branch."""
-    return datetime.strptime(row[column], INSURANCE_FORMATS[row["branch"]]).date()  # noqa: DTZ007
+    return datetime.strptime(row[column], INSURANCE_FORMATS[row["branch"]]).date()
 
 
 def _insurance_starts(out: Path, engine: str) -> list[date]:
@@ -431,7 +431,7 @@ def test_a_package_bound_with_a_time_part_is_refused(tmp_path: Path) -> None:
         start="2021-02-01", end="2021-04-30"))
     manifest_path = source / "dataset.yaml"
     manifest = yaml.safe_load(manifest_path.read_text(encoding="utf-8"))
-    manifest["defaults"]["start_date"] = datetime(2021, 2, 1, 10, 0)  # noqa: DTZ001
+    manifest["defaults"]["start_date"] = datetime(2021, 2, 1, 10, 0)
     manifest_path.write_text(
         yaml.safe_dump(manifest, sort_keys=False, allow_unicode=True), encoding="utf-8")
     with pytest.raises(ConfigurationError, match="PACKAGE_PERIOD"):
@@ -1097,7 +1097,7 @@ def _assert_insurance_period(rows: list[dict[str, str]], start: str, end: str) -
 
 def _insurance_date_fr(row: dict[str, str], column: str) -> date:
     """Read a date of the French combined file in the convention of its row's branch."""
-    return datetime.strptime(row[column], BRANCHES[row["filiale"]][2]).date()  # noqa: DTZ007
+    return datetime.strptime(row[column], BRANCHES[row["filiale"]][2]).date()
 
 
 def _insurance_fr(out: Path, start: str, end: str) -> list[dict[str, str]]:
