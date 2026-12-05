@@ -23,7 +23,6 @@ if defined DO_GEN (
   echo == generate
   "%PY%" -m tabalyst generate --example crm --rows 200000 --seed 42 -d "%DEMO_DIR%\crm-200k" --force
   "%PY%" -m tabalyst generate --example crm --rows 200000 --seed 42 --anomaly-profile dirty_realistic -d "%DEMO_DIR%\crm-200k.dr" --force
-  del "%DEMO_DIR%\crm-200k.dr\crm-contacts.csv"
 )
 
 if defined DO_REP (

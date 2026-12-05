@@ -3,7 +3,7 @@
   "format_version": "0.2.0",
   "format_revision": 4,
   "engine": {
-    "version": "0.8.3",
+    "version": "0.8.4",
     "normalization_version": 1,
     "detectors": {
       "number": 1,
@@ -27,17 +27,17 @@
   },
   "status": "complete",
   "run": {
-    "started_at": "2026-12-04T21:04:36.806968Z",
-    "duration_seconds": 0.006714,
+    "started_at": "2026-12-04T23:40:09.089832Z",
+    "duration_seconds": 0.007683,
     "timings": {
-      "reading": 0.000495,
-      "analysis": 0.000159,
-      "finalize": 0.00405,
-      "derived": 0.001633,
-      "other": 0.000377
+      "reading": 0.000656,
+      "analysis": 0.000158,
+      "finalize": 0.004528,
+      "derived": 0.001929,
+      "other": 0.000412
     },
     "workers": 1,
-    "peak_memory_bytes": 77774848
+    "peak_memory_bytes": 79212544
   },
   "source": {
     "format": "csv",

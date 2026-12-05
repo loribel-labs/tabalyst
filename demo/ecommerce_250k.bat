@@ -23,7 +23,6 @@ if defined DO_GEN (
   echo == generate
   "%PY%" -m tabalyst generate --example ecommerce --rows 250000 --seed 42 -d "%DEMO_DIR%\ecommerce-250k" --force
   "%PY%" -m tabalyst generate --example ecommerce --rows 250000 --seed 42 --anomaly-profile dirty_realistic -d "%DEMO_DIR%\ecommerce-250k.dr" --force
-  del "%DEMO_DIR%\ecommerce-250k.dr\ecommerce-orders.csv"
 )
 
 if defined DO_REP (

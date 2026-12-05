@@ -1,7 +1,21 @@
 ---
 title: Release notes
-description: A short summary of what changed in each Tabalyst release from 0.1.x to 0.8.3.
+description: A short summary of what changed in each Tabalyst release from 0.1.x to 0.8.4.
 ---
+
+## 0.8.4
+
+[Tabalyst Generate](../generate/index.md) adds a generation period:
+`--year`, or `--start-date` and `--end-date`, place the main date of every row
+of [`crm`](../generate/crm.md), [`ecommerce`](../generate/ecommerce.md) and
+[`insurance`](../generate/insurance.md) in a closed period, and the anomaly
+profiles follow it. It also changes where the files go: the main CSV files
+sit at the top of the destination and every other file (clean original, change
+log, summary, ground truth, branch files, metadata) goes to a folder named
+after its main file, with `--metadata` and `--no-metadata` to choose the
+generation metadata. Scripts that read those files at the top of the
+destination need their paths updated: see
+[Generate output files and folders](../generate/outputs.md).
 
 ## 0.8.3
 

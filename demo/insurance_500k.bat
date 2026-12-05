@@ -23,27 +23,21 @@ if defined DO_GEN (
   echo == generate
   "%PY%" -m tabalyst generate --example insurance --rows 500000 --seed 42 --locales en -d "%DEMO_DIR%\insurance-500k.en" --force
   "%PY%" -m tabalyst generate --example insurance --rows 500000 --seed 42 --locales en --anomaly-profile dirty_realistic -d "%DEMO_DIR%\insurance-500k.en.dr" --force
-  for %%F in ("%DEMO_DIR%\insurance-500k.en.dr\insurance-*.csv") do echo %%~nxF | findstr /c:"dirty_realistic" >nul || del "%%F"
 
   "%PY%" -m tabalyst generate --example insurance --rows 500000 --seed 42 --locales fr -d "%DEMO_DIR%\insurance-500k.fr" --force
   "%PY%" -m tabalyst generate --example insurance --rows 500000 --seed 42 --locales fr --anomaly-profile dirty_realistic -d "%DEMO_DIR%\insurance-500k.fr.dr" --force
-  for %%F in ("%DEMO_DIR%\insurance-500k.fr.dr\insurance-*.csv") do echo %%~nxF | findstr /c:"dirty_realistic" >nul || del "%%F"
 
   "%PY%" -m tabalyst generate --example insurance --rows 500000 --seed 42 --locales en,fr -d "%DEMO_DIR%\insurance-500k.en-fr" --force
   "%PY%" -m tabalyst generate --example insurance --rows 500000 --seed 42 --locales en,fr --anomaly-profile dirty_realistic -d "%DEMO_DIR%\insurance-500k.en-fr.dr" --force
-  for %%F in ("%DEMO_DIR%\insurance-500k.en-fr.dr\insurance-*.csv") do echo %%~nxF | findstr /c:"dirty_realistic" >nul || del "%%F"
 
   "%PY%" -m tabalyst generate --example insurance --rows 500000 --seed 42 --locales en --output-profile extended -d "%DEMO_DIR%\insurance-500k.extended.en" --force
   "%PY%" -m tabalyst generate --example insurance --rows 500000 --seed 42 --locales en --output-profile extended --anomaly-profile dirty_realistic -d "%DEMO_DIR%\insurance-500k.extended.en.dr" --force
-  for %%F in ("%DEMO_DIR%\insurance-500k.extended.en.dr\insurance-*.csv") do echo %%~nxF | findstr /c:"dirty_realistic" >nul || del "%%F"
 
   "%PY%" -m tabalyst generate --example insurance --rows 500000 --seed 42 --locales fr --output-profile extended -d "%DEMO_DIR%\insurance-500k.extended.fr" --force
   "%PY%" -m tabalyst generate --example insurance --rows 500000 --seed 42 --locales fr --output-profile extended --anomaly-profile dirty_realistic -d "%DEMO_DIR%\insurance-500k.extended.fr.dr" --force
-  for %%F in ("%DEMO_DIR%\insurance-500k.extended.fr.dr\insurance-*.csv") do echo %%~nxF | findstr /c:"dirty_realistic" >nul || del "%%F"
 
   "%PY%" -m tabalyst generate --example insurance --rows 500000 --seed 42 --locales en,fr --output-profile extended -d "%DEMO_DIR%\insurance-500k.extended.en-fr" --force
   "%PY%" -m tabalyst generate --example insurance --rows 500000 --seed 42 --locales en,fr --output-profile extended --anomaly-profile dirty_realistic -d "%DEMO_DIR%\insurance-500k.extended.en-fr.dr" --force
-  for %%F in ("%DEMO_DIR%\insurance-500k.extended.en-fr.dr\insurance-*.csv") do echo %%~nxF | findstr /c:"dirty_realistic" >nul || del "%%F"
 )
 
 if defined DO_REP (
