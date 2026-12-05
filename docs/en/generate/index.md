@@ -15,6 +15,9 @@ tabalyst generate --example insurance --rows 3000 -d insurance-output/
 tabalyst generate --example computer --rows 10000 -d computer-output/
 ```
 
+For commands to copy for each task, with their options explained, see
+[Generate recipes](recipes.md).
+
 Each packaged example has its own page with its columns, its rules and its
 defects:
 

@@ -11,12 +11,30 @@ the progress and timing output need 0.7.3 or later. The layout of the outputs
 (main files at the top, the others in a folder beside each), `--metadata` and
 `--no-metadata` need 0.8.4 or later. See
 [Tabalyst Generate](../../generate/index.md) for a walkthrough and
-[Generate output files and folders](../../generate/outputs.md) for the layout.
+[Generate output files and folders](../../generate/outputs.md) for the layout,
+and [Generate recipes](../../generate/recipes.md) for commands to copy.
 
-```text
+Generate from a package:
+
+```console
 tabalyst generate PACKAGE (-o FILE.csv | -d DIR) [options]
+```
+
+Generate from a packaged example:
+
+```console
 tabalyst generate --example NAME (-o FILE.csv | -d DIR) [options]
+```
+
+Validate without writing anything:
+
+```console
 tabalyst generate (PACKAGE | --example NAME) --validate-only
+```
+
+List the anomaly profiles:
+
+```console
 tabalyst generate [PACKAGE | --example NAME] --list-profiles
 ```
 
