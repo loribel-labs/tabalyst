@@ -401,6 +401,15 @@ record digests look paths up by identity first.
 - After iteration, `reader.summary()` returns the source description completed
   during reading: bytes read, SHA-256 computed while streaming, encoding, CSV
   header and delimiter.
+- `csv.encoding` `auto` (the default) is resolved per file before the reading
+  (`scanner/readers/encoding.py`): a UTF-8 byte order mark or a UTF-8 head of
+  `DETECTION_BYTES` (4 MiB) gives `utf-8-sig`, a head that decodes as
+  Windows-1252 gives `cp1252`, anything else `utf-8-sig` (the reading then
+  fails). The budget is in bytes so the result does not depend on the machine;
+  every later reading (second pass, smart sample, Dedup) resolves it the same
+  way and `source.encoding` records the codec used. A file whose first
+  non-ASCII byte comes after the budget is not re-read: it fails at that byte
+  with a message that names the detection.
 - A CSV location is the record index and the first physical line of the
   record; a JSON location is the record index and the 0-based element index in
   its array (none for the document record).
@@ -1443,7 +1452,7 @@ settings from it (section 16.4).
 ```json
 {
   "scan": {
-    "csv": {"encoding": "utf-8-sig", "delimiter": ","},
+    "csv": {"encoding": "auto", "delimiter": ","},
     "json": {
       "collections": null, "discovery_max_depth": 3,
       "flatten": {"enabled": true, "separator": ".", "max_depth": null},

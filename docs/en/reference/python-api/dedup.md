@@ -49,7 +49,8 @@ batch report.
 - `max_rows`: the most data records, 10,000,000 by default.
 - `delimiter`, `encoding`: how the CSV file is read and written. By default the
   [configuration](../configuration.md#dedup-settings) decides, then a comma and
-  `utf-8-sig`.
+  `auto`: UTF-8 or, failing that, `cp1252`, detected from the first 4 MiB of
+  each file. The report names the encoding used.
 - `config_path`: one JSON configuration file or a sequence of files.
 - `memory_budget_mb`: the memory budget in MiB before the rows go to disk, 512
   by default.

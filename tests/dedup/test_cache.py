@@ -379,6 +379,18 @@ def test_a_changed_encoding_reprocesses(source, tmp_path):
     assert load_report(tmp_path, "customers")["settings"]["encoding"] == "latin-1"
 
 
+def test_a_detected_encoding_is_recorded_and_lets_the_next_run_skip(tmp_path):
+    source = write_csv(tmp_path, "accents.csv", [("1", "café"), ("1", "café")], encoding="cp1252")
+
+    first = run(source)
+    second = run(source)
+
+    assert first.status == "DONE"
+    assert load_report(tmp_path, "accents")["settings"]["encoding"] == "cp1252"
+    assert read_csv(tmp_path / "accents.unique.csv", encoding="cp1252")[1] == [("1", "café")]
+    assert second.status == "SKIPPED"
+
+
 def test_a_source_with_the_stem_of_a_processed_one_but_another_name_is_reprocessed(
     source, tmp_path
 ):

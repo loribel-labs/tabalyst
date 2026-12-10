@@ -18,9 +18,10 @@ from enum import StrEnum
 from pathlib import Path
 
 from tabalyst.batch import apply_default_file_mode
-from tabalyst.config import CsvConfig
+from tabalyst.config import AUTO_ENCODING, CsvConfig
 from tabalyst.csv_records import open_records, output_encoding
 from tabalyst.errors import InputError, ReportError
+from tabalyst.scanner.readers.encoding import resolve_encoding
 from tabalyst.scanner.stratify import allocate_strata_with_minimum
 
 # The most strata a stratified sample keeps at once (STRAT-08): one counter and
@@ -476,7 +477,7 @@ def sample_csv(
     seed: int | None = None,
     output: str | Path | None = None,
     delimiter: str = ",",
-    encoding: str = "utf-8-sig",
+    encoding: str = AUTO_ENCODING,
     force: bool = False,
     max_strata: int = DEFAULT_MAX_STRATA,
     per_value: int | None = None,
@@ -486,6 +487,8 @@ def sample_csv(
 ) -> SampleResult:
     """Create a bounded-memory sample of a CSV file.
 
+    ``encoding`` ``auto`` detects the codec from the start of the file; the result
+    names the one used.
     A ``mixed`` sample keeps ``first_rows`` rows from the start, ``last_rows``
     from the end and ``random_rows`` drawn among the others, so no row is kept
     twice. When the three ask for more than the file holds, it keeps every row
@@ -529,6 +532,10 @@ def sample_csv(
         Path(output) if output is not None else default_sample_output(source_path)
     )
     _validate_paths(source_path, output_path, force=force)
+    # Detected once: every reading and the result name the same codec.
+    config = config.model_copy(
+        update={"encoding": resolve_encoding(source_path, config.encoding)}
+    )
     if selected_method is SampleMethod.STRATIFIED_BALANCED:
         assert per_value is not None
         balanced = _select_balanced(

@@ -438,9 +438,20 @@ def test_a_file_that_cannot_be_decoded_asks_for_an_encoding(tmp_path):
     path = _write_raw(tmp_path / "latin.csv", "id,name\r\n1,café\r\n", encoding="latin-1")
 
     with pytest.raises(InputError) as caught:
-        tabalyst.sample_csv(path, method="first", rows=1)
+        tabalyst.sample_csv(path, method="first", rows=1, encoding="utf-8")
 
-    assert str(caught.value) == "Cannot decode latin.csv as utf-8-sig. Specify --encoding."
+    assert str(caught.value) == (
+        "Cannot decode latin.csv as utf-8. Specify the CSV encoding with --encoding."
+    )
+
+
+def test_a_windows_1252_file_is_sampled_in_its_detected_encoding(tmp_path):
+    path = _write_raw(tmp_path / "latin.csv", "id,name\r\n1,café\r\n", encoding="cp1252")
+
+    result = tabalyst.sample_csv(path, method="first", rows=1)
+
+    assert result.encoding == "cp1252"
+    assert result.output.read_bytes().decode("cp1252").endswith("1,café\r\n")
 
 
 def test_a_multiline_cell_is_one_record_and_a_delimiter_option_is_honored(tmp_path):

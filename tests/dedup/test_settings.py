@@ -31,7 +31,7 @@ def test_defaults_are_the_limits_of_the_specification():
     assert settings.memory_budget_mb == DEFAULT_MEMORY_BUDGET_MB == 512
     assert (settings.force, settings.verify_content) == (False, False)
     assert settings.temp_dir is None and settings.output_dir is None
-    assert (settings.csv.delimiter, settings.csv.encoding) == (",", "utf-8-sig")
+    assert (settings.csv.delimiter, settings.csv.encoding) == (",", "auto")
 
 
 @pytest.mark.dedup_lot("1")

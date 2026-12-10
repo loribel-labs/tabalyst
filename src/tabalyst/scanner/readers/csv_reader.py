@@ -30,6 +30,7 @@ from tabalyst.scanner.observations import (
 )
 from tabalyst.scanner.paths import Column, column_labels
 from tabalyst.scanner.readers.base import CsvSummary, HashingStream, SourceSummary
+from tabalyst.scanner.readers.encoding import decode_error_message, resolve_encoding
 
 DATASET = "rows"
 # Cells per batch of rows, and the bounds on its number of rows.
@@ -51,7 +52,8 @@ class CsvReader:
     ) -> None:
         self.path = path
         self.on_bytes = on_bytes
-        self.encoding = config.csv.encoding
+        self.requested_encoding = config.csv.encoding
+        self.encoding = resolve_encoding(path, config.csv.encoding)
         self.delimiter = config.csv.delimiter
         self.tolerant = config.errors.policy == "tolerant"
         self.max_observations = config.limits.max_record_observations
@@ -96,8 +98,9 @@ class CsvReader:
                 ) from exc
             except UnicodeError as exc:
                 raise InputError(
-                    f"Cannot decode {self.path.name} as {self.encoding}. "
-                    "Specify the CSV encoding."
+                    decode_error_message(
+                        self.path, self.requested_encoding, self.encoding
+                    )
                 ) from exc
             except OSError as exc:
                 raise InputError(f"Cannot read CSV file {self.path}: {exc}") from exc

@@ -36,15 +36,27 @@ KEPT_PER_COLUMN_MAX = 1000
 ROW_SAMPLE_GROUP_MAX = 1000
 
 
+AUTO_ENCODING = "auto"
+"""The CSV encoding that asks the reader to detect it per file (``detect_encoding``)."""
+
+
 class CsvConfig(BaseModel):
+    """How a CSV file is read: its text encoding and its delimiter.
+
+    ``encoding`` is a Python codec name, or ``auto`` (the default) to detect it
+    from the start of each file (``tabalyst.scanner.readers.encoding``).
+    """
+
     model_config = ConfigDict(extra="forbid")
 
-    encoding: str = "utf-8-sig"
+    encoding: str = AUTO_ENCODING
     delimiter: str = ","
 
     @field_validator("encoding")
     @classmethod
     def known_encoding(cls, value: str) -> str:
+        if value == AUTO_ENCODING:
+            return value
         try:
             codecs.lookup(value)
         except LookupError as exc:

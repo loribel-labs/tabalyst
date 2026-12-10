@@ -19,6 +19,7 @@ from typing import BinaryIO, Literal, Protocol, TextIO, cast
 from tabalyst.config import CsvConfig
 from tabalyst.errors import InputError
 from tabalyst.scanner.readers.base import HashingStream
+from tabalyst.scanner.readers.encoding import decode_error_message, resolve_encoding
 
 CsvErrorKind = Literal["invalid_csv", "encoding_error", "source_unreadable"]
 
@@ -53,7 +54,8 @@ class CsvRecords:
 
     Iterating yields the data records once. A multiline cell stays in one record, and a
     blank line is a record of width 0, hence a width error, as in the Scan. The errors
-    are ``CsvRecordError``.
+    are ``CsvRecordError``. ``encoding`` is the codec the file is decoded with,
+    detected when the settings say ``auto``.
     """
 
     def __init__(
@@ -62,9 +64,11 @@ class CsvRecords:
         config: CsvConfig,
         reader: _Reader,
         hashing: HashingStream | None,
+        encoding: str,
     ) -> None:
         self._path = path
         self._config = config
+        self.encoding = encoding
         self._reader = reader
         self._hashing = hashing
         self.header: list[str] = []
@@ -134,8 +138,7 @@ class CsvRecords:
             ) from exc
         except UnicodeError as exc:
             raise CsvRecordError(
-                f"Cannot decode {self._path.name} as {self._config.encoding}. "
-                "Specify --encoding.",
+                decode_error_message(self._path, self._config.encoding, self.encoding),
                 kind="encoding_error",
                 records_read=self.records_read,
             ) from exc
@@ -155,7 +158,7 @@ def open_records(
     hash_content: bool = False,
     on_bytes: Callable[[int], None] | None = None,
 ) -> Iterator[CsvRecords]:
-    """Open ``path`` as text (``newline=""``, the configured encoding) and read its header.
+    """Open ``path`` as text (``newline=""``, the configured or detected encoding) and read its header.
 
     The records are read through ``csv.reader(strict=True)``. With ``hash_content``
     or ``on_bytes`` the bytes pass through a ``HashingStream``, so the SHA-256 of
@@ -165,22 +168,23 @@ def open_records(
     """
     hashing: HashingStream | None = None
     stream: TextIO
+    encoding = resolve_encoding(path, config.encoding)
     try:
         if hash_content or on_bytes is not None:
             raw = path.open("rb")
             hashing = HashingStream(raw, on_bytes)
             stream = io.TextIOWrapper(
-                io.BufferedReader(hashing), encoding=config.encoding, newline=""
+                io.BufferedReader(hashing), encoding=encoding, newline=""
             )
         else:
-            stream = path.open("r", encoding=config.encoding, newline="")
+            stream = path.open("r", encoding=encoding, newline="")
     except (OSError, UnicodeError) as exc:
         raise CsvRecordError(
             f"Cannot read CSV file {path}: {exc}", kind="source_unreadable"
         ) from exc
     try:
         reader = csv.reader(stream, delimiter=config.delimiter, strict=True)
-        records = CsvRecords(path, config, reader, hashing)
+        records = CsvRecords(path, config, reader, hashing, encoding)
         records.read_header()
         yield records
     finally:
@@ -188,8 +192,12 @@ def open_records(
 
 
 def output_encoding(source: Path, encoding: str) -> str:
-    """The encoding to write beside ``source``: a UTF-8 byte-order mark only if it had one."""
+    """The encoding to write beside ``source``: a UTF-8 byte-order mark only if it had one.
 
+    ``auto`` is resolved first, so a file detected as Windows-1252 is written in it.
+    """
+
+    encoding = resolve_encoding(source, encoding)
     if codecs.lookup(encoding).name != "utf-8-sig":
         return encoding
     try:

@@ -6,7 +6,7 @@
 
 import time
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Literal
 
@@ -32,6 +32,7 @@ from tabalyst.dedup.report import (
 )
 from tabalyst.dedup.settings import DedupSettings
 from tabalyst.progress import ProgressCallback
+from tabalyst.scanner.readers.encoding import resolve_encoding
 
 SkipReason = Literal["already_processed"]
 
@@ -79,8 +80,18 @@ def process_source(
     that fails gets its earlier outputs deleted and a failed report, both best effort
     (the primary failure is never replaced by a failure to report it). An interruption
     leaves a recovery report, which the next run uses to prove its ownership.
+    An ``auto`` encoding is detected first, so the report, the decision to skip and
+    the outputs all name the codec the file was read with.
     """
     path = Path(source)
+    # The report records the codec read with, never "auto": the uniqueness proof
+    # compares it with the encoding of the Scan (identifier_uniqueness.proof).
+    settings = replace(
+        settings,
+        csv=settings.csv.model_copy(
+            update={"encoding": resolve_encoding(path, settings.csv.encoding)}
+        ),
+    )
     started = time.perf_counter()
     names = managed_names(path, destination)
     previous = assess(names, verify_content=settings.verify_content)

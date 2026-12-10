@@ -64,8 +64,10 @@ tabalyst sample *.csv --sample-method random --percent 5 -d samples/
 
 ## Read other CSV formats
 
-The default delimiter is a comma and the default encoding accepts UTF-8 with or
-without a byte-order mark. Override either when necessary:
+The default delimiter is a comma. The encoding is detected from the first 4 MiB
+of the file: UTF-8, with or without a byte-order mark, or else Windows-1252
+(`cp1252`); the sample is written in the same encoding. Override either when
+necessary:
 
 ```console
 tabalyst sample data.csv --sample-method random --rows 100 --delimiter ";" --encoding cp1252

@@ -172,6 +172,8 @@ support is not yet required. Record format changes in the relevant changelogs.
   (`excel_table.py`).
 - `src/tabalyst/csv_records.py`: the CSV reading (`open_records`, the digest and byte hooks) and writing
   (`open_writer`, `output_encoding`) conventions shared by `sample` and Dedup.
+  `src/tabalyst/scanner/readers/encoding.py` resolves the default `csv.encoding`
+  `auto` per file (UTF-8, else `cp1252`, from the first 4 MiB) for every reading.
 - `src/tabalyst/dedup/`: Tabalyst Dedup, the exact deduplication of CSV rows (`docs/dev/dedup/design.md` is
   the contract; the format changelog is `docs/dev/dedup/format-changelog.md`). `identity.py` is the canonical
   key of a row; `store.py`, `diskstore.py` and `tiered.py` the exact row store (memory, SQLite, automatic

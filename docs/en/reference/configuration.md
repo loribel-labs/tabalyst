@@ -401,16 +401,16 @@ when the target gets rarer or when its base rises, and never passes `cap`.
 ```json
 {
   "csv": {
-    "encoding": "utf-8-sig",
+    "encoding": "auto",
     "delimiter": ","
   }
 }
 ```
 
 - `csv.encoding`: source-file encoding for `tabalyst sample` and
-  `tabalyst dedup`. The default
-  accepts UTF-8 with or without a BOM; `cp1252` is useful for some
-  Windows-produced files.
+  `tabalyst dedup`. The default, `auto`, detects it from the first 4 MiB of
+  each file: UTF-8 with or without a BOM, or else `cp1252`. Any Python codec
+  name, such as `latin-1`, reads every file with that encoding.
 - `csv.delimiter`: single-character separator, a comma by default.
 
 ## Dedup settings
@@ -453,7 +453,7 @@ object of each configuration file. The complete object with its defaults is:
 ```json
 {
   "scan": {
-    "csv": {"encoding": "utf-8-sig", "delimiter": ","},
+    "csv": {"encoding": "auto", "delimiter": ","},
     "json": {
       "collections": null, "discovery_max_depth": 3,
       "flatten": {"enabled": true, "separator": ".", "max_depth": null},

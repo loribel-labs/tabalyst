@@ -32,7 +32,7 @@ tabalyst.sample_csv(
     seed=None,
     output=None,
     delimiter=",",
-    encoding="utf-8-sig",
+    encoding="auto",
     force=False,
     max_strata=100_000,
 )
@@ -63,7 +63,9 @@ the other methods.
   default. More raise `tabalyst.InputError`.
 - `seed`: makes a random, stratified or stratified-balanced selection reproducible.
 - `output`: the output filename; by default `<stem>.sample.csv` beside the source.
-- `delimiter`, `encoding`: how the CSV file is read and written.
+- `delimiter`, `encoding`: how the CSV file is read and written. `"auto"`
+  detects UTF-8 or, failing that, `cp1252` from the first 4 MiB; `encoding`
+  of the result names the one used.
 - `force`: replace an existing sample file. A source is never replaced.
 
 ## tabalyst.generate_samples()

@@ -248,7 +248,7 @@ def test_scan_configuration_files_merge_in_order(tmp_path):
     assert config.detectors.number.conventions == ["dot"]
     assert config.limits.max_samples == 5
     assert config.csv.delimiter == ";"
-    assert config.csv.encoding == "utf-8-sig"
+    assert config.csv.encoding == "auto"
 
 
 def test_command_line_collections_replace_configured_ones(tmp_path):

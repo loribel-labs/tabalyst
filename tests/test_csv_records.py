@@ -92,10 +92,22 @@ def test_an_unterminated_quote_is_invalid(tmp_path):
 
 
 def test_a_file_that_cannot_be_decoded_is_an_encoding_error(tmp_path):
-    error = _error(_write(tmp_path, "id,name\r\n1,café\r\n", encoding="latin-1"))
+    path = _write(tmp_path, "id,name\r\n1,café\r\n", encoding="latin-1")
+
+    error = _error(path, CsvConfig(encoding="utf-8"))
 
     assert error.kind == "encoding_error"
-    assert "Specify --encoding" in str(error)
+    assert "Specify the CSV encoding with --encoding" in str(error)
+
+
+def test_a_windows_1252_file_is_read_with_the_detected_encoding(tmp_path):
+    path = _write(tmp_path, "id,name\r\n1,café\r\n", encoding="cp1252")
+
+    with open_records(path, CsvConfig()) as records:
+        rows = list(records)
+
+    assert records.encoding == "cp1252"
+    assert rows == [["1", "café"]]
 
 
 def test_a_missing_file_is_a_source_error_and_an_input_error(tmp_path):
@@ -145,6 +157,8 @@ def test_the_output_encoding_keeps_the_presence_of_a_byte_order_mark(tmp_path):
     assert output_encoding(plain, "utf-8-sig") == "utf-8"
     assert output_encoding(marked, "utf-8-sig") == "utf-8-sig"
     assert output_encoding(plain, "cp1252") == "cp1252"
+    assert output_encoding(plain, "auto") == "utf-8"
+    assert output_encoding(marked, "auto") == "utf-8-sig"
 
 
 # ------------------------------------------------------------------ writer

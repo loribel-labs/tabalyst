@@ -311,3 +311,9 @@ The second-pass settings under `analyses.deep.settings` gain `date_delta` (`max_
 `max_candidates`, `automatic_pairs`, `explore_min_rows`, `list_unassociated`), and the plan gains
 `relations.deltas` and `relations.grouped_temporal`. Both analyzers have `automatic_pairs: 0` by
 default, so `tabalyst report` without `--deep` keeps its existing plan.
+
+### After Tabalyst 0.8.4 (revision 10)
+
+- The scan settings of the report hold `csv.encoding: "auto"` by default: the
+  encoding of a CSV file is detected from its first 4 MiB (`utf-8-sig`, else
+  `cp1252`), and `source.encoding` names the codec used.

@@ -40,6 +40,12 @@ three variants, told apart by `status`:
   replaced, with `recovery` (`previous_outputs` and `planned_outputs`). It is
   not a result.
 
+### After Tabalyst 0.8.4 (revision 1)
+
+- `settings.encoding` is the codec the source was read with. With the default
+  setting `auto` it is the detected one (`utf-8-sig` or `cp1252`), never
+  `auto`, so it can be compared with `source.encoding` of a scan document.
+
 ## Batch report, version 0.2.0, revision 1
 
 The starting point of `dedup.summary.json`: `generator`, `status`

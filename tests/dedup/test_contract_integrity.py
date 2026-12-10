@@ -61,7 +61,8 @@ def test_an_unterminated_quote_is_refused(tmp_path):
 @pytest.mark.dedup_t("T25")
 def test_a_file_that_cannot_be_decoded_names_the_encoding_problem(tmp_path):
     path = tmp_path / "latin.csv"
-    path.write_bytes(b"id,name\r\n1,caf\xe9\r\n")
+    # 0x81 is undefined in UTF-8 and Windows-1252, so the detection cannot read it.
+    path.write_bytes(b"id,name\r\n1,caf\x81\r\n")
     assert _error_of(path).reason == "encoding_error"
 
 

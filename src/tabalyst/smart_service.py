@@ -249,7 +249,9 @@ def _run(job: SmartJob, preparation: SmartPreparation, on_progress: ProgressCall
     scan = job.scan.result
     selection = select_rows(scan, job.job.source, job.plan, deep=job.deep, on_progress=on_progress)
     emit_progress(on_progress, job.job.source, ProgressPhase.WRITING)
-    csv_config = CsvConfig(encoding=scan.config.csv.encoding, delimiter=scan.config.csv.delimiter)
+    # The codec the Scan read the source with, detected when its settings say "auto".
+    encoding = scan.source.encoding or scan.config.csv.encoding
+    csv_config = CsvConfig(encoding=encoding, delimiter=scan.config.csv.delimiter)
     write_sample_csv(job.job.output, selection.header, selection.rows, job.job.source, csv_config)
     document = build_document(
         scan,

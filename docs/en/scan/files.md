@@ -172,8 +172,10 @@ Repeat `--config` to combine several files: later files override earlier ones.
 `--delimiter`, `--encoding` and `--collection` override every file. Unknown
 settings are errors, so a misspelled name never passes silently.
 
-The CSV delimiter is a comma and the encoding accepts UTF-8 with or without a
-byte order mark by default:
+The CSV delimiter is a comma by default. The encoding is detected from the
+first 4 MiB of the file: UTF-8, with or without a byte order mark, or else
+Windows-1252 (`cp1252`). `source.encoding` names the one used. Override either
+when necessary:
 
 ```console
 tabalyst scan data.csv --delimiter ";" --encoding cp1252

@@ -489,7 +489,8 @@ def test_existing_stage_and_strict_parse_failure(tmp_path):
 
 
 @pytest.mark.parametrize(
-    "payload", [b"", b"a\nx\x00y\n", b"a\n\xff\n", b'a\n"unterminated\n']
+    # 0x81 is undefined in UTF-8 and Windows-1252, so no detected encoding reads it.
+    "payload", [b"", b"a\nx\x00y\n", b"a\n\x81\n", b'a\n"unterminated\n']
 )
 def test_reader_failures_match_scan(tmp_path, payload):
     from tabalyst.errors import InputError

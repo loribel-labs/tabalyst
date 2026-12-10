@@ -125,7 +125,8 @@ def test_locations_are_capped_but_counts_stay_complete(tmp_path):
     ("content", "message"),
     [
         (b"a,b\n1,\x002\n", "NUL characters near physical line 2"),
-        (b"a,b\n1,\xe9\n", "Cannot decode"),
+        # Neither UTF-8 nor Windows-1252: 0x81 is undefined in both.
+        (b"a,b\n1,\x81\n", "Cannot decode"),
         (b'a,b\n1,"x"y\n', "Invalid CSV near physical line 2"),
         (b"\n1,2\n", "no header"),
     ],
@@ -148,6 +149,31 @@ def test_configured_delimiter_and_encoding_are_used(tmp_path):
 
     assert result["source"]["csv"]["header"] == ["nom", "ville"]
     assert result["source"]["encoding"] == "cp1252"
+
+
+def test_a_windows_1252_file_is_detected_without_settings(tmp_path):
+    path = _write(tmp_path, "nom,ville\nAnaïs,Montréal\n".encode("cp1252"))
+
+    result = _scan(path)
+
+    assert result["config"]["csv"]["encoding"] == "auto"
+    assert result["source"]["encoding"] == "cp1252"
+    assert result["source"]["csv"]["header"] == ["nom", "ville"]
+
+
+def test_a_utf8_file_is_read_as_utf8_sig_without_settings(tmp_path):
+    path = _write(tmp_path, "nom,ville\nAnaïs,Montréal\n".encode())
+
+    result = _scan(path)
+
+    assert result["source"]["encoding"] == "utf-8-sig"
+
+
+def test_an_explicit_encoding_that_fails_says_to_specify_another(tmp_path):
+    path = _write(tmp_path, "nom\nAnaïs\n".encode("cp1252"))
+
+    with pytest.raises(InputError, match="as utf-8. Specify the CSV encoding"):
+        _scan(path, csv={"encoding": "utf-8"})
 
 
 def test_markers_can_ignore_case_and_missing_definition_is_configurable(tmp_path):

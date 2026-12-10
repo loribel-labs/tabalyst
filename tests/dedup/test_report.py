@@ -304,7 +304,8 @@ def test_a_failed_report_has_no_count_no_output_and_announces_no_csv(tmp_path):
     [
         (b"", "invalid_csv"),
         (b"id,name\r\n1,a\r\n2\r\n", "invalid_csv"),
-        (b"id,name\r\n1,\xe9\r\n", "encoding_error"),
+        # 0x81 is undefined in UTF-8 and Windows-1252.
+        (b"id,name\r\n1,\x81\r\n", "encoding_error"),
     ],
 )
 def test_each_input_failure_gives_a_failed_report_with_its_stable_reason(

@@ -1254,9 +1254,10 @@
     },
     "CsvConfig": {
       "additionalProperties": false,
+      "description": "How a CSV file is read: its text encoding and its delimiter.\n\n``encoding`` is a Python codec name, or ``auto`` (the default) to detect it\nfrom the start of each file (``tabalyst.scanner.readers.encoding``).",
       "properties": {
         "encoding": {
-          "default": "utf-8-sig",
+          "default": "auto",
           "title": "Encoding",
           "type": "string"
         },

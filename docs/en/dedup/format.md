@@ -97,7 +97,7 @@ characters.
 | --- | --- |
 | `generator` | The `name` and `version` of Tabalyst that wrote it |
 | `source` | `name` of the file, `size_bytes`, `mtime_ns` (modification time in nanoseconds) and `content_sha256` of the source as it was read |
-| `settings` | `max_rows`, the `delimiter`, the `encoding` and the `identity` of a row, `full_decoded_csv_row_v1` |
+| `settings` | `max_rows`, the `delimiter`, the `encoding` the file was read with (the detected one when the setting is `auto`) and the `identity` of a row, `full_decoded_csv_row_v1` |
 | `records` | The counts, below |
 | `outputs` | `csv_files_created`, and for each of `unique`, `duplicates` and `duplicates_all`, `null` or `file`, `rows`, `size_bytes` and `sha256` of the file as written |
 | `run` | `passes` (`1` or `2`), `storage_mode` (`memory` or `disk`), `duration_seconds`, `first_pass_seconds`, `second_pass_seconds` (`null` with one pass) and `memory_peak_bytes` (`null` unless `--verbose` measured it) |

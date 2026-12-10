@@ -98,7 +98,8 @@ the [scan format changelog](format-changelog.md).
   main process, workers excluded, when the scan ended: it covers the whole
   process and is `null` when the platform does not report it.
 - `source`: the file as read. `size_bytes` and `sha256` cover every byte read.
-  `encoding` is the CSV encoding, or `utf-8` or `utf-8-sig` for JSON, and
+  `encoding` is the CSV encoding (the detected one when `csv.encoding` is
+  `auto`: `utf-8-sig` or `cp1252`), or `utf-8` or `utf-8-sig` for JSON, and
   `null` for an Excel workbook. `shape` gives its global size: `lines`
   (physical lines of a CSV file, header and multi-line cells included, `null`
   for other formats), `records` analyzed, `columns` of a CSV or Excel table
