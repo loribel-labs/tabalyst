@@ -402,14 +402,19 @@ record digests look paths up by identity first.
   during reading: bytes read, SHA-256 computed while streaming, encoding, CSV
   header and delimiter.
 - `csv.encoding` `auto` (the default) is resolved per file before the reading
-  (`scanner/readers/encoding.py`): a UTF-8 byte order mark or a UTF-8 head of
-  `DETECTION_BYTES` (4 MiB) gives `utf-8-sig`, a head that decodes as
-  Windows-1252 gives `cp1252`, anything else `utf-8-sig` (the reading then
-  fails). The budget is in bytes so the result does not depend on the machine;
-  every later reading (second pass, smart sample, Dedup) resolves it the same
-  way and `source.encoding` records the codec used. A file whose first
-  non-ASCII byte comes after the budget is not re-read: it fails at that byte
-  with a message that names the detection.
+  (`scanner/readers/encoding.py`) from a head of `DETECTION_BYTES` (4 MiB): a
+  UTF-8 byte order mark, ASCII or UTF-8 give `utf-8-sig`, a UTF-16 byte order
+  mark `utf-16`. An unfinished UTF-8 sequence is tolerated only where the budget
+  cut the file. `cp1252` is chosen only when the head decodes in it, holds no
+  NUL byte and has more bytes that are not UTF-8 than well-formed UTF-8
+  characters; otherwise (`mixed`, `unknown`) `utf-8-sig`, so the reading stops
+  on the first stray byte instead of decoding a UTF-8 file as Windows-1252. The
+  budget is in bytes so the result does not depend on the machine.
+  `source.encoding` records the codec used; the replays of a Scan (second pass,
+  smart sample, copies) read with it (`replay_config`) and never detect again,
+  so a change of the rule between versions cannot change their decoding
+  (PASS2-02). A file whose first non-ASCII byte comes after the budget is not
+  re-read: it fails at that byte with a message that names the detection.
 - A CSV location is the record index and the first physical line of the
   record; a JSON location is the record index and the 0-based element index in
   its array (none for the document record).

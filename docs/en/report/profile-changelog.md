@@ -315,5 +315,5 @@ default, so `tabalyst report` without `--deep` keeps its existing plan.
 ### After Tabalyst 0.8.4 (revision 10)
 
 - The scan settings of the report hold `csv.encoding: "auto"` by default: the
-  encoding of a CSV file is detected from its first 4 MiB (`utf-8-sig`, else
-  `cp1252`), and `source.encoding` names the codec used.
+  encoding of a CSV file is detected from its first 4 MiB (`utf-8-sig`,
+  `utf-16` after its byte order mark, else `cp1252`), and `source.encoding` names the codec used.

@@ -173,8 +173,9 @@ Repeat `--config` to combine several files: later files override earlier ones.
 settings are errors, so a misspelled name never passes silently.
 
 The CSV delimiter is a comma by default. The encoding is detected from the
-first 4 MiB of the file: UTF-8, with or without a byte order mark, or else
-Windows-1252 (`cp1252`). `source.encoding` names the one used. Override either
+first 4 MiB of the file: UTF-8, with or without a byte order mark, UTF-16
+after its byte order mark, or else Windows-1252 (`cp1252`) unless the file
+mixes UTF-8 with other bytes. `source.encoding` names the one used. Override either
 when necessary:
 
 ```console

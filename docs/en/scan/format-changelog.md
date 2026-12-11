@@ -281,7 +281,8 @@ classification of the fields; it ships with Tabalyst 0.7.0.
 ### After Tabalyst 0.8.4 (revision 4)
 
 - `config.csv.encoding` is `auto` by default: the encoding of a CSV file is
-  detected from its first 4 MiB, `utf-8-sig` for UTF-8 with or without a byte
-  order mark, else `cp1252`. `source.encoding` names the codec used, never
-  `auto`. A document written with the former default `utf-8-sig` has another
+  detected from its first 4 MiB: `utf-8-sig` for UTF-8 with or without a byte
+  order mark, `utf-16` after a UTF-16 byte order mark, else `cp1252` unless
+  the file mixes UTF-8 with other bytes. `source.encoding` names the codec
+  used, never `auto`, and the second pass reads the source with it. A document written with the former default `utf-8-sig` has another
   `config_sha256`.

@@ -409,7 +409,8 @@ when the target gets rarer or when its base rises, and never passes `cap`.
 
 - `csv.encoding`: source-file encoding for `tabalyst sample` and
   `tabalyst dedup`. The default, `auto`, detects it from the first 4 MiB of
-  each file: UTF-8 with or without a BOM, or else `cp1252`. Any Python codec
+  each file: UTF-8 with or without a BOM, UTF-16 after its BOM, or else
+  `cp1252` unless the file mixes UTF-8 with other bytes. Any Python codec
   name, such as `latin-1`, reads every file with that encoding.
 - `csv.delimiter`: single-character separator, a comma by default.
 

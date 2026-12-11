@@ -25,7 +25,7 @@ from tabalyst.progress import (
 from tabalyst.scanner.models import ScanResult
 from tabalyst.scanner.observations import DatasetOpened, RecordBatch, RecordExcluded
 from tabalyst.scanner.process import peak_memory_bytes
-from tabalyst.scanner.readers.factory import open_reader
+from tabalyst.scanner.readers.factory import open_reader, replay_config
 from tabalyst.scanner.rowsample import RowPriority
 from tabalyst.scanner.secondpass.models import DeepResult
 from tabalyst.scanner.smart.evaluate import Evaluator
@@ -113,7 +113,9 @@ def select_rows(
         bytes_read=0,
         bytes_total=scan.source.size_bytes,
     )
-    reader = open_reader(source, scan.config, byte_progress(on_progress, source, scan.source.size_bytes))
+    reader = open_reader(
+        source, replay_config(scan), byte_progress(on_progress, source, scan.source.size_bytes)
+    )
     header: list[str] = []
     records = cells = 0
     reading = 0.0

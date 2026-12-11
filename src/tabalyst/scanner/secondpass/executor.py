@@ -56,7 +56,7 @@ from tabalyst.scanner.planner.registry import default_registry
 from tabalyst.scanner.planner.relations import column_floats
 from tabalyst.scanner.planner.samplerows import cell_text
 from tabalyst.scanner.process import peak_memory_bytes
-from tabalyst.scanner.readers.factory import open_reader
+from tabalyst.scanner.readers.factory import open_reader, replay_config
 from tabalyst.scanner.secondpass.accumulators import (
     BinAccumulator,
     DenseAccumulator,
@@ -1566,7 +1566,9 @@ def run_second_pass(
                 bytes_total=scan.source.size_bytes,
             )
             reader = open_reader(
-                source, scan.config, byte_progress(on_progress, source, scan.source.size_bytes)
+                source,
+                replay_config(scan),
+                byte_progress(on_progress, source, scan.source.size_bytes),
             )
             pairs = [
                 (job.dataset.id, job.accumulator)

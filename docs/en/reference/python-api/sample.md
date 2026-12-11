@@ -64,7 +64,8 @@ the other methods.
 - `seed`: makes a random, stratified or stratified-balanced selection reproducible.
 - `output`: the output filename; by default `<stem>.sample.csv` beside the source.
 - `delimiter`, `encoding`: how the CSV file is read and written. `"auto"`
-  detects UTF-8 or, failing that, `cp1252` from the first 4 MiB; `encoding`
+  detects UTF-8, UTF-16 after its byte order mark or else `cp1252` from the
+  first 4 MiB; `encoding`
   of the result names the one used.
 - `force`: replace an existing sample file. A source is never replaced.
 

@@ -100,14 +100,22 @@ Progress is turned off outside a terminal, and by `--no-progress` or
 
 ## Text encoding
 
-Tabalyst detects the encoding of each CSV file from its first 4 MiB: UTF-8,
-with or without a byte order mark, or else Windows-1252 (`cp1252`), the usual
-encoding of files exported on Windows in Western European languages. The
-report and the scan document name the encoding used in `source.encoding`.
+Tabalyst detects the encoding of each CSV file from its first 4 MiB:
 
-When a file is in another encoding, or its first non-ASCII character comes
-after the first 4 MiB, the analysis stops with a message naming the encoding
-tried. Give the encoding with `--encoding`:
+- UTF-8, with or without a byte order mark;
+- UTF-16 when the file starts with its byte order mark (`utf-16`), as in the
+  "Unicode text" export of Excel;
+- otherwise Windows-1252 (`cp1252`), the usual encoding of files exported on
+  Windows in Western European languages.
+
+The report and the scan document name the encoding used in `source.encoding`.
+
+A UTF-8 file with a few bytes of another encoding is never read as
+Windows-1252, which would turn every accent into wrong characters: the
+analysis stops on the first byte that is not UTF-8. It also stops when a file
+is in another encoding, or when its first non-ASCII character comes after the
+first 4 MiB, with a message naming the encoding tried. Give the encoding with
+`--encoding`:
 
 ```console
 tabalyst report data.csv --encoding latin-1

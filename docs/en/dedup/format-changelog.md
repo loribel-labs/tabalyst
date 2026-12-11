@@ -43,7 +43,7 @@ three variants, told apart by `status`:
 ### After Tabalyst 0.8.4 (revision 1)
 
 - `settings.encoding` is the codec the source was read with. With the default
-  setting `auto` it is the detected one (`utf-8-sig` or `cp1252`), never
+  setting `auto` it is the detected one (`utf-8-sig`, `utf-16` or `cp1252`), never
   `auto`, so it can be compared with `source.encoding` of a scan document.
 
 ## Batch report, version 0.2.0, revision 1

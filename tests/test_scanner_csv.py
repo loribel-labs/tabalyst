@@ -169,6 +169,38 @@ def test_a_utf8_file_is_read_as_utf8_sig_without_settings(tmp_path):
     assert result["source"]["encoding"] == "utf-8-sig"
 
 
+def test_a_utf16_file_with_a_byte_order_mark_is_read_without_settings(tmp_path):
+    path = _write(tmp_path, "nom\tville\r\nAnaïs\tMontréal\r\n".encode("utf-16"))
+
+    result = _scan(path, csv={"delimiter": "\t"})
+
+    assert result["source"]["encoding"] == "utf-16"
+    assert result["source"]["csv"]["header"] == ["nom", "ville"]
+
+
+def test_a_utf8_file_with_a_stray_byte_stops_instead_of_misreading(tmp_path):
+    content = "nom\nMontréal\n".encode() + "Lévis\n".encode("cp1252")
+    path = _write(tmp_path, content)
+
+    with pytest.raises(InputError, match="mix UTF-8 with bytes of another encoding"):
+        _scan(path)
+
+
+def test_a_reopened_reader_keeps_the_encoding_the_scan_recorded(tmp_path, monkeypatch):
+    from tabalyst.scanner.readers import encoding
+    from tabalyst.scanner.readers.factory import open_reader, replay_config
+
+    path = _write(tmp_path, "nom\nAnaïs\n".encode("cp1252"))
+    result = scan(path)
+    # A later detection that would decide otherwise must not change the replay.
+    monkeypatch.setattr(encoding, "detect", lambda _: encoding.Detection("utf-8-sig", "utf8"))
+
+    reader = open_reader(path, replay_config(result), None)
+
+    assert reader.encoding == "cp1252"
+    assert result.source.encoding == "cp1252"
+
+
 def test_an_explicit_encoding_that_fails_says_to_specify_another(tmp_path):
     path = _write(tmp_path, "nom\nAnaïs\n".encode("cp1252"))
 
