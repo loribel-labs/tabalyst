@@ -1,0 +1,36 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+"""Tabalyst Compare: count the differences between two CSV files of the same structure."""
+
+from tabalyst.compare.document import (
+    CompareDocument,
+    build_document,
+    compare_schema,
+    compare_schema_text,
+    document_text,
+    load_document,
+)
+from tabalyst.compare.engine import (
+    CompareResult,
+    StructureMismatchError,
+    compare_csv,
+)
+from tabalyst.compare.page import compare_page_path, render_compare_page
+from tabalyst.compare.text_report import render_text
+
+__all__ = [
+    "CompareDocument",
+    "CompareResult",
+    "StructureMismatchError",
+    "build_document",
+    "compare_csv",
+    "compare_page_path",
+    "compare_schema",
+    "compare_schema_text",
+    "document_text",
+    "load_document",
+    "render_compare_page",
+    "render_text",
+]

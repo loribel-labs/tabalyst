@@ -1,0 +1,503 @@
+{
+  "$defs": {
+    "ChangeEntry": {
+      "additionalProperties": false,
+      "description": "A value that differs, before (reference) and after (compared).",
+      "properties": {
+        "column": {
+          "title": "Column",
+          "type": "string"
+        },
+        "before": {
+          "title": "Before",
+          "type": "string"
+        },
+        "after": {
+          "title": "After",
+          "type": "string"
+        }
+      },
+      "required": [
+        "column",
+        "before",
+        "after"
+      ],
+      "title": "ChangeEntry",
+      "type": "object"
+    },
+    "ColumnChanges": {
+      "additionalProperties": false,
+      "description": "The values of one column that differ between matched rows.",
+      "properties": {
+        "column": {
+          "title": "Column",
+          "type": "string"
+        },
+        "different": {
+          "minimum": 0,
+          "title": "Different",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "column",
+        "different"
+      ],
+      "title": "ColumnChanges",
+      "type": "object"
+    },
+    "Examples": {
+      "additionalProperties": false,
+      "description": "Examples of each kind of difference.",
+      "properties": {
+        "deleted": {
+          "$ref": "#/$defs/RowExamples"
+        },
+        "modified": {
+          "$ref": "#/$defs/ModifiedExamples"
+        },
+        "added": {
+          "$ref": "#/$defs/RowExamples"
+        }
+      },
+      "required": [
+        "deleted",
+        "modified",
+        "added"
+      ],
+      "title": "Examples",
+      "type": "object"
+    },
+    "FileFacts": {
+      "additionalProperties": false,
+      "description": "One of the two files: its name, size, digest, the encoding it was read\nwith and its data rows (the header excluded).",
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "size_bytes": {
+          "minimum": 0,
+          "title": "Size Bytes",
+          "type": "integer"
+        },
+        "sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Sha256",
+          "type": "string"
+        },
+        "encoding": {
+          "title": "Encoding",
+          "type": "string"
+        },
+        "rows": {
+          "minimum": 0,
+          "title": "Rows",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "name",
+        "size_bytes",
+        "sha256",
+        "encoding",
+        "rows"
+      ],
+      "title": "FileFacts",
+      "type": "object"
+    },
+    "ModifiedEntry": {
+      "additionalProperties": false,
+      "description": "A modified row: its record number in each file, its key value when rows are\nmatched by key, and the values that differ.",
+      "properties": {
+        "reference_record": {
+          "minimum": 1,
+          "title": "Reference Record",
+          "type": "integer"
+        },
+        "compared_record": {
+          "minimum": 1,
+          "title": "Compared Record",
+          "type": "integer"
+        },
+        "key": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Key"
+        },
+        "changes": {
+          "items": {
+            "$ref": "#/$defs/ChangeEntry"
+          },
+          "title": "Changes",
+          "type": "array"
+        }
+      },
+      "required": [
+        "reference_record",
+        "compared_record",
+        "key",
+        "changes"
+      ],
+      "title": "ModifiedEntry",
+      "type": "object"
+    },
+    "ModifiedExamples": {
+      "additionalProperties": false,
+      "description": "The first modified rows, in the order of the matching; ``total`` counts them all.",
+      "properties": {
+        "total": {
+          "minimum": 0,
+          "title": "Total",
+          "type": "integer"
+        },
+        "rows": {
+          "items": {
+            "$ref": "#/$defs/ModifiedEntry"
+          },
+          "title": "Rows",
+          "type": "array"
+        }
+      },
+      "required": [
+        "total",
+        "rows"
+      ],
+      "title": "ModifiedExamples",
+      "type": "object"
+    },
+    "ReportGenerator": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "const": "tabalyst",
+          "default": "tabalyst",
+          "title": "Name",
+          "type": "string"
+        },
+        "version": {
+          "title": "Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "version"
+      ],
+      "title": "ReportGenerator",
+      "type": "object"
+    },
+    "RowEntry": {
+      "additionalProperties": false,
+      "description": "A deleted or added row: its data record number in its file and its values.",
+      "properties": {
+        "record": {
+          "minimum": 1,
+          "title": "Record",
+          "type": "integer"
+        },
+        "values": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Values",
+          "type": "array"
+        }
+      },
+      "required": [
+        "record",
+        "values"
+      ],
+      "title": "RowEntry",
+      "type": "object"
+    },
+    "RowExamples": {
+      "additionalProperties": false,
+      "description": "The first deleted or added rows, in file order; ``total`` counts them all.",
+      "properties": {
+        "total": {
+          "minimum": 0,
+          "title": "Total",
+          "type": "integer"
+        },
+        "rows": {
+          "items": {
+            "$ref": "#/$defs/RowEntry"
+          },
+          "title": "Rows",
+          "type": "array"
+        }
+      },
+      "required": [
+        "total",
+        "rows"
+      ],
+      "title": "RowExamples",
+      "type": "object"
+    },
+    "Rows": {
+      "additionalProperties": false,
+      "description": "The rows of each file and what became of them.\n\n``reference = deleted + matched``, ``compared = added + matched`` and\n``matched = unchanged + modified``.",
+      "properties": {
+        "reference": {
+          "minimum": 0,
+          "title": "Reference",
+          "type": "integer"
+        },
+        "compared": {
+          "minimum": 0,
+          "title": "Compared",
+          "type": "integer"
+        },
+        "deleted": {
+          "minimum": 0,
+          "title": "Deleted",
+          "type": "integer"
+        },
+        "matched": {
+          "minimum": 0,
+          "title": "Matched",
+          "type": "integer"
+        },
+        "unchanged": {
+          "minimum": 0,
+          "title": "Unchanged",
+          "type": "integer"
+        },
+        "modified": {
+          "minimum": 0,
+          "title": "Modified",
+          "type": "integer"
+        },
+        "added": {
+          "minimum": 0,
+          "title": "Added",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "reference",
+        "compared",
+        "deleted",
+        "matched",
+        "unchanged",
+        "modified",
+        "added"
+      ],
+      "title": "Rows",
+      "type": "object"
+    },
+    "Settings": {
+      "additionalProperties": false,
+      "description": "What decided the result.\n\n``method`` is ``memory`` when both files were read whole, ``stream`` when they\nwere read row by row. By order, ``stream`` holds ``window`` reference rows ahead;\nby key, it indexes the reference rows by key, and ``key_index`` says where the\nindex was held: ``memory``, or ``disk`` when it passed the memory budget and moved\nto a temporary database. ``window`` is ``null`` except under ``stream`` by order,\n``key_index`` except under ``stream`` by key. ``memory_estimate_bytes`` is what ``memory`` was estimated to need,\nagainst ``memory_budget_mb``. ``alignment`` is ``approximate`` when a count may\nbe off: under ``memory`` a large gap aligned greedily, under ``stream`` rows\nadded, which may be a block of deletions longer than the window. ``key`` is\n``null`` when rows are matched by order.",
+      "properties": {
+        "method": {
+          "enum": [
+            "memory",
+            "stream"
+          ],
+          "title": "Method",
+          "type": "string"
+        },
+        "memory_budget_mb": {
+          "minimum": 1,
+          "title": "Memory Budget Mb",
+          "type": "integer"
+        },
+        "memory_estimate_bytes": {
+          "minimum": 0,
+          "title": "Memory Estimate Bytes",
+          "type": "integer"
+        },
+        "window": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Window"
+        },
+        "key_index": {
+          "anyOf": [
+            {
+              "enum": [
+                "memory",
+                "disk"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Key Index"
+        },
+        "matching": {
+          "enum": [
+            "order",
+            "key"
+          ],
+          "title": "Matching",
+          "type": "string"
+        },
+        "key": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Key"
+        },
+        "alignment": {
+          "enum": [
+            "exact",
+            "approximate"
+          ],
+          "title": "Alignment",
+          "type": "string"
+        },
+        "min_similarity": {
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "title": "Min Similarity",
+          "type": "number"
+        },
+        "delimiter": {
+          "title": "Delimiter",
+          "type": "string"
+        },
+        "max_examples": {
+          "minimum": 0,
+          "title": "Max Examples",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "method",
+        "memory_budget_mb",
+        "memory_estimate_bytes",
+        "window",
+        "key_index",
+        "matching",
+        "key",
+        "alignment",
+        "min_similarity",
+        "delimiter",
+        "max_examples"
+      ],
+      "title": "Settings",
+      "type": "object"
+    },
+    "Values": {
+      "additionalProperties": false,
+      "description": "The values of the reference file, those checked one by one (every column of\nthe matched rows) and those that differ.",
+      "properties": {
+        "reference": {
+          "minimum": 0,
+          "title": "Reference",
+          "type": "integer"
+        },
+        "compared": {
+          "minimum": 0,
+          "title": "Compared",
+          "type": "integer"
+        },
+        "different": {
+          "minimum": 0,
+          "title": "Different",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "reference",
+        "compared",
+        "different"
+      ],
+      "title": "Values",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Document tabalyst.compare, format 0.2.0 revision 1: the rows deleted, modified and added between two CSV files of the same structure, with examples.",
+  "properties": {
+    "format": {
+      "const": "tabalyst.compare",
+      "default": "tabalyst.compare",
+      "title": "Format",
+      "type": "string"
+    },
+    "format_version": {
+      "const": "0.2.0",
+      "default": "0.2.0",
+      "title": "Format Version",
+      "type": "string"
+    },
+    "format_revision": {
+      "const": 1
+    },
+    "generator": {
+      "$ref": "#/$defs/ReportGenerator"
+    },
+    "reference": {
+      "$ref": "#/$defs/FileFacts"
+    },
+    "compared": {
+      "$ref": "#/$defs/FileFacts"
+    },
+    "settings": {
+      "$ref": "#/$defs/Settings"
+    },
+    "columns": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Columns",
+      "type": "array"
+    },
+    "rows": {
+      "$ref": "#/$defs/Rows"
+    },
+    "values": {
+      "$ref": "#/$defs/Values"
+    },
+    "by_column": {
+      "items": {
+        "$ref": "#/$defs/ColumnChanges"
+      },
+      "title": "By Column",
+      "type": "array"
+    },
+    "examples": {
+      "$ref": "#/$defs/Examples"
+    }
+  },
+  "required": [
+    "generator",
+    "reference",
+    "compared",
+    "settings",
+    "columns",
+    "rows",
+    "values",
+    "by_column",
+    "examples",
+    "format",
+    "format_version",
+    "format_revision"
+  ],
+  "title": "Tabalyst Compare",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

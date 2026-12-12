@@ -10,6 +10,7 @@ import typer
 
 from tabalyst import __version__
 from tabalyst.cli.cache import cache_app
+from tabalyst.cli.compare import compare_command
 from tabalyst.cli.dedup import dedup_command
 from tabalyst.cli.generate import generate_command
 from tabalyst.cli.insights import insights_command
@@ -47,6 +48,7 @@ def root(
     """Understand, explore, clean, and validate structured data."""
 
 
+app.command("compare")(compare_command)
 app.command("dedup")(dedup_command)
 app.command("insights")(insights_command)
 app.command("inspect")(inspect_command)

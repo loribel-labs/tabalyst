@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="{{ generator_meta }} {{ doc.generator.version }}">
+<title>{{ doc.compared.name }} vs {{ doc.reference.name }} | Tabalyst Compare</title>
+<meta name="description" content="Tabalyst Compare: rows deleted, modified and added between {{ doc.reference.name }} and {{ doc.compared.name }}">
+<meta name="theme-color" content="#00051A">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='14'%20fill='%2300051a'/%3E%3Cpath%20d='M14%2015h36v10H37v25H27V25H14z'%20fill='%23f98510'/%3E%3C/svg%3E">
+<script>(()=>{let m="auto";try{const s=localStorage.getItem("tabalyst-theme");if(s==="light"||s==="dark")m=s}catch(e){}const r=document.documentElement;r.dataset.themeMode=m;r.dataset.theme=m==="auto"?(window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"):m})();</script>
+<style>{{ theme_css | safe }}
+.cp{padding:32px 0 56px}
+.cp .panel{margin-top:20px}
+.cp h1{font:600 24px/1.25 var(--f-display);margin:0 0 6px;color:var(--text);overflow-wrap:anywhere}
+.cp .lead{margin:0;color:var(--text-3);font-size:13px;max-width:80ch}
+.cp .dtable th,.cp .dtable td{padding:8px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+.cp .dtable thead th{position:static;padding:10px 12px}
+.cp .dtable td.num,.cp .dtable th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cp .dtable td.val{font:12px/1.45 var(--f-mono);max-width:36ch;overflow-wrap:anywhere;white-space:pre-wrap}
+.cp .dtable td.before{color:var(--text-3);text-decoration:line-through;text-decoration-color:var(--line)}
+.cp .dtable td.after{color:var(--text)}
+.cp .empty{color:var(--text-3);font-style:italic}
+.cp .files{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--joint);margin:20px 0 0}
+.cp .file{border:1px solid var(--line);border-radius:var(--r-md);padding:12px 16px;background:var(--g-card);font-size:13px;color:var(--text-2)}
+.cp .file dt{font:500 11px/1 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--text-3);margin-bottom:8px}
+.cp .file dd{margin:0;overflow-wrap:anywhere}
+.cp .file code{font-size:12px}
+.cp .guard{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.cp .guard li{border:1px solid var(--line);border-radius:var(--r-md);padding:10px 14px;font-size:13px;color:var(--text-2);background:var(--g-card)}
+.cp .bar{height:6px;border-radius:2px;background:var(--line);min-width:90px}
+.cp .bar span{display:block;height:100%;border-radius:2px;background:var(--attn)}
+@media (max-width:720px){.cp .wrap{width:calc(100% - 32px)}.cp .metrics,.cp .files{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+{%- macro pct(share) -%}{% if share is not none %}{{ '%.2f' | format(share * 100) }}%{% else %}–{% endif %}{%- endmacro -%}
+{%- macro shown(block, label) -%}
+{% if block.total > block.rows | length %}<p class="muted sub">Showing the first {{ block.rows | length | count }} of {{ block.total | count }} {{ label }}; the limit is <code>settings.max_examples</code> ({{ doc.settings.max_examples | count }}).</p>{% endif %}
+{%- endmacro -%}
+<main class="cp"><div class="wrap">
+<header>
+<p class="eyebrow">Tabalyst Compare</p>
+<h1>{{ doc.compared.name }}</h1>
+<p class="lead">Compared with the reference <code>{{ doc.reference.name }}</code>, rows matched {% if doc.settings.matching == 'key' %}by the key column <code>{{ doc.settings.key }}</code>{% else %}by their order{% endif %}. Both files have the same {{ doc.columns | length | count }} columns in the same order. {% if doc.settings.method == 'stream' and doc.settings.key_index %}They were read row by row, the reference rows indexed by key {% if doc.settings.key_index == 'disk' %}in a temporary database on disk, since the index passed the memory budget{% else %}in memory{% endif %}; the counts are exact whatever the order of the rows.{% elif doc.settings.method == 'stream' %}They were read row by row, holding {{ doc.settings.window | count }} reference rows ahead, because reading them whole would exceed the memory budget.{% else %}Both were read whole into memory.{% endif %} This page reads the comparison document alone; it needs neither CSV file.</p>
+<dl class="files">
+{% for label, f in (('Reference', doc.reference), ('Compared', doc.compared)) %}<div class="file"><dt>{{ label }}</dt><dd><strong>{{ f.name }}</strong></dd><dd>{{ f.rows | count }} rows, {{ f.size_bytes | size }}, {{ f.encoding }}</dd><dd><code title="SHA-256">{{ f.sha256[:16] }}…</code></dd></div>
+{% endfor %}</dl>
+</header>
+
+<section class="panel" id="summary" aria-labelledby="summary-h">
+<div class="phead"><div><p class="eyebrow">1 / Summary</p><h2 id="summary-h">What changed</h2><p>The compared file is expected to be the reference with rows deleted and values modified. A row is modified when at least {{ '%.0f' | format(doc.settings.min_similarity * 100) }}% of its values are unchanged; below that, it is counted as added.</p></div></div>
+<div class="pbody">
+<dl class="metrics">
+<div class="metric{% if rows.deleted %} attn{% endif %}"><dt>Deleted rows</dt><dd><span class="v">{{ rows.deleted | count }}</span><span class="s">{{ pct(shares.deleted) }} of {{ rows.reference | count }} reference rows</span></dd></div>
+<div class="metric{% if rows.modified %} attn{% endif %}"><dt>Modified rows</dt><dd><span class="v">{{ rows.modified | count }}</span><span class="s">{{ pct(shares.modified) }} of {{ rows.matched | count }} matched rows</span></dd></div>
+<div class="metric{% if values.different %} attn{% endif %}"><dt>Different values</dt><dd><span class="v">{{ values.different | count }}</span><span class="s">{{ pct(shares.different) }} of {{ values.compared | count }} values checked</span></dd></div>
+<div class="metric{% if rows.added %} attn{% endif %}"><dt>Added rows</dt><dd><span class="v">{{ rows.added | count }}</span><span class="s">{% if rows.added %}Match no reference row{% else %}None, as expected{% endif %}</span></dd></div>
+</dl>
+<h3 class="subh">Rows</h3>
+<div class="tscroll" tabindex="0" role="region" aria-label="Rows"><table class="dtable"><thead><tr><th scope="col">Rows</th><th scope="col" class="num">Count</th><th scope="col" class="num">Share</th><th scope="col">Of</th></tr></thead><tbody>
+<tr><th scope="row">Reference</th><td class="num">{{ rows.reference | count }}</td><td class="num"></td><td></td></tr>
+<tr><th scope="row">Compared</th><td class="num">{{ rows.compared | count }}</td><td class="num"></td><td></td></tr>
+<tr><th scope="row">Deleted</th><td class="num">{{ rows.deleted | count }}</td><td class="num">{{ pct(shares.deleted) }}</td><td>reference rows</td></tr>
+<tr><th scope="row">Matched</th><td class="num">{{ rows.matched | count }}</td><td class="num"></td><td></td></tr>
+<tr><th scope="row">&nbsp;&nbsp;Unchanged</th><td class="num">{{ rows.unchanged | count }}</td><td class="num">{{ pct(shares.unchanged) }}</td><td>matched rows</td></tr>
+<tr><th scope="row">&nbsp;&nbsp;Modified</th><td class="num">{{ rows.modified | count }}</td><td class="num">{{ pct(shares.modified) }}</td><td>matched rows</td></tr>
+<tr><th scope="row">Added</th><td class="num">{{ rows.added | count }}</td><td class="num">{{ pct(shares.added) }}</td><td>compared rows</td></tr>
+</tbody></table></div>
+{% if doc.settings.alignment == 'approximate' or rows.added %}<ul class="guard" style="margin-top:16px">
+{% if doc.settings.alignment == 'approximate' %}{% if doc.settings.method == 'stream' %}<li>Rows were added while the files were read row by row: some may be a block of deleted rows longer than the window of {{ doc.settings.window | count }} rows, which also miscounts the rows after it. The counts are then an estimate; a larger window (<code>--window</code>) or a larger memory budget gives exact counts.</li>{% else %}<li>Some stretches of changed rows were too long to be aligned exactly: they were aligned greedily, looking a little ahead in the reference. The counts are then an estimate; matching by a key column (<code>--key</code>) gives exact counts.</li>{% endif %}{% endif %}
+{% if rows.added %}<li>Added rows match no reference row. If the compared file should hold only deleted or modified rows, they are rows rewritten beyond recognition, or rows whose order changed: try matching by a key column.</li>{% endif %}
+</ul>{% endif %}
+</div>
+</section>
+
+<section class="panel" id="columns" aria-labelledby="columns-h">
+<div class="phead"><div><p class="eyebrow">2 / Columns</p><h2 id="columns-h">Different values by column<span class="n">({{ changed_columns | length | count }} of {{ doc.columns | length | count }})</span></h2><p>Counted on the matched rows only. Values are compared as text: <code>1.0</code> differs from <code>1</code>.</p></div></div>
+<div class="pbody">
+{% if changed_columns %}<div class="tscroll" tabindex="0" role="region" aria-label="Different values by column"><table class="dtable"><thead><tr><th scope="col">Column</th><th scope="col" class="num">Different values</th><th scope="col" class="num">Of matched rows</th><th scope="col">Share of the changes</th></tr></thead><tbody>
+{% for c in changed_columns %}<tr><th scope="row">{{ c.column | breakable }}</th><td class="num">{{ c.different | count }}</td><td class="num">{{ pct(c.different / rows.matched if rows.matched else none) }}</td><td><div class="bar" aria-hidden="true"><span style="width:{{ '%.1f' | format(c.different / widest * 100) }}%"></span></div></td></tr>{% endfor %}
+</tbody></table></div>
+{% else %}<p class="empty">No value differs.</p>{% endif %}
+</div>
+</section>
+
+<section class="panel" id="modified" aria-labelledby="modified-h">
+<div class="phead"><div><p class="eyebrow">3 / Modified rows</p><h2 id="modified-h">Values before and after<span class="n">({{ doc.examples.modified.total | count }})</span></h2><p>Each modified row with the values that differ. Record numbers count the data rows of each file, 1 being the first row after the header.</p></div></div>
+<div class="pbody">
+{% if doc.examples.modified.rows %}<div class="tscroll" tabindex="0" role="region" aria-label="Modified rows"><table class="dtable"><thead><tr>{% if doc.settings.matching == 'key' %}<th scope="col">{{ doc.settings.key }}</th>{% endif %}<th scope="col" class="num">Reference record</th><th scope="col" class="num">Compared record</th><th scope="col">Column</th><th scope="col">Before</th><th scope="col">After</th></tr></thead><tbody>
+{% for m in doc.examples.modified.rows %}{% for ch in m.changes %}<tr>{% if loop.first %}{% if doc.settings.matching == 'key' %}<th scope="row" rowspan="{{ m.changes | length }}"><code>{{ m.key }}</code></th>{% endif %}<td class="num" rowspan="{{ m.changes | length }}">{{ m.reference_record | count }}</td><td class="num" rowspan="{{ m.changes | length }}">{{ m.compared_record | count }}</td>{% endif %}<td>{{ ch.column | breakable }}</td><td class="val before">{% if ch.before %}{{ ch.before }}{% else %}<span class="empty">empty</span>{% endif %}</td><td class="val after">{% if ch.after %}{{ ch.after }}{% else %}<span class="empty">empty</span>{% endif %}</td></tr>{% endfor %}
+{% endfor %}</tbody></table></div>
+{{ shown(doc.examples.modified, 'modified rows') }}
+{% else %}<p class="empty">No row is modified.</p>{% endif %}
+</div>
+</section>
+
+{% for kind, block, where in (('deleted', doc.examples.deleted, 'reference'), ('added', doc.examples.added, 'compared')) %}
+{% if kind == 'deleted' or block.total %}
+<section class="panel" id="{{ kind }}" aria-labelledby="{{ kind }}-h">
+<div class="phead"><div><p class="eyebrow">{{ loop.index + 3 }} / {{ kind | capitalize }} rows</p><h2 id="{{ kind }}-h">{% if kind == 'deleted' %}Rows of the reference missing from the compared file{% else %}Rows of the compared file that match no reference row{% endif %}<span class="n">({{ block.total | count }})</span></h2><p>Record numbers count the data rows of the {{ where }} file.</p></div></div>
+<div class="pbody">
+{% if block.rows %}<div class="tscroll" tabindex="0" role="region" aria-label="{{ kind | capitalize }} rows"><table class="dtable"><thead><tr><th scope="col" class="num">Record</th>{% for name in doc.columns %}<th scope="col">{{ name | breakable }}</th>{% endfor %}</tr></thead><tbody>
+{% for r in block.rows %}<tr><th scope="row" class="num">{{ r.record | count }}</th>{% for value in r.values %}<td class="val">{{ value }}</td>{% endfor %}</tr>
+{% endfor %}</tbody></table></div>
+{{ shown(block, kind ~ ' rows') }}
+{% else %}<p class="empty">No row is {{ kind }}.</p>{% endif %}
+</div>
+</section>
+{% endif %}
+{% endfor %}
+
+<p class="types-note" style="margin-top:20px">Comparison document {{ doc.format }} {{ doc.format_version }} revision {{ doc.format_revision }}, Tabalyst {{ doc.generator.version }}. Method {{ doc.settings.method }}{% if doc.settings.window %} (window {{ doc.settings.window | count }} rows){% endif %}{% if doc.settings.key_index %} (key index {{ 'on disk' if doc.settings.key_index == 'disk' else 'in memory' }}){% endif %}, memory estimate {{ doc.settings.memory_estimate_bytes | size }} for a budget of {{ doc.settings.memory_budget_mb | count }} MiB. Delimiter <code>{{ doc.settings.delimiter }}</code>, alignment {{ doc.settings.alignment }}, at most {{ doc.settings.max_examples | count }} examples of each kind.</p>
+</div></main>
+</body>
+</html>
