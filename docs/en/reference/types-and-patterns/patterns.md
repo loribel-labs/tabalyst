@@ -1,14 +1,26 @@
 ---
 title: Recognized patterns
-description: Catalog every built-in Tabalyst detector and configured pattern, and define the patterns, families and nodes discovered in text values.
+description: Catalog every built-in Tabalyst detector and custom pattern detector, and define the patterns, families and nodes discovered in text values.
 ---
 
 **Tabalyst Scan** applies detectors to eligible field values and records
 matched, ambiguous, invalid, unmatched and untested counts. **Tabalyst
-Report** shows detectors with evidence in **Detectors and formats**. A pattern
-match means the value fits the detector's rule; it does not prove that an
-address, phone number or identifier exists in an external system. The
-[Types page](types.md) explains how one detector can become a semantic type.
+Report** shows detectors with evidence in **Detectors and formats**. A match
+means the value fits the detector's rule; it does not prove that an address,
+phone number or identifier exists in an external system. The
+[Types page](types.md) explains how a detector becomes a detector
+interpretation and a classification type.
+
+Three different results carry the word "pattern":
+
+| Result | What it is | Who defines it | Where |
+| --- | --- | --- | --- |
+| **Discovered pattern** | A structure found in the sampled text values, written in the pattern notation, such as `'INV-'9999` | Tabalyst, from the values | Report **Patterns**, Scan `derived.patterns`; see [Discovered patterns](#discovered-patterns) |
+| **Custom pattern detector** | A detector `pattern:<id>` that tests every value against a regular expression you configure | You, in `scan.patterns` | Report **Detectors and formats**; see [Custom pattern detectors](#custom-pattern-detectors) |
+| **Pattern trait** | `single_pattern` or `multiple_patterns`, a trait of the classification that says how many discovered patterns cover the column | Tabalyst, after the discovery | `classification.traits`; see [Classification](types.md#classification) |
+
+A custom pattern detector checks a rule you know; a discovered pattern
+describes what the values look like without any rule.
 
 ## Built-in detectors
 
@@ -36,10 +48,10 @@ from several detectors at once.
 `email`, `phone` and `ip_address` are sensitive detectors. When they match a
 field, its examples, value profile and rows of the data sample are masked when
 `scan.exposure.sensitive_values` is `mask`; they are shown by default. A
-configured pattern can also be sensitive. `postal_code` is not sensitive by
+custom pattern detector can also be sensitive. `postal_code` is not sensitive by
 default. See [exposure settings](../configuration.md#sensitive-values-and-sampling).
 
-## Patterns discovered in the values
+## Discovered patterns
 
 Besides detectors, **Tabalyst Scan** discovers the structure of text columns
 from the distinct values it sampled. **Tabalyst Report** shows it in
@@ -63,7 +75,7 @@ of the file. A value that no family reads is an observation, never an error. See
 the [Scan format](../../scan/format.md#inferred-patterns) for the JSON and
 [Reading a Report](../../report/read-report.md#patterns) for the page.
 
-## Configured patterns
+## Custom pattern detectors
 
 `scan.patterns` adds organization-specific detectors named `pattern:<id>`.
 The Python regular expression must match the **whole** value. For example:
@@ -95,7 +107,7 @@ This recognizes `C-0042` but cannot validate that the customer exists.
 
 | Result | Meaning | Practical reading |
 | --- | --- | --- |
-| Matched | The detector recognized the value. | It contributes to a possible semantic-type interpretation. |
+| Matched | The detector recognized the value. | It counts toward a detector interpretation of the field. |
 | Ambiguous | Several supported readings remain. | It is separate from an unambiguous match; date and number settings can resolve some cases. |
 | Invalid | The value has a relevant shape but impossible or disallowed content. | Inspect the value and rule; this is separate from a column type error. |
 | Not matched | The detector tested the value and its rule did not fit. | Another detector may still match. |

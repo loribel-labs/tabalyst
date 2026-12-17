@@ -92,7 +92,7 @@ Present values in `text` columns are classified from their maximum length as
 `very_short`, `short`, `medium`, `long` or `very_long`, with the bounds of
 [`scan.classification`](#text-length-bounds) (5, 20, 50 and 255 characters by
 default). The Text type of a column is decided on the same bounds, but on the
-median length: a column can be Short as a type and `medium` in this section when
+median length: a column can be a Short string as a type and `medium` in this section when
 a few values are long. A fixed length is
 recorded separately when minimum and maximum match. Missing values do not
 contribute to lengths. Mean and median length are calculated for every text
@@ -723,9 +723,9 @@ column: such a value would not be masked. Set `detection.warmup_values` to
 ### Text length bounds
 
 `classification` holds the four bounds that name the Text types of a column:
-Very short up to `very_short_max_length` characters, Short up to
-`short_max_length`, Medium up to `medium_max_length`, Long up to
-`long_max_length` and Very long above. The type is decided on the exact median
+Very short string up to `very_short_max_length` characters, Short string up to
+`short_max_length`, Medium string up to `medium_max_length`, Long string up
+to `long_max_length` and Very long string above. The type is decided on the exact median
 of the lengths of the present values, not on the maximum. The bounds must be
 whole numbers of at least 1 and strictly increasing.
 

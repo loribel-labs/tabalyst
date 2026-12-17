@@ -6,7 +6,7 @@ description: Read each table and indicator in a Tabalyst Report, including its p
 **Tabalyst Report** analyzes one dataset and creates an interactive HTML report
 and a [JSON profile](json-profile.md). This guide follows the HTML sections in
 display order. Use [Types and patterns](../reference/types-and-patterns/index.md) for
-the complete list of inferred types, semantic types and detectors.
+the complete list of inferred types, classification types and detectors.
 
 ```console
 tabalyst report customers.csv
@@ -148,7 +148,7 @@ the scan has an observation about, remarks included.
 | --- | --- | --- |
 | Column | Name and source position. JSON paths identify nested fields; names in a table may be blank or repeated. | Use position, the path under the name or the JSON profile's stable `id` when a name is ambiguous. |
 | Type family | The family of the [classification](../scan/format.md#classification): `Identifier`, `Categorical`, `Numeric`, `Temporal`, `Contact`, `Geographic`, `Web / Network`, `Text` or `Other`. | Filter and sort here to see every field of a family; the filter is independent of **Type**. |
-| Type | The type inside the family, such as `Unique ID`, `Enum`, `Email` or `Short` (a `Text` length). | An identifier type is a candidate that rests on a name and the values; the JSON profile gives the `state` and the `evidence` of every type. See [Types](../reference/types-and-patterns/types.md#classification). |
+| Type | The type inside the family, such as `Unique ID`, `Enum`, `Email` or `Short string` (a [length type](../reference/types-and-patterns/types.md#lengths-and-long-texts)). | An identifier type is a candidate that rests on a name and the values; the JSON profile gives the `state` and the `evidence` of every type. See [Types](../reference/types-and-patterns/types.md#classification). |
 | Overview | One factual sentence about the field: distinct values, range, recognized formats, median length. | It states no business meaning and never repeats an Error or an Issue. `at least` marks a figure that is a lower bound. |
 | Missing | Missing positions as a count and percentage of this field's positions. Absent JSON members count in the denominator. | A missing value is never an Error or an Issue by itself. Check the missing markers in **Analysis settings**. |
 | Errors | Values a deterministic rule proves invalid, such as an impossible date or a malformed email, in a field whose type is established. | Each label gives its count in its own unit and opens its preview. `None detected` means the checks ran everywhere; a dash (`-`) means `Not applicable`: no rule exists for this type. |
@@ -206,7 +206,7 @@ fields that only have remarks, such as missing values.
 | Missing | Missing positions as a count and percentage of this field's positions. Absent JSON members count in the denominator. | Check whether the missing markers in **Analysis settings** match your data. |
 | Distinct | Different present values after analytical normalization (Unicode composition, trim and whitespace collapse when enabled). | Exact unless marked. `≥ 51` is a proven minimum after a scan limit, with its estimate below it when the scan made one (`≈ 2,031 est.`); `limited` means counting stopped and proved nothing. |
 | Inferred type | Value family inferred from present values, such as `number`, `date` or `mixed`. | A `mixed` field did not meet the configured confidence threshold. See [all inferred types](../reference/types-and-patterns/types.md#inferred-types). |
-| Type | The type of the column in the [classification](../scan/format.md#classification), such as `Unique ID`, `Enum`, `Email` or `Text / Short`. | An identifier type is a candidate that rests on a name and the values, and the JSON profile gives the `state` and the `evidence` of every type. See [Types](../reference/types-and-patterns/types.md#classification). |
+| Type | The type of the column in the [classification](../scan/format.md#classification), such as `Unique ID`, `Enum`, `Email` or `Text / Short string`. | An identifier type is a candidate that rests on a name and the values, and the JSON profile gives the `state` and the `evidence` of every type. See [Types](../reference/types-and-patterns/types.md#classification). |
 | Error | Count and percentage of present values outside the inferred type. | This is type disagreement, not malformed records or detector failures. It is unavailable for `mixed`. |
 | Issues | Confirmed issues and candidate anomalies about this field, with the number of remarks below. | Open the column page or **Observations** for the detail. |
 | Examples | A few retained values; the tooltip gives more values and counts. | A distribution can be complete or a bounded sample. Sensitive values can be masked or hidden. |
@@ -388,7 +388,7 @@ do not contribute to lengths.
 
 | Report column | Meaning | What to check |
 | --- | --- | --- |
-| Class | `very_short`, `short`, `medium`, `long` or `very_long`, based on the maximum observed length and the `scan.classification` bounds. | This is a length class, not the Text type of the column. The Text type of the Scan [classification](../scan/format.md#classification) uses the same bounds on the median length, so the two can differ. |
+| Class | The length class: `very_short`, `short`, `medium`, `long` or `very_long`, based on the maximum observed length and the `scan.classification` bounds. | This is not the length type of the column: the **Type** column uses the same bounds on the median length, so the two can differ. Neither says the column holds [long texts](../reference/types-and-patterns/types.md#lengths-and-long-texts). |
 | Fixed | One length when minimum and maximum agree. | A fixed width alone does not prove a field is an identifier. |
 | Min, Max, Mean, Median | Length statistics for present text. | These cells are blank for a fixed-length field because **Fixed** already conveys its length. |
 | Lengths | Frequency of each length, when the maximum fits the configured distribution limit. | The tooltip includes bounded examples per length. |

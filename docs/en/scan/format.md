@@ -375,7 +375,7 @@ This version decides:
   type is decided on the exact median of the lengths of the present values
   (`string_lengths`), with the bounds of
   [`scan.classification`](../reference/configuration.md#text-length-bounds); a
-  median of 5.5 is Short with the defaults. The maximum is never a replacement:
+  median of 5.5 is a Short string with the defaults. The maximum is never a replacement:
   when `string_lengths` is not complete the type is `text` alone, `state` is
   `undetermined` and `alternatives` lists the five lengths with the reason
   `string_lengths_<status>`.
@@ -422,8 +422,9 @@ are only context: `postal.code` as one key is a postal code, `postal` containing
 give the [identifier role](#identifiers).
 
 The String analysis section of the report names the length of a column from
-its maximum with the same bounds, so a column can be Short as a type and
-`medium` there.
+its maximum with the same bounds (its length class), so a column can be a Short
+string as a type and `medium` there. See
+[Lengths and long texts](../reference/types-and-patterns/types.md#lengths-and-long-texts).
 
 ### Identifiers
 

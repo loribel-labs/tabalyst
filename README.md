@@ -118,8 +118,8 @@ Details: [Tabalyst Report](https://docs.tabalyst.com/report/),
   values, the missing share, its Errors and Issues with a preview of each, and
   its details; above it, the Column quality and Signals cards.
 - Numeric, date, string-length, normalization, and value distributions.
-- Distinct values, representative examples, date formats, and semantic types
-  such as enumerations, email addresses, phone numbers, and postal codes.
+- Distinct values, representative examples, date formats, and a type for each
+  column, such as enumerations, email addresses, phone numbers, and postal codes.
 - CSV record widths, quoting, encoding, and delimiter configuration.
 - A bounded raw-data preview while every record is analyzed.
 

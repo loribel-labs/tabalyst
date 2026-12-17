@@ -110,7 +110,7 @@ values, the missing share and its **Errors** and **Issues**. In `orders.csv`:
 | `amount` | Other, Mixed | Numbers and text together; an Issue: 1 value outside the closest type (`not available`); 1 missing |
 | `joined` | Temporal, Date | Dates from 2026-01-01 to 2026-04-01, in one format |
 | `active` | Categorical, Boolean | `true` holds 80 % of the values |
-| `notes` | Text, Short | Median length of 17 characters; 1 missing |
+| `notes` | Text, Short string | Median length of 17 characters; 1 missing |
 
 Click an Issue to see what it counts, out of how many values, how exact the count
 is and a few examples.

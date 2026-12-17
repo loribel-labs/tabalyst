@@ -33,7 +33,7 @@ Keep these exactly as written in every language:
 | Error | erreur | A finding that a rule proves invalid, such as a date that does not exist in the calendar |
 | Issue | point d'attention | A finding that is an ambiguity or a deviation worth a look, never proof of an error. The report has no Warning class |
 | signal | signal | A tile of the dataset overview that sums one kind of finding over the columns that have it |
-| classification | classification | The family and the type of a column (for example Identifier / ID, Text / Short), decided from the evidence of the scan and refined by the second pass |
+| classification | classification | The family and the type of a column (for example Identifier / ID, Text / Short string), decided from the evidence of the scan and refined by the second pass; the **Type** column of the report |
 | Unique ID | identifiant unique | An identifier column with no missing value and an exact count proving that every value is distinct across all the rows (raw uniqueness) |
 | identifier uniqueness | unicité de l'identifiant | The report's reading of an identifier column that separates the repetitions of the ID that exact copies of whole rows explain from those that remain between distinct records (`identifier_uniqueness` in the JSON profile) |
 | raw uniqueness | unicité brute | Every value of the ID is distinct across all the source records, copies of rows included; the Unique ID of the Scan |
@@ -50,9 +50,11 @@ Keep these exactly as written in every language:
 | limit | limite | What a scan could not establish, such as a count stopped by a scan limit; never a defect of the data |
 | value normalization | normalisation des valeurs | Cleaning applied before analysis, such as whitespace trimming |
 | type inference | inférence de type | How Tabalyst decides the type of a column |
-| inferred type | type inféré | The type deduced from the values of a column |
-| physical type | type physique | The storage type of the values: number, date, text |
-| semantic type | type sémantique | The meaning of a column, such as an email or an identifier |
+| native type | type natif | How the source stored a value: `string`, `integer`, `number`, `boolean`, `null`, `object` or `array`; every CSV cell is a `string` |
+| inferred type | type inféré | The family most present values belong to (`integer`, `number`, `date`, `boolean`, `text`), or `mixed` or `empty`; the technical type of the scan |
+| length type | type de longueur | The Text type of the classification, from the median length: Very short, Short, Medium, Long or Very long string |
+| length class | classe de longueur | The class of the String analysis section of the report, from the maximum length: `very_short` to `very_long` |
+| long text | texte long | A source value longer than `scan.limits.max_stored_value_length` (1,000 characters): counted and measured, never stored, kept as a preview and a digest |
 | date analysis | analyse des dates | The report section on date columns |
 | numeric analysis | analyse numérique | The report section on numeric columns |
 | string analysis | analyse des textes | The report section on text columns |
@@ -88,6 +90,7 @@ Keep these exactly as written in every language:
 | validated pattern | pattern validé | An inferred pattern whose occurrences were counted on every value of the file by the second pass, not only on a sample of the distinct values |
 | format | format | The exact form of one value, a symbol per character (`AA-9999`) |
 | pattern | pattern | The values of one structure and one set of lengths, with their constants (`'AK-'9999`); a discovered pattern never has a range |
+| discovered pattern | pattern découvert | A pattern that the scan found in the sampled text values, without any rule given; not a custom pattern detector |
 | family | famille | The patterns of one structure that differ only by lengths or constants; shown as the list of its patterns with their counts |
 | character map | carte des caractères | The most frequent characters of a field, their scripts and Unicode categories, the case of the ends of the values and the emoji; counted on the scan's samples, and on every value by the second pass |
 | facet | facette | A dimension along which a family is specialized: composition, lengths, or the content of a token (head, tail, whole) |
@@ -143,7 +146,8 @@ Keep these exactly as written in every language:
 | collection | collection | A JSON array whose elements are analyzed as records; a JSONL file is one collection, `$[]` |
 | field | champ | A CSV column or a path inside JSON records, such as `orders[].amount` |
 | detector | détecteur | A rule that recognizes a kind of value, such as email addresses or dates |
-| interpretation | interprétation | A meaning proposed for a field by the detectors that match its values |
+| detector interpretation | interprétation de détecteur | A shape a detector recognized in enough values of a field (`email`, `currency`...); `primary` when only one detector qualifies. Formerly called semantic type |
+| custom pattern detector | détecteur de pattern personnalisé | A detector `pattern:<id>` that matches whole values against a regular expression set in `scan.patterns` |
 | sensitive value | valeur sensible | A value identifying a person, such as an email address; shown by default, maskable |
 | mask | masque | A value with letters replaced by `A` or `a` and digits by `9` |
 | measure envelope | enveloppe de mesure | The `status` wrapper saying whether a measure is complete or limited |

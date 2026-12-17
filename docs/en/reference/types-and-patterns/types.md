@@ -1,14 +1,16 @@
 ---
-title: Native, inferred and semantic types
-description: Define every source, inferred and semantic type and how Tabalyst Scan and Report select them.
+title: Native types, inferred types and classification
+description: Define every native type, inferred type, detector interpretation and classification type, and how Tabalyst Scan and Report select them.
 ---
 
 **Tabalyst Scan** records each field's native types, infers a technical type
-from present values and chooses a primary interpretation only when one
-detector qualifies, then classifies the field in a family and a type
-([classification](../../scan/format.md#classification)). **Tabalyst Report**
-calls the technical type the **inferred type** and displays the type of the
-classification in its [Columns table](../../report/read-report.md#columns).
+from present values, records the detectors that recognize its values (its
+**detector interpretations**), then classifies the field in a family and a
+type. **Tabalyst Report** calls the technical type the **inferred type** and
+shows it beside the classification type in its
+[Columns table](../../report/read-report.md#columns): **Inferred type** and
+**Type**. The [overview](index.md) compares the five kinds of type on one
+example.
 
 ## Native source types
 
@@ -45,7 +47,7 @@ accepts integers), `date`, `boolean`, then `text`. Otherwise it chooses
 | `integer` | Whole-number values meet the threshold. | A leading-zero identifier stays text. |
 | `number` | Numeric values, including integers and non-integers together, meet the threshold. | Configured decimal conventions decide which strings parse. |
 | `date` | Calendar dates, including ambiguous day/month forms, meet the threshold. | Date-times and times can match the date detector without becoming calendar-date technical values. |
-| `text` | Remaining text values meet the threshold. | Text can still have a semantic type such as `email`. |
+| `text` | Remaining text values meet the threshold. | A text field can still have the detector interpretation `email` and the classification type Email. |
 | `mixed` | No family reaches the threshold. | No type error count is available because no type was accepted. |
 
 **Error** in the report counts present values outside the accepted inferred
@@ -54,23 +56,64 @@ largest family as confidence but has no type error count.
 
 ## Classification
 
-Each field also has a family and a type, such as `Identifier / Unique ID`,
-`Categorical / Enum`, `Contact / Email` or `Text / Short`. They start from the
-technical type and the interpretations below, add the length of a text and the
-name of the column, and are described with their evidence in the
-[Scan format](../../scan/format.md#classification). The Report refines an
-identifier with the exact distinct count of the
-[second pass](../../scan/deep.md#exact-distinct-count) when it holds one.
+The classification answers the question "what is this column?". Each field
+has exactly one **family** and one **type** from a closed catalogue, decided in
+the first pass from the inferred type, the detector interpretations, the
+lengths, the cardinality and the column name. The Report shows it in the
+**Type** column, with the family only where the type alone is not clear, such
+as `Text / Short string` or `Other / Mixed`. The JSON keeps the codes
+(`text` and `text_short`), the `state`, the `evidence` and the `alternatives`:
+see the [Scan format](../../scan/format.md#classification).
 
-## Semantic types
+| Family | Type (Report label and code) | Decided when |
+| --- | --- | --- |
+| Identifier | ID (`id`) | The column name is an identifier name and every present value is `text` or `integer`. Always a candidate. |
+| Identifier | Unique ID (`unique_id`) | An ID with no missing position and an exact distinct count equal to its present values; the [second pass](../../scan/deep.md#exact-distinct-count) can prove it in the Report. |
+| Categorical | Enum (`enum`) | The `enumeration` detector qualifies on a text field. |
+| Categorical | Boolean (`boolean`) | The `boolean` detector qualifies, or the inferred type is `boolean`. |
+| Categorical | Constant (`constant`) | A text field with a single analytical value in at least two occurrences. |
+| Numeric | Integer (`integer`), Number (`number`) | The inferred type is `integer` or `number` and no detector type competes. |
+| Numeric | Currency (`currency`), Percentage (`percentage`), Quantity (`quantity`) | Their detector qualifies; a bare number never gives them. |
+| Temporal | Date (`date`) | The inferred type is `date`. |
+| Temporal | Datetime (`datetime`), Time (`time`) | The `date` detector qualifies on date-times or times. |
+| Contact | Email (`email`), Phone (`phone`) | Their detector qualifies. |
+| Geographic | Postal code (`postal_code`) | Its detector qualifies. |
+| Web / Network | URL (`url`), IP address (`ip_address`), UUID (`uuid`) | Their detector qualifies. |
+| Text | Very short string, Short string, Medium string, Long string, Very long string (`text_very_short` to `text_very_long`) | The inferred type is `text` and nothing more specific applies: the [length type](#lengths-and-long-texts) comes from the median length. |
+| Text | Text (`text`) | The median length is not available. |
+| Other | Mixed (`mixed`) | The inferred type is `mixed` and no detector refines it. |
+| Other | Empty (`empty`) | The field has no present value, including a JSON field of objects or arrays only. |
+| Other | Unknown (`unknown`) | Two credible types could not be told apart; both are in `alternatives`. |
 
-Detectors become candidate interpretations when their matched share of
+The order of the decision explains most results:
+
+1. The **values** decide: a qualifying detector outranks Enum, Text and the
+   numeric types, so a column of long email addresses stays Email.
+2. The **name** settles a tie, supports or weakens a type, and never creates a
+   type alone, except the identifier role.
+3. The **identifier role** replaces a Text of any length or a plain Integer,
+   and nothing more specific.
+4. **Traits** (`single_pattern`, `multiple_patterns`, `constant`,
+   `observed_unique`, `first_column`) are added without changing the type.
+
+There is no confidence percentage: the `state` (`established`, `candidate` or
+`undetermined`) and the evidence say how firm the type is.
+
+## Detector interpretations
+
+A **detector interpretation** says which known shape a detector recognized in
+the values of a field, such as `email` or `currency`. Earlier releases called
+it the *semantic type*; the Report no longer shows it as a column, because the
+classification type now answers what the column is. It stays in the Scan
+`interpretations` block and in the Report **Detectors and formats** table.
+
+Detectors become **candidate** interpretations when their matched share of
 eligible values reaches `scan.detection.minimum_share`. A field gets a
 **primary** interpretation only when exactly one detector qualifies. The
 classification reads every qualifying detector, not only the primary one.
-Technical `number` and `boolean` are not repeated as semantic types.
+Technical `number` and `boolean` are not repeated as interpretations.
 
-| Semantic type | Meaning | Scope or condition |
+| Detector interpretation | Meaning | Scope or condition |
 | --- | --- | --- |
 | `date` | Date, date-time or time syntax. | A calendar-date inferred field is `date`; the date detector can also be primary for another field. |
 | `enumeration` | A bounded set of recurring values. | Field-level rule: enough present values and no more than the configured distinct maximum. |
@@ -83,11 +126,30 @@ Technical `number` and `boolean` are not repeated as semantic types.
 | `quantity` | Number followed by a unit-shaped suffix. | Units are not validated as physical units. |
 | `uuid` | UUID text form. | Does not verify that an ID was issued. |
 | `ip_address` | IPv4 or IPv6 text form. | Does not check allocation or reachability. |
-| `pattern:<id>` | Full-value match to a configured regular expression. | Exists only for a configured pattern. |
+| `pattern:<id>` | Full-value match to a configured regular expression. | Exists only for a [custom pattern detector](patterns.md#custom-pattern-detectors). |
 
-Two qualifying detectors do not produce an arbitrary semantic type. Inspect
-all their evidence in [Recognized patterns](patterns.md) and in the report's
-**Detectors and formats** table.
+Two qualifying detectors do not produce an arbitrary primary interpretation.
+Inspect all their evidence in [Recognized patterns](patterns.md) and in the
+report's **Detectors and formats** table.
+
+## Lengths and long texts
+
+Three different results use the word "long". They read different measures, so
+one column can be long in one sense and not in another.
+
+| Result | Where | Measure | Values |
+| --- | --- | --- | --- |
+| **Length type** | Classification type of a Text column, Report **Type** | The **median** length of the present values | Very short string up to 5 characters, Short string up to 20, Medium string up to 50, Long string up to 255, Very long string above |
+| **Length class** | Report **String analysis**, column **Class** | The **maximum** length | `very_short`, `short`, `medium`, `long`, `very_long`, with the same bounds |
+| **Long text** | Scan `values.samples.long_texts`, Report column page and second pass | Each source value longer than `scan.limits.max_stored_value_length` (1,000 characters), as written | The value is counted and measured but never stored: a preview and a 128-bit digest stand for it |
+
+The bounds are the [`scan.classification`](../configuration.md#text-length-bounds)
+settings. The length type and the length class count characters on the
+analytical value (after Unicode composition, trim and whitespace collapse);
+missing values do not count. For example, a column of short codes with a few 300-character notes can
+be a **Short string** by its median, have the length class `very_long` by its
+maximum, and hold no long text because no value passes 1,000 characters. See
+[Long texts](../../scan/format.md#long-texts) for the JSON.
 
 ## Measures by value family
 
@@ -152,7 +214,7 @@ profile uses this measure only for an inferred `text` field.
 | Fixed length | Minimum equals maximum; the shared length is displayed. | Derived in Report, not a claim about the field's meaning. |
 | Length distribution | Exact occurrence count for each observed length. | Scan histogram; Report **Lengths** only when the maximum fits `string_analysis.length_distribution_max_length`. |
 | Distinct lengths | Number of different lengths observed. | Report JSON profile even when the HTML length distribution is omitted. |
-| Length class | `very_short`, `short`, `medium`, `long` or `very_long`, chosen from the maximum length and the `scan.classification` bounds. The Text type of the Scan `classification` uses the same bounds on the median length. | Report **Class**. |
+| Length class | `very_short`, `short`, `medium`, `long` or `very_long`, chosen from the maximum length and the `scan.classification` bounds. The length type of the classification uses the same bounds on the median length (see [Lengths and long texts](#lengths-and-long-texts)). | Report **Class**. |
 
 Length examples come from bounded listed or sampled values. **Distinct** in
 the String analysis table counts values, not lengths. Scan also records string
@@ -186,7 +248,7 @@ word pairs such as `yes/no` and `oui/non`; its matched counts and formats are
 detector evidence, not the same as the technical boolean counts.
 
 For `email`, `phone`, `postal_code`, `url`, `currency`, `percentage`,
-`quantity`, `uuid`, `ip_address`, `enumeration` and configured patterns, the
+`quantity`, `uuid`, `ip_address`, `enumeration` and custom pattern detectors, the
 shared measures are detector coverage, format counts and bounded examples.
 Some detectors add details such as domains, hosts, units or UUID versions.
 Those details are in [Recognized patterns](patterns.md) and the
