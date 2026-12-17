@@ -22,7 +22,7 @@ the [scan format changelog](format-changelog.md).
     "version": "0.7.0",
     "normalization_version": 1,
     "detectors": {"number": 1, "date": 1, "email": 1, "...": 1},
-    "classification": {"catalogue": 4, "names": 2}
+    "classification": {"catalogue": 5, "names": 2}
   },
   "status": "complete",
   "run": {
@@ -325,7 +325,7 @@ classification with one or several workers and without the source.
                "accuracy": "exact"}}
   ],
   "alternatives": [],
-  "rule_version": 4002
+  "rule_version": 5002
 }
 ```
 
@@ -336,8 +336,8 @@ classification with one or several workers and without the source.
 | `state` | `established` when the values themselves support the type, `candidate` when it rests on a name plus compatible values, `undetermined` when the evidence did not allow more. |
 | `evidence` | The facts used: `source` (`detector`, `technical_type`, `measure`, `name_rule`, `position`), their `id` (a detector id, a measure name or a name rule id), their `role` (`supports`, `contradicts`, `context`) and their `scope` (what population the fact covers, its size, whether it is partial and its accuracy). |
 | `alternatives` | Types considered and not retained, with a `reason`. Never a conclusion. |
-| `traits` | Secondary properties that never change the pair: `single_pattern` or `multiple_patterns` (from [Inferred patterns](#inferred-patterns)), `constant` (one distinct value on a typed column), `observed_unique` (the exact count of distinct values equals the present values) and `first_column` (first column of a CSV or Excel table). The last two are facts about the column and never prove a role. |
-| `rule_version` | The version of the rules that decided, as one integer: the catalogue version times 1,000 plus the version of the name rules (4002 is catalogue 4, name rules 2). `engine.classification` records both separately. |
+| `traits` | Secondary properties that never change the pair: `single_pattern` or `multiple_patterns` (from [Inferred patterns](#inferred-patterns)), `constant` (one distinct value on a typed column), `observed_unique` (the exact count of distinct values equals the present values), `first_column` (first column of a CSV or Excel table) and `fixed_length` (every present value has the same analytical length, with at least two values and more than one distinct value). The last three are facts about the column and never prove a role. |
+| `rule_version` | The version of the rules that decided, as one integer: the catalogue version times 1,000 plus the version of the name rules (5002 is catalogue 5, name rules 2). `engine.classification` records both separately. |
 
 There is no score and no percentage of confidence: the evidence and the state
 say how firm the result is.
@@ -456,8 +456,10 @@ on a name, not on the values alone.
   number of present values. The analytical values follow the NFC, trim and
   whitespace stages, so `A` and ` A ` are the same value. A limited or estimated
   cardinality never gives a Unique ID in the Scan. The Report can refine an ID whose
-  cardinality was limited with the exact distinct count of the
-  [second pass](deep.md#exact-distinct-count).
+  cardinality was limited with an exact count of the
+  [second pass](deep.md#exact-distinct-count): the count of the analytical values
+  (`analytical_distinct`) first, else the count of the original values
+  (`exact_distinct`) when no analytical stage changed a value.
 
 The evidence of a Unique ID adds the measures `values.cardinality` and
 `missing.count`, with the scope they cover: the present values and the positions

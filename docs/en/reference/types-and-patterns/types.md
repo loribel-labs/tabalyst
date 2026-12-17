@@ -94,7 +94,8 @@ The order of the decision explains most results:
 3. The **identifier role** replaces a Text of any length or a plain Integer,
    and nothing more specific.
 4. **Traits** (`single_pattern`, `multiple_patterns`, `constant`,
-   `observed_unique`, `first_column`) are added without changing the type.
+   `observed_unique`, `first_column`, `fixed_length`) are added without
+   changing the type.
 
 There is no confidence percentage: the `state` (`established`, `candidate` or
 `undetermined`) and the evidence say how firm the type is.

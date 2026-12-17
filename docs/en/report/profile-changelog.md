@@ -317,3 +317,14 @@ default, so `tabalyst report` without `--deep` keeps its existing plan.
 - The scan settings of the report hold `csv.encoding: "auto"` by default: the
   encoding of a CSV file is detected from its first 4 MiB (`utf-8-sig`,
   `utf-16` after its byte order mark, else `cp1252`), and `source.encoding` names the codec used.
+
+### After Tabalyst 0.8.5 (revision 10)
+
+- `columns[].classification` reads the exact count of the analytical values of the
+  second pass (`analytical_distinct`) before the count of the original values: an
+  `identifier/id` whose analytical values it proves all different, with no missing
+  position and not under a JSON array, becomes `identifier/unique_id`, with the
+  evidence `analytical_distinct.distinct`. A value with a leading space no longer
+  keeps such a column an ID.
+- The classification carries the trait `fixed_length` of the
+  [Scan](../scan/format-changelog.md) (`rule_version` 5002).

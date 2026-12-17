@@ -29,6 +29,7 @@ from tabalyst.identifier_uniqueness.models import (
 from tabalyst.identifier_uniqueness.rule import assess_identifier_uniqueness
 from tabalyst.models import AnalysesBlock
 from tabalyst.report_classification import (
+    analytical_count,
     analytical_stages_unchanged,
     distinct_count,
     refine,
@@ -44,9 +45,7 @@ from tabalyst.scanner.models import (
 )
 from tabalyst.scanner.planner.models import PlanBase
 from tabalyst.scanner.quality import analytical_distinct
-from tabalyst.scanner.secondpass.analytical import analytical_stages
 from tabalyst.scanner.secondpass.models import (
-    AnalyticalDistinctCount,
     DuplicateRowsResult,
     MissingIdCopiesResult,
 )
@@ -356,7 +355,7 @@ def _distinct(
                 stages_changed_values=False,
             )
         )
-    counted = deep_analytical_count(field, analyses, dataset, base)
+    counted = analytical_count(field, analyses, dataset, base)
     if counted is not None:
         found.append(
             DistinctEvidence(
@@ -381,38 +380,6 @@ def _distinct(
     if not found:
         return _partial_distinct(field), []
     return found[0], found[1:]
-
-
-def deep_analytical_count(
-    field: FieldResult,
-    analyses: AnalysesBlock | None,
-    dataset: str,
-    base: PlanBase | None,
-) -> AnalyticalDistinctCount | None:
-    """The exact count of the analytical values the second pass holds for the field, if usable.
-
-    Same conditions as ``distinct_count``: a second-pass document standing on this Scan and an
-    analysis that ended ``complete`` (a stopped one is only a lower bound, never ``D``). The
-    count must also be of the values the Scan counted and of the stages it applies now.
-    """
-    if analyses is None or analyses.deep is None:
-        return None
-    deep = analyses.deep
-    if base is not None and deep.base != base:
-        return None
-    for item in deep.analyses:
-        result = item.result
-        if (
-            item.analyzer == "analytical_distinct"
-            and item.field == field.id
-            and item.dataset == dataset
-            and item.status == "complete"
-            and isinstance(result, AnalyticalDistinctCount)
-            and result.values == field.values.count
-            and result.stages == analytical_stages(field)
-        ):
-            return result
-    return None
 
 
 def _partial_distinct(field: FieldResult) -> DistinctEvidence | None:

@@ -286,3 +286,13 @@ classification of the fields; it ships with Tabalyst 0.7.0.
   the file mixes UTF-8 with other bytes. `source.encoding` names the codec
   used, never `auto`, and the second pass reads the source with it. A document written with the former default `utf-8-sig` has another
   `config_sha256`.
+
+### After Tabalyst 0.8.5 (revision 4)
+
+- The classification emits the trait `fixed_length` when every present value has
+  the same analytical length (after the NFC, trim and whitespace stages), with at
+  least two present values and more than one distinct value. A JSON number has no
+  string length and never has it. Like `first_column` and `observed_unique`, it is
+  a fact about the column and never proves a role. `engine.classification`
+  becomes `{"catalogue": 5, "names": 2}` (`rule_version` 5002); a Scan written
+  before is reused with a warning that tells you to scan again.

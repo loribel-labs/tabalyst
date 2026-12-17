@@ -8,9 +8,9 @@ A field is an ID only when an identifier name rule fires and its values are
 compatible; the role replaces a Text or an Integer and no other type. It is a
 Unique ID when, besides, every position of the scanned scope has a value and the
 exact analytical distinct count equals the present values (contract
-``docs/dev/report/summary-table.md`` 3.4, 3.7 to 3.9). Uniqueness and first
-position are traits: without an identifier name they leave a column outside
-Identifier.
+``docs/dev/report/summary-table.md`` 3.4, 3.7 to 3.9). Uniqueness, first
+position and a fixed length are traits: without an identifier name they leave a
+column outside Identifier.
 """
 
 from __future__ import annotations
@@ -94,13 +94,36 @@ def _first_column(field: FieldResult) -> bool:
     return isinstance(first, ColumnSegment) and first.column == 1
 
 
+def fixed_length(field: FieldResult) -> bool:
+    """Whether every present value has the same analytical length (E-017).
+
+    The lengths must be complete and cover every present value (a JSON number has
+    no string length), with at least two values. A constant is left out: one value
+    has one length, which says nothing about a width.
+    """
+    from tabalyst.scanner.quality import analytical_distinct
+
+    lengths = field.string_lengths
+    if lengths.status != "complete":
+        return False
+    measured = lengths.value
+    return (
+        field.values.count >= MINIMUM_VALUES
+        and measured.count == field.values.count
+        and measured.min_length == measured.max_length
+        and analytical_distinct(field) != 1
+    )
+
+
 def field_traits(field: FieldResult) -> list[str]:
-    """The traits ``observed_unique`` and ``first_column``, in that order."""
+    """The traits ``observed_unique``, ``first_column`` and ``fixed_length``, in that order."""
     traits = []
     if observed_unique(field):
         traits.append("observed_unique")
     if _first_column(field):
         traits.append("first_column")
+    if fixed_length(field):
+        traits.append("fixed_length")
     return traits
 
 
@@ -236,6 +259,7 @@ __all__ = [
     "MINIMUM_VALUES",
     "UNIQUE_ID",
     "field_traits",
+    "fixed_length",
     "observed_unique",
     "positions_complete",
     "unique_evidence",

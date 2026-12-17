@@ -13,7 +13,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Literal
 
-CATALOGUE_VERSION = 4
+CATALOGUE_VERSION = 5
 # Names of the versions ``classification_versions()`` returns, in order:
 # ``names`` is ``names.NAME_RULES_VERSION``, the registry of the name rules.
 VERSION_NAMES = ("catalogue", "names")

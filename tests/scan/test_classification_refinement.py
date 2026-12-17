@@ -6,15 +6,19 @@
 
 ``report_classification.refine`` starts from the classification of the Scan and
 turns an ID whose cardinality the first pass could not complete into a Unique ID
-when ``exact_distinct`` proves it. Everything else, and every second pass that is
-absent, stale, incomplete or failed, leaves the Scan's classification as it is.
+when the second pass proves it (``analytical_distinct``, then ``exact_distinct``).
+Everything else, and every second pass that is absent, stale, incomplete or
+failed, leaves the Scan's classification as it is.
 """
+
+import json
 
 import pytest
 from planner_helpers import scan_csv
 from scan_helpers import write_json, write_text
 from second_pass_helpers import deep_csv, forced_plan
 
+from tabalyst import generate_reports
 from tabalyst.models import AnalysesBlock
 from tabalyst.report_classification import refine
 from tabalyst.report_config import ReportConfig
@@ -341,6 +345,71 @@ def test_a_json_key_with_a_limited_cardinality_becomes_a_unique_id(tmp_path):
 
     assert _pair(identifier.classification) == ID
     assert _pair(refined) == UNIQUE_ID
+
+
+def test_a_leading_space_no_longer_hides_a_unique_id_from_the_analytical_count(
+    tmp_path,
+):
+    # The trim changes one value, so the original count cannot prove uniqueness;
+    # ``analytical_distinct`` counts the trimmed values, the domain of Unique ID.
+    cells = [f" {IDENTIFIERS[0]}", *IDENTIFIERS[1:]]
+    result, analyses = _second_pass(tmp_path, "customer_id", cells)
+
+    refined = _refined(result, analyses)
+
+    assert _pair(_first(result).classification) == ID
+    assert _pair(refined) == UNIQUE_ID
+    measures = _evidence(refined)
+    assert measures[("analytical_distinct.distinct", "supports")]["of"] == 300
+    assert ("exact_distinct.distinct", "supports") not in measures
+
+
+def test_an_analytical_count_with_a_repetition_keeps_the_id(tmp_path):
+    cells = [f" {value}" for value in IDENTIFIERS[:150]] + IDENTIFIERS[:150]
+    result, analyses = _second_pass(tmp_path, "customer_id", cells)
+
+    assert any(
+        item.analyzer == "analytical_distinct" and item.status == "complete"
+        for item in analyses.deep.analyses
+    )
+    assert _pair(_refined(result, analyses)) == ID
+
+
+def test_an_analytical_count_of_other_stages_is_not_read(tmp_path):
+    cells = [f" {IDENTIFIERS[0]}", *IDENTIFIERS[1:]]
+    result, analyses = _second_pass(tmp_path, "customer_id", cells)
+    items = []
+    for item in analyses.deep.analyses:
+        if item.analyzer == "analytical_distinct":
+            counted = item.result.model_copy(update={"stages": ["nfc"]})
+            item = item.model_copy(update={"result": counted})
+        items.append(item)
+    changed = analyses.model_copy(
+        update={"deep": analyses.deep.model_copy(update={"analyses": items})}
+    )
+
+    assert _pair(_refined(result, changed)) == ID
+
+
+def test_a_deep_report_gives_a_unique_id_despite_a_leading_space(tmp_path):
+    rows = [f" {IDENTIFIERS[0]},x", *(f"{value},x" for value in IDENTIFIERS[1:])]
+    source = write_text(tmp_path, "r.csv", "customer_id,label\n" + "\n".join(rows) + "\n")
+    config = tmp_path / "config.json"
+    config.write_text(json.dumps({"scan": LIMITED}), encoding="utf-8")
+
+    generate_reports(
+        [source],
+        output_dir=tmp_path / "out",
+        config_path=config,
+        deep=True,
+        confirmed=True,
+    )
+
+    document = json.loads((tmp_path / "out" / "r.json").read_text(encoding="utf-8"))
+    column = document["report"]["datasets"][0]["columns"][0]
+    assert (column["classification"]["family"], column["classification"]["type"]) == (
+        UNIQUE_ID
+    )
 
 
 # --- Without the source, with any number of workers --------------------------------

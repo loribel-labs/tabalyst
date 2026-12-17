@@ -605,12 +605,17 @@ OVERVIEW_SHAPED = {
     "ip_address": "IP-address-shaped values",
     "uuid": "UUID-shaped values",
 }
+# The nouns of the Text types are their labels in the Type column (E-035): "long text"
+# names a value beyond the stored-value limit, never a length type.
 OVERVIEW_TEXT = {
-    "text_very_short": "Very short text",
-    "text_short": "Short text",
-    "text_medium": "Medium-length text",
-    "text_long": "Long text",
-    "text_very_long": "Very long text",
+    code: TYPE_LABELS[f"text/{code}"]
+    for code in (
+        "text_very_short",
+        "text_short",
+        "text_medium",
+        "text_long",
+        "text_very_long",
+    )
 }
 # The kinds of value that a mixed column holds, as one word each.
 OVERVIEW_COMPOSITION = {

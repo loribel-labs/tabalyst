@@ -27,11 +27,12 @@ def _pair(classification):
 
 def _traits(classification):
     """The traits of the type itself, without the facts of the position and the
-    uniqueness every first column of these one-column files has (lot R3)."""
+    uniqueness every first column of these one-column files has (lot R3), nor the
+    width of values written to one length (``fixed_length``)."""
     return [
         item
         for item in classification["traits"]
-        if item not in {"first_column", "observed_unique"}
+        if item not in {"first_column", "observed_unique", "fixed_length"}
     ]
 
 

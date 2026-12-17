@@ -1340,7 +1340,8 @@ array, the Report classifies it `identifier/unique_id` and lists the count in
 settles the question only when the cleaning stages (`nfc`, `trim` and
 `collapse_whitespace`) changed none of them: `"A"` and `" A "` are two values here and
 one after the trim, so the column then stays `identifier/id` and the count is kept
-as context (the [count after normalization](#exact-distinct-count-after-normalization) settles it). A second pass that is absent, was made for another scan, ended
+as context, unless the [count after normalization](#exact-distinct-count-after-normalization)
+settles it. A second pass that is absent, was made for another scan, ended
 `limited` or `failed` changes nothing: the Report keeps the classification of the
 scan, and the Scan document never changes.
 
@@ -1394,7 +1395,14 @@ and the same stop as `exact_distinct`.
   or run it with `--deep`. A stored count is reused while the scan, its normalization settings
   and the count itself are unchanged.
 
-The Report uses it for the [uniqueness of an identifier](../report/read-report.md): it is the
+The Report reads it first to settle a [classification](format.md#identifiers): an
+`identifier/id` whose analytical values it proves all different (`unique` is true, `values` is
+the number of present values and `stages` are the stages the scan applies), with no missing
+position and not under a JSON array, becomes `identifier/unique_id`, with the count in `evidence`
+as `analytical_distinct.distinct`. A value with a leading space no longer keeps a unique column
+an ID. The count of the original values decides only when this one is absent.
+
+The Report also uses it for the [uniqueness of an identifier](../report/read-report.md): it is the
 number of distinct IDs (`D`) when the scan has none, with the source
 `deep.analytical_distinct` and the domain `analytical`. If two exact counts of the distinct
 values that should agree differ, the uniqueness is `failed` with the reason `evidence_conflict`.

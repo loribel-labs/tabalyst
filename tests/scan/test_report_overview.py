@@ -13,6 +13,7 @@ from scan_helpers import write_text
 
 from tabalyst import analyze_csv
 from tabalyst.report_config import ReportConfig
+from tabalyst.report_labels import OVERVIEW_TEXT, type_label
 from tabalyst.report_overview import overview_for, overview_sentence, overview_text
 from tabalyst.reporting import dataset_views
 from tabalyst.scanner import ScanConfig
@@ -157,6 +158,20 @@ def test_a_text_column_gives_its_median_length_and_diversity(tmp_path):
     assert column.classification.family == "text"
     assert facts["median_length"].value == 14
     assert "median length of 14" in overview_text(column)
+
+
+def test_a_text_column_is_worded_with_its_type_label(tmp_path):
+    column = _csv(tmp_path, "comment", [f"note number {n}" for n in range(30)])
+
+    assert column.classification.type == "text_short"
+    assert overview_text(column).startswith("Short string, with a median length")
+
+
+def test_every_text_type_has_the_noun_of_its_type_column_label():
+    assert OVERVIEW_TEXT == {
+        code: type_label("text", code) for code in OVERVIEW_TEXT
+    }
+    assert len(OVERVIEW_TEXT) == 5
 
 
 def test_several_patterns_name_no_subsidiary(tmp_path):

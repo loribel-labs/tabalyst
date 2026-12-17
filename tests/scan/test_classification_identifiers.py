@@ -422,6 +422,44 @@ def test_high_cardinality_is_not_emitted(tmp_path):
     assert "high_cardinality" not in classification["traits"]
 
 
+def test_values_of_one_length_have_the_fixed_length_trait(tmp_path):
+    # Five digits everywhere: the width is a fact, never a role (E-017).
+    classification = _column(tmp_path, "zone", [f"{n:05d}" for n in range(40)])
+
+    assert "fixed_length" in classification["traits"]
+    assert classification["family"] != "identifier"
+
+
+def test_values_of_several_lengths_have_no_fixed_length(tmp_path):
+    classification = _column(tmp_path, "zone", [str(n) for n in range(40)])
+
+    assert "fixed_length" not in classification["traits"]
+
+
+def test_the_fixed_length_is_the_one_after_the_trim(tmp_path):
+    cells = [f" {value}" for value in IDENTIFIERS[:5]] + IDENTIFIERS[5:]
+
+    classification = _column(tmp_path, "reference", cells)
+
+    assert "fixed_length" in classification["traits"]
+
+
+@pytest.mark.parametrize("cells", [["ACTIVE"] * 20, ["ACTIVE"]])
+def test_a_constant_and_a_single_value_have_no_fixed_length(tmp_path, cells):
+    classification = _column(tmp_path, "status", cells)
+
+    assert "fixed_length" not in classification["traits"]
+
+
+def test_a_json_number_has_no_string_length_and_no_fixed_length(tmp_path):
+    rows = [{"amount": 10 + n % 80} for n in range(40)]
+    result = run_scan(write_json(tmp_path, "data.json", rows))
+
+    classification = field(result["datasets"][0], "amount")["classification"]
+
+    assert "fixed_length" not in classification["traits"]
+
+
 # --- Versions and determinism ----------------------------------------------------
 
 

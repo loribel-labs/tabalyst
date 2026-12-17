@@ -196,9 +196,9 @@ Traits are secondary, never shown as a type. L0 emits only:
 | `high_cardinality` | not emitted (R3, maintainer's answer): "close to the present values" needs a percentage, and no threshold comes from the tracked limits. The entry stays in `TRAITS` for a later lot |
 | `observed_unique` | exact analytical distinct count equals the present values, with at least two present values (R3: one value is not uniqueness) |
 | `first_column` | first column of a table dataset: the path starts with `ColumnSegment` 1 (CSV and Excel number their columns from 1; a JSON field never has it) (R3) |
-| `fixed_length` | all analytical lengths equal |
+| `fixed_length` | all analytical lengths equal: `string_lengths` complete and covering every present value (a JSON number has no string length), `min_length == max_length`, at least two present values and an analytical distinct count other than 1 (a constant has one length and says nothing of a width). Emitted from catalogue 5 (lot 4 of the types work, E-017), by `identifiers.field_traits` after `first_column` |
 
-`observed_unique`, `first_column` and `high_cardinality` never prove a role
+`observed_unique`, `first_column`, `fixed_length` and `high_cardinality` never prove a role
 (RF-29, CA-07).
 
 ### 3.5 Priority and conflicts
@@ -348,8 +348,8 @@ stages. Raw `"A"` and `" A "` that become equal under trim are not unique
 (CA-06). A comparison by case or accent is not substituted implicitly.
 
 If condition 4 fails after the first pass but the second pass supplies an exact
-distinct count (`analyses.deep` with `exact_distinct`), the Report refines the
-classification (section 4). Otherwise the field stays ID.
+distinct count (`analyses.deep` with `analytical_distinct`, else `exact_distinct`),
+the Report refines the classification (section 4). Otherwise the field stays ID.
 
 The evidence of Unique ID lists a `scope` (3.9): the dataset, the number of
 present occurrences, the excluded records and whether the scan is partial. R3: two
@@ -410,6 +410,13 @@ answered by the maintainer and decided while building:
   lower bound), `unique` true, and `values` equal to the present values of the field; the
   conditions of 3.8 other than the cardinality still hold (`positions_complete`: not under a
   JSON array, `missing.count == 0`, `presence.absent` 0 or unknown) with at least two values.
+- `analytical_distinct` (design 20.41) is read first (lot 4 of the types work, E-034): it counts
+  the domain of Unique ID itself. A `complete` `AnalyticalDistinctCount` whose `values` are the
+  present values and whose `stages` are `analytical_stages(field)` (the reading
+  `identifier_uniqueness/facts.py::_distinct` accepts, through the shared
+  `report_classification.analytical_count`), with `unique` true and the other conditions of
+  3.8, gives the Unique ID with the evidence `analytical_distinct.distinct`, whatever the stages
+  changed. Otherwise `exact_distinct` decides as below.
 - `exact_distinct` counts the **original** values, Unique ID is judged on the **analytical**
   ones. An original count proves analytical uniqueness only when no enabled analytical stage
   (`nfc`, `trim`, `collapse_whitespace`) changed a value (`changed == 0`). Otherwise the field
@@ -417,7 +424,7 @@ answered by the maintainer and decided while building:
   `"A"` and `" A "` are two original values and one analytical value (CA-06).
 - The refined result keeps `state = candidate`, `basis = inferred`, `rule_version`, the
   alternatives and every evidence of the first pass, and adds the trait `observed_unique` and the
-  two `supports` measures of 3.8 (`exact_distinct.distinct` in place of `values.cardinality`,
+  two `supports` measures of 3.8 (`analytical_distinct.distinct` or `exact_distinct.distinct` in place of `values.cardinality`,
   and `missing.count`), with the scope of the excluded records.
 - Absent, `disabled`, `failed` or stale second pass, an analysis that is not `complete`, or a
   count of other values than the field has: the Scan classification, unchanged.
@@ -1073,7 +1080,7 @@ Decision 11:
   and `NAME_RULES_VERSION` as `CATALOGUE_VERSION * 1000 + NAME_RULES_VERSION` (R2:
   3001 is catalogue 3, name rules 1; decodable, strictly increasing, no collision
   while the name rules stay below 1000 versions; R3: 4002 is catalogue 4, name
-  rules 2): a function `classification_versions()` in
+  rules 2; lot 4 of the types work: 5002, catalogue 5 emits `fixed_length`): a function `classification_versions()` in
   `scanner/classify/` returns the tuple, read through a function and not
   imported as constants, like `discovery_versions()`, so the cache identity, the
   identity of a Scan and the stored results see one value.
@@ -1086,7 +1093,7 @@ Decision 11:
   (`scan_identity`) and the key of the second pass do not change, because the
   second pass does not read the classification.
 - `EngineInfo.classification` is a dict of versions by name next to `detectors`
-  (R2: `{"catalogue": 3, "names": 1}`; R3: `{"catalogue": 4, "names": 2}`), so the value is in the Scan document and
+  (R2: `{"catalogue": 3, "names": 1}`; R3: `{"catalogue": 4, "names": 2}`; `{"catalogue": 5, "names": 2}` since `fixed_length`), so the value is in the Scan document and
   not only in each classification. `classification_versions()` returns the tuple
   in the order of `catalog.VERSION_NAMES` (`catalogue`, `names`), `version_record()`
   the dict. `CATALOGUE_VERSION` rose to 3 in R2 because the decision of

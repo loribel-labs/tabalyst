@@ -28,9 +28,11 @@ from tabalyst.scanner.classify.models import (
 from tabalyst.scanner.models import FieldResult
 from tabalyst.scanner.planner.models import PlanBase
 from tabalyst.scanner.quality import ANALYTICAL_STAGES, analytical_distinct
-from tabalyst.scanner.secondpass.models import DistinctCount
+from tabalyst.scanner.secondpass.analytical import analytical_stages
+from tabalyst.scanner.secondpass.models import AnalyticalDistinctCount, DistinctCount
 
 DISTINCT = "exact_distinct.distinct"
+ANALYTICAL_DISTINCT = "analytical_distinct.distinct"
 
 
 def distinct_count(
@@ -65,6 +67,43 @@ def distinct_count(
     for item in found:
         if item.status == "complete" and isinstance(item.result, DistinctCount):
             return item.result
+    return None
+
+
+def analytical_count(
+    field: FieldResult,
+    analyses: AnalysesBlock | None,
+    dataset: str | None,
+    base: PlanBase | None,
+) -> AnalyticalDistinctCount | None:
+    """The exact count of the analytical values the second pass holds for the field, if usable.
+
+    Same conditions as ``distinct_count``. The count must also be of the values the Scan
+    counted and of the analytical stages the Scan applies now (design 20.41).
+    """
+    if analyses is None or analyses.deep is None:
+        return None
+    deep = analyses.deep
+    if base is not None and deep.base != base:
+        return None
+    found = [
+        item
+        for item in deep.analyses
+        if item.analyzer == "analytical_distinct"
+        and item.field == field.id
+        and (dataset is None or item.dataset == dataset)
+    ]
+    if len({item.dataset for item in found}) != 1:
+        return None
+    for item in found:
+        result = item.result
+        if (
+            item.status == "complete"
+            and isinstance(result, AnalyticalDistinctCount)
+            and result.values == field.values.count
+            and result.stages == analytical_stages(field)
+        ):
+            return result
     return None
 
 
@@ -108,13 +147,14 @@ def refine(
     """The classification of the Report: the Scan's, refined by the second pass.
 
     One refinement exists: an ``identifier/id`` whose cardinality the first pass
-    could not complete becomes ``identifier/unique_id`` when ``exact_distinct``
-    proves that every present value is different and the other conditions of the
-    contract 3.8 hold (not under a JSON array, no missing position, at least two
-    values). The count is of the original values, so it proves uniqueness of the
-    analytical values only when no analytical stage changed one; otherwise the
-    ID stays and the count is kept as `context`. A refinement never contradicts
-    a fact of the first pass and never loosens a type.
+    could not complete becomes ``identifier/unique_id`` when the second pass
+    proves that every present analytical value is different and the other
+    conditions of the contract 3.8 hold (not under a JSON array, no missing
+    position, at least two values). ``analytical_distinct`` counts the analytical
+    values and is read first. ``exact_distinct`` counts the original values, so it
+    proves uniqueness only when no analytical stage changed one; otherwise the ID
+    stays and the count is kept as `context`. A refinement never contradicts a
+    fact of the first pass and never loosens a type.
 
     ``dataset`` and ``base`` tell which dataset the field is in and which Scan
     the second pass must stand on; a document of another Scan, a missing,
@@ -129,6 +169,15 @@ def refine(
         or analytical_distinct(field) is not None
     ):
         return classification
+    analytical = analytical_count(field, analyses, dataset, base)
+    if (
+        analytical is not None
+        and analytical.values >= MINIMUM_VALUES
+        and analytical.unique
+        and positions_complete(field)
+    ):
+        # The domain of Unique ID itself, so no stage can hide a repetition from it.
+        return _unique(classification, field, excluded_records, ANALYTICAL_DISTINCT)
     count = distinct_count(field, analyses, dataset, base)
     if (
         count is None
@@ -142,6 +191,13 @@ def refine(
         return classification.model_copy(
             update={"evidence": [*classification.evidence, _context(count)]}
         )
+    return _unique(classification, field, excluded_records, DISTINCT)
+
+
+def _unique(
+    classification: Classification, field: FieldResult, excluded_records: int, measure: str
+) -> Classification:
+    """The ID turned into a Unique ID, with the second-pass ``measure`` that proved it."""
     return classification.model_copy(
         update={
             "family": UNIQUE_ID[0],
@@ -149,7 +205,7 @@ def refine(
             "traits": [*classification.traits, "observed_unique"],
             "evidence": [
                 *classification.evidence,
-                *unique_evidence(field, excluded_records, DISTINCT),
+                *unique_evidence(field, excluded_records, measure),
             ],
         }
     )
