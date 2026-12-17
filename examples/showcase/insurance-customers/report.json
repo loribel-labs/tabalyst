@@ -3,7 +3,7 @@
   "format_version": "0.2.0",
   "format_revision": 10,
   "engine": {
-    "version": "0.8.4",
+    "version": "0.8.5",
     "normalization_version": 1,
     "detectors": {
       "number": 1,
@@ -21,29 +21,29 @@
       "ip_address": 1
     },
     "classification": {
-      "catalogue": 4,
+      "catalogue": 5,
       "names": 2
     }
   },
   "status": "complete",
   "run": {
-    "started_at": "2026-12-04T23:40:10.138414Z",
-    "duration_seconds": 2.50868,
+    "started_at": "2026-12-17T14:47:48.705264Z",
+    "duration_seconds": 3.925353,
     "timings": {
-      "reading": 0.311226,
-      "analysis": 0.717133,
-      "finalize": 0.863266,
-      "derived": 0.056425,
-      "other": 0.560629
+      "reading": 0.355166,
+      "analysis": 1.090992,
+      "finalize": 1.80101,
+      "derived": 0.104516,
+      "other": 0.573668
     },
-    "workers": 6,
-    "peak_memory_bytes": 195452928
+    "workers": 3,
+    "peak_memory_bytes": 170422272
   },
   "source": {
     "format": "csv",
     "name": "insurance-customers-100k.csv",
     "size_bytes": 26315510,
-    "modified_at": "2026-12-03T23:38:41.615016Z",
+    "modified_at": "2026-12-17T14:47:47.636122Z",
     "sha256": "54b95b59720c792f4b1d32cf56073c44f0a6849d44536109b766468b60732327",
     "encoding": "utf-8-sig",
     "shape": {
@@ -2125,7 +2125,7 @@
                 "reason": "replaced_by_role"
               }
             ],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -2877,6 +2877,7 @@
             "basis": "inferred",
             "state": "established",
             "traits": [
+              "fixed_length",
               "single_pattern"
             ],
             "evidence": [
@@ -2893,7 +2894,7 @@
               }
             ],
             "alternatives": [],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -4623,7 +4624,7 @@
               }
             ],
             "alternatives": [],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -6432,7 +6433,7 @@
               }
             ],
             "alternatives": [],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -8290,6 +8291,7 @@
             "basis": "fallback",
             "state": "established",
             "traits": [
+              "fixed_length",
               "multiple_patterns"
             ],
             "evidence": [
@@ -8317,7 +8319,7 @@
               }
             ],
             "alternatives": [],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -9061,7 +9063,9 @@
             "type": "enum",
             "basis": "inferred",
             "state": "established",
-            "traits": [],
+            "traits": [
+              "fixed_length"
+            ],
             "evidence": [
               {
                 "source": "detector",
@@ -9087,7 +9091,7 @@
               }
             ],
             "alternatives": [],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -9834,7 +9838,7 @@
                 "reason": "outranked_by_constant"
               }
             ],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -11384,7 +11388,7 @@
               }
             ],
             "alternatives": [],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -12349,7 +12353,7 @@
               }
             ],
             "alternatives": [],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -14136,7 +14140,7 @@
               }
             ],
             "alternatives": [],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -14937,7 +14941,7 @@
               }
             ],
             "alternatives": [],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -16473,7 +16477,7 @@
               }
             ],
             "alternatives": [],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -18291,7 +18295,7 @@
               }
             ],
             "alternatives": [],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -19316,7 +19320,9 @@
             "type": "enum",
             "basis": "inferred",
             "state": "established",
-            "traits": [],
+            "traits": [
+              "fixed_length"
+            ],
             "evidence": [
               {
                 "source": "detector",
@@ -19331,7 +19337,7 @@
               }
             ],
             "alternatives": [],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -20367,7 +20373,7 @@
               }
             ],
             "alternatives": [],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -22676,7 +22682,7 @@
               }
             ],
             "alternatives": [],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -23437,7 +23443,9 @@
             "type": "enum",
             "basis": "inferred",
             "state": "established",
-            "traits": [],
+            "traits": [
+              "fixed_length"
+            ],
             "evidence": [
               {
                 "source": "detector",
@@ -23452,7 +23460,7 @@
               }
             ],
             "alternatives": [],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -25408,7 +25416,7 @@
               }
             ],
             "alternatives": [],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": true,
           "exposure": "show"
@@ -26956,6 +26964,7 @@
             "basis": "inferred",
             "state": "established",
             "traits": [
+              "fixed_length",
               "multiple_patterns"
             ],
             "evidence": [
@@ -26983,7 +26992,7 @@
               }
             ],
             "alternatives": [],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": true,
           "exposure": "show"
@@ -28598,7 +28607,7 @@
                 "reason": "replaced_by_role"
               }
             ],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -29543,7 +29552,7 @@
               }
             ],
             "alternatives": [],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -31127,6 +31136,7 @@
             "basis": "fallback",
             "state": "established",
             "traits": [
+              "fixed_length",
               "multiple_patterns"
             ],
             "evidence": [
@@ -31154,7 +31164,7 @@
               }
             ],
             "alternatives": [],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -32742,6 +32752,7 @@
             "basis": "fallback",
             "state": "established",
             "traits": [
+              "fixed_length",
               "multiple_patterns"
             ],
             "evidence": [
@@ -32769,7 +32780,7 @@
               }
             ],
             "alternatives": [],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -33646,7 +33657,7 @@
               }
             ],
             "alternatives": [],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -35344,7 +35355,7 @@
               }
             ],
             "alternatives": [],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -36208,7 +36219,7 @@
               }
             ],
             "alternatives": [],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -37133,7 +37144,7 @@
               }
             ],
             "alternatives": [],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -38194,7 +38205,7 @@
               }
             ],
             "alternatives": [],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -39774,6 +39785,7 @@
             "basis": "fallback",
             "state": "established",
             "traits": [
+              "fixed_length",
               "multiple_patterns"
             ],
             "evidence": [
@@ -39801,7 +39813,7 @@
               }
             ],
             "alternatives": [],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -41374,6 +41386,7 @@
             "basis": "fallback",
             "state": "established",
             "traits": [
+              "fixed_length",
               "multiple_patterns"
             ],
             "evidence": [
@@ -41401,7 +41414,7 @@
               }
             ],
             "alternatives": [],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -42960,6 +42973,7 @@
             "basis": "fallback",
             "state": "established",
             "traits": [
+              "fixed_length",
               "multiple_patterns"
             ],
             "evidence": [
@@ -42987,7 +43001,7 @@
               }
             ],
             "alternatives": [],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -44620,7 +44634,7 @@
                 "reason": "name_only"
               }
             ],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -45437,7 +45451,7 @@
               }
             ],
             "alternatives": [],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -46224,7 +46238,7 @@
               }
             ],
             "alternatives": [],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -69662,7 +69676,7 @@
   },
   "analyses": {
     "mode": "auto",
-    "outcome": "reused",
+    "outcome": "ran",
     "deep": {
       "format": "tabalyst.scan.deep",
       "format_version": "0.2.0",
@@ -69670,10 +69684,10 @@
       "status": "complete",
       "base": {
         "format_revision": 4,
-        "engine_version": "0.8.4",
+        "engine_version": "0.8.5",
         "source_sha256": "54b95b59720c792f4b1d32cf56073c44f0a6849d44536109b766468b60732327",
         "config_sha256": "5207449bf6401632967c0f84560f9589c4b97c422a4f6be9431fe90325ebeb5e",
-        "facts_sha256": "cb2af311697b879cd0b087375ba33901ad2b3501642f7b319951dd4e1c3c93af"
+        "facts_sha256": "f8c07f8d9d1ce9884d666e9b1698abd9a481fc2e115dafbc26128dc3e409b21f"
       },
       "settings": {
         "bins": 100,
@@ -69814,13 +69828,13 @@
         "planner_version": 1,
         "utility_version": 1,
         "cost_model_version": 24,
-        "plan_id": "9fbc0d0387e1e2d5897154d7b390efa2ed53b8fccf57af137bc4dc1605ba921a",
+        "plan_id": "5128a8758d7e60159033d0b60da7095797a34e51ed47d073e2cb05ce1431b85a",
         "base": {
           "format_revision": 4,
-          "engine_version": "0.8.4",
+          "engine_version": "0.8.5",
           "source_sha256": "54b95b59720c792f4b1d32cf56073c44f0a6849d44536109b766468b60732327",
           "config_sha256": "5207449bf6401632967c0f84560f9589c4b97c422a4f6be9431fe90325ebeb5e",
-          "facts_sha256": "cb2af311697b879cd0b087375ba33901ad2b3501642f7b319951dd4e1c3c93af"
+          "facts_sha256": "f8c07f8d9d1ce9884d666e9b1698abd9a481fc2e115dafbc26128dc3e409b21f"
         },
         "objective": {
           "automatic": true,
@@ -77590,21 +77604,21 @@
         ]
       },
       "run": {
-        "started_at": "2026-12-10T16:31:38.408650Z",
-        "duration_seconds": 0.000567,
+        "started_at": "2026-12-17T14:47:53.590851Z",
+        "duration_seconds": 6.937872,
         "timings": {
-          "reading": 0.0,
-          "analysis": 0.0,
-          "other": 0.000567
+          "reading": 0.761912,
+          "analysis": 4.228225,
+          "other": 1.947736
         },
-        "workers": 1,
-        "peak_memory_bytes": 201392128,
-        "source_read": false,
-        "source_verified": false,
-        "records_read": 0,
-        "cells_read": 0,
-        "executed": 0,
-        "reused": 48,
+        "workers": 3,
+        "peak_memory_bytes": 192176128,
+        "source_read": true,
+        "source_verified": true,
+        "records_read": 100000,
+        "cells_read": 3200000,
+        "executed": 48,
+        "reused": 0,
         "skipped": 0
       },
       "analyses": [
@@ -77620,7 +77634,7 @@
             "distinct": 136
           },
           "domain": "analytical",
-          "key": "f64331c45f7142ebfe735d875e936164a72795491b92c019b8d9d99f2d063460",
+          "key": "600b4722dfda96bd5252c618777aa46eb84789165adaf84c7d3a443970b7f6b2",
           "status": "complete",
           "result": {
             "kind": "frequencies",
@@ -78330,7 +78344,7 @@
             "distinct": 220
           },
           "domain": "analytical",
-          "key": "d5912e5bb4132f5610b59759a3eb78c118dea5a280ea2f70b2aaf6bee3eca5a8",
+          "key": "66857a542bb45a5d62a405daba8edaaaca858b17f92dff5441e096d36edeaffa",
           "status": "complete",
           "result": {
             "kind": "frequencies",
@@ -79460,7 +79474,7 @@
             "distinct": 123
           },
           "domain": "analytical",
-          "key": "9bbfc3dc7d8d3a05ca98665b9889138e03970dd044fca45da3b8c8a394febe4c",
+          "key": "e3ba5330617074ebaf624702193e15e183e70a488ae9783dfd002a8e2cd5ef76",
           "status": "complete",
           "result": {
             "kind": "frequencies",
@@ -80105,7 +80119,7 @@
             "distinct": 999
           },
           "domain": "analytical",
-          "key": "191f5ea7ef8d64b838c884c37eb832fcd7a6ca20f923eee9c1b0b19dfb38af67",
+          "key": "01891c17f433266528ec351b0c435c34396ebf56c30c96021b1b63278da4915b",
           "status": "complete",
           "result": {
             "kind": "frequencies",
@@ -85130,7 +85144,7 @@
             "distinct": 139
           },
           "domain": "analytical",
-          "key": "75e1f2b7a1d58bcdcd9ac526fd9ce743eeba9689f9b4572912f42701a90aac21",
+          "key": "4834033c9dafdd7003a2d4eac512891117ee3b50d0acaf143e1af9cc7011007b",
           "status": "complete",
           "result": {
             "kind": "frequencies",
@@ -85855,7 +85869,7 @@
             "domain": 9999
           },
           "domain": "analytical",
-          "key": "2d5d6845e1b024f42d7d7ae306103469add4a345d93cac08f7ebff9f29b5b869",
+          "key": "be3bc38c8b7a56418f6b10d11b68de133726ba1dcf500dca0045e4902443e26d",
           "status": "complete",
           "result": {
             "kind": "dense_counts",
@@ -125911,7 +125925,7 @@
             "domain": 999
           },
           "domain": "analytical",
-          "key": "ff0c58782bde93b07fb97549a94de0df800a0a6ae11707ecee0c34e2aa16df11",
+          "key": "1a6bf16c0edf35a92bd7554cd3bef2e46e682aa023954c82f74ee52be43a2049",
           "status": "complete",
           "result": {
             "kind": "dense_counts",
@@ -129968,7 +129982,7 @@
             "strategy": "linear"
           },
           "domain": "analytical",
-          "key": "1ce8df50e3934e5c4aa64d1449e5fe6a5ba580af29ecbdd8d80aa9c0e583f918",
+          "key": "900b7773edf1c3455c583689dcffbfecb56026252bf35351680de901c2d331cc",
           "status": "complete",
           "result": {
             "kind": "bins",
@@ -130246,7 +130260,7 @@
             "strategy": "linear"
           },
           "domain": "analytical",
-          "key": "4c8fef5f8ad190299988cce565f685a015d0dc2bd82c14ef33161193768ca387",
+          "key": "1b9c0e8429f390e71f8bde8ea2febd1e8a3db1533ea2a0752af789cfb819ec48",
           "status": "complete",
           "result": {
             "kind": "bins",
@@ -130530,7 +130544,7 @@
             "discovery_sha256": "aa00d12b8d965c42f6df97c24ed916a358e1649bc974df62ac6d207c8e51dacd"
           },
           "domain": "original",
-          "key": "0320ac367c65e059fbc997ba273f80643653862af71af596feedcf5d9a177bbd",
+          "key": "e420ffd9e02dc12d39ffa944e0471e7b81f8bfbb1045d560a1a9632b71c0012d",
           "status": "complete",
           "result": {
             "kind": "pattern_counts",
@@ -130768,7 +130782,7 @@
             "discovery_sha256": "aa00d12b8d965c42f6df97c24ed916a358e1649bc974df62ac6d207c8e51dacd"
           },
           "domain": "original",
-          "key": "feeb47a1236bd3e4fc6961d0b29ab697aa15ef47123e35d7b30bc961f405a5a3",
+          "key": "4dfe4a34decdfc6641fc45a6f8df1d403ca0d345fb08a9002c66360ccabd95fa",
           "status": "complete",
           "result": {
             "kind": "pattern_counts",
@@ -130832,7 +130846,7 @@
             "discovery_sha256": "aa00d12b8d965c42f6df97c24ed916a358e1649bc974df62ac6d207c8e51dacd"
           },
           "domain": "original",
-          "key": "b11d78d71273bc0d679566574c2910f7fd8ce14bbadc9d0f6904ce7a4d007369",
+          "key": "b1f319bf55523c8b12a3d6c612c18de0b7102700593c6e2f53f73d0c421243d0",
           "status": "complete",
           "result": {
             "kind": "pattern_counts",
@@ -131610,7 +131624,7 @@
             "discovery_sha256": "aa00d12b8d965c42f6df97c24ed916a358e1649bc974df62ac6d207c8e51dacd"
           },
           "domain": "original",
-          "key": "6e3f1bb9a137b3e125b323fafb3e3f0b348b285728043c70057a27e1c4427a6f",
+          "key": "4f427fba82982f10fae7fc19f8db6830832ad1d71aef5462ac77c0d249ad84b5",
           "status": "complete",
           "result": {
             "kind": "pattern_counts",
@@ -132728,7 +132742,7 @@
             "discovery_sha256": "aa00d12b8d965c42f6df97c24ed916a358e1649bc974df62ac6d207c8e51dacd"
           },
           "domain": "original",
-          "key": "7c6c586b666fe6105b916144c73ab22cc8eaabc9f57e5d56a14d76eae6546bcc",
+          "key": "d30a9504c581177376cffc4a35dde6645c11dce548016c8de031c13b84a75266",
           "status": "complete",
           "result": {
             "kind": "pattern_counts",
@@ -133129,7 +133143,7 @@
             "discovery_sha256": "aa00d12b8d965c42f6df97c24ed916a358e1649bc974df62ac6d207c8e51dacd"
           },
           "domain": "original",
-          "key": "59b09fd22d30ed99f3d18696223f2bb59f1e96f99946cb34e44f46a4c05164e8",
+          "key": "e4ad52947b5a227a3ea712b7520d4c6e75591a39db1c1ddd3438e31427eb2996",
           "status": "complete",
           "result": {
             "kind": "pattern_counts",
@@ -133468,7 +133482,7 @@
             "discovery_sha256": "aa00d12b8d965c42f6df97c24ed916a358e1649bc974df62ac6d207c8e51dacd"
           },
           "domain": "original",
-          "key": "271412fac7d884e423e46db4fb5edb02b80073a52638799e71012184e77321b1",
+          "key": "f48fb2d368b040b13c1acc2f3d0510725aeee0d36bac65103407b2d6c5aafe24",
           "status": "complete",
           "result": {
             "kind": "pattern_counts",
@@ -134013,7 +134027,7 @@
             "discovery_sha256": "aa00d12b8d965c42f6df97c24ed916a358e1649bc974df62ac6d207c8e51dacd"
           },
           "domain": "original",
-          "key": "fb8ebe711732e5b75f16914daa99518b529679908f16ceba512f925f30e26ebb",
+          "key": "81d4d15b40b25062f6f10fd02cd508cb52c4a7265e7b27873997b8705d260724",
           "status": "complete",
           "result": {
             "kind": "pattern_counts",
@@ -134218,7 +134232,7 @@
             "discovery_sha256": "aa00d12b8d965c42f6df97c24ed916a358e1649bc974df62ac6d207c8e51dacd"
           },
           "domain": "original",
-          "key": "031c5c6cbafe9ac185213f48655f820348c5c7ddb5651f4ad2a9b0e5fdd26097",
+          "key": "7ae46c13c4e6d1913274199f602e25b87e2d8b2cc9f8d689e98462533f494408",
           "status": "complete",
           "result": {
             "kind": "pattern_counts",
@@ -134865,7 +134879,7 @@
             "discovery_sha256": "aa00d12b8d965c42f6df97c24ed916a358e1649bc974df62ac6d207c8e51dacd"
           },
           "domain": "original",
-          "key": "3be1ee0ffcc37c9ef8968391385e7334bdc7d1d072172fb5b320cfdc3eaf82cb",
+          "key": "48a34e90d33a4eb9dca5f3a30d917d8a951f63be6f1905521a24d4c98b268dd0",
           "status": "complete",
           "result": {
             "kind": "pattern_counts",
@@ -135188,7 +135202,7 @@
             "discovery_sha256": "aa00d12b8d965c42f6df97c24ed916a358e1649bc974df62ac6d207c8e51dacd"
           },
           "domain": "original",
-          "key": "589d372d443e74fc25845f0554df807343097272c3c71381bf5a771ad4825e0b",
+          "key": "126739571fa86f6915a7da6379c6c63f7a957d7a9b0171de447e773a90e04c8f",
           "status": "complete",
           "result": {
             "kind": "pattern_counts",
@@ -135392,7 +135406,7 @@
             "discovery_sha256": "aa00d12b8d965c42f6df97c24ed916a358e1649bc974df62ac6d207c8e51dacd"
           },
           "domain": "original",
-          "key": "ba8319971567de8c801a5f8620cf67736d8b2b498096c43ca4b97127b81f1649",
+          "key": "944d3a519e51a17d64a16b316be343c33deaf869b1638dedd2a7dd694c5d2907",
           "status": "complete",
           "result": {
             "kind": "pattern_counts",
@@ -135589,7 +135603,7 @@
             "discovery_sha256": "aa00d12b8d965c42f6df97c24ed916a358e1649bc974df62ac6d207c8e51dacd"
           },
           "domain": "original",
-          "key": "6d4b03c247fe1174e36759c75044ba9e1f994f51600a25c4b5bf6d8cf1661c60",
+          "key": "84e381e269c34f7b18cbf6a4899d522f5189cecb4f59162b51df8a899b10f608",
           "status": "complete",
           "result": {
             "kind": "pattern_counts",
@@ -136252,7 +136266,7 @@
             "discovery_sha256": "aa00d12b8d965c42f6df97c24ed916a358e1649bc974df62ac6d207c8e51dacd"
           },
           "domain": "original",
-          "key": "f8b22f87e9e2efe0a9be4d2cb0ceec6792bd0a974f519744daa037ad2b747b41",
+          "key": "024d2f9fb5510f165b5826f6c730274e1cd5ac7f66f26247f871451a519a989b",
           "status": "complete",
           "result": {
             "kind": "pattern_counts",
@@ -136638,7 +136652,7 @@
             "discovery_sha256": "aa00d12b8d965c42f6df97c24ed916a358e1649bc974df62ac6d207c8e51dacd"
           },
           "domain": "original",
-          "key": "9b09262a4d16883bb6b6c5109103b4c6d363d502b4dcda2d9db37d7e5d52cd63",
+          "key": "9b2205dc44884563ef6f3dc694ad498f71f2801977f9a6a8f4c2fa07e82c1eb9",
           "status": "complete",
           "result": {
             "kind": "pattern_counts",
@@ -136974,7 +136988,7 @@
             "date_order": ""
           },
           "domain": "analytical",
-          "key": "cbf59a919e2bfe3266f7b201587139c31a5beb57b55a6360f32989b49e6df1bf",
+          "key": "9b51e36038c732b39676160242c3226d13041998fd2b38e8eec776ff66cc121c",
           "status": "complete",
           "result": {
             "kind": "periods",
@@ -137523,7 +137537,7 @@
             "date_order": ""
           },
           "domain": "analytical",
-          "key": "300a0a09bf24b1f1c59bcede68302028feb96b4ba4eb8ec6a85dddbc76130b23",
+          "key": "bb214c7406e550a05ee997788d41c9d1c478ec83f8e92a1984badfe6b92a2eff",
           "status": "complete",
           "result": {
             "kind": "periods",
@@ -138044,7 +138058,7 @@
             "date_order": ""
           },
           "domain": "analytical",
-          "key": "d8941bc77ce70357aad4053d361ce306153e13986a65ce578f11ca34237fc137",
+          "key": "d47b6b9d071b2fe559bf0b498d49282ad869bbac4373e1ccaae5b29cb2cb588f",
           "status": "complete",
           "result": {
             "kind": "periods",
@@ -138565,7 +138579,7 @@
             "date_order": ""
           },
           "domain": "analytical",
-          "key": "d9d976c4758fefbebe560238d8d6ba336eaf86095e6f62c814bb31f04a46fa91",
+          "key": "d5add54691638ad022f27efa51ae119a472f9509fd6bbbeeeec87cef250664db",
           "status": "complete",
           "result": {
             "kind": "periods",
@@ -139080,7 +139094,7 @@
             "records": 0
           },
           "domain": "mixed",
-          "key": "6e173df07e9d1159deb896cc37e3e079fc758a79ef774ddea7ecdf2ccc469619",
+          "key": "2b961e21a9e9e914eea4db91949ed78d3beb19d38037133521b10c4d76fcce26",
           "status": "complete",
           "result": {
             "kind": "residual_values",
@@ -139349,7 +139363,7 @@
             "records": 0
           },
           "domain": "mixed",
-          "key": "6536905479854a8a0f688554b538944b5b4a42d5ff6023cad641ad7bbd1f5e11",
+          "key": "5e802727dca3a937d9bd296de27eb2ccc13b581cd57fd70192f7ea5ef46eaf7b",
           "status": "complete",
           "result": {
             "kind": "residual_values",
@@ -139753,7 +139767,7 @@
             "records": 0
           },
           "domain": "mixed",
-          "key": "ec8399b320669300503813f8c58f0808dc6d5a42111565f07f08350751665f4b",
+          "key": "be12e6ddfbf2826ca8d34299c5adef8af9d6b8d0f12a1fc88ebf5e5b531e8db0",
           "status": "complete",
           "result": {
             "kind": "residual_values",
@@ -139806,7 +139820,7 @@
             "records": 0
           },
           "domain": "mixed",
-          "key": "fe0a8f59e3bca148281fa6aee18fbbed29e53b3a02511803845fdaa8a83230e3",
+          "key": "0f41cafdfb0a263624e7261c1b3c55724d521ab5ce8c78716ffa050486feda18",
           "status": "complete",
           "result": {
             "kind": "residual_values",
@@ -139912,7 +139926,7 @@
             "records": 0
           },
           "domain": "mixed",
-          "key": "27f9964ae3eec7e2e20e10577ad5554a3535882ccae34a081599278031dfe80c",
+          "key": "a6a58c8dce6a473b8fbc0f35bbe0c58cfd7360df864c9389046c569bbfd0c55e",
           "status": "complete",
           "result": {
             "kind": "residual_values",
@@ -140018,7 +140032,7 @@
             "records": 0
           },
           "domain": "mixed",
-          "key": "14c31c5a0bc855a3146f11a83e4ed87f4bc08a9c39e167571ac5715a63cba6b6",
+          "key": "d234cd3b37cc35a3ea530597a61b64faf39b55c50691b8b4a298fa8404259ea8",
           "status": "complete",
           "result": {
             "kind": "residual_values",
@@ -140129,7 +140143,7 @@
             "records": 0
           },
           "domain": "mixed",
-          "key": "8bdf7c5b29009f156bb0f4a969a2d28b7cb57a8a3c094f35c67284d11c20b3df",
+          "key": "76bca1526c864433fa0f65b4ccc710f25acb55991584e233cd1f26280bc28bf5",
           "status": "complete",
           "result": {
             "kind": "residual_values",
@@ -140214,7 +140228,7 @@
             "records": 0
           },
           "domain": "mixed",
-          "key": "d7eea07475f5ec47268928b9ea3645818ee33524e86b18ec09d076cb19bae1bc",
+          "key": "f3d3b2966b9cb8e89ccdd68803896c4039129fcb4dc7bd9a1f4db3032d0a696b",
           "status": "complete",
           "result": {
             "kind": "residual_values",
@@ -140265,7 +140279,7 @@
             "records": 0
           },
           "domain": "analytical",
-          "key": "866dc517bd907b37698eda83360839c5b9b38d5cb24092d8c8082de8f0ea0f63",
+          "key": "dc0875468aee1534b4f4214b26987994506aca1a68b57a1e64c4a999250fc4f0",
           "status": "complete",
           "result": {
             "kind": "duplicates",
@@ -140342,7 +140356,7 @@
             "records": 0
           },
           "domain": "analytical",
-          "key": "5339eb117404040e5578d5d820cb874a8397f8f5cf4826af9657da7070549a7a",
+          "key": "59aea8a906be582120f23c579f696da9cf77c169d26c016b31818b577c1d27d9",
           "status": "complete",
           "result": {
             "kind": "duplicates",
@@ -140484,7 +140498,7 @@
             "max_classes": 12
           },
           "domain": "mixed",
-          "key": "01f1eb6d0770a418900db091e7b803a748fe3b1c6426fa48e2117f68d3296cef",
+          "key": "00016b31824f8fee1b6dc3e1c7b27857c966a8fa45f77929bf26c0b167a2ce62",
           "status": "complete",
           "result": {
             "kind": "crosstab",
@@ -140680,7 +140694,7 @@
             "prefix_length": 2
           },
           "domain": "mixed",
-          "key": "7b534145897ef3baba4beab8c94b21fc469994087db563ed1eca61b1c4bc70c0",
+          "key": "1e491b0d44fc4a214091982dccaaee7b92666ab853e269b554f282086a255afc",
           "status": "complete",
           "result": {
             "kind": "crosstab",
@@ -140917,7 +140931,7 @@
             "max_classes": 12
           },
           "domain": "mixed",
-          "key": "e8aae8fe59373bcead9378b513939ba5b4512961da25f042b1c3bbc19b3f0946",
+          "key": "c66812e0f08216e66512d756c2c8288d7a7b4f2161acd3712922c7fb8da255c7",
           "status": "complete",
           "result": {
             "kind": "crosstab",
@@ -141350,7 +141364,7 @@
             "max_classes": 12
           },
           "domain": "mixed",
-          "key": "a4adb67dc0b375a6b2d58bd060ef36590a85614f1a7ea61929d78b702c5950c1",
+          "key": "65515d3b462f3f065243df8c836f266313988920db13f8953a266ece0653ed53",
           "status": "complete",
           "result": {
             "kind": "crosstab",
@@ -142222,7 +142236,7 @@
             "prefix_length": 2
           },
           "domain": "mixed",
-          "key": "9e745c6330597684122cf87c97988cb339946fa22d20fa0a9647846c66e5d7dd",
+          "key": "ac557877d224b773dd8fe783e8dd3b82c0e389ebfcf6acf554fad142697614c5",
           "status": "complete",
           "result": {
             "kind": "crosstab",
@@ -143234,7 +143248,7 @@
             "prefix_length": 2
           },
           "domain": "mixed",
-          "key": "3ac9589d667b968754f8b8aafe0e85c2e063c3fe063886aa985b51384d6cf3ab",
+          "key": "65aae0233b2769a653590ca4831b10362ef38dddf3be0465ecbf1e728b8c8a13",
           "status": "complete",
           "result": {
             "kind": "crosstab",
@@ -144008,7 +144022,7 @@
             "prefix_length": 2
           },
           "domain": "mixed",
-          "key": "abf86b8d55a553a56a963d610acb9734daafc0fa1a2c1465df99d7cc0c639e6c",
+          "key": "a203092058e5355d08431af3ffd931c280c66f51e2187e8265a13fd60ae51f62",
           "status": "complete",
           "result": {
             "kind": "crosstab",
@@ -144708,7 +144722,7 @@
             "max_classes": 12
           },
           "domain": "mixed",
-          "key": "d77d3aa36b5d441fcef06711752bd27ac80a3b5bb800cd4b6fac38309bbe3a91",
+          "key": "065008c52d1293c5f7d0dff8964dad8badc43726fc3f9bc827ed698d58638497",
           "status": "complete",
           "result": {
             "kind": "crosstab",
@@ -145202,7 +145216,7 @@
             "strategy": "linear"
           },
           "domain": "analytical",
-          "key": "f3b84c86c32fe2f36bf266bc74b37f39a0267d90a8358a345e562d510fa0f880",
+          "key": "de0d5c54ed3710b0bdedda2e2b79c8eba20e22b410d2621dffc6c1dcbbf2928c",
           "status": "complete",
           "result": {
             "kind": "category_stats",
@@ -146506,7 +146520,7 @@
             "columns": "[[\"column_20\", 20]]"
           },
           "domain": "analytical",
-          "key": "e36c23d7f645b7e1263a1a170417db213cb045b726f182008f78eb02a966c28b",
+          "key": "c82692f340698095e69aa9587ba8c9d003248f861b4a84fd8ba36d35264e5125",
           "status": "complete",
           "result": {
             "kind": "missing_id_copies",
@@ -146530,12 +146544,12 @@
     }
   },
   "report": {
-    "generated_at": "2026-12-10T16:31:38.904002Z",
+    "generated_at": "2026-12-17T14:48:01.401374Z",
     "generator": {
       "name": "tabalyst",
-      "version": "0.8.4"
+      "version": "0.8.5"
     },
-    "processing_seconds": 3.2411,
+    "processing_seconds": 16.1578,
     "config": {
       "string_analysis": {
         "length_distribution_max_length": 50,
@@ -146563,10 +146577,10 @@
       "format": "tabalyst.scan",
       "format_version": "0.2.0",
       "format_revision": 4,
-      "engine_version": "0.8.4",
+      "engine_version": "0.8.5",
       "source_sha256": "54b95b59720c792f4b1d32cf56073c44f0a6849d44536109b766468b60732327",
       "config_sha256": "5207449bf6401632967c0f84560f9589c4b97c422a4f6be9431fe90325ebeb5e",
-      "facts_sha256": "cb2af311697b879cd0b087375ba33901ad2b3501642f7b319951dd4e1c3c93af"
+      "facts_sha256": "f8c07f8d9d1ce9884d666e9b1698abd9a481fc2e115dafbc26128dc3e409b21f"
     },
     "datasets": [
       {
@@ -146825,7 +146839,7 @@
                   "reason": "replaced_by_role"
                 }
               ],
-              "rule_version": 4002
+              "rule_version": 5002
             },
             "exposure": null,
             "detectors": [],
@@ -147302,6 +147316,7 @@
               "basis": "inferred",
               "state": "established",
               "traits": [
+                "fixed_length",
                 "single_pattern"
               ],
               "evidence": [
@@ -147318,7 +147333,7 @@
                 }
               ],
               "alternatives": [],
-              "rule_version": 4002
+              "rule_version": 5002
             },
             "exposure": null,
             "detectors": [
@@ -147835,7 +147850,7 @@
                 }
               ],
               "alternatives": [],
-              "rule_version": 4002
+              "rule_version": 5002
             },
             "exposure": null,
             "detectors": [],
@@ -148694,7 +148709,7 @@
                 }
               ],
               "alternatives": [],
-              "rule_version": 4002
+              "rule_version": 5002
             },
             "exposure": null,
             "detectors": [],
@@ -149393,6 +149408,7 @@
               "basis": "fallback",
               "state": "established",
               "traits": [
+                "fixed_length",
                 "multiple_patterns"
               ],
               "evidence": [
@@ -149420,7 +149436,7 @@
                 }
               ],
               "alternatives": [],
-              "rule_version": 4002
+              "rule_version": 5002
             },
             "exposure": null,
             "detectors": [
@@ -150042,7 +150058,9 @@
               "type": "enum",
               "basis": "inferred",
               "state": "established",
-              "traits": [],
+              "traits": [
+                "fixed_length"
+              ],
               "evidence": [
                 {
                   "source": "detector",
@@ -150068,7 +150086,7 @@
                 }
               ],
               "alternatives": [],
-              "rule_version": 4002
+              "rule_version": 5002
             },
             "exposure": null,
             "detectors": [
@@ -150449,7 +150467,7 @@
                   "reason": "outranked_by_constant"
                 }
               ],
-              "rule_version": 4002
+              "rule_version": 5002
             },
             "exposure": null,
             "detectors": [
@@ -150809,7 +150827,7 @@
                 }
               ],
               "alternatives": [],
-              "rule_version": 4002
+              "rule_version": 5002
             },
             "exposure": null,
             "detectors": [
@@ -151294,7 +151312,7 @@
                 }
               ],
               "alternatives": [],
-              "rule_version": 4002
+              "rule_version": 5002
             },
             "exposure": null,
             "detectors": [
@@ -151876,7 +151894,7 @@
                 }
               ],
               "alternatives": [],
-              "rule_version": 4002
+              "rule_version": 5002
             },
             "exposure": null,
             "detectors": [],
@@ -152569,7 +152587,7 @@
                 }
               ],
               "alternatives": [],
-              "rule_version": 4002
+              "rule_version": 5002
             },
             "exposure": null,
             "detectors": [
@@ -152963,7 +152981,7 @@
                 }
               ],
               "alternatives": [],
-              "rule_version": 4002
+              "rule_version": 5002
             },
             "exposure": null,
             "detectors": [
@@ -153574,7 +153592,7 @@
                 }
               ],
               "alternatives": [],
-              "rule_version": 4002
+              "rule_version": 5002
             },
             "exposure": null,
             "detectors": [],
@@ -154217,7 +154235,9 @@
               "type": "enum",
               "basis": "inferred",
               "state": "established",
-              "traits": [],
+              "traits": [
+                "fixed_length"
+              ],
               "evidence": [
                 {
                   "source": "detector",
@@ -154232,7 +154252,7 @@
                 }
               ],
               "alternatives": [],
-              "rule_version": 4002
+              "rule_version": 5002
             },
             "exposure": null,
             "detectors": [
@@ -154848,7 +154868,7 @@
                 }
               ],
               "alternatives": [],
-              "rule_version": 4002
+              "rule_version": 5002
             },
             "exposure": null,
             "detectors": [
@@ -155903,7 +155923,7 @@
                 }
               ],
               "alternatives": [],
-              "rule_version": 4002
+              "rule_version": 5002
             },
             "exposure": null,
             "detectors": [
@@ -157108,7 +157128,9 @@
               "type": "enum",
               "basis": "inferred",
               "state": "established",
-              "traits": [],
+              "traits": [
+                "fixed_length"
+              ],
               "evidence": [
                 {
                   "source": "detector",
@@ -157123,7 +157145,7 @@
                 }
               ],
               "alternatives": [],
-              "rule_version": 4002
+              "rule_version": 5002
             },
             "exposure": null,
             "detectors": [
@@ -157562,7 +157584,7 @@
                 }
               ],
               "alternatives": [],
-              "rule_version": 4002
+              "rule_version": 5002
             },
             "exposure": "show",
             "detectors": [
@@ -158150,6 +158172,7 @@
               "basis": "inferred",
               "state": "established",
               "traits": [
+                "fixed_length",
                 "multiple_patterns"
               ],
               "evidence": [
@@ -158177,7 +158200,7 @@
                 }
               ],
               "alternatives": [],
-              "rule_version": 4002
+              "rule_version": 5002
             },
             "exposure": "show",
             "detectors": [
@@ -158804,7 +158827,7 @@
                   "reason": "replaced_by_role"
                 }
               ],
-              "rule_version": 4002
+              "rule_version": 5002
             },
             "exposure": null,
             "detectors": [],
@@ -159403,7 +159426,7 @@
                 }
               ],
               "alternatives": [],
-              "rule_version": 4002
+              "rule_version": 5002
             },
             "exposure": null,
             "detectors": [
@@ -159913,6 +159936,7 @@
               "basis": "fallback",
               "state": "established",
               "traits": [
+                "fixed_length",
                 "multiple_patterns"
               ],
               "evidence": [
@@ -159940,7 +159964,7 @@
                 }
               ],
               "alternatives": [],
-              "rule_version": 4002
+              "rule_version": 5002
             },
             "exposure": null,
             "detectors": [
@@ -160579,6 +160603,7 @@
               "basis": "fallback",
               "state": "established",
               "traits": [
+                "fixed_length",
                 "multiple_patterns"
               ],
               "evidence": [
@@ -160606,7 +160631,7 @@
                 }
               ],
               "alternatives": [],
-              "rule_version": 4002
+              "rule_version": 5002
             },
             "exposure": null,
             "detectors": [
@@ -161259,7 +161284,7 @@
                 }
               ],
               "alternatives": [],
-              "rule_version": 4002
+              "rule_version": 5002
             },
             "exposure": null,
             "detectors": [
@@ -161667,7 +161692,7 @@
                 }
               ],
               "alternatives": [],
-              "rule_version": 4002
+              "rule_version": 5002
             },
             "exposure": null,
             "detectors": [
@@ -162260,7 +162285,7 @@
                 }
               ],
               "alternatives": [],
-              "rule_version": 4002
+              "rule_version": 5002
             },
             "exposure": null,
             "detectors": [
@@ -162664,7 +162689,7 @@
                 }
               ],
               "alternatives": [],
-              "rule_version": 4002
+              "rule_version": 5002
             },
             "exposure": null,
             "detectors": [
@@ -163083,7 +163108,7 @@
                 }
               ],
               "alternatives": [],
-              "rule_version": 4002
+              "rule_version": 5002
             },
             "exposure": null,
             "detectors": [
@@ -163633,6 +163658,7 @@
               "basis": "fallback",
               "state": "established",
               "traits": [
+                "fixed_length",
                 "multiple_patterns"
               ],
               "evidence": [
@@ -163660,7 +163686,7 @@
                 }
               ],
               "alternatives": [],
-              "rule_version": 4002
+              "rule_version": 5002
             },
             "exposure": null,
             "detectors": [
@@ -164299,6 +164325,7 @@
               "basis": "fallback",
               "state": "established",
               "traits": [
+                "fixed_length",
                 "multiple_patterns"
               ],
               "evidence": [
@@ -164326,7 +164353,7 @@
                 }
               ],
               "alternatives": [],
-              "rule_version": 4002
+              "rule_version": 5002
             },
             "exposure": null,
             "detectors": [
@@ -164951,6 +164978,7 @@
               "basis": "fallback",
               "state": "established",
               "traits": [
+                "fixed_length",
                 "multiple_patterns"
               ],
               "evidence": [
@@ -164978,7 +165006,7 @@
                 }
               ],
               "alternatives": [],
-              "rule_version": 4002
+              "rule_version": 5002
             },
             "exposure": null,
             "detectors": [
@@ -165591,7 +165619,7 @@
                   "reason": "name_only"
                 }
               ],
-              "rule_version": 4002
+              "rule_version": 5002
             },
             "exposure": null,
             "detectors": [
@@ -166078,7 +166106,7 @@
                 }
               ],
               "alternatives": [],
-              "rule_version": 4002
+              "rule_version": 5002
             },
             "exposure": null,
             "detectors": [
@@ -166472,7 +166500,7 @@
                 }
               ],
               "alternatives": [],
-              "rule_version": 4002
+              "rule_version": 5002
             },
             "exposure": null,
             "detectors": [

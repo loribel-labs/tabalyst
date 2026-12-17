@@ -3,7 +3,7 @@
   "format_version": "0.2.0",
   "format_revision": 10,
   "engine": {
-    "version": "0.8.4",
+    "version": "0.8.5",
     "normalization_version": 1,
     "detectors": {
       "number": 1,
@@ -21,29 +21,29 @@
       "ip_address": 1
     },
     "classification": {
-      "catalogue": 4,
+      "catalogue": 5,
       "names": 2
     }
   },
   "status": "complete",
   "run": {
-    "started_at": "2026-12-04T23:41:28.425782Z",
-    "duration_seconds": 0.0294,
+    "started_at": "2026-12-17T14:49:38.137985Z",
+    "duration_seconds": 0.06052,
     "timings": {
-      "reading": 0.003055,
-      "analysis": 0.003195,
-      "finalize": 0.014591,
-      "derived": 0.008127,
-      "other": 0.000431
+      "reading": 0.005045,
+      "analysis": 0.006616,
+      "finalize": 0.031779,
+      "derived": 0.016283,
+      "other": 0.000797
     },
     "workers": 1,
-    "peak_memory_bytes": 87232512
+    "peak_memory_bytes": 79175680
   },
   "source": {
     "format": "json",
     "name": "orders.json",
     "size_bytes": 60720,
-    "modified_at": "2026-10-16T05:33:33.607029Z",
+    "modified_at": "2026-12-15T18:00:46.756997Z",
     "sha256": "ece53017421aa38fc11f6f7f07a7ad0168ffe606b098618c8fb1e69c59df1a59",
     "encoding": "utf-8",
     "shape": {
@@ -1638,6 +1638,7 @@
             "state": "candidate",
             "traits": [
               "observed_unique",
+              "fixed_length",
               "single_pattern"
             ],
             "evidence": [
@@ -1704,7 +1705,7 @@
                 "reason": "replaced_by_role"
               }
             ],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -2917,7 +2918,7 @@
               }
             ],
             "alternatives": [],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -4183,7 +4184,7 @@
               }
             ],
             "alternatives": [],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": true,
           "exposure": "show"
@@ -5293,6 +5294,7 @@
             "state": "established",
             "traits": [
               "observed_unique",
+              "fixed_length",
               "single_pattern"
             ],
             "evidence": [
@@ -5320,7 +5322,7 @@
               }
             ],
             "alternatives": [],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": true,
           "exposure": "show"
@@ -5617,7 +5619,7 @@
               }
             ],
             "alternatives": [],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -6472,7 +6474,7 @@
               }
             ],
             "alternatives": [],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -7352,6 +7354,7 @@
             "basis": "inferred",
             "state": "candidate",
             "traits": [
+              "fixed_length",
               "single_pattern"
             ],
             "evidence": [
@@ -7396,7 +7399,7 @@
                 "reason": "outranked_by_name"
               }
             ],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -8613,6 +8616,7 @@
             "basis": "fallback",
             "state": "established",
             "traits": [
+              "fixed_length",
               "single_pattern"
             ],
             "evidence": [
@@ -8651,7 +8655,7 @@
               }
             ],
             "alternatives": [],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -8988,7 +8992,7 @@
               }
             ],
             "alternatives": [],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -9291,7 +9295,7 @@
               }
             ],
             "alternatives": [],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -10128,7 +10132,7 @@
               }
             ],
             "alternatives": [],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -10431,7 +10435,7 @@
               }
             ],
             "alternatives": [],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -10731,7 +10735,7 @@
               }
             ],
             "alternatives": [],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -12207,6 +12211,7 @@
             "state": "candidate",
             "traits": [
               "observed_unique",
+              "fixed_length",
               "single_pattern"
             ],
             "evidence": [
@@ -12251,7 +12256,7 @@
                 "reason": "replaced_by_role"
               }
             ],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -13678,6 +13683,7 @@
             "basis": "fallback",
             "state": "established",
             "traits": [
+              "fixed_length",
               "single_pattern"
             ],
             "evidence": [
@@ -13711,7 +13717,7 @@
                 "reason": "name_only"
               }
             ],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -14505,7 +14511,7 @@
               }
             ],
             "alternatives": [],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -14814,7 +14820,7 @@
               }
             ],
             "alternatives": [],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -15120,7 +15126,7 @@
               }
             ],
             "alternatives": [],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -15965,7 +15971,7 @@
               }
             ],
             "alternatives": [],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -16344,7 +16350,7 @@
                 "reason": "name_only"
               }
             ],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -16735,7 +16741,7 @@
                 "reason": "name_only"
               }
             ],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -17175,7 +17181,7 @@
               }
             ],
             "alternatives": [],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -17915,7 +17921,7 @@
               }
             ],
             "alternatives": [],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -21462,7 +21468,7 @@
   },
   "analyses": {
     "mode": "auto",
-    "outcome": "reused",
+    "outcome": "ran",
     "deep": {
       "format": "tabalyst.scan.deep",
       "format_version": "0.2.0",
@@ -21470,10 +21476,10 @@
       "status": "complete",
       "base": {
         "format_revision": 4,
-        "engine_version": "0.8.4",
+        "engine_version": "0.8.5",
         "source_sha256": "ece53017421aa38fc11f6f7f07a7ad0168ffe606b098618c8fb1e69c59df1a59",
         "config_sha256": "dd55baf37a922cc0bcce589a10912160784ef1ef91226cab2da63d8208f9f341",
-        "facts_sha256": "bca97ade4a81b9159c134e7a7fa4103d23ba6a25dd4dbc2d4491f48407784e4e"
+        "facts_sha256": "2b9790f10b94fde5f07392ede19648eb931f6a13671b1e90ef26f39e07e2c407"
       },
       "settings": {
         "bins": 100,
@@ -21614,13 +21620,13 @@
         "planner_version": 1,
         "utility_version": 1,
         "cost_model_version": 24,
-        "plan_id": "855e091ac02817d1125bb979ef177462a9ab3ec2fcd71f739a16f3ef2952b9c2",
+        "plan_id": "d21eba8cf9571c35b52d138a6cd52de9e36ce4af9d1c5283f95a55404e394c00",
         "base": {
           "format_revision": 4,
-          "engine_version": "0.8.4",
+          "engine_version": "0.8.5",
           "source_sha256": "ece53017421aa38fc11f6f7f07a7ad0168ffe606b098618c8fb1e69c59df1a59",
           "config_sha256": "dd55baf37a922cc0bcce589a10912160784ef1ef91226cab2da63d8208f9f341",
-          "facts_sha256": "bca97ade4a81b9159c134e7a7fa4103d23ba6a25dd4dbc2d4491f48407784e4e"
+          "facts_sha256": "2b9790f10b94fde5f07392ede19648eb931f6a13671b1e90ef26f39e07e2c407"
         },
         "objective": {
           "automatic": true,
@@ -25159,21 +25165,21 @@
         ]
       },
       "run": {
-        "started_at": "2026-12-10T16:32:11.987602Z",
-        "duration_seconds": 0.00018,
+        "started_at": "2026-12-17T14:49:38.287971Z",
+        "duration_seconds": 0.032315,
         "timings": {
-          "reading": 0.0,
-          "analysis": 0.0,
-          "other": 0.00018
+          "reading": 0.00496,
+          "analysis": 0.009562,
+          "other": 0.017792
         },
         "workers": 1,
-        "peak_memory_bytes": 86994944,
-        "source_read": false,
-        "source_verified": false,
-        "records_read": 0,
-        "cells_read": 0,
-        "executed": 0,
-        "reused": 15,
+        "peak_memory_bytes": 85991424,
+        "source_read": true,
+        "source_verified": true,
+        "records_read": 60,
+        "cells_read": 755,
+        "executed": 15,
+        "reused": 0,
         "skipped": 0
       },
       "analyses": [
@@ -25189,7 +25195,7 @@
             "distinct": 119
           },
           "domain": "analytical",
-          "key": "83c255cc7e1de958e49efe1491c2bf46e0e524cf16c4e3dd60231ae8fa12fe86",
+          "key": "7f65b3f381b4a3014cfeaf88622c0d05d6e76f595103de3e3fddbed9417d8453",
           "status": "complete",
           "result": {
             "kind": "frequencies",
@@ -25859,7 +25865,7 @@
             "domain": 3
           },
           "domain": "analytical",
-          "key": "3ccbf92f412f01425ea1409b5b257e3e740aa2446adfac571c2199f2bb980976",
+          "key": "cf6a2bd050c41edd2813bd6fc8a05a0ce1798a105ce0d0ff163e2903d0cad0f0",
           "status": "complete",
           "result": {
             "kind": "dense_counts",
@@ -25932,7 +25938,7 @@
             "strategy": "linear"
           },
           "domain": "analytical",
-          "key": "3d52556e5b459f0d43ea4597efd6f81d7c13a198753ace27c729ac1724efa39e",
+          "key": "bf1392898a2c2fb8724586d0ae932d5c49e0f02fbb13ea33629fb1da8de16dea",
           "status": "complete",
           "result": {
             "kind": "bins",
@@ -26210,7 +26216,7 @@
             "strategy": "linear"
           },
           "domain": "analytical",
-          "key": "e205932a2aca82047e7e2d81ad2e07864bb0aff2b7bc9388560d286b24e4f232",
+          "key": "08c7e410b93e3d97247004ddf9b503e3d9f2d650b001b6873c85e836bdf61bc6",
           "status": "complete",
           "result": {
             "kind": "bins",
@@ -26494,7 +26500,7 @@
             "discovery_sha256": "aa00d12b8d965c42f6df97c24ed916a358e1649bc974df62ac6d207c8e51dacd"
           },
           "domain": "original",
-          "key": "e87f7fd3be3cb4a56f71467026507470e91af487b10adf51f9653721dcd27c41",
+          "key": "000bbeb5e6710f749ccea9d25151d9e461722db6313f0a4d68e271029e47c800",
           "status": "complete",
           "result": {
             "kind": "pattern_counts",
@@ -26653,7 +26659,7 @@
             "discovery_sha256": "aa00d12b8d965c42f6df97c24ed916a358e1649bc974df62ac6d207c8e51dacd"
           },
           "domain": "original",
-          "key": "be5d37103bee2c8a8169067282793455497d18713b9f599067f6d301f1a87ac4",
+          "key": "e27e18553d235bdbbe3046c3538a45cf3b7c75fd574d7f2792116c2b2526af9a",
           "status": "complete",
           "result": {
             "kind": "pattern_counts",
@@ -26717,7 +26723,7 @@
             "discovery_sha256": "aa00d12b8d965c42f6df97c24ed916a358e1649bc974df62ac6d207c8e51dacd"
           },
           "domain": "original",
-          "key": "b8ac9f10bce45744d19e1df343b595a19c96d9b12065e5cc934128c0aaf43736",
+          "key": "c24f1ce077fa6a384c5d93bee61c2a1c31c912a7e0092d45d80e6fba81d3bb1f",
           "status": "complete",
           "result": {
             "kind": "pattern_counts",
@@ -26806,7 +26812,7 @@
             "discovery_sha256": "aa00d12b8d965c42f6df97c24ed916a358e1649bc974df62ac6d207c8e51dacd"
           },
           "domain": "original",
-          "key": "ebc99c2c3d552d6f6076986f679e1f6cbc3d1b83b7c292e0cb51418beb9df081",
+          "key": "f71a853d545f8e3091b9a85b9dbb036a1fd0046c71898626a19043f858079214",
           "status": "complete",
           "result": {
             "kind": "pattern_counts",
@@ -26929,7 +26935,7 @@
             "discovery_sha256": "aa00d12b8d965c42f6df97c24ed916a358e1649bc974df62ac6d207c8e51dacd"
           },
           "domain": "original",
-          "key": "906a40db35b5aece6295f813c614a1c57dcef69cf5dff79527e9e9d2b4d74316",
+          "key": "5a3b5b3ad46958310f7bb65f6a07bf6a9dd7d5c109a9a2babee2d67bc4954a54",
           "status": "complete",
           "result": {
             "kind": "pattern_counts",
@@ -27108,7 +27114,7 @@
             "discovery_sha256": "aa00d12b8d965c42f6df97c24ed916a358e1649bc974df62ac6d207c8e51dacd"
           },
           "domain": "original",
-          "key": "fa5a3fc4d12545d2db3b3155789e2c76a2a92abb0eb96b2a3bdb6df33d708655",
+          "key": "8829e7eaeb7b4ae7d86571e75a536302bc5c644ff4c1357708d2e909d4bfe6f3",
           "status": "complete",
           "result": {
             "kind": "pattern_counts",
@@ -27310,7 +27316,7 @@
             "date_order": ""
           },
           "domain": "analytical",
-          "key": "c571714c4318e51e2b3af79c74f2ea825934d036bf3ec2762257e4df41843d7a",
+          "key": "237677106c0636f93763d1f90bd82f64e8683817364df0bb4ce34520eef5f2e8",
           "status": "complete",
           "result": {
             "kind": "periods",
@@ -27575,7 +27581,7 @@
             "date_order": ""
           },
           "domain": "analytical",
-          "key": "45a41ffffb48d5756f87e2067e609c46f43fa1ab5bb148c8d3dc9b254e8314f6",
+          "key": "08f000ced8732ce53f913a60d679581f6604cb1b67211764db38b92bc633be33",
           "status": "complete",
           "result": {
             "kind": "periods",
@@ -27978,7 +27984,7 @@
             "records": 0
           },
           "domain": "mixed",
-          "key": "069d2b2f75c7e22131fd002d5a6efa87a16a71d523da95893f92608a9f9c08fd",
+          "key": "7f6318b91fde82987abdfa76f0fe622e69ec2e9d6a093a3994c73c326c1884cf",
           "status": "complete",
           "result": {
             "kind": "residual_values",
@@ -28020,7 +28026,7 @@
             "records": 0
           },
           "domain": "analytical",
-          "key": "8a09467b1525dfae40f6fc480592bf6ad9cbf312a61aefc186157d57a59db982",
+          "key": "ced991d7dbea8aa27cf4580d9fe6cfb07298d15d1cad1a63a99db39ee1676533",
           "status": "complete",
           "result": {
             "kind": "duplicates",
@@ -28078,7 +28084,7 @@
             "max_classes": 12
           },
           "domain": "mixed",
-          "key": "9d14045fafa48174ad526b6239cf09b9e1ca934f5c13d1601c20855ec962ee2c",
+          "key": "1199d6321a67d2649ac989e89d68057d392364174810959ed2276f9d81dd5f89",
           "status": "complete",
           "result": {
             "kind": "crosstab",
@@ -28353,12 +28359,12 @@
     }
   },
   "report": {
-    "generated_at": "2026-12-10T16:32:12.073865Z",
+    "generated_at": "2026-12-17T14:49:38.444403Z",
     "generator": {
       "name": "tabalyst",
-      "version": "0.8.4"
+      "version": "0.8.5"
     },
-    "processing_seconds": 0.1509,
+    "processing_seconds": 0.3463,
     "config": {
       "string_analysis": {
         "length_distribution_max_length": 50,
@@ -28386,10 +28392,10 @@
       "format": "tabalyst.scan",
       "format_version": "0.2.0",
       "format_revision": 4,
-      "engine_version": "0.8.4",
+      "engine_version": "0.8.5",
       "source_sha256": "ece53017421aa38fc11f6f7f07a7ad0168ffe606b098618c8fb1e69c59df1a59",
       "config_sha256": "dd55baf37a922cc0bcce589a10912160784ef1ef91226cab2da63d8208f9f341",
-      "facts_sha256": "bca97ade4a81b9159c134e7a7fa4103d23ba6a25dd4dbc2d4491f48407784e4e"
+      "facts_sha256": "2b9790f10b94fde5f07392ede19648eb931f6a13671b1e90ef26f39e07e2c407"
     },
     "datasets": [
       {
@@ -28565,6 +28571,7 @@
               "state": "candidate",
               "traits": [
                 "observed_unique",
+                "fixed_length",
                 "single_pattern"
               ],
               "evidence": [
@@ -28631,7 +28638,7 @@
                   "reason": "replaced_by_role"
                 }
               ],
-              "rule_version": 4002
+              "rule_version": 5002
             },
             "exposure": null,
             "detectors": [],
@@ -29105,7 +29112,7 @@
                 }
               ],
               "alternatives": [],
-              "rule_version": 4002
+              "rule_version": 5002
             },
             "exposure": null,
             "detectors": [],
@@ -29552,7 +29559,7 @@
                 }
               ],
               "alternatives": [],
-              "rule_version": 4002
+              "rule_version": 5002
             },
             "exposure": "show",
             "detectors": [
@@ -30039,6 +30046,7 @@
               "state": "established",
               "traits": [
                 "observed_unique",
+                "fixed_length",
                 "single_pattern"
               ],
               "evidence": [
@@ -30066,7 +30074,7 @@
                 }
               ],
               "alternatives": [],
-              "rule_version": 4002
+              "rule_version": 5002
             },
             "exposure": "show",
             "detectors": [
@@ -30664,7 +30672,7 @@
                 }
               ],
               "alternatives": [],
-              "rule_version": 4002
+              "rule_version": 5002
             },
             "exposure": null,
             "detectors": [],
@@ -31028,6 +31036,7 @@
               "basis": "inferred",
               "state": "candidate",
               "traits": [
+                "fixed_length",
                 "single_pattern"
               ],
               "evidence": [
@@ -31072,7 +31081,7 @@
                   "reason": "outranked_by_name"
                 }
               ],
-              "rule_version": 4002
+              "rule_version": 5002
             },
             "exposure": null,
             "detectors": [
@@ -31616,6 +31625,7 @@
               "basis": "fallback",
               "state": "established",
               "traits": [
+                "fixed_length",
                 "single_pattern"
               ],
               "evidence": [
@@ -31654,7 +31664,7 @@
                 }
               ],
               "alternatives": [],
-              "rule_version": 4002
+              "rule_version": 5002
             },
             "exposure": null,
             "detectors": [
@@ -32140,7 +32150,7 @@
                 }
               ],
               "alternatives": [],
-              "rule_version": 4002
+              "rule_version": 5002
             },
             "exposure": null,
             "detectors": [],
@@ -32484,7 +32494,7 @@
                 }
               ],
               "alternatives": [],
-              "rule_version": 4002
+              "rule_version": 5002
             },
             "exposure": null,
             "detectors": [],
@@ -32845,6 +32855,7 @@
               "state": "candidate",
               "traits": [
                 "observed_unique",
+                "fixed_length",
                 "single_pattern"
               ],
               "evidence": [
@@ -32889,7 +32900,7 @@
                   "reason": "replaced_by_role"
                 }
               ],
-              "rule_version": 4002
+              "rule_version": 5002
             },
             "exposure": null,
             "detectors": [],
@@ -33290,6 +33301,7 @@
               "basis": "fallback",
               "state": "established",
               "traits": [
+                "fixed_length",
                 "single_pattern"
               ],
               "evidence": [
@@ -33323,7 +33335,7 @@
                   "reason": "name_only"
                 }
               ],
-              "rule_version": 4002
+              "rule_version": 5002
             },
             "exposure": null,
             "detectors": [
@@ -33820,7 +33832,7 @@
                 }
               ],
               "alternatives": [],
-              "rule_version": 4002
+              "rule_version": 5002
             },
             "exposure": null,
             "detectors": [],
@@ -34197,7 +34209,7 @@
                 }
               ],
               "alternatives": [],
-              "rule_version": 4002
+              "rule_version": 5002
             },
             "exposure": null,
             "detectors": [],
@@ -34577,7 +34589,7 @@
                   "reason": "name_only"
                 }
               ],
-              "rule_version": 4002
+              "rule_version": 5002
             },
             "exposure": null,
             "detectors": [],
@@ -34942,7 +34954,7 @@
                   "reason": "name_only"
                 }
               ],
-              "rule_version": 4002
+              "rule_version": 5002
             },
             "exposure": null,
             "detectors": [],
@@ -35309,7 +35321,7 @@
                 }
               ],
               "alternatives": [],
-              "rule_version": 4002
+              "rule_version": 5002
             },
             "exposure": null,
             "detectors": [],
@@ -35718,7 +35730,7 @@
                 }
               ],
               "alternatives": [],
-              "rule_version": 4002
+              "rule_version": 5002
             },
             "exposure": null,
             "detectors": [],

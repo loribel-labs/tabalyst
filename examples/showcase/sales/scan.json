@@ -3,7 +3,7 @@
   "format_version": "0.2.0",
   "format_revision": 4,
   "engine": {
-    "version": "0.8.4",
+    "version": "0.8.5",
     "normalization_version": 1,
     "detectors": {
       "number": 1,
@@ -21,29 +21,29 @@
       "ip_address": 1
     },
     "classification": {
-      "catalogue": 4,
+      "catalogue": 5,
       "names": 2
     }
   },
   "status": "complete",
   "run": {
-    "started_at": "2026-12-10T16:32:15.985600Z",
-    "duration_seconds": 0.043783,
+    "started_at": "2026-12-17T14:49:42.601453Z",
+    "duration_seconds": 0.030055,
     "timings": {
-      "reading": 0.006579,
-      "analysis": 0.002032,
-      "finalize": 0.027371,
-      "derived": 0.004094,
-      "other": 0.003706
+      "reading": 0.003339,
+      "analysis": 0.002745,
+      "finalize": 0.017576,
+      "derived": 0.005731,
+      "other": 0.000664
     },
     "workers": 1,
-    "peak_memory_bytes": 81588224
+    "peak_memory_bytes": 78368768
   },
   "source": {
     "format": "excel",
     "name": "sales.xlsx",
     "size_bytes": 17717,
-    "modified_at": "2026-10-16T05:33:33.607029Z",
+    "modified_at": "2026-12-15T18:00:46.756997Z",
     "sha256": "5241c490e48405f13486fea429fe6ca22c5aabd07187fb9225357df94483a671",
     "encoding": null,
     "shape": {
@@ -2010,6 +2010,7 @@
             "traits": [
               "observed_unique",
               "first_column",
+              "fixed_length",
               "single_pattern"
             ],
             "evidence": [
@@ -2076,7 +2077,7 @@
                 "reason": "replaced_by_role"
               }
             ],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -3395,6 +3396,7 @@
             "basis": "fallback",
             "state": "established",
             "traits": [
+              "fixed_length",
               "single_pattern"
             ],
             "evidence": [
@@ -3433,7 +3435,7 @@
               }
             ],
             "alternatives": [],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -4597,7 +4599,7 @@
               }
             ],
             "alternatives": [],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -6217,7 +6219,7 @@
               }
             ],
             "alternatives": [],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": true,
           "exposure": "show"
@@ -7046,7 +7048,7 @@
               }
             ],
             "alternatives": [],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -7834,7 +7836,7 @@
               }
             ],
             "alternatives": [],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -8255,7 +8257,7 @@
                 "reason": "name_only"
               }
             ],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -9290,7 +9292,7 @@
                 "reason": "name_only"
               }
             ],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -9627,7 +9629,7 @@
               }
             ],
             "alternatives": [],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null

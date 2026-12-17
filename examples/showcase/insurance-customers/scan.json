@@ -3,7 +3,7 @@
   "format_version": "0.2.0",
   "format_revision": 4,
   "engine": {
-    "version": "0.8.4",
+    "version": "0.8.5",
     "normalization_version": 1,
     "detectors": {
       "number": 1,
@@ -21,29 +21,29 @@
       "ip_address": 1
     },
     "classification": {
-      "catalogue": 4,
+      "catalogue": 5,
       "names": 2
     }
   },
   "status": "complete",
   "run": {
-    "started_at": "2026-12-10T16:31:40.458595Z",
-    "duration_seconds": 2.271718,
+    "started_at": "2026-12-17T14:48:03.608651Z",
+    "duration_seconds": 4.186046,
     "timings": {
-      "reading": 0.307143,
-      "analysis": 0.619023,
-      "finalize": 0.758581,
-      "derived": 0.095425,
-      "other": 0.491545
+      "reading": 0.423578,
+      "analysis": 1.480314,
+      "finalize": 1.561928,
+      "derived": 0.072764,
+      "other": 0.647462
     },
-    "workers": 6,
-    "peak_memory_bytes": 173072384
+    "workers": 3,
+    "peak_memory_bytes": 164605952
   },
   "source": {
     "format": "csv",
     "name": "insurance-customers-100k.csv",
     "size_bytes": 26315510,
-    "modified_at": "2026-12-03T23:38:41.615016Z",
+    "modified_at": "2026-12-17T14:47:47.636122Z",
     "sha256": "54b95b59720c792f4b1d32cf56073c44f0a6849d44536109b766468b60732327",
     "encoding": "utf-8-sig",
     "shape": {
@@ -3233,7 +3233,7 @@
                 "reason": "replaced_by_role"
               }
             ],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -3985,6 +3985,7 @@
             "basis": "inferred",
             "state": "established",
             "traits": [
+              "fixed_length",
               "single_pattern"
             ],
             "evidence": [
@@ -4001,7 +4002,7 @@
               }
             ],
             "alternatives": [],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -5789,7 +5790,7 @@
               }
             ],
             "alternatives": [],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -7741,7 +7742,7 @@
               }
             ],
             "alternatives": [],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -9599,6 +9600,7 @@
             "basis": "fallback",
             "state": "established",
             "traits": [
+              "fixed_length",
               "multiple_patterns"
             ],
             "evidence": [
@@ -9626,7 +9628,7 @@
               }
             ],
             "alternatives": [],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -10370,7 +10372,9 @@
             "type": "enum",
             "basis": "inferred",
             "state": "established",
-            "traits": [],
+            "traits": [
+              "fixed_length"
+            ],
             "evidence": [
               {
                 "source": "detector",
@@ -10396,7 +10400,7 @@
               }
             ],
             "alternatives": [],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -11143,7 +11147,7 @@
                 "reason": "outranked_by_constant"
               }
             ],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -12893,7 +12897,7 @@
               }
             ],
             "alternatives": [],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -13858,7 +13862,7 @@
               }
             ],
             "alternatives": [],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -15695,7 +15699,7 @@
               }
             ],
             "alternatives": [],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -16496,7 +16500,7 @@
               }
             ],
             "alternatives": [],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -18132,7 +18136,7 @@
               }
             ],
             "alternatives": [],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -19990,7 +19994,7 @@
               }
             ],
             "alternatives": [],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -21015,7 +21019,9 @@
             "type": "enum",
             "basis": "inferred",
             "state": "established",
-            "traits": [],
+            "traits": [
+              "fixed_length"
+            ],
             "evidence": [
               {
                 "source": "detector",
@@ -21030,7 +21036,7 @@
               }
             ],
             "alternatives": [],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -22066,7 +22072,7 @@
               }
             ],
             "alternatives": [],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -24493,7 +24499,7 @@
               }
             ],
             "alternatives": [],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -25254,7 +25260,9 @@
             "type": "enum",
             "basis": "inferred",
             "state": "established",
-            "traits": [],
+            "traits": [
+              "fixed_length"
+            ],
             "evidence": [
               {
                 "source": "detector",
@@ -25269,7 +25277,7 @@
               }
             ],
             "alternatives": [],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -29058,7 +29066,7 @@
               }
             ],
             "alternatives": [],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": true,
           "exposure": "show"
@@ -30664,6 +30672,7 @@
             "basis": "inferred",
             "state": "established",
             "traits": [
+              "fixed_length",
               "multiple_patterns"
             ],
             "evidence": [
@@ -30691,7 +30700,7 @@
               }
             ],
             "alternatives": [],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": true,
           "exposure": "show"
@@ -32385,7 +32394,7 @@
                 "reason": "replaced_by_role"
               }
             ],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -33335,7 +33344,7 @@
               }
             ],
             "alternatives": [],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -34919,6 +34928,7 @@
             "basis": "fallback",
             "state": "established",
             "traits": [
+              "fixed_length",
               "multiple_patterns"
             ],
             "evidence": [
@@ -34946,7 +34956,7 @@
               }
             ],
             "alternatives": [],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -36534,6 +36544,7 @@
             "basis": "fallback",
             "state": "established",
             "traits": [
+              "fixed_length",
               "multiple_patterns"
             ],
             "evidence": [
@@ -36561,7 +36572,7 @@
               }
             ],
             "alternatives": [],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -37438,7 +37449,7 @@
               }
             ],
             "alternatives": [],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -39443,7 +39454,7 @@
               }
             ],
             "alternatives": [],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -40307,7 +40318,7 @@
               }
             ],
             "alternatives": [],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -41232,7 +41243,7 @@
               }
             ],
             "alternatives": [],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -42314,7 +42325,7 @@
               }
             ],
             "alternatives": [],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -43894,6 +43905,7 @@
             "basis": "fallback",
             "state": "established",
             "traits": [
+              "fixed_length",
               "multiple_patterns"
             ],
             "evidence": [
@@ -43921,7 +43933,7 @@
               }
             ],
             "alternatives": [],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -45494,6 +45506,7 @@
             "basis": "fallback",
             "state": "established",
             "traits": [
+              "fixed_length",
               "multiple_patterns"
             ],
             "evidence": [
@@ -45521,7 +45534,7 @@
               }
             ],
             "alternatives": [],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -47080,6 +47093,7 @@
             "basis": "fallback",
             "state": "established",
             "traits": [
+              "fixed_length",
               "multiple_patterns"
             ],
             "evidence": [
@@ -47107,7 +47121,7 @@
               }
             ],
             "alternatives": [],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -49012,7 +49026,7 @@
                 "reason": "name_only"
               }
             ],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -49829,7 +49843,7 @@
               }
             ],
             "alternatives": [],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -50616,7 +50630,7 @@
               }
             ],
             "alternatives": [],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null

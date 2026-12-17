@@ -3,7 +3,7 @@
   "format_version": "0.2.0",
   "format_revision": 4,
   "engine": {
-    "version": "0.8.4",
+    "version": "0.8.5",
     "normalization_version": 1,
     "detectors": {
       "number": 1,
@@ -21,30 +21,30 @@
       "ip_address": 1
     },
     "classification": {
-      "catalogue": 4,
+      "catalogue": 5,
       "names": 2
     }
   },
   "status": "complete",
   "run": {
-    "started_at": "2026-12-10T16:31:36.893285Z",
-    "duration_seconds": 0.009992,
+    "started_at": "2026-12-17T14:46:58.279472Z",
+    "duration_seconds": 0.008858,
     "timings": {
-      "reading": 0.000475,
-      "analysis": 0.000144,
-      "finalize": 0.004006,
-      "derived": 0.00164,
-      "other": 0.003727
+      "reading": 0.000262,
+      "analysis": 0.000357,
+      "finalize": 0.005386,
+      "derived": 0.002303,
+      "other": 0.00055
     },
     "workers": 1,
-    "peak_memory_bytes": 78061568
+    "peak_memory_bytes": 75583488
   },
   "source": {
     "format": "csv",
     "name": "basic.csv",
-    "size_bytes": 280,
-    "modified_at": "2026-10-16T05:33:33.607029Z",
-    "sha256": "b61877840ba274ab79141efb362c0be213d9d9deea579d190452c30c64c8011a",
+    "size_bytes": 274,
+    "modified_at": "2026-12-15T18:00:46.752741Z",
+    "sha256": "7d426449e1217d4dbcad1e7e4c862d360c63d927cb775caa48007d70ac36c0c8",
     "encoding": "utf-8-sig",
     "shape": {
       "lines": 6,
@@ -70,7 +70,7 @@
         "notes"
       ],
       "bom": false,
-      "line_ending": "crlf"
+      "line_ending": "lf"
     },
     "excel": null
   },
@@ -1189,6 +1189,7 @@
             "state": "candidate",
             "traits": [
               "first_column",
+              "fixed_length",
               "single_pattern"
             ],
             "evidence": [
@@ -1233,7 +1234,7 @@
                 "reason": "replaced_by_role"
               }
             ],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -2047,7 +2048,7 @@
               }
             ],
             "alternatives": [],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -2868,7 +2869,7 @@
                 "reason": "name_only"
               }
             ],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -3681,6 +3682,7 @@
             "basis": "fallback",
             "state": "established",
             "traits": [
+              "fixed_length",
               "single_pattern"
             ],
             "evidence": [
@@ -3708,7 +3710,7 @@
               }
             ],
             "alternatives": [],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -4488,7 +4490,7 @@
               }
             ],
             "alternatives": [],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -5299,7 +5301,7 @@
               }
             ],
             "alternatives": [],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null

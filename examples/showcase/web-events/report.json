@@ -3,7 +3,7 @@
   "format_version": "0.2.0",
   "format_revision": 10,
   "engine": {
-    "version": "0.8.4",
+    "version": "0.8.5",
     "normalization_version": 1,
     "detectors": {
       "number": 1,
@@ -21,30 +21,30 @@
       "ip_address": 1
     },
     "classification": {
-      "catalogue": 4,
+      "catalogue": 5,
       "names": 2
     }
   },
   "status": "partial",
   "run": {
-    "started_at": "2026-12-04T23:41:33.379316Z",
-    "duration_seconds": 0.065191,
+    "started_at": "2026-12-17T14:49:43.670185Z",
+    "duration_seconds": 0.049457,
     "timings": {
-      "reading": 0.037195,
-      "analysis": 0.0078,
-      "finalize": 0.014108,
-      "derived": 0.005702,
-      "other": 0.000386
+      "reading": 0.007403,
+      "analysis": 0.009894,
+      "finalize": 0.023808,
+      "derived": 0.00769,
+      "other": 0.000662
     },
     "workers": 1,
-    "peak_memory_bytes": 86855680
+    "peak_memory_bytes": 79056896
   },
   "source": {
     "format": "jsonl",
     "name": "web-events.jsonl",
-    "size_bytes": 69631,
-    "modified_at": "2026-10-16T05:33:33.613600Z",
-    "sha256": "fa1008d9afc1f4631bb1e76e963467bd30a15d1a197c2633cc835b46ef3f7d4a",
+    "size_bytes": 69328,
+    "modified_at": "2026-12-15T18:00:46.756997Z",
+    "sha256": "4c998078985c1758fdb5d5ff2e3e842dc4ad48469067cbab08b2ec4ddd86dea3",
     "encoding": "utf-8",
     "shape": {
       "lines": null,
@@ -1915,6 +1915,7 @@
             "state": "candidate",
             "traits": [
               "observed_unique",
+              "fixed_length",
               "single_pattern"
             ],
             "evidence": [
@@ -1981,7 +1982,7 @@
                 "reason": "replaced_by_role"
               }
             ],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -3485,6 +3486,7 @@
             "state": "established",
             "traits": [
               "observed_unique",
+              "fixed_length",
               "single_pattern"
             ],
             "evidence": [
@@ -3523,7 +3525,7 @@
               }
             ],
             "alternatives": [],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -4366,7 +4368,7 @@
               }
             ],
             "alternatives": [],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -4663,7 +4665,7 @@
               }
             ],
             "alternatives": [],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -5387,7 +5389,7 @@
                 "reason": "replaced_by_role"
               }
             ],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -6186,7 +6188,9 @@
             "type": "text_very_short",
             "basis": "inferred",
             "state": "established",
-            "traits": [],
+            "traits": [
+              "fixed_length"
+            ],
             "evidence": [
               {
                 "source": "technical_type",
@@ -6212,7 +6216,7 @@
               }
             ],
             "alternatives": [],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -7003,7 +7007,7 @@
               }
             ],
             "alternatives": [],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -7300,7 +7304,7 @@
               }
             ],
             "alternatives": [],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -8132,7 +8136,7 @@
               }
             ],
             "alternatives": [],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -8471,7 +8475,7 @@
               }
             ],
             "alternatives": [],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -9383,7 +9387,7 @@
               }
             ],
             "alternatives": [],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -9686,7 +9690,7 @@
               }
             ],
             "alternatives": [],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -10527,7 +10531,7 @@
               }
             ],
             "alternatives": [],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -11004,7 +11008,7 @@
                 "reason": "name_only"
               }
             ],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -11738,7 +11742,7 @@
               }
             ],
             "alternatives": [],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -12099,7 +12103,7 @@
               }
             ],
             "alternatives": [],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -12837,7 +12841,9 @@
             "type": "text_very_short",
             "basis": "inferred",
             "state": "established",
-            "traits": [],
+            "traits": [
+              "fixed_length"
+            ],
             "evidence": [
               {
                 "source": "technical_type",
@@ -12863,7 +12869,7 @@
               }
             ],
             "alternatives": [],
-            "rule_version": 4002
+            "rule_version": 5002
           },
           "sensitive": false,
           "exposure": null
@@ -15526,7 +15532,7 @@
   },
   "analyses": {
     "mode": "auto",
-    "outcome": "reused",
+    "outcome": "ran",
     "deep": {
       "format": "tabalyst.scan.deep",
       "format_version": "0.2.0",
@@ -15534,10 +15540,10 @@
       "status": "complete",
       "base": {
         "format_revision": 4,
-        "engine_version": "0.8.4",
-        "source_sha256": "fa1008d9afc1f4631bb1e76e963467bd30a15d1a197c2633cc835b46ef3f7d4a",
+        "engine_version": "0.8.5",
+        "source_sha256": "4c998078985c1758fdb5d5ff2e3e842dc4ad48469067cbab08b2ec4ddd86dea3",
         "config_sha256": "39483c95af5cdebb6bf797a9a03bdb74ef94a425da646d67c69e9bc9f054130f",
-        "facts_sha256": "78fc65378d5b50b16cfdefb10bfdb03310fc6127b2422fd7173b697fd169def3"
+        "facts_sha256": "8ebfaed1ede8ebf0bff83722ebbc67982bdbd714a347e8c422ded00bf38b2740"
       },
       "settings": {
         "bins": 100,
@@ -15678,13 +15684,13 @@
         "planner_version": 1,
         "utility_version": 1,
         "cost_model_version": 24,
-        "plan_id": "18b548f92d7216a43b6570469c563cd0af3e3e930efa5dc15c750265119f7926",
+        "plan_id": "77efa2ca274af1558dfcc3f71334a866e7c937641800c1173e5fe261e48b17e9",
         "base": {
           "format_revision": 4,
-          "engine_version": "0.8.4",
-          "source_sha256": "fa1008d9afc1f4631bb1e76e963467bd30a15d1a197c2633cc835b46ef3f7d4a",
+          "engine_version": "0.8.5",
+          "source_sha256": "4c998078985c1758fdb5d5ff2e3e842dc4ad48469067cbab08b2ec4ddd86dea3",
           "config_sha256": "39483c95af5cdebb6bf797a9a03bdb74ef94a425da646d67c69e9bc9f054130f",
-          "facts_sha256": "78fc65378d5b50b16cfdefb10bfdb03310fc6127b2422fd7173b697fd169def3"
+          "facts_sha256": "8ebfaed1ede8ebf0bff83722ebbc67982bdbd714a347e8c422ded00bf38b2740"
         },
         "objective": {
           "automatic": true,
@@ -18580,21 +18586,21 @@
         ]
       },
       "run": {
-        "started_at": "2026-12-10T16:32:17.039426Z",
-        "duration_seconds": 0.000146,
+        "started_at": "2026-12-17T14:49:43.781306Z",
+        "duration_seconds": 0.027554,
         "timings": {
-          "reading": 0.0,
-          "analysis": 0.0,
-          "other": 0.000146
+          "reading": 0.00667,
+          "analysis": 0.011202,
+          "other": 0.009682
         },
         "workers": 1,
-        "peak_memory_bytes": 86917120,
-        "source_read": false,
-        "source_verified": false,
-        "records_read": 0,
-        "cells_read": 0,
-        "executed": 0,
-        "reused": 11,
+        "peak_memory_bytes": 84692992,
+        "source_read": true,
+        "source_verified": true,
+        "records_read": 300,
+        "cells_read": 876,
+        "executed": 11,
+        "reused": 0,
         "skipped": 0
       },
       "analyses": [
@@ -18610,7 +18616,7 @@
             "distinct": 300
           },
           "domain": "analytical",
-          "key": "7738675f43bf7fb8ec0bf449a7a03b4ecc94d63b370948e13110ea93578b9dce",
+          "key": "ff567cb05bd1207fb6bc42e47e5a4dee42ca9d8800648a7cea094542d81cb649",
           "status": "complete",
           "result": {
             "kind": "frequencies",
@@ -20185,7 +20191,7 @@
             "distinct": 300
           },
           "domain": "analytical",
-          "key": "1680c6616e240b207b3023a5217f3e50fd0a984746b439bf35c0d16f62b1d07d",
+          "key": "a13d828127251786ec29ee66e44d5db901b9d3247b7aa09a8ac954147e704965",
           "status": "complete",
           "result": {
             "kind": "frequencies",
@@ -21760,7 +21766,7 @@
             "domain": 60
           },
           "domain": "analytical",
-          "key": "2725a318556fa40693a7d68b045e89f4be141d45a1d96e72c0c90b65e6b0fee2",
+          "key": "43778b0e5bc62406c54c4dbb1edb9e9bb72fbae821a32b1aff5c1e2f54aadac6",
           "status": "complete",
           "result": {
             "kind": "dense_counts",
@@ -22061,7 +22067,7 @@
             "strategy": "linear"
           },
           "domain": "analytical",
-          "key": "c24548e588dac7687d9de6b46ce6957c0d76c1599a1db94ccec38f9c12cd4cca",
+          "key": "f782322e0ffe245fdc907fdeb7db62565361936e9ff33caa0441c1aa486321fe",
           "status": "complete",
           "result": {
             "kind": "bins",
@@ -22338,7 +22344,7 @@
             "domain": 100
           },
           "domain": "analytical",
-          "key": "c52e78a03cb30ca9791ee2bf798d364147486cda1159373217b1af6779401945",
+          "key": "3b2e9aeea2091a647af2f6ed13fcfbceb5cad9c8bb538335ee7fade6f46a2b29",
           "status": "complete",
           "result": {
             "kind": "dense_counts",
@@ -22417,7 +22423,7 @@
             "discovery_sha256": "aa00d12b8d965c42f6df97c24ed916a358e1649bc974df62ac6d207c8e51dacd"
           },
           "domain": "original",
-          "key": "3eb90b4c781d3ff4d156af371173115643be33c2484eae0e42d3101ec730a594",
+          "key": "b40e562c089954b52e4a050967c89cf98ff10631ea944f710cbaa0eb86d5b7cb",
           "status": "complete",
           "result": {
             "kind": "pattern_counts",
@@ -22538,7 +22544,7 @@
             "discovery_sha256": "aa00d12b8d965c42f6df97c24ed916a358e1649bc974df62ac6d207c8e51dacd"
           },
           "domain": "original",
-          "key": "6b2629207249ef4cf1b0b708bc75e756f6559edf10af5c3fea5277f7f6a2c49f",
+          "key": "c3782125d3f5599d6c7df93ad5677cf4561c8cfaa84c5ee34ece0e93a18aeb71",
           "status": "complete",
           "result": {
             "kind": "pattern_counts",
@@ -22725,7 +22731,7 @@
             "discovery_sha256": "aa00d12b8d965c42f6df97c24ed916a358e1649bc974df62ac6d207c8e51dacd"
           },
           "domain": "original",
-          "key": "3b924e9767bf11d9349ada0ec9086edd8eddf70870810646c0082c0f313dcf72",
+          "key": "6a0440b36944ea3eb947267eadad68218873d1fe3befd027d890a2c3479cc0dc",
           "status": "complete",
           "result": {
             "kind": "pattern_counts",
@@ -22834,7 +22840,7 @@
             "discovery_sha256": "aa00d12b8d965c42f6df97c24ed916a358e1649bc974df62ac6d207c8e51dacd"
           },
           "domain": "original",
-          "key": "7b7ee04ad63e471b4f0cd8fef6aa765ca757a4e6cdadc5c4d682dea663371e0a",
+          "key": "bc26e57941c3b1ae819bd9e8be0b0bcb644bf6c4d3dca3f3a992dffabb3e13ee",
           "status": "complete",
           "result": {
             "kind": "pattern_counts",
@@ -22998,7 +23004,7 @@
             "records": 0
           },
           "domain": "mixed",
-          "key": "8b5ac27b200d0cbb370f87e7169b9258b9b8d1014c67ad0041b1982216deb9ca",
+          "key": "135c8dfa39902e7115ea870a4d2ef45b087b6e7315d16ac3c331bccedb8ec0aa",
           "status": "complete",
           "result": {
             "kind": "residual_values",
@@ -23042,7 +23048,7 @@
             "records": 0
           },
           "domain": "mixed",
-          "key": "255b24b96ae7d6af88ff4862505f230b59d52990ac7071a9e6728a7422a052d7",
+          "key": "b77539320b71554ecde2096a0f739497211a0058ff217cf56c0aa5b36aa743f9",
           "status": "complete",
           "result": {
             "kind": "residual_values",
@@ -23074,12 +23080,12 @@
     }
   },
   "report": {
-    "generated_at": "2026-12-10T16:32:17.331246Z",
+    "generated_at": "2026-12-17T14:49:44.031984Z",
     "generator": {
       "name": "tabalyst",
-      "version": "0.8.4"
+      "version": "0.8.5"
     },
-    "processing_seconds": 0.3761,
+    "processing_seconds": 0.3912,
     "config": {
       "string_analysis": {
         "length_distribution_max_length": 50,
@@ -23107,10 +23113,10 @@
       "format": "tabalyst.scan",
       "format_version": "0.2.0",
       "format_revision": 4,
-      "engine_version": "0.8.4",
-      "source_sha256": "fa1008d9afc1f4631bb1e76e963467bd30a15d1a197c2633cc835b46ef3f7d4a",
+      "engine_version": "0.8.5",
+      "source_sha256": "4c998078985c1758fdb5d5ff2e3e842dc4ad48469067cbab08b2ec4ddd86dea3",
       "config_sha256": "39483c95af5cdebb6bf797a9a03bdb74ef94a425da646d67c69e9bc9f054130f",
-      "facts_sha256": "78fc65378d5b50b16cfdefb10bfdb03310fc6127b2422fd7173b697fd169def3"
+      "facts_sha256": "8ebfaed1ede8ebf0bff83722ebbc67982bdbd714a347e8c422ded00bf38b2740"
     },
     "datasets": [
       {
@@ -23274,6 +23280,7 @@
               "state": "candidate",
               "traits": [
                 "observed_unique",
+                "fixed_length",
                 "single_pattern"
               ],
               "evidence": [
@@ -23340,7 +23347,7 @@
                   "reason": "replaced_by_role"
                 }
               ],
-              "rule_version": 4002
+              "rule_version": 5002
             },
             "exposure": null,
             "detectors": [],
@@ -23702,7 +23709,7 @@
                     "identity": "scan_record_v1",
                     "report": null
                   },
-                  "source_sha256": "fa1008d9afc1f4631bb1e76e963467bd30a15d1a197c2633cc835b46ef3f7d4a",
+                  "source_sha256": "4c998078985c1758fdb5d5ff2e3e842dc4ad48469067cbab08b2ec4ddd86dea3",
                   "rejected": [],
                   "conflict": null
                 },
@@ -23792,6 +23799,7 @@
               "state": "established",
               "traits": [
                 "observed_unique",
+                "fixed_length",
                 "single_pattern"
               ],
               "evidence": [
@@ -23830,7 +23838,7 @@
                 }
               ],
               "alternatives": [],
-              "rule_version": 4002
+              "rule_version": 5002
             },
             "exposure": null,
             "detectors": [
@@ -24329,7 +24337,7 @@
                 }
               ],
               "alternatives": [],
-              "rule_version": 4002
+              "rule_version": 5002
             },
             "exposure": null,
             "detectors": [],
@@ -24720,7 +24728,7 @@
                   "reason": "replaced_by_role"
                 }
               ],
-              "rule_version": 4002
+              "rule_version": 5002
             },
             "exposure": null,
             "detectors": [],
@@ -25104,7 +25112,7 @@
                     "identity": "scan_record_v1",
                     "report": null
                   },
-                  "source_sha256": "fa1008d9afc1f4631bb1e76e963467bd30a15d1a197c2633cc835b46ef3f7d4a",
+                  "source_sha256": "4c998078985c1758fdb5d5ff2e3e842dc4ad48469067cbab08b2ec4ddd86dea3",
                   "rejected": [],
                   "conflict": null
                 },
@@ -25192,7 +25200,9 @@
               "type": "text_very_short",
               "basis": "inferred",
               "state": "established",
-              "traits": [],
+              "traits": [
+                "fixed_length"
+              ],
               "evidence": [
                 {
                   "source": "technical_type",
@@ -25218,7 +25228,7 @@
                 }
               ],
               "alternatives": [],
-              "rule_version": 4002
+              "rule_version": 5002
             },
             "exposure": null,
             "detectors": [],
@@ -25593,7 +25603,7 @@
                 }
               ],
               "alternatives": [],
-              "rule_version": 4002
+              "rule_version": 5002
             },
             "exposure": null,
             "detectors": [],
@@ -25970,7 +25980,7 @@
                 }
               ],
               "alternatives": [],
-              "rule_version": 4002
+              "rule_version": 5002
             },
             "exposure": null,
             "detectors": [],
@@ -26344,7 +26354,7 @@
                 }
               ],
               "alternatives": [],
-              "rule_version": 4002
+              "rule_version": 5002
             },
             "exposure": null,
             "detectors": [],
@@ -26688,7 +26698,7 @@
                 }
               ],
               "alternatives": [],
-              "rule_version": 4002
+              "rule_version": 5002
             },
             "exposure": null,
             "detectors": [],
@@ -27085,7 +27095,7 @@
                 }
               ],
               "alternatives": [],
-              "rule_version": 4002
+              "rule_version": 5002
             },
             "exposure": null,
             "detectors": [],
@@ -27467,7 +27477,7 @@
                   "reason": "name_only"
                 }
               ],
-              "rule_version": 4002
+              "rule_version": 5002
             },
             "exposure": null,
             "detectors": [],
@@ -27900,7 +27910,7 @@
                 }
               ],
               "alternatives": [],
-              "rule_version": 4002
+              "rule_version": 5002
             },
             "exposure": null,
             "detectors": [],
@@ -28222,7 +28232,7 @@
                 }
               ],
               "alternatives": [],
-              "rule_version": 4002
+              "rule_version": 5002
             },
             "exposure": null,
             "detectors": [],
@@ -28568,7 +28578,9 @@
               "type": "text_very_short",
               "basis": "inferred",
               "state": "established",
-              "traits": [],
+              "traits": [
+                "fixed_length"
+              ],
               "evidence": [
                 {
                   "source": "technical_type",
@@ -28594,7 +28606,7 @@
                 }
               ],
               "alternatives": [],
-              "rule_version": 4002
+              "rule_version": 5002
             },
             "exposure": null,
             "detectors": [],
