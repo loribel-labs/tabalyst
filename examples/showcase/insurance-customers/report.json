@@ -1,7 +1,7 @@
 {
   "format": "tabalyst.report",
   "format_version": "0.2.0",
-  "format_revision": 10,
+  "format_revision": 11,
   "engine": {
     "version": "0.8.5",
     "normalization_version": 1,
@@ -27,23 +27,23 @@
   },
   "status": "complete",
   "run": {
-    "started_at": "2026-12-17T14:47:48.705264Z",
-    "duration_seconds": 3.925353,
+    "started_at": "2026-12-17T20:26:05.984014Z",
+    "duration_seconds": 3.66351,
     "timings": {
-      "reading": 0.355166,
-      "analysis": 1.090992,
-      "finalize": 1.80101,
-      "derived": 0.104516,
-      "other": 0.573668
+      "reading": 0.384599,
+      "analysis": 1.079308,
+      "finalize": 1.648383,
+      "derived": 0.082502,
+      "other": 0.468718
     },
     "workers": 3,
-    "peak_memory_bytes": 170422272
+    "peak_memory_bytes": 163803136
   },
   "source": {
     "format": "csv",
     "name": "insurance-customers-100k.csv",
     "size_bytes": 26315510,
-    "modified_at": "2026-12-17T14:47:47.636122Z",
+    "modified_at": "2026-12-17T20:26:04.765063Z",
     "sha256": "54b95b59720c792f4b1d32cf56073c44f0a6849d44536109b766468b60732327",
     "encoding": "utf-8-sig",
     "shape": {
@@ -69676,7 +69676,7 @@
   },
   "analyses": {
     "mode": "auto",
-    "outcome": "ran",
+    "outcome": "reused",
     "deep": {
       "format": "tabalyst.scan.deep",
       "format_version": "0.2.0",
@@ -69687,7 +69687,7 @@
         "engine_version": "0.8.5",
         "source_sha256": "54b95b59720c792f4b1d32cf56073c44f0a6849d44536109b766468b60732327",
         "config_sha256": "5207449bf6401632967c0f84560f9589c4b97c422a4f6be9431fe90325ebeb5e",
-        "facts_sha256": "f8c07f8d9d1ce9884d666e9b1698abd9a481fc2e115dafbc26128dc3e409b21f"
+        "facts_sha256": "b66c9c09b5cb6211b53955b75c6bacc5b4192787b0c5ec46d258e5c380c91e42"
       },
       "settings": {
         "bins": 100,
@@ -69828,13 +69828,13 @@
         "planner_version": 1,
         "utility_version": 1,
         "cost_model_version": 24,
-        "plan_id": "5128a8758d7e60159033d0b60da7095797a34e51ed47d073e2cb05ce1431b85a",
+        "plan_id": "62b64f78c7ae33f037e1ece0e15ecbe87a847b911cd59ffc8723ac33ad4ef63b",
         "base": {
           "format_revision": 4,
           "engine_version": "0.8.5",
           "source_sha256": "54b95b59720c792f4b1d32cf56073c44f0a6849d44536109b766468b60732327",
           "config_sha256": "5207449bf6401632967c0f84560f9589c4b97c422a4f6be9431fe90325ebeb5e",
-          "facts_sha256": "f8c07f8d9d1ce9884d666e9b1698abd9a481fc2e115dafbc26128dc3e409b21f"
+          "facts_sha256": "b66c9c09b5cb6211b53955b75c6bacc5b4192787b0c5ec46d258e5c380c91e42"
         },
         "objective": {
           "automatic": true,
@@ -77604,21 +77604,21 @@
         ]
       },
       "run": {
-        "started_at": "2026-12-17T14:47:53.590851Z",
-        "duration_seconds": 6.937872,
+        "started_at": "2026-12-19T14:11:16.297739Z",
+        "duration_seconds": 0.000814,
         "timings": {
-          "reading": 0.761912,
-          "analysis": 4.228225,
-          "other": 1.947736
+          "reading": 0.0,
+          "analysis": 0.0,
+          "other": 0.000814
         },
-        "workers": 3,
-        "peak_memory_bytes": 192176128,
-        "source_read": true,
-        "source_verified": true,
-        "records_read": 100000,
-        "cells_read": 3200000,
-        "executed": 48,
-        "reused": 0,
+        "workers": 1,
+        "peak_memory_bytes": 197779456,
+        "source_read": false,
+        "source_verified": false,
+        "records_read": 0,
+        "cells_read": 0,
+        "executed": 0,
+        "reused": 48,
         "skipped": 0
       },
       "analyses": [
@@ -77634,7 +77634,7 @@
             "distinct": 136
           },
           "domain": "analytical",
-          "key": "600b4722dfda96bd5252c618777aa46eb84789165adaf84c7d3a443970b7f6b2",
+          "key": "f91f1db58cd04b656ad4f8fc88bb8a16d5eb320ca5fba98a3281680b1f53e142",
           "status": "complete",
           "result": {
             "kind": "frequencies",
@@ -78344,7 +78344,7 @@
             "distinct": 220
           },
           "domain": "analytical",
-          "key": "66857a542bb45a5d62a405daba8edaaaca858b17f92dff5441e096d36edeaffa",
+          "key": "065b66e86f4a1d1d6eb98108072f337582c024b86754dbc9ac876a9725fb5518",
           "status": "complete",
           "result": {
             "kind": "frequencies",
@@ -79474,7 +79474,7 @@
             "distinct": 123
           },
           "domain": "analytical",
-          "key": "e3ba5330617074ebaf624702193e15e183e70a488ae9783dfd002a8e2cd5ef76",
+          "key": "0d8713e6b37ced01e3ac951891aba7fd40a0ec29ef90c73e0521d25938fcb1bd",
           "status": "complete",
           "result": {
             "kind": "frequencies",
@@ -80119,7 +80119,7 @@
             "distinct": 999
           },
           "domain": "analytical",
-          "key": "01891c17f433266528ec351b0c435c34396ebf56c30c96021b1b63278da4915b",
+          "key": "0a4f9bb39b29e6f11ebda2bc203c6d6f1e79acc079bc0765a901ba83be3b557d",
           "status": "complete",
           "result": {
             "kind": "frequencies",
@@ -85144,7 +85144,7 @@
             "distinct": 139
           },
           "domain": "analytical",
-          "key": "4834033c9dafdd7003a2d4eac512891117ee3b50d0acaf143e1af9cc7011007b",
+          "key": "3bd05dccbabe1cbad70622a5f33ce0b7159438e0205eeefac5e0cfb0c296a390",
           "status": "complete",
           "result": {
             "kind": "frequencies",
@@ -85869,7 +85869,7 @@
             "domain": 9999
           },
           "domain": "analytical",
-          "key": "be3bc38c8b7a56418f6b10d11b68de133726ba1dcf500dca0045e4902443e26d",
+          "key": "ff2da45aedb7fb6418ff9dd4e92a789a6306f2bde66270c4ce43136606b54e23",
           "status": "complete",
           "result": {
             "kind": "dense_counts",
@@ -125925,7 +125925,7 @@
             "domain": 999
           },
           "domain": "analytical",
-          "key": "1a6bf16c0edf35a92bd7554cd3bef2e46e682aa023954c82f74ee52be43a2049",
+          "key": "0e72dcaa0fda5b698663668f295646f157dcf815326593bba6dd0b4eda751d21",
           "status": "complete",
           "result": {
             "kind": "dense_counts",
@@ -129982,7 +129982,7 @@
             "strategy": "linear"
           },
           "domain": "analytical",
-          "key": "900b7773edf1c3455c583689dcffbfecb56026252bf35351680de901c2d331cc",
+          "key": "7e103255d37af8859eb9abd1252834bf9395c0352a2502be57a54eae9f75ebf8",
           "status": "complete",
           "result": {
             "kind": "bins",
@@ -130260,7 +130260,7 @@
             "strategy": "linear"
           },
           "domain": "analytical",
-          "key": "1b9c0e8429f390e71f8bde8ea2febd1e8a3db1533ea2a0752af789cfb819ec48",
+          "key": "8ff105dcfbd359584e933193675ccb0f9d2c745d465a1232d1b367047be9c4b3",
           "status": "complete",
           "result": {
             "kind": "bins",
@@ -130544,7 +130544,7 @@
             "discovery_sha256": "aa00d12b8d965c42f6df97c24ed916a358e1649bc974df62ac6d207c8e51dacd"
           },
           "domain": "original",
-          "key": "e420ffd9e02dc12d39ffa944e0471e7b81f8bfbb1045d560a1a9632b71c0012d",
+          "key": "351017dad2232a7d9f0df191d37da35195aeb127e2a3acf94cf81e0bd1c23dc8",
           "status": "complete",
           "result": {
             "kind": "pattern_counts",
@@ -130782,7 +130782,7 @@
             "discovery_sha256": "aa00d12b8d965c42f6df97c24ed916a358e1649bc974df62ac6d207c8e51dacd"
           },
           "domain": "original",
-          "key": "4dfe4a34decdfc6641fc45a6f8df1d403ca0d345fb08a9002c66360ccabd95fa",
+          "key": "da861d25c25109551fa451de83d4b9f5c89a764e0f8b1be9189a109440a4ed8c",
           "status": "complete",
           "result": {
             "kind": "pattern_counts",
@@ -130846,7 +130846,7 @@
             "discovery_sha256": "aa00d12b8d965c42f6df97c24ed916a358e1649bc974df62ac6d207c8e51dacd"
           },
           "domain": "original",
-          "key": "b1f319bf55523c8b12a3d6c612c18de0b7102700593c6e2f53f73d0c421243d0",
+          "key": "2c97cfde1cafc53ef82804c5db77d26e634d5eb9d9ad32b96214f69dce389de7",
           "status": "complete",
           "result": {
             "kind": "pattern_counts",
@@ -131624,7 +131624,7 @@
             "discovery_sha256": "aa00d12b8d965c42f6df97c24ed916a358e1649bc974df62ac6d207c8e51dacd"
           },
           "domain": "original",
-          "key": "4f427fba82982f10fae7fc19f8db6830832ad1d71aef5462ac77c0d249ad84b5",
+          "key": "0b12640ad4bf0178daf39fc4583c3a9b5b3cd36f3a346776d11321d6fde46a6c",
           "status": "complete",
           "result": {
             "kind": "pattern_counts",
@@ -132742,7 +132742,7 @@
             "discovery_sha256": "aa00d12b8d965c42f6df97c24ed916a358e1649bc974df62ac6d207c8e51dacd"
           },
           "domain": "original",
-          "key": "d30a9504c581177376cffc4a35dde6645c11dce548016c8de031c13b84a75266",
+          "key": "10c8b6ac0380e6e7504acabe2ee2bdde2c6a8baa245dfdf166b51e30a4e8eac0",
           "status": "complete",
           "result": {
             "kind": "pattern_counts",
@@ -133143,7 +133143,7 @@
             "discovery_sha256": "aa00d12b8d965c42f6df97c24ed916a358e1649bc974df62ac6d207c8e51dacd"
           },
           "domain": "original",
-          "key": "e4ad52947b5a227a3ea712b7520d4c6e75591a39db1c1ddd3438e31427eb2996",
+          "key": "db1e2c418ed1c4cf65c4e56798eb5b8ee973c4fdb143e95d40d1286327148e5a",
           "status": "complete",
           "result": {
             "kind": "pattern_counts",
@@ -133482,7 +133482,7 @@
             "discovery_sha256": "aa00d12b8d965c42f6df97c24ed916a358e1649bc974df62ac6d207c8e51dacd"
           },
           "domain": "original",
-          "key": "f48fb2d368b040b13c1acc2f3d0510725aeee0d36bac65103407b2d6c5aafe24",
+          "key": "11a80756d198847681038bf05927d2f7d359314656667fb700983cb4419ff40a",
           "status": "complete",
           "result": {
             "kind": "pattern_counts",
@@ -134027,7 +134027,7 @@
             "discovery_sha256": "aa00d12b8d965c42f6df97c24ed916a358e1649bc974df62ac6d207c8e51dacd"
           },
           "domain": "original",
-          "key": "81d4d15b40b25062f6f10fd02cd508cb52c4a7265e7b27873997b8705d260724",
+          "key": "fa1c6ffad10fe17db430a81c8f27dff28ae9be18dd210134401a9e7fae381259",
           "status": "complete",
           "result": {
             "kind": "pattern_counts",
@@ -134232,7 +134232,7 @@
             "discovery_sha256": "aa00d12b8d965c42f6df97c24ed916a358e1649bc974df62ac6d207c8e51dacd"
           },
           "domain": "original",
-          "key": "7ae46c13c4e6d1913274199f602e25b87e2d8b2cc9f8d689e98462533f494408",
+          "key": "52ebe242cb96608397d91edc76c3d4dc636d79d08c023f197d4f60c0083ed74e",
           "status": "complete",
           "result": {
             "kind": "pattern_counts",
@@ -134879,7 +134879,7 @@
             "discovery_sha256": "aa00d12b8d965c42f6df97c24ed916a358e1649bc974df62ac6d207c8e51dacd"
           },
           "domain": "original",
-          "key": "48a34e90d33a4eb9dca5f3a30d917d8a951f63be6f1905521a24d4c98b268dd0",
+          "key": "26fa07cec7500334ef3e1e0518bd6807ea61b56df104670595482613addfe582",
           "status": "complete",
           "result": {
             "kind": "pattern_counts",
@@ -135202,7 +135202,7 @@
             "discovery_sha256": "aa00d12b8d965c42f6df97c24ed916a358e1649bc974df62ac6d207c8e51dacd"
           },
           "domain": "original",
-          "key": "126739571fa86f6915a7da6379c6c63f7a957d7a9b0171de447e773a90e04c8f",
+          "key": "d43ae3d1414deb26511ad1e1d761368516dcffdd239dcd698a7041924953598d",
           "status": "complete",
           "result": {
             "kind": "pattern_counts",
@@ -135406,7 +135406,7 @@
             "discovery_sha256": "aa00d12b8d965c42f6df97c24ed916a358e1649bc974df62ac6d207c8e51dacd"
           },
           "domain": "original",
-          "key": "944d3a519e51a17d64a16b316be343c33deaf869b1638dedd2a7dd694c5d2907",
+          "key": "11f80049390099291d249d939d8b8b569405842f2c6b691769aa11f16b624f6e",
           "status": "complete",
           "result": {
             "kind": "pattern_counts",
@@ -135603,7 +135603,7 @@
             "discovery_sha256": "aa00d12b8d965c42f6df97c24ed916a358e1649bc974df62ac6d207c8e51dacd"
           },
           "domain": "original",
-          "key": "84e381e269c34f7b18cbf6a4899d522f5189cecb4f59162b51df8a899b10f608",
+          "key": "8bdabf4a280ab452064526c13d2902815fb8e68fabcb662aad2e2f7aa1759cf0",
           "status": "complete",
           "result": {
             "kind": "pattern_counts",
@@ -136266,7 +136266,7 @@
             "discovery_sha256": "aa00d12b8d965c42f6df97c24ed916a358e1649bc974df62ac6d207c8e51dacd"
           },
           "domain": "original",
-          "key": "024d2f9fb5510f165b5826f6c730274e1cd5ac7f66f26247f871451a519a989b",
+          "key": "118fe498da0236a879156d94faf09b490e06903cda0557390a75aaf8cf2548cc",
           "status": "complete",
           "result": {
             "kind": "pattern_counts",
@@ -136652,7 +136652,7 @@
             "discovery_sha256": "aa00d12b8d965c42f6df97c24ed916a358e1649bc974df62ac6d207c8e51dacd"
           },
           "domain": "original",
-          "key": "9b2205dc44884563ef6f3dc694ad498f71f2801977f9a6a8f4c2fa07e82c1eb9",
+          "key": "7320fffa254c8226cdbc4c306e137cf4a7a40fce26d79b3d08c08b6194dd0e1d",
           "status": "complete",
           "result": {
             "kind": "pattern_counts",
@@ -136988,7 +136988,7 @@
             "date_order": ""
           },
           "domain": "analytical",
-          "key": "9b51e36038c732b39676160242c3226d13041998fd2b38e8eec776ff66cc121c",
+          "key": "2d1b3c4b8db2e8a0a651a6df6ad4fdd06542dfe97707ebc7076c1b995b9e05c4",
           "status": "complete",
           "result": {
             "kind": "periods",
@@ -137537,7 +137537,7 @@
             "date_order": ""
           },
           "domain": "analytical",
-          "key": "bb214c7406e550a05ee997788d41c9d1c478ec83f8e92a1984badfe6b92a2eff",
+          "key": "63b6b6c6ca49484d0a7b4f3caf8aff6998b27347b6d51972acf93cb4333912db",
           "status": "complete",
           "result": {
             "kind": "periods",
@@ -138058,7 +138058,7 @@
             "date_order": ""
           },
           "domain": "analytical",
-          "key": "d47b6b9d071b2fe559bf0b498d49282ad869bbac4373e1ccaae5b29cb2cb588f",
+          "key": "8d63a909c9c69d601383d1d62065b9753e9354aa9e61f6a30d8aa6d5f91aca9f",
           "status": "complete",
           "result": {
             "kind": "periods",
@@ -138579,7 +138579,7 @@
             "date_order": ""
           },
           "domain": "analytical",
-          "key": "d5add54691638ad022f27efa51ae119a472f9509fd6bbbeeeec87cef250664db",
+          "key": "cd8cebc861896f7552026b9cba706a309d9e9e51a61ea6efdcc642d27c927559",
           "status": "complete",
           "result": {
             "kind": "periods",
@@ -139094,7 +139094,7 @@
             "records": 0
           },
           "domain": "mixed",
-          "key": "2b961e21a9e9e914eea4db91949ed78d3beb19d38037133521b10c4d76fcce26",
+          "key": "71843a71690ca630471c01a64e63128737bad474dd098d032b17f8eeba4c138f",
           "status": "complete",
           "result": {
             "kind": "residual_values",
@@ -139363,7 +139363,7 @@
             "records": 0
           },
           "domain": "mixed",
-          "key": "5e802727dca3a937d9bd296de27eb2ccc13b581cd57fd70192f7ea5ef46eaf7b",
+          "key": "1bbdf21f730837997d4fdea8ce8447b00bde31a5e708c4781b35edcfac118a8b",
           "status": "complete",
           "result": {
             "kind": "residual_values",
@@ -139767,7 +139767,7 @@
             "records": 0
           },
           "domain": "mixed",
-          "key": "be12e6ddfbf2826ca8d34299c5adef8af9d6b8d0f12a1fc88ebf5e5b531e8db0",
+          "key": "321d6ee92d57653828f32e7e647408dd461fe66f973db50f7f1e5811a4cdafa5",
           "status": "complete",
           "result": {
             "kind": "residual_values",
@@ -139820,7 +139820,7 @@
             "records": 0
           },
           "domain": "mixed",
-          "key": "0f41cafdfb0a263624e7261c1b3c55724d521ab5ce8c78716ffa050486feda18",
+          "key": "92530ca0bc0cd949b01b42c08d64811052ee8baba62233673f2bedb2374dc8da",
           "status": "complete",
           "result": {
             "kind": "residual_values",
@@ -139926,7 +139926,7 @@
             "records": 0
           },
           "domain": "mixed",
-          "key": "a6a58c8dce6a473b8fbc0f35bbe0c58cfd7360df864c9389046c569bbfd0c55e",
+          "key": "1ace7e4b6ba8414670ef5421d9cc64335d16895a73e6dba91f3d8e510e33718a",
           "status": "complete",
           "result": {
             "kind": "residual_values",
@@ -140032,7 +140032,7 @@
             "records": 0
           },
           "domain": "mixed",
-          "key": "d234cd3b37cc35a3ea530597a61b64faf39b55c50691b8b4a298fa8404259ea8",
+          "key": "0dd6e94884a97d205d8b8e8fa1e11ea1e28d91ff599fc3fabe21821fbb84d002",
           "status": "complete",
           "result": {
             "kind": "residual_values",
@@ -140143,7 +140143,7 @@
             "records": 0
           },
           "domain": "mixed",
-          "key": "76bca1526c864433fa0f65b4ccc710f25acb55991584e233cd1f26280bc28bf5",
+          "key": "f77d4a7719e6d71c3921f451402ebb487b4620810439454e3186d4c3bf15d718",
           "status": "complete",
           "result": {
             "kind": "residual_values",
@@ -140228,7 +140228,7 @@
             "records": 0
           },
           "domain": "mixed",
-          "key": "f3d3b2966b9cb8e89ccdd68803896c4039129fcb4dc7bd9a1f4db3032d0a696b",
+          "key": "f59b4497fb4fd920b70cf4c9db90e8ecf3f6b37c1b4b8de27c91ee2d5fe04b8c",
           "status": "complete",
           "result": {
             "kind": "residual_values",
@@ -140279,7 +140279,7 @@
             "records": 0
           },
           "domain": "analytical",
-          "key": "dc0875468aee1534b4f4214b26987994506aca1a68b57a1e64c4a999250fc4f0",
+          "key": "c24af5bcc1868b237693cef0d45a4c2deff7813a785c726e0f675fa730b8acfa",
           "status": "complete",
           "result": {
             "kind": "duplicates",
@@ -140356,7 +140356,7 @@
             "records": 0
           },
           "domain": "analytical",
-          "key": "59aea8a906be582120f23c579f696da9cf77c169d26c016b31818b577c1d27d9",
+          "key": "f4ddfca15982bf286e16495339e8bc2fe00f875987ca6b67b3f5f830a8f6de3d",
           "status": "complete",
           "result": {
             "kind": "duplicates",
@@ -140498,7 +140498,7 @@
             "max_classes": 12
           },
           "domain": "mixed",
-          "key": "00016b31824f8fee1b6dc3e1c7b27857c966a8fa45f77929bf26c0b167a2ce62",
+          "key": "8836c88379cadd1bb3b4b42964bb1ac1aaf6f5ecf02833c5182ebf52c2915a39",
           "status": "complete",
           "result": {
             "kind": "crosstab",
@@ -140694,7 +140694,7 @@
             "prefix_length": 2
           },
           "domain": "mixed",
-          "key": "1e491b0d44fc4a214091982dccaaee7b92666ab853e269b554f282086a255afc",
+          "key": "d4aed3a1eda6329ab2997a404ee12307f96c03c2bc99b1aac18cf70f27ee84cd",
           "status": "complete",
           "result": {
             "kind": "crosstab",
@@ -140931,7 +140931,7 @@
             "max_classes": 12
           },
           "domain": "mixed",
-          "key": "c66812e0f08216e66512d756c2c8288d7a7b4f2161acd3712922c7fb8da255c7",
+          "key": "8a9fa30b9736a98680d403751f61179f060c5a442299aa978e7f79734deffbc6",
           "status": "complete",
           "result": {
             "kind": "crosstab",
@@ -141364,7 +141364,7 @@
             "max_classes": 12
           },
           "domain": "mixed",
-          "key": "65515d3b462f3f065243df8c836f266313988920db13f8953a266ece0653ed53",
+          "key": "17e8f3a28f99583b998bc82aded9a945cd5bc0178b531759b7c5d1c251e07c43",
           "status": "complete",
           "result": {
             "kind": "crosstab",
@@ -142236,7 +142236,7 @@
             "prefix_length": 2
           },
           "domain": "mixed",
-          "key": "ac557877d224b773dd8fe783e8dd3b82c0e389ebfcf6acf554fad142697614c5",
+          "key": "6bd04623e63f9aa0221b1d654483e69a286834e65937daa3e1843b6c8d12f496",
           "status": "complete",
           "result": {
             "kind": "crosstab",
@@ -143248,7 +143248,7 @@
             "prefix_length": 2
           },
           "domain": "mixed",
-          "key": "65aae0233b2769a653590ca4831b10362ef38dddf3be0465ecbf1e728b8c8a13",
+          "key": "4576f9072844dca0678752a6ab513f5e741ccfd8702009a77ce8e7931fc99c9a",
           "status": "complete",
           "result": {
             "kind": "crosstab",
@@ -144022,7 +144022,7 @@
             "prefix_length": 2
           },
           "domain": "mixed",
-          "key": "a203092058e5355d08431af3ffd931c280c66f51e2187e8265a13fd60ae51f62",
+          "key": "3a8a1e07329e8483c0802eef01a699862248b71957d55dd34177c8d296087aee",
           "status": "complete",
           "result": {
             "kind": "crosstab",
@@ -144722,7 +144722,7 @@
             "max_classes": 12
           },
           "domain": "mixed",
-          "key": "065008c52d1293c5f7d0dff8964dad8badc43726fc3f9bc827ed698d58638497",
+          "key": "6798565f91c082a2daf1b4cffb69313cbc667becb160d11f4ee2d49b26f73af9",
           "status": "complete",
           "result": {
             "kind": "crosstab",
@@ -145216,7 +145216,7 @@
             "strategy": "linear"
           },
           "domain": "analytical",
-          "key": "de0d5c54ed3710b0bdedda2e2b79c8eba20e22b410d2621dffc6c1dcbbf2928c",
+          "key": "af1773c9611202a9556db90667f55c337669c87c01a0d2023f2c9e043e0f8200",
           "status": "complete",
           "result": {
             "kind": "category_stats",
@@ -146520,7 +146520,7 @@
             "columns": "[[\"column_20\", 20]]"
           },
           "domain": "analytical",
-          "key": "c82692f340698095e69aa9587ba8c9d003248f861b4a84fd8ba36d35264e5125",
+          "key": "d596bd882a447b2f34f1faf21f47745743d08b021301ca97aad6e4db55af1c62",
           "status": "complete",
           "result": {
             "kind": "missing_id_copies",
@@ -146544,12 +146544,12 @@
     }
   },
   "report": {
-    "generated_at": "2026-12-17T14:48:01.401374Z",
+    "generated_at": "2026-12-19T14:11:16.883333Z",
     "generator": {
       "name": "tabalyst",
       "version": "0.8.5"
     },
-    "processing_seconds": 16.1578,
+    "processing_seconds": 4.4476,
     "config": {
       "string_analysis": {
         "length_distribution_max_length": 50,
@@ -146580,7 +146580,7 @@
       "engine_version": "0.8.5",
       "source_sha256": "54b95b59720c792f4b1d32cf56073c44f0a6849d44536109b766468b60732327",
       "config_sha256": "5207449bf6401632967c0f84560f9589c4b97c422a4f6be9431fe90325ebeb5e",
-      "facts_sha256": "f8c07f8d9d1ce9884d666e9b1698abd9a481fc2e115dafbc26128dc3e409b21f"
+      "facts_sha256": "b66c9c09b5cb6211b53955b75c6bacc5b4192787b0c5ec46d258e5c380c91e42"
     },
     "datasets": [
       {
@@ -174806,6 +174806,1694 @@
               "withheld_exposure": false
             }
           ]
+        },
+        "understand": {
+          "rule_version": 1,
+          "overview": {
+            "records": 100000,
+            "columns": 34,
+            "cells": 3400000,
+            "present_cells": 2977831,
+            "missing_cells": 422169,
+            "completeness": 0.8758,
+            "size_bytes": 26315510,
+            "duplicate_records": {
+              "status": "complete",
+              "count": 8
+            },
+            "empty_records": 0
+          },
+          "composition": {
+            "families": [
+              {
+                "family": "categorical",
+                "count": 15,
+                "share": 0.4412,
+                "types": [
+                  {
+                    "type": "enum",
+                    "count": 14,
+                    "column_ids": [
+                      "column_2",
+                      "column_6",
+                      "column_9",
+                      "column_11",
+                      "column_14",
+                      "column_15",
+                      "column_17",
+                      "column_21",
+                      "column_24",
+                      "column_26",
+                      "column_27",
+                      "column_28",
+                      "column_33",
+                      "column_34"
+                    ]
+                  },
+                  {
+                    "type": "constant",
+                    "count": 1,
+                    "column_ids": [
+                      "column_7"
+                    ]
+                  }
+                ],
+                "column_ids": [
+                  "column_2",
+                  "column_6",
+                  "column_7",
+                  "column_9",
+                  "column_11",
+                  "column_14",
+                  "column_15",
+                  "column_17",
+                  "column_21",
+                  "column_24",
+                  "column_26",
+                  "column_27",
+                  "column_28",
+                  "column_33",
+                  "column_34"
+                ]
+              },
+              {
+                "family": "temporal",
+                "count": 6,
+                "share": 0.1765,
+                "types": [
+                  {
+                    "type": "date",
+                    "count": 6,
+                    "column_ids": [
+                      "column_5",
+                      "column_22",
+                      "column_23",
+                      "column_29",
+                      "column_30",
+                      "column_31"
+                    ]
+                  }
+                ],
+                "column_ids": [
+                  "column_5",
+                  "column_22",
+                  "column_23",
+                  "column_29",
+                  "column_30",
+                  "column_31"
+                ]
+              },
+              {
+                "family": "numeric",
+                "count": 4,
+                "share": 0.1176,
+                "types": [
+                  {
+                    "type": "integer",
+                    "count": 2,
+                    "column_ids": [
+                      "column_8",
+                      "column_12"
+                    ]
+                  },
+                  {
+                    "type": "number",
+                    "count": 2,
+                    "column_ids": [
+                      "column_25",
+                      "column_32"
+                    ]
+                  }
+                ],
+                "column_ids": [
+                  "column_8",
+                  "column_12",
+                  "column_25",
+                  "column_32"
+                ]
+              },
+              {
+                "family": "text",
+                "count": 4,
+                "share": 0.1176,
+                "types": [
+                  {
+                    "type": "text_short",
+                    "count": 3,
+                    "column_ids": [
+                      "column_4",
+                      "column_10",
+                      "column_13"
+                    ]
+                  },
+                  {
+                    "type": "text_very_short",
+                    "count": 1,
+                    "column_ids": [
+                      "column_3"
+                    ]
+                  }
+                ],
+                "column_ids": [
+                  "column_3",
+                  "column_4",
+                  "column_10",
+                  "column_13"
+                ]
+              },
+              {
+                "family": "identifier",
+                "count": 2,
+                "share": 0.0588,
+                "types": [
+                  {
+                    "type": "id",
+                    "count": 2,
+                    "column_ids": [
+                      "column_1",
+                      "column_20"
+                    ]
+                  }
+                ],
+                "column_ids": [
+                  "column_1",
+                  "column_20"
+                ]
+              },
+              {
+                "family": "contact",
+                "count": 2,
+                "share": 0.0588,
+                "types": [
+                  {
+                    "type": "email",
+                    "count": 1,
+                    "column_ids": [
+                      "column_18"
+                    ]
+                  },
+                  {
+                    "type": "phone",
+                    "count": 1,
+                    "column_ids": [
+                      "column_19"
+                    ]
+                  }
+                ],
+                "column_ids": [
+                  "column_18",
+                  "column_19"
+                ]
+              },
+              {
+                "family": "geographic",
+                "count": 1,
+                "share": 0.0294,
+                "types": [
+                  {
+                    "type": "postal_code",
+                    "count": 1,
+                    "column_ids": [
+                      "column_16"
+                    ]
+                  }
+                ],
+                "column_ids": [
+                  "column_16"
+                ]
+              }
+            ],
+            "technical": [
+              {
+                "type": "text",
+                "count": 24,
+                "share": 0.7059,
+                "types": [
+                  {
+                    "family": "categorical",
+                    "type": "enum",
+                    "count": 14,
+                    "column_ids": [
+                      "column_2",
+                      "column_6",
+                      "column_9",
+                      "column_11",
+                      "column_14",
+                      "column_15",
+                      "column_17",
+                      "column_21",
+                      "column_24",
+                      "column_26",
+                      "column_27",
+                      "column_28",
+                      "column_33",
+                      "column_34"
+                    ]
+                  },
+                  {
+                    "family": "text",
+                    "type": "text_short",
+                    "count": 3,
+                    "column_ids": [
+                      "column_4",
+                      "column_10",
+                      "column_13"
+                    ]
+                  },
+                  {
+                    "family": "identifier",
+                    "type": "id",
+                    "count": 2,
+                    "column_ids": [
+                      "column_1",
+                      "column_20"
+                    ]
+                  },
+                  {
+                    "family": "categorical",
+                    "type": "constant",
+                    "count": 1,
+                    "column_ids": [
+                      "column_7"
+                    ]
+                  },
+                  {
+                    "family": "contact",
+                    "type": "email",
+                    "count": 1,
+                    "column_ids": [
+                      "column_18"
+                    ]
+                  },
+                  {
+                    "family": "contact",
+                    "type": "phone",
+                    "count": 1,
+                    "column_ids": [
+                      "column_19"
+                    ]
+                  },
+                  {
+                    "family": "geographic",
+                    "type": "postal_code",
+                    "count": 1,
+                    "column_ids": [
+                      "column_16"
+                    ]
+                  },
+                  {
+                    "family": "text",
+                    "type": "text_very_short",
+                    "count": 1,
+                    "column_ids": [
+                      "column_3"
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "date",
+                "count": 6,
+                "share": 0.1765,
+                "types": [
+                  {
+                    "family": "temporal",
+                    "type": "date",
+                    "count": 6,
+                    "column_ids": [
+                      "column_5",
+                      "column_22",
+                      "column_23",
+                      "column_29",
+                      "column_30",
+                      "column_31"
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "integer",
+                "count": 2,
+                "share": 0.0588,
+                "types": [
+                  {
+                    "family": "numeric",
+                    "type": "integer",
+                    "count": 2,
+                    "column_ids": [
+                      "column_8",
+                      "column_12"
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "number",
+                "count": 2,
+                "share": 0.0588,
+                "types": [
+                  {
+                    "family": "numeric",
+                    "type": "number",
+                    "count": 2,
+                    "column_ids": [
+                      "column_25",
+                      "column_32"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "highlights": {
+            "max_items": 16,
+            "shown_items": 8,
+            "glance_items": 6,
+            "items": [
+              {
+                "code": "record_identifier",
+                "column_ids": [
+                  "column_1"
+                ],
+                "params": {
+                  "interpretation": "unique_after_row_deduplication"
+                },
+                "accuracy": "exact",
+                "target": {
+                  "section": null,
+                  "column_id": "column_1"
+                }
+              },
+              {
+                "code": "temporal_coverage",
+                "column_ids": [
+                  "column_22"
+                ],
+                "params": {
+                  "minimum": "2016-09-18",
+                  "maximum": "2027-08-15",
+                  "years": 10,
+                  "days": 3983
+                },
+                "accuracy": "exact",
+                "target": {
+                  "section": null,
+                  "column_id": "column_22"
+                }
+              },
+              {
+                "code": "category_concentration",
+                "column_ids": [
+                  "column_27"
+                ],
+                "params": {
+                  "values": [
+                    "direct_debit",
+                    "credit_card"
+                  ],
+                  "share": 0.9295
+                },
+                "accuracy": "exact",
+                "target": {
+                  "section": null,
+                  "column_id": "column_27"
+                }
+              },
+              {
+                "code": "equivalent_columns",
+                "column_ids": [
+                  "column_2",
+                  "column_6"
+                ],
+                "params": {
+                  "cardinality": 2
+                },
+                "accuracy": "exact",
+                "target": {
+                  "section": "relationships",
+                  "column_id": null
+                }
+              },
+              {
+                "code": "determined_by",
+                "column_ids": [
+                  "column_34",
+                  "column_1"
+                ],
+                "params": {
+                  "feature": "prefix",
+                  "rows_examined": 100000
+                },
+                "accuracy": "exact",
+                "target": {
+                  "section": "relationships",
+                  "column_id": null
+                }
+              },
+              {
+                "code": "main_measure",
+                "column_ids": [
+                  "column_25"
+                ],
+                "params": {
+                  "minimum": -10152,
+                  "median": 1439.98,
+                  "maximum": 10916.49
+                },
+                "accuracy": "exact",
+                "target": {
+                  "section": null,
+                  "column_id": "column_25"
+                }
+              },
+              {
+                "code": "complete_columns",
+                "column_ids": [
+                  "column_1",
+                  "column_2",
+                  "column_6",
+                  "column_7",
+                  "column_8",
+                  "column_9",
+                  "column_10",
+                  "column_13",
+                  "column_15",
+                  "column_16",
+                  "column_17",
+                  "column_19",
+                  "column_22",
+                  "column_24",
+                  "column_26",
+                  "column_27",
+                  "column_28",
+                  "column_29",
+                  "column_30",
+                  "column_34"
+                ],
+                "params": {
+                  "count": 20,
+                  "of": 34
+                },
+                "accuracy": "exact",
+                "target": {
+                  "section": "summary",
+                  "column_id": null
+                }
+              },
+              {
+                "code": "constant_columns",
+                "column_ids": [
+                  "column_7"
+                ],
+                "params": {
+                  "count": 1,
+                  "of": 34
+                },
+                "accuracy": "exact",
+                "target": {
+                  "section": "summary",
+                  "column_id": null
+                }
+              },
+              {
+                "code": "temporal_coverage",
+                "column_ids": [
+                  "column_29"
+                ],
+                "params": {
+                  "minimum": "2016-08-20",
+                  "maximum": "2026-09-15",
+                  "years": 10,
+                  "days": 3678
+                },
+                "accuracy": "exact",
+                "target": {
+                  "section": null,
+                  "column_id": "column_29"
+                }
+              },
+              {
+                "code": "category_concentration",
+                "column_ids": [
+                  "column_34"
+                ],
+                "params": {
+                  "values": [
+                    "main",
+                    "quebec"
+                  ],
+                  "share": 0.9091
+                },
+                "accuracy": "exact",
+                "target": {
+                  "section": null,
+                  "column_id": "column_34"
+                }
+              },
+              {
+                "code": "determined_by",
+                "column_ids": [
+                  "column_28",
+                  "column_1"
+                ],
+                "params": {
+                  "feature": "prefix",
+                  "rows_examined": 100000
+                },
+                "accuracy": "exact",
+                "target": {
+                  "section": "relationships",
+                  "column_id": null
+                }
+              },
+              {
+                "code": "measure",
+                "column_ids": [
+                  "column_32"
+                ],
+                "params": {
+                  "minimum": -12868.67,
+                  "median": 4212.52,
+                  "maximum": 446411.23
+                },
+                "accuracy": "exact",
+                "target": {
+                  "section": null,
+                  "column_id": "column_32"
+                }
+              },
+              {
+                "code": "temporal_coverage",
+                "column_ids": [
+                  "column_30"
+                ],
+                "params": {
+                  "minimum": "2016-08-30",
+                  "maximum": "2026-09-16",
+                  "years": 10,
+                  "days": 3669
+                },
+                "accuracy": "exact",
+                "target": {
+                  "section": null,
+                  "column_id": "column_30"
+                }
+              },
+              {
+                "code": "category_concentration",
+                "column_ids": [
+                  "column_24"
+                ],
+                "params": {
+                  "values": [
+                    "active",
+                    "expired"
+                  ],
+                  "share": 0.909
+                },
+                "accuracy": "exact",
+                "target": {
+                  "section": null,
+                  "column_id": "column_24"
+                }
+              },
+              {
+                "code": "temporal_coverage",
+                "column_ids": [
+                  "column_5"
+                ],
+                "params": {
+                  "minimum": "1940-01-01",
+                  "maximum": "2008-09-14",
+                  "years": 68,
+                  "days": 25094
+                },
+                "accuracy": "exact",
+                "target": {
+                  "section": null,
+                  "column_id": "column_5"
+                }
+              },
+              {
+                "code": "category_concentration",
+                "column_ids": [
+                  "column_15"
+                ],
+                "params": {
+                  "values": [
+                    "Quebec",
+                    "Ontario"
+                  ],
+                  "share": 0.8952
+                },
+                "accuracy": "exact",
+                "target": {
+                  "section": null,
+                  "column_id": "column_15"
+                }
+              }
+            ],
+            "withheld": [
+              {
+                "code": "temporal_coverage",
+                "reason": "cap",
+                "column_ids": [
+                  "column_23"
+                ]
+              },
+              {
+                "code": "category_concentration",
+                "reason": "cap",
+                "column_ids": [
+                  "column_14"
+                ]
+              },
+              {
+                "code": "temporal_coverage",
+                "reason": "cap",
+                "column_ids": [
+                  "column_31"
+                ]
+              },
+              {
+                "code": "category_concentration",
+                "reason": "cap",
+                "column_ids": [
+                  "column_26"
+                ]
+              },
+              {
+                "code": "category_concentration",
+                "reason": "cap",
+                "column_ids": [
+                  "column_33"
+                ]
+              },
+              {
+                "code": "category_concentration",
+                "reason": "cap",
+                "column_ids": [
+                  "column_21"
+                ]
+              },
+              {
+                "code": "category_concentration",
+                "reason": "cap",
+                "column_ids": [
+                  "column_11"
+                ]
+              }
+            ]
+          },
+          "distributions": {
+            "max_items": 12,
+            "shown_items": 6,
+            "items": [
+              {
+                "column_id": "column_24",
+                "family": "categorical",
+                "kind": "categories",
+                "total": 100000,
+                "accuracy": "exact",
+                "source": "scan",
+                "period": null,
+                "bars": [
+                  {
+                    "label": "active",
+                    "start": null,
+                    "end": null,
+                    "count": 64054,
+                    "share": 0.64054,
+                    "relative": 1.0
+                  },
+                  {
+                    "label": "expired",
+                    "start": null,
+                    "end": null,
+                    "count": 26847,
+                    "share": 0.26847,
+                    "relative": 0.4191
+                  },
+                  {
+                    "label": "suspended",
+                    "start": null,
+                    "end": null,
+                    "count": 4973,
+                    "share": 0.04973,
+                    "relative": 0.0776
+                  },
+                  {
+                    "label": "cancelled",
+                    "start": null,
+                    "end": null,
+                    "count": 4121,
+                    "share": 0.04121,
+                    "relative": 0.0643
+                  },
+                  {
+                    "label": "active_X",
+                    "start": null,
+                    "end": null,
+                    "count": 3,
+                    "share": 3e-05,
+                    "relative": 0.0
+                  }
+                ],
+                "other": {
+                  "count": 2,
+                  "share": 2e-05,
+                  "values": 2
+                }
+              },
+              {
+                "column_id": "column_26",
+                "family": "categorical",
+                "kind": "categories",
+                "total": 100000,
+                "accuracy": "exact",
+                "source": "scan",
+                "period": null,
+                "bars": [
+                  {
+                    "label": "monthly",
+                    "start": null,
+                    "end": null,
+                    "count": 65096,
+                    "share": 0.65096,
+                    "relative": 1.0
+                  },
+                  {
+                    "label": "annual",
+                    "start": null,
+                    "end": null,
+                    "count": 21971,
+                    "share": 0.21971,
+                    "relative": 0.3375
+                  },
+                  {
+                    "label": "quarterly",
+                    "start": null,
+                    "end": null,
+                    "count": 8900,
+                    "share": 0.089,
+                    "relative": 0.1367
+                  },
+                  {
+                    "label": "semi-annual",
+                    "start": null,
+                    "end": null,
+                    "count": 4030,
+                    "share": 0.0403,
+                    "relative": 0.0619
+                  },
+                  {
+                    "label": "monthly_X",
+                    "start": null,
+                    "end": null,
+                    "count": 2,
+                    "share": 2e-05,
+                    "relative": 0.0
+                  },
+                  {
+                    "label": "annual_X",
+                    "start": null,
+                    "end": null,
+                    "count": 1,
+                    "share": 1e-05,
+                    "relative": 0.0
+                  }
+                ],
+                "other": null
+              },
+              {
+                "column_id": "column_25",
+                "family": "numeric",
+                "kind": "histogram",
+                "total": 99983,
+                "accuracy": "exact",
+                "source": "second_pass",
+                "period": null,
+                "bars": [
+                  {
+                    "label": null,
+                    "start": -10152,
+                    "end": -8045.151,
+                    "count": 2,
+                    "share": 2e-05,
+                    "relative": 0.0
+                  },
+                  {
+                    "label": null,
+                    "start": -8045.151,
+                    "end": -5938.302,
+                    "count": 0,
+                    "share": 0.0,
+                    "relative": 0.0
+                  },
+                  {
+                    "label": null,
+                    "start": -5938.302,
+                    "end": -3831.4529999999995,
+                    "count": 2,
+                    "share": 2e-05,
+                    "relative": 0.0
+                  },
+                  {
+                    "label": null,
+                    "start": -3831.4529999999995,
+                    "end": -1724.6039999999994,
+                    "count": 8,
+                    "share": 8e-05,
+                    "relative": 0.0001
+                  },
+                  {
+                    "label": null,
+                    "start": -1724.6039999999994,
+                    "end": 382.2450000000008,
+                    "count": 12161,
+                    "share": 0.121631,
+                    "relative": 0.1861
+                  },
+                  {
+                    "label": null,
+                    "start": 382.2450000000008,
+                    "end": 2489.094000000001,
+                    "count": 65350,
+                    "share": 0.653611,
+                    "relative": 1.0
+                  },
+                  {
+                    "label": null,
+                    "start": 2489.094000000001,
+                    "end": 4595.943000000001,
+                    "count": 18927,
+                    "share": 0.189302,
+                    "relative": 0.2896
+                  },
+                  {
+                    "label": null,
+                    "start": 4595.943000000001,
+                    "end": 6702.792000000001,
+                    "count": 2096,
+                    "share": 0.020964,
+                    "relative": 0.0321
+                  },
+                  {
+                    "label": null,
+                    "start": 6702.792000000001,
+                    "end": 8809.641000000001,
+                    "count": 1086,
+                    "share": 0.010862,
+                    "relative": 0.0166
+                  },
+                  {
+                    "label": null,
+                    "start": 8809.641000000001,
+                    "end": 10916.49,
+                    "count": 351,
+                    "share": 0.003511,
+                    "relative": 0.0054
+                  }
+                ],
+                "other": null
+              },
+              {
+                "column_id": "column_22",
+                "family": "temporal",
+                "kind": "periods",
+                "total": 90138,
+                "accuracy": "exact",
+                "source": "scan",
+                "period": "1y",
+                "bars": [
+                  {
+                    "label": "2016",
+                    "start": 2016,
+                    "end": 2016,
+                    "count": 1923,
+                    "share": 0.021334,
+                    "relative": 0.1403
+                  },
+                  {
+                    "label": "2017",
+                    "start": 2017,
+                    "end": 2017,
+                    "count": 6449,
+                    "share": 0.071546,
+                    "relative": 0.4706
+                  },
+                  {
+                    "label": "2018",
+                    "start": 2018,
+                    "end": 2018,
+                    "count": 6695,
+                    "share": 0.074275,
+                    "relative": 0.4885
+                  },
+                  {
+                    "label": "2019",
+                    "start": 2019,
+                    "end": 2019,
+                    "count": 6701,
+                    "share": 0.074342,
+                    "relative": 0.4889
+                  },
+                  {
+                    "label": "2020",
+                    "start": 2020,
+                    "end": 2020,
+                    "count": 6917,
+                    "share": 0.076738,
+                    "relative": 0.5047
+                  },
+                  {
+                    "label": "2021",
+                    "start": 2021,
+                    "end": 2021,
+                    "count": 7059,
+                    "share": 0.078313,
+                    "relative": 0.5151
+                  },
+                  {
+                    "label": "2022",
+                    "start": 2022,
+                    "end": 2022,
+                    "count": 7269,
+                    "share": 0.080643,
+                    "relative": 0.5304
+                  },
+                  {
+                    "label": "2023",
+                    "start": 2023,
+                    "end": 2023,
+                    "count": 9164,
+                    "share": 0.101666,
+                    "relative": 0.6687
+                  },
+                  {
+                    "label": "2024",
+                    "start": 2024,
+                    "end": 2024,
+                    "count": 13104,
+                    "share": 0.145377,
+                    "relative": 0.9561
+                  },
+                  {
+                    "label": "2025",
+                    "start": 2025,
+                    "end": 2025,
+                    "count": 13705,
+                    "share": 0.152045,
+                    "relative": 1.0
+                  },
+                  {
+                    "label": "2026",
+                    "start": 2026,
+                    "end": 2026,
+                    "count": 11140,
+                    "share": 0.123588,
+                    "relative": 0.8128
+                  },
+                  {
+                    "label": "2027",
+                    "start": 2027,
+                    "end": 2027,
+                    "count": 12,
+                    "share": 0.000133,
+                    "relative": 0.0009
+                  }
+                ],
+                "other": null
+              },
+              {
+                "column_id": "column_34",
+                "family": "categorical",
+                "kind": "categories",
+                "total": 100000,
+                "accuracy": "exact",
+                "source": "scan",
+                "period": null,
+                "bars": [
+                  {
+                    "label": "main",
+                    "start": null,
+                    "end": null,
+                    "count": 72727,
+                    "share": 0.72727,
+                    "relative": 1.0
+                  },
+                  {
+                    "label": "quebec",
+                    "start": null,
+                    "end": null,
+                    "count": 18182,
+                    "share": 0.18182,
+                    "relative": 0.25
+                  },
+                  {
+                    "label": "ontario",
+                    "start": null,
+                    "end": null,
+                    "count": 9091,
+                    "share": 0.09091,
+                    "relative": 0.125
+                  }
+                ],
+                "other": null
+              },
+              {
+                "column_id": "column_32",
+                "family": "numeric",
+                "kind": "histogram",
+                "total": 12813,
+                "accuracy": "exact",
+                "source": "second_pass",
+                "period": null,
+                "bars": [
+                  {
+                    "label": null,
+                    "start": -12868.67,
+                    "end": 33059.32,
+                    "count": 12302,
+                    "share": 0.960119,
+                    "relative": 1.0
+                  },
+                  {
+                    "label": null,
+                    "start": 33059.32,
+                    "end": 78987.31000000001,
+                    "count": 404,
+                    "share": 0.03153,
+                    "relative": 0.0328
+                  },
+                  {
+                    "label": null,
+                    "start": 78987.31000000001,
+                    "end": 124915.30000000002,
+                    "count": 67,
+                    "share": 0.005229,
+                    "relative": 0.0054
+                  },
+                  {
+                    "label": null,
+                    "start": 124915.30000000002,
+                    "end": 170843.29,
+                    "count": 20,
+                    "share": 0.001561,
+                    "relative": 0.0016
+                  },
+                  {
+                    "label": null,
+                    "start": 170843.29,
+                    "end": 216771.28000000003,
+                    "count": 9,
+                    "share": 0.000702,
+                    "relative": 0.0007
+                  },
+                  {
+                    "label": null,
+                    "start": 216771.28000000003,
+                    "end": 262699.27,
+                    "count": 2,
+                    "share": 0.000156,
+                    "relative": 0.0002
+                  },
+                  {
+                    "label": null,
+                    "start": 262699.27,
+                    "end": 308627.26,
+                    "count": 4,
+                    "share": 0.000312,
+                    "relative": 0.0003
+                  },
+                  {
+                    "label": null,
+                    "start": 308627.26,
+                    "end": 354555.25000000006,
+                    "count": 1,
+                    "share": 7.8e-05,
+                    "relative": 0.0001
+                  },
+                  {
+                    "label": null,
+                    "start": 354555.25000000006,
+                    "end": 400483.24000000005,
+                    "count": 2,
+                    "share": 0.000156,
+                    "relative": 0.0002
+                  },
+                  {
+                    "label": null,
+                    "start": 400483.24000000005,
+                    "end": 446411.23,
+                    "count": 2,
+                    "share": 0.000156,
+                    "relative": 0.0002
+                  }
+                ],
+                "other": null
+              },
+              {
+                "column_id": "column_29",
+                "family": "temporal",
+                "kind": "periods",
+                "total": 90100,
+                "accuracy": "exact",
+                "source": "scan",
+                "period": "1y",
+                "bars": [
+                  {
+                    "label": "2016",
+                    "start": 2016,
+                    "end": 2016,
+                    "count": 2142,
+                    "share": 0.023774,
+                    "relative": 0.1552
+                  },
+                  {
+                    "label": "2017",
+                    "start": 2017,
+                    "end": 2017,
+                    "count": 6476,
+                    "share": 0.071876,
+                    "relative": 0.4691
+                  },
+                  {
+                    "label": "2018",
+                    "start": 2018,
+                    "end": 2018,
+                    "count": 6668,
+                    "share": 0.074007,
+                    "relative": 0.483
+                  },
+                  {
+                    "label": "2019",
+                    "start": 2019,
+                    "end": 2019,
+                    "count": 6689,
+                    "share": 0.07424,
+                    "relative": 0.4845
+                  },
+                  {
+                    "label": "2020",
+                    "start": 2020,
+                    "end": 2020,
+                    "count": 6904,
+                    "share": 0.076626,
+                    "relative": 0.5001
+                  },
+                  {
+                    "label": "2021",
+                    "start": 2021,
+                    "end": 2021,
+                    "count": 7058,
+                    "share": 0.078335,
+                    "relative": 0.5113
+                  },
+                  {
+                    "label": "2022",
+                    "start": 2022,
+                    "end": 2022,
+                    "count": 7359,
+                    "share": 0.081676,
+                    "relative": 0.5331
+                  },
+                  {
+                    "label": "2023",
+                    "start": 2023,
+                    "end": 2023,
+                    "count": 9361,
+                    "share": 0.103896,
+                    "relative": 0.6781
+                  },
+                  {
+                    "label": "2024",
+                    "start": 2024,
+                    "end": 2024,
+                    "count": 13118,
+                    "share": 0.145594,
+                    "relative": 0.9502
+                  },
+                  {
+                    "label": "2025",
+                    "start": 2025,
+                    "end": 2025,
+                    "count": 13805,
+                    "share": 0.153219,
+                    "relative": 1.0
+                  },
+                  {
+                    "label": "2026",
+                    "start": 2026,
+                    "end": 2026,
+                    "count": 10520,
+                    "share": 0.116759,
+                    "relative": 0.762
+                  }
+                ],
+                "other": null
+              },
+              {
+                "column_id": "column_27",
+                "family": "categorical",
+                "kind": "categories",
+                "total": 100000,
+                "accuracy": "exact",
+                "source": "scan",
+                "period": null,
+                "bars": [
+                  {
+                    "label": "direct_debit",
+                    "start": null,
+                    "end": null,
+                    "count": 63688,
+                    "share": 0.63688,
+                    "relative": 1.0
+                  },
+                  {
+                    "label": "credit_card",
+                    "start": null,
+                    "end": null,
+                    "count": 29258,
+                    "share": 0.29258,
+                    "relative": 0.4594
+                  },
+                  {
+                    "label": "bank_transfer",
+                    "start": null,
+                    "end": null,
+                    "count": 5269,
+                    "share": 0.05269,
+                    "relative": 0.0827
+                  },
+                  {
+                    "label": "cheque",
+                    "start": null,
+                    "end": null,
+                    "count": 1760,
+                    "share": 0.0176,
+                    "relative": 0.0276
+                  },
+                  {
+                    "label": "direct debit",
+                    "start": null,
+                    "end": null,
+                    "count": 16,
+                    "share": 0.00016,
+                    "relative": 0.0003
+                  }
+                ],
+                "other": {
+                  "count": 9,
+                  "share": 9e-05,
+                  "values": 4
+                }
+              },
+              {
+                "column_id": "column_8",
+                "family": "numeric",
+                "kind": "histogram",
+                "total": 100000,
+                "accuracy": "exact",
+                "source": "second_pass",
+                "period": null,
+                "bars": [
+                  {
+                    "label": null,
+                    "start": 1,
+                    "end": 834,
+                    "count": 8384,
+                    "share": 0.08384,
+                    "relative": 0.9891
+                  },
+                  {
+                    "label": null,
+                    "start": 835,
+                    "end": 1668,
+                    "count": 8327,
+                    "share": 0.08327,
+                    "relative": 0.9824
+                  },
+                  {
+                    "label": null,
+                    "start": 1669,
+                    "end": 2502,
+                    "count": 8336,
+                    "share": 0.08336,
+                    "relative": 0.9835
+                  },
+                  {
+                    "label": null,
+                    "start": 2503,
+                    "end": 3336,
+                    "count": 8310,
+                    "share": 0.0831,
+                    "relative": 0.9804
+                  },
+                  {
+                    "label": null,
+                    "start": 3337,
+                    "end": 4170,
+                    "count": 8317,
+                    "share": 0.08317,
+                    "relative": 0.9812
+                  },
+                  {
+                    "label": null,
+                    "start": 4171,
+                    "end": 5004,
+                    "count": 8311,
+                    "share": 0.08311,
+                    "relative": 0.9805
+                  },
+                  {
+                    "label": null,
+                    "start": 5005,
+                    "end": 5838,
+                    "count": 8476,
+                    "share": 0.08476,
+                    "relative": 1.0
+                  },
+                  {
+                    "label": null,
+                    "start": 5839,
+                    "end": 6672,
+                    "count": 8401,
+                    "share": 0.08401,
+                    "relative": 0.9912
+                  },
+                  {
+                    "label": null,
+                    "start": 6673,
+                    "end": 7506,
+                    "count": 8210,
+                    "share": 0.0821,
+                    "relative": 0.9686
+                  },
+                  {
+                    "label": null,
+                    "start": 7507,
+                    "end": 8340,
+                    "count": 8356,
+                    "share": 0.08356,
+                    "relative": 0.9858
+                  },
+                  {
+                    "label": null,
+                    "start": 8341,
+                    "end": 9174,
+                    "count": 8334,
+                    "share": 0.08334,
+                    "relative": 0.9832
+                  },
+                  {
+                    "label": null,
+                    "start": 9175,
+                    "end": 9999,
+                    "count": 8238,
+                    "share": 0.08238,
+                    "relative": 0.9719
+                  }
+                ],
+                "other": null
+              },
+              {
+                "column_id": "column_30",
+                "family": "temporal",
+                "kind": "periods",
+                "total": 90098,
+                "accuracy": "exact",
+                "source": "scan",
+                "period": "1y",
+                "bars": [
+                  {
+                    "label": "2016",
+                    "start": 2016,
+                    "end": 2016,
+                    "count": 30,
+                    "share": 0.000333,
+                    "relative": 0.0009
+                  },
+                  {
+                    "label": "2017",
+                    "start": 2017,
+                    "end": 2017,
+                    "count": 415,
+                    "share": 0.004606,
+                    "relative": 0.0126
+                  },
+                  {
+                    "label": "2018",
+                    "start": 2018,
+                    "end": 2018,
+                    "count": 1160,
+                    "share": 0.012875,
+                    "relative": 0.0353
+                  },
+                  {
+                    "label": "2019",
+                    "start": 2019,
+                    "end": 2019,
+                    "count": 1962,
+                    "share": 0.021776,
+                    "relative": 0.0597
+                  },
+                  {
+                    "label": "2020",
+                    "start": 2020,
+                    "end": 2020,
+                    "count": 2818,
+                    "share": 0.031277,
+                    "relative": 0.0857
+                  },
+                  {
+                    "label": "2021",
+                    "start": 2021,
+                    "end": 2021,
+                    "count": 3956,
+                    "share": 0.043908,
+                    "relative": 0.1203
+                  },
+                  {
+                    "label": "2022",
+                    "start": 2022,
+                    "end": 2022,
+                    "count": 5547,
+                    "share": 0.061566,
+                    "relative": 0.1687
+                  },
+                  {
+                    "label": "2023",
+                    "start": 2023,
+                    "end": 2023,
+                    "count": 7591,
+                    "share": 0.084253,
+                    "relative": 0.2309
+                  },
+                  {
+                    "label": "2024",
+                    "start": 2024,
+                    "end": 2024,
+                    "count": 12445,
+                    "share": 0.138127,
+                    "relative": 0.3785
+                  },
+                  {
+                    "label": "2025",
+                    "start": 2025,
+                    "end": 2025,
+                    "count": 21296,
+                    "share": 0.236365,
+                    "relative": 0.6477
+                  },
+                  {
+                    "label": "2026",
+                    "start": 2026,
+                    "end": 2026,
+                    "count": 32878,
+                    "share": 0.364914,
+                    "relative": 1.0
+                  }
+                ],
+                "other": null
+              },
+              {
+                "column_id": "column_15",
+                "family": "categorical",
+                "kind": "categories",
+                "total": 100000,
+                "accuracy": "exact",
+                "source": "scan",
+                "period": null,
+                "bars": [
+                  {
+                    "label": "Quebec",
+                    "start": null,
+                    "end": null,
+                    "count": 75184,
+                    "share": 0.75184,
+                    "relative": 1.0
+                  },
+                  {
+                    "label": "Ontario",
+                    "start": null,
+                    "end": null,
+                    "count": 14331,
+                    "share": 0.14331,
+                    "relative": 0.1906
+                  },
+                  {
+                    "label": "Alberta",
+                    "start": null,
+                    "end": null,
+                    "count": 2605,
+                    "share": 0.02605,
+                    "relative": 0.0346
+                  },
+                  {
+                    "label": "British Columbia",
+                    "start": null,
+                    "end": null,
+                    "count": 2541,
+                    "share": 0.02541,
+                    "relative": 0.0338
+                  },
+                  {
+                    "label": "New Brunswick",
+                    "start": null,
+                    "end": null,
+                    "count": 1750,
+                    "share": 0.0175,
+                    "relative": 0.0233
+                  }
+                ],
+                "other": {
+                  "count": 3589,
+                  "share": 0.03589,
+                  "values": 11
+                }
+              },
+              {
+                "column_id": "column_12",
+                "family": "numeric",
+                "kind": "histogram",
+                "total": 34997,
+                "accuracy": "exact",
+                "source": "second_pass",
+                "period": null,
+                "bars": [
+                  {
+                    "label": null,
+                    "start": 1,
+                    "end": 84,
+                    "count": 2995,
+                    "share": 0.085579,
+                    "relative": 0.993
+                  },
+                  {
+                    "label": null,
+                    "start": 85,
+                    "end": 168,
+                    "count": 2955,
+                    "share": 0.084436,
+                    "relative": 0.9798
+                  },
+                  {
+                    "label": null,
+                    "start": 169,
+                    "end": 252,
+                    "count": 2890,
+                    "share": 0.082579,
+                    "relative": 0.9582
+                  },
+                  {
+                    "label": null,
+                    "start": 253,
+                    "end": 336,
+                    "count": 2954,
+                    "share": 0.084407,
+                    "relative": 0.9794
+                  },
+                  {
+                    "label": null,
+                    "start": 337,
+                    "end": 420,
+                    "count": 2957,
+                    "share": 0.084493,
+                    "relative": 0.9804
+                  },
+                  {
+                    "label": null,
+                    "start": 421,
+                    "end": 504,
+                    "count": 2919,
+                    "share": 0.083407,
+                    "relative": 0.9678
+                  },
+                  {
+                    "label": null,
+                    "start": 505,
+                    "end": 588,
+                    "count": 2904,
+                    "share": 0.082979,
+                    "relative": 0.9629
+                  },
+                  {
+                    "label": null,
+                    "start": 589,
+                    "end": 672,
+                    "count": 2885,
+                    "share": 0.082436,
+                    "relative": 0.9566
+                  },
+                  {
+                    "label": null,
+                    "start": 673,
+                    "end": 756,
+                    "count": 2940,
+                    "share": 0.084007,
+                    "relative": 0.9748
+                  },
+                  {
+                    "label": null,
+                    "start": 757,
+                    "end": 840,
+                    "count": 2920,
+                    "share": 0.083436,
+                    "relative": 0.9682
+                  },
+                  {
+                    "label": null,
+                    "start": 841,
+                    "end": 924,
+                    "count": 3016,
+                    "share": 0.086179,
+                    "relative": 1.0
+                  },
+                  {
+                    "label": null,
+                    "start": 925,
+                    "end": 999,
+                    "count": 2662,
+                    "share": 0.076064,
+                    "relative": 0.8826
+                  }
+                ],
+                "other": null
+              }
+            ],
+            "skipped": []
+          },
+          "preview": {
+            "row_count": 5,
+            "records": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ]
+          }
         }
       }
     ]

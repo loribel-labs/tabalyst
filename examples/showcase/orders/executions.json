@@ -2,20 +2,20 @@
   "schema_version": "1.0",
   "executions": [
     {
-      "timestamp": "2026-12-17T14:49:38.842457Z",
+      "timestamp": "2026-12-19T14:12:03.064005Z",
       "tabalyst_version": "0.8.5",
       "source_file": "orders.json",
       "html_file": "report.html",
       "json_file": "report.json",
       "rows": 60,
       "columns": 17,
-      "analysis_seconds": 0.3463,
-      "total_seconds": 0.6768,
+      "analysis_seconds": 0.1742,
+      "total_seconds": 0.6281,
       "git": {
         "available": true,
-        "commit": "5edac458d979fae368898a188c92797eb2feb5e3",
+        "commit": "4ae9d75d4cfca16529cfe879f123433c8b148b4f",
         "dirty": true,
-        "state": "5edac458+working"
+        "state": "4ae9d75d+working"
       }
     }
   ]

@@ -1,7 +1,7 @@
 {
   "format": "tabalyst.report",
   "format_version": "0.2.0",
-  "format_revision": 10,
+  "format_revision": 11,
   "engine": {
     "version": "0.8.5",
     "normalization_version": 1,
@@ -27,23 +27,23 @@
   },
   "status": "complete",
   "run": {
-    "started_at": "2026-12-17T14:49:41.122428Z",
-    "duration_seconds": 0.027912,
+    "started_at": "2026-12-17T20:27:48.856571Z",
+    "duration_seconds": 0.029605,
     "timings": {
-      "reading": 0.002566,
-      "analysis": 0.002675,
-      "finalize": 0.015573,
-      "derived": 0.006632,
-      "other": 0.000465
+      "reading": 0.002958,
+      "analysis": 0.002796,
+      "finalize": 0.01725,
+      "derived": 0.005955,
+      "other": 0.000645
     },
     "workers": 1,
-    "peak_memory_bytes": 78491648
+    "peak_memory_bytes": 78221312
   },
   "source": {
     "format": "excel",
     "name": "sales.xlsx",
     "size_bytes": 17717,
-    "modified_at": "2026-12-15T18:00:46.756997Z",
+    "modified_at": "2026-12-17T18:37:31.753519Z",
     "sha256": "5241c490e48405f13486fea429fe6ca22c5aabd07187fb9225357df94483a671",
     "encoding": null,
     "shape": {
@@ -10987,7 +10987,7 @@
   },
   "analyses": {
     "mode": "auto",
-    "outcome": "ran",
+    "outcome": "reused",
     "deep": {
       "format": "tabalyst.scan.deep",
       "format_version": "0.2.0",
@@ -10998,7 +10998,7 @@
         "engine_version": "0.8.5",
         "source_sha256": "5241c490e48405f13486fea429fe6ca22c5aabd07187fb9225357df94483a671",
         "config_sha256": "973ff681129cdbed346323df5d8e550985fae1d58d18eba09003330765bcc579",
-        "facts_sha256": "346f5c0255f789fb6f13a8fe760fdf94c8d5c76077d9f8edf0dbfad7b77c9bde"
+        "facts_sha256": "19f84e5ab9cc957216535b17356290810440256635548cf2d032687e2fd7ff1b"
       },
       "settings": {
         "bins": 100,
@@ -11139,13 +11139,13 @@
         "planner_version": 1,
         "utility_version": 1,
         "cost_model_version": 24,
-        "plan_id": "bd9720617ffc78d72dcb5717bb313fa25e2848060d34a1953ac2a5c149c94495",
+        "plan_id": "94d27857602166a77a0659edb3a919764b5f145a3774f2df11e9aa5720470c05",
         "base": {
           "format_revision": 4,
           "engine_version": "0.8.5",
           "source_sha256": "5241c490e48405f13486fea429fe6ca22c5aabd07187fb9225357df94483a671",
           "config_sha256": "973ff681129cdbed346323df5d8e550985fae1d58d18eba09003330765bcc579",
-          "facts_sha256": "346f5c0255f789fb6f13a8fe760fdf94c8d5c76077d9f8edf0dbfad7b77c9bde"
+          "facts_sha256": "19f84e5ab9cc957216535b17356290810440256635548cf2d032687e2fd7ff1b"
         },
         "objective": {
           "automatic": true,
@@ -12795,21 +12795,21 @@
         ]
       },
       "run": {
-        "started_at": "2026-12-17T14:49:41.187885Z",
-        "duration_seconds": 0.016357,
+        "started_at": "2026-12-19T14:12:06.199012Z",
+        "duration_seconds": 0.00023,
         "timings": {
-          "reading": 0.002622,
-          "analysis": 0.006894,
-          "other": 0.006842
+          "reading": 0.0,
+          "analysis": 0.0,
+          "other": 0.00023
         },
         "workers": 1,
-        "peak_memory_bytes": 82554880,
-        "source_read": true,
-        "source_verified": true,
-        "records_read": 120,
-        "cells_read": 840,
-        "executed": 10,
-        "reused": 0,
+        "peak_memory_bytes": 80388096,
+        "source_read": false,
+        "source_verified": false,
+        "records_read": 0,
+        "cells_read": 0,
+        "executed": 0,
+        "reused": 10,
         "skipped": 0
       },
       "analyses": [
@@ -12825,7 +12825,7 @@
             "distinct": 120
           },
           "domain": "analytical",
-          "key": "2c84af32c55e64cab76397f44d67d0a43d5791a1178e32d11effb5d63ce5ca0a",
+          "key": "c192851a905c58945e2e9d2e6b8e9897686dc6f9b4253a92d59c975105af9513",
           "status": "complete",
           "result": {
             "kind": "frequencies",
@@ -13500,7 +13500,7 @@
             "distinct": 120
           },
           "domain": "analytical",
-          "key": "c2d5448b9cbb4f075db8843bb54638cfe57185f091df56b91eda3df1d77a71ad",
+          "key": "1dfa4f2e05c2d21439e0cedbedc823656d3530ecf04ba79072a0f139b4a53adb",
           "status": "complete",
           "result": {
             "kind": "frequencies",
@@ -14175,7 +14175,7 @@
             "distinct": 119
           },
           "domain": "analytical",
-          "key": "477d07c311fb6792ff7b3c48eb11bd158dbb0f7430712940e32f6c76817c00c7",
+          "key": "62aa00369f5dc5c70e11fa786dde81072c9b079e387e0e23a0c2d4a975f92c9a",
           "status": "complete",
           "result": {
             "kind": "frequencies",
@@ -14800,7 +14800,7 @@
             "domain": 12
           },
           "domain": "analytical",
-          "key": "6114652f9da762537da539064c8a9bd7ff81f5463b89520f359dc7dd37290563",
+          "key": "a3a5616725bcf613e21d266ad2b2449c5ed999cb3512713d564d4d0620864682",
           "status": "complete",
           "result": {
             "kind": "dense_counts",
@@ -14909,7 +14909,7 @@
             "strategy": "linear"
           },
           "domain": "analytical",
-          "key": "2e1bdfcff41629e360653f4228e4074fc98c5b8ffa4153fb5a639b353db42dd9",
+          "key": "5336cdcb55e66b976ade73aa7178d49e4c821cfb64709f12582f282391e2d114",
           "status": "complete",
           "result": {
             "kind": "bins",
@@ -15193,7 +15193,7 @@
             "discovery_sha256": "aa00d12b8d965c42f6df97c24ed916a358e1649bc974df62ac6d207c8e51dacd"
           },
           "domain": "original",
-          "key": "f3ea85d00eb29367a785c3c1e57c063ec090f38db497ad62b182f4ce8838866c",
+          "key": "5046db8149add805e86d58c82fccf773d086721d0c9a4f4ca41132b13d346b7c",
           "status": "complete",
           "result": {
             "kind": "pattern_counts",
@@ -15326,7 +15326,7 @@
             "discovery_sha256": "aa00d12b8d965c42f6df97c24ed916a358e1649bc974df62ac6d207c8e51dacd"
           },
           "domain": "original",
-          "key": "4761e5456338045fdd4aa78c0ff459f1a2c315ac468f73e76cd7bc9095b79271",
+          "key": "2095784954be749b81aa718b596838f050bedfc1e0412eadef70bb6148b51d6e",
           "status": "complete",
           "result": {
             "kind": "pattern_counts",
@@ -15486,7 +15486,7 @@
             "date_order": ""
           },
           "domain": "analytical",
-          "key": "fa8e23b4f887f1bbfcb76cb8e0e8a9d4b405008d0669f2f8f23eac1f3aa566a0",
+          "key": "7fbd754f95cfccead18bc075a4619a3159f12c7892fd5402b9bf0f0083d6b33c",
           "status": "complete",
           "result": {
             "kind": "periods",
@@ -15821,7 +15821,7 @@
             "records": 0
           },
           "domain": "mixed",
-          "key": "1896b3a129204cd98c33e506fb87c22e99ecab24c66b19ccc710920daab17010",
+          "key": "58b5731b15afe2ba9fbe0e0a302f143d1eaaf5b1e1d4429c29b9f379e396ee64",
           "status": "complete",
           "result": {
             "kind": "residual_values",
@@ -15869,7 +15869,7 @@
             "prefix_length": 2
           },
           "domain": "mixed",
-          "key": "a649723ab4d88b1b63bd56908feac4f0420f2a150cb1591bc167c7b521e27a30",
+          "key": "7a2a081c73330020eff3ad28bb69e0b8fa8be50fb712fe19a4e57986b2380c50",
           "status": "complete",
           "result": {
             "kind": "crosstab",
@@ -16963,12 +16963,12 @@
     }
   },
   "report": {
-    "generated_at": "2026-12-17T14:49:41.247301Z",
+    "generated_at": "2026-12-19T14:12:06.249554Z",
     "generator": {
       "name": "tabalyst",
       "version": "0.8.5"
     },
-    "processing_seconds": 0.148,
+    "processing_seconds": 0.1048,
     "config": {
       "string_analysis": {
         "length_distribution_max_length": 50,
@@ -16999,7 +16999,7 @@
       "engine_version": "0.8.5",
       "source_sha256": "5241c490e48405f13486fea429fe6ca22c5aabd07187fb9225357df94483a671",
       "config_sha256": "973ff681129cdbed346323df5d8e550985fae1d58d18eba09003330765bcc579",
-      "facts_sha256": "346f5c0255f789fb6f13a8fe760fdf94c8d5c76077d9f8edf0dbfad7b77c9bde"
+      "facts_sha256": "19f84e5ab9cc957216535b17356290810440256635548cf2d032687e2fd7ff1b"
     },
     "datasets": [
       {
@@ -23446,6 +23446,549 @@
               "withheld_exposure": false
             }
           ]
+        },
+        "understand": {
+          "rule_version": 1,
+          "overview": {
+            "records": 120,
+            "columns": 9,
+            "cells": 1080,
+            "present_cells": 1067,
+            "missing_cells": 13,
+            "completeness": 0.988,
+            "size_bytes": null,
+            "duplicate_records": {
+              "status": "complete",
+              "count": 0
+            },
+            "empty_records": 0
+          },
+          "composition": {
+            "families": [
+              {
+                "family": "text",
+                "count": 3,
+                "share": 0.3333,
+                "types": [
+                  {
+                    "type": "text_very_short",
+                    "count": 2,
+                    "column_ids": [
+                      "column_5",
+                      "column_6"
+                    ]
+                  },
+                  {
+                    "type": "text_short",
+                    "count": 1,
+                    "column_ids": [
+                      "column_3"
+                    ]
+                  }
+                ],
+                "column_ids": [
+                  "column_3",
+                  "column_5",
+                  "column_6"
+                ]
+              },
+              {
+                "family": "numeric",
+                "count": 2,
+                "share": 0.2222,
+                "types": [
+                  {
+                    "type": "integer",
+                    "count": 1,
+                    "column_ids": [
+                      "column_7"
+                    ]
+                  },
+                  {
+                    "type": "number",
+                    "count": 1,
+                    "column_ids": [
+                      "column_8"
+                    ]
+                  }
+                ],
+                "column_ids": [
+                  "column_7",
+                  "column_8"
+                ]
+              },
+              {
+                "family": "identifier",
+                "count": 1,
+                "share": 0.1111,
+                "types": [
+                  {
+                    "type": "unique_id",
+                    "count": 1,
+                    "column_ids": [
+                      "column_1"
+                    ]
+                  }
+                ],
+                "column_ids": [
+                  "column_1"
+                ]
+              },
+              {
+                "family": "categorical",
+                "count": 1,
+                "share": 0.1111,
+                "types": [
+                  {
+                    "type": "boolean",
+                    "count": 1,
+                    "column_ids": [
+                      "column_9"
+                    ]
+                  }
+                ],
+                "column_ids": [
+                  "column_9"
+                ]
+              },
+              {
+                "family": "temporal",
+                "count": 1,
+                "share": 0.1111,
+                "types": [
+                  {
+                    "type": "date",
+                    "count": 1,
+                    "column_ids": [
+                      "column_2"
+                    ]
+                  }
+                ],
+                "column_ids": [
+                  "column_2"
+                ]
+              },
+              {
+                "family": "contact",
+                "count": 1,
+                "share": 0.1111,
+                "types": [
+                  {
+                    "type": "email",
+                    "count": 1,
+                    "column_ids": [
+                      "column_4"
+                    ]
+                  }
+                ],
+                "column_ids": [
+                  "column_4"
+                ]
+              }
+            ],
+            "technical": [
+              {
+                "type": "text",
+                "count": 5,
+                "share": 0.5556,
+                "types": [
+                  {
+                    "family": "text",
+                    "type": "text_very_short",
+                    "count": 2,
+                    "column_ids": [
+                      "column_5",
+                      "column_6"
+                    ]
+                  },
+                  {
+                    "family": "identifier",
+                    "type": "unique_id",
+                    "count": 1,
+                    "column_ids": [
+                      "column_1"
+                    ]
+                  },
+                  {
+                    "family": "contact",
+                    "type": "email",
+                    "count": 1,
+                    "column_ids": [
+                      "column_4"
+                    ]
+                  },
+                  {
+                    "family": "text",
+                    "type": "text_short",
+                    "count": 1,
+                    "column_ids": [
+                      "column_3"
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "boolean",
+                "count": 1,
+                "share": 0.1111,
+                "types": [
+                  {
+                    "family": "categorical",
+                    "type": "boolean",
+                    "count": 1,
+                    "column_ids": [
+                      "column_9"
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "date",
+                "count": 1,
+                "share": 0.1111,
+                "types": [
+                  {
+                    "family": "temporal",
+                    "type": "date",
+                    "count": 1,
+                    "column_ids": [
+                      "column_2"
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "integer",
+                "count": 1,
+                "share": 0.1111,
+                "types": [
+                  {
+                    "family": "numeric",
+                    "type": "integer",
+                    "count": 1,
+                    "column_ids": [
+                      "column_7"
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "number",
+                "count": 1,
+                "share": 0.1111,
+                "types": [
+                  {
+                    "family": "numeric",
+                    "type": "number",
+                    "count": 1,
+                    "column_ids": [
+                      "column_8"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "highlights": {
+            "max_items": 16,
+            "shown_items": 8,
+            "glance_items": 6,
+            "items": [
+              {
+                "code": "record_identifier",
+                "column_ids": [
+                  "column_1"
+                ],
+                "params": {
+                  "interpretation": "raw_unique"
+                },
+                "accuracy": "exact",
+                "target": {
+                  "section": null,
+                  "column_id": "column_1"
+                }
+              },
+              {
+                "code": "temporal_coverage",
+                "column_ids": [
+                  "column_2"
+                ],
+                "params": {
+                  "minimum": "2026-01-01",
+                  "maximum": "2026-05-29",
+                  "years": 0,
+                  "days": 148
+                },
+                "accuracy": "exact",
+                "target": {
+                  "section": null,
+                  "column_id": "column_2"
+                }
+              },
+              {
+                "code": "main_measure",
+                "column_ids": [
+                  "column_8"
+                ],
+                "params": {
+                  "minimum": 8.36,
+                  "median": 105.87,
+                  "maximum": 179.19
+                },
+                "accuracy": "exact",
+                "target": {
+                  "section": null,
+                  "column_id": "column_8"
+                }
+              },
+              {
+                "code": "complete_columns",
+                "column_ids": [
+                  "column_1",
+                  "column_2",
+                  "column_3",
+                  "column_4",
+                  "column_5",
+                  "column_6",
+                  "column_7",
+                  "column_8"
+                ],
+                "params": {
+                  "count": 8,
+                  "of": 9
+                },
+                "accuracy": "exact",
+                "target": {
+                  "section": "summary",
+                  "column_id": null
+                }
+              }
+            ],
+            "withheld": []
+          },
+          "distributions": {
+            "max_items": 12,
+            "shown_items": 6,
+            "items": [
+              {
+                "column_id": "column_8",
+                "family": "numeric",
+                "kind": "histogram",
+                "total": 120,
+                "accuracy": "exact",
+                "source": "second_pass",
+                "period": null,
+                "bars": [
+                  {
+                    "label": null,
+                    "start": 8.36,
+                    "end": 25.443,
+                    "count": 9,
+                    "share": 0.075,
+                    "relative": 0.4091
+                  },
+                  {
+                    "label": null,
+                    "start": 25.443,
+                    "end": 42.526,
+                    "count": 8,
+                    "share": 0.066667,
+                    "relative": 0.3636
+                  },
+                  {
+                    "label": null,
+                    "start": 42.526,
+                    "end": 59.60900000000001,
+                    "count": 13,
+                    "share": 0.108333,
+                    "relative": 0.5909
+                  },
+                  {
+                    "label": null,
+                    "start": 59.60900000000001,
+                    "end": 76.69200000000001,
+                    "count": 10,
+                    "share": 0.083333,
+                    "relative": 0.4545
+                  },
+                  {
+                    "label": null,
+                    "start": 76.69200000000001,
+                    "end": 93.775,
+                    "count": 14,
+                    "share": 0.116667,
+                    "relative": 0.6364
+                  },
+                  {
+                    "label": null,
+                    "start": 93.775,
+                    "end": 110.85800000000002,
+                    "count": 11,
+                    "share": 0.091667,
+                    "relative": 0.5
+                  },
+                  {
+                    "label": null,
+                    "start": 110.85800000000002,
+                    "end": 127.94100000000002,
+                    "count": 22,
+                    "share": 0.183333,
+                    "relative": 1.0
+                  },
+                  {
+                    "label": null,
+                    "start": 127.94100000000002,
+                    "end": 145.02400000000003,
+                    "count": 12,
+                    "share": 0.1,
+                    "relative": 0.5455
+                  },
+                  {
+                    "label": null,
+                    "start": 145.02400000000003,
+                    "end": 162.10700000000003,
+                    "count": 10,
+                    "share": 0.083333,
+                    "relative": 0.4545
+                  },
+                  {
+                    "label": null,
+                    "start": 162.10700000000003,
+                    "end": 179.19,
+                    "count": 11,
+                    "share": 0.091667,
+                    "relative": 0.5
+                  }
+                ],
+                "other": null
+              },
+              {
+                "column_id": "column_7",
+                "family": "numeric",
+                "kind": "histogram",
+                "total": 120,
+                "accuracy": "exact",
+                "source": "second_pass",
+                "period": null,
+                "bars": [
+                  {
+                    "label": null,
+                    "start": 1,
+                    "end": 1,
+                    "count": 12,
+                    "share": 0.1,
+                    "relative": 0.8571
+                  },
+                  {
+                    "label": null,
+                    "start": 2,
+                    "end": 2,
+                    "count": 10,
+                    "share": 0.083333,
+                    "relative": 0.7143
+                  },
+                  {
+                    "label": null,
+                    "start": 3,
+                    "end": 3,
+                    "count": 10,
+                    "share": 0.083333,
+                    "relative": 0.7143
+                  },
+                  {
+                    "label": null,
+                    "start": 4,
+                    "end": 4,
+                    "count": 9,
+                    "share": 0.075,
+                    "relative": 0.6429
+                  },
+                  {
+                    "label": null,
+                    "start": 5,
+                    "end": 5,
+                    "count": 10,
+                    "share": 0.083333,
+                    "relative": 0.7143
+                  },
+                  {
+                    "label": null,
+                    "start": 6,
+                    "end": 6,
+                    "count": 5,
+                    "share": 0.041667,
+                    "relative": 0.3571
+                  },
+                  {
+                    "label": null,
+                    "start": 7,
+                    "end": 7,
+                    "count": 14,
+                    "share": 0.116667,
+                    "relative": 1.0
+                  },
+                  {
+                    "label": null,
+                    "start": 8,
+                    "end": 8,
+                    "count": 7,
+                    "share": 0.058333,
+                    "relative": 0.5
+                  },
+                  {
+                    "label": null,
+                    "start": 9,
+                    "end": 9,
+                    "count": 12,
+                    "share": 0.1,
+                    "relative": 0.8571
+                  },
+                  {
+                    "label": null,
+                    "start": 10,
+                    "end": 10,
+                    "count": 10,
+                    "share": 0.083333,
+                    "relative": 0.7143
+                  },
+                  {
+                    "label": null,
+                    "start": 11,
+                    "end": 11,
+                    "count": 12,
+                    "share": 0.1,
+                    "relative": 0.8571
+                  },
+                  {
+                    "label": null,
+                    "start": 12,
+                    "end": 12,
+                    "count": 9,
+                    "share": 0.075,
+                    "relative": 0.6429
+                  }
+                ],
+                "other": null
+              }
+            ],
+            "skipped": [
+              {
+                "kind": "periods",
+                "column_id": "column_2",
+                "reason": "single_year"
+              }
+            ]
+          },
+          "preview": {
+            "row_count": 5,
+            "records": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ]
+          }
         }
       }
     ]
