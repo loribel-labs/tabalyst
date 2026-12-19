@@ -70,7 +70,7 @@ def test_an_enum_gives_its_categories_and_the_share_of_the_most_frequent(tmp_pat
     assert column.classification.type == "enum"
     assert facts["distinct"].value == 3
     assert facts["top_share"].value == 0.6
-    assert "60.0%" in overview_text(column)
+    assert "60.00%" in overview_text(column)
 
 
 def test_a_boolean_does_not_name_its_states(tmp_path):
@@ -215,12 +215,12 @@ def test_the_sentence_is_deterministic(tmp_path):
 
 
 def test_a_share_just_below_everything_is_not_rounded_to_one_hundred_percent(tmp_path):
-    cells = ["open"] * 2999 + ["closed"]
+    cells = ["open"] * 29999 + ["closed"]
     column = _csv(tmp_path, "status", cells)
 
     assert column.classification.type == "enum"
-    assert "100.0%" not in overview_text(column)
-    assert "more than 99.9%" in overview_text(column)
+    assert "100.00%" not in overview_text(column)
+    assert "more than 99.99%" in overview_text(column)
 
 
 def test_the_dominant_unit_of_a_quantity_column_is_given_with_its_accuracy(tmp_path):

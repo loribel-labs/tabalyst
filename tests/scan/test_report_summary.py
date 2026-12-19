@@ -134,7 +134,7 @@ def test_the_render_computes_no_finding_overview_detail_or_signal(tmp_path, monk
 
     html = render_report(reloaded)
 
-    assert "Summary" in html
+    assert "Column summary" in html
 
 
 def test_a_report_renders_the_same_from_the_file_as_from_memory(tmp_path):
@@ -167,7 +167,7 @@ def test_a_document_without_summaries_gets_them_at_the_render(tmp_path):
         for dataset in older.report.datasets
         for column in dataset.columns
     )
-    assert "Summary" in html
+    assert "Column summary" in html
 
 
 def test_summaries_built_for_another_exposure_are_rebuilt_at_the_render(tmp_path):

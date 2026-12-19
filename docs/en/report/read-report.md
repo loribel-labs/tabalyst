@@ -34,20 +34,150 @@ with a shape in front of it, never only a color:
 A figure without a label is exact. An integer is always written with all its
 digits, however large.
 
+## How the report is organised
+
+The report reads in four groups, each folded or unfolded from the navigation:
+
+| Group | Sections | Question it answers |
+| --- | --- | --- |
+| Understand your data | Dataset overview, Dataset composition, Data highlights, Key distributions, Column overview, Data preview | What is in the data? |
+| Data quality | Quality overview, Column quality, Observations | What needs attention? |
+| Detailed analysis | Columns, JSON structure, Transformations, Numeric, Dates, Strings, Detectors, Patterns, Relationships, Insights | What else can be learned? |
+| Technical reference | Second pass, Limits and diagnostics, Analysis settings | How was it analyzed? |
+
+The eyebrow of each section names its group and its place among the sections
+shown, such as `Understand / 01`. The navigation names the first group "Understand data" and
+shortens its counters (`100.0K` for 100,000, `1.2M` for 1,200,000); hovering a
+counter gives the full figure.
+
+The header names the file, its format, size and encoding. On the right it gives
+the analysis time, the date of the report and the Tabalyst version that wrote it,
+so that two reports can be compared knowingly.
+
 ## Dataset overview
 
 **Purpose:** establish the size and completeness of the dataset before
-investigating individual fields.
+investigating individual fields. The figures describe the file; none of them is
+coloured as a problem. Below the figures, three cards share the first screen:
+**Key facts** (the first Data highlights), then the two cards of the
+[Dataset composition](#dataset-composition). A link leads to the
+[Quality overview](#quality-overview).
 
 | Indicator | What it measures | What to check |
 | --- | --- | --- |
-| Rows | Records analyzed, excluding a CSV or Excel header. The note counts empty rows. | Compare with the expected source size. Excluded malformed records appear as a separate quality observation. |
-| Columns | Fields analyzed. The note counts cell positions: rows × columns for a table; field occurrences plus absent positions under parent objects for JSON. | Check whether the expected fields were found. |
-| Missing cells | Missing positions divided by all analyzed cell positions, with the count below. Empty or whitespace-only values, configured markers and absent JSON members can count as missing. | Check the affected columns and the effective missing-value rules. |
-| Duplicate rows | Records equal to an earlier record by exact raw values across columns, excluding the first occurrence. | `≥` is a lower bound after the tracking limit; `–` means the check was disabled. |
+| Records | Records analyzed, excluding a CSV or Excel header. The note counts empty records. | Compare with the expected source size. Excluded malformed records appear as a separate quality observation. |
+| Columns | Fields analyzed. The note counts the families of types. | Check whether the expected fields were found. |
+| Data points | Cell positions analyzed: records × columns for a table; field occurrences plus absent positions under parent objects for JSON. | The scale of the analysis. |
+| File size | Size of the source file and its format and encoding, shown only when the dataset is the whole file (CSV, JSON Lines). | Compare with the file you expected. |
+| Data completeness | Present cells divided by all analyzed cell positions, with the present and missing counts below. Empty or whitespace-only values, configured markers and absent JSON members count as missing. | Check the affected columns in [Column quality](#column-quality) and the effective missing-value rules. |
+| Exact duplicate records | Records equal to an earlier record by exact raw values across columns, excluding the first occurrence. | `≥` is a lower bound after the tracking limit; `–` means the check was disabled. |
 
-Three cards sum what the checks found and how far they went. They add up the
-findings of the [column summary](#column-summary), column by column, and never
+The figures come from the `understand.overview` member of the
+[JSON profile](json-profile.md#understand).
+
+## Dataset composition
+
+**Purpose:** see what the columns are before looking at their values. Part of
+the Dataset overview (anchor `#composition`), it counts columns, not cells, in
+two cards:
+
+- **Families**: one row per family of the classification, the largest first,
+  with its types, its number of columns and its share. Open a family to list
+  its columns; each one links to its row in the [Column overview](#column-overview).
+- **Technical types**: what the values are made of (text, integer, number,
+  date...), the largest first, each with the types of its columns: for example
+  Text as Enum, Short string and ID. Open a technical type for its columns.
+
+## Data highlights
+
+**Purpose:** a few facts worth knowing before reading the columns. Up to sixteen
+cards: eight are shown and **Show more highlights** opens the others. They
+always come in the same order, chosen by fixed rules from the counts of the
+scan and the second pass, never by a score:
+
+| Card | When it appears |
+| --- | --- |
+| Record identifier | A column identifies each record, possibly once exact duplicate records are set aside. |
+| Time span | The date column with the most values: its first and last dates. |
+| Dominant values | Two values make up at least half of a category of 3 to 50 values. |
+| Equivalent columns | Two columns hold the same information, value for value (up to two cards). |
+| Determined by another column | A column fixes another one, or its prefix, length or pattern, on every record examined. |
+| Main measure | The main numeric column: its range and median. |
+| Complete columns, Constant columns, Empty columns | How many columns have a value in every record, a single value, or no value. |
+
+The cards past the first one of each kind repeat a kind for other columns: other
+identifiers, other date columns, other dominant values, other relations, and
+other measures (a **Measure** card for a currency, quantity, percentage or
+number column).
+
+Each card links to its row in the [Column overview](#column-overview) or to the
+section that shows it in full. A hidden column never gives a value to a card. The
+section is left out when no rule applies. The facts come from the
+`understand.highlights` member of the [JSON profile](json-profile.md#understand).
+
+## Key distributions
+
+**Purpose:** see how the values of a few main columns spread, without opening
+each column. Up to twelve charts, drawn without any script; the first six are
+shown and **Show more charts** opens the others. The first charts are:
+
+- **Categories** (up to two): the five most frequent values of a category of 3
+  to 50 values, then the other values together (a single value left is shown as
+  itself). Masked and hidden columns are
+  never drawn.
+- **Main measure**: the column of the Main measure highlight, in at most 12
+  ranges of equal width, from the exact histogram of the second pass.
+- **Main date column**: the column of the Time span highlight, by year (by five
+  years beyond 30 years). A column whose dates fall in one year is not drawn.
+
+The next charts take the other categories, numeric columns and date columns in
+turn. Each chart takes the colour of its column's family.
+
+Hover a bar for its range and count. Counts are exact; each chart names its
+source (scan or second pass). The bars come from the `understand.distributions`
+member of the [JSON profile](json-profile.md#understand).
+
+## Column overview
+
+**Purpose:** read what each field is, in one row: its classification, a factual
+sentence about it and a few of its values. Its completeness and its findings are
+in [Column quality](#column-quality); the classic **Columns** table, with the
+technical type, is in Detailed analysis. Each row is one field, identified by its
+dataset and its field `id`, never by its name alone.
+
+| Report column | Meaning | What to check |
+| --- | --- | --- |
+| Column | Name and source position. JSON paths identify nested fields; names in a table may be blank or repeated. | Use position, the path under the name or the JSON profile's stable `id` when a name is ambiguous. |
+| Type family | The family of the [classification](../scan/format.md#classification): `Identifier`, `Categorical`, `Numeric`, `Temporal`, `Contact`, `Geographic`, `Web / Network`, `Text` or `Other`. | Filter and sort here to see every field of a family; the filter is independent of **Type**. |
+| Type | The type inside the family, such as `Unique ID`, `Enum`, `Email` or `Short string` (a [length type](../reference/types-and-patterns/types.md#lengths-and-long-texts)). | An identifier type is a candidate that rests on a name and the values; the JSON profile gives the `state` and the `evidence` of every type. See [Types](../reference/types-and-patterns/types.md#classification). |
+| Overview | One factual sentence about the field: distinct values, range, recognized formats, median length. | It states no business meaning and never repeats an Error or an Issue. `at least` marks a figure that is a lower bound. |
+| Details | A few values of the field on two lines at most. The hover (or focus, or a tap) holds the whole story: the values with their counts and shares, the groups of spelling variants with their spellings (the most frequent first) and the complementary measures. | A list can be complete or bounded. Sensitive values can be masked or hidden. |
+
+The technical type of the field (`inferred_type`) is not a column of this table;
+it stays in the **Columns** table, in the JSON profile and on the column page.
+
+## Data preview
+
+**Purpose:** see real rows early: the first five rows are shown, and **Show
+more** or the part buttons open the rest. The rows come in three labelled parts: the first
+records (**Start**), records drawn at random from the interior (**Sampled**) and
+the last records (**End**). The report shows 10 of each by default
+(`report.row_sample`). The sampled rows are not uniform over the whole file: the
+first and last records are kept separately. The sample does not limit the full
+analysis, and sorting and filtering the table only change the display.
+
+| Report column | Meaning | What to check |
+| --- | --- | --- |
+| Row, Part | Record number in the dataset, starting at 1, and the part the row comes from. | A CSV or Excel header is excluded. |
+| Each field | Raw source value under its column name and inferred type. | Sensitive values can be masked or hidden; `absent` in JSON differs from explicit `null`; `… cut` marks a cell the scan cut at `scan.records.sample.cell_chars` characters. |
+
+## Quality overview
+
+**Purpose:** see what needs attention: the kinds of finding, the columns they touch
+and how far the checks went. It opens the Data quality group.
+
+Two cards sum what the checks found and how far they went. They add up the
+findings of [Column quality](#column-quality), column by column, and never
 guess: a sum only joins findings of one kind counted in one unit, so no card adds up
 Errors of different kinds. Every figure that stands for columns opens a popover (click,
 Enter or Space; Escape closes it and gives the focus back) with the columns behind it.
@@ -62,8 +192,8 @@ Enter or Space; Escape closes it and gives the focus back) with the columns behi
   on a log scale (so that 0.01% and 10% stay readable), the class and name of that
   finding, and how many other types the column has (hovering the row lists all of them, with their counts). A line under the bars says what the bar is, and its `i` button says that the scale is logarithmic. Columns are ordered by that share;
   one with only findings without a share (spelling variants) comes last. The shares
-  of two findings are never added. The names link to the row of the column in the summary. At least eight columns are
-  listed, more when the height of Column types allows it, and the button
+  of two findings are never added. The names link to the row of the column in Column quality. At least eight columns are
+  listed, more when the Errors and Issues card is taller, and the button
   "+ N more" opens all of them. The figures open the columns with their findings.
 - **Errors and Issues** lists the kinds of finding present, Errors first and then
   Issues, each ordered by the columns touched. A row has a dot of its class before
@@ -74,16 +204,14 @@ Enter or Space; Escape closes it and gives the focus back) with the columns behi
   population (groups of spelling variants). `≥` marks a sum with a lower bound. A row
   opens a short sentence on what the finding is, then the columns with their figure and, by case, their details: the largest group
   of spelling variants of each column, or the note that Tabalyst does not guess the
-  order of an ambiguous date. At least eight kinds are shown, more when Column types is taller, so that the three
+  order of an ambiguous date. At least eight kinds are shown, more when the first card is taller, so that the two
   blocks end together; the others are in the Findings section (the line "+ N more"). A defect
   by the structure of the source (excluded records, blank or repeated column names)
   is listed after them as a *Dataset* row. A line says how many columns the checks
   did not completely cover, so that a zero is not read as a guarantee. Without any
   finding the card says that no Error and no Issue was detected.
-- **Column types** counts columns twice, not cells: by family and type of the
-  classification, then by technical type.
 
-### Kinds of finding in the overview
+### Kinds of finding in the quality overview
 
 Twelve kinds of finding have a row. The title and the line that says what it counts are
 the ones below; the figure is the sum of the finding over the columns that have it, counted in
@@ -111,56 +239,31 @@ Two information findings, an empty column and a constant column, have no row: a
 finding points at what to look at, and these say what a column is. They are in the
 Overview of the column.
 
-The overview, the column summary and the findings answer different questions: how
+The quality overview, Column quality and the findings answer different questions: how
 much and how far, which column, and what exactly. See
 [Findings](json-profile.md#findings) and the
 [Findings catalog](findings.md), which lists every finding code.
 
-## Observations
+## Column quality
 
-**Purpose:** list what the scan found, rule by rule, with its status, the
-column concerned, the count and what it is out of. A count is exact unless its
-accuracy says otherwise: *at least* when a limit stopped it, *sample* when it
-was made on a sample of the distinct values.
-
-| Report column | Meaning | What to check |
-| --- | --- | --- |
-| Status | Confirmed issue, candidate anomaly or remark. | Missing values and constant columns are remarks, not issues. |
-| Finding, Column | The rule and the column it concerns; a finding about the dataset has no column. | Filter by status to start with the issues. |
-| Count, Out of | What was found, out of what: values, records, distinct values or columns. | Do not compare counts of different populations. |
-| Accuracy | exact, at least or sample. | An *at least* count is a proven minimum, not an estimate. |
-| Detail | The first record numbers, the patterns and the limits behind the finding. For spelling variants, the largest groups with their spellings and counts, the most frequent first. For ambiguous dates, the pairs of formats that fit the same values (for example `DD/MM/YYYY or MM/DD/YYYY`) with their counts, the unambiguous values of the column by day-month order and the formats it holds without doubt. For minority patterns, the dominant pattern and the rare ones with their distinct values and up to three example values each, taken from a sample. For minority lengths, the dominant length and the others with their counts and shares and up to three example texts each, read from the cases the scan kept for each length (lengths count the characters of the text after normalization, so an example is shown trimmed and with its whitespace collapsed). For surrounding and repeated whitespace, the number of cells of each kind (before the text, after it, repeated inside it) and up to three example texts of each, read from the cases the scan kept, with the whitespace made visible by marks (a dot for a space, an arrow for a tab, a return mark for a line break). For mixed types, the share of each technical type the scan recognized in the column and the type it comes closest to; no example is listed. | Use the record numbers to find the rows in the source. In a group of variants, the most frequent spelling is the likely target of a correction; the others are the candidates to review. For dates, the unambiguous values by order show which reading the column leans to; Tabalyst never picks one, so set `scan.detectors.date.ambiguous_order` once you know. The examples of a pattern are a sample: a pattern can show none, and that says nothing about the others. A masked column shows merged masks, a hidden one nothing; the formats of dates are shapes, not values, and stay. A masked or hidden column has no pattern detail at all, and its length and whitespace examples are masked or absent. The examples of whitespace and of lengths do not depend on the sample of distinct values: the scan keeps a few texts of each case with their exact counts, so two cells out of 100,000 are listed. The hover says when it lists every distinct text of a case and when it lists a selection of them. |
-
-The table shows 25 findings at a time and up to 500; the JSON profile lists
-them all. Without observations (`scan.observations.enabled` is `false`) the
-section says that they are not computed.
-
-## Column summary
-
-**Purpose:** read each field in one row: its classification, a factual sentence
-about it, its completeness and its findings. The classic **Columns** table, with
-the technical type, sits right after it. Each row is one field, identified by its dataset and
-its field `id`, never by its name alone. **With errors** keeps the fields with an Error; **Quality issues** filters to fields
-with an Error or an Issue in the table; **With observations** keeps the fields
-the scan has an observation about, remarks included.
+**Purpose:** see, per field, its missing values and its findings. The table opens
+on **Quality issues**, the fields with an Error or an Issue; **With errors** keeps
+the fields with an Error, **With observations** the fields the scan has an
+observation about, remarks included, and **All** shows every field. **Reset**
+comes back to **Quality issues**. The names of the Quality overview link to these
+rows.
 
 | Report column | Meaning | What to check |
 | --- | --- | --- |
 | Column | Name and source position. JSON paths identify nested fields; names in a table may be blank or repeated. | Use position, the path under the name or the JSON profile's stable `id` when a name is ambiguous. |
-| Type family | The family of the [classification](../scan/format.md#classification): `Identifier`, `Categorical`, `Numeric`, `Temporal`, `Contact`, `Geographic`, `Web / Network`, `Text` or `Other`. | Filter and sort here to see every field of a family; the filter is independent of **Type**. |
-| Type | The type inside the family, such as `Unique ID`, `Enum`, `Email` or `Short string` (a [length type](../reference/types-and-patterns/types.md#lengths-and-long-texts)). | An identifier type is a candidate that rests on a name and the values; the JSON profile gives the `state` and the `evidence` of every type. See [Types](../reference/types-and-patterns/types.md#classification). |
-| Overview | One factual sentence about the field: distinct values, range, recognized formats, median length. | It states no business meaning and never repeats an Error or an Issue. `at least` marks a figure that is a lower bound. |
 | Missing | Missing positions as a count and percentage of this field's positions. Absent JSON members count in the denominator. | A missing value is never an Error or an Issue by itself. Check the missing markers in **Analysis settings**. |
 | Errors | Values a deterministic rule proves invalid, such as an impossible date or a malformed email, in a field whose type is established. | Each label gives its count in its own unit and opens its preview. `None detected` means the checks ran everywhere; a dash (`-`) means `Not applicable`: no rule exists for this type. |
 | Issues | Ambiguities and deviations to inspect, such as ambiguous dates, spelling variants or a minority length. | A rare value is not an invalid one. Under a list, a button such as `1 check partially assessed` opens the checks that did not cover every value. |
-| Details | A few values of the field on two lines at most. The hover (or focus, or a tap) holds the whole story: the values with their counts and shares, every Error and Issue label of the column, the groups of spelling variants with their spellings (the most frequent first) and the complementary measures. | A list can be complete or bounded. Sensitive values can be masked or hidden. |
 
 The states of Errors and Issues are written: `None detected`, `Not assessed`,
 `Partially assessed`, `Not applicable` and `Assessment failed`. The only dash is
 the `Not applicable` of an Errors cell, which keeps its word in the filter and for
-a screen reader. Two labels are shown in a cell, then `+N more`. The technical
-type of the field (`inferred_type`) is not a column of this table; it stays in
-the **Columns** table, in the JSON profile and on the column page.
+a screen reader. Two labels are shown in a cell, then `+N more`.
 
 ### Previews of Errors and Issues
 
@@ -191,6 +294,25 @@ screen. Errors and Issues carry different marks (a diamond and a triangle) as we
 as different colours, and the hidden text of each label starts with the class
 (`Error:` or `Issue:`). Tabalyst aims at WCAG 2.2 AA for these controls without
 claiming a certification.
+
+## Observations
+
+**Purpose:** list what the scan found, rule by rule, with its status, the
+column concerned, the count and what it is out of. A count is exact unless its
+accuracy says otherwise: *at least* when a limit stopped it, *sample* when it
+was made on a sample of the distinct values.
+
+| Report column | Meaning | What to check |
+| --- | --- | --- |
+| Status | Confirmed issue, candidate anomaly or remark. | Missing values and constant columns are remarks, not issues. |
+| Finding, Column | The rule and the column it concerns; a finding about the dataset has no column. | Filter by status to start with the issues. |
+| Count, Out of | What was found, out of what: values, records, distinct values or columns. | Do not compare counts of different populations. |
+| Accuracy | exact, at least or sample. | An *at least* count is a proven minimum, not an estimate. |
+| Detail | The first record numbers, the patterns and the limits behind the finding. For spelling variants, the largest groups with their spellings and counts, the most frequent first. For ambiguous dates, the pairs of formats that fit the same values (for example `DD/MM/YYYY or MM/DD/YYYY`) with their counts, the unambiguous values of the column by day-month order and the formats it holds without doubt. For minority patterns, the dominant pattern and the rare ones with their distinct values and up to three example values each, taken from a sample. For minority lengths, the dominant length and the others with their counts and shares and up to three example texts each, read from the cases the scan kept for each length (lengths count the characters of the text after normalization, so an example is shown trimmed and with its whitespace collapsed). For surrounding and repeated whitespace, the number of cells of each kind (before the text, after it, repeated inside it) and up to three example texts of each, read from the cases the scan kept, with the whitespace made visible by marks (a dot for a space, an arrow for a tab, a return mark for a line break). For mixed types, the share of each technical type the scan recognized in the column and the type it comes closest to; no example is listed. | Use the record numbers to find the rows in the source. In a group of variants, the most frequent spelling is the likely target of a correction; the others are the candidates to review. For dates, the unambiguous values by order show which reading the column leans to; Tabalyst never picks one, so set `scan.detectors.date.ambiguous_order` once you know. The examples of a pattern are a sample: a pattern can show none, and that says nothing about the others. A masked column shows merged masks, a hidden one nothing; the formats of dates are shapes, not values, and stay. A masked or hidden column has no pattern detail at all, and its length and whitespace examples are masked or absent. The examples of whitespace and of lengths do not depend on the sample of distinct values: the scan keeps a few texts of each case with their exact counts, so two cells out of 100,000 are listed. The hover says when it lists every distinct text of a case and when it lists a selection of them. |
+
+The table shows 25 findings at a time and up to 500; the JSON profile lists
+them all. Without observations (`scan.observations.enabled` is `false`) the
+section says that they are not computed.
 
 ## Columns
 
@@ -223,33 +345,37 @@ tabalyst report customers.csv --details
 
 ## Column page
 
-**Purpose:** read everything the report knows about one column, in the order of the
-questions you ask: is something wrong, what, how sure is the report, and what do the
-values look like. The page is written for each column when you add `--details`, and the
-Column and Details cells of the [Summary table](#column-summary) link to it. A column
+**Purpose:** read everything the report knows about one column, in the reading order of the
+report: what the column holds and what its values look like, then what is wrong with it, then
+the technical reference. The page is written for each column when you add `--details`, and the
+Column and Details cells of the [Column overview](#column-overview) link to it. A column
 that lacks values also links to the [chart of the missing values](charts.md). It reads the
 report document and computes nothing of its own: a figure here is the figure of the tables.
 
 The header names the column, its position and its path, and links the **previous** and
 **next** column pages. A strip under the title gives the family and the type, one sentence
 that profiles the column, and the number of kinds of error and of issue (each opens the
-Findings block). A column whose values are masked or hidden says so there.
+Findings block). A column whose values are masked or hidden says so there. The side bar also
+links the row of the column in the Column overview and, when it has an Error or an Issue,
+in [Column quality](#column-quality).
 
 | Block | What it shows | What to check |
 | --- | --- | --- |
-| 01 Summary | Analyzable values, Missing (with what counts as missing), Distinct and the number of findings; the Interpretation of the type (state, basis, traits, alternatives, evidence, technical type and its confidence) and the types counted. An identifier column also has the card *Identifier uniqueness* (see below). | The type is a reading of the values, not a promise: check **state** and **basis**. |
-| 02 Findings | One card per Error, then per Issue: what it is, what it counts, how sure the count is, its limit, examples, and the detail beside it (see below). Remarks follow, and a folded list says which checks ran and found nothing. | Start here. A count marked *at least* or *sample* is not exact; see [How counts are qualified](#how-counts-are-qualified). |
-| 03 Values | The stored values, most frequent first, with their exact counts and a bar that compares them. | A list can be every distinct value or a sample; the first line says which. |
-| 04 Shape | The block takes the name of the type: Numbers (range, mean, median), Dates (valid, ambiguous, invalid), Text (lengths, character map) or Distribution. It holds the insight cards of the second pass. | Not drawn when there is nothing to show. |
-| 05 Formats and patterns | Every recognized format once, with how it is read and its share. The detectors and the pattern families are folded below. | Open **Detectors** to see the examples by outcome. |
-| 06 Cleaning | The normalization stages, with the number of values each one changed. | A stage that changed values is highlighted. The spelling variants are in the Findings. |
-| 07 Limits | The measures the scan could not establish for this column, its diagnostics and the meaning of each accuracy mark. | Read it before relying on a figure marked *at least*. |
-| 08 Scan evidence | The facts of the field as the Scan wrote them, in folded groups. | Raw material, for checking a figure. |
-| 09 Data sample | The rows of the sample, for this column only, with their original row numbers. | The sample is not uniform over the file. |
+| Understand / Summary | Analyzable values, Missing (with what counts as missing), Distinct and the number of findings; the Interpretation of the type (state, basis, traits, alternatives, evidence, technical type and its confidence) and the types counted. An identifier column also has the card *Identifier uniqueness* (see below). | The type is a reading of the values, not a promise: check **state** and **basis**. |
+| Understand / Values | The stored values, most frequent first, with their exact counts and a bar that compares them. | A list can be every distinct value or a sample; the first line says which. |
+| Understand / Shape | The block takes the name of the type: Numbers (range, mean, median), Dates (valid, ambiguous, invalid), Text (lengths, character map) or Distribution. It holds the insight cards of the second pass. | Not drawn when there is nothing to show. |
+| Understand / Formats and patterns | Every recognized format once, with how it is read and its share. The detectors and the pattern families are folded below. | Open **Detectors** to see the examples by outcome. |
+| Understand / Data sample | The rows of the sample, for this column only, with their original row numbers. | The sample is not uniform over the file. |
+| Quality / Findings | One card per Error, then per Issue: what it is, what it counts, how sure the count is, its limit, examples, and the detail beside it (see below). Remarks follow, and a folded list says which checks ran and found nothing. | A count marked *at least* or *sample* is not exact; see [How counts are qualified](#how-counts-are-qualified). |
+| Quality / Cleaning | The normalization stages, with the number of values each one changed. | A stage that changed values is highlighted. The spelling variants are in the Findings. |
+| Reference / Limits | The measures the scan could not establish for this column, its diagnostics and the meaning of each accuracy mark. | Read it before relying on a figure marked *at least*. |
+| Reference / Scan evidence | The facts of the field as the Scan wrote them, in folded groups. | Raw material, for checking a figure. |
+
+Blocks are numbered within their group, among the blocks shown.
 
 **Identifier uniqueness.** A column the Scan classifies as an identifier can repeat an ID
 because whole rows are copied, not because two different records share it. The card
-*Identifier uniqueness* in 01 Summary separates the two, from figures the report already
+*Identifier uniqueness* in the Summary block separates the two, from figures the report already
 holds and, when you give one, a [Dedup](../dedup/index.md) report. It never reads the source
 again and never runs Dedup. It shows one of five readings:
 
@@ -595,20 +721,6 @@ over time.
 The section also lists **Diagnostics** (code, level, count and bounded record
 locations), **Untracked observations** beyond the field limit, and
 **Truncated by depth** observations beyond the reader depth limit.
-
-## Data sample
-
-**Purpose:** inspect rows of the dataset in three labelled parts: the first
-records (**Start**), records drawn at random from the interior (**Sampled**) and
-the last records (**End**). The report shows 10 of each by default
-(`report.row_sample`). The sampled rows are not uniform over the whole file: the
-first and last records are kept separately. The sample does not limit the full
-analysis, and sorting and filtering the table only change the display.
-
-| Report column | Meaning | What to check |
-| --- | --- | --- |
-| Row, Part | Record number in the dataset, starting at 1, and the part the row comes from. | A CSV or Excel header is excluded. |
-| Each field | Raw source value under its column name and inferred type. | Sensitive values can be masked or hidden; `absent` in JSON differs from explicit `null`; `… cut` marks a cell the scan cut at `scan.records.sample.cell_chars` characters. |
 
 ## Analysis settings
 

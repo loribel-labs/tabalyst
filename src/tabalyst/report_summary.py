@@ -28,6 +28,7 @@ from tabalyst.report_overview import overview_for
 from tabalyst.report_preview import expose_examples
 from tabalyst.report_relations_deduction import dataset_relations
 from tabalyst.report_signals import quality_view, signals_view
+from tabalyst.report_understand import build_understand
 from tabalyst.report_views import ColumnView
 from tabalyst.scanner.models import ScanResult
 from tabalyst.scanner.normalization import Normalizer
@@ -109,7 +110,9 @@ def has_summaries(profile: ReportProfile) -> bool:
     """Whether every column and every dataset of the Report carries a summary built
     for the exposure of its column."""
     return all(
-        dataset.table is not None and all(_current(column) for column in dataset.columns)
+        dataset.table is not None
+        and dataset.understand is not None
+        and all(_current(column) for column in dataset.columns)
         for dataset in profile.report.datasets
     )
 
@@ -158,4 +161,11 @@ def attach_summaries(
         dataset.table = table_summary(view.columns, summaries)
         dataset.relations = dataset_relations(dataset, profile.analyses)
         dataset.insights_summary = dataset_insights_summary(dataset, profile.analyses)
+        dataset.understand = build_understand(
+            dataset,
+            view,
+            profile.source,
+            len(profile.report.datasets),
+            profile.analyses,
+        )
     return profile

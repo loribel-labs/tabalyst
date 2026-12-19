@@ -3323,6 +3323,75 @@
       "title": "Complete[int]",
       "type": "object"
     },
+    "CompositionFamily": {
+      "additionalProperties": false,
+      "description": "One family of the classification with its share of the columns.",
+      "properties": {
+        "family": {
+          "title": "Family",
+          "type": "string"
+        },
+        "count": {
+          "title": "Count",
+          "type": "integer"
+        },
+        "share": {
+          "title": "Share",
+          "type": "number"
+        },
+        "types": {
+          "items": {
+            "$ref": "#/$defs/CompositionType"
+          },
+          "title": "Types",
+          "type": "array"
+        },
+        "column_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Column Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "family",
+        "count",
+        "share",
+        "types",
+        "column_ids"
+      ],
+      "title": "CompositionFamily",
+      "type": "object"
+    },
+    "CompositionType": {
+      "additionalProperties": false,
+      "description": "One classification type of a family, with its columns in position order.",
+      "properties": {
+        "type": {
+          "title": "Type",
+          "type": "string"
+        },
+        "count": {
+          "title": "Count",
+          "type": "integer"
+        },
+        "column_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Column Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "type",
+        "count",
+        "column_ids"
+      ],
+      "title": "CompositionType",
+      "type": "object"
+    },
     "ConflictValue": {
       "additionalProperties": false,
       "description": "One exact value of a measure two sources disagree on.",
@@ -4009,6 +4078,17 @@
             }
           ],
           "default": null
+        },
+        "understand": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DatasetUnderstand"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         }
       },
       "required": [
@@ -4364,6 +4444,41 @@
         "type_percents"
       ],
       "title": "DatasetSummary",
+      "type": "object"
+    },
+    "DatasetUnderstand": {
+      "additionalProperties": false,
+      "description": "What the Understand group of the report prints about one dataset.",
+      "properties": {
+        "rule_version": {
+          "title": "Rule Version",
+          "type": "integer"
+        },
+        "overview": {
+          "$ref": "#/$defs/UnderstandOverview"
+        },
+        "composition": {
+          "$ref": "#/$defs/UnderstandComposition"
+        },
+        "highlights": {
+          "$ref": "#/$defs/UnderstandHighlights"
+        },
+        "distributions": {
+          "$ref": "#/$defs/UnderstandDistributions"
+        },
+        "preview": {
+          "$ref": "#/$defs/UnderstandPreview"
+        }
+      },
+      "required": [
+        "rule_version",
+        "overview",
+        "composition",
+        "highlights",
+        "distributions",
+        "preview"
+      ],
+      "title": "DatasetUnderstand",
       "type": "object"
     },
     "DateCandidate": {
@@ -6340,6 +6455,182 @@
       "title": "DistinctLimited",
       "type": "object"
     },
+    "Distribution": {
+      "additionalProperties": false,
+      "description": "One key distribution, its bars grouped in the document (contract 6).",
+      "properties": {
+        "column_id": {
+          "title": "Column Id",
+          "type": "string"
+        },
+        "family": {
+          "title": "Family",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "categories",
+            "histogram",
+            "periods"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "total": {
+          "title": "Total",
+          "type": "integer"
+        },
+        "accuracy": {
+          "const": "exact",
+          "default": "exact",
+          "title": "Accuracy",
+          "type": "string"
+        },
+        "source": {
+          "enum": [
+            "scan",
+            "second_pass"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "period": {
+          "anyOf": [
+            {
+              "enum": [
+                "1y",
+                "5y"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Period"
+        },
+        "bars": {
+          "items": {
+            "$ref": "#/$defs/DistributionBar"
+          },
+          "title": "Bars",
+          "type": "array"
+        },
+        "other": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DistributionOther"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "column_id",
+        "family",
+        "kind",
+        "total",
+        "source"
+      ],
+      "title": "Distribution",
+      "type": "object"
+    },
+    "DistributionBar": {
+      "additionalProperties": false,
+      "description": "One bar: a value (``label``), a numeric bin (``start`` and ``end``) or a\nperiod of years (``label``, ``start`` and ``end`` the first and last year).\n``relative`` is ``count`` over the largest count of the item, for the height.",
+      "properties": {
+        "label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Label"
+        },
+        "start": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Start"
+        },
+        "end": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "End"
+        },
+        "count": {
+          "title": "Count",
+          "type": "integer"
+        },
+        "share": {
+          "title": "Share",
+          "type": "number"
+        },
+        "relative": {
+          "title": "Relative",
+          "type": "number"
+        }
+      },
+      "required": [
+        "count",
+        "share",
+        "relative"
+      ],
+      "title": "DistributionBar",
+      "type": "object"
+    },
+    "DistributionOther": {
+      "additionalProperties": false,
+      "description": "The values beyond the bars of a distribution of categories.",
+      "properties": {
+        "count": {
+          "title": "Count",
+          "type": "integer"
+        },
+        "share": {
+          "title": "Share",
+          "type": "number"
+        },
+        "values": {
+          "title": "Values",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "count",
+        "share",
+        "values"
+      ],
+      "title": "DistributionOther",
+      "type": "object"
+    },
     "DominantLength": {
       "additionalProperties": false,
       "description": "The length nearly every text of the column has.",
@@ -6521,54 +6812,6 @@
         "association"
       ],
       "title": "DriftValues",
-      "type": "object"
-    },
-    "DuplicateRecords": {
-      "additionalProperties": false,
-      "properties": {
-        "count": {
-          "discriminator": {
-            "mapping": {
-              "complete": "#/$defs/Complete_int_",
-              "disabled": "#/$defs/Disabled",
-              "failed": "#/$defs/Failed",
-              "limited": "#/$defs/Limited",
-              "not_applicable": "#/$defs/NotApplicable"
-            },
-            "propertyName": "status"
-          },
-          "oneOf": [
-            {
-              "$ref": "#/$defs/Complete_int_"
-            },
-            {
-              "$ref": "#/$defs/Limited"
-            },
-            {
-              "$ref": "#/$defs/NotApplicable"
-            },
-            {
-              "$ref": "#/$defs/Disabled"
-            },
-            {
-              "$ref": "#/$defs/Failed"
-            }
-          ],
-          "title": "Count"
-        },
-        "records": {
-          "items": {
-            "type": "integer"
-          },
-          "title": "Records",
-          "type": "array"
-        }
-      },
-      "required": [
-        "count",
-        "records"
-      ],
-      "title": "DuplicateRecords",
       "type": "object"
     },
     "DuplicateResult": {
@@ -8698,7 +8941,7 @@
           "$ref": "#/$defs/Normalization"
         },
         "technical_type": {
-          "$ref": "#/$defs/TechnicalType"
+          "$ref": "#/$defs/tabalyst__scanner__models__TechnicalType"
         },
         "detectors": {
           "items": {
@@ -9839,6 +10082,108 @@
         }
       },
       "title": "GroupedTemporalSettings",
+      "type": "object"
+    },
+    "Highlight": {
+      "additionalProperties": false,
+      "description": "One fact of the Data highlights, worded at render time from its code.",
+      "properties": {
+        "code": {
+          "enum": [
+            "record_identifier",
+            "temporal_coverage",
+            "category_concentration",
+            "equivalent_columns",
+            "determined_by",
+            "main_measure",
+            "measure",
+            "complete_columns",
+            "constant_columns",
+            "empty_columns"
+          ],
+          "title": "Code",
+          "type": "string"
+        },
+        "column_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Column Ids",
+          "type": "array"
+        },
+        "params": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "title": "Params",
+          "type": "object"
+        },
+        "accuracy": {
+          "default": "exact",
+          "enum": [
+            "exact",
+            "lower_bound"
+          ],
+          "title": "Accuracy",
+          "type": "string"
+        },
+        "target": {
+          "$ref": "#/$defs/HighlightTarget"
+        }
+      },
+      "required": [
+        "code",
+        "target"
+      ],
+      "title": "Highlight",
+      "type": "object"
+    },
+    "HighlightTarget": {
+      "additionalProperties": false,
+      "description": "Where a highlight proves itself: a section of the report or a column.",
+      "properties": {
+        "section": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Section"
+        },
+        "column_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Column Id"
+        }
+      },
+      "title": "HighlightTarget",
       "type": "object"
     },
     "IdentifierUniqueness": {
@@ -16204,7 +16549,7 @@
           "$ref": "#/$defs/RecordList"
         },
         "duplicates": {
-          "$ref": "#/$defs/DuplicateRecords"
+          "$ref": "#/$defs/tabalyst__scanner__models__DuplicateRecords"
         },
         "sample": {
           "anyOf": [
@@ -18572,6 +18917,42 @@
       "title": "SignalsView",
       "type": "object"
     },
+    "SkippedDistribution": {
+      "additionalProperties": false,
+      "description": "A candidate not drawn, with the reason, so that the choice can be audited.",
+      "properties": {
+        "kind": {
+          "enum": [
+            "categories",
+            "histogram",
+            "periods"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "column_id": {
+          "title": "Column Id",
+          "type": "string"
+        },
+        "reason": {
+          "enum": [
+            "no_histogram",
+            "unequal_bins",
+            "no_years",
+            "single_year"
+          ],
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "column_id",
+        "reason"
+      ],
+      "title": "SkippedDistribution",
+      "type": "object"
+    },
     "SourceInfo": {
       "additionalProperties": false,
       "properties": {
@@ -20543,60 +20924,36 @@
       "title": "TableSummary",
       "type": "object"
     },
-    "TechnicalType": {
+    "TechnicalCount": {
       "additionalProperties": false,
-      "description": "Port of the current type inference (design 9.7): ``confidence`` is the\naccepted share, ``null`` without values; ``outside_count`` is ``null`` for\n``mixed``.",
+      "description": "One technical type (``inferred_type``) with its share of the columns and the\nclassification types of its columns, the largest first.",
       "properties": {
         "type": {
-          "enum": [
-            "integer",
-            "number",
-            "date",
-            "boolean",
-            "text",
-            "mixed",
-            "empty"
-          ],
           "title": "Type",
           "type": "string"
         },
-        "confidence": {
-          "anyOf": [
-            {
-              "type": "number"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "title": "Confidence"
+        "count": {
+          "title": "Count",
+          "type": "integer"
         },
-        "counts": {
-          "additionalProperties": {
-            "type": "integer"
+        "share": {
+          "title": "Share",
+          "type": "number"
+        },
+        "types": {
+          "items": {
+            "$ref": "#/$defs/tabalyst__report_understand_models__TechnicalType"
           },
-          "title": "Counts",
-          "type": "object"
-        },
-        "outside_count": {
-          "anyOf": [
-            {
-              "type": "integer"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "title": "Outside Count"
+          "title": "Types",
+          "type": "array"
         }
       },
       "required": [
         "type",
-        "confidence",
-        "counts",
-        "outside_count"
+        "count",
+        "share"
       ],
-      "title": "TechnicalType",
+      "title": "TechnicalCount",
       "type": "object"
     },
     "TemporalKind": {
@@ -21053,6 +21410,191 @@
         }
       },
       "title": "TypeSettings",
+      "type": "object"
+    },
+    "UnderstandComposition": {
+      "additionalProperties": false,
+      "description": "The columns by family and type, the largest first (contract 4.2).",
+      "properties": {
+        "families": {
+          "items": {
+            "$ref": "#/$defs/CompositionFamily"
+          },
+          "title": "Families",
+          "type": "array"
+        },
+        "technical": {
+          "items": {
+            "$ref": "#/$defs/TechnicalCount"
+          },
+          "title": "Technical",
+          "type": "array"
+        }
+      },
+      "title": "UnderstandComposition",
+      "type": "object"
+    },
+    "UnderstandDistributions": {
+      "additionalProperties": false,
+      "description": "The Key distributions of a dataset, in the order printed (contract 6).",
+      "properties": {
+        "max_items": {
+          "title": "Max Items",
+          "type": "integer"
+        },
+        "shown_items": {
+          "title": "Shown Items",
+          "type": "integer"
+        },
+        "items": {
+          "items": {
+            "$ref": "#/$defs/Distribution"
+          },
+          "title": "Items",
+          "type": "array"
+        },
+        "skipped": {
+          "items": {
+            "$ref": "#/$defs/SkippedDistribution"
+          },
+          "title": "Skipped",
+          "type": "array"
+        }
+      },
+      "required": [
+        "max_items",
+        "shown_items"
+      ],
+      "title": "UnderstandDistributions",
+      "type": "object"
+    },
+    "UnderstandHighlights": {
+      "additionalProperties": false,
+      "description": "The Data highlights of a dataset: one of each code first, in the order of the\ncodes, then the further candidates of each code in turn (contract 5).",
+      "properties": {
+        "max_items": {
+          "title": "Max Items",
+          "type": "integer"
+        },
+        "shown_items": {
+          "title": "Shown Items",
+          "type": "integer"
+        },
+        "glance_items": {
+          "title": "Glance Items",
+          "type": "integer"
+        },
+        "items": {
+          "items": {
+            "$ref": "#/$defs/Highlight"
+          },
+          "title": "Items",
+          "type": "array"
+        },
+        "withheld": {
+          "items": {
+            "$ref": "#/$defs/WithheldHighlight"
+          },
+          "title": "Withheld",
+          "type": "array"
+        }
+      },
+      "required": [
+        "max_items",
+        "shown_items",
+        "glance_items"
+      ],
+      "title": "UnderstandHighlights",
+      "type": "object"
+    },
+    "UnderstandOverview": {
+      "additionalProperties": false,
+      "description": "The neutral figures of the Dataset overview (contract 4.1).",
+      "properties": {
+        "records": {
+          "title": "Records",
+          "type": "integer"
+        },
+        "columns": {
+          "title": "Columns",
+          "type": "integer"
+        },
+        "cells": {
+          "title": "Cells",
+          "type": "integer"
+        },
+        "present_cells": {
+          "title": "Present Cells",
+          "type": "integer"
+        },
+        "missing_cells": {
+          "title": "Missing Cells",
+          "type": "integer"
+        },
+        "completeness": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Completeness"
+        },
+        "size_bytes": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Size Bytes"
+        },
+        "duplicate_records": {
+          "$ref": "#/$defs/tabalyst__report_understand_models__DuplicateRecords"
+        },
+        "empty_records": {
+          "title": "Empty Records",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "records",
+        "columns",
+        "cells",
+        "present_cells",
+        "missing_cells",
+        "completeness",
+        "size_bytes",
+        "duplicate_records",
+        "empty_records"
+      ],
+      "title": "UnderstandOverview",
+      "type": "object"
+    },
+    "UnderstandPreview": {
+      "additionalProperties": false,
+      "description": "The rows the Data preview shows first (contract 4.3).",
+      "properties": {
+        "row_count": {
+          "title": "Row Count",
+          "type": "integer"
+        },
+        "records": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "Records",
+          "type": "array"
+        }
+      },
+      "required": [
+        "row_count"
+      ],
+      "title": "UnderstandPreview",
       "type": "object"
     },
     "UniquenessBlock": {
@@ -21868,6 +22410,49 @@
       "title": "WhitespaceKindCount",
       "type": "object"
     },
+    "WithheldHighlight": {
+      "additionalProperties": false,
+      "description": "A candidate left out, so that the choice can be audited.",
+      "properties": {
+        "code": {
+          "enum": [
+            "record_identifier",
+            "temporal_coverage",
+            "category_concentration",
+            "equivalent_columns",
+            "determined_by",
+            "main_measure",
+            "measure",
+            "complete_columns",
+            "constant_columns",
+            "empty_columns"
+          ],
+          "title": "Code",
+          "type": "string"
+        },
+        "reason": {
+          "enum": [
+            "exposure",
+            "cap"
+          ],
+          "title": "Reason",
+          "type": "string"
+        },
+        "column_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Column Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "code",
+        "reason"
+      ],
+      "title": "WithheldHighlight",
+      "type": "object"
+    },
     "YearCount": {
       "additionalProperties": false,
       "properties": {
@@ -22064,6 +22649,71 @@
       "title": "VariantGroup",
       "type": "object"
     },
+    "tabalyst__report_understand_models__DuplicateRecords": {
+      "additionalProperties": false,
+      "description": "The exact duplicate records beyond the first occurrence.\n\n``count`` is a lower bound when ``status`` is ``limited`` and null when the\ncheck was ``disabled``.",
+      "properties": {
+        "status": {
+          "enum": [
+            "complete",
+            "limited",
+            "disabled"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "count": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Count"
+        }
+      },
+      "required": [
+        "status",
+        "count"
+      ],
+      "title": "DuplicateRecords",
+      "type": "object"
+    },
+    "tabalyst__report_understand_models__TechnicalType": {
+      "additionalProperties": false,
+      "description": "One classification type among the columns of a technical type.",
+      "properties": {
+        "family": {
+          "title": "Family",
+          "type": "string"
+        },
+        "type": {
+          "title": "Type",
+          "type": "string"
+        },
+        "count": {
+          "title": "Count",
+          "type": "integer"
+        },
+        "column_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Column Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "family",
+        "type",
+        "count",
+        "column_ids"
+      ],
+      "title": "TechnicalType",
+      "type": "object"
+    },
     "tabalyst__scanner__config__ArraySettings": {
       "additionalProperties": false,
       "properties": {
@@ -22111,6 +22761,54 @@
         }
       },
       "title": "RowSampleSettings",
+      "type": "object"
+    },
+    "tabalyst__scanner__models__DuplicateRecords": {
+      "additionalProperties": false,
+      "properties": {
+        "count": {
+          "discriminator": {
+            "mapping": {
+              "complete": "#/$defs/Complete_int_",
+              "disabled": "#/$defs/Disabled",
+              "failed": "#/$defs/Failed",
+              "limited": "#/$defs/Limited",
+              "not_applicable": "#/$defs/NotApplicable"
+            },
+            "propertyName": "status"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/Complete_int_"
+            },
+            {
+              "$ref": "#/$defs/Limited"
+            },
+            {
+              "$ref": "#/$defs/NotApplicable"
+            },
+            {
+              "$ref": "#/$defs/Disabled"
+            },
+            {
+              "$ref": "#/$defs/Failed"
+            }
+          ],
+          "title": "Count"
+        },
+        "records": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "Records",
+          "type": "array"
+        }
+      },
+      "required": [
+        "count",
+        "records"
+      ],
+      "title": "DuplicateRecords",
       "type": "object"
     },
     "tabalyst__scanner__models__NormalizationStage": {
@@ -22211,6 +22909,62 @@
       "title": "NormalizationStage",
       "type": "object"
     },
+    "tabalyst__scanner__models__TechnicalType": {
+      "additionalProperties": false,
+      "description": "Port of the current type inference (design 9.7): ``confidence`` is the\naccepted share, ``null`` without values; ``outside_count`` is ``null`` for\n``mixed``.",
+      "properties": {
+        "type": {
+          "enum": [
+            "integer",
+            "number",
+            "date",
+            "boolean",
+            "text",
+            "mixed",
+            "empty"
+          ],
+          "title": "Type",
+          "type": "string"
+        },
+        "confidence": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Confidence"
+        },
+        "counts": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "title": "Counts",
+          "type": "object"
+        },
+        "outside_count": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Outside Count"
+        }
+      },
+      "required": [
+        "type",
+        "confidence",
+        "counts",
+        "outside_count"
+      ],
+      "title": "TechnicalType",
+      "type": "object"
+    },
     "tabalyst__scanner__models__Variant": {
       "additionalProperties": false,
       "description": "A raw string variant of a comparison key.",
@@ -22271,7 +23025,7 @@
     }
   },
   "additionalProperties": false,
-  "description": "Document tabalyst.report, format 0.2.0 revision 10: the Scan base at the same paths, plus the report block.",
+  "description": "Document tabalyst.report, format 0.2.0 revision 11: the Scan base at the same paths, plus the report block.",
   "properties": {
     "format": {
       "const": "tabalyst.report",
@@ -22286,7 +23040,7 @@
       "type": "string"
     },
     "format_revision": {
-      "const": 10
+      "const": 11
     },
     "engine": {
       "$ref": "#/$defs/EngineInfo"

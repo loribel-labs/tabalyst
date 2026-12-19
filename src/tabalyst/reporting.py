@@ -48,6 +48,7 @@ from tabalyst.report_labels import (
     DETAILS_STATES,
     DETAILS_TITLES,
     FAMILY_LABELS,
+    HIGHLIGHT_TITLES,
     INSIGHT_FAMILY_LABELS,
     INSIGHT_METRIC_LABELS,
     MODE_WORDS,
@@ -61,7 +62,9 @@ from tabalyst.report_labels import (
     TYPE_LABELS,
     format_insight_metric,
     format_number,
+    highlight_text,
 )
+from tabalyst.report_preview import percent_text
 from tabalyst.report_profile import build_views
 from tabalyst.report_relations import relations_presentation
 from tabalyst.report_sections import (
@@ -123,6 +126,17 @@ DISPLAY_LIMITS = {
 def format_seconds(seconds: float) -> str:
     """Display elapsed time with no more than two decimal places."""
     return f"{seconds:.2f}".rstrip("0").rstrip(".")
+
+
+def format_compact(number: int) -> str:
+    """A count in at most five characters for the navigation: ``999``, ``100.0K``, ``1.2M``.
+
+    The full figure stays in the section itself; only the side counters are shortened.
+    """
+    for limit, suffix in ((1_000_000_000, "B"), (1_000_000, "M"), (1_000, "K")):
+        if abs(number) >= limit:
+            return f"{number / limit:.1f}{suffix}"
+    return str(number)
 
 
 def format_size(size_bytes: int) -> str:
@@ -363,6 +377,12 @@ def _environment() -> Environment:
     environment.filters["number"] = format_number
     environment.filters["seconds"] = format_seconds
     environment.filters["size"] = format_size
+    environment.filters["compact"] = format_compact
+    # A share in [0, 1] as words ("97.8%") and as a CSS width ("97.8").
+    environment.filters["share"] = share_text
+    # A percentage already out of 100, with two fixed decimals.
+    environment.filters["pct"] = lambda value: "–" if value is None else percent_text(float(value))
+    environment.filters["width"] = lambda share: f"{100 * share:.2f}"
     environment.filters["breakable"] = breakable
     environment.filters["cell_text"] = cell_text
     return environment
@@ -516,6 +536,66 @@ def _insights_presentation(
     )
 
 
+# The reading order of the report (contract docs/dev/report/understand.md 3.1): the four
+# groups with the word of their eyebrows and the anchors of their sections, in order.
+READING_ORDER: tuple[tuple[str, tuple[str, ...]], ...] = (
+    ("Understand", ("overview", "highlights", "distributions", "summary", "sample")),
+    ("Quality", ("quality", "column-quality", "observations")),
+    (
+        "Analysis",
+        (
+            "columns",
+            "structure",
+            "transformations",
+            "numeric",
+            "dates",
+            "strings",
+            "detectors",
+            "patterns",
+            "relationships",
+            "insights",
+        ),
+    ),
+    ("Reference", ("second-pass", "limits", "settings")),
+)
+
+
+# The names of the sections a highlight links to.
+SECTION_TITLES = {"relationships": "Relationships", "summary": "Column overview"}
+
+
+# The reading order of a column page (contract understand.md 3.4): what the column
+# holds first, then its quality, then the technical reference.
+COLUMN_READING_ORDER: tuple[tuple[str, tuple[str, ...]], ...] = (
+    ("Understand", ("summary", "values", "shape", "formats", "sample")),
+    ("Quality", ("findings", "cleaning")),
+    ("Reference", ("limits", "scan-evidence")),
+)
+
+
+def share_text(share: float) -> str:
+    """A share of the Understand group as a percentage with two decimals, so that the
+    figures of a list align (``65.10%``); a positive share below 0.01% is never 0."""
+    percent = 100 * share
+    if 0 < percent < 0.01:
+        return "<0.01%"
+    return f"{percent:.2f}%"
+
+
+def section_numbers(
+    shown: set[str],
+    order: tuple[tuple[str, tuple[str, ...]], ...] = READING_ORDER,
+) -> dict[str, tuple[str, str]]:
+    """The group word and the two-digit place of every section ``shown``, counted among
+    the sections of its group that the page shows, so that no number is skipped."""
+    numbers: dict[str, tuple[str, str]] = {}
+    for word, anchors in order:
+        present = [anchor for anchor in anchors if anchor in shown]
+        for place, anchor in enumerate(present, start=1):
+            numbers[anchor] = (word, f"{place:02d}")
+    return numbers
+
+
 def _page_view(
     dataset: DatasetView,
     prefix: str,
@@ -534,7 +614,7 @@ def _page_view(
         sections.add("patterns")
     if any(column.date_profile for column in dataset.columns):
         sections.add("dates")
-    return {
+    view = {
         "ds": dataset,
         "table": column_table(dataset),
         "finding_details": {
@@ -568,6 +648,8 @@ def _page_view(
         ],
         # The limits section is shown only when something was limited.
         "has_limits": dataset.limits.present,
+        # The name of a column by its id, for the lists that hold ids (composition).
+        "column_names": {column.id: column.name or "(unnamed)" for column in dataset.columns},
         "uniqueness_settings": uniqueness_settings(dataset.columns),
         "pattern_columns": pattern_columns,
         "pattern_rows": pattern_rows,
@@ -580,6 +662,27 @@ def _page_view(
             default=0,
         ),
     }
+    optional = {
+        "highlights": bool(dataset.understand and dataset.understand.highlights.items),
+        "distributions": bool(
+            dataset.understand and dataset.understand.distributions.items
+        ),
+        "structure": dataset.structure is not None,
+        "numeric": bool(view["numeric_columns"]),
+        "dates": bool(view["date_columns"]),
+        "strings": bool(view["string_columns"]),
+        "detectors": bool(view["detector_rows"]),
+        "patterns": bool(pattern_columns),
+        "relationships": bool(view["rel"].available),  # type: ignore[attr-defined]
+        "insights": bool(view["insights"].available),  # type: ignore[attr-defined]
+        "second-pass": dataset.second_pass.available,
+        "limits": dataset.limits.present,
+    }
+    every = {anchor for _, anchors in READING_ORDER for anchor in anchors}
+    view["numbers"] = section_numbers(
+        {anchor for anchor in every if optional.get(anchor, True)}
+    )
+    return view
 
 
 def render_report(
@@ -636,6 +739,9 @@ def render_report(
         family_colors=family_colors,
         family_labels=FAMILY_LABELS,
         **_labels(),
+        highlight_titles=HIGHLIGHT_TITLES,
+        highlight_text=highlight_text,
+        section_titles=SECTION_TITLES,
         theme_css=resources.joinpath("static/theme.css").read_text(encoding="utf-8"),
         report_js=resources.joinpath("static/report.js").read_text(encoding="utf-8"),
         column_links=links,
@@ -658,11 +764,24 @@ def render_column_report(
     template = _environment().from_string(
         resources.joinpath("templates/column.html").read_text(encoding="utf-8")
     )
+    page = column_page(column, previous, following)
+    every = {anchor for _, anchors in COLUMN_READING_ORDER for anchor in anchors}
+    absent = {"shape"} if page.shape is None else set()
+    if not dataset.rows.rows:
+        absent.add("sample")
+    ids = [item.id for item in profile.report.datasets]
+    prefix = f"d{ids.index(dataset.id) + 1}-" if len(ids) > 1 and dataset.id in ids else ""
     rendered = template.render(
         report=profile,
         ds=dataset,
         column=column,
-        page=column_page(column, previous, following),
+        page=page,
+        numbers=section_numbers(every - absent, COLUMN_READING_ORDER),
+        # The rows of this column in the report: its Column overview and Column quality.
+        report_rows={
+            "summary": f"{report_href}#{prefix}sum-{column.id}",
+            "quality": f"{report_href}#{prefix}q-{column.id}",
+        },
         report_href=report_href,
         charts=charts or [],
         tabalyst_version=get_version(),

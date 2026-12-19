@@ -74,34 +74,41 @@ your data: share them accordingly.
 
 ## 4. Read what Tabalyst found
 
-The report is organized in numbered sections, listed in the bar at the top:
-**Overview**, **Summary**, **Observations**, **Columns**, **Transformations**,
-**Dates**, **Strings**, **Detectors**, **Patterns**, **Insights**, **Second pass**,
-**Data sample** and **Analysis settings**. A section appears only when the data
-has something to show: a file with a numeric column also gets **Numeric**, and a
-**Limits** section appears when the scan stopped a measure at a limit.
+The report reads in four groups, listed in the navigation, each of which folds:
+**Understand your data** (Dataset overview, Dataset composition, Column overview,
+Data preview), **Data quality** (Quality overview, Column quality, Observations), **Detailed
+analysis** (Columns, Transformations, Dates, Strings, Detectors, Patterns,
+Insights...) and **Technical reference** (Second pass, Limits, Analysis
+settings). A section appears only when the data has something to show: a file
+with a numeric column also gets **Numeric**, and a **Limits** section appears
+when the scan stopped a measure at a limit.
 
-### Overview
+### Understand your data
 
-The **Overview** section sums up the file: 5 rows, 6 columns, 2 missing cells
-(6.67 %) and 1 duplicate row. Under it:
+The **Dataset overview** sums up the file: 5 rows, 6 columns, 2 missing cells
+(6.67 %) and 1 duplicate row. **Dataset composition** counts the columns by family
+and type, and **Data preview** shows the first rows.
+
+### Data quality
+
+The **Quality overview** says what needs attention:
 
 - **Finding types** has two figures: no Error type and **1 Issue type** in 1 column, with the most
   affected column under them (`amount`, one finding).
 - **Errors and Issues** lists the kinds of finding. Here there is one Issue:
   **Mixed types** (1 value outside the closest type, in `amount`). The
-  [catalogue of kinds](../report/read-report.md#kinds-of-finding-in-the-overview)
+  [catalogue of kinds](../report/read-report.md#kinds-of-finding-in-the-quality-overview)
   lists the others.
-- **Column types** counts the columns by family and type.
 
 An **Error** is a value that a rule proves invalid, such as a date that does not
 exist. An **Issue** is an ambiguity or a deviation worth a look. Nothing here is an
 Error: no rule proves a value invalid in this file.
 
-### Summary
+### Column overview and Column quality
 
-The **Summary** table has one row per column, with its type, a sentence about its
-values, the missing share and its **Errors** and **Issues**. In `orders.csv`:
+**Column overview** has one row per column, with its type and a sentence about its
+values; **Column quality** gives the missing share and the **Errors** and
+**Issues** of the columns that have one. Together, in `orders.csv`:
 
 | Column | Type | What the row says |
 | --- | --- | --- |

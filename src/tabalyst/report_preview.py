@@ -88,19 +88,19 @@ class FindingPreview(ResultModel):
 
 
 def percent_text(percent: float) -> str:
-    """A percentage with at most two decimals; a positive one below 0.01 is never
-    written 0.
+    """A percentage with two fixed decimals (Gregory, 2026-12-18: 65.10%); a positive
+    one below 0.01 is never written 0.
 
     >>> percent_text(0.004)
     '<0.01%'
     >>> percent_text(12.5)
-    '12.5%'
+    '12.50%'
     """
     if percent <= 0:
-        return "0%"
+        return "0.00%"
     if percent < 0.01:
         return "<0.01%"
-    return f"{percent:.2f}".rstrip("0").rstrip(".") + "%"
+    return f"{percent:.2f}%"
 
 
 def _evidence_values(column: ColumnView, finding: Finding) -> list[str] | None:

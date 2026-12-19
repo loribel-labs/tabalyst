@@ -22,7 +22,7 @@ documents reads the profile too: see [Reading the base](#reading-the-base).
 
 The format is **experimental**: it can change incompatibly between releases.
 Always check `format_version` and `format_revision` first. This page describes
-format `0.2.0`, revision `10`.
+format `0.2.0`, revision `11`.
 
 ## Example
 
@@ -32,7 +32,7 @@ A shortened profile for a five-row `orders.csv`:
 {
   "format": "tabalyst.report",
   "format_version": "0.2.0",
-  "format_revision": 10,
+  "format_revision": 11,
   "engine": { "...": "versions of the engine and the detectors" },
   "status": "complete",
   "run": { "...": "start, duration and timings of the scan" },
@@ -121,7 +121,8 @@ A shortened profile for a five-row `orders.csv`:
         ],
         "structure": null,
         "relations": { "...": "deduced relationships" },
-        "insights_summary": { "...": "ranked insights summary" }
+        "insights_summary": { "...": "ranked insights summary" },
+        "understand": { "...": "figures of the Understand your data group" }
       }
     ]
   }
@@ -260,9 +261,10 @@ built by the commands have no `$` dataset for the rest of the document. See the
 | `date_summary` | object or `null` | Dataset-level date counts, when at least one column contains date values |
 | `columns` | array | One profile per column, in file order for CSV and in order of discovery for JSON |
 | `structure` | object or `null` | Paths of a JSON dataset, containers included (see below); `null` for CSV files |
-| `table` | object | What the Summary table and the overview cards print for the dataset: `error_count`, `issue_count`, `observation_count` (columns by flag), `signals` (one entry per finding code and unit, with the columns behind its total) and `quality` (columns with Errors, with Issues only and with no finding) |
+| `table` | object | What the Column overview and Column quality tables and the quality overview cards print for the dataset: `error_count`, `issue_count`, `observation_count` (columns by flag), `signals` (one entry per finding code and unit, with the columns behind its total) and `quality` (columns with Errors, with Issues only and with no finding) |
 | `relations` | object or `null` | Pre-computed mathematical deductions and contingency tables built from `analyses.deep` and column exposure settings (see [`relations`](#relations)); `null` only in profiles from revision `7` or earlier |
 | `insights_summary` | object or `null` | Pre-computed salience scores, ranking, and featured card selection built from `analyses.deep` and column exposure settings (see [`insights_summary`](#insights_summary)); `null` only in profiles from revision `8` or earlier |
+| `understand` | object or `null` | What the Understand your data group prints: the dataset overview figures, the columns by family and type, the rows of the data preview (see [`understand`](#understand)); `null` only in profiles from revision `10` or earlier |
 
 In a JSON dataset, a column is a field that holds strings, numbers, booleans
 or nulls, named by its path: `email`, `address.city`, `orders[].total`.
@@ -312,7 +314,7 @@ Each column profile always contains:
 | `normalization` | Values changed by each normalization stage and the variant groups (see below); missing cells are not counted |
 | `distinct_count` | Number of distinct values after normalization, even for a masked column; `null` when a scan limit stopped the count |
 | `classification` | The family and type of the column, with `basis`, `state`, `traits`, `evidence`, `alternatives` and `rule_version`. It is the `classification` of the scan field (see [Classification](../scan/format.md#classification)), refined by the second pass when it supplies a fact the scan lacked: an `identifier/id` whose distinct count the scan could not complete becomes `identifier/unique_id` when an exact distinct count of the second pass proves it, the count after normalization first (see [Exact distinct count](../scan/deep.md#exact-distinct-count)). A report without a usable second pass carries the classification of the scan |
-| `summary` | What the Summary table and the previews say about the column, built with the report and holding codes and numbers, never a sentence: `findings` (`missing`, `errors` and `issues`, each finding with its code, class, count, unit, population, share, accuracy and examples already through the exposure, and each list with its evaluation state and the checks behind it), `overview` (the profile and the facts of its sentence), `details` (representative values and measures), `values` (the inline examples and the value occurrences, complete or sampled, see `selection`), `finding_details` (the evidence behind the Issues of the Findings table: `variants`, the groups of spelling variants, `dates`, the pairs of formats that fit the same ambiguous values with the unambiguous values per day-month order and the formats read without doubt, and `patterns`, the dominant pattern and the minority ones with examples taken from a sample (absent for a masked or hidden column, which has no pattern), `lengths`, the dominant length and the other lengths of the column with their counts and example texts of each length, read from the scan's cases (the texts are masked or withheld by the exposure; the lengths and counts are not; `complete` says the examples are every distinct text of the length), `whitespace`, the cells each whitespace stage changed, the exact cells of each kind (`kinds`: `leading`, `trailing`, `repeated`, with `occurrences` and `complete`) and example texts of each kind from the scan's cases (the value keeps its whitespace), and `types`, the composition of a mixed column by technical type with the type it comes closest to (codes and counts, no value); a member is absent when the column has no observation of its rule), `flags` and, for an identifier column only, `identifier_uniqueness` (`null` for any other column): whether the ID is unique across all rows and after row deduplication, with the repetitions that exact copies of whole rows explain and those that remain between distinct records (among the rows that have an ID when some records lack one), a non-binding `near_unique` reading of the remaining ones (never a guarantee), the evidence behind each figure and the proofs refused. It holds codes and exact integers, never a sentence or an ID value, and does not change the classification or `identifier.repetition` (see [revision 5](profile-changelog.md#version-020-revision-5)). The words are written when the report is rendered |
+| `summary` | What the Column overview and Column quality tables and the previews say about the column, built with the report and holding codes and numbers, never a sentence: `findings` (`missing`, `errors` and `issues`, each finding with its code, class, count, unit, population, share, accuracy and examples already through the exposure, and each list with its evaluation state and the checks behind it), `overview` (the profile and the facts of its sentence), `details` (representative values and measures), `values` (the inline examples and the value occurrences, complete or sampled, see `selection`), `finding_details` (the evidence behind the Issues of the Findings table: `variants`, the groups of spelling variants, `dates`, the pairs of formats that fit the same ambiguous values with the unambiguous values per day-month order and the formats read without doubt, and `patterns`, the dominant pattern and the minority ones with examples taken from a sample (absent for a masked or hidden column, which has no pattern), `lengths`, the dominant length and the other lengths of the column with their counts and example texts of each length, read from the scan's cases (the texts are masked or withheld by the exposure; the lengths and counts are not; `complete` says the examples are every distinct text of the length), `whitespace`, the cells each whitespace stage changed, the exact cells of each kind (`kinds`: `leading`, `trailing`, `repeated`, with `occurrences` and `complete`) and example texts of each kind from the scan's cases (the value keeps its whitespace), and `types`, the composition of a mixed column by technical type with the type it comes closest to (codes and counts, no value); a member is absent when the column has no observation of its rule), `flags` and, for an identifier column only, `identifier_uniqueness` (`null` for any other column): whether the ID is unique across all rows and after row deduplication, with the repetitions that exact copies of whole rows explain and those that remain between distinct records (among the rows that have an ID when some records lack one), a non-binding `near_unique` reading of the remaining ones (never a guarantee), the evidence behind each figure and the proofs refused. It holds codes and exact integers, never a sentence or an ID value, and does not change the classification or `identifier.repetition` (see [revision 5](profile-changelog.md#version-020-revision-5)). The words are written when the report is rendered |
 | `exposure` | `mask`, `hide` or `show` for a sensitive column, the way its values appear in `summary` and the rows of the data sample; `null` otherwise |
 | `detectors` | The detectors that recognized values of the column, in scan order (see below); empty when none did |
 
@@ -582,6 +584,125 @@ never emit raw values or digests and set `withheld_exposure: true` (counted in
 `summary.withheld_count`); `sensitive_forms` (`forms`) is omitted and counted
 in `withheld_count` when `exposure` is `hide`, and `missing` items omit
 withheld members.
+
+## `understand`
+
+The figures of the first group of the report, Understand your data, computed
+once for each dataset. It holds codes, counts, shares and column ids, never a
+sentence: the page prints it as it is.
+
+```json
+{
+  "rule_version": 1,
+  "overview": {
+    "records": 100000,
+    "columns": 34,
+    "cells": 3400000,
+    "present_cells": 2977831,
+    "missing_cells": 422169,
+    "completeness": 0.8758,
+    "size_bytes": 26315510,
+    "duplicate_records": { "status": "complete", "count": 8 },
+    "empty_records": 0
+  },
+  "composition": {
+    "families": [
+      {
+        "family": "numeric",
+        "count": 4,
+        "share": 0.1176,
+        "types": [
+          {
+            "type": "integer",
+            "count": 2,
+            "column_ids": ["column_3", "column_8"]
+          }
+        ],
+        "column_ids": ["column_3", "column_8"]
+      }
+    ],
+    "technical": [
+      { "type": "text", "count": 24, "share": 0.7059 }
+    ]
+  },
+  "highlights": {
+    "max_items": 16,
+    "shown_items": 8,
+    "glance_items": 6,
+    "items": [
+      {
+        "code": "record_identifier",
+        "column_ids": ["column_1"],
+        "params": {
+          "interpretation": "unique_after_row_deduplication"
+        },
+        "accuracy": "exact",
+        "target": { "section": null, "column_id": "column_1" }
+      }
+    ],
+    "withheld": []
+  },
+  "distributions": {
+    "max_items": 12,
+    "shown_items": 6,
+    "items": [
+      {
+        "column_id": "column_22",
+        "family": "temporal",
+        "kind": "periods",
+        "total": 90138,
+        "accuracy": "exact",
+        "source": "scan",
+        "period": "1y",
+        "bars": [
+          {
+            "label": "2016",
+            "start": 2016,
+            "end": 2016,
+            "count": 1923,
+            "share": 0.021334,
+            "relative": 0.1403
+          }
+        ],
+        "other": null
+      }
+    ],
+    "skipped": []
+  },
+  "preview": { "row_count": 5, "records": [1, 2, 3, 4, 5] }
+}
+```
+
+| Field | Content |
+| --- | --- |
+| `rule_version` | Version of the rules that build this block |
+| `overview.records`, `overview.columns` | Records and columns of the dataset |
+| `overview.cells` | Every cell position analyzed: records times columns for a table; for JSON, field occurrences plus absent positions under parent objects |
+| `overview.present_cells`, `overview.missing_cells` | Cells with a value and cells without one |
+| `overview.completeness` | Share of present cells, in `[0, 1]` with four decimals; `null` when the dataset has no cell |
+| `overview.size_bytes` | Size of the source file when the dataset is the whole file (CSV, JSON Lines); `null` for a collection of a JSON file or a sheet of a workbook |
+| `overview.duplicate_records` | Exact duplicate records beyond the first occurrence: `status` is `complete`, `limited` (`count` is a lower bound) or `disabled` (`count` is `null`) |
+| `overview.empty_records` | Records with no value in any column |
+| `composition.families` | One entry per classification family, the largest first: `count` and `share` of the columns, its `types` (each with its count and columns) and its `column_ids` in file order |
+| `composition.technical` | One entry per technical type (`inferred_type`), the largest first, with its count and share of the columns, and its `types`: the classification types of its columns (`family`, `type`, `count`, `column_ids`), the largest first |
+| `highlights.items` | The Data highlights, at most `max_items`, of which the page shows the first `shown_items` (and the Dataset overview the first `glance_items` as Key facts): one of each code first, in the order of the codes (below), then the further candidates of each code in turn (`measure` for a numeric column of a measure type other than the main one): `column_ids` the columns it names, `params` its figures and values, `accuracy` (`exact` or `lower_bound`), `target` the column (`column_id`) or the section (`section`) that shows it in full |
+| `highlights.withheld` | Candidates left out, with `reason`: `exposure` (a masked or hidden column) or `cap` (past `max_items`) |
+| `distributions.items` | The Key distributions, at most `max_items`, of which the page shows the first `shown_items`: up to two `categories` (the five most frequent values and `other`), one `histogram` of the main measure (at most 12 ranges, from the second pass) and one `periods` of the main date column (by year, or by five years beyond 30 years), then the other categories, numeric and date columns in turn. `family` is the classification family of the column. Each bar has its `count`, its `share` of `total` (6 decimals) and its height `relative` to the largest bar |
+| `distributions.skipped` | Candidates not drawn, with `reason`: `no_histogram`, `unequal_bins`, `no_years` or `single_year` |
+| `preview.row_count` | Rows the Data preview shows first |
+| `preview.records` | Record numbers of those rows |
+
+Shares are rounded to four decimals. A family or a type with no column is left
+out.
+
+The codes of `highlights`, in their order: `record_identifier` (a column that
+identifies each record), `temporal_coverage` (the span of the main date column:
+`minimum`, `maximum`, `years`, `days`), `category_concentration` (two values that
+make up at least half of a category: `values`, `share`), `equivalent_columns`
+(`cardinality`), `determined_by` (a column that fixes another one, or its
+`feature`, on every record: `rows_examined`), `main_measure` (`minimum`, `median`,
+`maximum`), `complete_columns`, `constant_columns` and `empty_columns` (`count`,
+`of`). A column whose exposure is `hide` never gives a value.
 
 ## Large integers
 

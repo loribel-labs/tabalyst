@@ -10,7 +10,7 @@ contract with two fields:
 {
   "format": "tabalyst.report",
   "format_version": "0.2.0",
-  "format_revision": 10
+  "format_revision": 11
 }
 ```
 
@@ -328,3 +328,29 @@ default, so `tabalyst report` without `--deep` keeps its existing plan.
   keeps such a column an ID.
 - The classification carries the trait `fixed_length` of the
   [Scan](../scan/format-changelog.md) (`rule_version` 5002).
+
+## Version 0.2.0, revision 11
+
+Each dataset gets an `understand` member: what the first group of the report,
+Understand your data, prints (see [`understand`](json-profile.md#understand)).
+
+- `overview`: records, columns, cells, present and missing cells, completeness,
+  file size when the dataset is the whole file, exact duplicate records and
+  empty records.
+- `composition`: the columns by classification family, each with its types and
+  columns, and by technical type, the largest first, with their shares.
+- `highlights`: the Data highlights, at most sixteen facts (the page shows
+  eight first), one of each code in a fixed order, then further ones in turn, each with its columns, figures, accuracy and the place that shows it,
+  and the candidates left out (`withheld`).
+- `distributions`: the Key distributions, at most twelve charts (the page shows six
+  first): categories, the main measure and the main date column, then other
+  categories, numeric and date columns in turn, each with its classification
+  `family`, their bars grouped in the profile, and the candidates not drawn (`skipped`).
+- `preview`: the records the Data preview shows first.
+- Shares written in the profile's sentences (`summary.overview`) use two fixed
+  decimals (`50.00%`, `more than 99.99%`), like every percentage of the report.
+
+The report reads these figures from the profile instead of computing them when
+it renders the page. A profile from revision 10 or earlier has no
+`understand` member.
+

@@ -22,25 +22,33 @@ async function resetTable(page, table) {
   if (await button.isVisible()) await button.click();
 }
 
-const HEADERS = ['Column', 'Type family', 'Type', 'Overview', 'Missing', 'Errors', 'Issues', 'Details'];
-const COL = { family: 1, type: 2, missing: 4, errors: 5, issues: 6, details: 7 };
+const HEADERS = ['Column', 'Type family', 'Type', 'Overview', 'Details'];
+const COL = { family: 1, type: 2, details: 4 };
+const Q_HEADERS = ['Column', 'Missing', 'Errors', 'Issues'];
+const QCOL = { missing: 1, errors: 2, issues: 3 };
 
-// The Summary table against the JSON: the cells the page prints are the
-// document's classification and Missing figure, and the filters work on codes.
+// The Column overview and Column quality tables against the JSON: the cells the page
+// prints are the document's classification and Missing figure, and the filters work on codes.
 async function tableChecks(page, profile, observedFields, label) {
   const headers = await page.locator('#summary-table thead th .ht').evaluateAll(els => els.map(el => el.textContent.trim()));
   assert.deepEqual(headers, HEADERS, label);
+  const qHeaders = await page.locator('#quality-table thead th .ht').evaluateAll(els => els.map(el => el.textContent.trim()));
+  assert.deepEqual(qHeaders, Q_HEADERS, label);
+  const quality = await page.locator('#quality-table tbody tr').evaluateAll(trs => Object.fromEntries(trs.map(tr => [tr.dataset.field, {
+    missing: tr.cells[1].dataset.v,
+    errors: tr.cells[2].dataset.v,
+    issues: tr.cells[3].dataset.v,
+  }])));
   const rows = await page.locator('#summary-table tbody tr').evaluateAll(trs => trs.map(tr => ({
     ds: tr.dataset.ds,
     field: tr.dataset.field,
     name: tr.cells[0].dataset.v,
     family: tr.cells[1].dataset.v,
     type: tr.cells[2].dataset.v,
-    missing: tr.cells[4].dataset.v,
-    errors: tr.cells[5].dataset.v,
-    issues: tr.cells[6].dataset.v,
   })));
+  rows.forEach(row => Object.assign(row, quality[row.field]));
   assert.equal(rows.length, profile.columns.length, label);
+  assert.equal(Object.keys(quality).length, profile.columns.length, label + ': Column quality has every column');
   profile.columns.forEach(column => {
     const row = rows.find(item => item.field === column.id);
     assert.ok(row, label + ' ' + column.id);
@@ -51,34 +59,37 @@ async function tableChecks(page, profile, observedFields, label) {
   });
   assert.equal(new Set(rows.map(row => row.ds + '/' + row.field)).size, rows.length, label);
 
-  // The segment reads the Errors and the Issues the table prints.
+  // Column quality opens on the columns with an Error or an Issue; All shows every column.
   const found = rows.filter(row => row.errors === 'detected' || row.issues === 'detected');
   assert.equal(
-    await page.locator('[data-seg="summary-table"] [data-mode="issue"] .c').innerText(),
+    await page.locator('[data-seg="quality-table"] [data-mode="issue"] .c').innerText(),
     String(found.length),
     label,
   );
+  assert.equal(await page.locator('[data-seg="quality-table"] [data-mode="issue"]').getAttribute('aria-pressed'), 'true', label + ': opens on Quality issues');
+  assert.deepEqual(await visibleRows(page, 'quality-table'), found.map(row => row.name), label + ': only the columns with a finding at first');
   assert.equal(
-    await page.locator('[data-seg="summary-table"] [data-mode="obs"] .c').innerText(),
+    await page.locator('[data-seg="quality-table"] [data-mode="obs"] .c').innerText(),
     String(profile.columns.filter(column => observedFields.has(column.id)).length),
     label,
   );
-  await page.locator('[data-seg="summary-table"] [data-mode="issue"]').click();
-  assert.deepEqual(await visibleRows(page, 'summary-table'), found.map(row => row.name), label);
-  await page.locator('[data-seg="summary-table"] [data-mode="all"]').click();
-  await resetTable(page, 'summary-table');
+  await page.locator('[data-seg="quality-table"] [data-mode="all"]').click();
+  assert.equal((await visibleRows(page, 'quality-table')).length, rows.length, label + ': All shows every column');
+  await resetTable(page, 'quality-table');
+  assert.deepEqual(await visibleRows(page, 'quality-table'), found.map(row => row.name), label + ': Reset comes back to Quality issues');
 
   // The "With errors" segment keeps the columns whose Errors list holds a finding.
   const withErrors = rows.filter(row => row.errors === 'detected');
-  const errorSegment = page.locator('[data-seg="summary-table"] [data-mode="error"]');
+  const errorSegment = page.locator('[data-seg="quality-table"] [data-mode="error"]');
   if (withErrors.length) assert.equal(await errorSegment.count(), 1, label + ': the segment exists');
   if (await errorSegment.count()) {
     assert.equal(await errorSegment.locator('.c').innerText(), String(withErrors.length), label + ': With errors count');
     await errorSegment.click();
-    assert.deepEqual(await visibleRows(page, 'summary-table'), withErrors.map(row => row.name), label + ': With errors rows');
-    await page.locator('[data-seg="summary-table"] [data-mode="all"]').click();
-    await resetTable(page, 'summary-table');
+    assert.deepEqual(await visibleRows(page, 'quality-table'), withErrors.map(row => row.name), label + ': With errors rows');
+    await resetTable(page, 'quality-table');
   }
+  // The Column overview has no finding at all.
+  assert.equal(await page.locator('#summary-table .c-fl').count(), 0, label + ': no finding in Column overview');
 
   // Family and Type filter independently, on codes: a family keeps its own types.
   const family = rows[0].family;
@@ -114,18 +125,18 @@ async function tableChecks(page, profile, observedFields, label) {
     label,
   );
   await resetTable(page, 'summary-table');
-  const errorSort = page.locator('#summary-table thead th').nth(COL.errors).locator('.hb-s');
+  const errorSort = page.locator('#quality-table thead th').nth(QCOL.errors).locator('.hb-s');
   await errorSort.click();
   await errorSort.click();
-  const orders = await page.locator('#summary-table tbody tr').evaluateAll(trs => trs.map(tr => Number(tr.cells[5].dataset.s)));
+  const orders = await page.locator('#quality-table tbody tr').evaluateAll(trs => trs.map(tr => Number(tr.cells[2].dataset.s)));
   assert.deepEqual(orders, [...orders].sort((a, b) => b - a), label);
-  await resetTable(page, 'summary-table');
+  await resetTable(page, 'quality-table');
 
   // The states are words. Only a not applicable Errors cell is a dash, and says
   // its word to a screen reader.
-  const errors = await page.locator('#summary-table tbody tr td:nth-child(6)').evaluateAll(tds => tds.map(td => [td.dataset.v, td.textContent.trim()]));
+  const errors = await page.locator('#quality-table tbody tr td:nth-child(3)').evaluateAll(tds => tds.map(td => [td.dataset.v, td.textContent.trim()]));
   assert.ok(errors.every(([state, text]) => text.length > 1 && (state === 'not_applicable') === text.startsWith('-')), label);
-  const issues = await page.locator('#summary-table tbody tr td:nth-child(7)').allInnerTexts();
+  const issues = await page.locator('#quality-table tbody tr td:nth-child(4)').allInnerTexts();
   assert.ok(issues.every(text => text.trim().length > 1 && !text.trim().startsWith('-')), label);
 
   // The Column cell links to the page of its column when --details wrote them, on every row or
@@ -145,14 +156,33 @@ async function tableChecks(page, profile, observedFields, label) {
     await page.mouse.move(0, 0);
   }
 
-  // The dashboard card: families with their types, then the technical types.
-  const card = page.locator('.rcard:has(.rcard-title:text-is("Column types"))');
-  assert.equal(
-    await card.locator('.legend.fam li').count(),
-    Object.keys(profile.summary.type_family_counts).length + Object.keys(profile.summary.type_counts).length,
-    label,
-  );
-  assert.equal(await card.locator('.rcard-sub').count(), 2, label + ': each list says what it counts');
+  // Data highlights: one card per item of the profile, each inside the section.
+  const highlights = profile.understand.highlights.items;
+  assert.equal(await page.locator('#highlights .hl').count(), highlights.length, label + ': one card per highlight');
+  if (highlights.length) {
+    const inside = await page.evaluate(() => {
+      const box = document.querySelector('#highlights .hl-grid').getBoundingClientRect();
+      return [...document.querySelectorAll('#highlights .hl')].every(card => card.getBoundingClientRect().right <= box.right + 1);
+    });
+    assert.ok(inside, label + ': highlight cards stay inside the section');
+  }
+  // Key distributions: one chart per item of the profile, one bar per bar of the profile.
+  const distributions = profile.understand.distributions.items;
+  assert.equal(await page.locator('#distributions .kd').count(), distributions.length, label + ': one chart per distribution');
+  for (const [index, item] of distributions.entries()) {
+    const chart = page.locator('#distributions .kd').nth(index);
+    const drawn = item.kind === 'categories' ? chart.locator('.kd-rows li:not(.kd-o)') : chart.locator('.kd-cols span');
+    assert.equal(await drawn.count(), item.bars.length, label + ': bars of ' + item.column_id);
+  }
+  // Dataset composition: the families with their types and columns, then the technical types.
+  const card = page.locator('#composition');
+  assert.equal(await card.locator('.comp-fam .ctypes > li').count(), profile.understand.composition.families.length, label);
+  assert.equal(await card.locator('.comp-tech .ctypes > li').count(), profile.understand.composition.technical.length, label);
+  const famItem = card.locator('.comp-fam .ctypes > li details').first();
+  await famItem.locator('summary').click();
+  assert.ok(await famItem.locator('.cf-cols a[href*="sum-"]').first().isVisible(), label + ': an open family lists its columns');
+  await famItem.locator('summary').click();
+  assert.equal(await card.locator('.rcard-sub').count(), 3, label + ': each card says what it counts');
 }
 
 // The detail of a Findings row (R12): reachable by keyboard focus, printed from the stored member,
@@ -232,7 +262,7 @@ async function findingDetailChecks(page, profile, label, width) {
 // The previews of the Errors and the Issues (R9b): reachable by keyboard and touch, never by
 // hover or colour alone, readable in both themes, and kept inside the screen.
 async function previewChecks(page, label, width, height) {
-  const table = '#summary-table tbody';
+  const table = '#quality-table tbody tr:not([hidden])';
   assert.equal(await page.locator(table + ' td.c-fl[title], ' + table + ' td.c-fl [title]').count(), 0, label + ': no state lives in a title');
   const buttons = page.locator(table + ' .fl-btn');
   assert.ok(await buttons.count() > 0, label + ': findings are buttons');
@@ -323,8 +353,8 @@ async function previewChecks(page, label, width, height) {
       const back = lum(backdrop(el));
       return (Math.max(fore, back) + 0.05) / (Math.min(fore, back) + 0.05);
     };
-    const selectors = ['#summary-table .fl-error .fl-btn', '#summary-table .fl-issue .fl-btn', '#summary-table .fl-more .fl-btn',
-      '#summary-table .fl-caveat', '#summary-table .fl-state-btn', '#summary-table .fl-state', '.fkpi .fk-n', '.flist .fl-c'];
+    const selectors = ['#quality-table .fl-error .fl-btn', '#quality-table .fl-issue .fl-btn', '#quality-table .fl-more .fl-btn',
+      '#quality-table .fl-caveat', '#quality-table .fl-state-btn', '#quality-table .fl-state', '.fkpi .fk-n', '.flist .fl-c'];
     return selectors.map(selector => [selector, document.querySelector(selector)])
       .filter(([, el]) => el)
       .map(([selector, el]) => [selector, Math.round(ratio(el) * 100) / 100]);
@@ -340,7 +370,7 @@ async function touchChecks(browser, file, label, width, height) {
   const context = await browser.newContext({ viewport: { width, height }, hasTouch: true, isMobile: true, colorScheme: 'dark' });
   const page = await context.newPage();
   await page.goto(pathToFileURL(path.resolve(file)).href, { waitUntil: 'load' });
-  const button = page.locator('#summary-table tbody .fl-btn').first();
+  const button = page.locator('#quality-table tbody .fl-btn').first();
   await button.scrollIntoViewIfNeeded();
   await button.tap();
   const dialog = page.locator('.pop:not([hidden])');
@@ -352,7 +382,7 @@ async function touchChecks(browser, file, label, width, height) {
   assert.ok(target.height >= 24 && target.width >= 24, label + ': Close is at least 24 by 24 px');
   await page.locator('.pop:not([hidden]) .pop-x').tap();
   assert.equal(await page.locator('.pop:not([hidden])').count(), 0, label + ': a tap on Close closes');
-  await page.locator('#summary-table tbody .fl-btn').first().scrollIntoViewIfNeeded();
+  await page.locator('#quality-table tbody .fl-btn').first().scrollIntoViewIfNeeded();
   const small = await button.boundingBox();
   assert.ok(small.height >= 24, label + ': the label is a target of at least 24 px');
   await button.tap();
@@ -412,9 +442,9 @@ async function columnPageChecks(browser, reportFile) {
         false, label + ': no sideways scroll of the page',
       );
       const ids = await page.locator('main > section.panel').evaluateAll(els => els.map(el => el.id));
-      const order = ['summary', 'findings', 'values', 'shape', 'formats', 'cleaning', 'limits', 'scan-evidence', 'sample'];
+      const order = ['summary', 'values', 'shape', 'formats', 'sample', 'findings', 'cleaning', 'limits', 'scan-evidence'];
       assert.deepEqual(ids, order.filter(id => ids.includes(id)), label + ': blocks in order');
-      assert.deepEqual(ids.slice(0, 3), ['summary', 'findings', 'values'], label);
+      assert.deepEqual(ids.slice(0, 2), ['summary', 'values'], label);
       assert.equal(await page.locator('h1').count(), 1, label + ': one h1');
 
       // The state is written, never only colored: a class word on every finding card.
@@ -720,21 +750,19 @@ async function relationshipsChartPageChecks(browser, reportFile) {
       await previewChecks(page, name + ' dark', width, height);
       await findingDetailChecks(page, profile, name + ' dark', width);
 
-      // Overview layout: the findings card, the list of kinds and Column types side by side
-      // on a wide screen, then two columns with Column types below, then one column.
+      // Quality overview layout: the findings card and the list of kinds side by side on a
+      // wide screen, one column on a narrow one; the same for the two cards of Dataset composition.
       const boxes = await page.evaluate(() => {
         const box = selector => { const r = document.querySelector(selector).getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; };
-        return { findings: box('.ov-grid .fkpi'), list: box('.ov-grid .flist'), types: box('.ov-grid .types') };
+        return { findings: box('.q-grid .fkpi'), list: box('.q-grid .flist'), fam: box('.comp-fam'), tech: box('.comp-tech') };
       });
-      if (width > 1280) {
-        assert.ok(Math.abs(boxes.findings.y - boxes.list.y) <= 1 && Math.abs(boxes.list.y - boxes.types.y) <= 1, name + ': three blocks on one row');
+      if (width > 1080) {
+        assert.ok(Math.abs(boxes.findings.y - boxes.list.y) <= 1, name + ': two blocks on one row');
         assert.ok(boxes.list.x > boxes.findings.x + boxes.findings.w - 1, name + ': the list is beside the findings card');
-        assert.ok(boxes.types.x > boxes.list.x + boxes.list.w - 1, name + ': Column types are beside the list');
-      } else if (width > 1080) {
-        assert.ok(Math.abs(boxes.findings.y - boxes.list.y) <= 1, name + ': two blocks on the first row');
-        assert.ok(boxes.types.y > boxes.findings.y, name + ': Column types are under them');
+        assert.ok(boxes.tech.x > boxes.fam.x + boxes.fam.w - 1, name + ': technical types beside the families');
       } else {
-        assert.ok(Math.abs(boxes.findings.w - boxes.types.w) <= 1, name + ': one column on a narrow screen');
+        assert.ok(Math.abs(boxes.findings.w - boxes.list.w) <= 1, name + ': one column on a narrow screen');
+        assert.ok(Math.abs(boxes.fam.w - boxes.tech.w) <= 1, name + ': composition in one column on a narrow screen');
       }
       // Overview: the figures count findings, a popover opens on the columns behind a
       // row, stays inside the screen, closes with Escape and gives the focus back.
@@ -917,7 +945,7 @@ async function relationshipsChartPageChecks(browser, reportFile) {
       console.log(name + ': layout, Summary table (identity, filters, sorts), previews (keyboard, touch, contrast), Columns table and both themes passed');
       await page.close();
     }
-    assert.deepEqual(errors, []);
+    assert.deepEqual(errors, [], errors.join("\n"));
     await columnPageChecks(browser, process.argv[2]);
     await chartPageChecks(browser, process.argv[2]);
     await relationshipsChartPageChecks(browser, process.argv[2]);

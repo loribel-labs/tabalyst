@@ -123,13 +123,25 @@ def test_report_includes_sidebar_navigation_for_each_report_section(tmp_path):
     assert '<section class="panel" id="columns"' in html
     assert '<section class="panel" id="sample"' in html
     assert 'Numeric analysis' in html
-    assert html.count('class="rep-tab"') == 11
-    for section in ("overview", "observations", "columns", "transformations", "numeric", "dates", "strings", "detectors", "sample", "settings"):
+    assert html.count('class="rep-tab"') == 14
+    for section in ("overview", "highlights", "quality", "column-quality", "observations", "columns", "transformations", "numeric", "dates", "strings", "detectors", "sample", "settings"):
         assert f'href="#{section}"' in html
+    assert 'id="composition"' in html
 
     assert 'data-label="Median"' in html
     assert 'data-label="Distinct"' in html
     assert '<span class="ht">Formats</span>' in html
+
+
+def test_report_header_shows_the_tabalyst_version_that_wrote_it(tmp_path):
+    from tabalyst import __version__
+
+    source = tmp_path / "input.csv"
+    source.write_text("name\nAlice\n", encoding="utf-8")
+
+    html = render_report(analyze_csv(source))
+
+    assert f'<span class="gen-v">Tabalyst {__version__}</span>' in html
 
 
 def test_report_omits_navigation_for_absent_analysis_sections(tmp_path):
@@ -141,7 +153,7 @@ def test_report_omits_navigation_for_absent_analysis_sections(tmp_path):
     assert 'href="#numeric"' not in html
     assert 'href="#dates"' not in html
     assert 'href="#strings"' in html
-    assert html.split('id="observations"')[0].count('<div class="metric') == 4
+    assert html.split('id="observations"')[0].count('<div class="metric') == 6
 
 
 def test_numeric_sort_and_filter_values_are_not_display_rounded(tmp_path):
@@ -310,3 +322,31 @@ def test_column_links_encode_special_output_names(tmp_path):
     page = tmp_path / "sales #1" / "col-01-name.html"
     assert 'href="sales%20%231/col-01-name.html"' in main
     assert 'href="../sales%20%231.html"' in page.read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize(
+    ("number", "text"),
+    [(0, "0"), (999, "999"), (1_000, "1.0K"), (100_000, "100.0K"), (1_234_567, "1.2M"), (2_500_000_000, "2.5B")],
+)
+def test_navigation_counters_are_shortened(number, text):
+    from tabalyst.reporting import format_compact
+
+    assert format_compact(number) == text
+
+
+def test_sections_are_numbered_among_those_the_page_shows():
+    from tabalyst.reporting import section_numbers
+
+    numbers = section_numbers({"overview", "columns", "transformations", "settings"})
+
+    assert numbers["transformations"] == ("Analysis", "02")
+    assert numbers["settings"] == ("Reference", "01")
+    assert "structure" not in numbers
+
+
+def test_shares_of_the_understand_group_keep_two_decimals():
+    from tabalyst.reporting import share_text
+
+    assert share_text(0.651) == "65.10%"
+    assert share_text(0.00003) == "<0.01%"
+    assert share_text(1) == "100.00%"

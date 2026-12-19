@@ -270,8 +270,8 @@ def test_summary_comes_before_findings_in_the_page_and_in_the_navigation(tmp_pat
 
     assert html.index('id="summary"') < html.index('id="observations"')
     assert html.index('href="#summary"') < html.index('href="#observations"')
-    assert "02 / Summary" in html and "03 / Findings" in html
-    assert "04 / Structure" in html
+    assert "Understand / 03" in html and "Quality / 02" in html
+    assert "Analysis / 01" in html
 
 
 def test_variants_list_the_spellings_to_correct_with_the_most_frequent_first(tmp_path):
@@ -354,7 +354,7 @@ def test_the_documented_signal_tiles_are_the_ones_the_report_can_draw():
 
     page = Path(__file__).resolve().parents[2] / "docs" / "en" / "report" / "read-report.md"
     text = page.read_text(encoding="utf-8").replace("\r\n", "\n")
-    section = re.split(r"\n#{2,3} ", text.split("### Kinds of finding in the overview")[1])[0]
+    section = re.split(r"\n#{2,3} ", text.split("### Kinds of finding in the quality overview")[1])[0]
     rows = [
         [cell.strip() for cell in line.strip("|").split("|")]
         for line in section.splitlines()
@@ -373,7 +373,7 @@ def test_the_documented_signal_tiles_are_the_ones_the_report_can_draw():
 def test_a_small_share_keeps_three_decimals_and_never_reads_zero():
     from tabalyst.report_table import _small_percent
 
-    assert _small_percent(12.5) == "12.5%"
+    assert _small_percent(12.5) == "12.50%"
     assert _small_percent(0.02) == "0.02%"
     assert _small_percent(12 / 300_000 * 100) == "0.004%"
     assert _small_percent(0.0001) == "<0.001%"
@@ -396,7 +396,7 @@ def test_the_overview_lists_carry_a_floor_of_eight_rows_and_link_to_the_summary(
     html = render_report(_dates(tmp_path))
 
     first = table.quality.top[0]
-    assert f'href="#sum-{first.field_id}"' in html
+    assert f'href="#q-{first.field_id}"' in html
     assert f'id="sum-{first.field_id}"' in html
     # Rows beyond the floor are marked for the script and the others are not.
     assert html.count('class="ov-x"') >= max(0, len(table.quality.top) - 8)

@@ -212,7 +212,7 @@ def test_a_share_without_a_defined_percentage_is_left_out(tmp_path):
 
 @pytest.mark.parametrize(
     ("percent", "text"),
-    [(0, "0%"), (0.004, "<0.01%"), (0.01, "0.01%"), (12.5, "12.5%"), (100, "100%")],
+    [(0, "0.00%"), (0.004, "<0.01%"), (0.01, "0.01%"), (12.5, "12.50%"), (100, "100.00%")],
 )
 def test_percentages_are_never_rounded_to_zero(percent, text):
     assert percent_text(percent) == text

@@ -118,8 +118,17 @@ def _sections(html):
 def test_the_blocks_come_in_the_order_of_the_questions_a_reader_asks(tmp_path):
     html = _page(tmp_path, _dates(), "when")
 
-    expected = ["summary", "findings", "values", "shape", "formats", "cleaning", "limits", "scan-evidence"]
+    # Understand the column, then its quality, then the technical reference (Report Understand, U6).
+    expected = ["summary", "values", "shape", "formats", "sample", "findings", "cleaning", "limits", "scan-evidence"]
     assert [i for i in _sections(html) if i in expected] == expected
+    assert '<p class="eyebrow">Quality / 01</p><h2 id="findings-h">' in html
+
+
+def test_the_column_page_links_to_its_rows_in_the_report(tmp_path):
+    html = _page(tmp_path, _dates(), "when")
+
+    assert re.search(r'href="[^"]*#sum-[^"]+"><small>↖</small>In Column overview', html)
+    assert re.search(r'href="[^"]*#q-[^"]+"><small>↖</small>In Column quality', html)
 
 
 def test_a_column_with_nothing_to_report_says_so(tmp_path):

@@ -37,6 +37,27 @@ ENABLED_LOTS: set[str] = {
     "10",  # copies of the rows without an ID
 }
 
+# Report Understand plan (2026-12-17): lots whose contract tests run. The contract is
+# ``docs/dev/report/understand.md``; the plan is in ``tabalyst-gb``
+# (``KANBAN/05-PROGRESS/2026-12-17-report-understand-plan.md``).
+UNDERSTAND_ENABLED_LOTS: set[str] = {
+    "0",  # contract
+
+    "1",  # four groups, navigation, sections moved
+
+    "2",  # Column overview and Column quality
+
+    "3",  # understand: overview, composition, preview
+
+    "4",  # understand: highlights
+
+    "5",  # understand: key distributions
+
+    "6",  # neighbouring pages
+
+    "7",  # finalisation
+}
+
 
 def pytest_collection_modifyitems(config, items):
     for item in items:
@@ -45,5 +66,12 @@ def pytest_collection_modifyitems(config, items):
             item.add_marker(
                 pytest.mark.skip(
                     reason=f"Unique ID lot {marker.args[0]} is not implemented yet"
+                )
+            )
+        marker = item.get_closest_marker("understand_lot")
+        if marker is not None and marker.args[0] not in UNDERSTAND_ENABLED_LOTS:
+            item.add_marker(
+                pytest.mark.skip(
+                    reason=f"Report Understand lot {marker.args[0]} is not implemented yet"
                 )
             )

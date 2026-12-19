@@ -81,6 +81,7 @@ markers = [
     "dedup_t(*ids): requirement tests (T01 to T30 of the Dedup specification) that the test covers",
     "dedup_heavy: Dedup large-scale test, never run by default; select it with -m dedup_heavy",
     "uid_lot(name): Unique ID plan (2026-10-23) lot that provides the tested behavior; skipped until the lot is enabled in tests/report/conftest.py",
+    "understand_lot(name): Report Understand plan (2026-12-17) lot that provides the tested behavior; skipped until the lot is enabled in tests/report/conftest.py",
     "uid_t(*ids): requirement tests (T01 to T34 of the Unique ID specification) that the test covers",
     "insurance_v2_lot(name): Insurance V2 lot (plan 2026-11-16) that provides the tested behavior; skipped until the lot is listed in ENABLED_LOTS of tests/test_generate_insurance_v2_contract.py",
     "period_lot(name): Generate period lot (plan 2026-12-03) that provides the tested behavior; a strict expected failure until the lot is listed in ENABLED_LOTS of tests/test_generate_period.py",

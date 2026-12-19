@@ -57,6 +57,25 @@
   };
   $$('a[href^="#"]').forEach((a) => a.addEventListener('click', () => openSection(a.getAttribute('href').slice(1))));
 
+  /* navigation groups: fold and unfold, the folded ones kept between visits */
+  const NAV_KEY = 'tabalyst-nav-folded';
+  let folded = [];
+  try { folded = JSON.parse(localStorage.getItem(NAV_KEY) || '[]'); } catch (e) { folded = []; }
+  const foldGroup = (b, fold) => {
+    b.setAttribute('aria-expanded', String(!fold));
+    const body = document.getElementById(b.getAttribute('aria-controls'));
+    if (body) body.hidden = fold;
+  };
+  $$('.nav-gt').forEach((b) => {
+    if (folded.includes(b.dataset.key)) foldGroup(b, true);
+    b.addEventListener('click', () => {
+      const fold = b.getAttribute('aria-expanded') === 'true';
+      $$('.nav-gt[data-key="' + b.dataset.key + '"]').forEach((other) => foldGroup(other, fold));
+      folded = folded.filter((k) => k !== b.dataset.key).concat(fold ? [b.dataset.key] : []);
+      try { localStorage.setItem(NAV_KEY, JSON.stringify(folded)); } catch (e) { /* storage unavailable */ }
+    });
+  });
+
   /* datasets: one view each, the selector shows one at a time */
   let links = [];
   let byId = {};
@@ -83,7 +102,7 @@
     const a = byId[cur.id];
     if (a) {
       a.setAttribute('aria-current', 'true');
-      const nav = a.parentElement;
+      const nav = a.closest('.rep-nav');
       if (nav.scrollWidth > nav.clientWidth) {
         const l = a.offsetLeft - nav.offsetLeft;
         if (l < nav.scrollLeft || l + a.offsetWidth > nav.scrollLeft + nav.clientWidth) nav.scrollLeft = l - 16;
@@ -404,12 +423,18 @@
   /* toolbar controls of a table: name search box and segmented filters (rows carry data-name / data-flags) */
   const toolbarExtra = (id) => {
     const search = $('[data-search="' + id + '"]');
-    const segs = $$('[data-seg="' + id + '"]').map((g) => ({ btns: $$('button', g), mode: 'all' }));
+    /* a segment opens on the button the page marks pressed, and Reset comes back to it */
+    const segs = $$('[data-seg="' + id + '"]').map((g) => {
+      const btns = $$('button', g);
+      const pressed = btns.find((b) => b.getAttribute('aria-pressed') === 'true');
+      const start = pressed ? pressed.dataset.mode : 'all';
+      return { btns, mode: start, start };
+    });
     if (!search && !segs.length) return null;
     return {
       segs,
       search,
-      active: () => (search && search.value.trim() !== '') || segs.some((s) => s.mode !== 'all'),
+      active: () => (search && search.value.trim() !== '') || segs.some((s) => s.mode !== s.start),
       test: (r) => {
         const q = search ? search.value.trim().toLowerCase() : '';
         const name = r.dataset.name !== undefined ? r.dataset.name : cellVal0(r);
@@ -419,7 +444,7 @@
       },
       reset: () => {
         if (search) search.value = '';
-        segs.forEach((s) => { s.mode = 'all'; s.btns.forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.mode === 'all'))); });
+        segs.forEach((s) => { s.mode = s.start; s.btns.forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.mode === s.start))); });
       },
     };
   };
@@ -429,6 +454,7 @@
     const c = makeTable(t, extra);
     if (!extra) return;
     extra.search && extra.search.addEventListener('input', () => c.apply());
+    if (extra.segs.some((s) => s.start !== 'all')) c.apply();
     extra.segs.forEach((s) => s.btns.forEach((b) => b.addEventListener('click', () => {
       s.mode = b.dataset.mode;
       s.btns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));

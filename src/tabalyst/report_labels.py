@@ -10,8 +10,12 @@ that turns them into words, so a reader of the JSON alone gets the same labels
 (design 18.14).
 """
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 
+from markupsafe import Markup, escape
+
+from tabalyst.report_understand_models import Highlight
 from tabalyst.scanner.models import Observation
 from tabalyst.summary_models import Finding, FindingRef
 
@@ -1115,7 +1119,7 @@ def format_insight_metric(
     elif metric_code == "cramers_v":
         value_text = f"{metric_value:.3f}"
     else:
-        value_text = f"{metric_value * 100:.1f}%"
+        value_text = f"{metric_value * 100:.2f}%"
 
     if secondary_count is None:
         detail_text = f"{count:,}"
@@ -1136,3 +1140,96 @@ def format_insight_metric(
     else:
         detail_text = f"{secondary_count:,} of {count:,}"
     return value_text, detail_text
+
+
+# Data highlights (contract docs/dev/report/understand.md 5): the title of each code
+# and its sentence, written from the codes, column ids and parameters of the item.
+HIGHLIGHT_TITLES = {
+    "record_identifier": "Record identifier",
+    "temporal_coverage": "Time span",
+    "category_concentration": "Dominant values",
+    "equivalent_columns": "Equivalent columns",
+    "determined_by": "Determined by another column",
+    "main_measure": "Main measure",
+    "measure": "Measure",
+    "complete_columns": "Complete columns",
+    "constant_columns": "Constant columns",
+    "empty_columns": "Empty columns",
+}
+HIGHLIGHT_KEYS = {
+    "raw_unique": "",
+    "unique_after_row_deduplication": " once exact duplicate records are set aside",
+    "unique_among_present_ids": " among the records that have one",
+}
+# The columns a highlight names before "and N more".
+HIGHLIGHT_NAMES = 3
+
+
+def _code(name: str) -> Markup:
+    return Markup("<code>{}</code>").format(name)
+
+
+def _names(ids: list[str], names: Mapping[str, str]) -> Markup:
+    shown = [_code(names.get(column_id, column_id)) for column_id in ids[:HIGHLIGHT_NAMES]]
+    more = len(ids) - len(shown)
+    if more:
+        shown.append(escape(f"{more} more"))
+    if len(shown) == 1:
+        return shown[0]
+    return Markup(", ").join(shown[:-1]) + Markup(" and ") + shown[-1]
+
+
+def _value(value: object) -> str:
+    return format_number(value) if isinstance(value, int | float) else str(value)
+
+
+def highlight_text(item: Highlight, names: Mapping[str, str]) -> Markup:
+    """The sentence of a highlight; ``names`` gives the name of each column id."""
+    p = item.params
+    ids = item.column_ids
+    first = _code(names.get(ids[0], ids[0])) if ids else Markup("")
+    if item.code == "record_identifier":
+        tail = HIGHLIGHT_KEYS.get(str(p.get("interpretation")), "")
+        return Markup("{} identifies each record{}.").format(first, tail)
+    if item.code == "temporal_coverage":
+        years, days = p.get("years"), p.get("days")
+        if isinstance(years, int) and years >= 1:
+            span = ", spanning " + plural(years, "full year", "full years")
+        elif isinstance(days, int):
+            span = ", spanning " + plural(days, "day", "days")
+        else:
+            span = ""
+        return Markup("{} runs from {} to {}{}.").format(first, p["minimum"], p["maximum"], span)
+    if item.code == "category_concentration":
+        values = p.get("values")
+        shown = values if isinstance(values, list) else []
+        share = p.get("share")
+        percent = f"{float(share) * 100:.2f}%" if isinstance(share, int | float) else ""
+        pair = Markup(" and ").join(Markup("<b>{}</b>").format(value) for value in shown)
+        return Markup("{} make up {} of the values of {}.").format(pair, percent, first)
+    if item.code == "equivalent_columns":
+        return Markup("{} hold the same information: each of their {} values matches one value of the other.").format(
+            _names(ids, names), _value(p.get("cardinality", 0))
+        )
+    if item.code == "determined_by":
+        feature = str(p.get("feature", "value"))
+        target = _code(names.get(ids[1], ids[1])) if len(ids) > 1 else Markup("")
+        what = target if feature == "value" else Markup("the {} of {}").format(FEATURE_WORDS.get(feature, feature), target)
+        return Markup("{} determines {} in each of the {} records examined.").format(
+            first, what, _value(p.get("rows_examined", 0))
+        )
+    if item.code in ("main_measure", "measure"):
+        return Markup("{} ranges from {} to {}, with a median of {}.").format(
+            first, _value(p["minimum"]), _value(p["maximum"]), _value(p["median"])
+        )
+    count = int(p.get("count", 0))  # type: ignore[arg-type]
+    of = p.get("of")
+    if item.code == "complete_columns":
+        return Markup("{} of {} have a value in every record.").format(
+            _value(count), plural(int(of), "column", "columns") if isinstance(of, int) else "the columns"
+        )
+    if item.code == "constant_columns":
+        verb = "holds" if count == 1 else "each hold"
+        return Markup("{} {} a single value.").format(_names(ids, names), verb)
+    verb = "has" if count == 1 else "have"
+    return Markup("{} {} no value.").format(_names(ids, names), verb)

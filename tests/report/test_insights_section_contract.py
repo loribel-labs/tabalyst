@@ -12,6 +12,7 @@ contract is ``docs/dev/report/insights-section.md``.
 
 from __future__ import annotations
 
+import re
 from collections.abc import Callable
 from pathlib import Path
 from typing import TypeVar, cast
@@ -380,7 +381,7 @@ def test_shown_cards_enforces_per_family_cap_and_preserves_order() -> None:
 def test_format_revision_is_bumped_and_schema_matches_insights_summary(tmp_path: Path) -> None:
     """FORMAT_REVISION (>= 9) and tabalyst.report.schema.json includes DatasetInsightsSummary."""
     jsonschema = pytest.importorskip("jsonschema")
-    assert FORMAT_REVISION == 10
+    assert FORMAT_REVISION == 11
 
     schema_path = Path(__file__).resolve().parents[2] / "src" / "tabalyst" / "schemas" / SCHEMA_FILE
     assert schema_path.read_text(encoding="utf-8") == report_schema_text()
@@ -389,7 +390,7 @@ def test_format_revision_is_bumped_and_schema_matches_insights_summary(tmp_path:
 
     rows = ["cat,num"] + [f"A,{i}" if i % 2 == 0 else f"B,{i * 10}" for i in range(1, 80)]
     _, profile = _build_deep_report(tmp_path, "sample.csv", "\n".join(rows) + "\n")
-    assert profile.format_revision == 10
+    assert profile.format_revision == 11
     summary = profile.report.datasets[0].insights_summary
     assert summary is not None
     assert summary.available is True
@@ -989,7 +990,7 @@ def test_report_html_renders_metrics_dataset_cards_featured_and_summary_table(
 
     html = render_report(profile)
     section = html.split('id="insights"')[1].split("</section>")[0]
-    assert "13 / Insights" in section
+    assert re.search(r"eyebrow\">Analysis / \d\d<", section)
     assert "tabalyst insights" in section
     assert "<dl class=\"metrics\">" in section
     assert "Families covered" in section

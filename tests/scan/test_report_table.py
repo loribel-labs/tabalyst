@@ -367,18 +367,18 @@ def test_a_lower_bound_is_never_worded_exact(tmp_path):
     assert cell.labels[0].startswith("at least ")
 
 
-def test_the_dashboard_card_has_two_captioned_lists(tmp_path):
+def test_the_composition_shows_families_then_technical_types(tmp_path):
     _, html = _render(tmp_path, "name,amount\nAlice,1\nBob,2\n")
 
-    start = html.index("Column types")
+    start = html.index('id="composition"')
     card = html[start : html.index("</section>", start)]
 
-    # The classification first, each family followed by its own types ...
-    assert "Classification: family, then its types" in card
+    # The families first, each with its own types and its columns ...
+    assert card.index('rcard-title">Families') < card.index('rcard-title">Technical types')
     assert card.index("Numeric") < card.index("Integer")
-    # ... then the technical types the Columns table still shows.
-    assert "Technical type: what the values are made of" in card
-    assert card.index("Integer") < card.index("Physical column types")
+    assert 'href="#sum-' in card
+    # ... then the technical types: what the values are made of.
+    assert "What the values are made of" in card
 
 
 def test_cells_escape_values_that_look_like_markup(tmp_path):

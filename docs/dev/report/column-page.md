@@ -33,9 +33,11 @@ R10 added the exposure and two cards; the page was never designed. Read on `date
 
 ## 2. Principles
 
-1. **One question per block, in the order a reader asks them**: what is this column, what is wrong
-   with it, what are its values, what shape do they take, what is not established, where is the raw
-   evidence.
+1. **One question per block, in the reading order of the report** (Report Understand, U6,
+   `understand.md` 3.4): what is this column, what are its values, what shape do they take, then
+   what is wrong with it, then what is not established and where is the raw evidence. Until U6 the
+   Findings came second; the strip under the title still gives the errors and issues at once and
+   links to them.
 2. **A figure appears once.** Where two members hold the same figure, one block prints it and the
    other links to it.
 3. **Findings are the heart of the page.** Each Error and Issue is a card with its nature, count,
@@ -55,21 +57,26 @@ R10 added the exposure and two cards; the page was never designed. Read on `date
 ```text
 Header   name, path, position, rows        [prev] [next] [Full report]
 Strip    family / type   one-sentence profile   [errors] [issues] [exposure]
+Understand data
  01 Summary          the figures, the interpretation of the type
- 02 Findings         Errors, Issues, Remarks, what was checked and found nothing
- 03 Values           the stored values with their exact counts
- 04 Text|Dates|Numbers|Distribution   what the second pass and the Scan say of the shape
- 05 Formats and patterns   the formats once, detectors and patterns folded
- 06 Cleaning         normalization stages
- 07 Limits           what the Scan could not establish, accuracy legend
- 08 Scan evidence    facts of the field, every group folded
- 09 Data sample      rows of the sample, this column only
+ 02 Values           the stored values with their exact counts
+ 03 Text|Dates|Numbers|Distribution   what the second pass and the Scan say of the shape
+ 04 Formats and patterns   the formats once, detectors and patterns folded
+ 05 Data sample      rows of the sample, this column only
+Data quality
+ 01 Findings         Errors, Issues, Remarks, what was checked and found nothing
+ 02 Cleaning         normalization stages
+Technical reference
+ 01 Limits           what the Scan could not establish, accuracy legend
+ 02 Scan evidence    facts of the field, every group folded
 ```
 
-Side bar groups: Read (01 to 04), Understand (05 to 07), Evidence (08, 09), Navigation (Full
-report). The count beside Findings is the number of Errors and Issues and is the attention colour
-when it is not zero. Under 860 px the side bar is the existing sticky strip of tabs, with 44 px
-targets.
+Side bar groups: Understand data, Data quality, Technical reference, Navigation (Full report, the
+row of the column in the Column overview and, when it has an Error or an Issue, in Column
+quality; the chart pages). The numbers count among the blocks shown, within their group
+(`reporting.COLUMN_READING_ORDER`, `section_numbers`), as in the report. The count beside
+Findings is the number of Errors and Issues and is the attention colour when it is not zero.
+Under 860 px the side bar is the existing sticky strip of tabs, with 44 px targets.
 
 A block that has nothing to show is not drawn (no 04 for an enum with no insight, no 09 when the
 document holds no row sample), except Findings, which says that nothing was found, and Limits,

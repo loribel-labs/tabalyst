@@ -254,9 +254,9 @@ def _share(fact: OverviewFact | None) -> str | None:
     if fact is None:
         return None
     share = _real(fact)
-    text = f"{share:.1%}"
+    text = f"{share:.2%}"
     # Rounding must not claim that one value holds everything when it does not.
-    return "more than 99.9%" if share < 1 and text == "100.0%" else text
+    return "more than 99.99%" if share < 1 and text == "100.00%" else text
 
 
 def _capital(text: str) -> str:

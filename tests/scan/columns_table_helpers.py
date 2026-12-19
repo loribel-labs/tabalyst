@@ -134,13 +134,33 @@ class _TableParser(HTMLParser):
                 self._button.append(data)
 
 
-def columns_table(html: str, table_id: str = "summary-table") -> _TableParser:
-    """Headers (``.headers``) and body rows (``.rows``) of the table ``table_id``."""
+def _one_table(html: str, table_id: str) -> _TableParser:
     parser = _TableParser(table_id)
     parser.feed(html)
     marker = html.index(f'id="{table_id}"')
     parser.html = html[marker : html.index("</table>", marker)]
     return parser
+
+
+def columns_table(html: str, table_id: str = "summary-table") -> _TableParser:
+    """Headers (``.headers``) and body rows (``.rows``) of the table ``table_id``.
+
+    The Summary of 0.8.5 is split into Column overview (``summary-table``) and Column
+    quality (``quality-table``, contract understand.md 3.1). By default the two are read
+    as the one table they were, in its order: Column, Type family, Type, Overview,
+    Missing, Errors, Issues, Details; ``.html`` holds both tables.
+    """
+    if table_id != "summary-table" or 'id="quality-table"' not in html:
+        return _one_table(html, table_id)
+    overview = _one_table(html, "summary-table")
+    quality = _one_table(html, "quality-table")
+    by_field = {row.attrs.get("data-field"): row for row in quality.rows}
+    for row in overview.rows:
+        extra = by_field[row.attrs.get("data-field")].cells
+        row.cells = row.cells[:4] + extra[1:4] + row.cells[4:]
+    overview.headers = overview.headers[:4] + quality.headers[1:4] + overview.headers[4:]
+    overview.html = overview.html + quality.html
+    return overview
 
 
 def row_for(table: _TableParser, name: str) -> Row:

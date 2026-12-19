@@ -21,6 +21,7 @@ from tabalyst.config import PresentationSettings
 from tabalyst.insights_models import DatasetInsightsSummary
 from tabalyst.relations_models import DatasetRelations
 from tabalyst.report_plan import ReportDeep, shorten_deep
+from tabalyst.report_understand_models import DatasetUnderstand
 from tabalyst.result_model import ResultModel
 from tabalyst.scanner.classify.models import Classification
 from tabalyst.scanner.config import ScanConfig
@@ -42,7 +43,7 @@ from tabalyst.summary_models import ColumnSummary, TableSummary
 
 FORMAT: Final = "tabalyst.report"
 FORMAT_VERSION: Final = "0.2.0"
-FORMAT_REVISION: Final = 10
+FORMAT_REVISION: Final = 11
 
 
 MeasureStatus = Literal["complete", "limited", "not_applicable", "disabled", "failed"]
@@ -283,6 +284,10 @@ class DatasetProfile(ResultModel):
     # insights-section.md 5-6); ``None`` only on older revisions (<= 8) or before
     # ``report_summary`` fills it.
     insights_summary: DatasetInsightsSummary | None = None
+    # What the Understand group of the report prints: the neutral overview, the
+    # composition and the preview (contract understand.md 4); ``None`` only on older
+    # revisions (<= 10) or before ``report_summary`` fills it.
+    understand: DatasetUnderstand | None = None
 
 
 class ReportGenerator(ResultModel):
@@ -369,7 +374,7 @@ class ReportProfile(ResultModel):
 
     format: Literal["tabalyst.report"] = FORMAT
     format_version: Literal["0.2.0"] = FORMAT_VERSION
-    format_revision: Literal[10] = FORMAT_REVISION
+    format_revision: Literal[11] = FORMAT_REVISION
     engine: EngineInfo
     status: Literal["complete", "partial"]
     run: RunInfo
