@@ -3026,7 +3026,10 @@ h3.rcard-title,h4.rcard-title{font-family:var(--f-body)}
     const buildList = (idx, th, body, setTitleClear) => {
       const counts = new Map();
       const words = new Map();
-      rows.forEach((r) => { const v = cellVal(r, idx); counts.set(v, (counts.get(v) || 0) + 1); words.set(v, cellLab(r, idx)); });
+      /* a value takes the attention colour in the menu only where its pill has it in the table
+         (the Data preview shows a mixed type as a neutral pill, CA-1) */
+      const attn = new Set();
+      rows.forEach((r) => { const v = cellVal(r, idx); counts.set(v, (counts.get(v) || 0) + 1); words.set(v, cellLab(r, idx)); if (r.cells[idx].querySelector('.pill.attn')) attn.add(v); });
       const values = Array.from(counts.keys());
       const cur = filters.get(idx);
       const selected = new Set(cur ? cur.values : values);
@@ -3036,7 +3039,7 @@ h3.rcard-title,h4.rcard-title{font-family:var(--f-body)}
         '<div class="fm-ctl"><button type="button" data-all>Select all</button><button type="button" data-none>Select none</button></div>' +
         '<div class="fm-list" role="group" aria-label="Values">' +
         values.map((v) => {
-          const lab = pillLike ? '<span class="pill' + (v === 'mixed' ? ' attn' : '') + '">' + esc(words.get(v).replace(/_/g, ' ')) + '</span>' : '<span class="fm-v">' + esc(v === '' ? '(empty)' : words.get(v)) + '</span>';
+          const lab = pillLike ? '<span class="pill' + (attn.has(v) ? ' attn' : '') + '">' + esc(words.get(v).replace(/_/g, ' ')) + '</span>' : '<span class="fm-v">' + esc(v === '' ? '(empty)' : words.get(v)) + '</span>';
           return '<button type="button" role="checkbox" class="fm-opt" data-v="' + esc(v) + '" aria-checked="' + selected.has(v) + '"><i aria-hidden="true"></i>' + lab + '<small>(' + counts.get(v) + ')</small></button>';
         }).join('') + '</div>';
       const opts = $$('.fm-opt', body);

@@ -27,23 +27,23 @@
   },
   "status": "complete",
   "run": {
-    "started_at": "2026-12-17T20:26:05.984014Z",
-    "duration_seconds": 3.66351,
+    "started_at": "2026-12-19T18:46:21.087489Z",
+    "duration_seconds": 2.376399,
     "timings": {
-      "reading": 0.384599,
-      "analysis": 1.079308,
-      "finalize": 1.648383,
-      "derived": 0.082502,
-      "other": 0.468718
+      "reading": 0.338318,
+      "analysis": 0.656537,
+      "finalize": 0.796396,
+      "derived": 0.054713,
+      "other": 0.530435
     },
-    "workers": 3,
-    "peak_memory_bytes": 163803136
+    "workers": 6,
+    "peak_memory_bytes": 197648384
   },
   "source": {
     "format": "csv",
     "name": "insurance-customers-100k.csv",
     "size_bytes": 26315510,
-    "modified_at": "2026-12-17T20:26:04.765063Z",
+    "modified_at": "2026-12-03T23:38:41.615016Z",
     "sha256": "54b95b59720c792f4b1d32cf56073c44f0a6849d44536109b766468b60732327",
     "encoding": "utf-8-sig",
     "shape": {
@@ -69676,7 +69676,7 @@
   },
   "analyses": {
     "mode": "auto",
-    "outcome": "reused",
+    "outcome": "ran",
     "deep": {
       "format": "tabalyst.scan.deep",
       "format_version": "0.2.0",
@@ -69687,7 +69687,7 @@
         "engine_version": "0.8.5",
         "source_sha256": "54b95b59720c792f4b1d32cf56073c44f0a6849d44536109b766468b60732327",
         "config_sha256": "5207449bf6401632967c0f84560f9589c4b97c422a4f6be9431fe90325ebeb5e",
-        "facts_sha256": "b66c9c09b5cb6211b53955b75c6bacc5b4192787b0c5ec46d258e5c380c91e42"
+        "facts_sha256": "cb8ba79c1c6469f4dee9c8ada739b412a89e5485d11595b9c3c230383305b22a"
       },
       "settings": {
         "bins": 100,
@@ -69828,13 +69828,13 @@
         "planner_version": 1,
         "utility_version": 1,
         "cost_model_version": 24,
-        "plan_id": "62b64f78c7ae33f037e1ece0e15ecbe87a847b911cd59ffc8723ac33ad4ef63b",
+        "plan_id": "77a0e2b8a042ede01fd7ccb39659630c7dda869bffc15cc2457788ddcadd1fb9",
         "base": {
           "format_revision": 4,
           "engine_version": "0.8.5",
           "source_sha256": "54b95b59720c792f4b1d32cf56073c44f0a6849d44536109b766468b60732327",
           "config_sha256": "5207449bf6401632967c0f84560f9589c4b97c422a4f6be9431fe90325ebeb5e",
-          "facts_sha256": "b66c9c09b5cb6211b53955b75c6bacc5b4192787b0c5ec46d258e5c380c91e42"
+          "facts_sha256": "cb8ba79c1c6469f4dee9c8ada739b412a89e5485d11595b9c3c230383305b22a"
         },
         "objective": {
           "automatic": true,
@@ -77604,21 +77604,21 @@
         ]
       },
       "run": {
-        "started_at": "2026-12-19T14:11:16.297739Z",
-        "duration_seconds": 0.000814,
+        "started_at": "2026-12-19T18:46:24.228041Z",
+        "duration_seconds": 3.752463,
         "timings": {
-          "reading": 0.0,
-          "analysis": 0.0,
-          "other": 0.000814
+          "reading": 0.458143,
+          "analysis": 2.282734,
+          "other": 1.011587
         },
-        "workers": 1,
-        "peak_memory_bytes": 197779456,
-        "source_read": false,
-        "source_verified": false,
-        "records_read": 0,
-        "cells_read": 0,
-        "executed": 0,
-        "reused": 48,
+        "workers": 6,
+        "peak_memory_bytes": 246165504,
+        "source_read": true,
+        "source_verified": true,
+        "records_read": 100000,
+        "cells_read": 3200000,
+        "executed": 48,
+        "reused": 0,
         "skipped": 0
       },
       "analyses": [
@@ -77634,7 +77634,7 @@
             "distinct": 136
           },
           "domain": "analytical",
-          "key": "f91f1db58cd04b656ad4f8fc88bb8a16d5eb320ca5fba98a3281680b1f53e142",
+          "key": "276274866c1936f1ac9f63df751166ca6baeb706327eb2bcacb72b32dca76abe",
           "status": "complete",
           "result": {
             "kind": "frequencies",
@@ -78344,7 +78344,7 @@
             "distinct": 220
           },
           "domain": "analytical",
-          "key": "065b66e86f4a1d1d6eb98108072f337582c024b86754dbc9ac876a9725fb5518",
+          "key": "10d82635ecd7ca1b0b724665aaef5434b39205910158ded9161e3ecfbdfbd29a",
           "status": "complete",
           "result": {
             "kind": "frequencies",
@@ -79474,7 +79474,7 @@
             "distinct": 123
           },
           "domain": "analytical",
-          "key": "0d8713e6b37ced01e3ac951891aba7fd40a0ec29ef90c73e0521d25938fcb1bd",
+          "key": "bf298c0827a57c4e5de3f65370137bf8d045383e0c5e39f5b5c897d4d161063f",
           "status": "complete",
           "result": {
             "kind": "frequencies",
@@ -80119,7 +80119,7 @@
             "distinct": 999
           },
           "domain": "analytical",
-          "key": "0a4f9bb39b29e6f11ebda2bc203c6d6f1e79acc079bc0765a901ba83be3b557d",
+          "key": "c4d57e4c782496a5e869d48969aeae239ba41efaf0c5a3ea50e740a0d2b99e90",
           "status": "complete",
           "result": {
             "kind": "frequencies",
@@ -85144,7 +85144,7 @@
             "distinct": 139
           },
           "domain": "analytical",
-          "key": "3bd05dccbabe1cbad70622a5f33ce0b7159438e0205eeefac5e0cfb0c296a390",
+          "key": "049bf2b773f9713fb1ab59d93029f55b8a3c345bcce20dae7112a095d8f6024d",
           "status": "complete",
           "result": {
             "kind": "frequencies",
@@ -85869,7 +85869,7 @@
             "domain": 9999
           },
           "domain": "analytical",
-          "key": "ff2da45aedb7fb6418ff9dd4e92a789a6306f2bde66270c4ce43136606b54e23",
+          "key": "68620c361980a13002452c46913e98c40c62c0f6990c643daa9791a0d3cde9e6",
           "status": "complete",
           "result": {
             "kind": "dense_counts",
@@ -125925,7 +125925,7 @@
             "domain": 999
           },
           "domain": "analytical",
-          "key": "0e72dcaa0fda5b698663668f295646f157dcf815326593bba6dd0b4eda751d21",
+          "key": "b7f4f8edcd5654dc3beb570607725b39a53038905358f0e02fbd3f0bc19d863f",
           "status": "complete",
           "result": {
             "kind": "dense_counts",
@@ -129982,7 +129982,7 @@
             "strategy": "linear"
           },
           "domain": "analytical",
-          "key": "7e103255d37af8859eb9abd1252834bf9395c0352a2502be57a54eae9f75ebf8",
+          "key": "b8c25e8abf8cbed525b2a62942fdc24c3f27a1840d143293c5e15db3066848ec",
           "status": "complete",
           "result": {
             "kind": "bins",
@@ -130260,7 +130260,7 @@
             "strategy": "linear"
           },
           "domain": "analytical",
-          "key": "8ff105dcfbd359584e933193675ccb0f9d2c745d465a1232d1b367047be9c4b3",
+          "key": "5457fd09e54f9328018dea7351b4ced0b2fc755b818dc9f1ac62a6bec9b4b38f",
           "status": "complete",
           "result": {
             "kind": "bins",
@@ -130544,7 +130544,7 @@
             "discovery_sha256": "aa00d12b8d965c42f6df97c24ed916a358e1649bc974df62ac6d207c8e51dacd"
           },
           "domain": "original",
-          "key": "351017dad2232a7d9f0df191d37da35195aeb127e2a3acf94cf81e0bd1c23dc8",
+          "key": "c6ca5bc6dac134360465431baddb29002c3f80eb6ad7d09e58823bf1637bc76c",
           "status": "complete",
           "result": {
             "kind": "pattern_counts",
@@ -130782,7 +130782,7 @@
             "discovery_sha256": "aa00d12b8d965c42f6df97c24ed916a358e1649bc974df62ac6d207c8e51dacd"
           },
           "domain": "original",
-          "key": "da861d25c25109551fa451de83d4b9f5c89a764e0f8b1be9189a109440a4ed8c",
+          "key": "2b1424d2ee43eb1d6c66631871a310b35fed790aa817ea8d8a324536ce613b91",
           "status": "complete",
           "result": {
             "kind": "pattern_counts",
@@ -130846,7 +130846,7 @@
             "discovery_sha256": "aa00d12b8d965c42f6df97c24ed916a358e1649bc974df62ac6d207c8e51dacd"
           },
           "domain": "original",
-          "key": "2c97cfde1cafc53ef82804c5db77d26e634d5eb9d9ad32b96214f69dce389de7",
+          "key": "c50726eb690e392dd1ed3c89d41f33721108a2e6051f2321e271a5f53cb36177",
           "status": "complete",
           "result": {
             "kind": "pattern_counts",
@@ -131624,7 +131624,7 @@
             "discovery_sha256": "aa00d12b8d965c42f6df97c24ed916a358e1649bc974df62ac6d207c8e51dacd"
           },
           "domain": "original",
-          "key": "0b12640ad4bf0178daf39fc4583c3a9b5b3cd36f3a346776d11321d6fde46a6c",
+          "key": "1b97a9eeba2a4d7684e2f90477b7beb3e3ca4553c51fb9e9606174b70580c201",
           "status": "complete",
           "result": {
             "kind": "pattern_counts",
@@ -132742,7 +132742,7 @@
             "discovery_sha256": "aa00d12b8d965c42f6df97c24ed916a358e1649bc974df62ac6d207c8e51dacd"
           },
           "domain": "original",
-          "key": "10c8b6ac0380e6e7504acabe2ee2bdde2c6a8baa245dfdf166b51e30a4e8eac0",
+          "key": "7ea339442e2f99e429788a61d23a3ccb657e09a0c9742d801baaba9f470a91a1",
           "status": "complete",
           "result": {
             "kind": "pattern_counts",
@@ -133143,7 +133143,7 @@
             "discovery_sha256": "aa00d12b8d965c42f6df97c24ed916a358e1649bc974df62ac6d207c8e51dacd"
           },
           "domain": "original",
-          "key": "db1e2c418ed1c4cf65c4e56798eb5b8ee973c4fdb143e95d40d1286327148e5a",
+          "key": "9071868fa2f9ffb839c361a8ac66838c7b18cec95c3e059c067df29b7fe86946",
           "status": "complete",
           "result": {
             "kind": "pattern_counts",
@@ -133482,7 +133482,7 @@
             "discovery_sha256": "aa00d12b8d965c42f6df97c24ed916a358e1649bc974df62ac6d207c8e51dacd"
           },
           "domain": "original",
-          "key": "11a80756d198847681038bf05927d2f7d359314656667fb700983cb4419ff40a",
+          "key": "5d958d56ff72393c4438cc56adb64545fe0a5db91d921c970046d9b54e42ddd9",
           "status": "complete",
           "result": {
             "kind": "pattern_counts",
@@ -134027,7 +134027,7 @@
             "discovery_sha256": "aa00d12b8d965c42f6df97c24ed916a358e1649bc974df62ac6d207c8e51dacd"
           },
           "domain": "original",
-          "key": "fa1c6ffad10fe17db430a81c8f27dff28ae9be18dd210134401a9e7fae381259",
+          "key": "72c10b9005a2f720d75aa8daed288cee7532fb08e1c49be48b6f35ad5a369fd3",
           "status": "complete",
           "result": {
             "kind": "pattern_counts",
@@ -134232,7 +134232,7 @@
             "discovery_sha256": "aa00d12b8d965c42f6df97c24ed916a358e1649bc974df62ac6d207c8e51dacd"
           },
           "domain": "original",
-          "key": "52ebe242cb96608397d91edc76c3d4dc636d79d08c023f197d4f60c0083ed74e",
+          "key": "eb93f5b4933fbad7fc4082947b9a68e65e188d592a829319b943b24d68b11018",
           "status": "complete",
           "result": {
             "kind": "pattern_counts",
@@ -134879,7 +134879,7 @@
             "discovery_sha256": "aa00d12b8d965c42f6df97c24ed916a358e1649bc974df62ac6d207c8e51dacd"
           },
           "domain": "original",
-          "key": "26fa07cec7500334ef3e1e0518bd6807ea61b56df104670595482613addfe582",
+          "key": "2a3e04037820154eb4f84631de3c8a241af0bb2682e63d97749f1c318e05fd65",
           "status": "complete",
           "result": {
             "kind": "pattern_counts",
@@ -135202,7 +135202,7 @@
             "discovery_sha256": "aa00d12b8d965c42f6df97c24ed916a358e1649bc974df62ac6d207c8e51dacd"
           },
           "domain": "original",
-          "key": "d43ae3d1414deb26511ad1e1d761368516dcffdd239dcd698a7041924953598d",
+          "key": "cc4bf4165d3fa5de5ae4ffa1877f2033582f2791dcd6c75390b1a72be8e4276b",
           "status": "complete",
           "result": {
             "kind": "pattern_counts",
@@ -135406,7 +135406,7 @@
             "discovery_sha256": "aa00d12b8d965c42f6df97c24ed916a358e1649bc974df62ac6d207c8e51dacd"
           },
           "domain": "original",
-          "key": "11f80049390099291d249d939d8b8b569405842f2c6b691769aa11f16b624f6e",
+          "key": "c8eac6bfefbfa76dc3b37af96063c8ad33a75da58ef658e81f4b2acbd198033a",
           "status": "complete",
           "result": {
             "kind": "pattern_counts",
@@ -135603,7 +135603,7 @@
             "discovery_sha256": "aa00d12b8d965c42f6df97c24ed916a358e1649bc974df62ac6d207c8e51dacd"
           },
           "domain": "original",
-          "key": "8bdabf4a280ab452064526c13d2902815fb8e68fabcb662aad2e2f7aa1759cf0",
+          "key": "170ade8b1a223c081ce8b3b1432d78a9ce3221a5847a8c3f33b695c59db7bd1b",
           "status": "complete",
           "result": {
             "kind": "pattern_counts",
@@ -136266,7 +136266,7 @@
             "discovery_sha256": "aa00d12b8d965c42f6df97c24ed916a358e1649bc974df62ac6d207c8e51dacd"
           },
           "domain": "original",
-          "key": "118fe498da0236a879156d94faf09b490e06903cda0557390a75aaf8cf2548cc",
+          "key": "aa533091c2e333ec18563fc75b40f1559746964dd945055015e61f94c33acbad",
           "status": "complete",
           "result": {
             "kind": "pattern_counts",
@@ -136652,7 +136652,7 @@
             "discovery_sha256": "aa00d12b8d965c42f6df97c24ed916a358e1649bc974df62ac6d207c8e51dacd"
           },
           "domain": "original",
-          "key": "7320fffa254c8226cdbc4c306e137cf4a7a40fce26d79b3d08c08b6194dd0e1d",
+          "key": "811eb5b717099876104d62dd31c334bd4830bac64423bddfc8315217e2702a07",
           "status": "complete",
           "result": {
             "kind": "pattern_counts",
@@ -136988,7 +136988,7 @@
             "date_order": ""
           },
           "domain": "analytical",
-          "key": "2d1b3c4b8db2e8a0a651a6df6ad4fdd06542dfe97707ebc7076c1b995b9e05c4",
+          "key": "724453697d6f74fc65711a1ae2bd39677579b48d6bf1b7908e69709fe5f85989",
           "status": "complete",
           "result": {
             "kind": "periods",
@@ -137537,7 +137537,7 @@
             "date_order": ""
           },
           "domain": "analytical",
-          "key": "63b6b6c6ca49484d0a7b4f3caf8aff6998b27347b6d51972acf93cb4333912db",
+          "key": "80df247896fef879bfce345f76fd6a996fd833b47b169449e606cd084db66635",
           "status": "complete",
           "result": {
             "kind": "periods",
@@ -138058,7 +138058,7 @@
             "date_order": ""
           },
           "domain": "analytical",
-          "key": "8d63a909c9c69d601383d1d62065b9753e9354aa9e61f6a30d8aa6d5f91aca9f",
+          "key": "d1a6716319d00ece85749740aae6a1d2768c2597ebdfa6baa9ef47ef0f2bd7d1",
           "status": "complete",
           "result": {
             "kind": "periods",
@@ -138579,7 +138579,7 @@
             "date_order": ""
           },
           "domain": "analytical",
-          "key": "cd8cebc861896f7552026b9cba706a309d9e9e51a61ea6efdcc642d27c927559",
+          "key": "2cd2487b122929b4842ec46e1123ff06f3accec081fa3d19a8f0cb16a11f6385",
           "status": "complete",
           "result": {
             "kind": "periods",
@@ -139094,7 +139094,7 @@
             "records": 0
           },
           "domain": "mixed",
-          "key": "71843a71690ca630471c01a64e63128737bad474dd098d032b17f8eeba4c138f",
+          "key": "4f204460dbbf4e9004005fcdffee4947d148488ca4877fc7bf505cf4a99c19d7",
           "status": "complete",
           "result": {
             "kind": "residual_values",
@@ -139363,7 +139363,7 @@
             "records": 0
           },
           "domain": "mixed",
-          "key": "1bbdf21f730837997d4fdea8ce8447b00bde31a5e708c4781b35edcfac118a8b",
+          "key": "2377323e88175b1ded09773c4dda3567bb98f5954457e3670bb9acab0e79bce0",
           "status": "complete",
           "result": {
             "kind": "residual_values",
@@ -139767,7 +139767,7 @@
             "records": 0
           },
           "domain": "mixed",
-          "key": "321d6ee92d57653828f32e7e647408dd461fe66f973db50f7f1e5811a4cdafa5",
+          "key": "1c9f7fb38655e8d902faaa71d65ebd0f50924fd7e3f90d5b6539f81fa243c633",
           "status": "complete",
           "result": {
             "kind": "residual_values",
@@ -139820,7 +139820,7 @@
             "records": 0
           },
           "domain": "mixed",
-          "key": "92530ca0bc0cd949b01b42c08d64811052ee8baba62233673f2bedb2374dc8da",
+          "key": "b492e1d8bbb5d385368feb3fab388891f9d20671cb300874ab25f1b33e44daa3",
           "status": "complete",
           "result": {
             "kind": "residual_values",
@@ -139926,7 +139926,7 @@
             "records": 0
           },
           "domain": "mixed",
-          "key": "1ace7e4b6ba8414670ef5421d9cc64335d16895a73e6dba91f3d8e510e33718a",
+          "key": "1cee68896593ae9f42423be97c3fa1e268797f19cbe3712e1552b10b9f6c45ee",
           "status": "complete",
           "result": {
             "kind": "residual_values",
@@ -140032,7 +140032,7 @@
             "records": 0
           },
           "domain": "mixed",
-          "key": "0dd6e94884a97d205d8b8e8fa1e11ea1e28d91ff599fc3fabe21821fbb84d002",
+          "key": "1bb30c0079acd7845a97f714d1548181b74a4d05c0b90b84f3665c72939730ee",
           "status": "complete",
           "result": {
             "kind": "residual_values",
@@ -140143,7 +140143,7 @@
             "records": 0
           },
           "domain": "mixed",
-          "key": "f77d4a7719e6d71c3921f451402ebb487b4620810439454e3186d4c3bf15d718",
+          "key": "cf9bbfa428475068235f47f79621114377bb750731ba3743f5afb3a22709c130",
           "status": "complete",
           "result": {
             "kind": "residual_values",
@@ -140228,7 +140228,7 @@
             "records": 0
           },
           "domain": "mixed",
-          "key": "f59b4497fb4fd920b70cf4c9db90e8ecf3f6b37c1b4b8de27c91ee2d5fe04b8c",
+          "key": "8360a7a3d4117ab9728b84e82ae6c2d0706b82ae12b3edcc33d36bf1bff88aab",
           "status": "complete",
           "result": {
             "kind": "residual_values",
@@ -140279,7 +140279,7 @@
             "records": 0
           },
           "domain": "analytical",
-          "key": "c24af5bcc1868b237693cef0d45a4c2deff7813a785c726e0f675fa730b8acfa",
+          "key": "ab10ad6a35d7806e5aaaa23165cc3bc3ea4145216aae9a5f18135cae17a19dd4",
           "status": "complete",
           "result": {
             "kind": "duplicates",
@@ -140356,7 +140356,7 @@
             "records": 0
           },
           "domain": "analytical",
-          "key": "f4ddfca15982bf286e16495339e8bc2fe00f875987ca6b67b3f5f830a8f6de3d",
+          "key": "9c7bba55d735529dbfb4938c62a21e23446263b1581106f434f50e5f88e1101b",
           "status": "complete",
           "result": {
             "kind": "duplicates",
@@ -140498,7 +140498,7 @@
             "max_classes": 12
           },
           "domain": "mixed",
-          "key": "8836c88379cadd1bb3b4b42964bb1ac1aaf6f5ecf02833c5182ebf52c2915a39",
+          "key": "2081d597bc439241fa582cf07a1284deaa5e0dc0a1900ea8510501b05f87504b",
           "status": "complete",
           "result": {
             "kind": "crosstab",
@@ -140694,7 +140694,7 @@
             "prefix_length": 2
           },
           "domain": "mixed",
-          "key": "d4aed3a1eda6329ab2997a404ee12307f96c03c2bc99b1aac18cf70f27ee84cd",
+          "key": "574d28d82312a933b28b610c0318461eeede90df3059c656d63ee1a52679bdfe",
           "status": "complete",
           "result": {
             "kind": "crosstab",
@@ -140931,7 +140931,7 @@
             "max_classes": 12
           },
           "domain": "mixed",
-          "key": "8a9fa30b9736a98680d403751f61179f060c5a442299aa978e7f79734deffbc6",
+          "key": "72f13088f9655191709224dc8a77c9624df0750b357d2d1b8b70366b98198745",
           "status": "complete",
           "result": {
             "kind": "crosstab",
@@ -141364,7 +141364,7 @@
             "max_classes": 12
           },
           "domain": "mixed",
-          "key": "17e8f3a28f99583b998bc82aded9a945cd5bc0178b531759b7c5d1c251e07c43",
+          "key": "04e5118b70610e543b4d90e04c957a330eb25d36d82a412a719a9aa9f2b1eb4a",
           "status": "complete",
           "result": {
             "kind": "crosstab",
@@ -142236,7 +142236,7 @@
             "prefix_length": 2
           },
           "domain": "mixed",
-          "key": "6bd04623e63f9aa0221b1d654483e69a286834e65937daa3e1843b6c8d12f496",
+          "key": "9f31484e6034bdebbcf1c769b863fbe06929fcf372788f836a01bc8e65a8c5ec",
           "status": "complete",
           "result": {
             "kind": "crosstab",
@@ -143248,7 +143248,7 @@
             "prefix_length": 2
           },
           "domain": "mixed",
-          "key": "4576f9072844dca0678752a6ab513f5e741ccfd8702009a77ce8e7931fc99c9a",
+          "key": "095ef5d4f323ed138b237662323009c3b45bc3dcb89c47c6d2be9e009eb173f0",
           "status": "complete",
           "result": {
             "kind": "crosstab",
@@ -144022,7 +144022,7 @@
             "prefix_length": 2
           },
           "domain": "mixed",
-          "key": "3a8a1e07329e8483c0802eef01a699862248b71957d55dd34177c8d296087aee",
+          "key": "feebf374e2cd9293c59efdcb135e64899589cbd006046d3929fd82d01a5fa587",
           "status": "complete",
           "result": {
             "kind": "crosstab",
@@ -144722,7 +144722,7 @@
             "max_classes": 12
           },
           "domain": "mixed",
-          "key": "6798565f91c082a2daf1b4cffb69313cbc667becb160d11f4ee2d49b26f73af9",
+          "key": "54f90944d3f0b5ded5939c7c0d35e4fd1315990eaeb3dad99abea78e22b38711",
           "status": "complete",
           "result": {
             "kind": "crosstab",
@@ -145216,7 +145216,7 @@
             "strategy": "linear"
           },
           "domain": "analytical",
-          "key": "af1773c9611202a9556db90667f55c337669c87c01a0d2023f2c9e043e0f8200",
+          "key": "fc045b790071ab91ee6f860bcd3ef84a1d4e77bcdf5ab846eddc618b5d5ab2f7",
           "status": "complete",
           "result": {
             "kind": "category_stats",
@@ -146520,7 +146520,7 @@
             "columns": "[[\"column_20\", 20]]"
           },
           "domain": "analytical",
-          "key": "d596bd882a447b2f34f1faf21f47745743d08b021301ca97aad6e4db55af1c62",
+          "key": "4cac5dd215e3d05484f7721ac49a7ac2898644c64a18c50edfcd070a5b363df7",
           "status": "complete",
           "result": {
             "kind": "missing_id_copies",
@@ -146544,12 +146544,12 @@
     }
   },
   "report": {
-    "generated_at": "2026-12-19T14:11:16.883333Z",
+    "generated_at": "2026-12-19T18:46:28.598916Z",
     "generator": {
       "name": "tabalyst",
       "version": "0.8.5"
     },
-    "processing_seconds": 4.4476,
+    "processing_seconds": 9.7974,
     "config": {
       "string_analysis": {
         "length_distribution_max_length": 50,
@@ -146580,7 +146580,7 @@
       "engine_version": "0.8.5",
       "source_sha256": "54b95b59720c792f4b1d32cf56073c44f0a6849d44536109b766468b60732327",
       "config_sha256": "5207449bf6401632967c0f84560f9589c4b97c422a4f6be9431fe90325ebeb5e",
-      "facts_sha256": "b66c9c09b5cb6211b53955b75c6bacc5b4192787b0c5ec46d258e5c380c91e42"
+      "facts_sha256": "cb8ba79c1c6469f4dee9c8ada739b412a89e5485d11595b9c3c230383305b22a"
     },
     "datasets": [
       {
@@ -174808,14 +174808,14 @@
           ]
         },
         "understand": {
-          "rule_version": 1,
+          "rule_version": 2,
           "overview": {
             "records": 100000,
             "columns": 34,
             "cells": 3400000,
             "present_cells": 2977831,
             "missing_cells": 422169,
-            "completeness": 0.8758,
+            "completeness": 0.875833,
             "size_bytes": 26315510,
             "duplicate_records": {
               "status": "complete",
@@ -174828,7 +174828,7 @@
               {
                 "family": "categorical",
                 "count": 15,
-                "share": 0.4412,
+                "share": 0.441176,
                 "types": [
                   {
                     "type": "enum",
@@ -174879,7 +174879,7 @@
               {
                 "family": "temporal",
                 "count": 6,
-                "share": 0.1765,
+                "share": 0.176471,
                 "types": [
                   {
                     "type": "date",
@@ -174906,7 +174906,7 @@
               {
                 "family": "numeric",
                 "count": 4,
-                "share": 0.1176,
+                "share": 0.117647,
                 "types": [
                   {
                     "type": "integer",
@@ -174935,7 +174935,7 @@
               {
                 "family": "text",
                 "count": 4,
-                "share": 0.1176,
+                "share": 0.117647,
                 "types": [
                   {
                     "type": "text_short",
@@ -174964,7 +174964,7 @@
               {
                 "family": "identifier",
                 "count": 2,
-                "share": 0.0588,
+                "share": 0.058824,
                 "types": [
                   {
                     "type": "id",
@@ -174983,7 +174983,7 @@
               {
                 "family": "contact",
                 "count": 2,
-                "share": 0.0588,
+                "share": 0.058824,
                 "types": [
                   {
                     "type": "email",
@@ -175008,7 +175008,7 @@
               {
                 "family": "geographic",
                 "count": 1,
-                "share": 0.0294,
+                "share": 0.029412,
                 "types": [
                   {
                     "type": "postal_code",
@@ -175027,7 +175027,7 @@
               {
                 "type": "text",
                 "count": 24,
-                "share": 0.7059,
+                "share": 0.705882,
                 "types": [
                   {
                     "family": "categorical",
@@ -175114,7 +175114,7 @@
               {
                 "type": "date",
                 "count": 6,
-                "share": 0.1765,
+                "share": 0.176471,
                 "types": [
                   {
                     "family": "temporal",
@@ -175134,7 +175134,7 @@
               {
                 "type": "integer",
                 "count": 2,
-                "share": 0.0588,
+                "share": 0.058824,
                 "types": [
                   {
                     "family": "numeric",
@@ -175150,7 +175150,7 @@
               {
                 "type": "number",
                 "count": 2,
-                "share": 0.0588,
+                "share": 0.058824,
                 "types": [
                   {
                     "family": "numeric",
@@ -175211,7 +175211,7 @@
                     "direct_debit",
                     "credit_card"
                   ],
-                  "share": 0.9295
+                  "share": 0.92946
                 },
                 "accuracy": "exact",
                 "target": {
@@ -175342,7 +175342,7 @@
                     "main",
                     "quebec"
                   ],
-                  "share": 0.9091
+                  "share": 0.90909
                 },
                 "accuracy": "exact",
                 "target": {
@@ -175409,7 +175409,7 @@
                     "active",
                     "expired"
                   ],
-                  "share": 0.909
+                  "share": 0.90901
                 },
                 "accuracy": "exact",
                 "target": {
@@ -175444,7 +175444,7 @@
                     "Quebec",
                     "Ontario"
                   ],
-                  "share": 0.8952
+                  "share": 0.89515
                 },
                 "accuracy": "exact",
                 "target": {
@@ -175510,60 +175510,41 @@
             "shown_items": 6,
             "items": [
               {
-                "column_id": "column_24",
+                "column_id": "column_34",
                 "family": "categorical",
                 "kind": "categories",
                 "total": 100000,
                 "accuracy": "exact",
                 "source": "scan",
                 "period": null,
+                "equal_ranges": null,
                 "bars": [
                   {
-                    "label": "active",
+                    "label": "main",
                     "start": null,
                     "end": null,
-                    "count": 64054,
-                    "share": 0.64054,
+                    "count": 72727,
+                    "share": 0.72727,
                     "relative": 1.0
                   },
                   {
-                    "label": "expired",
+                    "label": "quebec",
                     "start": null,
                     "end": null,
-                    "count": 26847,
-                    "share": 0.26847,
-                    "relative": 0.4191
+                    "count": 18182,
+                    "share": 0.18182,
+                    "relative": 0.25
                   },
                   {
-                    "label": "suspended",
+                    "label": "ontario",
                     "start": null,
                     "end": null,
-                    "count": 4973,
-                    "share": 0.04973,
-                    "relative": 0.0776
-                  },
-                  {
-                    "label": "cancelled",
-                    "start": null,
-                    "end": null,
-                    "count": 4121,
-                    "share": 0.04121,
-                    "relative": 0.0643
-                  },
-                  {
-                    "label": "active_X",
-                    "start": null,
-                    "end": null,
-                    "count": 3,
-                    "share": 3e-05,
-                    "relative": 0.0
+                    "count": 9091,
+                    "share": 0.09091,
+                    "relative": 0.125
                   }
                 ],
-                "other": {
-                  "count": 2,
-                  "share": 2e-05,
-                  "values": 2
-                }
+                "other": null
               },
               {
                 "column_id": "column_26",
@@ -175573,6 +175554,7 @@
                 "accuracy": "exact",
                 "source": "scan",
                 "period": null,
+                "equal_ranges": null,
                 "bars": [
                   {
                     "label": "monthly",
@@ -175633,6 +175615,7 @@
                 "accuracy": "exact",
                 "source": "second_pass",
                 "period": null,
+                "equal_ranges": true,
                 "bars": [
                   {
                     "label": null,
@@ -175725,6 +175708,7 @@
                 "accuracy": "exact",
                 "source": "scan",
                 "period": "1y",
+                "equal_ranges": null,
                 "bars": [
                   {
                     "label": "2016",
@@ -175826,40 +175810,61 @@
                 "other": null
               },
               {
-                "column_id": "column_34",
+                "column_id": "column_24",
                 "family": "categorical",
                 "kind": "categories",
                 "total": 100000,
                 "accuracy": "exact",
                 "source": "scan",
                 "period": null,
+                "equal_ranges": null,
                 "bars": [
                   {
-                    "label": "main",
+                    "label": "active",
                     "start": null,
                     "end": null,
-                    "count": 72727,
-                    "share": 0.72727,
+                    "count": 64054,
+                    "share": 0.64054,
                     "relative": 1.0
                   },
                   {
-                    "label": "quebec",
+                    "label": "expired",
                     "start": null,
                     "end": null,
-                    "count": 18182,
-                    "share": 0.18182,
-                    "relative": 0.25
+                    "count": 26847,
+                    "share": 0.26847,
+                    "relative": 0.4191
                   },
                   {
-                    "label": "ontario",
+                    "label": "suspended",
                     "start": null,
                     "end": null,
-                    "count": 9091,
-                    "share": 0.09091,
-                    "relative": 0.125
+                    "count": 4973,
+                    "share": 0.04973,
+                    "relative": 0.0776
+                  },
+                  {
+                    "label": "cancelled",
+                    "start": null,
+                    "end": null,
+                    "count": 4121,
+                    "share": 0.04121,
+                    "relative": 0.0643
+                  },
+                  {
+                    "label": "active_X",
+                    "start": null,
+                    "end": null,
+                    "count": 3,
+                    "share": 3e-05,
+                    "relative": 0.0
                   }
                 ],
-                "other": null
+                "other": {
+                  "count": 2,
+                  "share": 2e-05,
+                  "values": 2
+                }
               },
               {
                 "column_id": "column_32",
@@ -175869,6 +175874,7 @@
                 "accuracy": "exact",
                 "source": "second_pass",
                 "period": null,
+                "equal_ranges": true,
                 "bars": [
                   {
                     "label": null,
@@ -175961,6 +175967,7 @@
                 "accuracy": "exact",
                 "source": "scan",
                 "period": "1y",
+                "equal_ranges": null,
                 "bars": [
                   {
                     "label": "2016",
@@ -176061,6 +176068,7 @@
                 "accuracy": "exact",
                 "source": "scan",
                 "period": null,
+                "equal_ranges": null,
                 "bars": [
                   {
                     "label": "direct_debit",
@@ -176110,114 +176118,6 @@
                 }
               },
               {
-                "column_id": "column_8",
-                "family": "numeric",
-                "kind": "histogram",
-                "total": 100000,
-                "accuracy": "exact",
-                "source": "second_pass",
-                "period": null,
-                "bars": [
-                  {
-                    "label": null,
-                    "start": 1,
-                    "end": 834,
-                    "count": 8384,
-                    "share": 0.08384,
-                    "relative": 0.9891
-                  },
-                  {
-                    "label": null,
-                    "start": 835,
-                    "end": 1668,
-                    "count": 8327,
-                    "share": 0.08327,
-                    "relative": 0.9824
-                  },
-                  {
-                    "label": null,
-                    "start": 1669,
-                    "end": 2502,
-                    "count": 8336,
-                    "share": 0.08336,
-                    "relative": 0.9835
-                  },
-                  {
-                    "label": null,
-                    "start": 2503,
-                    "end": 3336,
-                    "count": 8310,
-                    "share": 0.0831,
-                    "relative": 0.9804
-                  },
-                  {
-                    "label": null,
-                    "start": 3337,
-                    "end": 4170,
-                    "count": 8317,
-                    "share": 0.08317,
-                    "relative": 0.9812
-                  },
-                  {
-                    "label": null,
-                    "start": 4171,
-                    "end": 5004,
-                    "count": 8311,
-                    "share": 0.08311,
-                    "relative": 0.9805
-                  },
-                  {
-                    "label": null,
-                    "start": 5005,
-                    "end": 5838,
-                    "count": 8476,
-                    "share": 0.08476,
-                    "relative": 1.0
-                  },
-                  {
-                    "label": null,
-                    "start": 5839,
-                    "end": 6672,
-                    "count": 8401,
-                    "share": 0.08401,
-                    "relative": 0.9912
-                  },
-                  {
-                    "label": null,
-                    "start": 6673,
-                    "end": 7506,
-                    "count": 8210,
-                    "share": 0.0821,
-                    "relative": 0.9686
-                  },
-                  {
-                    "label": null,
-                    "start": 7507,
-                    "end": 8340,
-                    "count": 8356,
-                    "share": 0.08356,
-                    "relative": 0.9858
-                  },
-                  {
-                    "label": null,
-                    "start": 8341,
-                    "end": 9174,
-                    "count": 8334,
-                    "share": 0.08334,
-                    "relative": 0.9832
-                  },
-                  {
-                    "label": null,
-                    "start": 9175,
-                    "end": 9999,
-                    "count": 8238,
-                    "share": 0.08238,
-                    "relative": 0.9719
-                  }
-                ],
-                "other": null
-              },
-              {
                 "column_id": "column_30",
                 "family": "temporal",
                 "kind": "periods",
@@ -176225,6 +176125,7 @@
                 "accuracy": "exact",
                 "source": "scan",
                 "period": "1y",
+                "equal_ranges": null,
                 "bars": [
                   {
                     "label": "2016",
@@ -176325,6 +176226,7 @@
                 "accuracy": "exact",
                 "source": "scan",
                 "period": null,
+                "equal_ranges": null,
                 "bars": [
                   {
                     "label": "Quebec",
@@ -176374,112 +176276,186 @@
                 }
               },
               {
-                "column_id": "column_12",
-                "family": "numeric",
-                "kind": "histogram",
-                "total": 34997,
+                "column_id": "column_5",
+                "family": "temporal",
+                "kind": "periods",
+                "total": 90146,
                 "accuracy": "exact",
-                "source": "second_pass",
-                "period": null,
+                "source": "scan",
+                "period": "5y",
+                "equal_ranges": null,
                 "bars": [
                   {
-                    "label": null,
-                    "start": 1,
-                    "end": 84,
-                    "count": 2995,
-                    "share": 0.085579,
-                    "relative": 0.993
-                  },
-                  {
-                    "label": null,
-                    "start": 85,
-                    "end": 168,
-                    "count": 2955,
-                    "share": 0.084436,
-                    "relative": 0.9798
-                  },
-                  {
-                    "label": null,
-                    "start": 169,
-                    "end": 252,
-                    "count": 2890,
-                    "share": 0.082579,
-                    "relative": 0.9582
-                  },
-                  {
-                    "label": null,
-                    "start": 253,
-                    "end": 336,
-                    "count": 2954,
-                    "share": 0.084407,
+                    "label": "1940-1944",
+                    "start": 1940,
+                    "end": 1944,
+                    "count": 6551,
+                    "share": 0.072671,
                     "relative": 0.9794
                   },
                   {
-                    "label": null,
-                    "start": 337,
-                    "end": 420,
-                    "count": 2957,
-                    "share": 0.084493,
-                    "relative": 0.9804
+                    "label": "1945-1949",
+                    "start": 1945,
+                    "end": 1949,
+                    "count": 6569,
+                    "share": 0.072871,
+                    "relative": 0.9821
                   },
                   {
-                    "label": null,
-                    "start": 421,
-                    "end": 504,
-                    "count": 2919,
-                    "share": 0.083407,
-                    "relative": 0.9678
+                    "label": "1950-1954",
+                    "start": 1950,
+                    "end": 1954,
+                    "count": 6532,
+                    "share": 0.07246,
+                    "relative": 0.9765
                   },
                   {
-                    "label": null,
-                    "start": 505,
-                    "end": 588,
-                    "count": 2904,
-                    "share": 0.082979,
-                    "relative": 0.9629
+                    "label": "1955-1959",
+                    "start": 1955,
+                    "end": 1959,
+                    "count": 6502,
+                    "share": 0.072127,
+                    "relative": 0.972
                   },
                   {
-                    "label": null,
-                    "start": 589,
-                    "end": 672,
-                    "count": 2885,
-                    "share": 0.082436,
-                    "relative": 0.9566
+                    "label": "1960-1964",
+                    "start": 1960,
+                    "end": 1964,
+                    "count": 6517,
+                    "share": 0.072294,
+                    "relative": 0.9743
                   },
                   {
-                    "label": null,
-                    "start": 673,
-                    "end": 756,
-                    "count": 2940,
-                    "share": 0.084007,
-                    "relative": 0.9748
+                    "label": "1965-1969",
+                    "start": 1965,
+                    "end": 1969,
+                    "count": 6609,
+                    "share": 0.073314,
+                    "relative": 0.988
                   },
                   {
-                    "label": null,
-                    "start": 757,
-                    "end": 840,
-                    "count": 2920,
-                    "share": 0.083436,
-                    "relative": 0.9682
+                    "label": "1970-1974",
+                    "start": 1970,
+                    "end": 1974,
+                    "count": 6596,
+                    "share": 0.07317,
+                    "relative": 0.9861
                   },
                   {
-                    "label": null,
-                    "start": 841,
-                    "end": 924,
-                    "count": 3016,
-                    "share": 0.086179,
+                    "label": "1975-1979",
+                    "start": 1975,
+                    "end": 1979,
+                    "count": 6424,
+                    "share": 0.071262,
+                    "relative": 0.9604
+                  },
+                  {
+                    "label": "1980-1984",
+                    "start": 1980,
+                    "end": 1984,
+                    "count": 6689,
+                    "share": 0.074202,
                     "relative": 1.0
                   },
                   {
-                    "label": null,
-                    "start": 925,
-                    "end": 999,
-                    "count": 2662,
-                    "share": 0.076064,
-                    "relative": 0.8826
+                    "label": "1985-1989",
+                    "start": 1985,
+                    "end": 1989,
+                    "count": 6653,
+                    "share": 0.073802,
+                    "relative": 0.9946
+                  },
+                  {
+                    "label": "1990-1994",
+                    "start": 1990,
+                    "end": 1994,
+                    "count": 6689,
+                    "share": 0.074202,
+                    "relative": 1.0
+                  },
+                  {
+                    "label": "1995-1999",
+                    "start": 1995,
+                    "end": 1999,
+                    "count": 6449,
+                    "share": 0.07154,
+                    "relative": 0.9641
+                  },
+                  {
+                    "label": "2000-2004",
+                    "start": 2000,
+                    "end": 2004,
+                    "count": 6590,
+                    "share": 0.073104,
+                    "relative": 0.9852
+                  },
+                  {
+                    "label": "2005-2008",
+                    "start": 2005,
+                    "end": 2008,
+                    "count": 4776,
+                    "share": 0.052981,
+                    "relative": 0.714
                   }
                 ],
                 "other": null
+              },
+              {
+                "column_id": "column_9",
+                "family": "categorical",
+                "kind": "categories",
+                "total": 100000,
+                "accuracy": "exact",
+                "source": "scan",
+                "period": null,
+                "equal_ranges": null,
+                "bars": [
+                  {
+                    "label": "Street",
+                    "start": null,
+                    "end": null,
+                    "count": 22198,
+                    "share": 0.22198,
+                    "relative": 1.0
+                  },
+                  {
+                    "label": "Avenue",
+                    "start": null,
+                    "end": null,
+                    "count": 14319,
+                    "share": 0.14319,
+                    "relative": 0.6451
+                  },
+                  {
+                    "label": "Boulevard",
+                    "start": null,
+                    "end": null,
+                    "count": 11169,
+                    "share": 0.11169,
+                    "relative": 0.5032
+                  },
+                  {
+                    "label": "Road",
+                    "start": null,
+                    "end": null,
+                    "count": 10729,
+                    "share": 0.10729,
+                    "relative": 0.4833
+                  },
+                  {
+                    "label": "Drive",
+                    "start": null,
+                    "end": null,
+                    "count": 9165,
+                    "share": 0.09165,
+                    "relative": 0.4129
+                  }
+                ],
+                "other": {
+                  "count": 32420,
+                  "share": 0.3242,
+                  "values": 10
+                }
               }
             ],
             "skipped": []

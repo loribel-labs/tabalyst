@@ -27,23 +27,23 @@
   },
   "status": "complete",
   "run": {
-    "started_at": "2026-12-17T20:27:48.856571Z",
-    "duration_seconds": 0.029605,
+    "started_at": "2026-12-19T18:47:36.535641Z",
+    "duration_seconds": 0.041544,
     "timings": {
-      "reading": 0.002958,
-      "analysis": 0.002796,
-      "finalize": 0.01725,
-      "derived": 0.005955,
-      "other": 0.000645
+      "reading": 0.025573,
+      "analysis": 0.002039,
+      "finalize": 0.009542,
+      "derived": 0.004026,
+      "other": 0.000365
     },
     "workers": 1,
-    "peak_memory_bytes": 78221312
+    "peak_memory_bytes": 85979136
   },
   "source": {
     "format": "excel",
     "name": "sales.xlsx",
     "size_bytes": 17717,
-    "modified_at": "2026-12-17T18:37:31.753519Z",
+    "modified_at": "2026-10-16T05:33:33.607029Z",
     "sha256": "5241c490e48405f13486fea429fe6ca22c5aabd07187fb9225357df94483a671",
     "encoding": null,
     "shape": {
@@ -10987,7 +10987,7 @@
   },
   "analyses": {
     "mode": "auto",
-    "outcome": "reused",
+    "outcome": "ran",
     "deep": {
       "format": "tabalyst.scan.deep",
       "format_version": "0.2.0",
@@ -10998,7 +10998,7 @@
         "engine_version": "0.8.5",
         "source_sha256": "5241c490e48405f13486fea429fe6ca22c5aabd07187fb9225357df94483a671",
         "config_sha256": "973ff681129cdbed346323df5d8e550985fae1d58d18eba09003330765bcc579",
-        "facts_sha256": "19f84e5ab9cc957216535b17356290810440256635548cf2d032687e2fd7ff1b"
+        "facts_sha256": "2f523cc3f8a9d2797068e2ca95c3d7c66d8491715bfe1ce924ce0131622fce61"
       },
       "settings": {
         "bins": 100,
@@ -11139,13 +11139,13 @@
         "planner_version": 1,
         "utility_version": 1,
         "cost_model_version": 24,
-        "plan_id": "94d27857602166a77a0659edb3a919764b5f145a3774f2df11e9aa5720470c05",
+        "plan_id": "faa3e4103fb5b11d096feed5342f759deb7609098f3b5021ed728a0ac622182d",
         "base": {
           "format_revision": 4,
           "engine_version": "0.8.5",
           "source_sha256": "5241c490e48405f13486fea429fe6ca22c5aabd07187fb9225357df94483a671",
           "config_sha256": "973ff681129cdbed346323df5d8e550985fae1d58d18eba09003330765bcc579",
-          "facts_sha256": "19f84e5ab9cc957216535b17356290810440256635548cf2d032687e2fd7ff1b"
+          "facts_sha256": "2f523cc3f8a9d2797068e2ca95c3d7c66d8491715bfe1ce924ce0131622fce61"
         },
         "objective": {
           "automatic": true,
@@ -12795,21 +12795,21 @@
         ]
       },
       "run": {
-        "started_at": "2026-12-19T14:12:06.199012Z",
-        "duration_seconds": 0.00023,
+        "started_at": "2026-12-19T18:47:36.623033Z",
+        "duration_seconds": 0.011598,
         "timings": {
-          "reading": 0.0,
-          "analysis": 0.0,
-          "other": 0.00023
+          "reading": 0.00216,
+          "analysis": 0.003698,
+          "other": 0.00574
         },
         "workers": 1,
-        "peak_memory_bytes": 80388096,
-        "source_read": false,
-        "source_verified": false,
-        "records_read": 0,
-        "cells_read": 0,
-        "executed": 0,
-        "reused": 10,
+        "peak_memory_bytes": 89849856,
+        "source_read": true,
+        "source_verified": true,
+        "records_read": 120,
+        "cells_read": 840,
+        "executed": 10,
+        "reused": 0,
         "skipped": 0
       },
       "analyses": [
@@ -12825,7 +12825,7 @@
             "distinct": 120
           },
           "domain": "analytical",
-          "key": "c192851a905c58945e2e9d2e6b8e9897686dc6f9b4253a92d59c975105af9513",
+          "key": "b5a6a51a2665469c954a8495c00f9a29f8b3d567332284921491fd3af2408099",
           "status": "complete",
           "result": {
             "kind": "frequencies",
@@ -13500,7 +13500,7 @@
             "distinct": 120
           },
           "domain": "analytical",
-          "key": "1dfa4f2e05c2d21439e0cedbedc823656d3530ecf04ba79072a0f139b4a53adb",
+          "key": "e8b06f3bcea1723aea1a9381814dcacf86f83c602d4b1cfde86a86ca410d00fe",
           "status": "complete",
           "result": {
             "kind": "frequencies",
@@ -14175,7 +14175,7 @@
             "distinct": 119
           },
           "domain": "analytical",
-          "key": "62aa00369f5dc5c70e11fa786dde81072c9b079e387e0e23a0c2d4a975f92c9a",
+          "key": "628a546dc1a0193bf9cb71998c74a1b180eb01ba3ec140806160120c2ebe9e02",
           "status": "complete",
           "result": {
             "kind": "frequencies",
@@ -14800,7 +14800,7 @@
             "domain": 12
           },
           "domain": "analytical",
-          "key": "a3a5616725bcf613e21d266ad2b2449c5ed999cb3512713d564d4d0620864682",
+          "key": "940ebd1a1bff44aab9ce297695b0e140cd268cf3c827eab99cf7d7ccce56ff9d",
           "status": "complete",
           "result": {
             "kind": "dense_counts",
@@ -14909,7 +14909,7 @@
             "strategy": "linear"
           },
           "domain": "analytical",
-          "key": "5336cdcb55e66b976ade73aa7178d49e4c821cfb64709f12582f282391e2d114",
+          "key": "9012b4072219d15de1da6f4ae7e858ca1d07ef35ce6aac8fbc2e06aed0e85b7b",
           "status": "complete",
           "result": {
             "kind": "bins",
@@ -15193,7 +15193,7 @@
             "discovery_sha256": "aa00d12b8d965c42f6df97c24ed916a358e1649bc974df62ac6d207c8e51dacd"
           },
           "domain": "original",
-          "key": "5046db8149add805e86d58c82fccf773d086721d0c9a4f4ca41132b13d346b7c",
+          "key": "1e235c0d85bcee2d318175d686e7a0e0265963bd5db962ca812e3f434966b51c",
           "status": "complete",
           "result": {
             "kind": "pattern_counts",
@@ -15326,7 +15326,7 @@
             "discovery_sha256": "aa00d12b8d965c42f6df97c24ed916a358e1649bc974df62ac6d207c8e51dacd"
           },
           "domain": "original",
-          "key": "2095784954be749b81aa718b596838f050bedfc1e0412eadef70bb6148b51d6e",
+          "key": "84d06f58464e9ac54dd7aae4149b69a5abd6aeda425161f6020032947e773d01",
           "status": "complete",
           "result": {
             "kind": "pattern_counts",
@@ -15486,7 +15486,7 @@
             "date_order": ""
           },
           "domain": "analytical",
-          "key": "7fbd754f95cfccead18bc075a4619a3159f12c7892fd5402b9bf0f0083d6b33c",
+          "key": "d7ffecc7d07c172b305e30d88ba1b2dc80623b34fa3a36fd66994171b7a1176c",
           "status": "complete",
           "result": {
             "kind": "periods",
@@ -15821,7 +15821,7 @@
             "records": 0
           },
           "domain": "mixed",
-          "key": "58b5731b15afe2ba9fbe0e0a302f143d1eaaf5b1e1d4429c29b9f379e396ee64",
+          "key": "c9ffc5af63c58abee83066175d4560a82c2e76b47752580a0f9af60b2dc4bd84",
           "status": "complete",
           "result": {
             "kind": "residual_values",
@@ -15869,7 +15869,7 @@
             "prefix_length": 2
           },
           "domain": "mixed",
-          "key": "7a2a081c73330020eff3ad28bb69e0b8fa8be50fb712fe19a4e57986b2380c50",
+          "key": "85f779c9de2d71e476d7741602f7fa15fb579dfb2cbd6ecae1603c57ec374669",
           "status": "complete",
           "result": {
             "kind": "crosstab",
@@ -16963,12 +16963,12 @@
     }
   },
   "report": {
-    "generated_at": "2026-12-19T14:12:06.249554Z",
+    "generated_at": "2026-12-19T18:47:36.672588Z",
     "generator": {
       "name": "tabalyst",
       "version": "0.8.5"
     },
-    "processing_seconds": 0.1048,
+    "processing_seconds": 0.2071,
     "config": {
       "string_analysis": {
         "length_distribution_max_length": 50,
@@ -16999,7 +16999,7 @@
       "engine_version": "0.8.5",
       "source_sha256": "5241c490e48405f13486fea429fe6ca22c5aabd07187fb9225357df94483a671",
       "config_sha256": "973ff681129cdbed346323df5d8e550985fae1d58d18eba09003330765bcc579",
-      "facts_sha256": "19f84e5ab9cc957216535b17356290810440256635548cf2d032687e2fd7ff1b"
+      "facts_sha256": "2f523cc3f8a9d2797068e2ca95c3d7c66d8491715bfe1ce924ce0131622fce61"
     },
     "datasets": [
       {
@@ -23448,14 +23448,14 @@
           ]
         },
         "understand": {
-          "rule_version": 1,
+          "rule_version": 2,
           "overview": {
             "records": 120,
             "columns": 9,
             "cells": 1080,
             "present_cells": 1067,
             "missing_cells": 13,
-            "completeness": 0.988,
+            "completeness": 0.987963,
             "size_bytes": null,
             "duplicate_records": {
               "status": "complete",
@@ -23468,7 +23468,7 @@
               {
                 "family": "text",
                 "count": 3,
-                "share": 0.3333,
+                "share": 0.333333,
                 "types": [
                   {
                     "type": "text_very_short",
@@ -23495,7 +23495,7 @@
               {
                 "family": "numeric",
                 "count": 2,
-                "share": 0.2222,
+                "share": 0.222222,
                 "types": [
                   {
                     "type": "integer",
@@ -23520,7 +23520,7 @@
               {
                 "family": "identifier",
                 "count": 1,
-                "share": 0.1111,
+                "share": 0.111111,
                 "types": [
                   {
                     "type": "unique_id",
@@ -23537,7 +23537,7 @@
               {
                 "family": "categorical",
                 "count": 1,
-                "share": 0.1111,
+                "share": 0.111111,
                 "types": [
                   {
                     "type": "boolean",
@@ -23554,7 +23554,7 @@
               {
                 "family": "temporal",
                 "count": 1,
-                "share": 0.1111,
+                "share": 0.111111,
                 "types": [
                   {
                     "type": "date",
@@ -23571,7 +23571,7 @@
               {
                 "family": "contact",
                 "count": 1,
-                "share": 0.1111,
+                "share": 0.111111,
                 "types": [
                   {
                     "type": "email",
@@ -23590,7 +23590,7 @@
               {
                 "type": "text",
                 "count": 5,
-                "share": 0.5556,
+                "share": 0.555556,
                 "types": [
                   {
                     "family": "text",
@@ -23630,7 +23630,7 @@
               {
                 "type": "boolean",
                 "count": 1,
-                "share": 0.1111,
+                "share": 0.111111,
                 "types": [
                   {
                     "family": "categorical",
@@ -23645,7 +23645,7 @@
               {
                 "type": "date",
                 "count": 1,
-                "share": 0.1111,
+                "share": 0.111111,
                 "types": [
                   {
                     "family": "temporal",
@@ -23660,7 +23660,7 @@
               {
                 "type": "integer",
                 "count": 1,
-                "share": 0.1111,
+                "share": 0.111111,
                 "types": [
                   {
                     "family": "numeric",
@@ -23675,7 +23675,7 @@
               {
                 "type": "number",
                 "count": 1,
-                "share": 0.1111,
+                "share": 0.111111,
                 "types": [
                   {
                     "family": "numeric",
@@ -23778,6 +23778,7 @@
                 "accuracy": "exact",
                 "source": "second_pass",
                 "period": null,
+                "equal_ranges": true,
                 "bars": [
                   {
                     "label": null,
@@ -23858,114 +23859,6 @@
                     "count": 11,
                     "share": 0.091667,
                     "relative": 0.5
-                  }
-                ],
-                "other": null
-              },
-              {
-                "column_id": "column_7",
-                "family": "numeric",
-                "kind": "histogram",
-                "total": 120,
-                "accuracy": "exact",
-                "source": "second_pass",
-                "period": null,
-                "bars": [
-                  {
-                    "label": null,
-                    "start": 1,
-                    "end": 1,
-                    "count": 12,
-                    "share": 0.1,
-                    "relative": 0.8571
-                  },
-                  {
-                    "label": null,
-                    "start": 2,
-                    "end": 2,
-                    "count": 10,
-                    "share": 0.083333,
-                    "relative": 0.7143
-                  },
-                  {
-                    "label": null,
-                    "start": 3,
-                    "end": 3,
-                    "count": 10,
-                    "share": 0.083333,
-                    "relative": 0.7143
-                  },
-                  {
-                    "label": null,
-                    "start": 4,
-                    "end": 4,
-                    "count": 9,
-                    "share": 0.075,
-                    "relative": 0.6429
-                  },
-                  {
-                    "label": null,
-                    "start": 5,
-                    "end": 5,
-                    "count": 10,
-                    "share": 0.083333,
-                    "relative": 0.7143
-                  },
-                  {
-                    "label": null,
-                    "start": 6,
-                    "end": 6,
-                    "count": 5,
-                    "share": 0.041667,
-                    "relative": 0.3571
-                  },
-                  {
-                    "label": null,
-                    "start": 7,
-                    "end": 7,
-                    "count": 14,
-                    "share": 0.116667,
-                    "relative": 1.0
-                  },
-                  {
-                    "label": null,
-                    "start": 8,
-                    "end": 8,
-                    "count": 7,
-                    "share": 0.058333,
-                    "relative": 0.5
-                  },
-                  {
-                    "label": null,
-                    "start": 9,
-                    "end": 9,
-                    "count": 12,
-                    "share": 0.1,
-                    "relative": 0.8571
-                  },
-                  {
-                    "label": null,
-                    "start": 10,
-                    "end": 10,
-                    "count": 10,
-                    "share": 0.083333,
-                    "relative": 0.7143
-                  },
-                  {
-                    "label": null,
-                    "start": 11,
-                    "end": 11,
-                    "count": 12,
-                    "share": 0.1,
-                    "relative": 0.8571
-                  },
-                  {
-                    "label": null,
-                    "start": 12,
-                    "end": 12,
-                    "count": 9,
-                    "share": 0.075,
-                    "relative": 0.6429
                   }
                 ],
                 "other": null
