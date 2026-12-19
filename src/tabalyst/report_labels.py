@@ -1156,6 +1156,16 @@ HIGHLIGHT_TITLES = {
     "constant_columns": "Constant columns",
     "empty_columns": "Empty columns",
 }
+# The mark of a highlight whose figures are not all exact: the kind of its ``acc``
+# pill, its word and its title. An estimated median is no lower bound (review U7b).
+HIGHLIGHT_ACCURACY = {
+    "lower_bound": {"kind": AT_LEAST, "word": "at least", "title": ACCURACY_TITLES[AT_LEAST]},
+    "approximate": {
+        "kind": ESTIMATED,
+        "word": "est.",
+        "title": "Estimated: a figure of this card is not counted one value at a time",
+    },
+}
 HIGHLIGHT_KEYS = {
     "raw_unique": "",
     "unique_after_row_deduplication": " once exact duplicate records are set aside",
@@ -1177,6 +1187,16 @@ def _names(ids: list[str], names: Mapping[str, str]) -> Markup:
     if len(shown) == 1:
         return shown[0]
     return Markup(", ").join(shown[:-1]) + Markup(" and ") + shown[-1]
+
+
+def _share_words(share: float) -> str:
+    """A share as ``share_text`` writes it, never 0% or 100% when it is neither."""
+    percent = 100 * share
+    if 0 < percent < 0.01:
+        return "<0.01%"
+    if 99.99 < percent < 100:
+        return ">99.99%"
+    return f"{percent:.2f}%"
 
 
 def _value(value: object) -> str:
@@ -1204,7 +1224,7 @@ def highlight_text(item: Highlight, names: Mapping[str, str]) -> Markup:
         values = p.get("values")
         shown = values if isinstance(values, list) else []
         share = p.get("share")
-        percent = f"{float(share) * 100:.2f}%" if isinstance(share, int | float) else ""
+        percent = _share_words(float(share)) if isinstance(share, int | float) else ""
         pair = Markup(" and ").join(Markup("<b>{}</b>").format(value) for value in shown)
         return Markup("{} make up {} of the values of {}.").format(pair, percent, first)
     if item.code == "equivalent_columns":

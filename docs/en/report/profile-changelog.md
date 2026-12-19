@@ -346,6 +346,11 @@ Understand your data, prints (see [`understand`](json-profile.md#understand)).
   first): categories, the main measure and the main date column, then other
   categories, numeric and date columns in turn, each with its classification
   `family`, their bars grouped in the profile, and the candidates not drawn (`skipped`).
+  A histogram says whether its ranges are equal (`equal_ranges`); a highlight whose
+  figures are estimated has the accuracy `approximate`.
+- Every share of the member has six decimals and is never rounded to `0` or `1`
+  when it is neither, so the page never prints `100.00%` for a dataset with a
+  missing cell.
 - `preview`: the records the Data preview shows first.
 - Shares written in the profile's sentences (`summary.overview`) use two fixed
   decimals (`50.00%`, `more than 99.99%`), like every percentage of the report.

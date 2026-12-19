@@ -326,7 +326,7 @@ def test_column_links_encode_special_output_names(tmp_path):
 
 @pytest.mark.parametrize(
     ("number", "text"),
-    [(0, "0"), (999, "999"), (1_000, "1.0K"), (100_000, "100.0K"), (1_234_567, "1.2M"), (2_500_000_000, "2.5B")],
+    [(0, "0"), (999, "999"), (1_000, "1.0K"), (100_000, "100K"), (1_234_567, "1.2M"), (2_500_000_000, "2.5B")],
 )
 def test_navigation_counters_are_shortened(number, text):
     from tabalyst.reporting import format_compact

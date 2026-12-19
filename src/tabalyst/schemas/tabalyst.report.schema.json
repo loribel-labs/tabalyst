@@ -6510,6 +6510,18 @@
           "default": null,
           "title": "Period"
         },
+        "equal_ranges": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Equal Ranges"
+        },
         "bars": {
           "items": {
             "$ref": "#/$defs/DistributionBar"
@@ -10138,7 +10150,8 @@
           "default": "exact",
           "enum": [
             "exact",
-            "lower_bound"
+            "lower_bound",
+            "approximate"
           ],
           "title": "Accuracy",
           "type": "string"

@@ -129,7 +129,7 @@ only on older revisions (<= 10) or before `attach_summaries` fills it.
 
 ```json
 {
-  "rule_version": 1,
+  "rule_version": 2,
   "overview": {...},
   "composition": {...},
   "highlights": {...},
@@ -139,7 +139,8 @@ only on older revisions (<= 10) or before `attach_summaries` fills it.
 ```
 
 `rule_version` names the rules of sections 5 and 6; a change of a threshold or
-of the order bumps it.
+of the order bumps it. Version 2 (U7b, review of 2026-12-19): plain integers left out of
+the further distributions, accuracy `approximate`, periods cut at the last year.
 
 ### 4.1 `overview`
 
@@ -150,7 +151,7 @@ of the order bumps it.
 | `cells` | `summary.cell_count` | Data points |
 | `present_cells` | `cell_count - missing_count` | |
 | `missing_cells` | `summary.missing_count` | |
-| `completeness` | `present_cells / cells`, 4 decimals; `null` when `cells == 0` | share in `[0, 1]` |
+| `completeness` | `present_cells / cells`, 6 decimals, never rounded to 1 while a cell is missing nor to 0 while one is present (U7b); `null` when `cells == 0` | share in `[0, 1]` |
 | `size_bytes` | `source.size_bytes` | `null` for a dataset that is not the whole source (JSON collection, Excel sheet) |
 | `duplicate_records` | `{status, count}` from `summary.duplicate_row_status` and `duplicate_row_count` | `count` is a lower bound when `limited`, `null` when `disabled` |
 | `empty_records` | `summary.empty_row_count` | |
@@ -173,6 +174,12 @@ of the order bumps it.
 - Families ordered by `count` descending, then by the catalogue order of
   `scanner/classify/catalog.py`. Types the same way inside a family. Column ids
   in column position order.
+- Every share of the member (`completeness`, families, technical types, the
+  share of `category_concentration`, bars and `other`) is written by one rule,
+  `_share`: 6 decimals (`SHARE_DECIMALS`), and a share that is neither 0 nor 1 is
+  never rounded to 0 or 1 (review of 2026-12-19, bug 1: 0.99996 printed
+  "100.00%" with missing cells). The page prints it with `share_text`, which
+  writes `<0.01%` and `>99.99%` at the ends.
 - `technical` is `summary.inferred_type_counts` with its shares, same order rule.
   Each entry declines its columns by classification type (`types`, the largest
   first, ties in family then catalogue order), so that the page shows, for
@@ -226,7 +233,7 @@ item; its further candidates follow as said above. The list stops at `max_items`
 | 3 | `category_concentration` | Among `categorical/enum` columns whose `summary.values` is `complete` with `3 <= distinct <= 50`, the one whose two most frequent values cover the largest share of the present values, if that share is `>= 0.5` (tie: position). | `values` (the two values, through the exposure), `share` | exact |
 | 4 | `equivalent_columns` | Each `relations.equivalence_classes` entry, up to two items. | `cardinality` | exact |
 | 5 | `determined_by` | The first `primary` table of `relations.categorical` with `relation_kind != "equivalence"`, `purity_forward == 1.0`, `stable`, not `low_signal`. | `feature`, `rows_examined` | exact |
-| 6 | `main_measure` | The `numeric` column with minimum, median and maximum in its facts; types `currency`, `quantity`, `percentage`, `number` first, in that order, then `integer` (often a code or a count); then the fewest missing values, then position. | `minimum`, `median`, `maximum` | `lower_bound` when a fact is not exact |
+| 6 | `main_measure` | The `numeric` column with minimum, median and maximum in its facts; types `currency`, `quantity`, `percentage`, `number` first, in that order, then `integer` (often a code or a count); then the fewest missing values, then position. | `minimum`, `median`, `maximum` | `approximate` when a fact is not exact (U7b: an estimated median is no lower bound); the card prints *est.*, never *at least* |
 | 7 | `complete_columns` | Columns with `missing_count == 0`, when at least one. | `count`, `of` (column count) | exact |
 | 8 | `constant_columns` | Columns of type `categorical/constant`, when at least one. | `count`, `of` | exact |
 | 9 | `empty_columns` | Columns whose Overview kind is `empty`, when `summary.empty_column_count > 0`. | `count`, `of` | exact |
@@ -271,9 +278,13 @@ Candidates, in the order printed:
    Skipped with `single_year` when the values fall in one year, `no_years`
    without years.
 4. **Others**, up to `max_items`: the remaining categories in their rank, the
-   numeric columns with a complete linear histogram (measure types first) and
-   the date columns (fewest missing first), taken in turn, a category, a number,
-   a date, so that every kind shows. Masked and hidden columns are never chosen.
+   numeric columns of a measure type (`currency`, `quantity`, `percentage`,
+   `number`, in that order) with a complete linear histogram, and the date
+   columns (fewest missing first), taken in turn, a category, a number, a date,
+   so that every kind shows. A plain `integer` is never one of these others, as
+   for the further highlights: it is as often a code (U7b: `street_number` and
+   `unit_number` took two charts of the insurance demo). Masked and hidden
+   columns are never chosen.
 
 An item:
 
@@ -293,8 +304,11 @@ An item:
   grouped into at most 12 ranges of equal width over `[min, max]`
   (`ceil((max - min + 1) / 12)` integers each); linear bins grouped by the first
   divisor of their number from `ceil(n / 12)` to twice that, otherwise by
-  `ceil(n / 12)` with a shorter last bar. Periods: one bar per year, at most 30
-  (beyond: grouped by 5 years from a multiple of 5, `period: "5y"`).
+  `ceil(n / 12)` with a shorter last bar. `equal_ranges` (histograms only) is
+  `true` when every bar has the same width; the page says "equal ranges" only
+  then, "ranges" otherwise (U7b). Periods: one bar per year, at most 30
+  (beyond: grouped by 5 years from a multiple of 5, `period: "5y"`); the last
+  period ends at the last year observed (`2025-2027`, never `2025-2029`, U7b).
 - `share` of a bar is `count / total` with 6 decimals, so that a small share is
   never printed 0; `relative` is `count` over the largest count of the item, 4
   decimals, for the height or the length of the bar.
@@ -310,7 +324,14 @@ An item:
 - `report.html` reads `dataset.understand` and `table` only for the new
   sections. No sort, filter, threshold, sum or ratio for them in the template
   or in `reporting.py` (CA-3). Number formatting (`count`, `number`, percents)
-  stays a template filter.
+  stays a template filter. A CSS length takes a bare number (`width`,
+  `pct_width`), never the words of `pct` or `share`, whose `<0.01%` is no length
+  (U7b). The navigation counters use `compact`: at most five characters, one
+  decimal under 100 of a unit, none from 100, and the next unit when a figure
+  rounds to 1000 (`999,960` is `1.0M`).
+- Attention colour: the filter menu of a table colours a value only where its
+  pill carries `attn` in the table; the Data preview has no mixed-type legend,
+  its `mixed` pill being neutral (U7b, CA-1).
 - The Understand group uses the neutral palette of the brand: blue, violet,
   cyan, turquoise. Red stays for Errors and orange for attention, both in the
   Data quality group only (CA-1).
@@ -342,3 +363,4 @@ enabled lot by lot in `tests/report/conftest.py` (`UNDERSTAND_ENABLED_LOTS`).
 | Distribution shares sum to 1 with `other`; at most twelve items, six shown | U5 |
 | Rendering a document that holds `understand` never calls `report_understand` (CA-3) | U5 |
 | The Data preview prints the records of `preview` first and pages by `row_count` | U7 |
+| One test per bug of the review of 2026-12-19 (`test_understand_review_fixes.py`) | U7b |

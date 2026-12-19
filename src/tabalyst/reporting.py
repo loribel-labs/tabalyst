@@ -48,6 +48,7 @@ from tabalyst.report_labels import (
     DETAILS_STATES,
     DETAILS_TITLES,
     FAMILY_LABELS,
+    HIGHLIGHT_ACCURACY,
     HIGHLIGHT_TITLES,
     INSIGHT_FAMILY_LABELS,
     INSIGHT_METRIC_LABELS,
@@ -128,15 +129,26 @@ def format_seconds(seconds: float) -> str:
     return f"{seconds:.2f}".rstrip("0").rstrip(".")
 
 
-def format_compact(number: int) -> str:
-    """A count in at most five characters for the navigation: ``999``, ``100.0K``, ``1.2M``.
+COMPACT_UNITS = ((1_000, "K"), (1_000_000, "M"), (1_000_000_000, "B"))
 
-    The full figure stays in the section itself; only the side counters are shortened.
+
+def format_compact(number: int) -> str:
+    """A count in at most five characters for the navigation: ``999``, ``99.9K``,
+    ``100K``, ``1.2M``.
+
+    One decimal below 100 of a unit, none from 100; a figure that rounds to 1000 of a
+    unit takes the next one (999,960 is ``1.0M``, never ``1000.0K``). The full figure
+    stays in the section itself; only the side counters are shortened.
     """
-    for limit, suffix in ((1_000_000_000, "B"), (1_000_000, "M"), (1_000, "K")):
-        if abs(number) >= limit:
-            return f"{number / limit:.1f}{suffix}"
-    return str(number)
+    if abs(number) < 1_000:
+        return str(number)
+    sign = "-" if number < 0 else ""
+    for index, (limit, suffix) in enumerate(COMPACT_UNITS):
+        value = abs(number) / limit
+        text = f"{value:.1f}" if round(value, 1) < 100 else f"{value:.0f}"
+        if float(text) < 1_000 or index == len(COMPACT_UNITS) - 1:
+            return f"{sign}{text}{suffix}"
+    raise AssertionError("unreachable: the last unit always returns")
 
 
 def format_size(size_bytes: int) -> str:
@@ -380,9 +392,11 @@ def _environment() -> Environment:
     environment.filters["compact"] = format_compact
     # A share in [0, 1] as words ("97.8%") and as a CSS width ("97.8").
     environment.filters["share"] = share_text
-    # A percentage already out of 100, with two fixed decimals.
+    # A percentage already out of 100, with two fixed decimals: words only, since it
+    # may read "<0.01%"; a CSS length takes ``pct_width`` (review U7b, bug 7).
     environment.filters["pct"] = lambda value: "–" if value is None else percent_text(float(value))
     environment.filters["width"] = lambda share: f"{100 * share:.2f}"
+    environment.filters["pct_width"] = percent_width
     environment.filters["breakable"] = breakable
     environment.filters["cell_text"] = cell_text
     return environment
@@ -575,11 +589,16 @@ COLUMN_READING_ORDER: tuple[tuple[str, tuple[str, ...]], ...] = (
 
 def share_text(share: float) -> str:
     """A share of the Understand group as a percentage with two decimals, so that the
-    figures of a list align (``65.10%``); a positive share below 0.01% is never 0."""
-    percent = 100 * share
-    if 0 < percent < 0.01:
-        return "<0.01%"
-    return f"{percent:.2f}%"
+    figures of a list align (``65.10%``); a positive share below 0.01% is never 0, and
+    a share below 1 is never 100% (``>99.99%``)."""
+    return percent_text(100 * share)
+
+
+def percent_width(percent: float | None) -> str:
+    """A percentage out of 100 as a bare number for a CSS width or height, clamped to
+    ``[0, 100]``: never the words of ``percent_text``, whose ``<0.01%`` is no length."""
+    value = 0.0 if percent is None else min(max(float(percent), 0.0), 100.0)
+    return f"{value:.2f}"
 
 
 def section_numbers(
@@ -740,6 +759,7 @@ def render_report(
         family_labels=FAMILY_LABELS,
         **_labels(),
         highlight_titles=HIGHLIGHT_TITLES,
+        highlight_accuracy=HIGHLIGHT_ACCURACY,
         highlight_text=highlight_text,
         section_titles=SECTION_TITLES,
         theme_css=resources.joinpath("static/theme.css").read_text(encoding="utf-8"),

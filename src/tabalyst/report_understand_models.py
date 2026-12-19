@@ -107,7 +107,9 @@ HighlightCode = Literal[
     "constant_columns",
     "empty_columns",
 ]
-HighlightAccuracy = Literal["exact", "lower_bound"]
+# ``approximate``: a figure is estimated (a median read from classes), neither exact
+# nor a lower bound, so the card never says "at least" for it (review U7b).
+HighlightAccuracy = Literal["exact", "lower_bound", "approximate"]
 # A parameter of a highlight: a count, a share, a value already through the exposure,
 # or a list of such values.
 HighlightParam = int | float | str | list[str]
@@ -187,6 +189,10 @@ class Distribution(ResultModel):
     source: Literal["scan", "second_pass"]
     # The width of a bar of ``periods``: one year, or five beyond ``MAX_YEARS``.
     period: Literal["1y", "5y"] | None = None
+    # For a histogram, whether every bar spans the same width; the last bar of a
+    # grouping without an exact divisor is narrower, and the page then never says
+    # "equal ranges". ``None`` for the other kinds.
+    equal_ranges: bool | None = None
     bars: list[DistributionBar] = Field(default_factory=list)
     other: DistributionOther | None = None
 

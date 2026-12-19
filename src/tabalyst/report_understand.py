@@ -28,6 +28,7 @@ from tabalyst.report_understand_models import (
     DistributionOther,
     DuplicateRecords,
     Highlight,
+    HighlightAccuracy,
     HighlightCode,
     HighlightParam,
     HighlightTarget,
@@ -47,11 +48,14 @@ from tabalyst.scanner.models import SourceInfo
 from tabalyst.scanner.secondpass.models import BinnedHistogram, DenseHistogram
 
 # The identity of the rules of this module; a change of an order or a threshold bumps it.
-RULE_VERSION = 1
+RULE_VERSION = 2
 # The rows the Data preview shows before "Show more".
 PREVIEW_ROWS = 5
 # The formats whose dataset is the whole file, so that the file size describes it.
 WHOLE_FILE_FORMATS = frozenset({"csv", "jsonl"})
+# The decimals of every share of the block, and the least share that is not 0.
+SHARE_DECIMALS = 6
+SHARE_STEP = 10**-SHARE_DECIMALS
 # Data highlights (contract 5).
 MAX_HIGHLIGHTS = 16
 SHOWN_HIGHLIGHTS = 8
@@ -88,7 +92,17 @@ _TYPE_ORDER = {
 
 
 def _share(part: int, whole: int) -> float:
-    return round(part / whole, 4) if whole else 0.0
+    """``part / whole`` with ``SHARE_DECIMALS`` decimals, never rounded to 0 or 1 when
+    it is neither: 0.99996 rounded to 1.0 printed "100.00%" for a dataset with
+    missing cells (review U7b, bug 1)."""
+    if not whole:
+        return 0.0
+    share = round(part / whole, SHARE_DECIMALS)
+    if part > 0 and share <= 0:
+        return SHARE_STEP
+    if part < whole and share >= 1:
+        return round(1 - SHARE_STEP, SHARE_DECIMALS)
+    return share
 
 
 def build_overview(
@@ -216,14 +230,14 @@ class _Candidates:
         target: HighlightTarget,
         column_ids: list[str] | None = None,
         params: dict[str, HighlightParam] | None = None,
-        accuracy: str = "exact",
+        accuracy: HighlightAccuracy = "exact",
         extra: bool = False,
     ) -> None:
         item = Highlight(
             code=code,
             column_ids=column_ids or [],
             params=params or {},
-            accuracy="lower_bound" if accuracy == "lower_bound" else "exact",
+            accuracy=accuracy,
             target=target,
         )
         if not extra:
@@ -324,7 +338,7 @@ def _category_concentration(dataset: DatasetProfile, out: _Candidates) -> None:
             continue
         present = sum(count for _, count in values.values)
         top = sorted(values.values, key=lambda item: -item[1])[:2]
-        share = round(sum(count for _, count in top) / present, 4) if present else 0.0
+        share = _share(sum(count for _, count in top), present)
         if share >= CONCENTRATION_SHARE:
             found.append((share, column, [value for value, _ in top]))
     # The largest share first; ``sorted`` is stable, so position breaks the ties. A
@@ -400,8 +414,10 @@ def _main_measure(dataset: DatasetProfile, out: _Candidates) -> None:
             break
         facts = _facts(column)
         params: dict[str, HighlightParam] = {name: facts[name][0] for name in names}
-        accuracy = (
-            "lower_bound"
+        # A median estimated from classes is no lower bound: a figure that is not
+        # exact makes the whole card approximate, never "at least" (review U7b).
+        accuracy: HighlightAccuracy = (
+            "approximate"
             if any(facts[name][1] != "exact" for name in names)
             else "exact"
         )
@@ -486,7 +502,7 @@ def _bars(
             start=start,
             end=end,
             count=count,
-            share=round(count / total, 6) if total else 0.0,
+            share=_share(count, total),
             relative=round(count / peak, 4) if peak else 0.0,
         )
         for label, start, end, count in counts
@@ -497,7 +513,7 @@ def _cover(pairs: list[tuple[str, int]]) -> float:
     """The share of the values that the bars of a category show."""
     total = sum(count for _, count in pairs)
     shown = sum(sorted((count for _, count in pairs), reverse=True)[:CATEGORY_BARS])
-    return round(shown / total, 4) if total else 0.0
+    return _share(shown, total)
 
 
 def _categories(dataset: DatasetProfile) -> list[Distribution]:
@@ -547,7 +563,7 @@ def _categories(dataset: DatasetProfile) -> list[Distribution]:
                 ),
                 other=DistributionOther(
                     count=other_count,
-                    share=round(other_count / total, 6) if total else 0.0,
+                    share=_share(other_count, total),
                     values=len(rest),
                 )
                 if rest
@@ -594,6 +610,8 @@ def _histogram(
             kind="histogram",
             total=result.count,
             source="second_pass",
+            # The last range is cut at the maximum unless the width divides the span.
+            equal_ranges=(result.max - result.min + 1) % width == 0,
             bars=_bars(counts, result.count),
         )
     if isinstance(result, BinnedHistogram):
@@ -623,6 +641,7 @@ def _histogram(
             kind="histogram",
             total=result.count,
             source="second_pass",
+            equal_ranges=bins % size == 0,
             bars=_bars(counts, result.count),
         )
     return SkippedDistribution(
@@ -647,17 +666,17 @@ def _periods(view: DatasetView, column_id: str) -> Distribution | SkippedDistrib
             column_id=column_id,
             reason="single_year" if years else "no_years",
         )
-    first, last = min(years), max(years)
-    step = 1 if last - first + 1 <= MAX_YEARS else 5
-    if step == 5:
-        first -= first % 5
+    observed, last = min(years), max(years)
+    step = 1 if last - observed + 1 <= MAX_YEARS else 5
+    # Groups of five years start at a multiple of 5 (contract 6), and the last one
+    # stops at the last year observed, as the yearly bars do: never "2025-2029" when
+    # the last year is 2027 (review U7b).
+    first = observed - observed % step
     counts: list[tuple[str | None, int | float | None, int | float | None, int]] = []
     for start in range(first, last + 1, step):
-        end = min(start + step - 1, last) if step == 1 else start + step - 1
+        end = min(start + step - 1, last)
         count = sum(years.get(year, 0) for year in range(start, end + 1))
-        counts.append(
-            (str(start) if step == 1 else f"{start}-{end}", start, end, count)
-        )
+        counts.append((str(start) if start == end else f"{start}-{end}", start, end, count))
     total = sum(years.values())
     return Distribution(
         column_id=column_id,
@@ -671,19 +690,19 @@ def _periods(view: DatasetView, column_id: str) -> Distribution | SkippedDistrib
 
 
 def _numeric_order(dataset: DatasetProfile) -> list[ColumnProfile]:
-    """The exposed numeric columns, ranked as the main measure is chosen."""
+    """The exposed numeric columns of a measure type, ranked as the main measure is
+    chosen. A plain integer is left out, as the further highlights leave it out: it is
+    as often a code (a street or a unit number) as a quantity (review U7b)."""
     candidates = [
         column
         for column in dataset.columns
-        if column.classification.family == "numeric" and not _withheld(column)
+        if column.classification.family == "numeric"
+        and column.classification.type in MEASURE_TYPES
+        and not _withheld(column)
     ]
     return sorted(
         _by_presence(candidates),
-        key=lambda column: (
-            MEASURE_TYPES.index(column.classification.type)
-            if column.classification.type in MEASURE_TYPES
-            else len(MEASURE_TYPES)
-        ),
+        key=lambda column: MEASURE_TYPES.index(column.classification.type),
     )
 
 

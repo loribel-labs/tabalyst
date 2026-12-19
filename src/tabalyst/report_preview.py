@@ -89,17 +89,21 @@ class FindingPreview(ResultModel):
 
 def percent_text(percent: float) -> str:
     """A percentage with two fixed decimals (Gregory, 2026-12-18: 65.10%); a positive
-    one below 0.01 is never written 0.
+    one below 0.01 is never written 0, and one below 100 is never written 100.
 
     >>> percent_text(0.004)
     '<0.01%'
     >>> percent_text(12.5)
     '12.50%'
+    >>> percent_text(99.996)
+    '>99.99%'
     """
     if percent <= 0:
         return "0.00%"
     if percent < 0.01:
         return "<0.01%"
+    if 99.99 < percent < 100:
+        return ">99.99%"
     return f"{percent:.2f}%"
 
 

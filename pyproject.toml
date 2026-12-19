@@ -105,3 +105,4 @@ target-version = "py311"
 "src/tabalyst/generate_ml.py" = ["DTZ007"]
 "src/tabalyst/generate_rules.py" = ["DTZ007"]
 "tests/test_generate_insurance_v2_contract.py" = ["DTZ007"]
+"tests/test_generate_period.py" = ["DTZ001", "DTZ007"]

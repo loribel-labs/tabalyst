@@ -593,7 +593,7 @@ sentence: the page prints it as it is.
 
 ```json
 {
-  "rule_version": 1,
+  "rule_version": 2,
   "overview": {
     "records": 100000,
     "columns": 34,
@@ -679,15 +679,15 @@ sentence: the page prints it as it is.
 | `overview.records`, `overview.columns` | Records and columns of the dataset |
 | `overview.cells` | Every cell position analyzed: records times columns for a table; for JSON, field occurrences plus absent positions under parent objects |
 | `overview.present_cells`, `overview.missing_cells` | Cells with a value and cells without one |
-| `overview.completeness` | Share of present cells, in `[0, 1]` with four decimals; `null` when the dataset has no cell |
+| `overview.completeness` | Share of present cells, in `[0, 1]` with six decimals, never rounded to `1` while a cell is missing nor to `0` while one is present; `null` when the dataset has no cell |
 | `overview.size_bytes` | Size of the source file when the dataset is the whole file (CSV, JSON Lines); `null` for a collection of a JSON file or a sheet of a workbook |
 | `overview.duplicate_records` | Exact duplicate records beyond the first occurrence: `status` is `complete`, `limited` (`count` is a lower bound) or `disabled` (`count` is `null`) |
 | `overview.empty_records` | Records with no value in any column |
 | `composition.families` | One entry per classification family, the largest first: `count` and `share` of the columns, its `types` (each with its count and columns) and its `column_ids` in file order |
 | `composition.technical` | One entry per technical type (`inferred_type`), the largest first, with its count and share of the columns, and its `types`: the classification types of its columns (`family`, `type`, `count`, `column_ids`), the largest first |
-| `highlights.items` | The Data highlights, at most `max_items`, of which the page shows the first `shown_items` (and the Dataset overview the first `glance_items` as Key facts): one of each code first, in the order of the codes (below), then the further candidates of each code in turn (`measure` for a numeric column of a measure type other than the main one): `column_ids` the columns it names, `params` its figures and values, `accuracy` (`exact` or `lower_bound`), `target` the column (`column_id`) or the section (`section`) that shows it in full |
+| `highlights.items` | The Data highlights, at most `max_items`, of which the page shows the first `shown_items` (and the Dataset overview the first `glance_items` as Key facts): one of each code first, in the order of the codes (below), then the further candidates of each code in turn (`measure` for a numeric column of a measure type other than the main one): `column_ids` the columns it names, `params` its figures and values, `accuracy` (`exact`, `lower_bound`, or `approximate` when a figure is estimated, such as a median read from classes), `target` the column (`column_id`) or the section (`section`) that shows it in full |
 | `highlights.withheld` | Candidates left out, with `reason`: `exposure` (a masked or hidden column) or `cap` (past `max_items`) |
-| `distributions.items` | The Key distributions, at most `max_items`, of which the page shows the first `shown_items`: up to two `categories` (the five most frequent values and `other`), one `histogram` of the main measure (at most 12 ranges, from the second pass) and one `periods` of the main date column (by year, or by five years beyond 30 years), then the other categories, numeric and date columns in turn. `family` is the classification family of the column. Each bar has its `count`, its `share` of `total` (6 decimals) and its height `relative` to the largest bar |
+| `distributions.items` | The Key distributions, at most `max_items`, of which the page shows the first `shown_items`: up to two `categories` (the five most frequent values and `other`), one `histogram` of the main measure (at most 12 ranges, from the second pass; `equal_ranges` is `false` when the last range is narrower than the others) and one `periods` of the main date column (by year, or by five years beyond 30 years, the last period ending at the last year observed), then the other categories, numeric columns of a measure type (never a plain integer, often a code) and date columns in turn. `family` is the classification family of the column. Each bar has its `count`, its `share` of `total` (6 decimals, never rounded to `0` or `1` when it is neither) and its height `relative` to the largest bar |
 | `distributions.skipped` | Candidates not drawn, with `reason`: `no_histogram`, `unequal_bins`, `no_years` or `single_year` |
 | `preview.row_count` | Rows the Data preview shows first |
 | `preview.records` | Record numbers of those rows |

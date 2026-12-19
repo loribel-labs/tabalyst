@@ -72,6 +72,13 @@ def _understand(document: dict[str, Any]) -> dict[str, Any]:
     return document["report"]["datasets"][0]["understand"]
 
 
+def _match(pattern: str, html: str) -> str:
+    """The first markup of ``html`` that ``pattern`` finds."""
+    match = re.search(pattern, html, flags=re.DOTALL)
+    assert match, f"nothing matches {pattern}"
+    return match.group(0)
+
+
 def _group(html: str, name: str) -> str:
     """The markup of one navigation group, up to the next group."""
     match = re.search(
@@ -104,8 +111,8 @@ def test_the_understand_group_never_uses_the_attention_colour(built) -> None:
 @pytest.mark.understand_lot("2")
 def test_column_overview_has_no_findings_and_column_quality_has_them(built) -> None:
     _, _, html = built
-    overview = re.search(r'id="summary".*?</section>', html, flags=re.DOTALL).group(0)
-    quality = re.search(r'id="column-quality".*?</section>', html, flags=re.DOTALL).group(0)
+    overview = _match(r'id="summary".*?</section>', html)
+    quality = _match(r'id="column-quality".*?</section>', html)
     heads = re.compile(r'<span class="ht">([^<]+)</span>')
     assert not {"Missing", "Errors", "Issues"} & set(heads.findall(overview))
     assert {"Missing", "Errors", "Issues"} <= set(heads.findall(quality))
@@ -162,7 +169,7 @@ def test_preview_names_the_first_rows_of_the_sample(built) -> None:
 def test_the_data_preview_prints_the_records_of_the_preview_first(built) -> None:
     _, document, html = built
     preview = _understand(document)["preview"]
-    table = re.search(r'id="sample-table".*?</table>', html, flags=re.DOTALL).group(0)
+    table = _match(r'id="sample-table".*?</table>', html)
     rows = [int(n) for n in re.findall(r'<th scope="row" class="rn" data-v="(\d+)"', table)]
     assert rows[: len(preview["records"])] == preview["records"]
     assert f'data-page-size="{preview["row_count"]}"' in table
@@ -258,6 +265,7 @@ def test_a_hidden_column_gives_no_value_to_highlights_or_distributions(built) ->
         if column.id in hidden:
             column.exposure = "hide"
     understand = attach_summaries(profile).report.datasets[0].understand
+    assert understand is not None
     data = understand.model_dump(mode="json")
     for item in data["distributions"]["items"]:
         assert item["column_id"] not in hidden

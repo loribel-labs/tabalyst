@@ -102,7 +102,7 @@ scan and the second pass, never by a score:
 | Dominant values | Two values make up at least half of a category of 3 to 50 values. |
 | Equivalent columns | Two columns hold the same information, value for value (up to two cards). |
 | Determined by another column | A column fixes another one, or its prefix, length or pattern, on every record examined. |
-| Main measure | The main numeric column: its range and median. |
+| Main measure | The main numeric column: its range and median, marked *est.* when one of these figures is estimated (never *at least*: an estimated median is not a minimum). |
 | Complete columns, Constant columns, Empty columns | How many columns have a value in every record, a single value, or no value. |
 
 The cards past the first one of each kind repeat a kind for other columns: other
@@ -126,12 +126,16 @@ shown and **Show more charts** opens the others. The first charts are:
   itself). Masked and hidden columns are
   never drawn.
 - **Main measure**: the column of the Main measure highlight, in at most 12
-  ranges of equal width, from the exact histogram of the second pass.
+  ranges of equal width, from the exact histogram of the second pass. When the
+  last range has to be narrower, the chart says "ranges" instead of "equal
+  ranges".
 - **Main date column**: the column of the Time span highlight, by year (by five
-  years beyond 30 years). A column whose dates fall in one year is not drawn.
+  years beyond 30 years, the last period ending at the last year observed). A
+  column whose dates fall in one year is not drawn.
 
-The next charts take the other categories, numeric columns and date columns in
-turn. Each chart takes the colour of its column's family.
+The next charts take the other categories, numeric columns of a measure type
+(an amount, a quantity, a percentage, a decimal number; never a plain integer,
+which is as often a code) and date columns in turn. Each chart takes the colour of its column's family.
 
 Hover a bar for its range and count. Counts are exact; each chart names its
 source (scan or second pass). The bars come from the `understand.distributions`
