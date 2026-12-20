@@ -3,7 +3,7 @@
   "format_version": "0.2.0",
   "format_revision": 4,
   "engine": {
-    "version": "0.8.5",
+    "version": "0.8.6",
     "normalization_version": 1,
     "detectors": {
       "number": 1,
@@ -27,24 +27,24 @@
   },
   "status": "complete",
   "run": {
-    "started_at": "2026-12-20T00:05:52.468607Z",
-    "duration_seconds": 0.011179,
+    "started_at": "2026-12-20T16:35:57.325550Z",
+    "duration_seconds": 0.006664,
     "timings": {
-      "reading": 0.000304,
-      "analysis": 0.000748,
-      "finalize": 0.00693,
-      "derived": 0.002593,
-      "other": 0.000603
+      "reading": 0.0005,
+      "analysis": 0.000165,
+      "finalize": 0.003531,
+      "derived": 0.002099,
+      "other": 0.000368
     },
     "workers": 1,
-    "peak_memory_bytes": 75485184
+    "peak_memory_bytes": 78639104
   },
   "source": {
     "format": "csv",
     "name": "basic.csv",
-    "size_bytes": 274,
-    "modified_at": "2026-12-17T18:37:31.751402Z",
-    "sha256": "7d426449e1217d4dbcad1e7e4c862d360c63d927cb775caa48007d70ac36c0c8",
+    "size_bytes": 280,
+    "modified_at": "2026-10-16T05:33:33.607029Z",
+    "sha256": "b61877840ba274ab79141efb362c0be213d9d9deea579d190452c30c64c8011a",
     "encoding": "utf-8-sig",
     "shape": {
       "lines": 6,
@@ -70,7 +70,7 @@
         "notes"
       ],
       "bom": false,
-      "line_ending": "lf"
+      "line_ending": "crlf"
     },
     "excel": null
   },

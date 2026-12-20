@@ -1,7 +1,33 @@
 ---
 title: Release notes
-description: A short summary of what changed in each Tabalyst release from 0.1.x to 0.8.4.
+description: A short summary of what changed in each Tabalyst release from 0.1.x to 0.8.6.
 ---
+
+## 0.8.6
+
+[Tabalyst Report](../report/index.md) opens on understanding the data. The
+report reads in four groups: Understand your data, Data quality, Detailed
+analysis and Technical reference. The first group shows the key figures of the
+dataset, the composition of its columns by family and by technical type (a
+click on a type keeps its columns only), up to sixteen data highlights and
+twelve key distributions, then the Column overview and the Data preview. The
+former Summary table is split into Column overview and
+[Column quality](../report/read-report.md#column-quality). Every percentage has
+two fixed decimals. The JSON profile holds these figures in
+[`understand`](../report/json-profile.md#understand) (Report revision 11).
+The classification settles a unique ID with the exact count of the analytical
+values of the second pass and adds the `fixed_length` trait (catalogue 5): a
+Scan written before is reused with a warning.
+
+## 0.8.5
+
+The encoding of a CSV file is detected by default (`csv.encoding: auto`): each
+file is read as UTF-8 (with or without a byte order mark), as UTF-16 after its
+byte order mark, else as Windows-1252, from its first 4 MiB. A UTF-8 file with
+a few stray bytes is never read as Windows-1252: the reading stops with a
+message. An explicit `--encoding` is never replaced. A Scan written with the
+former default `utf-8-sig` has another `config_sha256` and may be considered
+stale.
 
 ## 0.8.4
 

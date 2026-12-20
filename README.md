@@ -105,6 +105,12 @@ Details: [Tabalyst Report](https://docs.tabalyst.com/report/),
 
 ### What the report analyzes
 
+The report reads in four groups: Understand your data, Data quality,
+Detailed analysis and Technical reference.
+
+- An opening dashboard: the key figures of the dataset, the composition of its
+  columns by family and by technical type, data highlights and key
+  distributions, all computed in the JSON profile.
 - Dataset dimensions, missing cells, duplicates, and quality observations.
 - A family and a type for each column (identifier, text, date, boolean...),
   with the evidence behind them, and the technical type with its error rates.
@@ -114,9 +120,9 @@ Details: [Tabalyst Report](https://docs.tabalyst.com/report/),
   Scan, the second pass or a [Dedup](https://docs.tabalyst.com/dedup/) report),
   the case of missing IDs, and a non-binding near-unique reading of the few
   repetitions that remain.
-- A summary table with one row per column: its type, a sentence about its
-  values, the missing share, its Errors and Issues with a preview of each, and
-  its details; above it, the Column quality and Signals cards.
+- A Column overview with one row per column (its family and type, a sentence
+  about its values and a few of them) and a Column quality table (its missing
+  share and its Errors and Issues with a preview of each).
 - Numeric, date, string-length, normalization, and value distributions.
 - Distinct values, representative examples, date formats, and a type for each
   column, such as enumerations, email addresses, phone numbers, and postal codes.

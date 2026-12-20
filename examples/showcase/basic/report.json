@@ -3,7 +3,7 @@
   "format_version": "0.2.0",
   "format_revision": 11,
   "engine": {
-    "version": "0.8.5",
+    "version": "0.8.6",
     "normalization_version": 1,
     "detectors": {
       "number": 1,
@@ -27,24 +27,24 @@
   },
   "status": "complete",
   "run": {
-    "started_at": "2026-12-17T20:25:09.466294Z",
-    "duration_seconds": 0.010696,
+    "started_at": "2026-12-20T16:35:56.058477Z",
+    "duration_seconds": 0.027787,
     "timings": {
-      "reading": 0.000615,
-      "analysis": 0.000265,
-      "finalize": 0.006403,
-      "derived": 0.002803,
-      "other": 0.000611
+      "reading": 0.000429,
+      "analysis": 0.00018,
+      "finalize": 0.025161,
+      "derived": 0.001583,
+      "other": 0.000436
     },
     "workers": 1,
-    "peak_memory_bytes": 75472896
+    "peak_memory_bytes": 81756160
   },
   "source": {
     "format": "csv",
     "name": "basic.csv",
-    "size_bytes": 274,
-    "modified_at": "2026-12-17T18:37:31.751402Z",
-    "sha256": "7d426449e1217d4dbcad1e7e4c862d360c63d927cb775caa48007d70ac36c0c8",
+    "size_bytes": 280,
+    "modified_at": "2026-10-16T05:33:33.607029Z",
+    "sha256": "b61877840ba274ab79141efb362c0be213d9d9deea579d190452c30c64c8011a",
     "encoding": "utf-8-sig",
     "shape": {
       "lines": 6,
@@ -70,7 +70,7 @@
         "notes"
       ],
       "bom": false,
-      "line_ending": "lf"
+      "line_ending": "crlf"
     },
     "excel": null
   },
@@ -6511,7 +6511,7 @@
   },
   "analyses": {
     "mode": "auto",
-    "outcome": "reused",
+    "outcome": "ran",
     "deep": {
       "format": "tabalyst.scan.deep",
       "format_version": "0.2.0",
@@ -6519,10 +6519,10 @@
       "status": "complete",
       "base": {
         "format_revision": 4,
-        "engine_version": "0.8.5",
-        "source_sha256": "7d426449e1217d4dbcad1e7e4c862d360c63d927cb775caa48007d70ac36c0c8",
+        "engine_version": "0.8.6",
+        "source_sha256": "b61877840ba274ab79141efb362c0be213d9d9deea579d190452c30c64c8011a",
         "config_sha256": "5207449bf6401632967c0f84560f9589c4b97c422a4f6be9431fe90325ebeb5e",
-        "facts_sha256": "e60672c438f596c1c72d66f3393e8af284fa880c8e8542a4f21c0da50e865f01"
+        "facts_sha256": "f84222fc55c210225b3bafbcc85398639407ef7f311bee9c33c793c1655d05eb"
       },
       "settings": {
         "bins": 100,
@@ -6663,13 +6663,13 @@
         "planner_version": 1,
         "utility_version": 1,
         "cost_model_version": 24,
-        "plan_id": "c033cf2d05893619f1ab860941fdd9962bfc779e3967202e6c2d4df00c8dfabe",
+        "plan_id": "ef4a330e2c600145d2a826b6c71d44cefdb722d43d2b92e273b6d3d50420f432",
         "base": {
           "format_revision": 4,
-          "engine_version": "0.8.5",
-          "source_sha256": "7d426449e1217d4dbcad1e7e4c862d360c63d927cb775caa48007d70ac36c0c8",
+          "engine_version": "0.8.6",
+          "source_sha256": "b61877840ba274ab79141efb362c0be213d9d9deea579d190452c30c64c8011a",
           "config_sha256": "5207449bf6401632967c0f84560f9589c4b97c422a4f6be9431fe90325ebeb5e",
-          "facts_sha256": "e60672c438f596c1c72d66f3393e8af284fa880c8e8542a4f21c0da50e865f01"
+          "facts_sha256": "f84222fc55c210225b3bafbcc85398639407ef7f311bee9c33c793c1655d05eb"
         },
         "objective": {
           "automatic": true,
@@ -7671,21 +7671,21 @@
         ]
       },
       "run": {
-        "started_at": "2026-12-20T00:05:50.348095Z",
-        "duration_seconds": 0.000175,
+        "started_at": "2026-12-20T16:35:56.108907Z",
+        "duration_seconds": 0.002927,
         "timings": {
-          "reading": 0.0,
-          "analysis": 0.0,
-          "other": 0.000175
+          "reading": 0.000369,
+          "analysis": 6.1e-05,
+          "other": 0.002496
         },
         "workers": 1,
-        "peak_memory_bytes": 76513280,
-        "source_read": false,
-        "source_verified": false,
-        "records_read": 0,
-        "cells_read": 0,
-        "executed": 0,
-        "reused": 7,
+        "peak_memory_bytes": 84418560,
+        "source_read": true,
+        "source_verified": true,
+        "records_read": 5,
+        "cells_read": 5,
+        "executed": 7,
+        "reused": 0,
         "skipped": 0
       },
       "analyses": [
@@ -7708,7 +7708,7 @@
             "discovery_sha256": "aa00d12b8d965c42f6df97c24ed916a358e1649bc974df62ac6d207c8e51dacd"
           },
           "domain": "original",
-          "key": "c35509d55a13e450b72ab44d02f61816e585b60e88f85de48040de502379ee26",
+          "key": "a8a87bcafa9970cf9c567c5401eb72a406e215bfd5f045c37fe5f19467c4d465",
           "status": "complete",
           "result": {
             "kind": "pattern_counts",
@@ -7772,7 +7772,7 @@
             "discovery_sha256": "aa00d12b8d965c42f6df97c24ed916a358e1649bc974df62ac6d207c8e51dacd"
           },
           "domain": "original",
-          "key": "811d21127bb5cf56584a8b40b0d2744c5198fe9c24e69a932ef3d1d68193ebba",
+          "key": "e02d598c01b09513accd8a692e182a3aae021dd75ebcac093d3da44c0623d9f0",
           "status": "complete",
           "result": {
             "kind": "pattern_counts",
@@ -7861,7 +7861,7 @@
             "discovery_sha256": "aa00d12b8d965c42f6df97c24ed916a358e1649bc974df62ac6d207c8e51dacd"
           },
           "domain": "original",
-          "key": "ea90b850e17cb49bd9c86cfa398245e285830041bcde97c9e423fdacb952c599",
+          "key": "403e922dec173110f1d8b984f9fe4cf9d64e5970bf6ffb79e560b8c97e87f7bf",
           "status": "complete",
           "result": {
             "kind": "pattern_counts",
@@ -7925,7 +7925,7 @@
             "discovery_sha256": "aa00d12b8d965c42f6df97c24ed916a358e1649bc974df62ac6d207c8e51dacd"
           },
           "domain": "original",
-          "key": "6b6b17731b102ddaa799d88fac661caf68b7b56920572e41e6afa57e77f49474",
+          "key": "7c2645bceed6ca4e6e68b89353e426c883f0faf2213ac20a8c0c7820e96273fb",
           "status": "complete",
           "result": {
             "kind": "pattern_counts",
@@ -8019,7 +8019,7 @@
             "date_order": ""
           },
           "domain": "analytical",
-          "key": "0ff967da305138e0181028040b470607762fe731dc1b790f0f7ef2512b0f2cb3",
+          "key": "5e6fb02d81ce1e850dd47654d9ef85133a1f780f0d774f36d41dbc9cffed2a45",
           "status": "complete",
           "result": {
             "kind": "periods",
@@ -8070,7 +8070,7 @@
             "records": 0
           },
           "domain": "mixed",
-          "key": "dcf46e42251376d735a73410741ddb2d540f0a9df4b1bf6d78d486bedc5c7b72",
+          "key": "dcf7f8dec86dd0d403c8c1f5ec98c3b9b1d24b84662c3191b26064956ef95e8f",
           "status": "complete",
           "result": {
             "kind": "residual_values",
@@ -8124,7 +8124,7 @@
             "records": 0
           },
           "domain": "analytical",
-          "key": "430c534897daada73f8238c27c7dc91ba17fff71984a6d292b96dd86a41cc776",
+          "key": "3f71d2ace769fd0e8babc032bdf491a97b3aa2af9c907d3afe85496a9003ddb5",
           "status": "complete",
           "result": {
             "kind": "duplicates",
@@ -8155,12 +8155,12 @@
     }
   },
   "report": {
-    "generated_at": "2026-12-20T00:05:50.352220Z",
+    "generated_at": "2026-12-20T16:35:56.133519Z",
     "generator": {
       "name": "tabalyst",
-      "version": "0.8.5"
+      "version": "0.8.6"
     },
-    "processing_seconds": 0.0315,
+    "processing_seconds": 0.1003,
     "config": {
       "string_analysis": {
         "length_distribution_max_length": 50,
@@ -8188,10 +8188,10 @@
       "format": "tabalyst.scan",
       "format_version": "0.2.0",
       "format_revision": 4,
-      "engine_version": "0.8.5",
-      "source_sha256": "7d426449e1217d4dbcad1e7e4c862d360c63d927cb775caa48007d70ac36c0c8",
+      "engine_version": "0.8.6",
+      "source_sha256": "b61877840ba274ab79141efb362c0be213d9d9deea579d190452c30c64c8011a",
       "config_sha256": "5207449bf6401632967c0f84560f9589c4b97c422a4f6be9431fe90325ebeb5e",
-      "facts_sha256": "e60672c438f596c1c72d66f3393e8af284fa880c8e8542a4f21c0da50e865f01"
+      "facts_sha256": "f84222fc55c210225b3bafbcc85398639407ef7f311bee9c33c793c1655d05eb"
     },
     "datasets": [
       {
@@ -8718,7 +8718,7 @@
                     "identity": "full_decoded_csv_row_v1",
                     "report": null
                   },
-                  "source_sha256": "7d426449e1217d4dbcad1e7e4c862d360c63d927cb775caa48007d70ac36c0c8",
+                  "source_sha256": "b61877840ba274ab79141efb362c0be213d9d9deea579d190452c30c64c8011a",
                   "rejected": [],
                   "conflict": null
                 },
@@ -11014,7 +11014,7 @@
             "present_cells": 28,
             "missing_cells": 2,
             "completeness": 0.933333,
-            "size_bytes": 274,
+            "size_bytes": 280,
             "duplicate_records": {
               "status": "complete",
               "count": 1
