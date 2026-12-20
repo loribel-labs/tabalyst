@@ -161,6 +161,11 @@ code,pre{font-family:var(--f-mono)}
 .ct-chips{display:flex;flex-wrap:wrap;gap:6px 8px;margin-top:8px}
 .ct-chip{display:inline-flex;align-items:baseline;gap:8px;line-height:1;padding:4px 10px 4px 8px;border:1px solid color-mix(in srgb,var(--k,var(--c)) 55%,transparent);border-radius:var(--r-sm);font-size:12px;color:var(--text-2)}
 .ct-chip::before{content:"";width:9px;height:9px;border-radius:2px;border:1.5px solid var(--k,var(--c));box-sizing:border-box;align-self:center;flex:none}
+button.ct-chip{font:inherit;font-size:12px;background:none;cursor:pointer}
+button.ct-chip:hover{color:var(--text);background:var(--s2)}
+button.ct-chip:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+button.ct-chip[aria-pressed="true"]{color:var(--text);background:color-mix(in srgb,var(--k,var(--c)) 22%,transparent);border-color:var(--k,var(--c))}
+.cf-cols li[hidden]{display:none}
 .ct-chip b{font:500 12px/1 var(--f-mono);font-variant-numeric:tabular-nums;color:var(--text)}
 .ctypes summary:hover .ct-name{color:var(--text)}
 .ctypes .cf-cols{margin:10px 0 0}

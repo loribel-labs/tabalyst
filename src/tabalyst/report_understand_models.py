@@ -73,12 +73,18 @@ class TechnicalType(ResultModel):
 
 class TechnicalCount(ResultModel):
     """One technical type (``inferred_type``) with its share of the columns and the
-    classification types of its columns, the largest first."""
+    classification types of its columns, the largest first.
+
+    ``declined`` is false when the types only repeat the technical type (one type
+    with the same code, such as Integer of type ``integer``): the report then shows
+    no line of types under it.
+    """
 
     type: str
     count: int
     share: float
     types: list[TechnicalType] = Field(default_factory=list)
+    declined: bool = False
 
 
 class UnderstandComposition(ResultModel):

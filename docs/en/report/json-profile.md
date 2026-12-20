@@ -622,7 +622,7 @@ sentence: the page prints it as it is.
       }
     ],
     "technical": [
-      { "type": "text", "count": 24, "share": 0.7059 }
+      { "type": "text", "count": 24, "share": 0.7059, "declined": true }
     ]
   },
   "highlights": {
@@ -684,7 +684,7 @@ sentence: the page prints it as it is.
 | `overview.duplicate_records` | Exact duplicate records beyond the first occurrence: `status` is `complete`, `limited` (`count` is a lower bound) or `disabled` (`count` is `null`) |
 | `overview.empty_records` | Records with no value in any column |
 | `composition.families` | One entry per classification family, the largest first: `count` and `share` of the columns, its `types` (each with its count and columns) and its `column_ids` in file order |
-| `composition.technical` | One entry per technical type (`inferred_type`), the largest first, with its count and share of the columns, and its `types`: the classification types of its columns (`family`, `type`, `count`, `column_ids`), the largest first |
+| `composition.technical` | One entry per technical type (`inferred_type`), the largest first, with its count and share of the columns, and its `types`: the classification types of its columns (`family`, `type`, `count`, `column_ids`), the largest first, and `declined`: false when its only type has the same code as the technical type (Integer of type `integer`), so that the page prints no line of types under it |
 | `highlights.items` | The Data highlights, at most `max_items`, of which the page shows the first `shown_items` (and the Dataset overview the first `glance_items` as Key facts): one of each code first, in the order of the codes (below), then the further candidates of each code in turn (`measure` for a numeric column of a measure type other than the main one): `column_ids` the columns it names, `params` its figures and values, `accuracy` (`exact`, `lower_bound`, or `approximate` when a figure is estimated, such as a median read from classes), `target` the column (`column_id`) or the section (`section`) that shows it in full |
 | `highlights.withheld` | Candidates left out, with `reason`: `exposure` (a masked or hidden column) or `cap` (past `max_items`) |
 | `distributions.items` | The Key distributions, at most `max_items`, of which the page shows the first `shown_items`: up to two `categories` (the five most frequent values and `other`), one `histogram` of the main measure (at most 12 ranges, from the second pass; `equal_ranges` is `false` when the last range is narrower than the others) and one `periods` of the main date column (by year, or by five years beyond 30 years, the last period ending at the last year observed), then the other categories, numeric columns of a measure type (never a plain integer, often a code) and date columns in turn. `family` is the classification family of the column. Each bar has its `count`, its `share` of `total` (6 decimals, never rounded to `0` or `1` when it is neither) and its height `relative` to the largest bar |

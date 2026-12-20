@@ -179,8 +179,19 @@ async function tableChecks(page, profile, observedFields, label) {
   assert.equal(await card.locator('.comp-fam .ctypes > li').count(), profile.understand.composition.families.length, label);
   assert.equal(await card.locator('.comp-tech .ctypes > li').count(), profile.understand.composition.technical.length, label);
   const famItem = card.locator('.comp-fam .ctypes > li details').first();
-  await famItem.locator('summary').click();
+  await famItem.evaluate((d) => { d.open = false; });
+  await famItem.locator('.ct-name').click();
   assert.ok(await famItem.locator('.cf-cols a[href*="sum-"]').first().isVisible(), label + ': an open family lists its columns');
+  // A type chip shows only the columns of its type, a second click closes the family.
+  const famTypes = profile.understand.composition.families[0].types;
+  const chip = famItem.locator('button.ct-chip').last();
+  await chip.click();
+  assert.equal(await famItem.locator('.cf-cols > li:not([hidden])').count(), famTypes[famTypes.length - 1].count, label + ': a type chip filters its columns');
+  assert.equal(await chip.getAttribute('aria-pressed'), 'true', label + ': the chip says it is pressed');
+  await chip.click();
+  assert.equal(await famItem.evaluate((d) => d.open), false, label + ': a second click on the chip closes the family');
+  await famItem.locator('.ct-name').click();
+  assert.equal(await famItem.locator('.cf-cols > li:not([hidden])').count(), famTypes.reduce((n, t) => n + t.count, 0), label + ': the family shows all its columns again');
   await famItem.locator('summary').click();
   assert.equal(await card.locator('.rcard-sub').count(), 3, label + ': each card says what it counts');
 }

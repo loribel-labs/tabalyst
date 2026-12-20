@@ -20939,7 +20939,7 @@
     },
     "TechnicalCount": {
       "additionalProperties": false,
-      "description": "One technical type (``inferred_type``) with its share of the columns and the\nclassification types of its columns, the largest first.",
+      "description": "One technical type (``inferred_type``) with its share of the columns and the\nclassification types of its columns, the largest first.\n\n``declined`` is false when the types only repeat the technical type (one type\nwith the same code, such as Integer of type ``integer``): the report then shows\nno line of types under it.",
       "properties": {
         "type": {
           "title": "Type",
@@ -20959,6 +20959,11 @@
           },
           "title": "Types",
           "type": "array"
+        },
+        "declined": {
+          "default": false,
+          "title": "Declined",
+          "type": "boolean"
         }
       },
       "required": [

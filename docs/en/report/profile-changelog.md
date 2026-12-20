@@ -338,7 +338,8 @@ Understand your data, prints (see [`understand`](json-profile.md#understand)).
   file size when the dataset is the whole file, exact duplicate records and
   empty records.
 - `composition`: the columns by classification family, each with its types and
-  columns, and by technical type, the largest first, with their shares.
+  columns, and by technical type, the largest first, with their shares, the
+  classification types of its columns and whether they add anything (`declined`).
 - `highlights`: the Data highlights, at most sixteen facts (the page shows
   eight first), one of each code in a fixed order, then further ones in turn, each with its columns, figures, accuracy and the place that shows it,
   and the candidates left out (`withheld`).

@@ -172,11 +172,11 @@ def build_composition(dataset: DatasetProfile) -> UnderstandComposition:
         )
     technical = sorted(
         (
-            TechnicalCount(
-                type=kind,
-                count=count,
-                share=_share(count, total),
-                types=sorted(
+            _technical(
+                kind,
+                count,
+                _share(count, total),
+                sorted(
                     (
                         TechnicalType(
                             family=family, type=code, count=len(ids), column_ids=ids
@@ -195,6 +195,16 @@ def build_composition(dataset: DatasetProfile) -> UnderstandComposition:
         key=lambda item: (-item.count, item.type),
     )
     return UnderstandComposition(families=families, technical=technical)
+
+
+def _technical(
+    kind: str, count: int, share: float, types: list[TechnicalType]
+) -> TechnicalCount:
+    """A technical type with its types, declined unless they only repeat it."""
+    declined = len(types) > 1 or any(item.type != kind for item in types)
+    return TechnicalCount(
+        type=kind, count=count, share=share, types=types, declined=declined
+    )
 
 
 def _facts(column: ColumnProfile) -> dict[str, tuple[int | float | str, str]]:

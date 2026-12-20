@@ -155,6 +155,8 @@ def test_each_technical_type_lists_the_classification_types_of_its_columns(built
                 column = columns[cid]
                 assert column["inferred_type"] == technical["type"]
                 assert column["classification"]["type"] == item["type"]
+        repeats = [item["type"] for item in technical["types"]] == [technical["type"]]
+        assert technical["declined"] is not repeats
 
 
 @pytest.mark.understand_lot("3")
@@ -290,3 +292,26 @@ def test_rendering_reads_the_document_and_computes_nothing(built, monkeypatch) -
             monkeypatch.setattr(module, name, refuse)
     html = render_report(profile)
     assert 'id="highlights"' in html and 'id="distributions"' in html
+
+
+@pytest.mark.understand_lot("3")
+def test_a_technical_type_is_not_declined_when_its_only_type_repeats_it() -> None:
+    from tabalyst.report_understand import _technical
+    from tabalyst.report_understand_models import TechnicalType
+
+    same = TechnicalType(family="numeric", type="integer", count=2, column_ids=["a", "b"])
+    other = TechnicalType(family="identifier", type="id", count=1, column_ids=["c"])
+    assert _technical("integer", 2, 0.5, [same]).declined is False
+    assert _technical("integer", 3, 0.75, [same, other]).declined is True
+    assert _technical("text", 1, 0.25, [other]).declined is True
+
+
+@pytest.mark.understand_lot("3")
+def test_each_type_chip_of_a_family_filters_the_columns_of_its_type(built) -> None:
+    _, document, html = built
+    card = _match(r'class="rcard comp-fam".*?class="rcard comp-tech"', html)
+    for family in _understand(document)["composition"]["families"]:
+        for item in family["types"]:
+            assert f'class="ct-chip" data-ct="{item["type"]}"' in card
+            for cid in item["column_ids"]:
+                assert f'<li data-ct="{item["type"]}"><a href="#sum-{cid}"' in card

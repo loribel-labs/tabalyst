@@ -84,9 +84,13 @@ two cards:
 - **Families**: one row per family of the classification, the largest first,
   with its types, its number of columns and its share. Open a family to list
   its columns; each one links to its row in the [Column overview](#column-overview).
+  Click a type, such as Enum, to list only the columns of that type; click it
+  again to close the family.
 - **Technical types**: what the values are made of (text, integer, number,
   date...), the largest first, each with the types of its columns: for example
-  Text as Enum, Short string and ID. Open a technical type for its columns.
+  Text as Enum, Short string and ID. The types are shown only when they add
+  something: Integer alone is not listed again under Integer. Open a technical
+  type for its columns, or click one of its types for those columns only.
 
 ## Data highlights
 

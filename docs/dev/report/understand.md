@@ -167,7 +167,8 @@ the further distributions, accuracy `approximate`, periods cut at the last year.
   ],
   "technical": [{"type": "text", "count": 24, "share": 0.7059,
                  "types": [{"family": "categorical", "type": "enum", "count": 14,
-                            "column_ids": ["column_2", "..."]}]}]
+                            "column_ids": ["column_2", "..."]}],
+                 "declined": true}]
 }
 ```
 
@@ -187,6 +188,17 @@ the further distributions, accuracy `approximate`, periods cut at the last year.
   families and technical types in the 0.8.5 Column types style: a rule in the
   colour of the block, outlined chips, a chip of a technical type in the colour
   of its family.
+- `declined` says whether the types of a technical type add anything: false when
+  its only type has the code of the technical type (Boolean of type `boolean`,
+  Integer of type `integer`, Date of type `date`), true otherwise (Integer as ID
+  and Integer, Text as Short string alone). The page prints the line of chips only
+  when it is true, so that a block never repeats its own name (Gregory,
+  2026-12-19); its columns still open.
+- A click on a family opens all its columns; a click on a type chip (a button
+  inside the summary, `data-ct` on the chip and on each column) opens the family
+  with the columns of that type only, and a second click closes it. The same
+  holds for the types of a technical type (Gregory, 2026-12-19). `report.js`
+  only shows and hides: the columns of each type come from the profile.
 - The page prints family labels and colours (`family_labels`, `family_colors`); a
   family opens the list of its columns (names come from `columns[]`).
 

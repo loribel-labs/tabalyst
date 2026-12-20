@@ -57,6 +57,23 @@
   };
   $$('a[href^="#"]').forEach((a) => a.addEventListener('click', () => openSection(a.getAttribute('href').slice(1))));
 
+  /* composition cards: a family opens all its columns, a type chip only its own */
+  $$('.ctypes > li > details').forEach((d) => {
+    const chips = $$('button.ct-chip', d);
+    const show = (ct) => {
+      chips.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.ct === ct)));
+      $$('.cf-cols > li', d).forEach((li) => { li.hidden = ct !== null && li.dataset.ct !== ct; });
+    };
+    chips.forEach((c) => c.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const same = d.open && c.getAttribute('aria-pressed') === 'true';
+      show(same ? null : c.dataset.ct);
+      d.open = !same;
+    }));
+    $('summary', d).addEventListener('click', () => show(null));
+  });
+
   /* navigation groups: fold and unfold, the folded ones kept between visits */
   const NAV_KEY = 'tabalyst-nav-folded';
   let folded = [];
