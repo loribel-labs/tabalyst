@@ -77,6 +77,11 @@ support is not yet required. Record format changes in the relevant changelogs.
 - `src/tabalyst/report_column_page.py`: the blocks of a column page that the stored summary does not
   hold as they are (findings with their details, remarks, formats, shape block, neighbour links); the
   contract is `docs/dev/report/column-page.md`. `templates/column.html` prints them and computes nothing.
+- `src/tabalyst/report_guide.py`: the plain reading of a dataset for a reader who is not a specialist
+  (`DatasetProfile.guide`: summary, role of each column, order of the findings, clues, one conclusion per
+  section), built last by `report_summary.py`; `report_guide_models.py` holds its codes and
+  `report_guide_labels.py` its sentences, the advice per finding code and the glossary. The contract is
+  `docs/dev/report/guide.md` (ADR `2026-12-23-report-guide-plain-reading`).
 - `src/tabalyst/scan_reuse.py`: scan documents reused by the report, with the
   staleness rule.
 - `src/tabalyst/scanner/pearson.py`: the arithmetic of the Pearson correlation

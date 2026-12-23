@@ -968,6 +968,64 @@
       "title": "BooleanSettings",
       "type": "object"
     },
+    "BriefItem": {
+      "additionalProperties": false,
+      "description": "One sentence of the summary at the top of the report.",
+      "properties": {
+        "code": {
+          "enum": [
+            "contents",
+            "record_key",
+            "families",
+            "time_span",
+            "complete",
+            "completeness_concentrated",
+            "completeness_spread",
+            "duplicates",
+            "repeated_information",
+            "quality",
+            "start_with"
+          ],
+          "title": "Code",
+          "type": "string"
+        },
+        "column_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Column Ids",
+          "type": "array"
+        },
+        "params": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "title": "Params",
+          "type": "object"
+        }
+      },
+      "required": [
+        "code"
+      ],
+      "title": "BriefItem",
+      "type": "object"
+    },
     "Budgets": {
       "additionalProperties": false,
       "description": "Deterministic budgets (design 20.2). Memory is charged with the firm\n``max`` bound of each state.\n\n``memory_bytes`` is the hard budget: no selection exceeds it, whoever asked\nfor it (MEM-06). ``automatic_memory_bytes``, ``max_cells`` (cells of the\ncommon reading) and ``automatic_max_cpu`` limit what the planner picks by\nitself; a selection beyond them, because it was requested or forced,\nrequires a confirmation (R1). Values come from the cost model.",
@@ -2423,6 +2481,59 @@
       "title": "ClassificationSettings",
       "type": "object"
     },
+    "Clue": {
+      "additionalProperties": false,
+      "description": "Something unusual that no check calls an Error or an Issue: a question to ask,\nnever counted among the findings.",
+      "properties": {
+        "code": {
+          "enum": [
+            "placeholder_date",
+            "rare_negative",
+            "extreme_high",
+            "near_miss_values",
+            "empty_together",
+            "mostly_empty"
+          ],
+          "title": "Code",
+          "type": "string"
+        },
+        "column_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Column Ids",
+          "type": "array"
+        },
+        "params": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "title": "Params",
+          "type": "object"
+        }
+      },
+      "required": [
+        "code"
+      ],
+      "title": "Clue",
+      "type": "object"
+    },
     "CollectionScope": {
       "additionalProperties": false,
       "properties": {
@@ -2640,6 +2751,55 @@
       "title": "ColumnFindings",
       "type": "object"
     },
+    "ColumnNote": {
+      "additionalProperties": false,
+      "description": "One interpretation of the values of a column.",
+      "properties": {
+        "code": {
+          "enum": [
+            "mostly_empty",
+            "partly_empty",
+            "dominant_value",
+            "even_values",
+            "average_above",
+            "average_below",
+            "average_close",
+            "placeholder_date",
+            "withheld"
+          ],
+          "title": "Code",
+          "type": "string"
+        },
+        "params": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "title": "Params",
+          "type": "object"
+        }
+      },
+      "required": [
+        "code"
+      ],
+      "title": "ColumnNote",
+      "type": "object"
+    },
     "ColumnProfile": {
       "additionalProperties": false,
       "properties": {
@@ -2791,6 +2951,75 @@
         "classification"
       ],
       "title": "ColumnProfile",
+      "type": "object"
+    },
+    "ColumnReading": {
+      "additionalProperties": false,
+      "description": "What a column is for and how to read its values, in the order printed.",
+      "properties": {
+        "column_id": {
+          "title": "Column Id",
+          "type": "string"
+        },
+        "role": {
+          "enum": [
+            "key",
+            "reference",
+            "category",
+            "yes_no",
+            "constant",
+            "measure",
+            "whole_number",
+            "date",
+            "time",
+            "contact",
+            "place",
+            "web",
+            "text",
+            "repeated_text",
+            "mixed",
+            "empty",
+            "unknown"
+          ],
+          "title": "Role",
+          "type": "string"
+        },
+        "params": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "title": "Params",
+          "type": "object"
+        },
+        "notes": {
+          "items": {
+            "$ref": "#/$defs/ColumnNote"
+          },
+          "title": "Notes",
+          "type": "array"
+        }
+      },
+      "required": [
+        "column_id",
+        "role"
+      ],
+      "title": "ColumnReading",
       "type": "object"
     },
     "ColumnSegment": {
@@ -3944,6 +4173,71 @@
       "title": "DatasetDateSummary",
       "type": "object"
     },
+    "DatasetGuide": {
+      "additionalProperties": false,
+      "description": "The plain reading of a dataset.",
+      "properties": {
+        "rule_version": {
+          "title": "Rule Version",
+          "type": "integer"
+        },
+        "brief": {
+          "items": {
+            "$ref": "#/$defs/BriefItem"
+          },
+          "title": "Brief",
+          "type": "array"
+        },
+        "columns": {
+          "items": {
+            "$ref": "#/$defs/ColumnReading"
+          },
+          "title": "Columns",
+          "type": "array"
+        },
+        "priorities": {
+          "items": {
+            "$ref": "#/$defs/Priority"
+          },
+          "title": "Priorities",
+          "type": "array"
+        },
+        "shown_priorities": {
+          "title": "Shown Priorities",
+          "type": "integer"
+        },
+        "clues": {
+          "items": {
+            "$ref": "#/$defs/Clue"
+          },
+          "title": "Clues",
+          "type": "array"
+        },
+        "shown_clues": {
+          "title": "Shown Clues",
+          "type": "integer"
+        },
+        "more_clues": {
+          "default": 0,
+          "title": "More Clues",
+          "type": "integer"
+        },
+        "sections": {
+          "items": {
+            "$ref": "#/$defs/SectionReading"
+          },
+          "title": "Sections",
+          "type": "array"
+        }
+      },
+      "required": [
+        "rule_version",
+        "shown_priorities",
+        "shown_clues"
+      ],
+      "title": "DatasetGuide",
+      "type": "object"
+    },
     "DatasetInsightsSummary": {
       "additionalProperties": false,
       "description": "Deterministic salience ranking and summary for ``13 / Insights``.",
@@ -4083,6 +4377,17 @@
           "anyOf": [
             {
               "$ref": "#/$defs/DatasetUnderstand"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "guide": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DatasetGuide"
             },
             {
               "type": "null"
@@ -15943,6 +16248,94 @@
       "title": "PresentationSettings",
       "type": "object"
     },
+    "Priority": {
+      "additionalProperties": false,
+      "description": "One kind of finding in the order to look at them. ``share`` is the part of the\nvalues the check looked at, ``None`` when it has no denominator.",
+      "properties": {
+        "code": {
+          "title": "Code",
+          "type": "string"
+        },
+        "cls": {
+          "title": "Cls",
+          "type": "string"
+        },
+        "level": {
+          "enum": [
+            "fix",
+            "decide",
+            "clean",
+            "check"
+          ],
+          "title": "Level",
+          "type": "string"
+        },
+        "total": {
+          "title": "Total",
+          "type": "integer"
+        },
+        "unit": {
+          "title": "Unit",
+          "type": "string"
+        },
+        "lower_bound": {
+          "title": "Lower Bound",
+          "type": "boolean"
+        },
+        "share": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Share"
+        },
+        "column_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Column Ids",
+          "type": "array"
+        },
+        "params": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "title": "Params",
+          "type": "object"
+        }
+      },
+      "required": [
+        "code",
+        "cls",
+        "level",
+        "total",
+        "unit",
+        "lower_bound"
+      ],
+      "title": "Priority",
+      "type": "object"
+    },
     "ProvidedRule": {
       "additionalProperties": false,
       "description": "A rule a user gave, checked against the table (design 20.22): the rows of\nthe category named ``category_label`` take the class named ``class_label``.\nUnlike a candidate rule it is not learned and needs no support: ``support``\nis the classified rows of the category, ``confidence`` the share of them in\nthe class, ``exceptions`` the others, and ``counter_examples`` the cells\nthat break it with their first rows. ``status`` is ``holds`` when no row\nbreaks it, ``violated`` otherwise, ``no_rows`` when the category has no\nclassified row and ``unknown_category`` or ``unknown_class`` when a label is\nnot on the axis of the table (``category`` and ``column`` are then absent).",
@@ -18520,6 +18913,72 @@
         "exclusions"
       ],
       "title": "Scope",
+      "type": "object"
+    },
+    "SectionReading": {
+      "additionalProperties": false,
+      "description": "What one section of the report shows for this dataset, in one sentence.",
+      "properties": {
+        "section": {
+          "title": "Section",
+          "type": "string"
+        },
+        "code": {
+          "enum": [
+            "summary_roles",
+            "column_quality_clear",
+            "observations_mix",
+            "structure_optional",
+            "transformations_effect",
+            "numeric_average",
+            "dates_clear",
+            "strings_fixed",
+            "detectors_kinds",
+            "patterns_single",
+            "relationships_found",
+            "insights_notable",
+            "second_pass_medians",
+            "limits_effect"
+          ],
+          "title": "Code",
+          "type": "string"
+        },
+        "column_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Column Ids",
+          "type": "array"
+        },
+        "params": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "title": "Params",
+          "type": "object"
+        }
+      },
+      "required": [
+        "section",
+        "code"
+      ],
+      "title": "SectionReading",
       "type": "object"
     },
     "Selection": {
@@ -23043,7 +23502,7 @@
     }
   },
   "additionalProperties": false,
-  "description": "Document tabalyst.report, format 0.2.0 revision 11: the Scan base at the same paths, plus the report block.",
+  "description": "Document tabalyst.report, format 0.2.0 revision 12: the Scan base at the same paths, plus the report block.",
   "properties": {
     "format": {
       "const": "tabalyst.report",
@@ -23058,7 +23517,7 @@
       "type": "string"
     },
     "format_revision": {
-      "const": 11
+      "const": 12
     },
     "engine": {
       "$ref": "#/$defs/EngineInfo"

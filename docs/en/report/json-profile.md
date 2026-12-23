@@ -32,7 +32,7 @@ A shortened profile for a five-row `orders.csv`:
 {
   "format": "tabalyst.report",
   "format_version": "0.2.0",
-  "format_revision": 11,
+  "format_revision": 12,
   "engine": { "...": "versions of the engine and the detectors" },
   "status": "complete",
   "run": { "...": "start, duration and timings of the scan" },
@@ -122,7 +122,8 @@ A shortened profile for a five-row `orders.csv`:
         "structure": null,
         "relations": { "...": "deduced relationships" },
         "insights_summary": { "...": "ranked insights summary" },
-        "understand": { "...": "figures of the Understand your data group" }
+        "understand": { "...": "figures of the Understand your data group" },
+        "guide": { "...": "plain reading of the data" }
       }
     ]
   }
@@ -265,6 +266,7 @@ built by the commands have no `$` dataset for the rest of the document. See the
 | `relations` | object or `null` | Pre-computed mathematical deductions and contingency tables built from `analyses.deep` and column exposure settings (see [`relations`](#relations)); `null` only in profiles from revision `7` or earlier |
 | `insights_summary` | object or `null` | Pre-computed salience scores, ranking, and featured card selection built from `analyses.deep` and column exposure settings (see [`insights_summary`](#insights_summary)); `null` only in profiles from revision `8` or earlier |
 | `understand` | object or `null` | What the Understand your data group prints: the dataset overview figures, the columns by family and type, the rows of the data preview (see [`understand`](#understand)); `null` only in profiles from revision `10` or earlier |
+| `guide` | object or `null` | The plain reading of the data: summary, role of each column, order of the findings, clues and one conclusion per section (see [`guide`](#guide)); `null` only in profiles from revision `11` or earlier |
 
 In a JSON dataset, a column is a field that holds strings, numbers, booleans
 or nulls, named by its path: `email`, `address.city`, `orders[].total`.
@@ -703,6 +705,88 @@ make up at least half of a category: `values`, `share`), `equivalent_columns`
 `feature`, on every record: `rows_examined`), `main_measure` (`minimum`, `median`,
 `maximum`), `complete_columns`, `constant_columns` and `empty_columns` (`count`,
 `of`). A column whose exposure is `hide` never gives a value.
+
+## `guide`
+
+The plain reading of the dataset, computed once from the other members. It holds
+codes, figures, column ids and values the exposure allows, never a sentence: the
+report writes the sentences from them.
+
+```json
+{
+  "rule_version": 1,
+  "brief": [
+    {
+      "code": "contents",
+      "column_ids": [],
+      "params": { "records": 100000, "columns": 34 }
+    }
+  ],
+  "columns": [
+    {
+      "column_id": "column_32",
+      "role": "measure",
+      "params": {},
+      "notes": [
+        { "code": "mostly_empty", "params": { "missing": 0.87187 } }
+      ]
+    }
+  ],
+  "priorities": [
+    {
+      "code": "semantic.invalid",
+      "cls": "error",
+      "level": "fix",
+      "total": 28,
+      "unit": "occurrences",
+      "lower_bound": false,
+      "share": 0.000147,
+      "column_ids": ["column_16", "column_18"],
+      "params": {}
+    }
+  ],
+  "shown_priorities": 4,
+  "clues": [
+    {
+      "code": "placeholder_date",
+      "column_ids": ["column_23"],
+      "params": {
+        "end": "last",
+        "year": 9999,
+        "count": 2,
+        "next_year": 2027
+      }
+    }
+  ],
+  "shown_clues": 6,
+  "more_clues": 0,
+  "sections": [
+    {
+      "section": "limits",
+      "code": "limits_effect",
+      "column_ids": [],
+      "params": { "count": 7, "columns": 7 }
+    }
+  ]
+}
+```
+
+| Field | Content |
+| --- | --- |
+| `rule_version` | Version of the rules that build this block |
+| `brief[]` | Facts of the summary, in reading order: `contents`, `record_key`, `families`, `time_span`, `complete` or `completeness_concentrated` or `completeness_spread`, `duplicates`, `repeated_information`, `quality`, `start_with`. A fact that does not apply is absent |
+| `columns[].role` | What the column can be used for: `key`, `reference`, `category`, `yes_no`, `constant`, `measure`, `whole_number`, `date`, `time`, `contact`, `place`, `web`, `text`, `repeated_text`, `mixed`, `empty` or `unknown`. It follows from the [classification](../scan/format.md#classification) and never replaces it |
+| `columns[].notes[]` | `mostly_empty` (at least half of the cells without a value), `partly_empty` (at least 5%), `dominant_value` (one value holds at least 90%), `even_values`, `average_above` or `average_below` (the average is at least 1.25 times the median, or the reverse), `average_close`, `placeholder_date`, `withheld` (masked or hidden column) |
+| `priorities[]` | One entry per finding code and unit of `table.signals`, plus `records.duplicates`; ordered by level, then by share, then by count |
+| `priorities[].level` | `fix` (an Error), `decide` (needs an answer about the source), `clean` (a simple rule is enough) or `check` (unusual, possibly right) |
+| `priorities[].share` | Share of the values checked; `null` for a finding counted in groups |
+| `clues[]` | `placeholder_date`, `rare_negative` (at most 1% of the numbers), `extreme_high` (a maximum at least 100 times the median), `near_miss_values` (a value at least 100 times rarer than the one it looks like), `empty_together` (several columns with the same number of cells without a value), `mostly_empty` |
+| `shown_priorities`, `shown_clues` | How many the report shows before the others are opened |
+| `more_clues` | Clues beyond the 24 the profile keeps |
+| `sections[]` | One conclusion per section of the report: `section` is its anchor |
+
+A masked or hidden column gives no value to this block: it has a role, its share
+of blanks and the note `withheld`.
 
 ## Large integers
 

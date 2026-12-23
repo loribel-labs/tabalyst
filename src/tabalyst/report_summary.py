@@ -23,6 +23,7 @@ from tabalyst.models import ColumnProfile, ReportProfile
 from tabalyst.report_details import STATES, details_for, exposed_values
 from tabalyst.report_finding_details import ExampleSource, finding_details
 from tabalyst.report_findings import column_findings
+from tabalyst.report_guide import build_guide
 from tabalyst.report_insights_summary import dataset_insights_summary
 from tabalyst.report_overview import overview_for
 from tabalyst.report_preview import expose_examples
@@ -112,6 +113,7 @@ def has_summaries(profile: ReportProfile) -> bool:
     return all(
         dataset.table is not None
         and dataset.understand is not None
+        and dataset.guide is not None
         and all(_current(column) for column in dataset.columns)
         for dataset in profile.report.datasets
     )
@@ -168,4 +170,6 @@ def attach_summaries(
             len(profile.report.datasets),
             profile.analyses,
         )
+        # Last: the guide reads every other member of the dataset.
+        dataset.guide = build_guide(dataset, view)
     return profile

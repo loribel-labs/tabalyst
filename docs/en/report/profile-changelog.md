@@ -10,7 +10,7 @@ contract with two fields:
 {
   "format": "tabalyst.report",
   "format_version": "0.2.0",
-  "format_revision": 11
+  "format_revision": 12
 }
 ```
 
@@ -360,3 +360,19 @@ The report reads these figures from the profile instead of computing them when
 it renders the page. A profile from revision 10 or earlier has no
 `understand` member.
 
+## Version 0.2.0, revision 12
+
+Each dataset gets a `guide` member: the plain reading of the data, for a reader
+who is not a specialist (see [`guide`](json-profile.md#guide)).
+
+- `brief`: the facts of the summary that opens the Dataset overview.
+- `columns`: the role of each column (what it can be used for) and notes on its
+  blanks and its values.
+- `priorities`: the findings and the exact duplicate records in the order to look
+  at them, each with a level (`fix`, `decide`, `clean` or `check`).
+- `clues`: unusual facts that no check calls an Error or an Issue, such as a date
+  in the year 9999. They change no count of Errors or Issues.
+- `sections`: one conclusion for each detailed section.
+
+No other member changes. A profile from revision 11 or earlier has no `guide`
+member.

@@ -43,12 +43,32 @@ The report reads in four groups, each folded or unfolded from the navigation:
 | Understand your data | Dataset overview, Dataset composition, Data highlights, Key distributions, Column overview, Data preview | What is in the data? |
 | Data quality | Quality overview, Column quality, Observations | What needs attention? |
 | Detailed analysis | Columns, JSON structure, Transformations, Numeric, Dates, Strings, Detectors, Patterns, Relationships, Insights | What else can be learned? |
-| Technical reference | Second pass, Limits and diagnostics, Analysis settings | How was it analyzed? |
+| Technical reference | Second pass, Limits and diagnostics, Analysis settings, Glossary | How was it analyzed? |
 
 The eyebrow of each section names its group and its place among the sections
 shown, such as `Understand / 01`. The navigation names the first group "Understand data" and
 shortens its counters (`100.0K` for 100,000, `1.2M` for 1,200,000); hovering a
 counter gives the full figure.
+
+## Reading the report without being a specialist
+
+The report explains its figures as it goes, in plain sentences. Nothing is
+removed for that: every table and every exact figure stays in its place.
+
+| What to look for | Where | What it gives |
+| --- | --- | --- |
+| Summary | Top of the Dataset overview | What the data holds, how complete it is and what to look at first, in a few sentences. |
+| Reading of a column | [Column overview](#column-overview), under the factual sentence, and the column pages | What the column can be used for, and what its blanks or its values may mean. |
+| Where to start | [Quality overview](#where-to-start) | The findings in the order to look at them, why each one matters and what to do. |
+| Worth a question | [Quality overview](#worth-a-question) | Unusual facts to check with someone who knows the source. |
+| In this file | Top of the detailed sections | The conclusion of the section for this dataset. |
+| Small words under a table heading | Numeric, Relationships, Insights | The plain meaning of a technical term, such as *middle value* for Median. |
+| Glossary | End of the report | The words of the report in plain language. |
+
+Percentages in these sentences are rounded ("88%", "less than 1%"); the tables
+give the exact ones. A sentence with "may" or "probably" is an interpretation:
+only someone who knows the source can confirm it. The sentences come from the
+`guide` member of the [JSON profile](json-profile.md#guide).
 
 The header names the file, its format, size and encoding. On the right it gives
 the analysis time, the date of the report and the Tabalyst version that wrote it,
@@ -158,7 +178,7 @@ dataset and its field `id`, never by its name alone.
 | Column | Name and source position. JSON paths identify nested fields; names in a table may be blank or repeated. | Use position, the path under the name or the JSON profile's stable `id` when a name is ambiguous. |
 | Type family | The family of the [classification](../scan/format.md#classification): `Identifier`, `Categorical`, `Numeric`, `Temporal`, `Contact`, `Geographic`, `Web / Network`, `Text` or `Other`. | Filter and sort here to see every field of a family; the filter is independent of **Type**. |
 | Type | The type inside the family, such as `Unique ID`, `Enum`, `Email` or `Short string` (a [length type](../reference/types-and-patterns/types.md#lengths-and-long-texts)). | An identifier type is a candidate that rests on a name and the values; the JSON profile gives the `state` and the `evidence` of every type. See [Types](../reference/types-and-patterns/types.md#classification). |
-| Overview | One factual sentence about the field: distinct values, range, recognized formats, median length. | It states no business meaning and never repeats an Error or an Issue. `at least` marks a figure that is a lower bound. |
+| Overview | One factual sentence about the field: distinct values, range, recognized formats, median length. | The sentence states no business meaning and never repeats an Error or an Issue. `at least` marks a figure that is a lower bound. Under it, a second text says what the column can be used for and what its blanks or values may mean. |
 | Details | A few values of the field on two lines at most. The hover (or focus, or a tap) holds the whole story: the values with their counts and shares, the groups of spelling variants with their spellings (the most frequent first) and the complementary measures. | A list can be complete or bounded. Sensitive values can be masked or hidden. |
 
 The technical type of the field (`inferred_type`) is not a column of this table;
@@ -218,6 +238,39 @@ Enter or Space; Escape closes it and gives the focus back) with the columns behi
   is listed after them as a *Dataset* row. A line says how many columns the checks
   did not completely cover, so that a zero is not read as a guarantee. Without any
   finding the card says that no Error and no Issue was detected.
+
+### Where to start
+
+The findings of the two cards again, as a list to work through. Each entry has a
+level, its count, why it matters, what to do and the columns concerned:
+
+| Level | Meaning |
+| --- | --- |
+| Fix | Values that are wrong for the type of their column (the Errors). |
+| Decide | Needs an answer from someone who knows the source, such as the order of day and month in a date. |
+| Clean | A simple rule can tidy it without losing information, such as removing extra spaces. |
+| Check | Unusual, and possibly right. |
+
+Inside a level, the finding that touches the largest share of the values comes
+first. Exact duplicate records are in the list although they are neither an Error
+nor an Issue. An identifier that repeats often is under Check, because it probably
+names something else, such as the customer of an order. The first four entries are shown; a button opens the others.
+
+### Worth a question
+
+Unusual facts that no check calls an Error or an Issue, each with the question to
+ask. They may be right, and they change no count of the report:
+
+| Clue | When it appears |
+| --- | --- |
+| A date that may mean "none" | A year such as 9999 or 1900, far from all the other dates of the column. |
+| A few amounts below zero | At most 1% of the numbers of a column are negative. |
+| A value far above the others | The largest value is at least 100 times the median. |
+| Rare values close to a frequent one | A value at least 100 times rarer than another one it nearly equals, such as `autos` beside `auto`. |
+| Columns probably filled together | Several columns have the same number of cells without a value. |
+| Columns filled for some records only | At least half of the cells of the column have no value. |
+
+A masked or hidden column gives no value to a clue.
 
 ### Kinds of finding in the quality overview
 
@@ -739,3 +792,9 @@ SHA-256, and for the identifier columns the rule version, the sources of the
 copies of rows actually used and the Dedup reports read or refused. Consult it whenever a count or match differs from your expectation;
 the [configuration reference](../reference/configuration.md) explains how to
 change the settings.
+
+## Glossary
+
+The last section of the report explains its words in plain language: accuracy,
+median, purity, salience, functional dependency and others. It is the same in every
+report and works without a connection.

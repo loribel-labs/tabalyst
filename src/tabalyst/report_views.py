@@ -678,6 +678,8 @@ class InsightSummaryRowView(ResultModel):
     accuracy: InsightSummaryAccuracy
     featured: bool
     withheld_exposure: bool
+    # The analysis ran and its key metric is zero: nothing unusual to look at.
+    quiet: bool = False
 
 
 class InsightsPresentation(ResultModel):

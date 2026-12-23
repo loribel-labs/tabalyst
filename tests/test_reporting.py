@@ -123,8 +123,8 @@ def test_report_includes_sidebar_navigation_for_each_report_section(tmp_path):
     assert '<section class="panel" id="columns"' in html
     assert '<section class="panel" id="sample"' in html
     assert 'Numeric analysis' in html
-    assert html.count('class="rep-tab"') == 14
-    for section in ("overview", "highlights", "quality", "column-quality", "observations", "columns", "transformations", "numeric", "dates", "strings", "detectors", "sample", "settings"):
+    assert html.count('class="rep-tab"') == 15
+    for section in ("overview", "glossary", "highlights", "quality", "column-quality", "observations", "columns", "transformations", "numeric", "dates", "strings", "detectors", "sample", "settings"):
         assert f'href="#{section}"' in html
     assert 'id="composition"' in html
 

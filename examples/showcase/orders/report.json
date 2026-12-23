@@ -1,7 +1,7 @@
 {
   "format": "tabalyst.report",
   "format_version": "0.2.0",
-  "format_revision": 11,
+  "format_revision": 12,
   "engine": {
     "version": "0.8.6",
     "normalization_version": 1,
@@ -21468,7 +21468,7 @@
   },
   "analyses": {
     "mode": "auto",
-    "outcome": "ran",
+    "outcome": "reused",
     "deep": {
       "format": "tabalyst.scan.deep",
       "format_version": "0.2.0",
@@ -25165,21 +25165,21 @@
         ]
       },
       "run": {
-        "started_at": "2026-12-20T16:37:10.495486Z",
-        "duration_seconds": 0.016986,
+        "started_at": "2026-12-23T06:39:45.218152Z",
+        "duration_seconds": 0.000547,
         "timings": {
-          "reading": 0.003332,
-          "analysis": 0.004896,
-          "other": 0.008758
+          "reading": 0.0,
+          "analysis": 0.0,
+          "other": 0.000547
         },
         "workers": 1,
-        "peak_memory_bytes": 93618176,
-        "source_read": true,
-        "source_verified": true,
-        "records_read": 60,
-        "cells_read": 755,
-        "executed": 15,
-        "reused": 0,
+        "peak_memory_bytes": 88731648,
+        "source_read": false,
+        "source_verified": false,
+        "records_read": 0,
+        "cells_read": 0,
+        "executed": 0,
+        "reused": 15,
         "skipped": 0
       },
       "analyses": [
@@ -28359,12 +28359,12 @@
     }
   },
   "report": {
-    "generated_at": "2026-12-20T16:37:10.601768Z",
+    "generated_at": "2026-12-23T06:39:45.477148Z",
     "generator": {
       "name": "tabalyst",
       "version": "0.8.6"
     },
-    "processing_seconds": 0.2646,
+    "processing_seconds": 0.4848,
     "config": {
       "string_analysis": {
         "length_distribution_max_length": 50,
@@ -37700,6 +37700,415 @@
               5
             ]
           }
+        },
+        "guide": {
+          "rule_version": 1,
+          "brief": [
+            {
+              "code": "contents",
+              "column_ids": [],
+              "params": {
+                "records": 60,
+                "columns": 17
+              }
+            },
+            {
+              "code": "record_key",
+              "column_ids": [
+                "f1"
+              ],
+              "params": {
+                "interpretation": "raw_unique"
+              }
+            },
+            {
+              "code": "families",
+              "column_ids": [],
+              "params": {
+                "families": [
+                  "text",
+                  "numeric",
+                  "identifier"
+                ],
+                "counts": [
+                  "5",
+                  "3",
+                  "2"
+                ],
+                "more": 7
+              }
+            },
+            {
+              "code": "time_span",
+              "column_ids": [
+                "f8"
+              ],
+              "params": {
+                "minimum": "2025-01-01",
+                "maximum": "2025-12-25",
+                "years": 0,
+                "days": 358
+              }
+            },
+            {
+              "code": "completeness_concentrated",
+              "column_ids": [
+                "f4",
+                "f22",
+                "f7",
+                "f3"
+              ],
+              "params": {
+                "completeness": 0.968043,
+                "share": 0.916667,
+                "others": 13,
+                "others_filled": 0.933333
+              }
+            },
+            {
+              "code": "duplicates",
+              "column_ids": [],
+              "params": {
+                "count": 0,
+                "status": "complete"
+              }
+            },
+            {
+              "code": "repeated_information",
+              "column_ids": [
+                "f6",
+                "f7"
+              ],
+              "params": {
+                "count": 1
+              }
+            },
+            {
+              "code": "quality",
+              "column_ids": [],
+              "params": {
+                "affected": 0,
+                "with_errors": 0,
+                "of": 17,
+                "incomplete": 1
+              }
+            }
+          ],
+          "columns": [
+            {
+              "column_id": "f1",
+              "role": "key",
+              "params": {
+                "interpretation": "raw_unique"
+              },
+              "notes": []
+            },
+            {
+              "column_id": "f2",
+              "role": "text",
+              "params": {},
+              "notes": []
+            },
+            {
+              "column_id": "f3",
+              "role": "contact",
+              "params": {},
+              "notes": [
+                {
+                  "code": "partly_empty",
+                  "params": {
+                    "missing": 0.066667
+                  }
+                }
+              ]
+            },
+            {
+              "column_id": "f4",
+              "role": "contact",
+              "params": {},
+              "notes": [
+                {
+                  "code": "partly_empty",
+                  "params": {
+                    "missing": 0.333333
+                  }
+                }
+              ]
+            },
+            {
+              "column_id": "f6",
+              "role": "text",
+              "params": {},
+              "notes": []
+            },
+            {
+              "column_id": "f7",
+              "role": "place",
+              "params": {},
+              "notes": [
+                {
+                  "code": "partly_empty",
+                  "params": {
+                    "missing": 0.15
+                  }
+                }
+              ]
+            },
+            {
+              "column_id": "f8",
+              "role": "date",
+              "params": {},
+              "notes": []
+            },
+            {
+              "column_id": "f9",
+              "role": "yes_no",
+              "params": {},
+              "notes": [
+                {
+                  "code": "partly_empty",
+                  "params": {
+                    "missing": 0.066667
+                  }
+                },
+                {
+                  "code": "even_values",
+                  "params": {
+                    "distinct": 2
+                  }
+                }
+              ]
+            },
+            {
+              "column_id": "f11",
+              "role": "text",
+              "params": {},
+              "notes": []
+            },
+            {
+              "column_id": "f14",
+              "role": "reference",
+              "params": {},
+              "notes": []
+            },
+            {
+              "column_id": "f15",
+              "role": "date",
+              "params": {},
+              "notes": []
+            },
+            {
+              "column_id": "f16",
+              "role": "repeated_text",
+              "params": {
+                "distinct": 3
+              },
+              "notes": []
+            },
+            {
+              "column_id": "f19",
+              "role": "repeated_text",
+              "params": {
+                "distinct": 5
+              },
+              "notes": []
+            },
+            {
+              "column_id": "f20",
+              "role": "whole_number",
+              "params": {},
+              "notes": []
+            },
+            {
+              "column_id": "f21",
+              "role": "measure",
+              "params": {},
+              "notes": [
+                {
+                  "code": "average_above",
+                  "params": {
+                    "mean": 37.55966386554622,
+                    "median": 29.9
+                  }
+                }
+              ]
+            },
+            {
+              "column_id": "f22",
+              "role": "measure",
+              "params": {},
+              "notes": [
+                {
+                  "code": "partly_empty",
+                  "params": {
+                    "missing": 0.092437
+                  }
+                },
+                {
+                  "code": "average_above",
+                  "params": {
+                    "mean": 69.15648148148148,
+                    "median": 54
+                  }
+                }
+              ]
+            },
+            {
+              "column_id": "f23",
+              "role": "constant",
+              "params": {},
+              "notes": []
+            }
+          ],
+          "priorities": [],
+          "shown_priorities": 4,
+          "clues": [],
+          "shown_clues": 6,
+          "more_clues": 0,
+          "sections": [
+            {
+              "section": "summary",
+              "code": "summary_roles",
+              "column_ids": [],
+              "params": {
+                "group": 3,
+                "measure": 3,
+                "date": 2,
+                "find": 2
+              }
+            },
+            {
+              "section": "column-quality",
+              "code": "column_quality_clear",
+              "column_ids": [],
+              "params": {
+                "clear": 17,
+                "of": 17
+              }
+            },
+            {
+              "section": "observations",
+              "code": "observations_mix",
+              "column_ids": [],
+              "params": {
+                "remarks": 12,
+                "of": 12
+              }
+            },
+            {
+              "section": "structure",
+              "code": "structure_optional",
+              "column_ids": [],
+              "params": {
+                "optional": 4,
+                "of": 20
+              }
+            },
+            {
+              "section": "transformations",
+              "code": "transformations_effect",
+              "column_ids": [],
+              "params": {
+                "cells": 0,
+                "columns": 0
+              }
+            },
+            {
+              "section": "numeric",
+              "code": "numeric_average",
+              "column_ids": [
+                "f21",
+                "f22"
+              ],
+              "params": {
+                "count": 2,
+                "of": 3
+              }
+            },
+            {
+              "section": "dates",
+              "code": "dates_clear",
+              "column_ids": [],
+              "params": {
+                "clear": 1.0,
+                "ambiguous": 0
+              }
+            },
+            {
+              "section": "strings",
+              "code": "strings_fixed",
+              "column_ids": [
+                "f1",
+                "f4",
+                "f14",
+                "f23"
+              ],
+              "params": {
+                "count": 4,
+                "of": 10
+              }
+            },
+            {
+              "section": "detectors",
+              "code": "detectors_kinds",
+              "column_ids": [
+                "f3",
+                "f4",
+                "f7",
+                "f8",
+                "f15"
+              ],
+              "params": {
+                "count": 5,
+                "of": 17
+              }
+            },
+            {
+              "section": "patterns",
+              "code": "patterns_single",
+              "column_ids": [
+                "f1",
+                "f4",
+                "f7",
+                "f8",
+                "f14",
+                "f15"
+              ],
+              "params": {
+                "count": 6,
+                "of": 6
+              }
+            },
+            {
+              "section": "relationships",
+              "code": "relationships_found",
+              "column_ids": [],
+              "params": {
+                "same": 1,
+                "exact": 0,
+                "tendencies": 0,
+                "correlations": 0
+              }
+            },
+            {
+              "section": "insights",
+              "code": "insights_notable",
+              "column_ids": [],
+              "params": {
+                "notable": 1,
+                "of": 2
+              }
+            },
+            {
+              "section": "second-pass",
+              "code": "second_pass_medians",
+              "column_ids": [
+                "f21",
+                "f22"
+              ],
+              "params": {}
+            }
+          ]
         }
       }
     ]

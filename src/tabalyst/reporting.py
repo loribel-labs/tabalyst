@@ -35,6 +35,21 @@ from tabalyst.report_config import ReportConfig
 from tabalyst.report_deep import column_analyses, second_pass_view
 from tabalyst.report_details import details_withheld, exposed_evidence
 from tabalyst.report_finding_details import exposed_variant_groups
+from tabalyst.report_guide_labels import (
+    BRIEF_GROUPS,
+    CLUE_QUESTIONS,
+    CLUE_TITLES,
+    GLOSSARY,
+    brief_text,
+    clue_text,
+    correlation_text,
+    note_text,
+    priority_view,
+    reading_lines,
+    relation_text,
+    role_text,
+    section_text,
+)
 from tabalyst.report_insights import (
     FAMILY_ORDER,
     dataset_insights,
@@ -517,6 +532,7 @@ def _insights_presentation(
                 accuracy=item.accuracy,
                 featured=item.featured,
                 withheld_exposure=item.withheld_exposure,
+                quiet=item.metric_value == 0 and item.metric_code != "undefined",
             )
         )
 
@@ -570,7 +586,7 @@ READING_ORDER: tuple[tuple[str, tuple[str, ...]], ...] = (
             "insights",
         ),
     ),
-    ("Reference", ("second-pass", "limits", "settings")),
+    ("Reference", ("second-pass", "limits", "settings", "glossary")),
 )
 
 
@@ -669,6 +685,14 @@ def _page_view(
         "has_limits": dataset.limits.present,
         # The name of a column by its id, for the lists that hold ids (composition).
         "column_names": {column.id: column.name or "(unnamed)" for column in dataset.columns},
+        "guide_sections": {
+            item.section: item
+            for item in (dataset.guide.sections if dataset.guide else [])
+        },
+        "guide_columns": {
+            item.column_id: item
+            for item in (dataset.guide.columns if dataset.guide else [])
+        },
         "uniqueness_settings": uniqueness_settings(dataset.columns),
         "pattern_columns": pattern_columns,
         "pattern_rows": pattern_rows,
@@ -762,6 +786,18 @@ def render_report(
         highlight_accuracy=HIGHLIGHT_ACCURACY,
         highlight_text=highlight_text,
         section_titles=SECTION_TITLES,
+        brief_groups=BRIEF_GROUPS,
+        brief_text=brief_text,
+        role_text=role_text,
+        note_text=note_text,
+        priority_view=priority_view,
+        clue_titles=CLUE_TITLES,
+        clue_questions=CLUE_QUESTIONS,
+        clue_text=clue_text,
+        section_text=section_text,
+        relation_text=relation_text,
+        correlation_text=correlation_text,
+        glossary=GLOSSARY,
         theme_css=resources.joinpath("static/theme.css").read_text(encoding="utf-8"),
         report_js=resources.joinpath("static/report.js").read_text(encoding="utf-8"),
         column_links=links,
@@ -796,6 +832,7 @@ def render_column_report(
         ds=dataset,
         column=column,
         page=page,
+        reading=reading_lines(dataset.guide, column.id),
         numbers=section_numbers(every - absent, COLUMN_READING_ORDER),
         # The rows of this column in the report: its Column overview and Column quality.
         report_rows={
@@ -875,6 +912,7 @@ def render_insights_column(
         ds=dataset,
         column=column,
         page=column_page(column, previous, following),
+        reading=reading_lines(dataset.guide, column.id),
         report_href=index_href,
         charts=[],
         numeric=numeric_dashboard(profile, dataset, column),

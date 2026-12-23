@@ -20,6 +20,7 @@ from pydantic.json_schema import SkipJsonSchema
 from tabalyst.config import PresentationSettings
 from tabalyst.insights_models import DatasetInsightsSummary
 from tabalyst.relations_models import DatasetRelations
+from tabalyst.report_guide_models import DatasetGuide
 from tabalyst.report_plan import ReportDeep, shorten_deep
 from tabalyst.report_understand_models import DatasetUnderstand
 from tabalyst.result_model import ResultModel
@@ -43,7 +44,7 @@ from tabalyst.summary_models import ColumnSummary, TableSummary
 
 FORMAT: Final = "tabalyst.report"
 FORMAT_VERSION: Final = "0.2.0"
-FORMAT_REVISION: Final = 11
+FORMAT_REVISION: Final = 12
 
 
 MeasureStatus = Literal["complete", "limited", "not_applicable", "disabled", "failed"]
@@ -288,6 +289,10 @@ class DatasetProfile(ResultModel):
     # composition and the preview (contract understand.md 4); ``None`` only on older
     # revisions (<= 10) or before ``report_summary`` fills it.
     understand: DatasetUnderstand | None = None
+    # The plain reading of the dataset: its summary, what each column is for, where to
+    # start and one conclusion per section (contract guide.md); ``None`` only on older
+    # revisions (<= 11) or before ``report_summary`` fills it.
+    guide: DatasetGuide | None = None
 
 
 class ReportGenerator(ResultModel):
@@ -374,7 +379,7 @@ class ReportProfile(ResultModel):
 
     format: Literal["tabalyst.report"] = FORMAT
     format_version: Literal["0.2.0"] = FORMAT_VERSION
-    format_revision: Literal[11] = FORMAT_REVISION
+    format_revision: Literal[12] = FORMAT_REVISION
     engine: EngineInfo
     status: Literal["complete", "partial"]
     run: RunInfo

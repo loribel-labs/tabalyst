@@ -16,6 +16,10 @@ pytestmark = pytest.mark.scan_json_lot("1a")
 
 INPUT = Path(__file__).resolve().parents[2] / "examples" / "datasets"
 
+# The parts of the guide that count the findings and the observations.
+FINDING_FACTS = {"quality", "start_with"}
+FINDING_SECTIONS = {"column-quality", "observations", "limits"}
+
 
 def _datasets(name: str, **limits) -> list[dict]:
     # Masked values of a released table merge after the sample is drawn, so the
@@ -27,9 +31,18 @@ def _datasets(name: str, **limits) -> list[dict]:
     # The findings and the quality counts read the observations of the Scan, which
     # discovers the minority patterns on its sample: they depend on the sample size.
     # So do the formats of the Overview (patterns on a sample) and the detail of the
-    # minority patterns, which names them. The examples and the Details do not.
+    # minority patterns, which names them, and what the guide says of the findings.
+    # The examples, the Details and the rest of the guide do not.
     for dataset in datasets:
         dataset["table"] = None
+        guide = dataset["guide"]
+        guide["priorities"] = None
+        guide["brief"] = [
+            item for item in guide["brief"] if item["code"] not in FINDING_FACTS
+        ]
+        guide["sections"] = [
+            item for item in guide["sections"] if item["section"] not in FINDING_SECTIONS
+        ]
         for column in dataset["columns"]:
             column["summary"]["findings"] = None
             column["summary"]["overview"] = None

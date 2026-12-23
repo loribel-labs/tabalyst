@@ -185,6 +185,52 @@ button.ct-chip[aria-pressed="true"]{color:var(--text);background:color-mix(in sr
 .cf-cols a:hover{color:var(--text);background:var(--s2)}
 .ov-grid.q-grid{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
 .ov-next{margin:14px 0 0;font-size:13px}
+/* The plain reading (contract docs/dev/report/guide.md): the summary, the conclusion of a
+   section, what a column is for, where to start and the clues. Neutral colours in the
+   Understand group; the level of a priority is written, its colour only repeats it. */
+.brief{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--joint);margin-bottom:10px}
+.brief-g{border:1px solid var(--line);border-top:3px solid var(--d2);border-radius:var(--r-md);background:var(--g-card);box-shadow:var(--hl);padding:14px 18px 16px;min-width:0}
+.brief-t{margin:0 0 8px;font:600 15px/1.3 var(--f-body);color:var(--text)}
+.brief-g ul{margin:0;padding:0;list-style:none;display:grid;gap:9px}
+.brief-g li{font-size:14.5px;line-height:1.5;color:var(--text-2);overflow-wrap:anywhere}
+.brief-g b{font-weight:600;color:var(--text)}
+.brief code,.take code,.pri code,.clue code,.rel-say code{font:500 .9em/1.5 var(--f-mono);color:var(--text);background:var(--s2);border:1px solid var(--line);border-radius:var(--r-xs);padding:0 5px;overflow-wrap:anywhere}
+.brief-more{margin:0 0 18px;font-size:13px;color:var(--text-3)}
+.take{margin:0 0 16px;padding:10px 14px;border-left:3px solid var(--d2);border-radius:0 var(--r-sm) var(--r-sm) 0;background:var(--s2);font-size:14px;line-height:1.5;color:var(--text);max-width:110ch;overflow-wrap:anywhere}
+.take b{font-weight:600;margin-right:4px}
+.read{display:block;margin-top:5px;color:var(--text-3);font-size:12.5px;line-height:1.45}
+.read b{font-weight:600;color:var(--text-2)}
+.ident-read{margin:0;padding:0 0 0 18px;color:var(--text-2);font-size:14px}
+.ident-read li{margin:2px 0}
+.pris{list-style:none;counter-reset:pri;margin:12px 0 0;padding:0;display:grid;gap:var(--joint)}
+.pri{--p:var(--d2);border:1px solid var(--line);border-left:3px solid var(--p);border-radius:var(--r-md);background:var(--g-card);box-shadow:var(--hl);padding:14px 18px;min-width:0}
+.pri-fix{--p:var(--err)}.pri-decide{--p:var(--issue)}
+.pri-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
+.pri-l{font:600 11px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--text-2);min-width:58px}
+.pri-fix .pri-l{color:var(--err-text)}.pri-decide .pri-l{color:var(--attn-text)}
+.pri-t{margin:0;font-weight:600;font-size:15px;color:var(--text)}
+.pri-n{margin:0;font-size:13px;color:var(--text-2)}
+.pri-n span{color:var(--text-3)}.pri-n span::before{content:"\00b7";margin-right:5px}
+.pri-d{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 24px;margin:10px 0 0}
+.pri-d dt{font-size:12px;font-weight:600;color:var(--text-3)}
+.pri-d dd{margin:1px 0 0;font-size:14px;line-height:1.5;color:var(--text)}
+.pri-c{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0;font-size:12.5px;color:var(--text-3)}
+.pri-c a:hover code{border-color:var(--line-strong);background:var(--s3)}
+.clue{display:flex;flex-direction:column;gap:6px;border:1px dashed var(--line-strong);border-radius:var(--r-md);padding:14px 16px;min-width:0}
+.clue-q{margin:0;font-size:13.5px;line-height:1.45;color:var(--text-2)}
+.clues{margin-top:12px}
+.dtable tbody th:has(.rel-say){padding-top:9px;padding-bottom:9px}
+.brief-g .hl-l{display:inline-block;margin-top:12px}
+.rel-say{display:block;margin-top:4px;font:400 12.5px/1.45 var(--f-body);letter-spacing:0;text-transform:none;color:var(--text-2);white-space:normal;max-width:52ch}
+.hw{display:flex;flex-direction:column;gap:3px}
+.hn{font:400 11px/1.2 var(--f-body);letter-spacing:0;text-transform:none;color:var(--text-3)}
+.gloss{margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px}
+.gloss>div{padding:11px 0;border-top:1px solid var(--line)}
+.gloss dt{font-weight:600;font-size:14px;color:var(--text)}
+.gloss dd{margin:2px 0 0;font-size:13.5px;line-height:1.5;color:var(--text-2)}
+@media (max-width:1080px){.brief{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:860px){.pri-d,.gloss{grid-template-columns:minmax(0,1fr)}}
+@media print{.pri,.clue,.brief-g,.gloss>div{break-inside:avoid}}
 .rep-nav[hidden]{display:none}
 .ds{display:contents}
 .ds[hidden]{display:none}
@@ -1292,6 +1338,7 @@ h3.rcard-title,h4.rcard-title{font-family:var(--f-body)}
   <div class="ident">
     <p class="ident-type"><span class="pill">Date</span> <small class="sub-n">established · fallback</small></p>
     <p class="ident-why">Dates range from 2016-11-07 to 2026-09-16, in 5 recognized formats (ambiguous dates left out of the range).</p>
+    <ul class="ident-read"><li>A date: use it to sort the records, or to count them by month or year.</li></ul>
     <p class="ident-meta"><span class="ident-k">Traits</span><span class="chip">fixed length</span><span class="chip">multiple patterns</span></p>
   </div>
 

@@ -49,6 +49,7 @@
   <div class="ident">
     <p class="ident-type"><span class="pill">{{ type_name_text() }}</span> <small class="sub-n">{{ column.classification.state }} · {{ column.classification.basis }}</small>{% if column.exposure in ('mask', 'hide') %} <span class="pill attn">{{ 'Masked' if column.exposure == 'mask' else 'Hidden' }}</span>{% endif %}</p>
     <p class="ident-why">{{ page.sentence }}</p>
+    {% if reading %}<ul class="ident-read">{% for line in reading %}<li>{{ line }}</li>{% endfor %}</ul>{% endif %}
     <p class="ident-meta">{% if column.classification.traits %}<span class="ident-k">Traits</span>{% for t in column.classification.traits %}<span class="chip">{{ t | replace('_',' ') }}</span>{% endfor %}{% endif %}{% if column.classification.alternatives %}<span class="ident-k">Could also be</span>{% for alt in column.classification.alternatives %}<span class="chip">{{ type_labels.get(alt.family ~ '/' ~ alt.type, alt.type | replace('_',' ')) }}</span>{% endfor %}{% endif %}</p>
   </div>
 {% set uq = page.uniqueness %}{% if uq %}
