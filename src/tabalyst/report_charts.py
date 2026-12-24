@@ -15,7 +15,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from urllib.parse import quote
 
-from tabalyst.i18n import num, num_text
+from tabalyst.i18n import N_, gettext, num, num_text
 from tabalyst.models import ColumnProfile, ReportProfile
 from tabalyst.relations_models import DatasetRelations
 from tabalyst.report_insights import block_line, missing_blocks
@@ -52,17 +52,17 @@ CHART_FILES = {
     "relationships": "charts-relationships.html",
 }
 TOPIC_TITLES = {
-    "missing": "Missing values",
-    "relationships": "Relationships",
+    "missing": N_("Missing values"),
+    "relationships": N_("Relationships"),
 }
 # Why a dataset has no section on a chart page, in words.
 LEFT_OUT_REASONS = {
-    "no_missing_values": "fewer than two columns lack a value",
-    "too_many_columns": "more columns lack a value than deep.missing.max_columns allows",
-    "withheld_columns": "a column that lacks values is withheld by the exposure setting",
-    "analysis_failed": "the second pass did not count the combinations",
-    "unavailable": "relationships were not computed for this dataset",
-    "no_relationships": "no categorical relationship or numeric correlation met the reporting criteria",
+    "no_missing_values": N_("fewer than two columns lack a value"),
+    "too_many_columns": N_("more columns lack a value than deep.missing.max_columns allows"),
+    "withheld_columns": N_("a column that lacks values is withheld by the exposure setting"),
+    "analysis_failed": N_("the second pass did not count the combinations"),
+    "unavailable": N_("relationships were not computed for this dataset"),
+    "no_relationships": N_("no categorical relationship or numeric correlation met the reporting criteria"),
 }
 _HIDDEN = {"mask", "hide"}
 
@@ -122,7 +122,7 @@ class LeftOut:
     @property
     def words(self) -> str:
         """The reason in words."""
-        return LEFT_OUT_REASONS[self.reason]
+        return gettext(LEFT_OUT_REASONS[self.reason])
 
 
 def _share(part: int, whole: int) -> str:
@@ -231,7 +231,7 @@ def column_charts(
     """The chart pages that name a column, as ``(title, href)`` from a page of the
     same folder: ``charts-missing.html#<dataset>`` for a column that lacks values."""
     return [
-        (TOPIC_TITLES["missing"], f"{CHART_FILES['missing']}#{quote(section.dataset, safe='')}")
+        (gettext(TOPIC_TITLES["missing"]), f"{CHART_FILES['missing']}#{quote(section.dataset, safe='')}")
         for section in sections
         if section.dataset == dataset
         and any(column.field == field_id for column in section.result.columns)
@@ -472,7 +472,7 @@ def relationship_column_charts(
     iff ``field_id`` appears in a non-withheld relationship of ``dataset``."""
     return [
         (
-            TOPIC_TITLES["relationships"],
+            gettext(TOPIC_TITLES["relationships"]),
             f"{CHART_FILES['relationships']}#{quote(section.dataset, safe='')}",
         )
         for section in sections

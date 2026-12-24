@@ -8,15 +8,17 @@ English is the source language and the default. The language is set for the time
 rendering and never reaches a JSON document (contract ``docs/dev/report/i18n.md``).
 """
 
-from collections.abc import Iterator
+from collections.abc import Iterator, Mapping
 from contextlib import contextmanager
 from contextvars import ContextVar
 from functools import cache
 from gettext import GNUTranslations, NullTranslations
 from importlib.resources import files
-from typing import Literal, get_args
+from typing import Literal, TypeVar, get_args
 
 from tabalyst.errors import ConfigurationError
+
+_K = TypeVar("_K")
 
 Language = Literal["en", "fr"]
 LANGUAGES: tuple[Language, ...] = get_args(Language)
@@ -86,6 +88,24 @@ class _PseudoTranslations(NullTranslations):
         return super().ngettext(msgid1, msgid2, n).join(PSEUDO_MARKS)
 
 
+class _Translations(GNUTranslations):
+    """A compiled catalogue that also answers a plain ``gettext`` with the singular form
+    of a plural entry of the same text.
+
+    A catalogue holds one entry by English text, so a word that is a plain message in a
+    table (``"pattern"``) and a plural one beside a figure (``"1 pattern"``,
+    ``"2 patterns"``) is one plural entry, whose first form is the plain word.
+    """
+
+    def gettext(self, message: str) -> str:
+        found = self._catalog.get(message)  # type: ignore[attr-defined]
+        if found is None:
+            found = self._catalog.get((message, 0))  # type: ignore[attr-defined]
+        if found is None:
+            return super().gettext(message)
+        return str(found)
+
+
 @cache
 def _catalogue(language: str) -> NullTranslations:
     """The translations of ``language``, read once. Without a compiled catalogue, every
@@ -96,7 +116,7 @@ def _catalogue(language: str) -> NullTranslations:
     if language == DEFAULT_LANGUAGE or not path.is_file():
         return NullTranslations()
     with path.open("rb") as stream:
-        return GNUTranslations(stream)
+        return _Translations(stream)
 
 
 def gettext(message: str) -> str:
@@ -107,6 +127,33 @@ def gettext(message: str) -> str:
 def ngettext(one: str, many: str, number: int) -> str:
     """The form of a message that agrees with ``number`` in the active language."""
     return _catalogue(_active.get()).ngettext(one, many, number)
+
+
+def N_(message: str) -> str:
+    """Mark ``message`` for the catalogue and keep it as it is: it is translated later,
+    where it is printed (``gettext``, ``translated``). For the tables of words of a
+    module, which are built once at import, before any language is chosen."""
+    return message
+
+
+def word(words: Mapping[str, str], code: str, default: str | None = None) -> str:
+    """The text of ``code`` in a table of ``N_`` texts, in the active language. A code that
+    the table does not know is shown spelled out (``default``, else the code itself),
+    never hidden."""
+    text = words.get(code)
+    return gettext(text) if text is not None else code if default is None else default
+
+
+def NP_(one: str, many: str) -> tuple[str, str]:
+    """Mark a noun phrase and its plural for the catalogue, like ``ngettext`` would, and keep
+    the pair: ``ngettext(*pair, count)`` writes it where it is printed."""
+    return one, many
+
+
+def translated(words: Mapping[_K, str]) -> dict[_K, str]:
+    """A table of words (``N_`` texts by code) in the active language, read at the time of
+    use, never at the import of the module."""
+    return {code: gettext(text) for code, text in words.items()}
 
 
 def num_text(text: str) -> str:

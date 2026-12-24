@@ -14,7 +14,7 @@ have is reported as not computed and never rebuilt (design 18.14).
 import unicodedata
 from typing import Literal
 
-from tabalyst.i18n import num
+from tabalyst.i18n import gettext, num, word
 from tabalyst.report_labels import (
     AT_LEAST,
     CHARACTER_CATEGORIES,
@@ -53,6 +53,12 @@ from tabalyst.report_views import (
     QualityItem,
     QualityView,
     RowsView,
+)
+from tabalyst.scanner.config import LimitSettings
+from tabalyst.scanner.diagnostic_texts import (
+    LIMIT_TEXTS,
+    english_limit_text,
+    limit_text,
 )
 from tabalyst.scanner.models import (
     CardinalityLimited,
@@ -139,11 +145,11 @@ def _quality_item(
         observation=observation,
         title=label.title,
         anchor=label.anchor,
-        status_word=STATUS_WORDS[observation.status],
-        status_title=STATUS_TITLES[observation.status],
+        status_word=gettext(STATUS_WORDS[observation.status]),
+        status_title=gettext(STATUS_TITLES[observation.status]),
         status_class=STATUS_CLASSES[observation.status],
         kind=observation_kind(observation),
-        noun=POPULATION_NOUNS[observation.population],
+        noun=gettext(POPULATION_NOUNS[observation.population]),
         field_name=name if observation.field is not None else None,
         column_position=position,
     )
@@ -224,12 +230,12 @@ def limit_views(
             field_path=paths.get(limit.field, limit.field) if limit.field else None,
             column_id=limit.field if limit.field in columns else None,
             measure=limit.measure,
-            label=MEASURE_LABELS.get(limit.measure, limit.measure),
+            label=word(MEASURE_LABELS, limit.measure),
             reason=limit.reason,
             setting=MEASURE_REASON_SETTINGS.get(
                 (limit.measure, limit.reason), REASON_SETTINGS.get(limit.reason)
             ),
-            note=REASON_NOTES.get(limit.reason),
+            note=word(REASON_NOTES, limit.reason, "") or None,
             limit=limit.limit,
             lower_bound=limit.lower_bound,
             diagnostic=limit.diagnostic,
@@ -239,8 +245,41 @@ def limit_views(
     ]
 
 
+def printed_diagnostic(
+    diagnostic: Diagnostic, dataset: DatasetResult, limits: LimitSettings | None
+) -> str:
+    """The sentence of a diagnostic in the language of the page.
+
+    The scan stores it in English with its figures inside. For a limit of its settings the
+    page writes it again from the code, the count and the settings, and keeps that sentence
+    only when its English reading is the stored one: a document scanned with other settings
+    keeps its own words.
+    """
+    if limits is None or diagnostic.code not in LIMIT_TEXTS:
+        return diagnostic.message
+    figures: dict[str, object] = {
+        "max_fields": limits.max_fields,
+        "max_depth": limits.max_depth,
+        "max_tracked_values": limits.max_tracked_values,
+        "max_sample_memory": limits.max_sample_memory,
+        "max_tracked_records": limits.max_tracked_records,
+        "count": diagnostic.count,
+    }
+    if diagnostic.code == "measures_limited":
+        names = diagnostic.details.get("measures")
+        field = next((f.display for f in dataset.fields if f.id == diagnostic.field), None)
+        if not isinstance(names, list) or field is None:
+            return diagnostic.message
+        figures |= {"field": field, "measures": ", ".join(str(name) for name in names)}
+    if english_limit_text(diagnostic.code, **figures) != diagnostic.message:
+        return diagnostic.message
+    return limit_text(diagnostic.code, **figures)
+
+
 def diagnostic_views(
-    diagnostics: list[Diagnostic], dataset: DatasetResult
+    diagnostics: list[Diagnostic],
+    dataset: DatasetResult,
+    limits: LimitSettings | None = None,
 ) -> list[DiagnosticProfile]:
     """Diagnostics of a dataset and of the whole scan, with the display path of
     their field."""
@@ -249,7 +288,7 @@ def diagnostic_views(
         DiagnosticProfile(
             code=diagnostic.code,
             level=diagnostic.level,
-            message=diagnostic.message,
+            message=printed_diagnostic(diagnostic, dataset, limits),
             count=diagnostic.count,
             dataset=diagnostic.dataset,
             path=displays.get(diagnostic.field, diagnostic.field),
@@ -269,6 +308,7 @@ def limits_view(
     diagnostics: list[Diagnostic],
     dataset: DatasetResult,
     columns: set[str],
+    settings: LimitSettings | None = None,
 ) -> LimitsView:
     paths = {field.id: field.display for field in dataset.fields}
     return LimitsView(
@@ -276,7 +316,7 @@ def limits_view(
         items=limit_views(observations, dataset.id, paths, columns),
         untracked_observations=dataset.structure.untracked_observations,
         depth_truncated_observations=dataset.structure.depth_truncated_observations,
-        diagnostics=diagnostic_views(diagnostics, dataset),
+        diagnostics=diagnostic_views(diagnostics, dataset, settings),
     )
 
 
@@ -390,13 +430,13 @@ def pattern_view(
         return PatternView(
             status="not_applicable",
             reason=entry.reason,
-            reason_text=PATTERN_REASONS.get(entry.reason, entry.reason),
+            reason_text=word(PATTERN_REASONS, entry.reason),
         )
     if isinstance(entry, FieldPatternsFailed):
         return PatternView(
             status="failed",
             reason=entry.reason,
-            reason_text=PATTERN_REASONS.get(entry.reason, entry.reason),
+            reason_text=word(PATTERN_REASONS, entry.reason),
         )
     assert isinstance(entry, FieldPatternsComplete)
     values = _sample_values(field)
@@ -545,14 +585,16 @@ def character_view(
         return CharacterMapView(
             status="limited",
             source="scan",
-            reason_text=(
-                f"More distinct characters or emoji than the {num(found.limit)} the map keeps: "
+            reason_text=gettext(
+                "More distinct characters or emoji than the {limit} the map keeps: "
                 "it lists none."
-            ),
+            ).format(limit=num(found.limit)),
         )
     reason = getattr(found, "reason", found.status)
     return CharacterMapView(
-        status="unavailable", reason_text=CHARACTER_REASONS.get(reason, CHARACTER_REASONS["failed"])
+        status="unavailable", reason_text=word(
+            CHARACTER_REASONS, reason, gettext(CHARACTER_REASONS["failed"])
+        )
     )
 
 
@@ -570,9 +612,8 @@ def _character_map(
             CharacterTile(
                 symbol=_symbol(item.char),
                 codepoint=f"U+{item.codepoint:04X}",
-                name=unicodedata.name(item.char, "") or CHARACTER_CATEGORIES.get(
-                    unicodedata.category(item.char), ""
-                ),
+                name=unicodedata.name(item.char, "")
+                or word(CHARACTER_CATEGORIES, unicodedata.category(item.char), ""),
                 count=item.occurrence_count,
                 share=_ratio(item.occurrence_count, characters),
             )
@@ -588,7 +629,7 @@ def _character_map(
         ],
         categories=[
             CharacterShare(
-                label=CHARACTER_CATEGORIES.get(item.name, item.name),
+                label=word(CHARACTER_CATEGORIES, item.name),
                 name=item.name,
                 count=item.occurrence_count,
                 share=_ratio(item.occurrence_count, characters),
@@ -598,9 +639,9 @@ def _character_map(
         case=[
             CharacterShare(label=label, count=count, share=_ratio(count, values))
             for label, count in (
-                ("Ends with a capital", found.ends_uppercase),
-                ("Ends with a lowercase letter", found.ends_lowercase),
-                ("Title case", found.title_case),
+                (gettext("Ends with a capital"), found.ends_uppercase),
+                (gettext("Ends with a lowercase letter"), found.ends_lowercase),
+                (gettext("Title case"), found.title_case),
             )
         ],
         emoji=[

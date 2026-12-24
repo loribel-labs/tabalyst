@@ -1,0 +1,6582 @@
+# Tabalyst Report texts
+# The English text is the key. Maintainer documentation: docs/dev/report/i18n.md
+# Words of the French translation: docs/dev/report/i18n-lexicon-fr.md
+msgid ""
+msgstr ""
+"Project-Id-Version: Tabalyst \n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-24 00:00+0000\n"
+"PO-Revision-Date: 2026-12-24 00:00+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+#: report_charts.py report_labels.py
+msgid "Missing values"
+msgstr ""
+
+#: report_charts.py reporting.py
+msgid "Relationships"
+msgstr ""
+
+#: report_charts.py
+msgid "fewer than two columns lack a value"
+msgstr ""
+
+#: report_charts.py
+msgid "more columns lack a value than deep.missing.max_columns allows"
+msgstr ""
+
+#: report_charts.py
+msgid "a column that lacks values is withheld by the exposure setting"
+msgstr ""
+
+#: report_charts.py
+msgid "the second pass did not count the combinations"
+msgstr ""
+
+#: report_charts.py
+msgid "relationships were not computed for this dataset"
+msgstr ""
+
+#: report_charts.py
+msgid "no categorical relationship or numeric correlation met the reporting criteria"
+msgstr ""
+
+#: report_deep.py
+#, python-brace-format
+msgid "{count} dates by day, {first} to {last}"
+msgstr ""
+
+#: report_deep.py
+#, python-brace-format
+msgid "{count} dates by month, {first} to {last}"
+msgstr ""
+
+#: report_deep.py
+#, python-brace-format
+msgid "{count} dates by year, {first} to {last}"
+msgstr ""
+
+#: report_deep.py report_guide_labels.py
+msgid "day"
+msgid_plural "days"
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_deep.py
+msgid "month"
+msgid_plural "months"
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_deep.py
+msgid "year"
+msgid_plural "years"
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_deep.py
+msgid "amount"
+msgid_plural "amounts"
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_deep.py
+msgid "percentage"
+msgid_plural "percentages"
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_deep.py
+msgid "quantity"
+msgid_plural "quantities"
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_deep.py
+msgid "currency"
+msgid_plural "currencies"
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_deep.py
+msgid "sign"
+msgid_plural "signs"
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_deep.py
+msgid "unit"
+msgid_plural "units"
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_deep.py report_guide_labels.py report_insights.py report_overview.py report_preview.py
+#, python-brace-format
+msgid "at least {phrase}"
+msgstr ""
+
+#: report_deep.py
+#, python-brace-format
+msgid "{count} distinct integer counted one by one; median {median}"
+msgid_plural "{count} distinct integers counted one by one; median {median}"
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_deep.py
+#, python-brace-format
+msgid "{count} bin, counts exact; median estimated at {median}"
+msgid_plural "{count} bins, counts exact; median estimated at {median}"
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_deep.py report_insights.py
+#, python-brace-format
+msgid "{text} (between {lower} and {upper})"
+msgstr ""
+
+#: report_deep.py
+#, python-brace-format
+msgid "lengths {minimum} to {maximum} characters, mean {mean}"
+msgstr ""
+
+#: report_deep.py
+#, python-brace-format
+msgid "{distinct} distinct values among {values}"
+msgstr ""
+
+#: report_deep.py
+#, python-brace-format
+msgid "{text}, all different"
+msgstr ""
+
+#: report_deep.py
+#, python-brace-format
+msgid "{distinct} distinct values among {values} after normalization"
+msgstr ""
+
+#: report_deep.py
+#, python-brace-format
+msgid "at least {distinct} distinct values; stopped after {read} values"
+msgstr ""
+
+#: report_deep.py
+msgid "no value"
+msgstr ""
+
+#: report_deep.py
+#, python-brace-format
+msgid "{count} value counted, the most frequent {top} times"
+msgid_plural "{count} values counted, the most frequent {top} times"
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_deep.py
+#, python-brace-format
+msgid "{matched} of {values} values read by {patterns}, {none} by none"
+msgstr ""
+
+#: report_deep.py report_labels.py
+msgid "pattern"
+msgid_plural "patterns"
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_deep.py
+#, python-brace-format
+msgid "{text}, {count} not tested"
+msgstr ""
+
+#: report_deep.py
+#, python-brace-format
+msgid "{left_out} of {rows} rows lack a number in one column"
+msgstr ""
+
+#: report_deep.py
+msgid "common row"
+msgid_plural "common rows"
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_deep.py
+#, python-brace-format
+msgid "no coefficient: {reason} ({pairs})"
+msgstr ""
+
+#: report_deep.py
+#, python-brace-format
+msgid "slope {slope}"
+msgstr ""
+
+#: report_deep.py
+#, python-brace-format
+msgid "rank {rank} (between {lower} and {upper})"
+msgstr ""
+
+#: report_deep.py
+#, python-brace-format
+msgid "r = {r} over {pairs}"
+msgstr ""
+
+#: report_deep.py
+#, python-brace-format
+msgid "{counted} of {rows} rows by {feature}"
+msgstr ""
+
+#: report_deep.py report_insights.py
+#, python-brace-format
+msgid "no score: {reason}"
+msgstr ""
+
+#: report_deep.py
+#, python-brace-format
+msgid "Cramér's V {score}"
+msgstr ""
+
+#: report_deep.py
+#, python-brace-format
+msgid "Cramér's V {score} (low counts)"
+msgstr ""
+
+#: report_deep.py
+#, python-brace-format
+msgid "purity {share}"
+msgstr ""
+
+#: report_deep.py
+#, python-brace-format
+msgid "{count} candidate rules"
+msgstr ""
+
+#: report_deep.py
+#, python-brace-format
+msgid "{extra} extra copies of whole rows in {records}, {distinct} distinct"
+msgstr ""
+
+#: report_deep.py report_guide_labels.py report_labels.py
+msgid "record"
+msgid_plural "records"
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_deep.py
+msgid "stopped before the end of the file"
+msgstr ""
+
+#: report_deep.py
+#, python-brace-format
+msgid "at least {repeated} repeated values among {distinct} distinct; stopped after {read} values"
+msgstr ""
+
+#: report_deep.py
+#, python-brace-format
+msgid "{count} ambiguous not placed"
+msgstr ""
+
+#: report_deep.py
+#, python-brace-format
+msgid "{column}: {copies} extra copies among {rows} without a value"
+msgstr ""
+
+#: report_deep.py
+msgid "row"
+msgid_plural "rows"
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_deep.py
+#, python-brace-format
+msgid "{counted} of {rows} rows described by {described} category"
+msgid_plural "{counted} of {rows} rows described by {described} categories"
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_deep.py
+#, python-brace-format
+msgid "the categories explain {share} of the variance ({corrected} once corrected)"
+msgstr ""
+
+#: report_deep.py
+#, python-brace-format
+msgid "{counted} of {rows} rows described by {hours} hours"
+msgstr ""
+
+#: report_deep.py
+#, python-brace-format
+msgid "{counted} of {rows} rows described by {periods} years and 7 days of the week"
+msgstr ""
+
+#: report_deep.py
+#, python-brace-format
+msgid "{counted} of {rows} rows described by {periods} months and 7 days of the week"
+msgstr ""
+
+#: report_deep.py
+#, python-brace-format
+msgid "the years explain {share} of the variance"
+msgstr ""
+
+#: report_deep.py
+#, python-brace-format
+msgid "the months explain {share} of the variance"
+msgstr ""
+
+#: report_deep.py
+#, python-brace-format
+msgid "{counted} of {rows} rows across {periods} and {named} category"
+msgid_plural "{counted} of {rows} rows across {periods} and {named} categories"
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_deep.py
+#, python-brace-format
+msgid "{nouns} in {markers}"
+msgstr ""
+
+#: report_deep.py
+#, python-brace-format
+msgid "median {median}"
+msgstr ""
+
+#: report_deep.py
+#, python-brace-format
+msgid "{count} above 100"
+msgstr ""
+
+#: report_deep.py
+msgid "quantiles estimated"
+msgstr ""
+
+#: report_deep.py
+msgid "decimal point"
+msgstr ""
+
+#: report_deep.py
+msgid "decimal comma"
+msgstr ""
+
+#: report_deep.py
+#, python-brace-format
+msgid "{count} read with the decimal point convention (proved by {proof} unambiguous values)"
+msgstr ""
+
+#: report_deep.py
+#, python-brace-format
+msgid "{count} read with the decimal comma convention (proved by {proof} unambiguous values)"
+msgstr ""
+
+#: report_deep.py
+#, python-brace-format
+msgid "skewness {skewness}, kurtosis {kurtosis}"
+msgstr ""
+
+#: report_deep.py
+#, python-brace-format
+msgid "no skewness: {reason}"
+msgstr ""
+
+#: report_deep.py
+#, python-brace-format
+msgid "{count} outliers beyond 1.5 interquartile ranges"
+msgstr ""
+
+#: report_deep.py
+#, python-brace-format
+msgid "{low} to {high} outliers beyond 1.5 interquartile ranges"
+msgstr ""
+
+#: report_deep.py
+#, python-brace-format
+msgid "decimals vary up to {places}"
+msgstr ""
+
+#: report_deep.py
+msgid "quartiles estimated"
+msgstr ""
+
+#: report_deep.py
+#, python-brace-format
+msgid "{count} times"
+msgstr ""
+
+#: report_deep.py
+#, python-brace-format
+msgid "{count} dates"
+msgstr ""
+
+#: report_deep.py
+#, python-brace-format
+msgid "{text}, {first} to {last}"
+msgstr ""
+
+#: report_deep.py
+#, python-brace-format
+msgid "busiest weekday {day}"
+msgstr ""
+
+#: report_deep.py
+#, python-brace-format
+msgid "busiest hour {hour}h"
+msgstr ""
+
+#: report_deep.py
+#, python-brace-format
+msgid "{count} after {date}"
+msgstr ""
+
+#: report_deep.py
+#, python-brace-format
+msgid "{count} invalid"
+msgstr ""
+
+#: report_deep.py
+#, python-brace-format
+msgid "{count} ambiguous read under {orders} orders"
+msgstr ""
+
+#: report_deep.py
+#, python-brace-format
+msgid "{values} values in {records} records"
+msgstr ""
+
+#: report_deep.py
+#, python-brace-format
+msgid "missing {low} to {high} by tenth of the file"
+msgstr ""
+
+#: report_deep.py
+#, python-brace-format
+msgid "{text} (V {score})"
+msgstr ""
+
+#: report_deep.py
+#, python-brace-format
+msgid "{values} followed"
+msgstr ""
+
+#: report_deep.py report_labels.py report_preview.py
+msgid "value"
+msgid_plural "values"
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_deep.py
+#, python-brace-format
+msgid "{text}, {count} first seen after the first tenth"
+msgstr ""
+
+#: report_deep.py
+#, python-brace-format
+msgid ""
+"{missing} records without a value; {partners} of {others} other columns lack one in the same "
+"records"
+msgstr ""
+
+#: report_deep.py
+#, python-brace-format
+msgid "{text}, most with {column} ({count})"
+msgstr ""
+
+#: report_deep.py
+#, python-brace-format
+msgid "{lacking} records lack a value in at least one of {columns} columns, in {seen} combinations"
+msgstr ""
+
+#: report_deep.py
+#, python-brace-format
+msgid "the most frequent, {columns} ({count})"
+msgstr ""
+
+#: report_deep.py
+#, python-brace-format
+msgid "{compared} records compared, {broken} with the first date after the second"
+msgstr ""
+
+#: report_deep.py
+#, python-brace-format
+msgid "{count} not compared"
+msgstr ""
+
+#: report_deep.py
+#, python-brace-format
+msgid "{compared} of {records} records compared"
+msgstr ""
+
+#: report_deep.py
+#, python-brace-format
+msgid "median {median} {unit} ({minimum} to {maximum})"
+msgstr ""
+
+#: report_deep.py
+#, python-brace-format
+msgid "{count} negative"
+msgstr ""
+
+#: report_deep.py
+#, python-brace-format
+msgid "{arrays} arrays of {minimum} to {maximum} items, median {median}, mean {mean}"
+msgstr ""
+
+#: report_deep.py
+#, python-brace-format
+msgid "{count} empty"
+msgstr ""
+
+#: report_deep.py
+#, python-brace-format
+msgid "{objects} objects with {count} set of keys; {always} of {keys} keys are in every one"
+msgid_plural "{objects} objects with {count} sets of keys; {always} of {keys} keys are in every one"
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_deep.py
+#, python-brace-format
+msgid "{objects} objects with at least {count} set of keys; {always} of {keys} keys are in every one"
+msgid_plural "{objects} objects with at least {count} sets of keys; {always} of {keys} keys are in every one"
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_deep.py
+#, python-brace-format
+msgid "{texts} texts of {words} words on average (up to {maximum}); {digits} of the characters are digits"
+msgstr ""
+
+#: report_deep.py
+#, python-brace-format
+msgid "{count} on several lines"
+msgstr ""
+
+#: report_deep.py
+#, python-brace-format
+msgid "{count} characters, {distinct} of them different"
+msgstr ""
+
+#: report_deep.py
+#, python-brace-format
+msgid "the most frequent is U+{codepoint}"
+msgstr ""
+
+#: report_deep.py
+#, python-brace-format
+msgid "{count} values with an emoji"
+msgstr ""
+
+#: report_deep.py
+#, python-brace-format
+msgid "{count} text found more than once"
+msgid_plural "{count} texts found more than once"
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_deep.py
+#, python-brace-format
+msgid "{forms} masks over {values} values"
+msgstr ""
+
+#: report_deep.py
+#, python-brace-format
+msgid "{count} class of {detector}"
+msgid_plural "{count} classes of {detector}"
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_deep.py
+#, python-brace-format
+msgid "{count} ambiguous now valid, read as {order} (proved by {proof} unambiguous dates)"
+msgstr ""
+
+#: report_deep.py
+#, python-brace-format
+msgid "at least {count} values left out"
+msgstr ""
+
+#: report_deep.py
+#, python-brace-format
+msgid "{text} ({tables})"
+msgstr ""
+
+#: report_deep.py
+msgid "table"
+msgid_plural "tables"
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_deep.py
+#, python-brace-format
+msgid "{patterns} profiled"
+msgstr ""
+
+#: report_deep.py
+msgid "lists bounded"
+msgstr ""
+
+#: report_deep.py
+#, python-brace-format
+msgid "{count} values, all different"
+msgstr ""
+
+#: report_deep.py
+#, python-brace-format
+msgid "{values} found more than once, {extra} extra occurrences"
+msgstr ""
+
+#: report_deep.py
+msgid "list bounded"
+msgstr ""
+
+#: report_deep.py
+#, python-brace-format
+msgid "{first} and {second}"
+msgstr ""
+
+#: report_deep.py
+#, python-brace-format
+msgid "{names} ({feature})"
+msgstr ""
+
+#: report_deep.py
+#, python-brace-format
+msgid "{summary} ({reason})"
+msgstr ""
+
+#: report_deep.py report_labels.py
+msgid "not computed"
+msgstr ""
+
+#: report_deep.py
+#, python-brace-format
+msgid "Not computed: {reason}"
+msgstr ""
+
+#: report_details.py
+#, python-brace-format
+msgid "{count} value of at least {total} distinct values; {note}"
+msgid_plural "{count} values of at least {total} distinct values; {note}"
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_details.py
+#, python-brace-format
+msgid "{count} value of {total} distinct values; {note}"
+msgid_plural "{count} values of {total} distinct values; {note}"
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_guide_labels.py
+#, python-brace-format
+msgid "less than {share}"
+msgstr ""
+
+#: report_guide_labels.py report_overview.py
+#, python-brace-format
+msgid "more than {share}"
+msgstr ""
+
+#: report_guide_labels.py report_insights.py report_labels.py report_overview.py report_uniqueness.py
+#, python-brace-format
+msgid "{head} and {last}"
+msgstr ""
+
+#: report_guide_labels.py
+msgid "What it holds"
+msgstr ""
+
+#: report_guide_labels.py
+msgid "How complete it is"
+msgstr ""
+
+#: report_guide_labels.py
+msgid "What to look at first"
+msgstr ""
+
+#: report_guide_labels.py
+#, python-brace-format
+msgid "{column} identifies each record: no two records share the same value."
+msgstr ""
+
+#: report_guide_labels.py
+#, python-brace-format
+msgid "{column} identifies each record, once exact copies of a record are set aside."
+msgstr ""
+
+#: report_guide_labels.py
+#, python-brace-format
+msgid "{column} identifies the records that have one; some records have no value in it."
+msgstr ""
+
+#: report_guide_labels.py
+msgid "identifier"
+msgid_plural "identifiers"
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_guide_labels.py report_labels.py report_overview.py
+msgid "category"
+msgid_plural "categories"
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_guide_labels.py
+msgid "number"
+msgid_plural "numbers"
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_guide_labels.py
+msgid "date or time"
+msgid_plural "dates or times"
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_guide_labels.py
+msgid "contact detail"
+msgid_plural "contact details"
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_guide_labels.py
+msgid "place"
+msgid_plural "places"
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_guide_labels.py
+msgid "web or network address"
+msgid_plural "web or network addresses"
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_guide_labels.py report_labels.py
+msgid "text"
+msgid_plural "texts"
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_guide_labels.py
+msgid "mixed or empty column"
+msgid_plural "mixed or empty columns"
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_guide_labels.py
+msgid "other column"
+msgid_plural "other columns"
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_guide_labels.py
+#, python-brace-format
+msgid "By what they hold, the columns are {list}."
+msgstr ""
+
+#: report_guide_labels.py
+#, python-brace-format
+msgid ""
+"The dates of {column} run from {first} to {last}, apart from a far later date that probably "
+"stands for “no end date”."
+msgstr ""
+
+#: report_guide_labels.py
+#, python-brace-format
+msgid ""
+"The dates of {column} run from {first} to {last}, apart from a far earlier date that probably "
+"stands for “unknown”."
+msgstr ""
+
+#: report_guide_labels.py
+#, python-brace-format
+msgid "The dates of {column} run from {first} to {last}: {span}."
+msgstr ""
+
+#: report_guide_labels.py
+msgid "full year"
+msgid_plural "full years"
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_guide_labels.py
+#, python-brace-format
+msgid "The dates of {column} run from {first} to {last}."
+msgstr ""
+
+#: report_guide_labels.py
+msgid "No exact copy of a record was found before the count stopped at a limit."
+msgstr ""
+
+#: report_guide_labels.py
+#, python-brace-format
+msgid "At least {count} record is an exact copy of another one; the count stopped at a limit."
+msgid_plural "At least {count} records are exact copies of another one; the count stopped at a limit."
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_guide_labels.py
+msgid "No record is an exact copy of another one."
+msgstr ""
+
+#: report_guide_labels.py
+#, python-brace-format
+msgid "{count} record is an exact copy of another one."
+msgid_plural "{count} records are exact copies of another one."
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_guide_labels.py
+msgid ""
+"The checks that ran found nothing to report in the columns, which does not prove every value "
+"right."
+msgstr ""
+
+#: report_guide_labels.py report_labels.py
+msgid "column"
+msgid_plural "columns"
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_guide_labels.py
+#, python-brace-format
+msgid ""
+"The checks found something to look at in {affected} of {columns}; {errors} of them holds values "
+"that are wrong for their type."
+msgid_plural ""
+"The checks found something to look at in {affected} of {columns}; {errors} of them hold values "
+"that are wrong for their type."
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_guide_labels.py
+#, python-brace-format
+msgid "The checks found something to look at in {affected} of {columns}, and no value proven wrong."
+msgstr ""
+
+#: report_guide_labels.py
+#, python-brace-format
+msgid "The data holds <b>{records}</b>, each described by <b>{columns}</b>."
+msgstr ""
+
+#: report_guide_labels.py
+msgid "Every cell has a value."
+msgstr ""
+
+#: report_guide_labels.py
+msgid "all"
+msgstr ""
+
+#: report_guide_labels.py
+#, python-brace-format
+msgid ""
+"<b>{completeness}</b> of the cells have a value. {names} carries {share} of the blanks; every "
+"other column is full."
+msgid_plural ""
+"<b>{completeness}</b> of the cells have a value. {names} carry {share} of the blanks; every other"
+" column is full."
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_guide_labels.py
+#, python-brace-format
+msgid ""
+"<b>{completeness}</b> of the cells have a value. {names} carries {share} of the blanks; each of "
+"the {others} others is filled at {filled} or more."
+msgid_plural ""
+"<b>{completeness}</b> of the cells have a value. {names} carry {share} of the blanks; each of the"
+" {others} others is filled at {filled} or more."
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_guide_labels.py
+#, python-brace-format
+msgid "<b>{completeness}</b> of the cells have a value; the blanks are spread over {columns} of {total}."
+msgstr ""
+
+#: report_guide_labels.py
+#, python-brace-format
+msgid "{names} hold the same information: one of them is enough."
+msgstr ""
+
+#: report_guide_labels.py
+#, python-brace-format
+msgid "{count} columns repeat the information of another one, for example {names}: one of them is enough."
+msgstr ""
+
+#: report_guide_labels.py
+#, python-brace-format
+msgid "Start with {figure} in {names}."
+msgstr ""
+
+#: report_guide_labels.py
+#, python-brace-format
+msgid "Start with {figure}."
+msgstr ""
+
+#: report_guide_labels.py
+msgid "Identifies each record: use it to find one or to join another file."
+msgstr ""
+
+#: report_guide_labels.py
+msgid "A reference or a code, not a quantity: never add it up or average it."
+msgstr ""
+
+#: report_guide_labels.py
+msgid "A category: use it to group, count or filter the records."
+msgstr ""
+
+#: report_guide_labels.py
+msgid "A yes or no: use it to split the records in two groups."
+msgstr ""
+
+#: report_guide_labels.py
+msgid "The same value everywhere: it says nothing that tells two records apart."
+msgstr ""
+
+#: report_guide_labels.py
+msgid "A number to compare, average or chart."
+msgstr ""
+
+#: report_guide_labels.py
+msgid "A whole number: check whether it counts something or is only a code before adding it up."
+msgstr ""
+
+#: report_guide_labels.py
+msgid "A date: use it to sort the records, or to count them by month or year."
+msgstr ""
+
+#: report_guide_labels.py
+msgid "A time of day: use it to compare moments of the day."
+msgstr ""
+
+#: report_guide_labels.py
+msgid "A way to reach someone: probably personal data, to share with care."
+msgstr ""
+
+#: report_guide_labels.py
+msgid "A place: use it to group the records by area."
+msgstr ""
+
+#: report_guide_labels.py
+msgid "A web or network address: a link to something, not a text to analyze."
+msgstr ""
+
+#: report_guide_labels.py
+msgid "Text that mostly differs from one record to the next: read it or search in it."
+msgstr ""
+
+#: report_guide_labels.py
+msgid "Values of several kinds: find out which one is expected before using it."
+msgstr ""
+
+#: report_guide_labels.py
+msgid "No value at all: nothing can be learned from it."
+msgstr ""
+
+#: report_guide_labels.py
+msgid "No type stands out: look at its values before using it."
+msgstr ""
+
+#: report_guide_labels.py
+msgid ""
+"Identifies each record, exact copies of a record aside: use it to find one or to join another "
+"file."
+msgstr ""
+
+#: report_guide_labels.py
+msgid "Identifies each record, for the records that have one: use it to find one or to join another file."
+msgstr ""
+
+#: report_guide_labels.py
+#, python-brace-format
+msgid "Text that repeats, {count} different values in all: it can also group the records."
+msgstr ""
+
+#: report_guide_labels.py
+#, python-brace-format
+msgid ""
+"{count} date is in the year {year}, while the others stop in {next_year}: probably a stand-in for"
+" a missing date."
+msgid_plural ""
+"{count} dates are in the year {year}, while the others stop in {next_year}: probably a stand-in "
+"for a missing date."
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_guide_labels.py
+#, python-brace-format
+msgid ""
+"{count} date is in the year {year}, while the others start in {next_year}: probably a stand-in "
+"for a missing date."
+msgid_plural ""
+"{count} dates are in the year {year}, while the others start in {next_year}: probably a stand-in "
+"for a missing date."
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_guide_labels.py
+#, python-brace-format
+msgid "In {column}, {count} date is in the year {year}, while the others stop in {next_year}."
+msgid_plural "In {column}, {count} dates are in the year {year}, while the others stop in {next_year}."
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_guide_labels.py
+#, python-brace-format
+msgid "In {column}, {count} date is in the year {year}, while the others start in {next_year}."
+msgid_plural "In {column}, {count} dates are in the year {year}, while the others start in {next_year}."
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_guide_labels.py
+#, python-brace-format
+msgid ""
+"The average ({mean}) is well above the middle value ({median}): some large values pull it, so the"
+" middle value describes a typical record better."
+msgstr ""
+
+#: report_guide_labels.py
+#, python-brace-format
+msgid ""
+"The average ({mean}) is well below the middle value ({median}): some small values pull it, so the"
+" middle value describes a typical record better."
+msgstr ""
+
+#: report_guide_labels.py
+#, python-brace-format
+msgid "Only {share} of its cells have a value: it may apply to some records only."
+msgstr ""
+
+#: report_guide_labels.py
+#, python-brace-format
+msgid "{share} of its cells have no value, so any figure on this column leaves them out."
+msgstr ""
+
+#: report_guide_labels.py
+#, python-brace-format
+msgid "Nearly always <b>{value}</b> ({share}): the other values are the exception."
+msgstr ""
+
+#: report_guide_labels.py
+#, python-brace-format
+msgid "The {count} values are about equally frequent."
+msgstr ""
+
+#: report_guide_labels.py
+#, python-brace-format
+msgid "The average ({mean}) and the middle value ({median}) are close: either describes a typical record."
+msgstr ""
+
+#: report_guide_labels.py
+msgid "Its values are kept out of this report by its exposure setting."
+msgstr ""
+
+#: report_guide_labels.py
+msgid "Fix"
+msgstr ""
+
+#: report_guide_labels.py
+msgid "Values that are wrong for the type of their column"
+msgstr ""
+
+#: report_guide_labels.py
+msgid "Decide"
+msgstr ""
+
+#: report_guide_labels.py
+msgid "Needs an answer from someone who knows the source"
+msgstr ""
+
+#: report_guide_labels.py
+msgid "Clean"
+msgstr ""
+
+#: report_guide_labels.py
+msgid "A simple rule can tidy it without losing information"
+msgstr ""
+
+#: report_guide_labels.py
+msgid "Check"
+msgstr ""
+
+#: report_guide_labels.py
+msgid "Unusual, and possibly right"
+msgstr ""
+
+#: report_guide_labels.py report_labels.py
+msgid "Duplicate records"
+msgstr ""
+
+#: report_guide_labels.py
+msgid "These dates do not exist, so any count over time leaves them out."
+msgstr ""
+
+#: report_guide_labels.py
+msgid "Correct them at the source, or empty them if the real date is lost."
+msgstr ""
+
+#: report_guide_labels.py
+msgid ""
+"These values cannot be used for what the column is for, such as sending a message or finding an "
+"address."
+msgstr ""
+
+#: report_guide_labels.py
+msgid "Look at the examples in Column quality, then correct or empty them."
+msgstr ""
+
+#: report_guide_labels.py
+msgid "Text in a column of numbers is left out of totals and averages, or stops an import."
+msgstr ""
+
+#: report_guide_labels.py
+msgid "Replace each one by a number, or by an empty cell."
+msgstr ""
+
+#: report_guide_labels.py
+msgid "03/04/2024 is 3 April for some and March 4 for others: a wrong guess moves records by months."
+msgstr ""
+
+#: report_guide_labels.py
+msgid "Ask how the source writes its dates, then rewrite them as year-month-day."
+msgstr ""
+
+#: report_guide_labels.py
+msgid ""
+"1,234 can be one thousand or a little more than one: a wrong guess changes the amount a "
+"thousandfold."
+msgstr ""
+
+#: report_guide_labels.py
+msgid "Ask which decimal separator the source uses, then write every number the same way."
+msgstr ""
+
+#: report_guide_labels.py
+msgid "If two records share an identifier, counting or joining on it counts them twice."
+msgstr ""
+
+#: report_guide_labels.py
+msgid "Compare the records that share one: is it a copy, or a mistake in the identifier?"
+msgstr ""
+
+#: report_guide_labels.py
+msgid "The same record counted twice inflates every total."
+msgstr ""
+
+#: report_guide_labels.py
+msgid ""
+"Keep one of each, unless the source really means two events. For a CSV file, the tabalyst dedup "
+"command does it."
+msgstr ""
+
+#: report_guide_labels.py
+msgid "A column with several kinds of values cannot be sorted, added up or compared as a whole."
+msgstr ""
+
+#: report_guide_labels.py
+msgid "Decide which kind is expected, then move or correct the others."
+msgstr ""
+
+#: report_guide_labels.py
+msgid "Each spelling is counted as a separate value, so groups come out split."
+msgstr ""
+
+#: report_guide_labels.py
+msgid "Choose one spelling per value; the most frequent one is usually right."
+msgstr ""
+
+#: report_guide_labels.py
+msgid "An invisible space makes two equal values look different to a computer."
+msgstr ""
+
+#: report_guide_labels.py
+msgid "Remove the spaces before and after the text."
+msgstr ""
+
+#: report_guide_labels.py
+msgid "A double space makes two equal values look different to a computer."
+msgstr ""
+
+#: report_guide_labels.py
+msgid "Replace repeated spaces by a single one."
+msgstr ""
+
+#: report_guide_labels.py
+msgid "A column without any value may come from a failed export, or be of no use."
+msgstr ""
+
+#: report_guide_labels.py
+msgid "Ask whether it should hold something; if not, it can be left out."
+msgstr ""
+
+#: report_guide_labels.py
+msgid "A column with a single value tells nothing about the difference between two records."
+msgstr ""
+
+#: report_guide_labels.py
+msgid "Check that a filter did not remove the others; if not, it can be left out."
+msgstr ""
+
+#: report_guide_labels.py
+msgid "A value written unlike the others may be a typing slip, or a rare but correct case."
+msgstr ""
+
+#: report_guide_labels.py
+msgid "Look at the examples before changing anything."
+msgstr ""
+
+#: report_guide_labels.py
+msgid "A value shorter or longer than nearly all the others may be cut or mistyped."
+msgstr ""
+
+#: report_guide_labels.py
+msgid "This deserves a look."
+msgstr ""
+
+#: report_guide_labels.py
+msgid "See the detail in Column quality."
+msgstr ""
+
+#: report_guide_labels.py
+msgid ""
+"It repeats often, so it probably names something else, such as the customer of an order: then it "
+"is normal. Use another column to identify a record."
+msgstr ""
+
+#: report_guide_labels.py
+msgid "The dates that are clear in these columns all put the day first, which is a good hint."
+msgstr ""
+
+#: report_guide_labels.py
+msgid "The dates that are clear in these columns all put the month first, which is a good hint."
+msgstr ""
+
+#: report_guide_labels.py
+msgid "The clear dates of these columns use both orders, so the file alone cannot tell."
+msgstr ""
+
+#: report_guide_labels.py
+msgid "duplicate record"
+msgid_plural "duplicate records"
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_guide_labels.py
+#, python-brace-format
+msgid "In {names} they come only from exact copies of a record: remove the copies first."
+msgstr ""
+
+#: report_guide_labels.py
+msgid "Dataset"
+msgstr ""
+
+#: report_guide_labels.py
+#, python-brace-format
+msgid "{share} of the values checked"
+msgstr ""
+
+#: report_guide_labels.py
+#, python-brace-format
+msgid "{share} of the records"
+msgstr ""
+
+#: report_guide_labels.py
+msgid "A date that may mean “none”"
+msgstr ""
+
+#: report_guide_labels.py
+msgid "A few amounts below zero"
+msgstr ""
+
+#: report_guide_labels.py
+msgid "A value far above the others"
+msgstr ""
+
+#: report_guide_labels.py
+msgid "Rare values close to a frequent one"
+msgstr ""
+
+#: report_guide_labels.py
+msgid "Columns probably filled together"
+msgstr ""
+
+#: report_guide_labels.py
+msgid "Columns filled for some records only"
+msgstr ""
+
+#: report_guide_labels.py
+msgid "Does it stand for a date that is unknown or not reached yet?"
+msgstr ""
+
+#: report_guide_labels.py
+msgid "Is it a refund or a correction, or a mistake in the sign?"
+msgstr ""
+
+#: report_guide_labels.py
+msgid "Is it a real case, or a typing mistake such as a missing decimal point?"
+msgstr ""
+
+#: report_guide_labels.py
+msgid "Is it a real value of its own, or the frequent one mistyped?"
+msgstr ""
+
+#: report_guide_labels.py
+msgid "Do they describe an event that only some records have?"
+msgstr ""
+
+#: report_guide_labels.py
+msgid "Is a blank normal there, or was the value never collected?"
+msgstr ""
+
+#: report_guide_labels.py
+#, python-brace-format
+msgid "In {column}, {count} of {total} numbers is below zero, down to {minimum}."
+msgid_plural "In {column}, {count} of {total} numbers are below zero, down to {minimum}."
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_guide_labels.py
+#, python-brace-format
+msgid "In {column}, the largest value ({maximum}) is {times} times the middle one ({median})."
+msgstr ""
+
+#: report_guide_labels.py
+#, python-brace-format
+msgid "<code>{value}</code> next to <code>{near}</code>"
+msgstr ""
+
+#: report_guide_labels.py
+#, python-brace-format
+msgid "In {column}: {pairs}, and {more} more ({count} occurrence in all)."
+msgid_plural "In {column}: {pairs}, and {more} more ({count} occurrences in all)."
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_guide_labels.py
+#, python-brace-format
+msgid "In {column}: {pairs} ({count} occurrence in all)."
+msgid_plural "In {column}: {pairs} ({count} occurrences in all)."
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_guide_labels.py
+#, python-brace-format
+msgid "{names} have the same number of cells without a value ({count})."
+msgstr ""
+
+#: report_guide_labels.py
+#, python-brace-format
+msgid "{names} is empty in at least half of their cells."
+msgid_plural "{names} are empty in at least half of their cells."
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_guide_labels.py
+msgid "column can group the records"
+msgid_plural "columns can group the records"
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_guide_labels.py
+msgid "holds numbers"
+msgid_plural "hold numbers"
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_guide_labels.py
+msgid "places them in time"
+msgid_plural "place them in time"
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_guide_labels.py
+msgid "identifies or refers to something"
+msgid_plural "identify or refer to something"
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_guide_labels.py
+msgid "No column has a use that its type alone can tell."
+msgstr ""
+
+#: report_guide_labels.py
+#, python-brace-format
+msgid "{list}."
+msgstr ""
+
+#: report_guide_labels.py
+msgid "group of columns says the same thing"
+msgid_plural "groups of columns say the same thing"
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_guide_labels.py
+msgid "column is enough to know another one"
+msgid_plural "columns are each enough to know another one"
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_guide_labels.py
+msgid "link is only a tendency"
+msgid_plural "links are only tendencies"
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_guide_labels.py
+msgid "pair of numbers moves together"
+msgid_plural "pairs of numbers move together"
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_guide_labels.py
+msgid "No link between two columns stands out."
+msgstr ""
+
+#: report_guide_labels.py
+#, python-brace-format
+msgid "{list}. A link never proves that one column causes the other."
+msgstr ""
+
+#: report_guide_labels.py
+msgid "No column has an Error or an Issue."
+msgstr ""
+
+#: report_guide_labels.py
+#, python-brace-format
+msgid "{clear} of {columns} have no Error and no Issue; only the others are listed at first."
+msgstr ""
+
+#: report_guide_labels.py
+msgid "All of them are remarks, which ask for no action."
+msgstr ""
+
+#: report_guide_labels.py
+#, python-brace-format
+msgid "{remarks} of {lines} are remarks, which ask for no action; start with the others."
+msgstr ""
+
+#: report_guide_labels.py
+msgid "line"
+msgid_plural "lines"
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_guide_labels.py
+msgid "Every field is present wherever it is expected."
+msgstr ""
+
+#: report_guide_labels.py
+#, python-brace-format
+msgid "{optional} of {fields} are sometimes absent: expect records of different shapes."
+msgstr ""
+
+#: report_guide_labels.py
+msgid "field"
+msgid_plural "fields"
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_guide_labels.py
+msgid "No cell holds a space too many."
+msgstr ""
+
+#: report_guide_labels.py
+#, python-brace-format
+msgid "Removing extra spaces makes {changes} in {columns}; your file itself is never modified."
+msgstr ""
+
+#: report_guide_labels.py
+msgid "change"
+msgid_plural "changes"
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_guide_labels.py
+msgid "No average is far from its middle value (the median)."
+msgstr ""
+
+#: report_guide_labels.py
+#, python-brace-format
+msgid ""
+"In {names}, some large or small values pull the average: read the median, the middle value, "
+"instead."
+msgstr ""
+
+#: report_guide_labels.py
+#, python-brace-format
+msgid "{share} of the values are dates that can be read only one way."
+msgstr ""
+
+#: report_guide_labels.py
+#, python-brace-format
+msgid ""
+"{share} of the values are dates that can be read only one way; {count} could be day-month or "
+"month-day."
+msgstr ""
+
+#: report_guide_labels.py
+msgid "No column has values that all share one length."
+msgstr ""
+
+#: report_guide_labels.py
+#, python-brace-format
+msgid "{names} always has the same length, as codes do."
+msgid_plural "{names} always have the same length, as codes do."
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_guide_labels.py
+msgid "No column holds a known kind of value such as an email or a date."
+msgstr ""
+
+#: report_guide_labels.py
+#, python-brace-format
+msgid "{count} of {columns} holds a known kind of value, such as a date, an email or a postal code."
+msgid_plural "{count} of {columns} hold a known kind of value, such as a date, an email or a postal code."
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_guide_labels.py
+msgid "Every column described here mixes several ways of writing its values."
+msgstr ""
+
+#: report_guide_labels.py
+#, python-brace-format
+msgid "{names} is written in one single way; the others mix several."
+msgid_plural "{names} are written in one single way; the others mix several."
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_guide_labels.py
+msgid "The analysis below found something."
+msgstr ""
+
+#: report_guide_labels.py
+msgid "Every analysis below found something; the first ones matter most."
+msgstr ""
+
+#: report_guide_labels.py
+msgid "The analyses below ran and found nothing unusual."
+msgstr ""
+
+#: report_guide_labels.py
+#, python-brace-format
+msgid "{notable} of {analyses} found something; the others ran and found nothing unusual."
+msgstr ""
+
+#: report_guide_labels.py
+msgid "analysis"
+msgid_plural "analyses"
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_guide_labels.py
+#, python-brace-format
+msgid ""
+"For {names}, the median below is estimated from ranges and can differ from the one in Column "
+"overview, which is exact: use that one."
+msgstr ""
+
+#: report_guide_labels.py
+#, python-brace-format
+msgid ""
+"{measures} stopped at a safety limit, in {columns}: the figures marked “at least” are minimums, "
+"not errors."
+msgstr ""
+
+#: report_guide_labels.py
+msgid "measure"
+msgid_plural "measures"
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_guide_labels.py
+#, python-brace-format
+msgid "the pattern of {column}"
+msgstr ""
+
+#: report_guide_labels.py
+#, python-brace-format
+msgid "the length of {column}"
+msgstr ""
+
+#: report_guide_labels.py
+#, python-brace-format
+msgid "the prefix of {column}"
+msgstr ""
+
+#: report_guide_labels.py
+#, python-brace-format
+msgid "When {first} goes up, {second} nearly always goes up."
+msgstr ""
+
+#: report_guide_labels.py
+#, python-brace-format
+msgid "When {first} goes up, {second} nearly always goes down."
+msgstr ""
+
+#: report_guide_labels.py
+#, python-brace-format
+msgid "When {first} goes up, {second} often goes up."
+msgstr ""
+
+#: report_guide_labels.py
+#, python-brace-format
+msgid "When {first} goes up, {second} often goes down."
+msgstr ""
+
+#: report_guide_labels.py
+#, python-brace-format
+msgid "When {first} goes up, {second} sometimes goes up."
+msgstr ""
+
+#: report_guide_labels.py
+#, python-brace-format
+msgid "When {first} goes up, {second} sometimes goes down."
+msgstr ""
+
+#: report_guide_labels.py
+#, python-brace-format
+msgid "the {feature} of {column}"
+msgstr ""
+
+#: report_guide_labels.py
+#, python-brace-format
+msgid "Knowing {first} does not tell {what}."
+msgstr ""
+
+#: report_guide_labels.py
+#, python-brace-format
+msgid "Knowing {first} is enough to know {what}, without exception."
+msgstr ""
+
+#: report_guide_labels.py
+#, python-brace-format
+msgid "Knowing {first}, you guess {what} right {share} of the time."
+msgstr ""
+
+#: report_guide_labels.py
+#, python-brace-format
+msgid "Knowing {first}, you guess {what} right {share} of the time, hardly better than without it."
+msgstr ""
+
+#: report_guide_labels.py
+#, python-brace-format
+msgid "Knowing {first}, you guess {what} right {share} of the time, against {baseline} without it."
+msgstr ""
+
+#: report_guide_labels.py
+#, python-brace-format
+msgid "{first} and {second} do not move together."
+msgstr ""
+
+#: report_guide_labels.py
+msgid "Accuracy"
+msgstr ""
+
+#: report_guide_labels.py
+msgid ""
+"How a figure was obtained. Exact: every value was counted. At least: a safety limit stopped the "
+"count, so the real figure may be higher. Estimated or sample: worked out from part of the values."
+msgstr ""
+
+#: report_guide_labels.py
+msgid "Ambiguous date"
+msgstr ""
+
+#: report_guide_labels.py
+msgid ""
+"A date such as 03/04/2024 that reads as 3 April or as March 4. It is not wrong, but the file "
+"alone does not say which."
+msgstr ""
+
+#: report_guide_labels.py
+msgid "Baseline and lift"
+msgstr ""
+
+#: report_guide_labels.py
+msgid ""
+"Baseline: how often you would guess right without any help. Lift: how many percentage points "
+"another column adds to that."
+msgstr ""
+
+#: report_guide_labels.py
+msgid "Completeness"
+msgstr ""
+
+#: report_guide_labels.py
+msgid "The share of cells that have a value."
+msgstr ""
+
+#: report_guide_labels.py
+msgid "Cramér’s V"
+msgstr ""
+
+#: report_guide_labels.py
+msgid "How strongly two categories go together, from 0 (not at all) to 1 (one gives the other)."
+msgstr ""
+
+#: report_guide_labels.py
+msgid "Dataset, record, column"
+msgstr ""
+
+#: report_guide_labels.py
+msgid ""
+"A dataset is a table. A record is one of its rows, usually one person, contract or event. A "
+"column holds the same piece of information for every record."
+msgstr ""
+
+#: report_guide_labels.py report_insights.py
+msgid "Detector"
+msgstr ""
+
+#: report_guide_labels.py
+msgid ""
+"A test that recognizes a known kind of value by its shape: an email, a date, a postal code. It "
+"does not check that the address or the person exists."
+msgstr ""
+
+#: report_guide_labels.py
+msgid "How many different values a column holds, each counted once."
+msgstr ""
+
+#: report_guide_labels.py report_insights.py report_labels.py
+msgid "Distinct values"
+msgstr ""
+
+#: report_guide_labels.py
+msgid "Error and Issue"
+msgstr ""
+
+#: report_guide_labels.py
+msgid ""
+"Error: the value is wrong for the type of its column. Issue: the value is unusual or unclear and "
+"needs a look; it may be right."
+msgstr ""
+
+#: report_guide_labels.py
+msgid "Family and type"
+msgstr ""
+
+#: report_guide_labels.py
+msgid ""
+"What a column holds, first broadly (a number, a date, a category), then precisely (a currency, a "
+"postal code)."
+msgstr ""
+
+#: report_guide_labels.py report_labels.py
+msgid "Functional dependency"
+msgstr ""
+
+#: report_guide_labels.py
+msgid "Knowing one column is enough to know the other, as a postal code gives a province."
+msgstr ""
+
+#: report_guide_labels.py report_insights.py report_labels.py
+msgid "Mean"
+msgstr ""
+
+#: report_guide_labels.py
+msgid ""
+"The usual average: the total divided by the number of values. A few extreme values can move it a "
+"lot."
+msgstr ""
+
+#: report_guide_labels.py report_insights.py report_labels.py
+msgid "Median"
+msgstr ""
+
+#: report_guide_labels.py
+msgid "The middle value: half of the values are below it, half above. Extreme values hardly move it."
+msgstr ""
+
+#: report_guide_labels.py
+msgid "Missing value"
+msgstr ""
+
+#: report_guide_labels.py
+msgid "A cell without information: empty, or holding a marker such as N/A."
+msgstr ""
+
+#: report_guide_labels.py
+msgid "Outlier"
+msgstr ""
+
+#: report_guide_labels.py
+msgid "A value far from most of the others. It may be a mistake or a real exceptional case."
+msgstr ""
+
+#: report_guide_labels.py report_insights.py
+msgid "Pattern"
+msgstr ""
+
+#: report_guide_labels.py
+msgid "The way a value is written, with 9 for a digit and A for a capital letter: K1A 0B1 is A9A 9A9."
+msgstr ""
+
+#: report_guide_labels.py
+msgid "Purity"
+msgstr ""
+
+#: report_guide_labels.py
+msgid "How often the most common match holds. 100%: no exception."
+msgstr ""
+
+#: report_guide_labels.py
+msgid "Quartiles"
+msgstr ""
+
+#: report_guide_labels.py
+msgid ""
+"Three values that cut the sorted numbers in four equal parts. Half of the values are between the "
+"first and the third."
+msgstr ""
+
+#: report_guide_labels.py
+msgid "Salience"
+msgstr ""
+
+#: report_guide_labels.py
+msgid "The rank given to an insight, from 0 (nothing unusual) to 1, to show the most telling ones first."
+msgstr ""
+
+#: report_guide_labels.py
+msgid "Scan and second pass"
+msgstr ""
+
+#: report_guide_labels.py
+msgid ""
+"The scan reads the whole file once. The second pass reads it again to compute what the first "
+"reading could only estimate."
+msgstr ""
+
+#: report_guide_labels.py report_labels.py
+msgid "Spelling variants"
+msgstr ""
+
+#: report_guide_labels.py
+msgid "Values that differ only by capitals, accents or spaces, such as Quebec and QUEBEC."
+msgstr ""
+
+#: report_guide_labels.py
+msgid "Standard deviation"
+msgstr ""
+
+#: report_guide_labels.py
+msgid ""
+"How far the values usually are from the average: small when they are alike, large when they are "
+"spread out."
+msgstr ""
+
+#: report_insights.py report_labels.py
+msgid "Values with a unit"
+msgstr ""
+
+#: report_insights.py report_labels.py
+msgid "Shape of the numbers"
+msgstr ""
+
+#: report_insights.py report_labels.py
+msgid "Parts of the dates"
+msgstr ""
+
+#: report_insights.py report_labels.py
+msgid "Values left out"
+msgstr ""
+
+#: report_insights.py report_labels.py
+msgid "Repeated values"
+msgstr ""
+
+#: report_insights.py report_labels.py
+msgid "Numbers by category"
+msgstr ""
+
+#: report_insights.py report_labels.py
+msgid "Drift along the file"
+msgstr ""
+
+#: report_insights.py report_labels.py
+msgid "Missing together"
+msgstr ""
+
+#: report_insights.py report_labels.py
+msgid "Structure of the JSON"
+msgstr ""
+
+#: report_insights.py report_labels.py
+msgid "Long texts"
+msgstr ""
+
+#: report_insights.py report_labels.py
+msgid "Sensitive columns without a value"
+msgstr ""
+
+#: report_insights.py
+msgid "Read from the Scan"
+msgstr ""
+
+#: report_insights.py
+msgid "IP addresses"
+msgstr ""
+
+#: report_insights.py
+msgid "phone numbers"
+msgstr ""
+
+#: report_insights.py
+msgid "Amounts"
+msgstr ""
+
+#: report_insights.py report_labels.py
+msgid "Percentages"
+msgstr ""
+
+#: report_insights.py report_labels.py
+msgid "Quantities with a unit"
+msgstr ""
+
+#: report_insights.py
+msgid "Distinct currencies"
+msgstr ""
+
+#: report_insights.py
+msgid "Distinct signs"
+msgstr ""
+
+#: report_insights.py
+msgid "Distinct units"
+msgstr ""
+
+#: report_insights.py
+msgid "Dominant currency"
+msgstr ""
+
+#: report_insights.py
+msgid "Dominant sign"
+msgstr ""
+
+#: report_insights.py
+msgid "Dominant unit"
+msgstr ""
+
+#: report_insights.py
+#, python-brace-format
+msgid "currency after the number {after}, before it {before}; with a space {spaced}, without {unspaced}"
+msgstr ""
+
+#: report_insights.py
+#, python-brace-format
+msgid "sign after the number {after}, before it {before}; with a space {spaced}, without {unspaced}"
+msgstr ""
+
+#: report_insights.py
+#, python-brace-format
+msgid "unit after the number {after}, before it {before}; with a space {spaced}, without {unspaced}"
+msgstr ""
+
+#: report_insights.py
+msgid ""
+"The numbers mix several currencies: no conversion is made, so the overall figures are not shown. "
+"Read each one alone."
+msgstr ""
+
+#: report_insights.py
+msgid ""
+"The numbers mix several signs: no conversion is made, so the overall figures are not shown. Read "
+"each one alone."
+msgstr ""
+
+#: report_insights.py
+msgid ""
+"The numbers mix several units: no conversion is made, so the overall figures are not shown. Read "
+"each one alone."
+msgstr ""
+
+#: report_insights.py
+#, python-brace-format
+msgid "{count} other currencys"
+msgstr ""
+
+#: report_insights.py
+#, python-brace-format
+msgid "{count} other signs"
+msgstr ""
+
+#: report_insights.py
+#, python-brace-format
+msgid "{count} other units"
+msgstr ""
+
+#: report_insights.py
+msgid "By currency"
+msgstr ""
+
+#: report_insights.py
+msgid "By sign"
+msgstr ""
+
+#: report_insights.py
+msgid "By unit"
+msgstr ""
+
+#: report_insights.py report_labels.py
+msgid "Currency"
+msgstr ""
+
+#: report_insights.py
+msgid "Sign"
+msgstr ""
+
+#: report_insights.py
+msgid "Unit"
+msgstr ""
+
+#: report_insights.py
+#, python-brace-format
+msgid "{count} with the decimal point convention"
+msgstr ""
+
+#: report_insights.py
+#, python-brace-format
+msgid "{count} with the decimal comma convention"
+msgstr ""
+
+#: report_insights.py
+#, python-brace-format
+msgid "{first} to {last}"
+msgstr ""
+
+#: report_insights.py
+msgid "Bins are [low, high); the last one includes its upper edge."
+msgstr ""
+
+#: report_insights.py
+msgid "Minimum"
+msgstr ""
+
+#: report_insights.py
+msgid "Maximum"
+msgstr ""
+
+#: report_insights.py
+msgid "Sum"
+msgstr ""
+
+#: report_insights.py report_labels.py
+msgid "Values"
+msgstr ""
+
+#: report_insights.py
+msgid "Numbers read"
+msgstr ""
+
+#: report_insights.py
+msgid "Ambiguous, not placed"
+msgstr ""
+
+#: report_insights.py
+msgid "Invalid shape"
+msgstr ""
+
+#: report_insights.py
+msgid "Not read"
+msgstr ""
+
+#: report_insights.py
+msgid "Ambiguous numbers read"
+msgstr ""
+
+#: report_insights.py
+#, python-brace-format
+msgid "proved by {count} unambiguous values of the column"
+msgstr ""
+
+#: report_insights.py
+#, python-brace-format
+msgid "{marker} ({share})"
+msgstr ""
+
+#: report_insights.py
+msgid "Written"
+msgstr ""
+
+#: report_insights.py
+#, python-brace-format
+msgid "{below} below 0, {within} from 0 to 100, {above} above 100"
+msgstr ""
+
+#: report_insights.py
+msgid "a share above 100 is a fact of the data, not an error"
+msgstr ""
+
+#: report_insights.py
+msgid "Distribution of the numbers"
+msgstr ""
+
+#: report_insights.py report_labels.py
+msgid "Numbers"
+msgstr ""
+
+#: report_insights.py
+msgid "Counts, minimum, mean and maximum are exact; medians are estimates between certain bounds."
+msgstr ""
+
+#: report_insights.py
+#, python-brace-format
+msgid "Distribution in {marker}"
+msgstr ""
+
+#: report_insights.py
+msgid "Computed from the values the Scan kept: the source was not read."
+msgstr ""
+
+#: report_insights.py
+#, python-brace-format
+msgid "{parsed} numbers read from {values} values."
+msgstr ""
+
+#: report_insights.py
+msgid "Skewness"
+msgstr ""
+
+#: report_insights.py
+msgid "float64, relative error of a few units in 1e-12"
+msgstr ""
+
+#: report_insights.py
+msgid "Excess kurtosis"
+msgstr ""
+
+#: report_insights.py
+#, python-brace-format
+msgid "undefined: {reason}"
+msgstr ""
+
+#: report_insights.py
+msgid "First quartile"
+msgstr ""
+
+#: report_insights.py
+msgid "Third quartile"
+msgstr ""
+
+#: report_insights.py
+msgid "Interquartile range"
+msgstr ""
+
+#: report_insights.py
+msgid "Mild outliers"
+msgstr ""
+
+#: report_insights.py
+msgid "Far outliers"
+msgstr ""
+
+#: report_insights.py
+#, python-brace-format
+msgid "{below} below {low}, {above} above {high}"
+msgstr ""
+
+#: report_insights.py
+#, python-brace-format
+msgid "{below_low} to {below_high} below {low}, {above_low} to {above_high} above {high}"
+msgstr ""
+
+#: report_insights.py
+#, python-brace-format
+msgid "{name} (beyond {factor} interquartile ranges)"
+msgstr ""
+
+#: report_insights.py
+#, python-brace-format
+msgid "{count} with {places}"
+msgstr ""
+
+#: report_insights.py
+msgid "Decimals written"
+msgstr ""
+
+#: report_insights.py
+#, python-brace-format
+msgid "the precision varies up to {places} decimals"
+msgstr ""
+
+#: report_insights.py
+msgid "Ending in a 0"
+msgstr ""
+
+#: report_insights.py
+msgid "Bins of equal ratio (positive numbers)"
+msgstr ""
+
+#: report_insights.py
+msgid "Bins of about equal counts"
+msgstr ""
+
+#: report_insights.py
+#, python-brace-format
+msgid "No bins of equal ratio: {reason}."
+msgstr ""
+
+#: report_insights.py
+msgid ""
+"The distinct numbers passed the limit of the exact table: counts per bin are exact, the quartiles"
+" and the outliers are bracketed."
+msgstr ""
+
+#: report_insights.py
+#, python-brace-format
+msgid "{count} numbers."
+msgstr ""
+
+#: report_insights.py
+#, python-brace-format
+msgid "{hour}h"
+msgstr ""
+
+#: report_insights.py
+msgid "Valid times"
+msgstr ""
+
+#: report_insights.py
+msgid "Valid dates"
+msgstr ""
+
+#: report_insights.py
+#, python-brace-format
+msgid "{reason} {count}"
+msgstr ""
+
+#: report_insights.py
+msgid "Invalid"
+msgstr ""
+
+#: report_insights.py
+msgid "Ambiguous dates read"
+msgstr ""
+
+#: report_insights.py
+#, python-brace-format
+msgid "{count} read as {order}"
+msgstr ""
+
+#: report_insights.py
+#, python-brace-format
+msgid "proved by {count} unambiguous dates of the column"
+msgstr ""
+
+#: report_insights.py
+#, python-brace-format
+msgid "After {date}"
+msgstr ""
+
+#: report_insights.py
+msgid "Day of the week"
+msgstr ""
+
+#: report_insights.py
+msgid "Hour"
+msgstr ""
+
+#: report_insights.py
+msgid "Year"
+msgstr ""
+
+#: report_insights.py
+msgid "Month"
+msgstr ""
+
+#: report_insights.py
+msgid "Order"
+msgstr ""
+
+#: report_insights.py
+msgid "Dates placed"
+msgstr ""
+
+#: report_insights.py
+msgid "Busiest weekday"
+msgstr ""
+
+#: report_insights.py
+msgid "After the cut-off"
+msgstr ""
+
+#: report_insights.py
+#, python-brace-format
+msgid "If the {count} ambiguous dates were read as"
+msgstr ""
+
+#: report_insights.py
+msgid "Nothing is applied: this measures what the choice of an order would change."
+msgstr ""
+
+#: report_insights.py
+msgid "Dates and hours are counted as written; an offset is never converted."
+msgstr ""
+
+#: report_insights.py
+msgid "Parts of the times"
+msgstr ""
+
+#: report_insights.py
+#, python-brace-format
+msgid "{count} times."
+msgstr ""
+
+#: report_insights.py
+#, python-brace-format
+msgid "{count} dates."
+msgstr ""
+
+#: report_insights.py
+msgid "Values read"
+msgstr ""
+
+#: report_insights.py
+msgid "Left out: no pattern reads them"
+msgstr ""
+
+#: report_insights.py
+#, python-brace-format
+msgid "Left out: {detector} found them {state}"
+msgstr ""
+
+#: report_insights.py
+#, python-brace-format
+msgid "{count} occurrences"
+msgstr ""
+
+#: report_insights.py
+#, python-brace-format
+msgid "{count} distinct values"
+msgstr ""
+
+#: report_insights.py
+#, python-brace-format
+msgid "at least {count} distinct values tracked"
+msgstr ""
+
+#: report_insights.py
+#, python-brace-format
+msgid "Why {detector} found them invalid"
+msgstr ""
+
+#: report_insights.py
+msgid "Reason"
+msgstr ""
+
+#: report_insights.py
+msgid "Occurrences"
+msgstr ""
+
+#: report_insights.py
+#, python-brace-format
+msgid "Most frequent values left out ({number})"
+msgstr ""
+
+#: report_insights.py
+msgid "First record"
+msgstr ""
+
+#: report_insights.py
+msgid "Value"
+msgstr ""
+
+#: report_insights.py
+msgid "The list is bounded; the occurrences of the values it holds are exact."
+msgstr ""
+
+#: report_insights.py
+msgid "Each pattern over every occurrence"
+msgstr ""
+
+#: report_insights.py
+msgid "Example"
+msgstr ""
+
+#: report_insights.py
+msgid "Detectors replayed on every value"
+msgstr ""
+
+#: report_insights.py
+msgid "Eligible"
+msgstr ""
+
+#: report_insights.py
+msgid "Matched"
+msgstr ""
+
+#: report_insights.py
+msgid "Ambiguous"
+msgstr ""
+
+#: report_insights.py
+msgid "Not matched"
+msgstr ""
+
+#: report_insights.py report_labels.py
+msgid "The values are withheld by the exposure setting of the column."
+msgstr ""
+
+#: report_insights.py
+msgid "Computed from the values the Scan kept: no first record, the source was not read."
+msgstr ""
+
+#: report_insights.py
+msgid "Occurrences are exact; some lists or distinct counts are bounded."
+msgstr ""
+
+#: report_insights.py report_labels.py
+msgid "Values left out by patterns and detectors"
+msgstr ""
+
+#: report_insights.py
+#, python-brace-format
+msgid "{count} values read."
+msgstr ""
+
+#: report_insights.py
+#, python-brace-format
+msgid "At least {count} repeated values."
+msgstr ""
+
+#: report_insights.py
+msgid "Values read before the stop"
+msgstr ""
+
+#: report_insights.py
+msgid "The search stopped when its memory budget was spent: these are lower bounds."
+msgstr ""
+
+#: report_insights.py
+msgid "Rows with a column missing"
+msgstr ""
+
+#: report_insights.py
+msgid "none, every value is different"
+msgstr ""
+
+#: report_insights.py
+msgid "Values found more than once"
+msgstr ""
+
+#: report_insights.py
+msgid "Extra occurrences"
+msgstr ""
+
+#: report_insights.py
+msgid "Most repeated values"
+msgstr ""
+
+#: report_insights.py
+msgid "The list is bounded; the counts of the values it holds are exact."
+msgstr ""
+
+#: report_insights.py
+msgid "Repeated combinations"
+msgstr ""
+
+#: report_insights.py
+msgid "No repeated value."
+msgstr ""
+
+#: report_insights.py
+#, python-brace-format
+msgid "{count} values found more than once."
+msgstr ""
+
+#: report_insights.py
+msgid "Rows"
+msgstr ""
+
+#: report_insights.py
+msgid "Rows with a category and a number"
+msgstr ""
+
+#: report_insights.py
+msgid "Rows without a category"
+msgstr ""
+
+#: report_insights.py
+msgid "Rows without a number"
+msgstr ""
+
+#: report_insights.py
+msgid "Rows with neither"
+msgstr ""
+
+#: report_insights.py
+msgid "Share of the variance the categories explain"
+msgstr ""
+
+#: report_insights.py
+#, python-brace-format
+msgid "{share} once corrected for the number of categories"
+msgstr ""
+
+#: report_insights.py
+msgid ""
+"An association between two columns, not a cause. Counts are exact; the minimum, maximum, mean and"
+" spread are computed in float64; medians are estimates between certain bounds."
+msgstr ""
+
+#: report_insights.py
+msgid "The categories are withheld by the exposure setting of the column."
+msgstr ""
+
+#: report_insights.py
+#, python-brace-format
+msgid "{column} by category"
+msgstr ""
+
+#: report_insights.py
+msgid "Category"
+msgstr ""
+
+#: report_insights.py
+#, python-brace-format
+msgid "The {count} categories with the fewest rows are in the report JSON."
+msgstr ""
+
+#: report_insights.py
+#, python-brace-format
+msgid "{counted} of {rows} rows."
+msgstr ""
+
+#: report_insights.py
+msgid "low counts: read it with care"
+msgstr ""
+
+#: report_insights.py
+msgid "Records"
+msgstr ""
+
+#: report_insights.py
+msgid "Missing"
+msgstr ""
+
+#: report_insights.py
+msgid ""
+"The records are cut in ten slices of the same size, in file order. A change along the file shows "
+"that the column was filled or exported differently, not why."
+msgstr ""
+
+#: report_insights.py
+msgid "Position and presence of a value (Cramér's V, corrected)"
+msgstr ""
+
+#: report_insights.py
+msgid "Records without a value, by slice of the file (records)"
+msgstr ""
+
+#: report_insights.py
+msgid ""
+"The slices hold the same number of records, so a bar longer than the others is a part of the file"
+" that misses more."
+msgstr ""
+
+#: report_insights.py
+msgid "Distinct values followed"
+msgstr ""
+
+#: report_insights.py
+msgid "Position and value (Cramér's V, corrected)"
+msgstr ""
+
+#: report_insights.py
+msgid "Count"
+msgstr ""
+
+#: report_insights.py
+msgid "(others)"
+msgstr ""
+
+#: report_insights.py
+msgid "(first seen here)"
+msgstr ""
+
+#: report_insights.py
+msgid "Share of the values of each slice, from the first to the tenth"
+msgstr ""
+
+#: report_insights.py
+#, python-brace-format
+msgid ""
+"The {count} values with the fewest occurrences are summed up in (others); the report JSON holds "
+"the rest."
+msgstr ""
+
+#: report_insights.py
+#, python-brace-format
+msgid "{count} records in ten slices."
+msgstr ""
+
+#: report_insights.py
+msgid "Records without a value"
+msgstr ""
+
+#: report_insights.py
+msgid "Other columns that miss a value"
+msgstr ""
+
+#: report_insights.py
+msgid "Lack one in the same records"
+msgstr ""
+
+#: report_insights.py
+#, python-brace-format
+msgid "Also without a value where {column} has none"
+msgstr ""
+
+#: report_insights.py
+msgid "Column"
+msgstr ""
+
+#: report_insights.py
+msgid "Missing there"
+msgstr ""
+
+#: report_insights.py
+msgid "Both"
+msgstr ""
+
+#: report_insights.py
+msgid "Of this column's"
+msgstr ""
+
+#: report_insights.py
+msgid "Together"
+msgstr ""
+
+#: report_insights.py
+#, python-brace-format
+msgid "{count} more columns are in the report JSON."
+msgstr ""
+
+#: report_insights.py
+#, python-brace-format
+msgid "{partners} of {others} other columns."
+msgstr ""
+
+#: report_insights.py
+msgid ""
+"Together is the share of the records that lack a value in either column where both do. Counts are"
+" exact, and show that values go missing together, not why."
+msgstr ""
+
+#: report_insights.py
+msgid "Pairs of columns that lack a value in the same records"
+msgstr ""
+
+#: report_insights.py
+msgid "With"
+msgstr ""
+
+#: report_insights.py
+#, python-brace-format
+msgid "The {count} pairs with the lowest share are in the report JSON."
+msgstr ""
+
+#: report_insights.py
+msgid "both"
+msgstr ""
+
+#: report_insights.py
+msgid "all three"
+msgstr ""
+
+#: report_insights.py
+msgid "all four"
+msgstr ""
+
+#: report_insights.py
+msgid "all five"
+msgstr ""
+
+#: report_insights.py
+msgid "all six"
+msgstr ""
+
+#: report_insights.py
+msgid "all seven"
+msgstr ""
+
+#: report_insights.py
+msgid "all eight"
+msgstr ""
+
+#: report_insights.py
+msgid "all nine"
+msgstr ""
+
+#: report_insights.py
+msgid "all ten"
+msgstr ""
+
+#: report_insights.py
+#, python-brace-format
+msgid "all {count}"
+msgstr ""
+
+#: report_insights.py
+msgid "either of them"
+msgstr ""
+
+#: report_insights.py
+msgid "any one of them"
+msgstr ""
+
+#: report_insights.py
+#, python-brace-format
+msgid ""
+"{names} go missing together: {records} records lack {every}, at least {share} of the records that"
+" lack {either}."
+msgstr ""
+
+#: report_insights.py
+#, python-brace-format
+msgid ""
+"{names} go missing together: at least {records} records lack {every}, at least {share} of the "
+"records that lack {either}."
+msgstr ""
+
+#: report_insights.py
+#, python-brace-format
+msgid "{count} more combinations are in the report JSON."
+msgstr ""
+
+#: report_insights.py
+#, python-brace-format
+msgid "{count} rarer combinations ({records} records) are counted but not listed."
+msgstr ""
+
+#: report_insights.py
+#, python-brace-format
+msgid ""
+"{count} records lack values in combinations found after the tracked ones "
+"(deep.missing.max_patterns), which are not told apart."
+msgstr ""
+
+#: report_insights.py
+msgid "Combinations of columns without a value"
+msgstr ""
+
+#: report_insights.py
+msgid "Without a value in"
+msgstr ""
+
+#: report_insights.py
+msgid "Columns"
+msgstr ""
+
+#: report_insights.py
+msgid "Share"
+msgstr ""
+
+#: report_insights.py
+#, python-brace-format
+msgid "{lacking} of the {records} records lack a value in at least one of {columns} columns."
+msgstr ""
+
+#: report_insights.py
+msgid "Records with every value"
+msgstr ""
+
+#: report_insights.py
+msgid "Lack at least one"
+msgstr ""
+
+#: report_insights.py
+msgid "Combinations"
+msgstr ""
+
+#: report_insights.py
+msgid ""
+"A record counts in one combination only, the exact set of the columns it lacks a value in. Counts"
+" show that values go missing together, not why."
+msgstr ""
+
+#: report_insights.py
+#, python-brace-format
+msgid "{columns} columns lack a value in some of the {records} records."
+msgstr ""
+
+#: report_insights.py
+msgid ""
+"Together is the share of the records that lack a value in either column where both do. Pairs come"
+" from the partners listed for each column, the ones that lack a value most with it."
+msgstr ""
+
+#: report_insights.py report_labels.py
+msgid "Columns missing together"
+msgstr ""
+
+#: report_insights.py
+#, python-brace-format
+msgid "{count} columns"
+msgstr ""
+
+#: report_insights.py
+msgid "Arrays"
+msgstr ""
+
+#: report_insights.py
+msgid "Empty arrays"
+msgstr ""
+
+#: report_insights.py
+msgid "Items"
+msgstr ""
+
+#: report_insights.py
+msgid "Length, shortest to longest"
+msgstr ""
+
+#: report_insights.py
+msgid "Length, mean"
+msgstr ""
+
+#: report_insights.py
+msgid "Length, median"
+msgstr ""
+
+#: report_insights.py
+#, python-format
+msgid "Length, 5% to 95% of the arrays"
+msgstr ""
+
+#: report_insights.py
+msgid "Arrays by length (items)"
+msgstr ""
+
+#: report_insights.py report_labels.py
+msgid "Lengths of the arrays"
+msgstr ""
+
+#: report_insights.py
+#, python-brace-format
+msgid "{count} arrays, every length counted."
+msgstr ""
+
+#: report_insights.py
+msgid "The lengths are exact; the quantiles follow from the counts of every length."
+msgstr ""
+
+#: report_insights.py report_table.py
+msgid "none"
+msgstr ""
+
+#: report_insights.py
+#, python-brace-format
+msgid "{names} and {count} more"
+msgstr ""
+
+#: report_insights.py
+msgid "Objects"
+msgstr ""
+
+#: report_insights.py
+msgid "Keys"
+msgstr ""
+
+#: report_insights.py
+msgid "Keys in every one"
+msgstr ""
+
+#: report_insights.py
+msgid "Distinct sets of keys"
+msgstr ""
+
+#: report_insights.py
+#, python-brace-format
+msgid "{count} more records have a set that was not tracked"
+msgstr ""
+
+#: report_insights.py
+#, python-brace-format
+msgid "{count} more objects have a set that was not tracked"
+msgstr ""
+
+#: report_insights.py
+#, python-brace-format
+msgid "The {rest} other sets, with {count} records, are in the report JSON."
+msgstr ""
+
+#: report_insights.py
+#, python-brace-format
+msgid "The {rest} other sets, with {count} objects, are in the report JSON."
+msgstr ""
+
+#: report_insights.py
+#, python-brace-format
+msgid "{objects} records in {distinct} set of keys."
+msgid_plural "{objects} records in {distinct} sets of keys."
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_insights.py
+msgid "The most frequent sets of keys (records)"
+msgstr ""
+
+#: report_insights.py
+msgid ""
+"Each set is counted exactly from its first object. It shows that the records differ in the keys "
+"they have, not why."
+msgstr ""
+
+#: report_insights.py
+#, python-brace-format
+msgid "{objects} objects in {distinct} set of keys."
+msgid_plural "{objects} objects in {distinct} sets of keys."
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_insights.py
+msgid "The most frequent sets of keys (objects)"
+msgstr ""
+
+#: report_insights.py
+msgid ""
+"Each set is counted exactly from its first object. It shows that the objects differ in the keys "
+"they have, not why."
+msgstr ""
+
+#: report_insights.py
+msgid "Sets of keys of the records"
+msgstr ""
+
+#: report_insights.py
+msgid "Sets of keys"
+msgstr ""
+
+#: report_insights.py
+msgid "Set"
+msgstr ""
+
+#: report_insights.py
+msgid "Keys present"
+msgstr ""
+
+#: report_insights.py
+msgid "Keys missing"
+msgstr ""
+
+#: report_insights.py
+msgid "up to 10%"
+msgstr ""
+
+#: report_insights.py
+#, python-brace-format
+msgid "over {low}% to {high}%"
+msgstr ""
+
+#: report_insights.py
+msgid "Texts"
+msgstr ""
+
+#: report_insights.py
+msgid "Characters"
+msgstr ""
+
+#: report_insights.py
+msgid "Words"
+msgstr ""
+
+#: report_insights.py
+#, python-brace-format
+msgid "{first} to {last} a text, {mean} on average"
+msgstr ""
+
+#: report_insights.py
+msgid "Lines"
+msgstr ""
+
+#: report_insights.py
+#, python-brace-format
+msgid "up to {count} a text"
+msgstr ""
+
+#: report_insights.py
+msgid "Texts on several lines"
+msgstr ""
+
+#: report_insights.py
+msgid "Digits"
+msgstr ""
+
+#: report_insights.py
+#, python-brace-format
+msgid "{count} ({share} of the characters)"
+msgstr ""
+
+#: report_insights.py
+msgid "Texts by number of words (texts)"
+msgstr ""
+
+#: report_insights.py
+msgid "Texts by number of lines (texts)"
+msgstr ""
+
+#: report_insights.py
+msgid "Texts by share of digits (texts)"
+msgstr ""
+
+#: report_insights.py
+msgid "Words, lines and digits"
+msgstr ""
+
+#: report_insights.py
+#, python-brace-format
+msgid "{count} texts, each read once and forgotten."
+msgstr ""
+
+#: report_insights.py
+msgid ""
+"A word is a run of characters that are not white space, a line is one that splitting at line "
+"breaks gives, and a digit is a decimal digit of Unicode. The counts are exact, on the original "
+"texts."
+msgstr ""
+
+#: report_insights.py
+msgid "told apart by a 128-bit fingerprint, not by comparing the texts"
+msgstr ""
+
+#: report_insights.py
+msgid "Found more than once"
+msgstr ""
+
+#: report_insights.py
+#, python-brace-format
+msgid "{distinct} distinct, {occurrences} occurrences ({share})"
+msgstr ""
+
+#: report_insights.py
+#, python-brace-format
+msgid ""
+"Two different texts are taken for one only if their {bits}-bit digests ({algorithm}) collide. A "
+"digest is the one the Scan gives its long texts, so a listed digest can be found among the "
+"entries of its sample."
+msgstr ""
+
+#: report_insights.py
+msgid "The digests are withheld by the exposure setting of the column."
+msgstr ""
+
+#: report_insights.py
+msgid "The texts found most often, by digest"
+msgstr ""
+
+#: report_insights.py
+msgid "Digest"
+msgstr ""
+
+#: report_insights.py
+msgid "Share of the values"
+msgstr ""
+
+#: report_insights.py
+#, python-brace-format
+msgid "{count} more are in the report JSON."
+msgstr ""
+
+#: report_insights.py
+msgid "Distinct long texts"
+msgstr ""
+
+#: report_insights.py
+msgid "Every text is different."
+msgstr ""
+
+#: report_insights.py
+#, python-brace-format
+msgid "{count} occurrences repeat an earlier text."
+msgstr ""
+
+#: report_insights.py
+msgid "Distinct masks"
+msgstr ""
+
+#: report_insights.py
+#, python-brace-format
+msgid "Masks of fewer than {count} values"
+msgstr ""
+
+#: report_insights.py
+#, python-brace-format
+msgid "{count} ({values} values)"
+msgstr ""
+
+#: report_insights.py
+msgid "Masks of the values (values)"
+msgstr ""
+
+#: report_insights.py
+msgid "Mask"
+msgstr ""
+
+#: report_insights.py
+msgid "A letter is shown as a or A and a digit as 9: the values themselves are never listed."
+msgstr ""
+
+#: report_insights.py
+msgid "(not read)"
+msgstr ""
+
+#: report_insights.py
+#, python-brace-format
+msgid "Values by class ({what})"
+msgstr ""
+
+#: report_insights.py
+msgid "Class"
+msgstr ""
+
+#: report_insights.py
+#, python-brace-format
+msgid "A class that fewer than {count} values take is summed up in (others)."
+msgstr ""
+
+#: report_insights.py
+msgid "Masks and classes"
+msgstr ""
+
+#: report_insights.py
+#, python-brace-format
+msgid "{count} masks, no value listed."
+msgstr ""
+
+#: report_insights.py
+#, python-brace-format
+msgid ""
+"Counts are exact. No figure is given about fewer than {count} values: a mask or a class below "
+"that is summed up with the others."
+msgstr ""
+
+#: report_insights.py
+msgid "Empty days between the first and the last date"
+msgstr ""
+
+#: report_insights.py
+msgid "Empty months between the first and the last date"
+msgstr ""
+
+#: report_insights.py
+msgid "Empty years between the first and the last date"
+msgstr ""
+
+#: report_insights.py
+msgid "Lengths, quartiles"
+msgstr ""
+
+#: report_insights.py
+#, python-brace-format
+msgid "{first}, {second}, {third} characters"
+msgstr ""
+
+#: report_insights.py
+#, python-brace-format
+msgid "interquartile range {range}"
+msgstr ""
+
+#: report_insights.py
+msgid "Values outside the listed frequencies"
+msgstr ""
+
+#: report_insights.py
+#, python-brace-format
+msgid "{count} of {total} ({share})"
+msgstr ""
+
+#: report_insights.py
+#, python-brace-format
+msgid "{value}: {count} of {total}"
+msgstr ""
+
+#: report_insights.py
+msgid "the listing of the detector was cut"
+msgstr ""
+
+#: report_insights.py
+msgid "Dates by decade"
+msgstr ""
+
+#: report_insights.py
+#, python-brace-format
+msgid "{decade}s {count}"
+msgstr ""
+
+#: report_insights.py
+#, python-brace-format
+msgid "{empty} of {periods}"
+msgstr ""
+
+#: report_insights.py
+#, python-brace-format
+msgid "longest run {count}, {first} to {last}"
+msgstr ""
+
+#: report_insights.py
+msgid "Derived from the Scan, without reading the source again."
+msgstr ""
+
+#: report_labels.py
+msgid "exact"
+msgstr ""
+
+#: report_labels.py
+msgid "estimated"
+msgstr ""
+
+#: report_labels.py
+msgid "sample"
+msgstr ""
+
+#: report_labels.py
+msgid "at least"
+msgstr ""
+
+#: report_labels.py
+msgid "fingerprint"
+msgstr ""
+
+#: report_labels.py
+msgid "Counted on every value of the file"
+msgstr ""
+
+#: report_labels.py
+msgid "Estimated from a sample of the values, with a known error"
+msgstr ""
+
+#: report_labels.py
+msgid "Counted on a sample of the distinct values, not on the whole file"
+msgstr ""
+
+#: report_labels.py
+msgid "A scan limit stopped the count: the real figure is at least this"
+msgstr ""
+
+#: report_labels.py
+msgid "Not computed by this scan"
+msgstr ""
+
+#: report_labels.py
+msgid ""
+"Counted on every value of the file; two different values are taken for one only if their 128-bit "
+"fingerprints collide, which is as unlikely as 2^-128 for a pair"
+msgstr ""
+
+#: report_labels.py
+msgid "Confirmed issue"
+msgstr ""
+
+#: report_labels.py
+msgid "Candidate anomaly"
+msgstr ""
+
+#: report_labels.py
+msgid "Remark"
+msgstr ""
+
+#: report_labels.py
+msgid "A defect of the source by its structure"
+msgstr ""
+
+#: report_labels.py
+msgid "Worth a look: a rule cannot confirm it is an error"
+msgstr ""
+
+#: report_labels.py
+msgid "A finding that may be perfectly valid"
+msgstr ""
+
+#: report_labels.py
+msgid "values"
+msgstr ""
+
+#: report_labels.py
+msgid "text values"
+msgstr ""
+
+#: report_labels.py
+msgid "records"
+msgstr ""
+
+#: report_labels.py
+msgid "distinct values"
+msgstr ""
+
+#: report_labels.py
+msgid "groups"
+msgstr ""
+
+#: report_labels.py
+msgid "columns"
+msgstr ""
+
+#: report_labels.py
+msgid "Records excluded by the tolerant error policy, not analyzed"
+msgstr ""
+
+#: report_labels.py
+msgid "Blank or repeated column names"
+msgstr ""
+
+#: report_labels.py
+msgid "Duplicate rows beyond their first occurrence"
+msgstr ""
+
+#: report_labels.py
+msgid "Values outside the closest type of a mixed column"
+msgstr ""
+
+#: report_labels.py
+msgid "Values outside the type of their column"
+msgstr ""
+
+#: report_labels.py
+msgid "Date values matching more than one day-month order"
+msgstr ""
+
+#: report_labels.py
+msgid "Values written in several ways that normalization compares as equal"
+msgstr ""
+
+#: report_labels.py
+msgid "Rare patterns among otherwise uniform values"
+msgstr ""
+
+#: report_labels.py
+msgid "Rare lengths among otherwise uniform values"
+msgstr ""
+
+#: report_labels.py
+msgid "Columns without any present values"
+msgstr ""
+
+#: report_labels.py
+msgid "Columns with one distinct value"
+msgstr ""
+
+#: report_labels.py
+msgid "Cells changed by trimming surrounding whitespace"
+msgstr ""
+
+#: report_labels.py
+msgid "Cells changed by collapsing repeated internal whitespace"
+msgstr ""
+
+#: report_labels.py
+msgid "Paths"
+msgstr ""
+
+#: report_labels.py
+msgid "Row sample"
+msgstr ""
+
+#: report_labels.py
+msgid "Value frequencies"
+msgstr ""
+
+#: report_labels.py
+msgid "Sample of values"
+msgstr ""
+
+#: report_labels.py
+msgid "Sample of long texts"
+msgstr ""
+
+#: report_labels.py
+msgid "Samples by length"
+msgstr ""
+
+#: report_labels.py
+msgid "Variant groups"
+msgstr ""
+
+#: report_labels.py
+msgid "Distinct raw values"
+msgstr ""
+
+#: report_labels.py
+msgid "Distinct after Unicode composition"
+msgstr ""
+
+#: report_labels.py
+msgid "Distinct after trimming"
+msgstr ""
+
+#: report_labels.py
+msgid "Distinct after whitespace collapsing"
+msgstr ""
+
+#: report_labels.py
+msgid "Distinct after case folding"
+msgstr ""
+
+#: report_labels.py
+msgid "Distinct after accent removal"
+msgstr ""
+
+#: report_labels.py
+msgid "Inferred patterns"
+msgstr ""
+
+#: report_labels.py
+msgid "Fields of the row sample"
+msgstr ""
+
+#: report_labels.py
+msgid "Observations deeper than the limit"
+msgstr ""
+
+#: report_labels.py
+msgid "Values withheld by the exposure setting of a sensitive column"
+msgstr ""
+
+#: report_labels.py
+msgid "The values of this column are masked or hidden"
+msgstr ""
+
+#: report_labels.py
+msgid "The values are booleans"
+msgstr ""
+
+#: report_labels.py
+msgid "The values are objects or arrays"
+msgstr ""
+
+#: report_labels.py
+msgid "The sample of values was withheld"
+msgstr ""
+
+#: report_labels.py
+msgid "The values are long texts, kept as a preview only"
+msgstr ""
+
+#: report_labels.py
+msgid "The column has no usable value"
+msgstr ""
+
+#: report_labels.py
+msgid "Too few distinct values to infer a pattern"
+msgstr ""
+
+#: report_labels.py
+msgid "The values take too many forms of fixed length for patterns"
+msgstr ""
+
+#: report_labels.py
+msgid "Small whole numbers read as counts or measures, not codes"
+msgstr ""
+
+#: report_labels.py
+msgid "Decimal numbers are described by their statistics, not patterns"
+msgstr ""
+
+#: report_labels.py
+msgid "Plain words without digits or separators"
+msgstr ""
+
+#: report_labels.py
+msgid "Too few distinct values for patterns to say more than the values"
+msgstr ""
+
+#: report_labels.py
+msgid "A detector already says what the values are"
+msgstr ""
+
+#: report_labels.py
+msgid "The inference failed for this column"
+msgstr ""
+
+#: report_labels.py
+msgid "Start"
+msgstr ""
+
+#: report_labels.py
+msgid "Sampled"
+msgstr ""
+
+#: report_labels.py
+msgid "End"
+msgstr ""
+
+#: report_labels.py
+msgid "Histogram and exact quantiles"
+msgstr ""
+
+#: report_labels.py
+msgid "Length distribution"
+msgstr ""
+
+#: report_labels.py
+msgid "Exact frequencies"
+msgstr ""
+
+#: report_labels.py
+msgid "Exact distinct count"
+msgstr ""
+
+#: report_labels.py
+msgid "Exact distinct count after normalization"
+msgstr ""
+
+#: report_labels.py
+msgid "Pattern validation"
+msgstr ""
+
+#: report_labels.py
+msgid "Distribution over time"
+msgstr ""
+
+#: report_labels.py
+msgid "Numbers of the values with a unit"
+msgstr ""
+
+#: report_labels.py
+msgid "Correlation between two columns"
+msgstr ""
+
+#: report_labels.py
+msgid "Category against a feature of a column"
+msgstr ""
+
+#: report_labels.py
+msgid "Numbers of a column by category"
+msgstr ""
+
+#: report_labels.py
+msgid "Numbers of a column by part of a date"
+msgstr ""
+
+#: report_labels.py
+msgid "Dates over time by category"
+msgstr ""
+
+#: report_labels.py
+msgid "A column along the file"
+msgstr ""
+
+#: report_labels.py
+msgid "Combinations of missing values"
+msgstr ""
+
+#: report_labels.py
+msgid "Order of two dates"
+msgstr ""
+
+#: report_labels.py
+msgid "Elapsed duration between two dates"
+msgstr ""
+
+#: report_labels.py
+msgid "Sets of keys of the objects"
+msgstr ""
+
+#: report_labels.py
+msgid "Words, lines and digits of the texts"
+msgstr ""
+
+#: report_labels.py
+msgid "Characters of the values"
+msgstr ""
+
+#: report_labels.py
+msgid "Distinct long texts by fingerprint"
+msgstr ""
+
+#: report_labels.py
+msgid "Masks and classes of a sensitive column"
+msgstr ""
+
+#: report_labels.py
+msgid "Extra copies of whole rows"
+msgstr ""
+
+#: report_labels.py
+msgid "Extra copies of the rows without an ID"
+msgstr ""
+
+#: report_labels.py
+msgid "Monday"
+msgstr ""
+
+#: report_labels.py
+msgid "Tuesday"
+msgstr ""
+
+#: report_labels.py
+msgid "Wednesday"
+msgstr ""
+
+#: report_labels.py
+msgid "Thursday"
+msgstr ""
+
+#: report_labels.py
+msgid "Friday"
+msgstr ""
+
+#: report_labels.py
+msgid "Saturday"
+msgstr ""
+
+#: report_labels.py
+msgid "Sunday"
+msgstr ""
+
+#: report_labels.py
+msgid "length"
+msgstr ""
+
+#: report_labels.py
+msgid "prefix"
+msgstr ""
+
+#: report_labels.py
+msgid "negligible"
+msgstr ""
+
+#: report_labels.py
+msgid "weak"
+msgstr ""
+
+#: report_labels.py
+msgid "moderate"
+msgstr ""
+
+#: report_labels.py
+msgid "1-1 equivalence"
+msgstr ""
+
+#: report_labels.py
+msgid "Near-functional"
+msgstr ""
+
+#: report_labels.py
+msgid "Association"
+msgstr ""
+
+#: report_labels.py
+msgid "Primary"
+msgstr ""
+
+#: report_labels.py
+msgid "Secondary"
+msgstr ""
+
+#: report_labels.py
+msgid "Redundant feature"
+msgstr ""
+
+#: report_labels.py
+msgid "Mirror direction"
+msgstr ""
+
+#: report_labels.py
+msgid "Equivalent column"
+msgstr ""
+
+#: report_labels.py
+msgid "Transitive via intermediate"
+msgstr ""
+
+#: report_labels.py
+msgid "Low lift (< 2 pp)"
+msgstr ""
+
+#: report_labels.py
+msgid "Unstable (no rule)"
+msgstr ""
+
+#: report_labels.py
+msgid "Undefined score"
+msgstr ""
+
+#: report_labels.py
+msgid "Negligible"
+msgstr ""
+
+#: report_labels.py
+msgid "Weak"
+msgstr ""
+
+#: report_labels.py
+msgid "Moderate"
+msgstr ""
+
+#: report_labels.py
+msgid "Strong"
+msgstr ""
+
+#: report_labels.py
+msgid "Unstable"
+msgstr ""
+
+#: report_labels.py
+msgid "the sampled rows of the interior"
+msgstr ""
+
+#: report_labels.py
+msgid "every row"
+msgstr ""
+
+#: report_labels.py
+msgid "Holds"
+msgstr ""
+
+#: report_labels.py
+msgid "Violated"
+msgstr ""
+
+#: report_labels.py
+msgid "No matching rows"
+msgstr ""
+
+#: report_labels.py
+msgid "Unknown category"
+msgstr ""
+
+#: report_labels.py
+msgid "Unknown class"
+msgstr ""
+
+#: report_labels.py
+msgid "too few rows are classified in both columns"
+msgstr ""
+
+#: report_labels.py
+msgid "only one category has rows"
+msgstr ""
+
+#: report_labels.py
+msgid "only one class has rows"
+msgstr ""
+
+#: report_labels.py
+msgid "all the numbers are equal"
+msgstr ""
+
+#: report_labels.py
+msgid "fewer than 3 numbers"
+msgstr ""
+
+#: report_labels.py
+msgid "a number is beyond float64"
+msgstr ""
+
+#: report_labels.py
+msgid "too few rows have a category and a number"
+msgstr ""
+
+#: report_labels.py
+msgid "the number does not vary"
+msgstr ""
+
+#: report_labels.py
+msgid "too few rows have a number in both columns"
+msgstr ""
+
+#: report_labels.py
+msgid "the first column does not vary over the common rows"
+msgstr ""
+
+#: report_labels.py
+msgid "the second column does not vary over the common rows"
+msgstr ""
+
+#: report_labels.py
+msgid "The second pass computed analyses."
+msgstr ""
+
+#: report_labels.py
+msgid "The stored results of an earlier second pass were enough."
+msgstr ""
+
+#: report_labels.py
+msgid "The planner found nothing worth adding."
+msgstr ""
+
+#: report_labels.py
+msgid "The second pass is turned off (deep.mode is off)."
+msgstr ""
+
+#: report_labels.py
+msgid "Some analyses could not be computed because the source was not read."
+msgstr ""
+
+#: report_labels.py
+msgid "The second pass failed, so the report goes without it."
+msgstr ""
+
+#: report_labels.py
+msgid "Automatic: the planner chose what is useful and cheap."
+msgstr ""
+
+#: report_labels.py
+msgid "Forced: every applicable analysis the budget holds."
+msgstr ""
+
+#: report_labels.py
+msgid "Off."
+msgstr ""
+
+#: report_labels.py
+msgid "this report was built from a scan document, which reads no source"
+msgstr ""
+
+#: report_labels.py
+msgid "the source of the scan document was not found beside it"
+msgstr ""
+
+#: report_labels.py
+msgid "the exact set did not fit in the memory the plan gave it"
+msgstr ""
+
+#: report_labels.py
+msgid "the second pass found other counts than the scan, so it kept no result"
+msgstr ""
+
+#: report_labels.py
+msgid "the analysis failed"
+msgstr ""
+
+#: report_labels.py
+msgid "a value could not be represented"
+msgstr ""
+
+#: report_labels.py
+msgid "no executor in this version"
+msgstr ""
+
+#: report_labels.py
+msgid "Uppercase letters"
+msgstr ""
+
+#: report_labels.py
+msgid "Lowercase letters"
+msgstr ""
+
+#: report_labels.py
+msgid "Titlecase letters"
+msgstr ""
+
+#: report_labels.py
+msgid "Modifier letters"
+msgstr ""
+
+#: report_labels.py
+msgid "Other letters"
+msgstr ""
+
+#: report_labels.py
+msgid "Nonspacing marks"
+msgstr ""
+
+#: report_labels.py
+msgid "Spacing marks"
+msgstr ""
+
+#: report_labels.py
+msgid "Enclosing marks"
+msgstr ""
+
+#: report_labels.py
+msgid "Decimal digits"
+msgstr ""
+
+#: report_labels.py
+msgid "Letter numbers"
+msgstr ""
+
+#: report_labels.py
+msgid "Other numbers"
+msgstr ""
+
+#: report_labels.py
+msgid "Connector punctuation"
+msgstr ""
+
+#: report_labels.py
+msgid "Dashes"
+msgstr ""
+
+#: report_labels.py
+msgid "Opening brackets"
+msgstr ""
+
+#: report_labels.py
+msgid "Closing brackets"
+msgstr ""
+
+#: report_labels.py
+msgid "Opening quotes"
+msgstr ""
+
+#: report_labels.py
+msgid "Closing quotes"
+msgstr ""
+
+#: report_labels.py
+msgid "Other punctuation"
+msgstr ""
+
+#: report_labels.py
+msgid "Math symbols"
+msgstr ""
+
+#: report_labels.py
+msgid "Currency symbols"
+msgstr ""
+
+#: report_labels.py
+msgid "Modifier symbols"
+msgstr ""
+
+#: report_labels.py
+msgid "Other symbols"
+msgstr ""
+
+#: report_labels.py
+msgid "Spaces"
+msgstr ""
+
+#: report_labels.py
+msgid "Line separators"
+msgstr ""
+
+#: report_labels.py
+msgid "Paragraph separators"
+msgstr ""
+
+#: report_labels.py
+msgid "Control characters"
+msgstr ""
+
+#: report_labels.py
+msgid "Format characters"
+msgstr ""
+
+#: report_labels.py
+msgid "Surrogates"
+msgstr ""
+
+#: report_labels.py
+msgid "Private use"
+msgstr ""
+
+#: report_labels.py
+msgid "Unassigned"
+msgstr ""
+
+#: report_labels.py
+msgid "Its values are masked or hidden, so their characters are not listed."
+msgstr ""
+
+#: report_labels.py
+msgid "The scan withheld some of its values, so it cannot map their characters."
+msgstr ""
+
+#: report_labels.py
+msgid "The column has no text value."
+msgstr ""
+
+#: report_labels.py
+msgid "The scan could not map its characters."
+msgstr ""
+
+#: report_labels.py
+msgid "Identifier"
+msgstr ""
+
+#: report_labels.py
+msgid "Categorical"
+msgstr ""
+
+#: report_labels.py
+msgid "Numeric"
+msgstr ""
+
+#: report_labels.py
+msgid "Temporal"
+msgstr ""
+
+#: report_labels.py
+msgid "Contact"
+msgstr ""
+
+#: report_labels.py
+msgid "Geographic"
+msgstr ""
+
+#: report_labels.py
+msgid "Web / Network"
+msgstr ""
+
+#: report_labels.py
+msgid "Text"
+msgstr ""
+
+#: report_labels.py
+msgid "Other"
+msgstr ""
+
+#: report_labels.py report_uniqueness.py
+msgid "ID"
+msgstr ""
+
+#: report_labels.py
+msgid "Unique ID"
+msgstr ""
+
+#: report_labels.py
+msgid "Enum"
+msgstr ""
+
+#: report_labels.py
+msgid "Boolean"
+msgstr ""
+
+#: report_labels.py
+msgid "Constant"
+msgstr ""
+
+#: report_labels.py
+msgid "Integer"
+msgstr ""
+
+#: report_labels.py
+msgid "Number"
+msgstr ""
+
+#: report_labels.py
+msgid "Percentage"
+msgstr ""
+
+#: report_labels.py
+msgid "Quantity"
+msgstr ""
+
+#: report_labels.py
+msgid "Date"
+msgstr ""
+
+#: report_labels.py
+msgid "Datetime"
+msgstr ""
+
+#: report_labels.py
+msgid "Time"
+msgstr ""
+
+#: report_labels.py
+msgid "Email"
+msgstr ""
+
+#: report_labels.py
+msgid "Phone"
+msgstr ""
+
+#: report_labels.py
+msgid "Postal code"
+msgstr ""
+
+#: report_labels.py
+msgid "URL"
+msgstr ""
+
+#: report_labels.py
+msgid "IP address"
+msgstr ""
+
+#: report_labels.py
+msgid "UUID"
+msgstr ""
+
+#: report_labels.py
+msgid "Very short string"
+msgstr ""
+
+#: report_labels.py
+msgid "Short string"
+msgstr ""
+
+#: report_labels.py
+msgid "Medium string"
+msgstr ""
+
+#: report_labels.py
+msgid "Long string"
+msgstr ""
+
+#: report_labels.py
+msgid "Very long string"
+msgstr ""
+
+#: report_labels.py
+msgid "Mixed"
+msgstr ""
+
+#: report_labels.py
+msgid "Empty"
+msgstr ""
+
+#: report_labels.py
+msgid "Unknown"
+msgstr ""
+
+#: report_labels.py
+msgid "Established"
+msgstr ""
+
+#: report_labels.py
+msgid "Candidate"
+msgstr ""
+
+#: report_labels.py
+msgid "Undetermined"
+msgstr ""
+
+#: report_labels.py
+msgid "None detected"
+msgstr ""
+
+#: report_labels.py
+msgid "Not assessed"
+msgstr ""
+
+#: report_labels.py
+msgid "Partially assessed"
+msgstr ""
+
+#: report_labels.py
+msgid "Not applicable"
+msgstr ""
+
+#: report_labels.py
+msgid "Assessment failed"
+msgstr ""
+
+#: report_labels.py
+msgid "The check ran on every eligible value and found nothing"
+msgstr ""
+
+#: report_labels.py
+msgid "The check was turned off or has not run"
+msgstr ""
+
+#: report_labels.py
+msgid "The check covered only part of the eligible values"
+msgstr ""
+
+#: report_labels.py
+msgid "The check has no meaning for this column"
+msgstr ""
+
+#: report_labels.py
+msgid "The check raised a diagnostic, so nothing is known"
+msgstr ""
+
+#: report_labels.py
+msgid "occurrence"
+msgid_plural "occurrences"
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_labels.py report_overview.py
+msgid "distinct value"
+msgid_plural "distinct values"
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_labels.py
+msgid "group"
+msgid_plural "groups"
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_labels.py
+msgid "position"
+msgid_plural "positions"
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_labels.py
+msgid "format"
+msgid_plural "formats"
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_labels.py
+msgid "present value"
+msgid_plural "present values"
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_labels.py
+msgid "text value"
+msgid_plural "text values"
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_labels.py report_preview.py
+msgid "eligible value"
+msgid_plural "eligible values"
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_labels.py
+msgid "invalid date"
+msgid_plural "invalid dates"
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_labels.py
+msgid "invalid value"
+msgid_plural "invalid values"
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_labels.py
+msgid "value outside the type of the column"
+msgid_plural "values outside the type of the column"
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_labels.py
+msgid "ambiguous date"
+msgid_plural "ambiguous dates"
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_labels.py
+msgid "ambiguous number"
+msgid_plural "ambiguous numbers"
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_labels.py
+msgid "spelling-variant group"
+msgid_plural "spelling-variant groups"
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_labels.py
+msgid "distinct value in a minority pattern"
+msgid_plural "distinct values in minority patterns"
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_labels.py
+msgid "minority pattern"
+msgid_plural "minority patterns"
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_labels.py
+msgid "value of a minority length"
+msgid_plural "values of a minority length"
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_labels.py
+msgid "value outside the closest type"
+msgid_plural "values outside the closest type"
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_labels.py
+msgid "repetition beyond the first"
+msgid_plural "repetitions beyond the first"
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_labels.py
+msgid "repeated identifier"
+msgid_plural "repeated identifiers"
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_labels.py
+msgid "value with surrounding whitespace"
+msgid_plural "values with surrounding whitespace"
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_labels.py
+msgid "value with repeated whitespace"
+msgid_plural "values with repeated whitespace"
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_labels.py
+msgid "empty position"
+msgid_plural "empty positions"
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_labels.py
+msgid "position with the one value"
+msgid_plural "positions with the one value"
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_labels.py
+msgid "Whole numbers"
+msgstr ""
+
+#: report_labels.py
+msgid "Amounts with a currency marker"
+msgstr ""
+
+#: report_labels.py
+msgid "Dates"
+msgstr ""
+
+#: report_labels.py
+msgid "Date-times"
+msgstr ""
+
+#: report_labels.py
+msgid "Times"
+msgstr ""
+
+#: report_labels.py
+msgid "Date-times without a time zone"
+msgstr ""
+
+#: report_labels.py
+msgid "Date-times with a time zone"
+msgstr ""
+
+#: report_labels.py
+msgid "Email-shaped values"
+msgstr ""
+
+#: report_labels.py
+msgid "Phone-shaped values"
+msgstr ""
+
+#: report_labels.py
+msgid "Postal-code-shaped values"
+msgstr ""
+
+#: report_labels.py
+msgid "URL-shaped values"
+msgstr ""
+
+#: report_labels.py
+msgid "IP-address-shaped values"
+msgstr ""
+
+#: report_labels.py
+msgid "UUID-shaped values"
+msgstr ""
+
+#: report_labels.py
+msgid "numeric"
+msgstr ""
+
+#: report_labels.py
+msgid "boolean"
+msgstr ""
+
+#: report_labels.py
+msgid "date"
+msgstr ""
+
+#: report_labels.py
+msgid "Shortest value, in characters"
+msgstr ""
+
+#: report_labels.py
+msgid "Longest value, in characters"
+msgstr ""
+
+#: report_labels.py
+msgid "Mean length, in characters"
+msgstr ""
+
+#: report_labels.py
+msgid "Fixed length, in characters"
+msgstr ""
+
+#: report_labels.py
+msgid "Share recognized by the detector"
+msgstr ""
+
+#: report_labels.py
+msgid "Day and month order"
+msgstr ""
+
+#: report_labels.py
+msgid ""
+"The values are masked by the exposure setting of the column; equal masks are merged and are not "
+"distinct original values."
+msgstr ""
+
+#: report_labels.py
+msgid "No value is listed."
+msgstr ""
+
+#: report_labels.py
+msgid "A sample of the values; the list is not exhaustive."
+msgstr ""
+
+#: report_labels.py report_preview.py
+msgid "Detected"
+msgstr ""
+
+#: report_labels.py
+msgid "The checks found something"
+msgstr ""
+
+#: report_labels.py
+#, python-brace-format
+msgid "{count} check partially assessed"
+msgid_plural "{count} checks partially assessed"
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_labels.py
+#, python-brace-format
+msgid "{count} check not assessed"
+msgid_plural "{count} checks not assessed"
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_labels.py
+#, python-brace-format
+msgid "{count} check failed"
+msgid_plural "{count} checks failed"
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_labels.py
+msgid "Ambiguous dates"
+msgstr ""
+
+#: report_labels.py
+msgid "Formats that fit the same values"
+msgstr ""
+
+#: report_labels.py
+msgid "Other values, by day-month order"
+msgstr ""
+
+#: report_labels.py
+msgid "Formats read without doubt"
+msgstr ""
+
+#: report_labels.py
+msgid "Day first (DD/MM)"
+msgstr ""
+
+#: report_labels.py
+msgid "Month first (MM/DD)"
+msgstr ""
+
+#: report_labels.py
+msgid "No order was chosen: these values stay ambiguous."
+msgstr ""
+
+#: report_labels.py
+msgid "Minority patterns"
+msgstr ""
+
+#: report_labels.py
+msgid "Dominant pattern"
+msgstr ""
+
+#: report_labels.py
+msgid "Patterns that few distinct values share"
+msgstr ""
+
+#: report_labels.py
+msgid "The patterns were inferred on a sample of the distinct values."
+msgstr ""
+
+#: report_labels.py
+msgid "Examples are values of a sample, not every value of a pattern."
+msgstr ""
+
+#: report_labels.py
+msgid "The scan kept no example of these patterns."
+msgstr ""
+
+#: report_labels.py
+msgid "Minority lengths"
+msgstr ""
+
+#: report_labels.py
+msgid "Dominant length"
+msgstr ""
+
+#: report_labels.py
+msgid "Lengths that few texts have"
+msgstr ""
+
+#: report_labels.py
+msgid "character"
+msgid_plural "characters"
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_labels.py
+msgid "Lengths count the characters of the text after normalization."
+msgstr ""
+
+#: report_labels.py
+msgid "The scan kept no text of these lengths."
+msgstr ""
+
+#: report_labels.py
+msgid "The scan kept every distinct text of these cases."
+msgstr ""
+
+#: report_labels.py
+msgid "Examples are texts of these cases chosen by the scan; there may be others."
+msgstr ""
+
+#: report_labels.py
+msgid "Masked values: equal masks are merged."
+msgstr ""
+
+#: report_labels.py
+msgid "Values hidden by the exposure setting of the column."
+msgstr ""
+
+#: report_labels.py
+msgid "Surrounding whitespace"
+msgstr ""
+
+#: report_labels.py
+msgid "Repeated whitespace"
+msgstr ""
+
+#: report_labels.py
+msgid "Whitespace before the text"
+msgstr ""
+
+#: report_labels.py
+msgid "Whitespace after the text"
+msgstr ""
+
+#: report_labels.py
+msgid "Whitespace repeated inside the text"
+msgstr ""
+
+#: report_labels.py
+msgid "Marks show the whitespace: · a space, → a tab, ↵ a line break."
+msgstr ""
+
+#: report_labels.py
+msgid "The scan kept no text of these cases."
+msgstr ""
+
+#: report_labels.py
+msgid "Mixed types"
+msgstr ""
+
+#: report_labels.py
+msgid "Values by technical type"
+msgstr ""
+
+#: report_labels.py
+msgid "Closest type"
+msgstr ""
+
+#: report_labels.py
+msgid "Integers"
+msgstr ""
+
+#: report_labels.py
+msgid "Booleans"
+msgstr ""
+
+#: report_labels.py
+msgid "Each value is read as the types it can be; a value of another type may be legitimate."
+msgstr ""
+
+#: report_labels.py
+#, python-brace-format
+msgid "{count} value is outside the closest type."
+msgid_plural "{count} values are outside the closest type."
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_labels.py
+msgid "more"
+msgstr ""
+
+#: report_labels.py
+msgid "masked"
+msgstr ""
+
+#: report_labels.py
+msgid "hidden"
+msgstr ""
+
+#: report_labels.py
+msgid "Masked values"
+msgstr ""
+
+#: report_labels.py
+msgid "Hidden values"
+msgstr ""
+
+#: report_labels.py
+msgid ""
+"Values the date detector reads as a date and rejects: an impossible day or month, an impossible "
+"time or offset, mixed separators or a component of the wrong width."
+msgstr ""
+
+#: report_labels.py
+msgid "Values that do not have the shape or the syntax of the type of the column."
+msgstr ""
+
+#: report_labels.py
+msgid ""
+"Values that are not numbers in a column whose type is a number: a word, a symbol or a currency "
+"code."
+msgstr ""
+
+#: report_labels.py
+msgid "Dates that two configured day and month orders both read as valid."
+msgstr ""
+
+#: report_labels.py
+msgid "Numbers whose separators allow more than one reading, such as 1,234."
+msgstr ""
+
+#: report_labels.py
+msgid "Groups of values that differ only by case, accents or spacing."
+msgstr ""
+
+#: report_labels.py
+msgid "Distinct values written in a pattern that few values share."
+msgstr ""
+
+#: report_labels.py
+msgid "Values whose length differs from the one that nearly all the values share."
+msgstr ""
+
+#: report_labels.py
+msgid "Values that do not have the closest technical type of the column."
+msgstr ""
+
+#: report_labels.py
+msgid "Occurrences of an identifier beyond the first one: the values present minus the distinct values."
+msgstr ""
+
+#: report_labels.py
+msgid "Values with whitespace before or after the text."
+msgstr ""
+
+#: report_labels.py
+msgid "Values with whitespace repeated inside the text."
+msgstr ""
+
+#: report_labels.py
+msgid ""
+"The Scan counts the invalid values without splitting them by reason. A date that passes can still"
+" be wrong."
+msgstr ""
+
+#: report_labels.py
+msgid "Checks the syntax of the type only. A value of valid syntax can still be wrong."
+msgstr ""
+
+#: report_labels.py
+msgid "Says which values are not numbers, not what they should have been."
+msgstr ""
+
+#: report_labels.py
+msgid "An ambiguous date is not wrong. Tabalyst does not guess the order."
+msgstr ""
+
+#: report_labels.py
+msgid "An ambiguous number is not wrong. Tabalyst does not guess."
+msgstr ""
+
+#: report_labels.py
+msgid ""
+"Variants are groups of spellings of one text; they do not prove that the spellings mean the same "
+"thing."
+msgstr ""
+
+#: report_labels.py
+msgid "A rare pattern is a deviation to inspect, not a constraint."
+msgstr ""
+
+#: report_labels.py
+msgid "A minority length may be legitimate."
+msgstr ""
+
+#: report_labels.py
+msgid "A value of another type may be legitimate."
+msgstr ""
+
+#: report_labels.py
+msgid ""
+"Counts repetitions beyond the first, not the duplicated occurrences nor the number of identifiers"
+" that repeat."
+msgstr ""
+
+#: report_labels.py
+msgid "Whitespace is often invisible and says nothing about what the value means."
+msgstr ""
+
+#: report_labels.py
+msgid "Counted as an Issue, not as an Error: the type of the column is not established."
+msgstr ""
+
+#: report_labels.py
+msgid "Exact"
+msgstr ""
+
+#: report_labels.py
+msgid "every value the Scan read was counted"
+msgstr ""
+
+#: report_labels.py
+msgid "At least"
+msgstr ""
+
+#: report_labels.py
+msgid "a limit or a partial check stopped the count"
+msgstr ""
+
+#: report_labels.py
+msgid "Sample"
+msgstr ""
+
+#: report_labels.py
+msgid "counted on a sample of the values"
+msgstr ""
+
+#: report_labels.py
+msgid "Estimate"
+msgstr ""
+
+#: report_labels.py
+msgid "the figure is an estimate"
+msgstr ""
+
+#: report_labels.py
+msgid "Unavailable"
+msgstr ""
+
+#: report_labels.py
+msgid "no figure can be told"
+msgstr ""
+
+#: report_labels.py
+msgid "Masked by the exposure setting of the column; equal masks are merged."
+msgstr ""
+
+#: report_labels.py
+msgid "Withheld by the exposure setting of the column."
+msgstr ""
+
+#: report_labels.py
+msgid "Checks that did not look everywhere"
+msgstr ""
+
+#: report_labels.py
+msgid "no check is registered for this finding"
+msgstr ""
+
+#: report_labels.py
+msgid "the check or the detector behind it is turned off"
+msgstr ""
+
+#: report_labels.py
+msgid "the detector was not run on this column"
+msgstr ""
+
+#: report_labels.py
+msgid "the column is not a date or a time"
+msgstr ""
+
+#: report_labels.py
+msgid "the column has no type whose syntax can be checked"
+msgstr ""
+
+#: report_labels.py
+msgid "the column is not a whole number or a number"
+msgstr ""
+
+#: report_labels.py
+msgid "the column is not an identifier"
+msgstr ""
+
+#: report_labels.py
+msgid "the count of distinct values is not exact"
+msgstr ""
+
+#: report_labels.py
+msgid "the scan has no observations"
+msgstr ""
+
+#: report_labels.py
+msgid "the list of observations was cut"
+msgstr ""
+
+#: report_labels.py
+msgid "the observation is not in the list"
+msgstr ""
+
+#: report_labels.py
+msgid "the patterns were not inferred"
+msgstr ""
+
+#: report_labels.py
+msgid "the patterns were inferred on a sample"
+msgstr ""
+
+#: report_labels.py
+msgid "there are too few values"
+msgstr ""
+
+#: report_labels.py
+msgid "no length is shared by nearly all the values"
+msgstr ""
+
+#: report_labels.py
+msgid "the column has no value"
+msgstr ""
+
+#: report_labels.py
+msgid "the column has no text"
+msgstr ""
+
+#: report_labels.py
+msgid "the analytic step behind it is turned off"
+msgstr ""
+
+#: report_labels.py
+msgid "Dates that do not exist, such as 30 February or 25:00."
+msgstr ""
+
+#: report_labels.py
+msgid ""
+"Values that break the shape or the syntax of the type of the column (email, phone, postal "
+"code...)."
+msgstr ""
+
+#: report_labels.py
+msgid "Values that are not numbers in a column of numbers."
+msgstr ""
+
+#: report_labels.py
+msgid "Dates that fit two day-month orders, such as 03/04/2024. Tabalyst does not guess the order."
+msgstr ""
+
+#: report_labels.py
+msgid "Values whose length differs from the one nearly all values share."
+msgstr ""
+
+#: report_labels.py
+msgid "Values outside the closest technical type of a mixed column."
+msgstr ""
+
+#: report_labels.py
+msgid "Repetitions of an identifier beyond its first occurrence."
+msgstr ""
+
+#: report_labels.py
+msgid "Invalid dates"
+msgstr ""
+
+#: report_labels.py
+msgid "Dates that do not exist in the calendar"
+msgstr ""
+
+#: report_labels.py
+msgid "Invalid values"
+msgstr ""
+
+#: report_labels.py
+msgid "Values failing a validation check"
+msgstr ""
+
+#: report_labels.py
+msgid "Type mismatches"
+msgstr ""
+
+#: report_labels.py
+msgid "Values outside the inferred column type"
+msgstr ""
+
+#: report_labels.py
+msgid "Values matching multiple date orders"
+msgstr ""
+
+#: report_labels.py
+msgid "Ambiguous numbers"
+msgstr ""
+
+#: report_labels.py
+msgid "Values that read in more than one way"
+msgstr ""
+
+#: report_labels.py
+msgid "Groups of different spellings"
+msgstr ""
+
+#: report_labels.py
+msgid "Distinct values in less-common patterns"
+msgstr ""
+
+#: report_labels.py
+msgid "Values with less-common lengths"
+msgstr ""
+
+#: report_labels.py
+msgid "Values outside the closest type"
+msgstr ""
+
+#: report_labels.py
+msgid "Repetitions beyond the first occurrence"
+msgstr ""
+
+#: report_labels.py
+msgid "ID repetitions"
+msgstr ""
+
+#: report_labels.py
+msgid "Values with leading or trailing whitespace"
+msgstr ""
+
+#: report_labels.py
+msgid "Values with repeated whitespace"
+msgstr ""
+
+#: report_labels.py
+msgid "Error"
+msgstr ""
+
+#: report_labels.py
+msgid "Issue"
+msgstr ""
+
+#: report_labels.py
+msgid "Info"
+msgstr ""
+
+#: report_labels.py
+msgid "leading whitespace character"
+msgid_plural "leading whitespace characters"
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_labels.py
+msgid "trailing whitespace character"
+msgid_plural "trailing whitespace characters"
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_labels.py
+msgid "whitespace repeated inside the text"
+msgstr ""
+
+#: report_labels.py
+msgid "Year, month, day"
+msgstr ""
+
+#: report_labels.py
+msgid "Day, month, year"
+msgstr ""
+
+#: report_labels.py
+msgid "Month, day, year"
+msgstr ""
+
+#: report_labels.py
+msgid "The Scan keeps no value for this finding."
+msgstr ""
+
+#: report_labels.py
+msgid "The range and the shape of the values, from the Scan and from the second pass."
+msgstr ""
+
+#: report_labels.py
+msgid ""
+"How the dates are written and spread over time. An ambiguous date is not wrong; Tabalyst does not"
+" guess its order."
+msgstr ""
+
+#: report_labels.py
+msgid "Lengths and characters of the values, from the Scan and from the second pass."
+msgstr ""
+
+#: report_labels.py
+msgid "Distribution"
+msgstr ""
+
+#: report_labels.py
+msgid "What the second pass found in the values of this column."
+msgstr ""
+
+#: report_labels.py
+#, python-brace-format
+msgid ""
+"{shown} of the {stored} distinct values the Scan stored (a diverse sample out of {total}). Each "
+"count is the exact frequency of that value in the column."
+msgstr ""
+
+#: report_labels.py
+#, python-brace-format
+msgid ""
+"{shown} of the {stored} distinct values the Scan stored (a diverse sample out of a limited number"
+" of). Each count is the exact frequency of that value in the column."
+msgstr ""
+
+#: report_labels.py
+#, python-brace-format
+msgid ""
+"{shown} of the {stored} distinct values the Scan stored (a random sample out of {total}). Each "
+"count is the exact frequency of that value in the column."
+msgstr ""
+
+#: report_labels.py
+#, python-brace-format
+msgid ""
+"{shown} of the {stored} distinct values the Scan stored (a random sample out of a limited number "
+"of). Each count is the exact frequency of that value in the column."
+msgstr ""
+
+#: report_labels.py
+msgid "Every distinct value of the column, most frequent first, each with its exact count."
+msgstr ""
+
+#: report_labels.py
+#, python-brace-format
+msgid ""
+"{shown} of the {stored} distinct values the Scan stored (a {kind} out of {total}). Each count is "
+"the exact frequency of that value in the column."
+msgstr ""
+
+#: report_labels.py
+msgid "a limited number of"
+msgstr ""
+
+#: report_labels.py
+msgid "Unique after row deduplication"
+msgstr ""
+
+#: report_labels.py
+msgid "Uniqueness not fully assessed"
+msgstr ""
+
+#: report_labels.py
+msgid "Missing IDs"
+msgstr ""
+
+#: report_labels.py
+msgid "Complete"
+msgstr ""
+
+#: report_labels.py
+msgid "Limited"
+msgstr ""
+
+#: report_labels.py
+msgid "Contradictory"
+msgstr ""
+
+#: report_labels.py
+msgid "Some records have no ID, so the repetitions among distinct rows cannot be counted."
+msgstr ""
+
+#: report_labels.py
+msgid "Records without an ID remain among the distinct rows, so no ID is strictly unique."
+msgstr ""
+
+#: report_labels.py
+msgid "The dataset has fewer than two records."
+msgstr ""
+
+#: report_labels.py
+msgid "Fewer than two distinct rows: a conclusion needs at least two."
+msgstr ""
+
+#: report_labels.py
+msgid "The Scan did not cover every record, so the figures are not a conclusion."
+msgstr ""
+
+#: report_labels.py
+msgid "The distinct IDs are only estimated or limited."
+msgstr ""
+
+#: report_labels.py
+msgid "The exact distinct count is of the original values, and a normalization changed some of them."
+msgstr ""
+
+#: report_labels.py
+msgid "The number of distinct IDs was not computed."
+msgstr ""
+
+#: report_labels.py
+msgid "The duplicate rows were counted only up to a limit, and no complete Dedup report proves the rest."
+msgstr ""
+
+#: report_labels.py
+msgid "Duplicate row comparison is disabled, and no complete Dedup report proves the copies."
+msgstr ""
+
+#: report_labels.py
+msgid "The measures contradict each other; no figure is drawn from them."
+msgstr ""
+
+#: report_labels.py
+msgid "Two exact sources disagree; no figure is drawn from them."
+msgstr ""
+
+#: report_labels.py
+msgid "The rule could not run on this column."
+msgstr ""
+
+#: report_labels.py
+msgid "the Scan's comparison of whole records"
+msgstr ""
+
+#: report_labels.py
+msgid "a Dedup report"
+msgstr ""
+
+#: report_labels.py
+msgid "the second pass, which counted the copies with the engine of Dedup"
+msgstr ""
+
+#: report_labels.py
+msgid "the second pass, which counted the copies of the rows without an ID"
+msgstr ""
+
+#: report_labels.py
+msgid "the Scan"
+msgstr ""
+
+#: report_labels.py
+msgid "the second pass"
+msgstr ""
+
+#: report_labels.py
+msgid "the second pass, which counted the values after NFC, trim and whitespace"
+msgstr ""
+
+#: report_labels.py
+msgid "found beside the source"
+msgstr ""
+
+#: report_labels.py
+msgid "given with --dedup-report"
+msgstr ""
+
+#: report_labels.py
+msgid "not readable as a Dedup report of a supported format"
+msgstr ""
+
+#: report_labels.py
+msgid "the Dedup run is not complete"
+msgstr ""
+
+#: report_labels.py
+msgid "it describes another file (different SHA-256)"
+msgstr ""
+
+#: report_labels.py
+msgid "the source is not a single CSV dataset"
+msgstr ""
+
+#: report_labels.py
+msgid "its delimiter or encoding differs from the Scan's"
+msgstr ""
+
+#: report_labels.py
+msgid "its row identity is not supported"
+msgstr ""
+
+#: report_labels.py
+msgid "its record total differs from the dataset's"
+msgstr ""
+
+#: report_labels.py
+msgid "its own counts do not add up"
+msgstr ""
+
+#: report_labels.py
+msgid "Near-unique"
+msgstr ""
+
+#: report_labels.py
+msgid "Not near-unique"
+msgstr ""
+
+#: report_labels.py
+msgid "Too few distinct records to tell"
+msgstr ""
+
+#: report_labels.py
+#, python-brace-format
+msgid "one in {divisor} of the distinct records"
+msgstr ""
+
+#: report_labels.py
+msgid "the square root of the distinct records"
+msgstr ""
+
+#: report_labels.py
+#, python-brace-format
+msgid "the cap of {cap}"
+msgstr ""
+
+#: report_labels.py
+#, python-brace-format
+msgid "fewer than {minimum}, too few to tell whether they are few."
+msgstr ""
+
+#: report_labels.py
+msgid ""
+"This is a statistical reading, not a guarantee: the repetitions stay listed and the column is not"
+" a unique ID."
+msgstr ""
+
+#: report_labels.py
+msgid "whole decoded CSV rows"
+msgstr ""
+
+#: report_labels.py
+msgid "whole records (path, native type and raw value)"
+msgstr ""
+
+#: report_labels.py
+msgid "limited"
+msgstr ""
+
+#: report_labels.py
+msgid "Records with missing values"
+msgstr ""
+
+#: report_labels.py
+msgid "Non-dominant structure share"
+msgstr ""
+
+#: report_labels.py
+msgid "Variance explained (ε²)"
+msgstr ""
+
+#: report_labels.py
+msgid "Variance explained (η²)"
+msgstr ""
+
+#: report_labels.py
+msgid "Association undefined"
+msgstr ""
+
+#: report_labels.py
+msgid "Drift association (Cramér's V)"
+msgstr ""
+
+#: report_labels.py
+msgid "Tukey outliers (1.5× IQR)"
+msgstr ""
+
+#: report_labels.py
+msgid "Largest residual share"
+msgstr ""
+
+#: report_labels.py
+msgid "Redundant value share"
+msgstr ""
+
+#: report_labels.py
+msgid "Ambiguous / unparsed share"
+msgstr ""
+
+#: report_labels.py
+msgid "Invalid / ambiguous dates"
+msgstr ""
+
+#: report_labels.py
+msgid "Multiline / digit share"
+msgstr ""
+
+#: report_labels.py
+msgid "Non-dominant mask share"
+msgstr ""
+
+#: report_labels.py
+msgid "Array length / empty variation"
+msgstr ""
+
+#: report_labels.py
+#, python-brace-format
+msgid "{secondary} groups · {count} rows"
+msgstr ""
+
+#: report_labels.py
+#, python-brace-format
+msgid "{secondary} missing of {count}"
+msgstr ""
+
+#: report_labels.py
+#, python-brace-format
+msgid "{count} records"
+msgstr ""
+
+#: report_labels.py
+#, python-brace-format
+msgid "{secondary} variants · {count} objects"
+msgstr ""
+
+#: report_labels.py
+#, python-brace-format
+msgid "{secondary} forms · {count} values"
+msgstr ""
+
+#: report_labels.py
+#, python-brace-format
+msgid "{secondary} empty of {count}"
+msgstr ""
+
+#: report_labels.py
+#, python-brace-format
+msgid "{secondary} of {count}"
+msgstr ""
+
+#: report_labels.py
+msgid "Record identifier"
+msgstr ""
+
+#: report_labels.py
+msgid "Time span"
+msgstr ""
+
+#: report_labels.py
+msgid "Dominant values"
+msgstr ""
+
+#: report_labels.py
+msgid "Equivalent columns"
+msgstr ""
+
+#: report_labels.py
+msgid "Determined by another column"
+msgstr ""
+
+#: report_labels.py
+msgid "Main measure"
+msgstr ""
+
+#: report_labels.py
+msgid "Measure"
+msgstr ""
+
+#: report_labels.py
+msgid "Complete columns"
+msgstr ""
+
+#: report_labels.py
+msgid "Constant columns"
+msgstr ""
+
+#: report_labels.py
+msgid "Empty columns"
+msgstr ""
+
+#: report_labels.py
+msgid "est."
+msgstr ""
+
+#: report_labels.py
+msgid "Estimated: a figure of this card is not counted one value at a time"
+msgstr ""
+
+#: report_labels.py
+#, python-brace-format
+msgid "{column} identifies each record."
+msgstr ""
+
+#: report_labels.py
+#, python-brace-format
+msgid "{column} identifies each record once exact duplicate records are set aside."
+msgstr ""
+
+#: report_labels.py
+#, python-brace-format
+msgid "{column} identifies each record among the records that have one."
+msgstr ""
+
+#: report_labels.py
+#, python-brace-format
+msgid "{column} determines {target} in each of the {count} records examined."
+msgstr ""
+
+#: report_labels.py
+#, python-brace-format
+msgid "{column} determines the pattern of {target} in each of the {count} records examined."
+msgstr ""
+
+#: report_labels.py
+#, python-brace-format
+msgid "{column} determines the length of {target} in each of the {count} records examined."
+msgstr ""
+
+#: report_labels.py
+#, python-brace-format
+msgid "{column} determines the prefix of {target} in each of the {count} records examined."
+msgstr ""
+
+#: report_labels.py
+#, python-brace-format
+msgid "{count} more"
+msgstr ""
+
+#: report_labels.py
+#, python-brace-format
+msgid "{column} runs from {minimum} to {maximum}, spanning {count} full year."
+msgid_plural "{column} runs from {minimum} to {maximum}, spanning {count} full years."
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_labels.py
+#, python-brace-format
+msgid "{column} runs from {minimum} to {maximum}, spanning {count} day."
+msgid_plural "{column} runs from {minimum} to {maximum}, spanning {count} days."
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_labels.py
+#, python-brace-format
+msgid "{column} runs from {minimum} to {maximum}."
+msgstr ""
+
+#: report_labels.py
+#, python-brace-format
+msgid "{values} make up {share} of the values of {column}."
+msgstr ""
+
+#: report_labels.py
+#, python-brace-format
+msgid "{columns} hold the same information: each of their {count} values matches one value of the other."
+msgstr ""
+
+#: report_labels.py
+#, python-brace-format
+msgid "{column} determines the {feature} of {target} in each of the {count} records examined."
+msgstr ""
+
+#: report_labels.py
+#, python-brace-format
+msgid "{column} ranges from {minimum} to {maximum}, with a median of {median}."
+msgstr ""
+
+#: report_labels.py
+#, python-brace-format
+msgid "{count} of {columns} have a value in every record."
+msgstr ""
+
+#: report_labels.py
+#, python-brace-format
+msgid "{count} of the columns have a value in every record."
+msgstr ""
+
+#: report_labels.py
+#, python-brace-format
+msgid "{columns} holds a single value."
+msgid_plural "{columns} each hold a single value."
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_labels.py
+#, python-brace-format
+msgid "{columns} has no value."
+msgid_plural "{columns} have no value."
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_overview.py report_preview.py
+#, python-brace-format
+msgid "at least {count}"
+msgstr ""
+
+#: report_overview.py
+#, python-brace-format
+msgid "At least {phrase}"
+msgstr ""
+
+#: report_overview.py
+msgid "recurring format"
+msgid_plural "recurring formats"
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_overview.py
+msgid "recognized format"
+msgid_plural "recognized formats"
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_overview.py
+#, python-brace-format
+msgid "All {present} present values are distinct"
+msgstr ""
+
+#: report_overview.py
+#, python-brace-format
+msgid "{text} in the records the scan accepted"
+msgstr ""
+
+#: report_overview.py
+#, python-brace-format
+msgid "{text}, in {formats}"
+msgstr ""
+
+#: report_overview.py
+msgid "Identifier values; their distinct count was not computed."
+msgstr ""
+
+#: report_overview.py
+#, python-brace-format
+msgid "{text} across {formats}"
+msgstr ""
+
+#: report_overview.py
+msgid "Categories"
+msgstr ""
+
+#: report_overview.py
+#, python-brace-format
+msgid "{text}; the most frequent holds {share} of present values."
+msgstr ""
+
+#: report_overview.py
+msgid "Boolean-like values."
+msgstr ""
+
+#: report_overview.py
+#, python-brace-format
+msgid "Boolean-like values; the more frequent state holds {share} of present values."
+msgstr ""
+
+#: report_overview.py
+msgid "present position"
+msgid_plural "present positions"
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_overview.py
+#, python-brace-format
+msgid "One value on all {present}."
+msgstr ""
+
+#: report_overview.py
+#, python-brace-format
+msgid "{text} ranging from {minimum} to {maximum}"
+msgstr ""
+
+#: report_overview.py
+#, python-brace-format
+msgid "{text}, with a median of {median}"
+msgstr ""
+
+#: report_overview.py
+#, python-brace-format
+msgid "{text}; most often {value}"
+msgstr ""
+
+#: report_overview.py
+#, python-brace-format
+msgid "{text}; often {value}"
+msgstr ""
+
+#: report_overview.py
+#, python-brace-format
+msgid "{kind} range from {minimum} to {maximum}"
+msgstr ""
+
+#: report_overview.py
+#, python-brace-format
+msgid "{noun}; their range was not computed."
+msgstr ""
+
+#: report_overview.py
+#, python-brace-format
+msgid "{text} (ambiguous dates left out of the range)"
+msgstr ""
+
+#: report_overview.py
+#, python-brace-format
+msgid "{text} in {formats}"
+msgstr ""
+
+#: report_overview.py
+msgid "Text; its length class is not determined."
+msgstr ""
+
+#: report_overview.py
+#, python-brace-format
+msgid "{noun}, with a median length of {median} characters"
+msgstr ""
+
+#: report_overview.py
+#, python-brace-format
+msgid "{text} and {distinct}"
+msgstr ""
+
+#: report_overview.py
+msgid "Present values mix several representations."
+msgstr ""
+
+#: report_overview.py
+#, python-brace-format
+msgid "Present values combine {kinds} representations."
+msgstr ""
+
+#: report_overview.py
+msgid "No present values in the analyzed scope."
+msgstr ""
+
+#: report_overview.py
+msgid "Values fit more than one type; none is established."
+msgstr ""
+
+#: report_preview.py
+#, python-brace-format
+msgid "{percent} ({numerator} of {denominator})"
+msgstr ""
+
+#: report_preview.py
+#, python-brace-format
+msgid "The check covered {tested} of {eligible} eligible values."
+msgstr ""
+
+#: report_preview.py
+#, python-brace-format
+msgid "{tested} tested of {eligible}"
+msgstr ""
+
+#: report_preview.py
+#, python-brace-format
+msgid "every one of the {eligible} was tested"
+msgstr ""
+
+#: report_relations.py
+#, python-brace-format
+msgid "{feature} ({length} chars)"
+msgstr ""
+
+#: report_relations.py
+#, python-brace-format
+msgid "{count} missing {column}"
+msgstr ""
+
+#: report_relations.py
+#, python-brace-format
+msgid "{count} missing both"
+msgstr ""
+
+#: report_relations.py
+#, python-brace-format
+msgid "{count} unclassified"
+msgstr ""
+
+#: report_relations.py
+#, python-brace-format
+msgid "No score: {reason}."
+msgstr ""
+
+#: report_relations.py
+#, python-brace-format
+msgid "Expected counts are below 5 in {share} of cells: the score is unstable."
+msgstr ""
+
+#: report_relations.py
+#, python-brace-format
+msgid "Mirror of {pair}"
+msgstr ""
+
+#: report_relations.py
+#, python-brace-format
+msgid "Equivalent via {pair}"
+msgstr ""
+
+#: report_relations.py
+#, python-brace-format
+msgid "Transitive: {chain}"
+msgstr ""
+
+#: report_relations.py
+#, python-brace-format
+msgid "Shadowed by {feature}"
+msgstr ""
+
+#: report_relations.py
+#, python-brace-format
+msgid "No coefficient: {reason}."
+msgstr ""
+
+#: report_relations.py
+#, python-brace-format
+msgid "{left_out} of {rows} rows lack a number in one column."
+msgstr ""
+
+#: report_relations.py
+msgid "All rows paired."
+msgstr ""
+
+#: report_relations.py
+msgid "the explored rows"
+msgstr ""
+
+#: report_relations.py
+#, python-brace-format
+msgid ""
+"{count} table of a category against a feature was explored on {where} ({rows} rows): {listed} "
+"listed"
+msgid_plural ""
+"{count} tables of a category against a feature were explored on {where} ({rows} rows): {listed} "
+"listed"
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_relations.py
+#, python-brace-format
+msgid "{note}, {reasons}"
+msgstr ""
+
+#: report_relations.py
+#, python-brace-format
+msgid "{note}. A relation not found in a sample may still exist in the file."
+msgstr ""
+
+#: report_relations.py
+#, python-brace-format
+msgid "{count} pair of numeric columns was explored on {where} ({rows} rows): {listed} listed."
+msgid_plural "{count} pairs of numeric columns were explored on {where} ({rows} rows): {listed} listed."
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_sections.py
+#, python-brace-format
+msgid "More distinct characters or emoji than the {limit} the map keeps: it lists none."
+msgstr ""
+
+#: report_sections.py
+msgid "Ends with a capital"
+msgstr ""
+
+#: report_sections.py
+msgid "Ends with a lowercase letter"
+msgstr ""
+
+#: report_sections.py
+msgid "Title case"
+msgstr ""
+
+#: report_table.py
+#, python-brace-format
+msgid "at least {percent} of {population}"
+msgstr ""
+
+#: report_table.py
+#, python-brace-format
+msgid "{percent} of {population}"
+msgstr ""
+
+#: report_table.py
+#, python-brace-format
+msgid "{label}: {finding}"
+msgstr ""
+
+#: report_table.py
+#, python-brace-format
+msgid "{first} or {second}"
+msgstr ""
+
+#: report_table.py
+#, python-brace-format
+msgid "+{count} more pair of formats"
+msgid_plural "+{count} more pairs of formats"
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_table.py
+#, python-brace-format
+msgid "+{count} more format"
+msgid_plural "+{count} more formats"
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_table.py
+#, python-brace-format
+msgid "+{count} more pattern"
+msgid_plural "+{count} more patterns"
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_table.py
+#, python-brace-format
+msgid "{title}: {count} cell"
+msgid_plural "{title}: {count} cells"
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_table.py
+#, python-brace-format
+msgid "+{count} more length"
+msgid_plural "+{count} more lengths"
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_uniqueness.py
+#, python-brace-format
+msgid "Unique across all {count} source records. No missing IDs."
+msgstr ""
+
+#: report_uniqueness.py
+#, python-brace-format
+msgid ""
+"{count} repeated ID occurrence is fully explained by {count} exact duplicate row. No ID conflicts"
+" remain among {distinct} distinct records."
+msgid_plural ""
+"{count} repeated ID occurrences are fully explained by {count} exact duplicate rows. No ID "
+"conflicts remain among {distinct} distinct records."
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_uniqueness.py
+#, python-brace-format
+msgid ""
+"{count} repetition: {explained} explained by exact duplicate rows, {residual} remain between "
+"distinct records."
+msgid_plural ""
+"{count} repetitions: {explained} explained by exact duplicate rows, {residual} remain between "
+"distinct records."
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_uniqueness.py
+msgid ""
+"The measures of this column contradict each other. No conclusion about uniqueness after "
+"deduplication."
+msgstr ""
+
+#: report_uniqueness.py
+msgid ""
+"The exact number of distinct IDs or duplicate rows is unavailable. No conclusion about uniqueness"
+" after deduplication."
+msgstr ""
+
+#: report_uniqueness.py
+msgid "Uniqueness after deduplication cannot be established: some records have no ID."
+msgstr ""
+
+#: report_uniqueness.py
+#, python-brace-format
+msgid "{count} record has no ID."
+msgid_plural "{count} records have no ID."
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_uniqueness.py
+#, python-brace-format
+msgid "Among the {count} record that has one,"
+msgid_plural "Among the {count} records that have one,"
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_uniqueness.py
+#, python-brace-format
+msgid "{count} is an exact copy of a row."
+msgid_plural "{count} are exact copies of rows."
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_uniqueness.py
+#, python-brace-format
+msgid "No ID repeats between the {rows} distinct rows that have one."
+msgstr ""
+
+#: report_uniqueness.py
+#, python-brace-format
+msgid "{count} ID repetition remains between the {rows} distinct rows that have one."
+msgid_plural "{count} ID repetitions remain between the {rows} distinct rows that have one."
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_uniqueness.py
+#, python-brace-format
+msgid "{count} ID repetition remains between distinct records"
+msgid_plural "{count} ID repetitions remain between distinct records"
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_uniqueness.py
+#, python-brace-format
+msgid "{count} repetition among {records} distinct records: {reason}"
+msgid_plural "{count} repetitions among {records} distinct records: {reason}"
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_uniqueness.py
+#, python-brace-format
+msgid ""
+"{count} repetition among {records} distinct records, within the tolerance of {tolerance} (set by "
+"{bound})."
+msgid_plural ""
+"{count} repetitions among {records} distinct records, within the tolerance of {tolerance} (set by"
+" {bound})."
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_uniqueness.py
+#, python-brace-format
+msgid ""
+"{count} repetition among {records} distinct records, above the tolerance of {tolerance} (set by "
+"{bound})."
+msgid_plural ""
+"{count} repetitions among {records} distinct records, above the tolerance of {tolerance} (set by "
+"{bound})."
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_uniqueness.py
+#, python-brace-format
+msgid "Distinct IDs: {accuracy}, from {source}, {domain} values."
+msgstr ""
+
+#: report_uniqueness.py
+#, python-brace-format
+msgid "Duplicate rows: {accuracy}, from {source}, comparing {identity}."
+msgstr ""
+
+#: report_uniqueness.py
+#, python-brace-format
+msgid "Report {name}, {origin}."
+msgstr ""
+
+#: report_uniqueness.py
+#, python-brace-format
+msgid "Copies of rows without an ID: {accuracy}, from {source}, comparing {identity}."
+msgstr ""
+
+#: report_uniqueness.py
+#, python-brace-format
+msgid "A Dedup report was not used: {reason}."
+msgstr ""
+
+#: report_uniqueness.py
+msgid "Source records"
+msgstr ""
+
+#: report_uniqueness.py
+msgid "Distinct IDs"
+msgstr ""
+
+#: report_uniqueness.py
+msgid "Repeated ID occurrences, all rows"
+msgstr ""
+
+#: report_uniqueness.py
+msgid "Explained by exact duplicate rows"
+msgstr ""
+
+#: report_uniqueness.py
+msgid "Copies of rows without an ID"
+msgstr ""
+
+#: report_uniqueness.py
+msgid "Distinct rows"
+msgstr ""
+
+#: report_uniqueness.py
+msgid "Left between distinct records"
+msgstr ""
+
+#: report_uniqueness.py
+#, python-brace-format
+msgid "Exact duplicate rows read from {sources}."
+msgstr ""
+
+#: report_uniqueness.py
+msgid "No exact count of duplicate rows was available."
+msgstr ""
+
+#: report_uniqueness.py
+#, python-brace-format
+msgid "Dedup report {name}, {origin}."
+msgstr ""
+
+#: report_uniqueness.py
+#, python-brace-format
+msgid "Near-unique reading, model version {models}."
+msgstr ""
+
+#: report_uniqueness.py
+msgid "Copies of the rows without an ID counted by the second pass."
+msgstr ""
+
+#: report_uniqueness.py
+msgid "The qualification reads no data and does not run Dedup."
+msgstr ""
+
+#: reporting.py
+msgid "Column overview"
+msgstr ""
+
+#: scanner/diagnostic_texts.py
+#, python-brace-format
+msgid ""
+"More than {max_fields} field paths: later paths are not tracked and their observations are "
+"counted in structure.untracked_observations. Raise limits.max_fields to track them."
+msgstr ""
+
+#: scanner/diagnostic_texts.py
+#, python-brace-format
+msgid ""
+"Content deeper than {max_depth} levels was not analyzed and is counted in "
+"structure.depth_truncated_observations. Raise limits.max_depth to analyze it."
+msgstr ""
+
+#: scanner/diagnostic_texts.py
+#, python-brace-format
+msgid ""
+"More than {max_tracked_values} distinct values were stored for the whole scan: the largest "
+"frequency tables were released and their table-based measures are limited with reason "
+"global_budget. Raise limits.max_tracked_values to keep them."
+msgstr ""
+
+#: scanner/diagnostic_texts.py
+#, python-brace-format
+msgid ""
+"The samples of {count} fields were cut to fit limits.max_sample_memory ({max_sample_memory} "
+"bytes): their sample is smaller than the size asked for and its KMV estimate less precise. Raise "
+"limits.max_sample_memory to keep them."
+msgstr ""
+
+#: scanner/diagnostic_texts.py
+#, python-brace-format
+msgid ""
+"More than {max_tracked_records} distinct records were stored for duplicate detection: later "
+"records were compared with the stored ones only, so duplicate counts are lower bounds with reason"
+" record_budget. Raise limits.max_tracked_records to count them exactly."
+msgstr ""
+
+#: scanner/diagnostic_texts.py
+#, python-brace-format
+msgid "Some measures of {field} are limited: {measures}. The status of each measure gives its reason."
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "the field has no value to analyze"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "exposure keeps the values of this field out of the document"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "its values are long texts, which are sampled and not counted"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "the scan did not compute the measure it starts from"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "the field mixes types, so a typed analysis would be unreliable"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "too many distinct values for a table of frequencies"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "the values are too long to be held in an exact set"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "the scan inferred no pattern for this field"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "a pattern would describe its values poorly, so the scan did not look for one"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "too few distinct values to infer patterns"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "no pattern candidate was found"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "the dates mix kinds (date, datetime, time zones)"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "the values are times of day, without a date"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "a pair needs two numeric columns"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "the field repeats in a record, which a pair cannot align"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "the scan does not hold the exact frequencies of the column"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "the column has a single value"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "too many distinct values for a category"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "the column looks like an identifier, not a category"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "almost every value is distinct, so no value repeats enough to be a category"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "the feature reads text and integer columns"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "a table needs two different columns"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "the scan inferred no pattern for this column"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "the samples of the scan no longer give the patterns of this column"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "the scan has no length histogram for this column"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "the column has a single length"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "the scan lists no value of this column"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "the listed values share a single prefix"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "no such feature"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "the column cannot be a category"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "fewer than half of the values carry a currency marker, a percent sign or a unit"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "a column inside the items of an array has several values in one record"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "the scan left records out, so the number of a record no longer gives its place in the file"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "the dataset has too few records to be cut in ten slices"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "the field misses no value and has too many distinct values to follow by position"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "too many columns miss a value for their pairs or combinations to be counted"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "the scan stopped naming the paths of the dataset, so the keys of an object are not all known"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "the field holds a single object"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "the scan names no key below the object"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "every key is in every object, so there is one set of keys"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "the lengths of the arrays are spread over too wide a range to be counted one by one"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "exposure hides the values of this field, so even their masks are kept out of the document"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid ""
+"the scan was set not to count the copies of rows (records.duplicates), and a second pass does not"
+" override that"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "the scan left records out of the file, which Dedup refuses to count"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "no identifier column of the file lacks a value, so every copy of a row repeats an ID"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid ""
+"no analytical stage (NFC, trim, whitespace) changed a value, so the exact count of the original "
+"values is the analytical count"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid ""
+"no pattern leaves values out and no detector that reads most of the column finds invalid or "
+"unmatched ones"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "every distinct value is already counted in the scan"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "the scan lists every distinct value with its exact count"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "the scan lists every distinct value with its exact count, so its character map is already exact"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "the field has a single value, already in the scan statistics"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "the exact length histogram is already in the scan"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "the distinct values are already counted exactly"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "the scan already counts the values by year"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "every array has the same length, already in the scan"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "the scan already counts the extra copies of rows exactly"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "a valid Dedup report already proves the extra copies of rows"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "asked for explicitly"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "selected because the whole second pass was forced"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "useful and cheap enough to be chosen automatically"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "does not apply to this field"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "automatic selection is off and it was not requested"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "too little expected benefit for an automatic choice"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "its CPU class is above the automatic limit"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "the shared reading exceeds the automatic cell budget"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "enough pairs were already chosen automatically"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "enough tables were already chosen automatically"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "enough numbers by category were already chosen automatically"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "enough numbers by part of a date were already chosen automatically"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "enough date delta pairs were already chosen automatically"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "enough grouped temporal distributions were already chosen automatically"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "another feature of the same two columns says more"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid ""
+"the distinct count of the identifier columns is neither known nor planned, so the count of the "
+"copies could not settle their uniqueness"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid ""
+"the extra copies of rows are neither known exactly nor planned, so the copies of the rows without"
+" an ID could not settle the uniqueness"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "its memory does not fit in the budget with the analyses already selected"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "its memory is above what an automatic choice may take"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "it reads more cells than an automatic choice may"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "its estimated time is above the threshold"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "the scan lists only the most frequent values"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "shows how the numbers are spread"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "gives the exact median, mode and quantiles from one state"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "looks like an identifier, whose spread is not a quantity"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "almost every value is distinct"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "the name looks like an identifier"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "an integer key"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "the length histogram is missing"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "pattern shares come from a sample of the distinct values"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "some values take no candidate pattern"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "shows how the dates are spread"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "shows the asymmetry, the outliers and the decimals of the numbers"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid ""
+"the unambiguous dates of the column read in one order only, so the ambiguous ones are read that "
+"way and counted with the others"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid ""
+"the unambiguous values of the column prove one number convention, so the values written "
+"ambiguously are read that way and counted with the others"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "shows the years, months, weekdays and hours of the dates and what their ambiguity changes"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "shows whether the missing values and the values of the column change along the file"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "shows which columns lack a value in the same records"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "shows the exact combinations of columns the records lack a value in"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "shows how long the arrays of the field are"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid ""
+"counts the distinct values after NFC, trim and whitespace, which the scan stopped counting and "
+"the original values do not give"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid ""
+"counts the distinct values of an identifier after NFC, trim and whitespace, which decides whether"
+" it is unique once copies of rows are set aside"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "counts the extra copies of rows, which explains the repeated values of an identifier"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "counts the extra copies of whole rows exactly, which the scan could only bound"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid ""
+"counts the copies of the rows that have no ID, which tells the repetitions of the other IDs that "
+"copies explain"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "shows which keys the objects have together"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "shows the words, lines and digits of the texts"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid ""
+"shows the most frequent characters, their Unicode families, the case of the ends and the emoji of"
+" every value"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "counts the distinct values that are too long for an exact set, and the texts found more than once"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "counts the masks and classes of the values without listing one"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid ""
+"counts the distinct values of a sensitive column, which exposure keeps out of the document, as "
+"two numbers"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "the scan counts the values with a unit but has no number for them"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "a combination of columns is only searched when it is asked for"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "the values are almost all different, so those found more than once are worth a mention"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "the scan counts values that patterns or detectors leave out but keeps only a few of them"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "follows from the exact counts the scan already lists"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "a common analysis"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "the sample suggests a linear relation between the two columns"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "the sample could not score this pair"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "the sample suggests that the category determines the feature"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "the sample suggests that the category explains the number"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "shows the count, sum and mean of the number by year-month, day of the week and hour of the date"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "shows the distribution of elapsed durations between two date columns"
+msgstr ""
+
+#: scanner/planner/reasons.py
+msgid "shows the distribution of dates over time by category"
+msgstr ""
+

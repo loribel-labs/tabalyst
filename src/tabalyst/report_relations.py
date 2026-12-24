@@ -15,7 +15,7 @@ from collections.abc import Sequence
 
 from pydantic import Field
 
-from tabalyst.i18n import num
+from tabalyst.i18n import gettext, ngettext, num, word
 from tabalyst.models import ColumnProfile
 from tabalyst.relations_models import (
     CategoricalRelation,
@@ -154,10 +154,12 @@ class RelationsPresentation(ResultModel):
 
 def feature_label(feature: RelationFeature, prefix_length: int | None) -> str:
     """Human-readable label for a crosstab feature code."""
-    word = FEATURE_WORDS.get(feature, feature)
+    name = word(FEATURE_WORDS, feature)
     if feature == "prefix" and prefix_length:
-        return f"{word} ({prefix_length} chars)"
-    return word
+        return gettext("{feature} ({length} chars)").format(
+            feature=name, length=prefix_length
+        )
+    return name
 
 
 def _left_out_text(
@@ -165,25 +167,32 @@ def _left_out_text(
 ) -> str:
     parts: list[str] = []
     if excluded.feature_missing:
-        parts.append(f"{num(excluded.feature_missing)} missing {column_name}")
+        parts.append(
+            gettext("{count} missing {column}").format(
+                count=num(excluded.feature_missing), column=column_name
+            )
+        )
     if excluded.category_missing:
-        parts.append(f"{num(excluded.category_missing)} missing {category_name}")
+        parts.append(
+            gettext("{count} missing {column}").format(
+                count=num(excluded.category_missing), column=category_name
+            )
+        )
     if excluded.both_missing:
-        parts.append(f"{num(excluded.both_missing)} missing both")
+        parts.append(gettext("{count} missing both").format(count=num(excluded.both_missing)))
     if excluded.unclassified:
-        parts.append(f"{num(excluded.unclassified)} unclassified")
+        parts.append(gettext("{count} unclassified").format(count=num(excluded.unclassified)))
     return "; ".join(parts)
 
 
 def _association_note(item: CategoricalRelation) -> str | None:
     if item.corrected_cramers_v is None:
         reason = item.association_reason or "undefined"
-        return f"No score: {TABLE_REASONS.get(reason, reason)}."
+        return gettext("No score: {reason}.").format(reason=word(TABLE_REASONS, reason))
     if item.stable is False:
-        return (
-            f"Expected counts are below 5 in {num(item.low_share or 0, '.0%')} of cells: "
-            "the score is unstable."
-        )
+        return gettext(
+            "Expected counts are below 5 in {share} of cells: the score is unstable."
+        ).format(share=num(item.low_share or 0, ".0%"))
     return None
 
 
@@ -199,19 +208,25 @@ def _reference_note(
     names: dict[str, str],
 ) -> str | None:
     if item.mirror_of and item.mirror_of in by_id:
-        return f"Mirror of {_pair_label(by_id[item.mirror_of], names)}"
+        return gettext("Mirror of {pair}").format(
+            pair=_pair_label(by_id[item.mirror_of], names)
+        )
     if item.equivalent_via and item.equivalent_via in by_id:
-        return f"Equivalent via {_pair_label(by_id[item.equivalent_via], names)}"
+        return gettext("Equivalent via {pair}").format(
+            pair=_pair_label(by_id[item.equivalent_via], names)
+        )
     if item.transitive_via:
         hops = [names.get(by_id[hid].category_id, hid) for hid in item.transitive_via if hid in by_id]
         last_id = item.transitive_via[-1]
         if last_id in by_id:
             last = by_id[last_id]
             chain = " → ".join([*hops, names.get(last.column_id, last.column_id)])
-            return f"Transitive: {chain}"
+            return gettext("Transitive: {chain}").format(chain=chain)
     if item.redundant_feature_of and item.redundant_feature_of in by_id:
         leader = by_id[item.redundant_feature_of]
-        return f"Shadowed by {feature_label(leader.feature, leader.prefix_length)}"
+        return gettext("Shadowed by {feature}").format(
+            feature=feature_label(leader.feature, leader.prefix_length)
+        )
     return None
 
 
@@ -249,14 +264,14 @@ def _categorical_view(
         prefix_length=item.prefix_length,
         feature_label=feature_label(item.feature, item.prefix_length),
         relation_kind=item.relation_kind,
-        relation_kind_label=RELATION_KIND_LABELS[item.relation_kind],
+        relation_kind_label=gettext(RELATION_KIND_LABELS[item.relation_kind]),
         tier=item.tier,
-        tier_label=RELATION_TIER_LABELS[item.tier],
+        tier_label=gettext(RELATION_TIER_LABELS[item.tier]),
         tier_reasons=list(item.tier_reasons),
-        tier_reason_labels=[TIER_REASON_LABELS[r] for r in item.tier_reasons],
+        tier_reason_labels=[gettext(TIER_REASON_LABELS[r]) for r in item.tier_reasons],
         strength_code=item.strength_code,
         strength_label=(
-            RELATION_STRENGTH_LABELS[item.strength_code]
+            gettext(RELATION_STRENGTH_LABELS[item.strength_code])
             if item.strength_code is not None
             else None
         ),
@@ -282,7 +297,7 @@ def _categorical_view(
         exceptions=item.exceptions,
         rules=item.rules,
         provided_rules=[
-            (rule, PROVIDED_RULE_STATUS_LABELS[rule.status])
+            (rule, gettext(PROVIDED_RULE_STATUS_LABELS[rule.status]))
             for rule in item.provided_rules
         ],
     )
@@ -298,11 +313,15 @@ def _correlation_view(
     )
     if not item.defined or item.coefficient is None:
         reason = item.reason or "undefined"
-        note = f"No coefficient: {PEARSON_REASONS.get(reason, reason)}."
+        note = gettext("No coefficient: {reason}.").format(
+            reason=word(PEARSON_REASONS, reason)
+        )
     elif left_out:
-        note = f"{num(left_out)} of {num(item.rows)} rows lack a number in one column."
+        note = gettext("{left_out} of {rows} rows lack a number in one column.").format(
+            left_out=num(left_out), rows=num(item.rows)
+        )
     else:
-        note = "All rows paired."
+        note = gettext("All rows paired.")
     return NumericCorrelationView(
         id=item.id,
         field_id=item.field_id,
@@ -321,20 +340,16 @@ def _correlation_view(
         rank_upper=item.rank.upper if item.rank is not None and item.rank.defined else None,
         strength_code=item.strength_code,
         strength_label=(
-            RELATION_STRENGTH_LABELS[item.strength_code]
+            gettext(RELATION_STRENGTH_LABELS[item.strength_code])
             if item.strength_code is not None
             else None
         ),
         tier=item.tier,
-        tier_label=RELATION_TIER_LABELS[item.tier],
+        tier_label=gettext(RELATION_TIER_LABELS[item.tier]),
         pairs=item.pairs,
         rows=item.rows,
         note=note,
     )
-
-
-def _plural(count: int, noun: str) -> str:
-    return f"{num(count)} {noun}{'' if count == 1 else 's'}"
 
 
 def _exploration_notes(exploration: ExplorationSummary | None) -> list[str]:
@@ -342,28 +357,48 @@ def _exploration_notes(exploration: ExplorationSummary | None) -> list[str]:
         return []
     notes: list[str] = []
     for block in exploration.tables:
-        where = EXPLORATION_SCOPE_LABELS.get(block.scope or "", "the explored rows")
-        note = (
-            f"{_plural(block.possible, 'table')} of a category against a feature "
-            f"{'was' if block.possible == 1 else 'were'} explored on {where} "
-            f"({num(block.rows)} rows): {num(block.listed)} listed"
+        where = word(EXPLORATION_SCOPE_LABELS, block.scope or "", gettext("the explored rows"))
+        note = ngettext(
+            "{count} table of a category against a feature was explored on {where} "
+            "({rows} rows): {listed} listed",
+            "{count} tables of a category against a feature were explored on {where} "
+            "({rows} rows): {listed} listed",
+            block.possible,
+        ).format(
+            count=num(block.possible),
+            where=where,
+            rows=num(block.rows),
+            listed=num(block.listed),
         )
         if block.undefined:
             reasons = ", ".join(
-                f"{num(count)} {TABLE_REASONS.get(reason, reason)}"
+                f"{num(count)} {word(TABLE_REASONS, reason)}"
                 for reason, count in block.undefined_reasons.items()
             )
             if reasons:
-                note += f", {reasons}"
-        notes.append(note + ". A relation not found in a sample may still exist in the file.")
+                note = gettext("{note}, {reasons}").format(note=note, reasons=reasons)
+        notes.append(
+            gettext("{note}. A relation not found in a sample may still exist in the file.").format(
+                note=note
+            )
+        )
     for pair in exploration.pairs:
         if not pair.possible:
             continue
-        where = EXPLORATION_SCOPE_LABELS.get(pair.scope or "", "the explored rows")
+        where = word(EXPLORATION_SCOPE_LABELS, pair.scope or "", gettext("the explored rows"))
         notes.append(
-            f"{_plural(pair.possible, 'pair')} of numeric columns "
-            f"{'was' if pair.possible == 1 else 'were'} explored on {where} "
-            f"({num(pair.rows)} rows): {num(pair.listed)} listed."
+            ngettext(
+                "{count} pair of numeric columns was explored on {where} "
+                "({rows} rows): {listed} listed.",
+                "{count} pairs of numeric columns were explored on {where} "
+                "({rows} rows): {listed} listed.",
+                pair.possible,
+            ).format(
+                count=num(pair.possible),
+                where=where,
+                rows=num(pair.rows),
+                listed=num(pair.listed),
+            )
         )
     return notes
 

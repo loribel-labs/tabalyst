@@ -32,7 +32,7 @@ from tabalyst.reporting import load_profile
 ROWS = 1_500
 # Texts of each page that cannot be translated yet: lower a bound when a lot makes texts
 # translatable, never raise it. A new sentence goes through ``_()`` or ``gettext``.
-UNTRANSLATABLE = {"report.html": 952, "column pages": 611, "chart pages": 321}
+UNTRANSLATABLE = {"report.html": 726, "column pages": 416, "chart pages": 309}
 # The figure of a rule, written in the sentence itself: its translation carries the comma.
 FIXED = re.compile(r"beyond 1\.5 interquartile ranges|1\.5× IQR")
 

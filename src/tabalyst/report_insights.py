@@ -19,13 +19,14 @@ classes of a masked column are printed only when they are masks and classes.
 from __future__ import annotations
 
 import math
+import re
 from collections import defaultdict
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 
-from tabalyst.i18n import num, num_text
+from tabalyst.i18n import N_, gettext, ngettext, num, num_text, word
 from tabalyst.models import AnalysesBlock
-from tabalyst.report_deep import CONVENTION_WORDS, shown
+from tabalyst.report_deep import pair_display, shown
 from tabalyst.report_labels import SHAPE_REASONS, STATS_REASONS, TABLE_REASONS, WEEKDAYS
 from tabalyst.report_measures import (
     decades,
@@ -86,29 +87,96 @@ MAX_UNIT_BARS = 4
 
 _HIDDEN = {"mask", "hide"}
 _FAMILIES = {
-    "measures": "Values with a unit",
-    "shape": "Shape of the numbers",
-    "parts": "Parts of the dates",
-    "residuals": "Values left out",
-    "duplicates": "Repeated values",
-    "categories": "Numbers by category",
-    "drift": "Drift along the file",
-    "missing": "Missing together",
-    "structure": "Structure of the JSON",
-    "texts": "Long texts",
-    "forms": "Sensitive columns without a value",
-    "scan": "Read from the Scan",
+    "measures": N_("Values with a unit"),
+    "shape": N_("Shape of the numbers"),
+    "parts": N_("Parts of the dates"),
+    "residuals": N_("Values left out"),
+    "duplicates": N_("Repeated values"),
+    "categories": N_("Numbers by category"),
+    "drift": N_("Drift along the file"),
+    "missing": N_("Missing together"),
+    "structure": N_("Structure of the JSON"),
+    "texts": N_("Long texts"),
+    "forms": N_("Sensitive columns without a value"),
+    "scan": N_("Read from the Scan"),
 }
 FAMILY_ORDER = tuple(_FAMILIES)
 # The classes a value of each detector takes, which a card checks before it prints
 # one: anything else is not a class.
 _CLASSES = {"ip_address": IP_CLASSES, "phone": PHONE_CLASSES}
-CLASS_WORDS = {"ip_address": "IP addresses", "phone": "phone numbers"}
+CLASS_WORDS = {"ip_address": N_("IP addresses"), "phone": N_("phone numbers")}
+
+# What a card of the values with a unit calls their markers, each a whole message because
+# the words do not agree the same way in every language.
+_MEASURE_TITLES = {
+    "currency": N_("Amounts"),
+    "percentage": N_("Percentages"),
+    "quantity": N_("Quantities with a unit"),
+}
+_DISTINCT_MARKERS = {
+    "currency": N_("Distinct currencies"),
+    "percentage": N_("Distinct signs"),
+    "quantity": N_("Distinct units"),
+}
+_DOMINANT_MARKER = {
+    "currency": N_("Dominant currency"),
+    "percentage": N_("Dominant sign"),
+    "quantity": N_("Dominant unit"),
+}
+_WRITTEN_MARKER = {
+    "currency": N_(
+        "currency after the number {after}, before it {before}; "
+        "with a space {spaced}, without {unspaced}"
+    ),
+    "percentage": N_(
+        "sign after the number {after}, before it {before}; "
+        "with a space {spaced}, without {unspaced}"
+    ),
+    "quantity": N_(
+        "unit after the number {after}, before it {before}; "
+        "with a space {spaced}, without {unspaced}"
+    ),
+}
+_MIXED_MARKERS = {
+    "currency": N_(
+        "The numbers mix several currencies: no conversion is made, "
+        "so the overall figures are not shown. Read each one alone."
+    ),
+    "percentage": N_(
+        "The numbers mix several signs: no conversion is made, "
+        "so the overall figures are not shown. Read each one alone."
+    ),
+    "quantity": N_(
+        "The numbers mix several units: no conversion is made, "
+        "so the overall figures are not shown. Read each one alone."
+    ),
+}
+# "currencys" is the English wording the Report has always printed; it is kept so that the
+# English pages do not change while the texts move to the catalogue.
+_OTHER_MARKERS = {
+    "currency": N_("{count} other currencys"),
+    "percentage": N_("{count} other signs"),
+    "quantity": N_("{count} other units"),
+}
+_BY_MARKER = {
+    "currency": N_("By currency"),
+    "percentage": N_("By sign"),
+    "quantity": N_("By unit"),
+}
+_MARKER_HEADERS = {
+    "currency": N_("Currency"),
+    "percentage": N_("Sign"),
+    "quantity": N_("Unit"),
+}
+_CONVENTION_VALUES = {
+    "dot": N_("{count} with the decimal point convention"),
+    "comma": N_("{count} with the decimal comma convention"),
+}
 
 
 def family_title(family: str) -> str:
     """The heading of a family of cards."""
-    return _FAMILIES[family]
+    return gettext(_FAMILIES[family])
 
 
 def _count(value: int) -> str:
@@ -120,7 +188,9 @@ def _quantile(quantile: Quantile) -> tuple[str, InsightKind]:
         return shown(quantile.value), "exact"
     text = shown(quantile.value)
     if quantile.lower is not None and quantile.upper is not None:
-        text += f" (between {shown(quantile.lower)} and {shown(quantile.upper)})"
+        text = gettext("{text} (between {lower} and {upper})").format(
+            text=text, lower=shown(quantile.lower), upper=shown(quantile.upper)
+        )
     return text, "estimated"
 
 
@@ -145,7 +215,8 @@ def _grouped(labels: list[tuple[str, str]], counts: list[int]) -> list[tuple[str
     for start in range(0, len(counts), step):
         end = min(start + step, len(counts)) - 1
         first, last = labels[start][0], labels[end][1]
-        merged.append((first if first == last else f"{first} to {last}", sum(counts[start : end + 1])))
+        label = first if first == last else gettext("{first} to {last}").format(first=first, last=last)
+        merged.append((label, sum(counts[start : end + 1])))
     return merged
 
 
@@ -166,7 +237,7 @@ def _histogram_bars(
     return _bars(
         _grouped(labels, counts),
         caption,
-        note="Bins are [low, high); the last one includes its upper edge.",
+        note=gettext("Bins are [low, high); the last one includes its upper edge."),
     )
 
 
@@ -178,34 +249,29 @@ def _facts_of_level(level: MeasureLevel, *, with_sum: bool = True) -> list[Insig
     stats = level.numeric
     median_text, median_kind = _quantile(level.histogram.median)
     facts = [
-        InsightFact(label="Minimum", value=shown(stats.min)),
-        InsightFact(label="Median", value=median_text, kind=median_kind),
-        InsightFact(label="Mean", value=shown(stats.mean)),
-        InsightFact(label="Maximum", value=shown(stats.max)),
+        InsightFact(label=gettext("Minimum"), value=shown(stats.min)),
+        InsightFact(label=gettext("Median"), value=median_text, kind=median_kind),
+        InsightFact(label=gettext("Mean"), value=shown(stats.mean)),
+        InsightFact(label=gettext("Maximum"), value=shown(stats.max)),
     ]
     if with_sum:
-        facts.append(InsightFact(label="Sum", value=shown(stats.sum)))
+        facts.append(InsightFact(label=gettext("Sum"), value=shown(stats.sum)))
     return facts
 
 
 def _measures_card(
     base: str, display: str, fields: list[str], result: MeasureResult, hidden: bool
 ) -> InsightCard:
-    titles = {
-        "currency": "Amounts",
-        "percentage": "Percentages",
-        "quantity": "Quantities with a unit",
-    }
-    marker = {"currency": "currency", "percentage": "sign", "quantity": "unit"}[result.detector]
+    detector = result.detector
     estimated = result.storage == "grid"
     facts = [
-        InsightFact(label="Values", value=_count(result.values)),
-        InsightFact(label="Numbers read", value=_count(result.parsed)),
+        InsightFact(label=gettext("Values"), value=_count(result.values)),
+        InsightFact(label=gettext("Numbers read"), value=_count(result.parsed)),
     ]
     for label, count in (
-        ("Ambiguous, not placed", result.ambiguous),
-        ("Invalid shape", result.invalid),
-        ("Not read", result.unparsed),
+        (gettext("Ambiguous, not placed"), result.ambiguous),
+        (gettext("Invalid shape"), result.invalid),
+        (gettext("Not read"), result.unparsed),
     ):
         if count:
             facts.append(InsightFact(label=label, value=_count(count)))
@@ -214,37 +280,41 @@ def _measures_card(
         proof = result.resolution.evidence.get(result.resolution.convention, 0)
         facts.append(
             InsightFact(
-                label="Ambiguous numbers read",
-                value=(
-                    f"{_count(result.resolved)} with the "
-                    f"{CONVENTION_WORDS[result.resolution.convention]} convention"
+                label=gettext("Ambiguous numbers read"),
+                value=word(_CONVENTION_VALUES, result.resolution.convention).format(
+                    count=_count(result.resolved)
                 ),
-                note=f"proved by {_count(proof)} unambiguous values of the column",
+                note=gettext("proved by {count} unambiguous values of the column").format(
+                    count=_count(proof)
+                ),
             )
         )
-    if result.detector != "percentage":
+    if detector != "percentage":
         markers = result.markers
         facts.append(
             InsightFact(
-                label=f"Distinct {marker}s" if marker != "currency" else "Distinct currencies",
+                label=gettext(_DISTINCT_MARKERS[detector]),
                 value=_count(markers.distinct),
             )
         )
         if markers.modes and not hidden:
             facts.append(
                 InsightFact(
-                    label=f"Dominant {marker}",
-                    value=f"{markers.modes[0]} ({num(markers.dominant_share, '.0%')})",
+                    label=gettext(_DOMINANT_MARKER[detector]),
+                    value=gettext("{marker} ({share})").format(
+                        marker=markers.modes[0], share=num(markers.dominant_share, ".0%")
+                    ),
                 )
             )
         layout = markers.layout
         facts.append(
             InsightFact(
-                label="Written",
-                value=(
-                    f"{marker} after the number {_count(layout.after)}, before it "
-                    f"{_count(layout.before)}; with a space {_count(layout.spaced)}, "
-                    f"without {_count(layout.unspaced)}"
+                label=gettext("Written"),
+                value=gettext(_WRITTEN_MARKER[detector]).format(
+                    after=_count(layout.after),
+                    before=_count(layout.before),
+                    spaced=_count(layout.spaced),
+                    unspaced=_count(layout.unspaced),
                 ),
             )
         )
@@ -252,27 +322,24 @@ def _measures_card(
         span = result.percent_range
         facts.append(
             InsightFact(
-                label="Percentages",
-                value=(
-                    f"{_count(span.below)} below 0, {_count(span.within)} from 0 to 100, "
-                    f"{_count(span.above)} above 100"
+                label=gettext("Percentages"),
+                value=gettext("{below} below 0, {within} from 0 to 100, {above} above 100").format(
+                    below=_count(span.below),
+                    within=_count(span.within),
+                    above=_count(span.above),
                 ),
-                note="a share above 100 is a fact of the data, not an error",
+                note=gettext("a share above 100 is a fact of the data, not an error"),
             )
         )
     bars: list[InsightBars] = []
     tables: list[InsightTable] = []
     if result.homogeneous:
         facts.extend(_facts_of_level(result.overall))
-        drawn = _histogram_bars(result.overall.histogram, "Distribution of the numbers")
+        drawn = _histogram_bars(result.overall.histogram, gettext("Distribution of the numbers"))
         if drawn is not None:
             bars.append(drawn)
     else:
-        notes.append(
-            "The numbers mix several "
-            f"{'currencies' if marker == 'currency' else marker + 's'}: no conversion is made, "
-            "so the overall figures are not shown. Read each one alone."
-        )
+        notes.append(gettext(_MIXED_MARKERS[detector]))
     if result.groups and not hidden:
         rows = []
         for group in result.groups[:MAX_GROUPS]:
@@ -291,7 +358,7 @@ def _measures_card(
             median, _ = _quantile(result.other.histogram.median)
             rows.append(
                 [
-                    f"{_count(result.other.markers)} other {marker}s",
+                    word(_OTHER_MARKERS, detector).format(count=_count(result.other.markers)),
                     _count(result.other.count),
                     shown(result.other.numeric.min),
                     median,
@@ -301,14 +368,23 @@ def _measures_card(
             )
         tables.append(
             InsightTable(
-                caption=f"By {marker}",
+                caption=gettext(_BY_MARKER[detector]),
                 kind="estimated" if estimated else "exact",
-                headers=[marker.capitalize(), "Numbers", "Minimum", "Median", "Mean", "Maximum"],
+                headers=[
+                    gettext(_MARKER_HEADERS[detector]),
+                    gettext("Numbers"),
+                    gettext("Minimum"),
+                    gettext("Median"),
+                    gettext("Mean"),
+                    gettext("Maximum"),
+                ],
                 rows=rows,
                 code=[0],
                 note=(
-                    "Counts, minimum, mean and maximum are exact; medians are estimates "
-                    "between certain bounds."
+                    gettext(
+                        "Counts, minimum, mean and maximum are exact; medians are estimates "
+                        "between certain bounds."
+                    )
                     if estimated
                     else None
                 ),
@@ -316,18 +392,23 @@ def _measures_card(
         )
         if len(result.groups) > 1 or not result.homogeneous:
             for group in result.groups[:MAX_UNIT_BARS]:
-                drawn = _histogram_bars(group.histogram, f"Distribution in {group.marker}")
+                drawn = _histogram_bars(
+                    group.histogram,
+                    gettext("Distribution in {marker}").format(marker=group.marker),
+                )
                 if drawn is not None:
                     bars.append(drawn)
     if result.computed_from == "samples":
-        notes.append("Computed from the values the Scan kept: the source was not read.")
+        notes.append(gettext("Computed from the values the Scan kept: the source was not read."))
     return InsightCard(
         id=f"{base}-measures",
         family="measures",
-        title=titles[result.detector],
+        title=gettext(_MEASURE_TITLES[detector]),
         column=display,
         fields=fields,
-        summary=f"{_count(result.parsed)} numbers read from {_count(result.values)} values.",
+        summary=gettext("{parsed} numbers read from {values} values.").format(
+            parsed=_count(result.parsed), values=_count(result.values)
+        ),
         facts=facts,
         bars=bars,
         tables=tables,
@@ -343,83 +424,116 @@ def _shape_card(base: str, display: str, fields: list[str], result: ShapeResult)
     if moments.skewness is not None and moments.excess_kurtosis is not None:
         facts.append(
             InsightFact(
-                label="Skewness",
+                label=gettext("Skewness"),
                 value=num(moments.skewness, "+.3f"),
-                note="float64, relative error of a few units in 1e-12",
+                note=gettext("float64, relative error of a few units in 1e-12"),
             )
         )
-        facts.append(InsightFact(label="Excess kurtosis", value=num(moments.excess_kurtosis, "+.3f")))
+        facts.append(
+            InsightFact(
+                label=gettext("Excess kurtosis"), value=num(moments.excess_kurtosis, "+.3f")
+            )
+        )
     else:
         facts.append(
             InsightFact(
-                label="Skewness",
-                value="undefined: "
-                + SHAPE_REASONS.get(moments.reason or "", moments.reason or "undefined"),
+                label=gettext("Skewness"),
+                value=gettext("undefined: {reason}").format(
+                    reason=word(SHAPE_REASONS, moments.reason or "undefined")
+                ),
             )
         )
     quartiles: InsightKind = "exact" if exact_quartiles else "estimated"
     q1, _ = _quantile(tukey.q1)
     q3, _ = _quantile(tukey.q3)
-    facts.append(InsightFact(label="First quartile", value=q1, kind=quartiles))
-    facts.append(InsightFact(label="Third quartile", value=q3, kind=quartiles))
-    facts.append(InsightFact(label="Interquartile range", value=shown(tukey.iqr), kind=quartiles))
-    for fence, name in zip(tukey.fences, ("Mild outliers", "Far outliers"), strict=False):
+    facts.append(InsightFact(label=gettext("First quartile"), value=q1, kind=quartiles))
+    facts.append(InsightFact(label=gettext("Third quartile"), value=q3, kind=quartiles))
+    facts.append(
+        InsightFact(label=gettext("Interquartile range"), value=shown(tukey.iqr), kind=quartiles)
+    )
+    for fence, name in zip(
+        tukey.fences, (gettext("Mild outliers"), gettext("Far outliers")), strict=False
+    ):
         below, above = fence.below, fence.above
         if exact_quartiles:
-            value = (
-                f"{_count(below.certain)} below {shown(fence.low)}, "
-                f"{_count(above.certain)} above {shown(fence.high)}"
+            value = gettext("{below} below {low}, {above} above {high}").format(
+                below=_count(below.certain),
+                low=shown(fence.low),
+                above=_count(above.certain),
+                high=shown(fence.high),
             )
         else:
-            value = (
-                f"{_count(below.certain)} to {_count(below.possible)} below {shown(fence.low)}, "
-                f"{_count(above.certain)} to {_count(above.possible)} above {shown(fence.high)}"
+            value = gettext(
+                "{below_low} to {below_high} below {low}, "
+                "{above_low} to {above_high} above {high}"
+            ).format(
+                below_low=_count(below.certain),
+                below_high=_count(below.possible),
+                low=shown(fence.low),
+                above_low=_count(above.certain),
+                above_high=_count(above.possible),
+                high=shown(fence.high),
             )
         facts.append(
             InsightFact(
-                label=f"{name} (beyond {fence.factor:g} interquartile ranges)",
+                label=gettext("{name} (beyond {factor} interquartile ranges)").format(
+                    name=name, factor=f"{fence.factor:g}"
+                ),
                 value=value,
                 kind="exact" if exact_quartiles else "estimated",
             )
         )
     scale = result.scale
-    decimals = ", ".join(f"{_count(item.count)} with {item.places}" for item in scale.places[:6])
+    decimals = ", ".join(
+        gettext("{count} with {places}").format(count=_count(item.count), places=item.places)
+        for item in scale.places[:6]
+    )
     facts.append(
         InsightFact(
-            label="Decimals written",
+            label=gettext("Decimals written"),
             value=decimals + (", ..." if len(scale.places) > 6 else ""),
             note=(
-                f"the precision varies up to {scale.max_places} decimals"
+                gettext("the precision varies up to {places} decimals").format(
+                    places=scale.max_places
+                )
                 if scale.mixed
                 else None
             ),
         )
     )
     if scale.trailing_zero:
-        facts.append(InsightFact(label="Ending in a 0", value=_count(scale.trailing_zero)))
+        facts.append(
+            InsightFact(label=gettext("Ending in a 0"), value=_count(scale.trailing_zero))
+        )
     bars: list[InsightBars] = []
     if result.log is not None:
-        drawn = _histogram_bars(result.log, "Bins of equal ratio (positive numbers)")
+        drawn = _histogram_bars(result.log, gettext("Bins of equal ratio (positive numbers)"))
         if drawn is not None:
             bars.append(drawn)
-    drawn = _histogram_bars(result.equal_count, "Bins of about equal counts")
+    drawn = _histogram_bars(result.equal_count, gettext("Bins of about equal counts"))
     if drawn is not None:
         bars.append(drawn)
     notes = []
     if result.log is None and result.log_reason:
-        notes.append(f"No bins of equal ratio: {result.log_reason.replace('_', ' ')}.")
+        notes.append(
+            gettext("No bins of equal ratio: {reason}.").format(
+                reason=result.log_reason.replace("_", " ")
+            )
+        )
     if result.storage == "grid":
         notes.append(
-            "The distinct numbers passed the limit of the exact table: counts per bin are "
-            "exact, the quartiles and the outliers are bracketed."
+            gettext(
+                "The distinct numbers passed the limit of the exact table: counts per bin are "
+                "exact, the quartiles and the outliers are bracketed."
+            )
         )
     return InsightCard(
         id=f"{base}-shape",
         family="shape",
-        title="Shape of the numbers",
+        title=gettext("Shape of the numbers"),
         column=display,
         fields=fields,
-        summary=f"{_count(result.count)} numbers.",
+        summary=gettext("{count} numbers.").format(count=_count(result.count)),
         facts=facts,
         bars=bars,
         notes=notes,
@@ -427,47 +541,71 @@ def _shape_card(base: str, display: str, fields: list[str], result: ShapeResult)
 
 
 def _part_bars(parts: list[PartCount], names: Iterable[str] | None, caption: str) -> InsightBars:
-    labels = list(names) if names is not None else None
+    labels = [gettext(name) for name in names] if names is not None else None
     return _bars(
-        ((labels[item.value] if labels else f"{item.value:02d}h", item.count) for item in parts),
+        (
+            (
+                labels[item.value]
+                if labels
+                else gettext("{hour}h").format(hour=f"{item.value:02d}"),
+                item.count,
+            )
+            for item in parts
+        ),
         caption,
     )
 
 
 def _parts_card(base: str, display: str, fields: list[str], result: PartsResult) -> InsightCard:
-    unit = "times" if result.temporal_kind == "time" else "dates"
+    times = result.temporal_kind == "time"
     facts = [
-        InsightFact(label="Values", value=_count(result.values)),
-        InsightFact(label=f"Valid {unit}", value=_count(result.count)),
+        InsightFact(label=gettext("Values"), value=_count(result.values)),
+        InsightFact(
+            label=gettext("Valid times") if times else gettext("Valid dates"),
+            value=_count(result.count),
+        ),
     ]
     if result.invalid:
         reasons = ", ".join(
-            f"{item.reason.replace('_', ' ')} {_count(item.count)}"
+            gettext("{reason} {count}").format(
+                reason=item.reason.replace("_", " "), count=_count(item.count)
+            )
             for item in result.invalid_reasons[:4]
         )
         facts.append(
-            InsightFact(label="Invalid", value=_count(result.invalid), note=reasons or None)
+            InsightFact(
+                label=gettext("Invalid"), value=_count(result.invalid), note=reasons or None
+            )
         )
     if result.ambiguous:
-        facts.append(InsightFact(label="Ambiguous, not placed", value=_count(result.ambiguous)))
+        facts.append(
+            InsightFact(label=gettext("Ambiguous, not placed"), value=_count(result.ambiguous))
+        )
     if result.resolution is not None:
         proof = result.resolution.evidence.get(result.resolution.order, 0)
         facts.append(
             InsightFact(
-                label="Ambiguous dates read",
-                value=f"{_count(result.resolved)} read as {result.resolution.order}",
-                note=f"proved by {_count(proof)} unambiguous dates of the column",
+                label=gettext("Ambiguous dates read"),
+                value=gettext("{count} read as {order}").format(
+                    count=_count(result.resolved), order=result.resolution.order
+                ),
+                note=gettext("proved by {count} unambiguous dates of the column").format(
+                    count=_count(proof)
+                ),
             )
         )
     if result.after_as_of is not None:
         facts.append(
-            InsightFact(label=f"After {result.as_of}", value=_count(result.after_as_of))
+            InsightFact(
+                label=gettext("After {date}").format(date=result.as_of),
+                value=_count(result.after_as_of),
+            )
         )
     bars: list[InsightBars] = []
     if result.weekdays is not None:
-        bars.append(_part_bars(result.weekdays, WEEKDAYS, "Day of the week"))
+        bars.append(_part_bars(result.weekdays, WEEKDAYS, gettext("Day of the week")))
     if result.hours:
-        bars.append(_part_bars(result.hours, None, "Hour"))
+        bars.append(_part_bars(result.hours, None, gettext("Hour")))
     if result.year_months:
         months = result.year_months
         if len(months) > 36:
@@ -475,9 +613,9 @@ def _parts_card(base: str, display: str, fields: list[str], result: PartsResult)
             for item in months:
                 years[item.period[:4]] += item.count
             labels = [(year, year) for year in years]
-            bars.append(_bars(_grouped(labels, list(years.values())), "Year"))
+            bars.append(_bars(_grouped(labels, list(years.values())), gettext("Year")))
         else:
-            bars.append(_bars(((item.period, item.count) for item in months), "Month"))
+            bars.append(_bars(((item.period, item.count) for item in months), gettext("Month")))
     tables: list[InsightTable] = []
     simulation = result.simulation
     if simulation is not None:
@@ -492,30 +630,41 @@ def _parts_card(base: str, display: str, fields: list[str], result: PartsResult)
                 [
                     reading.order,
                     _count(reading.placed),
-                    WEEKDAYS[busiest.value] if busiest else "-",
+                    gettext(WEEKDAYS[busiest.value]) if busiest else "-",
                     _count(reading.after_as_of) if reading.after_as_of is not None else "-",
                 ]
             )
-        headers = ["Order", "Dates placed", "Busiest weekday", "After the cut-off"]
+        headers = [
+            gettext("Order"),
+            gettext("Dates placed"),
+            gettext("Busiest weekday"),
+            gettext("After the cut-off"),
+        ]
         if result.after_as_of is None:
             headers.pop()
             rows = [row[:-1] for row in rows]
         tables.append(
             InsightTable(
-                caption=f"If the {_count(simulation.ambiguous)} ambiguous dates were read as",
+                caption=gettext("If the {count} ambiguous dates were read as").format(
+                    count=_count(simulation.ambiguous)
+                ),
                 headers=headers,
                 rows=rows,
-                note="Nothing is applied: this measures what the choice of an order would change.",
+                note=gettext(
+                    "Nothing is applied: this measures what the choice of an order would change."
+                ),
             )
         )
-    notes = ["Dates and hours are counted as written; an offset is never converted."]
+    notes = [gettext("Dates and hours are counted as written; an offset is never converted.")]
     return InsightCard(
         id=f"{base}-parts",
         family="parts",
-        title="Parts of the dates" if unit == "dates" else "Parts of the times",
+        title=gettext("Parts of the times") if times else gettext("Parts of the dates"),
         column=display,
         fields=fields,
-        summary=f"{_count(result.count)} {unit}.",
+        summary=(
+            gettext("{count} times.") if times else gettext("{count} dates.")
+        ).format(count=_count(result.count)),
         facts=facts,
         bars=bars,
         tables=tables,
@@ -527,24 +676,27 @@ def _residuals_card(
     base: str, display: str, fields: list[str], result: ResidualResult, hidden: bool
 ) -> InsightCard:
     exact = result.accuracy == "exact"
-    facts = [InsightFact(label="Values read", value=_count(result.values))]
+    facts = [InsightFact(label=gettext("Values read"), value=_count(result.values))]
     tables: list[InsightTable] = []
     notes: list[str] = []
     for index, table in enumerate(result.tables):
-        what = (
-            "no pattern reads them"
-            if table.source == "pattern"
-            else f"{table.detector} found them {table.state.replace('_', ' ')}"
-        )
+        if table.source == "pattern":
+            left_out = gettext("Left out: no pattern reads them")
+        else:
+            left_out = gettext("Left out: {detector} found them {state}").format(
+                detector=table.detector, state=table.state.replace("_", " ")
+            )
         kind: InsightKind = "exact" if table.complete else "at_least"
         facts.append(
             InsightFact(
-                label=f"Left out: {what}",
-                value=f"{_count(table.occurrences)} occurrences",
+                label=left_out,
+                value=gettext("{count} occurrences").format(count=_count(table.occurrences)),
                 note=(
-                    f"{_count(table.distinct)} distinct values"
+                    gettext("{count} distinct values").format(count=_count(table.distinct))
                     if table.complete
-                    else f"at least {_count(table.distinct)} distinct values tracked"
+                    else gettext("at least {count} distinct values tracked").format(
+                        count=_count(table.distinct)
+                    )
                 ),
                 kind="exact",
             )
@@ -552,43 +704,63 @@ def _residuals_card(
         if table.reasons:
             tables.append(
                 InsightTable(
-                    caption=f"Why {table.detector} found them invalid",
-                    headers=["Reason", "Occurrences"],
-                    rows=[[item.reason.replace("_", " "), _count(item.count)] for item in table.reasons],
+                    caption=gettext("Why {detector} found them invalid").format(
+                        detector=table.detector
+                    ),
+                    headers=[gettext("Reason"), gettext("Occurrences")],
+                    rows=[
+                        [item.reason.replace("_", " "), _count(item.count)]
+                        for item in table.reasons
+                    ],
                 )
             )
         if hidden:
             continue
         rows = [
-            [item.value, _count(item.count), _count(item.first_record) if item.first_record else "-"]
+            [
+                item.value,
+                _count(item.count),
+                _count(item.first_record) if item.first_record else "-",
+            ]
             for item in table.listed[:MAX_ROWS]
         ]
         if rows:
             tables.append(
                 InsightTable(
-                    caption=f"Most frequent values left out ({index + 1})",
+                    caption=gettext("Most frequent values left out ({number})").format(
+                        number=index + 1
+                    ),
                     kind=kind,
-                    headers=["Value", "Occurrences", "First record"],
+                    headers=[gettext("Value"), gettext("Occurrences"), gettext("First record")],
                     rows=rows,
                     code=[0],
                     note=(
                         None
                         if table.complete and len(table.listed) <= MAX_ROWS
-                        else "The list is bounded; the occurrences of the values it holds are exact."
+                        else gettext(
+                            "The list is bounded; the occurrences of the values it holds are exact."
+                        )
                     ),
                 )
             )
     if result.patterns:
         tables.append(
             InsightTable(
-                caption="Each pattern over every occurrence",
-                headers=["Pattern", "Occurrences", "Distinct values", "Example", "First record"],
+                caption=gettext("Each pattern over every occurrence"),
+                headers=[
+                    gettext("Pattern"),
+                    gettext("Occurrences"),
+                    gettext("Distinct values"),
+                    gettext("Example"),
+                    gettext("First record"),
+                ],
                 rows=[
                     [
                         item.render,
                         _count(item.occurrences),
-                        ("" if item.distinct_accuracy == "exact" else "at least ")
-                        + _count(item.distinct),
+                        _count(item.distinct)
+                        if item.distinct_accuracy == "exact"
+                        else gettext("at least {phrase}").format(phrase=_count(item.distinct)),
                         "-" if hidden or item.example is None else item.example,
                         _count(item.first_record) if item.first_record else "-",
                     ]
@@ -600,8 +772,15 @@ def _residuals_card(
     if result.detectors:
         tables.append(
             InsightTable(
-                caption="Detectors replayed on every value",
-                headers=["Detector", "Eligible", "Matched", "Ambiguous", "Invalid", "Not matched"],
+                caption=gettext("Detectors replayed on every value"),
+                headers=[
+                    gettext("Detector"),
+                    gettext("Eligible"),
+                    gettext("Matched"),
+                    gettext("Ambiguous"),
+                    gettext("Invalid"),
+                    gettext("Not matched"),
+                ],
                 rows=[
                     [
                         item.detector,
@@ -617,18 +796,22 @@ def _residuals_card(
             )
         )
     if hidden:
-        notes.append("The values are withheld by the exposure setting of the column.")
+        notes.append(gettext("The values are withheld by the exposure setting of the column."))
     if result.computed_from == "samples":
-        notes.append("Computed from the values the Scan kept: no first record, the source was not read.")
+        notes.append(
+            gettext(
+                "Computed from the values the Scan kept: no first record, the source was not read."
+            )
+        )
     if not exact:
-        notes.append("Occurrences are exact; some lists or distinct counts are bounded.")
+        notes.append(gettext("Occurrences are exact; some lists or distinct counts are bounded."))
     return InsightCard(
         id=f"{base}-residuals",
         family="residuals",
-        title="Values left out by patterns and detectors",
+        title=gettext("Values left out by patterns and detectors"),
         column=display,
         fields=fields,
-        summary=f"{_count(result.values)} values read.",
+        summary=gettext("{count} values read.").format(count=_count(result.values)),
         facts=facts,
         tables=tables,
         notes=notes,
@@ -646,42 +829,65 @@ def _duplicates_card(
         return InsightCard(
             id=f"{base}-duplicates",
             family="duplicates",
-            title="Repeated values",
+            title=gettext("Repeated values"),
             column=display,
             fields=fields,
-            summary=f"At least {_count(result.repeated)} repeated values.",
+            summary=gettext("At least {count} repeated values.").format(
+                count=_count(result.repeated)
+            ),
             facts=[
-                InsightFact(label="Values read before the stop", value=_count(result.values_read)),
                 InsightFact(
-                    label="Distinct values", value=f"at least {_count(result.distinct)}", kind="at_least"
+                    label=gettext("Values read before the stop"), value=_count(result.values_read)
                 ),
                 InsightFact(
-                    label="Repeated values", value=f"at least {_count(result.repeated)}", kind="at_least"
+                    label=gettext("Distinct values"),
+                    value=gettext("at least {phrase}").format(phrase=_count(result.distinct)),
+                    kind="at_least",
+                ),
+                InsightFact(
+                    label=gettext("Repeated values"),
+                    value=gettext("at least {phrase}").format(phrase=_count(result.repeated)),
+                    kind="at_least",
                 ),
             ],
-            notes=["The search stopped when its memory budget was spent: these are lower bounds."],
+            notes=[
+                gettext("The search stopped when its memory budget was spent: these are lower bounds.")
+            ],
         )
     facts = [
-        InsightFact(label="Values read", value=_count(result.values)),
-        InsightFact(label="Distinct values", value=_count(result.distinct)),
+        InsightFact(label=gettext("Values read"), value=_count(result.values)),
+        InsightFact(label=gettext("Distinct values"), value=_count(result.distinct)),
     ]
     if result.incomplete:
-        facts.append(InsightFact(label="Rows with a column missing", value=_count(result.incomplete)))
+        facts.append(
+            InsightFact(label=gettext("Rows with a column missing"), value=_count(result.incomplete))
+        )
     notes: list[str] = []
     tables: list[InsightTable] = []
     if result.unique:
-        facts.append(InsightFact(label="Repeated values", value="none, every value is different"))
+        facts.append(
+            InsightFact(
+                label=gettext("Repeated values"), value=gettext("none, every value is different")
+            )
+        )
     else:
         repeated = result.repeated
-        facts.append(InsightFact(label="Values found more than once", value=_count(repeated.distinct)))
-        facts.append(InsightFact(label="Extra occurrences", value=_count(result.redundant)))
+        facts.append(
+            InsightFact(label=gettext("Values found more than once"), value=_count(repeated.distinct))
+        )
+        facts.append(InsightFact(label=gettext("Extra occurrences"), value=_count(result.redundant)))
         if hidden:
-            notes.append("The values are withheld by the exposure setting of the column.")
+            notes.append(gettext("The values are withheld by the exposure setting of the column."))
         else:
-            headers = [" and ".join(result.columns) if result.columns else "Value", "Occurrences", "First record"]
+            first_header = gettext("Value")
+            if result.columns:
+                first_header = result.columns[0]
+                for name in result.columns[1:]:
+                    first_header = gettext("{head} and {last}").format(head=first_header, last=name)
+            headers = [first_header, gettext("Occurrences"), gettext("First record")]
             tables.append(
                 InsightTable(
-                    caption="Most repeated values",
+                    caption=gettext("Most repeated values"),
                     kind="exact",
                     headers=headers,
                     rows=[
@@ -696,19 +902,31 @@ def _duplicates_card(
                     note=(
                         None
                         if repeated.complete and len(repeated.listed) <= MAX_ROWS
-                        else "The list is bounded; the counts of the values it holds are exact."
+                        else gettext(
+                            "The list is bounded; the counts of the values it holds are exact."
+                        )
                     ),
                 )
             )
     if result.computed_from == "samples":
-        notes.append("Computed from the values the Scan kept: no first record, the source was not read.")
+        notes.append(
+            gettext(
+                "Computed from the values the Scan kept: no first record, the source was not read."
+            )
+        )
     return InsightCard(
         id=f"{base}-duplicates",
         family="duplicates",
-        title="Repeated values" if not result.columns else "Repeated combinations",
+        title=gettext("Repeated combinations") if result.columns else gettext("Repeated values"),
         column=display,
         fields=fields,
-        summary="No repeated value." if result.unique else f"{_count(result.repeated.distinct)} values found more than once.",
+        summary=(
+            gettext("No repeated value.")
+            if result.unique
+            else gettext("{count} values found more than once.").format(
+                count=_count(result.repeated.distinct)
+            )
+        ),
         facts=facts,
         tables=tables,
         notes=notes,
@@ -733,43 +951,49 @@ def _stats_card(
 ) -> InsightCard:
     excluded = result.excluded
     facts = [
-        InsightFact(label="Rows", value=_count(result.rows)),
-        InsightFact(label="Rows with a category and a number", value=_count(result.counted)),
+        InsightFact(label=gettext("Rows"), value=_count(result.rows)),
+        InsightFact(
+            label=gettext("Rows with a category and a number"), value=_count(result.counted)
+        ),
     ]
     for label, count in (
-        ("Rows without a category", excluded.category_missing),
-        ("Rows without a number", excluded.value_missing),
-        ("Rows with neither", excluded.both_missing),
+        (gettext("Rows without a category"), excluded.category_missing),
+        (gettext("Rows without a number"), excluded.value_missing),
+        (gettext("Rows with neither"), excluded.both_missing),
     ):
         if count:
             facts.append(InsightFact(label=label, value=_count(count)))
     found = result.association
+    explained = gettext("Share of the variance the categories explain")
     if found.epsilon_squared is not None and found.eta_squared is not None:
         facts.append(
             InsightFact(
-                label="Share of the variance the categories explain",
+                label=explained,
                 value=num(found.eta_squared, ".1%"),
-                note=f"{num(found.epsilon_squared, '.1%')} once corrected for the number of categories",
+                note=gettext("{share} once corrected for the number of categories").format(
+                    share=num(found.epsilon_squared, ".1%")
+                ),
             )
         )
     else:
         facts.append(
             InsightFact(
-                label="Share of the variance the categories explain",
-                value="no score: "
-                + STATS_REASONS.get(found.reason or "", found.reason or "undefined"),
+                label=explained,
+                value=gettext("no score: {reason}").format(
+                    reason=word(STATS_REASONS, found.reason or "undefined")
+                ),
             )
         )
     tables: list[InsightTable] = []
     notes = [
-        (
+        gettext(
             "An association between two columns, not a cause. Counts are exact; the "
             "minimum, maximum, mean and spread are computed in float64; medians are "
             "estimates between certain bounds."
         )
     ]
     if hidden:
-        notes.append("The categories are withheld by the exposure setting of the column.")
+        notes.append(gettext("The categories are withheld by the exposure setting of the column."))
     else:
         classes = result.categories.classes
         ranked = sorted(
@@ -783,13 +1007,23 @@ def _stats_card(
         rows = [_stats_row(label, group.rows, group) for label, group in ranked]
         tables.append(
             InsightTable(
-                caption=f"{display} by category",
+                caption=gettext("{column} by category").format(column=display),
                 kind="estimated",
-                headers=["Category", "Rows", "Numbers", "Minimum", "Median", "Mean", "Maximum"],
+                headers=[
+                    gettext("Category"),
+                    gettext("Rows"),
+                    gettext("Numbers"),
+                    gettext("Minimum"),
+                    gettext("Median"),
+                    gettext("Mean"),
+                    gettext("Maximum"),
+                ],
                 rows=rows[:MAX_GROUPS],
                 code=[0],
                 note=(
-                    f"The {len(rows) - MAX_GROUPS} categories with the fewest rows are in the report JSON."
+                    gettext(
+                        "The {count} categories with the fewest rows are in the report JSON."
+                    ).format(count=len(rows) - MAX_GROUPS)
                     if len(rows) > MAX_GROUPS
                     else None
                 ),
@@ -798,10 +1032,12 @@ def _stats_card(
     return InsightCard(
         id=f"{base}-categories",
         family="categories",
-        title="Numbers by category",
+        title=gettext("Numbers by category"),
         column=display,
         fields=fields,
-        summary=f"{_count(result.counted)} of {_count(result.rows)} rows.",
+        summary=gettext("{counted} of {rows} rows.").format(
+            counted=_count(result.counted), rows=_count(result.rows)
+        ),
         facts=facts,
         tables=tables,
         notes=notes,
@@ -809,17 +1045,19 @@ def _stats_card(
 
 
 def _slice_label(first_record: int, records: int) -> str:
-    return f"{_count(first_record)} to {_count(first_record + records - 1)}"
+    return gettext("{first} to {last}").format(
+        first=_count(first_record), last=_count(first_record + records - 1)
+    )
 
 
 def _association_fact(label: str, found: TableAssociation) -> InsightFact:
     if found.corrected is None:
-        why = TABLE_REASONS.get(found.reason or "", found.reason or "undefined")
-        return InsightFact(label=label, value=f"no score: {why}")
+        why = word(TABLE_REASONS, found.reason or "undefined")
+        return InsightFact(label=label, value=gettext("no score: {reason}").format(reason=why))
     return InsightFact(
         label=label,
         value=num(found.corrected, ".2f"),
-        note=None if found.stable else "low counts: read it with care",
+        note=None if found.stable else gettext("low counts: read it with care"),
     )
 
 
@@ -827,17 +1065,17 @@ def _drift_card(
     base: str, display: str, fields: list[str], result: PositionDriftResult, hidden: bool
 ) -> InsightCard:
     facts = [
-        InsightFact(label="Records", value=_count(result.records)),
-        InsightFact(label="Values", value=_count(result.values)),
+        InsightFact(label=gettext("Records"), value=_count(result.records)),
+        InsightFact(label=gettext("Values"), value=_count(result.values)),
         InsightFact(
-            label="Missing",
+            label=gettext("Missing"),
             value=f"{_count(result.missing)} ({_share(result.missing, result.records)})",
         ),
     ]
     bars: list[InsightBars] = []
     tables: list[InsightTable] = []
     notes = [
-        (
+        gettext(
             "The records are cut in ten slices of the same size, in file order. A change "
             "along the file shows that the column was filled or exported differently, "
             "not why."
@@ -846,62 +1084,84 @@ def _drift_card(
     if result.missing:
         facts.append(
             _association_fact(
-                "Position and presence of a value (Cramér's V, corrected)",
+                gettext("Position and presence of a value (Cramér's V, corrected)"),
                 result.missing_association,
             )
         )
         bars.append(
             _bars(
-                ((_slice_label(item.first_record, item.records), item.missing) for item in result.slices),
-                "Records without a value, by slice of the file (records)",
-                note="The slices hold the same number of records, so a bar longer than the others is a part of the file that misses more.",
+                (
+                    (_slice_label(item.first_record, item.records), item.missing)
+                    for item in result.slices
+                ),
+                gettext("Records without a value, by slice of the file (records)"),
+                note=gettext(
+                    "The slices hold the same number of records, so a bar longer than the "
+                    "others is a part of the file that misses more."
+                ),
             )
         )
     followed = result.followed
     if followed is not None:
         facts.append(
-            InsightFact(label="Distinct values followed", value=_count(followed.distinct))
+            InsightFact(label=gettext("Distinct values followed"), value=_count(followed.distinct))
         )
         facts.append(
-            _association_fact("Position and value (Cramér's V, corrected)", followed.association)
+            _association_fact(
+                gettext("Position and value (Cramér's V, corrected)"), followed.association
+            )
         )
         if hidden:
-            notes.append("The values are withheld by the exposure setting of the column.")
+            notes.append(gettext("The values are withheld by the exposure setting of the column."))
         else:
             totals = [item.values for item in result.slices]
-            headers = ["Value", "Count", *(str(number) for number in range(1, len(totals) + 1))]
+            headers = [
+                gettext("Value"),
+                gettext("Count"),
+                *(str(number) for number in range(1, len(totals) + 1)),
+            ]
             rows = [
                 [
                     item.value,
                     _count(item.count),
-                    *(num(part / whole, ".1%") if whole else "-" for part, whole in zip(item.counts, totals, strict=True)),
+                    *(
+                        num(part / whole, ".1%") if whole else "-"
+                        for part, whole in zip(item.counts, totals, strict=True)
+                    ),
                 ]
                 for item in followed.listed
             ]
             if any(followed.other):
                 rows.append(
                     [
-                        "(others)",
+                        gettext("(others)"),
                         _count(sum(followed.other)),
-                        *(num(part / whole, ".1%") if whole else "-" for part, whole in zip(followed.other, totals, strict=True)),
+                        *(
+                            num(part / whole, ".1%") if whole else "-"
+                            for part, whole in zip(followed.other, totals, strict=True)
+                        ),
                     ]
                 )
             rows.append(
                 [
-                    "(first seen here)",
+                    gettext("(first seen here)"),
                     _count(sum(item.new_values or 0 for item in result.slices)),
                     *(_count(item.new_values or 0) for item in result.slices),
                 ]
             )
             tables.append(
                 InsightTable(
-                    caption="Share of the values of each slice, from the first to the tenth",
+                    caption=gettext(
+                        "Share of the values of each slice, from the first to the tenth"
+                    ),
                     headers=headers,
                     rows=rows,
                     code=[0],
                     note=(
-                        f"The {_count(followed.distinct - len(followed.listed))} values with the fewest "
-                        "occurrences are summed up in (others); the report JSON holds the rest."
+                        gettext(
+                            "The {count} values with the fewest occurrences are summed up "
+                            "in (others); the report JSON holds the rest."
+                        ).format(count=_count(followed.distinct - len(followed.listed)))
                         if followed.distinct > len(followed.listed)
                         else None
                     ),
@@ -910,10 +1170,10 @@ def _drift_card(
     return InsightCard(
         id=f"{base}-drift",
         family="drift",
-        title="Drift along the file",
+        title=gettext("Drift along the file"),
         column=display,
         fields=fields,
-        summary=f"{_count(result.records)} records in ten slices.",
+        summary=gettext("{count} records in ten slices.").format(count=_count(result.records)),
         facts=facts,
         bars=bars,
         tables=tables,
@@ -932,12 +1192,14 @@ def _matrix_card(
 ) -> InsightCard:
     facts = [
         InsightFact(
-            label="Records without a value",
+            label=gettext("Records without a value"),
             value=f"{_count(result.missing)} ({_share(result.missing, result.records)})",
         ),
-        InsightFact(label="Other columns that miss a value", value=_count(result.columns - 1)),
         InsightFact(
-            label="Lack one in the same records",
+            label=gettext("Other columns that miss a value"), value=_count(result.columns - 1)
+        ),
+        InsightFact(
+            label=gettext("Lack one in the same records"),
             value=_count(result.partners),
         ),
     ]
@@ -955,12 +1217,22 @@ def _matrix_card(
     if rows:
         tables.append(
             InsightTable(
-                caption=f"Also without a value where {display} has none",
-                headers=["Column", "Missing there", "Both", "Of this column's", "Together"],
+                caption=gettext("Also without a value where {column} has none").format(
+                    column=display
+                ),
+                headers=[
+                    gettext("Column"),
+                    gettext("Missing there"),
+                    gettext("Both"),
+                    gettext("Of this column's"),
+                    gettext("Together"),
+                ],
                 rows=rows,
                 code=[0],
                 note=(
-                    f"{_count(result.partners - len(result.listed))} more columns are in the report JSON."
+                    gettext("{count} more columns are in the report JSON.").format(
+                        count=_count(result.partners - len(result.listed))
+                    )
                     if result.truncated
                     else None
                 ),
@@ -969,15 +1241,17 @@ def _matrix_card(
     return InsightCard(
         id=f"{base}-missing",
         family="missing",
-        title="Missing together",
+        title=gettext("Missing together"),
         column=display,
         fields=fields,
         scope="column",
-        summary=f"{_count(result.partners)} of {_count(result.columns - 1)} other columns.",
+        summary=gettext("{partners} of {others} other columns.").format(
+            partners=_count(result.partners), others=_count(result.columns - 1)
+        ),
         facts=facts,
         tables=tables,
         notes=[
-            (
+            gettext(
                 "Together is the share of the records that lack a value in either column "
                 "where both do. Counts are exact, and show that values go missing together, "
                 "not why."
@@ -1004,12 +1278,21 @@ def _pairs_table(items: list[tuple[str, str, MissingMatrixResult]]) -> InsightTa
         for share, both, name, other, a, b in ranked[:MAX_ROWS]
     ]
     return InsightTable(
-        caption="Pairs of columns that lack a value in the same records",
-        headers=["Column", "With", "Missing", "Missing there", "Both", "Together"],
+        caption=gettext("Pairs of columns that lack a value in the same records"),
+        headers=[
+            gettext("Column"),
+            gettext("With"),
+            gettext("Missing"),
+            gettext("Missing there"),
+            gettext("Both"),
+            gettext("Together"),
+        ],
         rows=rows,
         code=[0, 1],
         note=(
-            f"The {_count(len(ranked) - len(rows))} pairs with the lowest share are in the report JSON."
+            gettext("The {count} pairs with the lowest share are in the report JSON.").format(
+                count=_count(len(ranked) - len(rows))
+            )
             if len(ranked) > len(rows)
             else None
         ),
@@ -1129,29 +1412,59 @@ def missing_blocks(result: MissingPatternsResult) -> list[MissingBlock]:
     ]
 
 
-_NUMBER_WORDS = ("", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten")
+# The size of a block said in words, as a whole phrase for each size: how a language
+# agrees "all" with a number is not for the code to decide.
+_EVERY = {
+    2: N_("both"),
+    3: N_("all three"),
+    4: N_("all four"),
+    5: N_("all five"),
+    6: N_("all six"),
+    7: N_("all seven"),
+    8: N_("all eight"),
+    9: N_("all nine"),
+    10: N_("all ten"),
+}
+# The marks that stand for the column names while the sentence of a block is written, so
+# that the sentence is one message and its names are cut out of it afterwards.
+_NAME_MARK = re.compile("\x01(\\d+)\x01")
 
 
 def block_line(block: MissingBlock) -> InsightLine:
     """The sentence of a block. The share is rounded down: it is a floor."""
-    parts: list[InsightPart] = []
     names = block.displays
-    for position, name in enumerate(names):
-        if position:
-            parts.append(InsightPart(text=" and " if position == len(names) - 1 else ", "))
-        parts.append(InsightPart(text=name, code=True))
     size = len(names)
-    every = "both" if size == 2 else f"all {_NUMBER_WORDS[size] if size < len(_NUMBER_WORDS) else _count(size)}"
+    marks = [f"\x01{position}\x01" for position in range(size)]
+    listed = gettext("{head} and {last}").format(head=", ".join(marks[:-1]), last=marks[-1])
+    every = gettext(_EVERY[size]) if size in _EVERY else gettext("all {count}").format(count=_count(size))
     share = math.floor(block.share * 1000) / 10
-    parts.append(
-        InsightPart(
-            text=(
-                f" go missing together: {'' if block.exact else 'at least '}{_count(block.records)} "
-                f"records lack {every}, at least {num_text(f'{share:.1f}%')} of the records that lack "
-                f"{'either of them' if size == 2 else 'any one of them'}."
-            )
+    either = gettext("either of them") if size == 2 else gettext("any one of them")
+    sentence = (
+        gettext(
+            "{names} go missing together: {records} records lack {every}, at least {share} "
+            "of the records that lack {either}."
         )
+        if block.exact
+        else gettext(
+            "{names} go missing together: at least {records} records lack {every}, "
+            "at least {share} of the records that lack {either}."
+        )
+    ).format(
+        names=listed,
+        records=_count(block.records),
+        every=every,
+        share=num_text(f"{share:.1f}%"),
+        either=either,
     )
+    parts: list[InsightPart] = []
+    cursor = 0
+    for found in _NAME_MARK.finditer(sentence):
+        if found.start() > cursor:
+            parts.append(InsightPart(text=sentence[cursor : found.start()]))
+        parts.append(InsightPart(text=names[int(found.group(1))], code=True))
+        cursor = found.end()
+    if cursor < len(sentence):
+        parts.append(InsightPart(text=sentence[cursor:]))
     return InsightLine(parts=parts, kind="exact" if block.exact else "at_least")
 
 
@@ -1169,20 +1482,32 @@ def _patterns_table(result: MissingPatternsResult) -> InsightTable:
     ]
     notes = []
     if len(result.listed) > len(rows):
-        notes.append(f"{_count(len(result.listed) - len(rows))} more combinations are in the report JSON.")
+        notes.append(
+            gettext("{count} more combinations are in the report JSON.").format(
+                count=_count(len(result.listed) - len(rows))
+            )
+        )
     if result.other_patterns:
         notes.append(
-            f"{_count(result.other_patterns)} rarer combinations ({_count(result.other_records)} "
-            "records) are counted but not listed."
+            gettext(
+                "{count} rarer combinations ({records} records) are counted but not listed."
+            ).format(count=_count(result.other_patterns), records=_count(result.other_records))
         )
     if not result.complete:
         notes.append(
-            f"{_count(result.untracked)} records lack values in combinations found after the "
-            "tracked ones (deep.missing.max_patterns), which are not told apart."
+            gettext(
+                "{count} records lack values in combinations found after the tracked ones "
+                "(deep.missing.max_patterns), which are not told apart."
+            ).format(count=_count(result.untracked))
         )
     return InsightTable(
-        caption="Combinations of columns without a value",
-        headers=["Without a value in", "Columns", "Records", "Share"],
+        caption=gettext("Combinations of columns without a value"),
+        headers=[
+            gettext("Without a value in"),
+            gettext("Columns"),
+            gettext("Records"),
+            gettext("Share"),
+        ],
         rows=rows,
         code=[0],
         note=" ".join(notes) or None,
@@ -1204,44 +1529,53 @@ def _dataset_missing_card(
         records = patterns.records
         columns = len(patterns.columns)
         lacking = records - patterns.complete_records
-        summary = (
-            f"{_count(lacking)} of the {_count(records)} records lack a value in at least one "
-            f"of {_count(columns)} columns."
-        )
+        summary = gettext(
+            "{lacking} of the {records} records lack a value in at least one of "
+            "{columns} columns."
+        ).format(lacking=_count(lacking), records=_count(records), columns=_count(columns))
         lines = [block_line(block) for block in missing_blocks(patterns)]
         facts = [
             InsightFact(
-                label="Records with every value",
+                label=gettext("Records with every value"),
                 value=f"{_count(patterns.complete_records)} ({_share(patterns.complete_records, records)})",
             ),
-            InsightFact(label="Lack at least one", value=f"{_count(lacking)} ({_share(lacking, records)})"),
             InsightFact(
-                label="Combinations",
+                label=gettext("Lack at least one"),
+                value=f"{_count(lacking)} ({_share(lacking, records)})",
+            ),
+            InsightFact(
+                label=gettext("Combinations"),
                 value=_count(patterns.distinct),
                 kind="exact" if patterns.complete else "at_least",
             ),
         ]
         tables.append(_patterns_table(patterns))
         notes.append(
-            "A record counts in one combination only, the exact set of the columns it lacks "
-            "a value in. Counts show that values go missing together, not why."
+            gettext(
+                "A record counts in one combination only, the exact set of the columns it "
+                "lacks a value in. Counts show that values go missing together, not why."
+            )
         )
     else:
         first = items[0][2]
         columns = first.columns
-        summary = f"{_count(columns)} columns lack a value in some of the {_count(first.records)} records."
+        summary = gettext("{columns} columns lack a value in some of the {records} records.").format(
+            columns=_count(columns), records=_count(first.records)
+        )
     if items:
         tables.append(_pairs_table(items))
         notes.append(
-            "Together is the share of the records that lack a value in either column "
-            "where both do. Pairs come from the partners listed for each column, the "
-            "ones that lack a value most with it."
+            gettext(
+                "Together is the share of the records that lack a value in either column "
+                "where both do. Pairs come from the partners listed for each column, the "
+                "ones that lack a value most with it."
+            )
         )
     return InsightCard(
         id=f"{base}-missing-pairs" if patterns is None else f"{base}-missing-patterns",
         family="missing",
-        title="Columns missing together",
-        column=f"{_count(columns)} columns",
+        title=gettext("Columns missing together"),
+        column=gettext("{count} columns").format(count=_count(columns)),
         fields=[],
         scope="dataset",
         summary=summary,
@@ -1253,7 +1587,9 @@ def _dataset_missing_card(
 
 
 def _length_text(low: int, high: int) -> str:
-    return _count(low) if low == high else f"{_count(low)} to {_count(high)}"
+    if low == high:
+        return _count(low)
+    return gettext("{first} to {last}").format(first=_count(low), last=_count(high))
 
 
 def _arrays_card(
@@ -1261,38 +1597,42 @@ def _arrays_card(
 ) -> InsightCard:
     quantile = {round(item.level * 100): item for item in result.quantiles}
     facts = [
-        InsightFact(label="Arrays", value=_count(result.arrays)),
+        InsightFact(label=gettext("Arrays"), value=_count(result.arrays)),
         InsightFact(
-            label="Empty arrays",
+            label=gettext("Empty arrays"),
             value=f"{_count(result.empty)} ({_share(result.empty, result.arrays)})",
         ),
-        InsightFact(label="Items", value=_count(result.items)),
+        InsightFact(label=gettext("Items"), value=_count(result.items)),
         InsightFact(
-            label="Length, shortest to longest",
+            label=gettext("Length, shortest to longest"),
             value=_length_text(result.min_length, result.max_length),
         ),
-        InsightFact(label="Length, mean", value=shown(round(result.mean_length, 2))),
-        InsightFact(label="Length, median", value=_quantile(quantile[50])[0]),
+        InsightFact(label=gettext("Length, mean"), value=shown(round(result.mean_length, 2))),
+        InsightFact(label=gettext("Length, median"), value=_quantile(quantile[50])[0]),
         InsightFact(
-            label="Length, 5% to 95% of the arrays",
-            value=f"{_quantile(quantile[5])[0]} to {_quantile(quantile[95])[0]}",
+            label=gettext("Length, 5% to 95% of the arrays"),
+            value=gettext("{first} to {last}").format(
+                first=_quantile(quantile[5])[0], last=_quantile(quantile[95])[0]
+            ),
         ),
     ]
     labels = [(_count(item.length),) * 2 for item in result.length_histogram]
     bars = _bars(
         _grouped(labels, [item.count for item in result.length_histogram]),
-        "Arrays by length (items)",
+        gettext("Arrays by length (items)"),
     )
     return InsightCard(
         id=f"{base}-arrays",
         family="structure",
-        title="Lengths of the arrays",
+        title=gettext("Lengths of the arrays"),
         column=display,
         fields=fields,
-        summary=f"{_count(result.arrays)} arrays, every length counted.",
+        summary=gettext("{count} arrays, every length counted.").format(count=_count(result.arrays)),
         facts=facts,
         bars=[bars],
-        notes=["The lengths are exact; the quantiles follow from the counts of every length."],
+        notes=[
+            gettext("The lengths are exact; the quantiles follow from the counts of every length.")
+        ],
     )
 
 
@@ -1300,27 +1640,39 @@ def _keys_text(names: list[str], total: int) -> str:
     """The keys a set lacks, as a line: ``none`` when it lacks no key, and a
     mention of those the list left out."""
     if not total:
-        return "none"
+        return gettext("none")
     text = ", ".join(names)
-    return text + (f" and {_count(total - len(names))} more" if total > len(names) else "")
+    if total > len(names):
+        text = gettext("{names} and {count} more").format(
+            names=text, count=_count(total - len(names))
+        )
+    return text
 
 
 def _structure_card(
     base: str, display: str, fields: list[str], result: StructureResult, root: bool
 ) -> InsightCard:
-    unit = "Records" if root else "Objects"
+    # The words of a card about the records of the file and of a card about the objects of
+    # a column are whole messages of their own: a language agrees them with the noun.
     facts = [
-        InsightFact(label=unit, value=_count(result.objects)),
-        InsightFact(label="Keys", value=_count(result.keys)),
-        InsightFact(label="Keys in every one", value=_count(result.always)),
         InsightFact(
-            label="Distinct sets of keys",
+            label=gettext("Records") if root else gettext("Objects"),
+            value=_count(result.objects),
+        ),
+        InsightFact(label=gettext("Keys"), value=_count(result.keys)),
+        InsightFact(label=gettext("Keys in every one"), value=_count(result.always)),
+        InsightFact(
+            label=gettext("Distinct sets of keys"),
             value=_count(result.distinct),
             kind="exact" if result.complete else "at_least",
             note=(
                 None
                 if result.complete
-                else f"{_count(result.untracked)} more {unit.lower()} have a set that was not tracked"
+                else (
+                    gettext("{count} more records have a set that was not tracked")
+                    if root
+                    else gettext("{count} more objects have a set that was not tracked")
+                ).format(count=_count(result.untracked))
             ),
         ),
     ]
@@ -1335,88 +1687,118 @@ def _structure_card(
         for number, item in enumerate(result.listed, start=1)
     ]
     rest = result.distinct - len(result.listed)
-    note = (
-        f"The {_count(rest)} other sets, with {_count(result.other_objects)} {unit.lower()}, "
-        "are in the report JSON."
-        if rest > 0
-        else None
-    )
+    note = None
+    if rest > 0:
+        note = (
+            gettext("The {rest} other sets, with {count} records, are in the report JSON.")
+            if root
+            else gettext("The {rest} other sets, with {count} objects, are in the report JSON.")
+        ).format(rest=_count(rest), count=_count(result.other_objects))
+    if root:
+        summary = ngettext(
+            "{objects} records in {distinct} set of keys.",
+            "{objects} records in {distinct} sets of keys.",
+            result.distinct,
+        )
+        caption = gettext("The most frequent sets of keys (records)")
+        unit = gettext("Records")
+        explanation = gettext(
+            "Each set is counted exactly from its first object. It shows that the "
+            "records differ in the keys they have, not why."
+        )
+    else:
+        summary = ngettext(
+            "{objects} objects in {distinct} set of keys.",
+            "{objects} objects in {distinct} sets of keys.",
+            result.distinct,
+        )
+        caption = gettext("The most frequent sets of keys (objects)")
+        unit = gettext("Objects")
+        explanation = gettext(
+            "Each set is counted exactly from its first object. It shows that the "
+            "objects differ in the keys they have, not why."
+        )
     return InsightCard(
         id=f"{base}-keys",
         family="structure",
-        title="Sets of keys of the records" if root else "Sets of keys",
+        title=gettext("Sets of keys of the records") if root else gettext("Sets of keys"),
         column=display,
         fields=[] if root else fields,
         scope="dataset" if root else "both",
-        summary=(
-            f"{_count(result.objects)} {unit.lower()} in {_count(result.distinct)} "
-            f"{'sets' if result.distinct != 1 else 'set'} of keys."
-        ),
+        summary=summary.format(objects=_count(result.objects), distinct=_count(result.distinct)),
         facts=facts,
         tables=[
             InsightTable(
-                caption=f"The most frequent sets of keys ({unit.lower()})",
-                headers=["Set", unit, "Share", "Keys present", "Keys missing"],
+                caption=caption,
+                headers=[
+                    gettext("Set"),
+                    unit,
+                    gettext("Share"),
+                    gettext("Keys present"),
+                    gettext("Keys missing"),
+                ],
                 rows=rows,
                 code=[4],
                 note=note,
             )
         ],
-        notes=[
-            (
-                "Each set is counted exactly from its first object. It shows that the "
-                f"{unit.lower()} differ in the keys they have, not why."
-            )
-        ],
+        notes=[explanation],
     )
 
 
 def _bucket_label(low: int, high: int) -> str:
-    return _count(low) if low == high else f"{_count(low)} to {_count(high)}"
+    if low == high:
+        return _count(low)
+    return gettext("{first} to {last}").format(first=_count(low), last=_count(high))
 
 
 def _digit_label(index: int) -> str:
     if index == 0:
-        return "none"
-    return "up to 10%" if index == 1 else f"over {(index - 1) * 10}% to {index * 10}%"
+        return gettext("none")
+    if index == 1:
+        return gettext("up to 10%")
+    return gettext("over {low}% to {high}%").format(low=(index - 1) * 10, high=index * 10)
 
 
 def _texts_card(
     base: str, display: str, fields: list[str], result: TextProfileResult
 ) -> InsightCard:
     facts = [
-        InsightFact(label="Texts", value=_count(result.texts)),
-        InsightFact(label="Characters", value=_count(result.characters)),
+        InsightFact(label=gettext("Texts"), value=_count(result.texts)),
+        InsightFact(label=gettext("Characters"), value=_count(result.characters)),
         InsightFact(
-            label="Words",
+            label=gettext("Words"),
             value=_count(result.words),
-            note=(
-                f"{_count(result.min_words)} to {_count(result.max_words)} a text, "
-                f"{shown(round(result.mean_words, 1))} on average"
+            note=gettext("{first} to {last} a text, {mean} on average").format(
+                first=_count(result.min_words),
+                last=_count(result.max_words),
+                mean=shown(round(result.mean_words, 1)),
             ),
         ),
         InsightFact(
-            label="Lines",
+            label=gettext("Lines"),
             value=_count(result.lines),
-            note=f"up to {_count(result.max_lines)} a text",
+            note=gettext("up to {count} a text").format(count=_count(result.max_lines)),
         ),
         InsightFact(
-            label="Texts on several lines",
+            label=gettext("Texts on several lines"),
             value=f"{_count(result.multi_line)} ({_share(result.multi_line, result.texts)})",
         ),
         InsightFact(
-            label="Digits",
-            value=f"{_count(result.digits)} ({num(result.digit_share, '.1%')} of the characters)",
+            label=gettext("Digits"),
+            value=gettext("{count} ({share} of the characters)").format(
+                count=_count(result.digits), share=num(result.digit_share, ".1%")
+            ),
         ),
     ]
     bars = [
         _bars(
             ((_bucket_label(item.low, item.high), item.count) for item in result.word_buckets),
-            "Texts by number of words (texts)",
+            gettext("Texts by number of words (texts)"),
         ),
         _bars(
             ((_bucket_label(item.low, item.high), item.count) for item in result.line_buckets),
-            "Texts by number of lines (texts)",
+            gettext("Texts by number of lines (texts)"),
         ),
         _bars(
             (
@@ -1424,20 +1806,22 @@ def _texts_card(
                 for index, count in enumerate(result.digit_buckets)
                 if count
             ),
-            "Texts by share of digits (texts)",
+            gettext("Texts by share of digits (texts)"),
         ),
     ]
     return InsightCard(
         id=f"{base}-texts",
         family="texts",
-        title="Words, lines and digits",
+        title=gettext("Words, lines and digits"),
         column=display,
         fields=fields,
-        summary=f"{_count(result.texts)} texts, each read once and forgotten.",
+        summary=gettext("{count} texts, each read once and forgotten.").format(
+            count=_count(result.texts)
+        ),
         facts=facts,
         bars=bars,
         notes=[
-            (
+            gettext(
                 "A word is a run of characters that are not white space, a line is one that "
                 "splitting at line breaks gives, and a digit is a decimal digit of Unicode. "
                 "The counts are exact, on the original texts."
@@ -1454,37 +1838,42 @@ def _fingerprint_card(
     hidden: bool,
 ) -> InsightCard:
     facts = [
-        InsightFact(label="Values", value=_count(result.values)),
+        InsightFact(label=gettext("Values"), value=_count(result.values)),
         InsightFact(
-            label="Distinct values",
+            label=gettext("Distinct values"),
             value=_count(result.distinct),
             kind="fingerprint",
-            note="told apart by a 128-bit fingerprint, not by comparing the texts",
+            note=gettext("told apart by a 128-bit fingerprint, not by comparing the texts"),
         ),
         InsightFact(
-            label="Found more than once",
-            value=(
-                f"{_count(result.repeated)} distinct, {_count(result.repeated_occurrences)} "
-                f"occurrences ({_share(result.repeated_occurrences, result.values)})"
+            label=gettext("Found more than once"),
+            value=gettext("{distinct} distinct, {occurrences} occurrences ({share})").format(
+                distinct=_count(result.repeated),
+                occurrences=_count(result.repeated_occurrences),
+                share=_share(result.repeated_occurrences, result.values),
             ),
         ),
     ]
     tables = []
     notes = [
-        (
-            f"Two different texts are taken for one only if their {result.bits}-bit digests "
-            f"({result.algorithm}) collide. A digest is the one the Scan gives its long texts, "
+        gettext(
+            "Two different texts are taken for one only if their {bits}-bit digests "
+            "({algorithm}) collide. A digest is the one the Scan gives its long texts, "
             "so a listed digest can be found among the entries of its sample."
-        )
+        ).format(bits=result.bits, algorithm=result.algorithm)
     ]
     if hidden:
-        notes.append("The digests are withheld by the exposure setting of the column.")
+        notes.append(gettext("The digests are withheld by the exposure setting of the column."))
     elif result.listed:
         tables.append(
             InsightTable(
-                caption="The texts found most often, by digest",
+                caption=gettext("The texts found most often, by digest"),
                 kind="fingerprint",
-                headers=["Digest", "Occurrences", "Share of the values"],
+                headers=[
+                    gettext("Digest"),
+                    gettext("Occurrences"),
+                    gettext("Share of the values"),
+                ],
                 rows=[
                     [
                         f"{item.digest[:16]}...",
@@ -1495,7 +1884,9 @@ def _fingerprint_card(
                 ],
                 code=[0],
                 note=(
-                    f"{_count(result.repeated - len(result.listed))} more are in the report JSON."
+                    gettext("{count} more are in the report JSON.").format(
+                        count=_count(result.repeated - len(result.listed))
+                    )
                     if result.truncated
                     else None
                 ),
@@ -1504,13 +1895,15 @@ def _fingerprint_card(
     return InsightCard(
         id=f"{base}-fingerprints",
         family="texts",
-        title="Distinct long texts",
+        title=gettext("Distinct long texts"),
         column=display,
         fields=fields,
         summary=(
-            "Every text is different."
+            gettext("Every text is different.")
             if result.unique
-            else f"{_count(result.redundant)} occurrences repeat an earlier text."
+            else gettext("{count} occurrences repeat an earlier text.").format(
+                count=_count(result.redundant)
+            )
         ),
         facts=facts,
         tables=tables,
@@ -1540,27 +1933,29 @@ def _forms_card(
         return None
     classes = result.classes
     facts = [
-        InsightFact(label="Values", value=_count(result.values)),
+        InsightFact(label=gettext("Values"), value=_count(result.values)),
         InsightFact(
-            label="Distinct masks",
+            label=gettext("Distinct masks"),
             value=_count(result.forms),
             kind="exact" if result.complete else "at_least",
         ),
         InsightFact(
-            label=f"Masks of fewer than {result.min_count} values",
-            value=f"{_count(result.other_forms)} ({_count(result.other_values)} values)",
+            label=gettext("Masks of fewer than {count} values").format(count=result.min_count),
+            value=gettext("{count} ({values} values)").format(
+                count=_count(result.other_forms), values=_count(result.other_values)
+            ),
         ),
     ]
     tables = [
         InsightTable(
-            caption="Masks of the values (values)",
-            headers=["Mask", "Values", "Share"],
+            caption=gettext("Masks of the values (values)"),
+            headers=[gettext("Mask"), gettext("Values"), gettext("Share")],
             rows=[
                 [item.form, _count(item.count), _share(item.count, result.values)]
                 for item in result.listed
             ],
             code=[0],
-            note=(
+            note=gettext(
                 "A letter is shown as a or A and a digit as 9: the values themselves are "
                 "never listed."
             ),
@@ -1572,38 +1967,44 @@ def _forms_card(
             for item in classes.listed
         ]
         if classes.other:
-            rows.append(["(others)", _count(classes.other), _share(classes.other, result.values)])
+            rows.append(
+                [gettext("(others)"), _count(classes.other), _share(classes.other, result.values)]
+            )
         if classes.unclassified:
             rows.append(
-                ["(not read)", _count(classes.unclassified), _share(classes.unclassified, result.values)]
+                [
+                    gettext("(not read)"),
+                    _count(classes.unclassified),
+                    _share(classes.unclassified, result.values),
+                ]
             )
         tables.append(
             InsightTable(
-                caption=f"Values by class ({CLASS_WORDS[classes.detector]})",
-                headers=["Class", "Values", "Share"],
+                caption=gettext("Values by class ({what})").format(
+                    what=word(CLASS_WORDS, classes.detector)
+                ),
+                headers=[gettext("Class"), gettext("Values"), gettext("Share")],
                 rows=rows,
                 code=[0],
-                note=(
-                    "A class that fewer than "
-                    f"{_count(result.min_count)} values take is summed up in (others)."
-                ),
+                note=gettext(
+                    "A class that fewer than {count} values take is summed up in (others)."
+                ).format(count=_count(result.min_count)),
             )
         )
     return InsightCard(
         id=f"{base}-forms",
         family="forms",
-        title="Masks and classes",
+        title=gettext("Masks and classes"),
         column=display,
         fields=fields,
-        summary=f"{_count(result.forms)} masks, no value listed.",
+        summary=gettext("{count} masks, no value listed.").format(count=_count(result.forms)),
         facts=facts,
         tables=tables,
         notes=[
-            (
-                "Counts are exact. No figure is given about fewer than "
-                f"{_count(result.min_count)} values: a mask or a class below that is summed "
-                "up with the others."
-            )
+            gettext(
+                "Counts are exact. No figure is given about fewer than {count} values: a mask "
+                "or a class below that is summed up with the others."
+            ).format(count=_count(result.min_count))
         ],
     )
 
@@ -1655,6 +2056,7 @@ def dataset_insights(
     analyses: AnalysesBlock | None,
     dataset: str,
     exposure: Mapping[str, str | None],
+    displays: Mapping[str, str] | None = None,
 ) -> list[InsightCard]:
     """The cards of the second pass for one dataset, grouped by family in the
     order of ``FAMILY_ORDER``, then in the order of the columns. ``exposure``
@@ -1694,7 +2096,7 @@ def dataset_insights(
             matrices.append((item.field, item.display, result))
         card = _card_of(
             f"i-{len(cards) + 1}-{item.analyzer.replace('_', '-')}",
-            item.display,
+            pair_display(item, displays),
             fields,
             result,
             hidden,
@@ -1721,6 +2123,13 @@ def shown_cards(cards: list[InsightCard], per_family: int) -> list[InsightCard]:
     return kept
 
 
+_EMPTY_PERIODS = {
+    "day": N_("Empty days between the first and the last date"),
+    "month": N_("Empty months between the first and the last date"),
+    "year": N_("Empty years between the first and the last date"),
+}
+
+
 def scan_insight(
     field: FieldResult,
     display: str,
@@ -1736,17 +2145,21 @@ def scan_insight(
     if spread is not None and spread.q25 != spread.q75:
         facts.append(
             InsightFact(
-                label="Lengths, quartiles",
-                value=f"{spread.q25}, {spread.median}, {spread.q75} characters",
-                note=f"interquartile range {spread.iqr}",
+                label=gettext("Lengths, quartiles"),
+                value=gettext("{first}, {second}, {third} characters").format(
+                    first=spread.q25, second=spread.median, third=spread.q75
+                ),
+                note=gettext("interquartile range {range}").format(range=spread.iqr),
             )
         )
     tail = frequency_tail(field)
     if tail is not None:
         facts.append(
             InsightFact(
-                label="Values outside the listed frequencies",
-                value=f"{_count(tail.values)} of {_count(tail.of)} ({_share(tail.values, tail.of)})",
+                label=gettext("Values outside the listed frequencies"),
+                value=gettext("{count} of {total} ({share})").format(
+                    count=_count(tail.values), total=_count(tail.of), share=_share(tail.values, tail.of)
+                ),
             )
         )
     dominant = None if hidden else dominant_share(field)
@@ -1754,18 +2167,25 @@ def scan_insight(
         kind: InsightKind = "exact" if dominant.exact else "at_least"
         facts.append(
             InsightFact(
-                label="Dominant unit" if dominant.detector == "quantity" else "Dominant currency",
-                value=f"{dominant.value}: {_count(dominant.count)} of {_count(dominant.total)}",
+                label=gettext(
+                    _DOMINANT_MARKER["quantity" if dominant.detector == "quantity" else "currency"]
+                ),
+                value=gettext("{value}: {count} of {total}").format(
+                    value=dominant.value, count=_count(dominant.count), total=_count(dominant.total)
+                ),
                 kind=kind,
-                note=None if dominant.exact else "the listing of the detector was cut",
+                note=None if dominant.exact else gettext("the listing of the detector was cut"),
             )
         )
     tens = decades(field)
     if tens:
         facts.append(
             InsightFact(
-                label="Dates by decade",
-                value=", ".join(f"{item.decade}s {_count(item.count)}" for item in tens[:8])
+                label=gettext("Dates by decade"),
+                value=", ".join(
+                    gettext("{decade}s {count}").format(decade=item.decade, count=_count(item.count))
+                    for item in tens[:8]
+                )
                 + (", ..." if len(tens) > 8 else ""),
             )
         )
@@ -1774,10 +2194,14 @@ def scan_insight(
         if gaps is not None:
             facts.append(
                 InsightFact(
-                    label=f"Empty {periods.granularity}s between the first and the last date",
-                    value=f"{_count(gaps.empty)} of {_count(gaps.periods)}",
+                    label=word(_EMPTY_PERIODS, periods.granularity),
+                    value=gettext("{empty} of {periods}").format(
+                        empty=_count(gaps.empty), periods=_count(gaps.periods)
+                    ),
                     note=(
-                        f"longest run {_count(gaps.longest)}, {gaps.longest_from} to {gaps.longest_to}"
+                        gettext("longest run {count}, {first} to {last}").format(
+                            count=_count(gaps.longest), first=gaps.longest_from, last=gaps.longest_to
+                        )
                         if gaps.longest
                         else None
                     ),
@@ -1788,10 +2212,10 @@ def scan_insight(
     return InsightCard(
         id=f"s-{field_id}",
         family="scan",
-        title="Read from the Scan",
+        title=gettext("Read from the Scan"),
         column=display,
         fields=[field_id],
         source="scan",
-        summary="Derived from the Scan, without reading the source again.",
+        summary=gettext("Derived from the Scan, without reading the source again."),
         facts=facts,
     )

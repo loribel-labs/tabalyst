@@ -12,7 +12,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from tabalyst.i18n import num
+from tabalyst.i18n import gettext, ngettext, num
 from tabalyst.identifier_uniqueness.models import IdentifierUniqueness
 from tabalyst.identifier_uniqueness.near_unique import (
     ABSOLUTE_CAP,
@@ -87,8 +87,12 @@ def _n(value: int) -> str:
     return num(value)
 
 
-def _plural(n: int, one: str, many: str) -> str:
-    return f"{_n(n)} {one if n == 1 else many}"
+def _and_chain(items: list[str]) -> str:
+    """``a``, ``a and b``, ``a and b and c``."""
+    text = items[0]
+    for item in items[1:]:
+        text = gettext("{head} and {last}").format(head=text, last=item)
+    return text
 
 
 def uniqueness_case(item: IdentifierUniqueness) -> Case:
@@ -110,31 +114,38 @@ def uniqueness_case(item: IdentifierUniqueness) -> Case:
 def _text(case: Case, item: IdentifierUniqueness) -> str:
     scope, why = item.scope, item.explanation
     if case == "A":
-        return f"Unique across all {_n(scope.source_records)} source records. No missing IDs."
+        return gettext("Unique across all {count} source records. No missing IDs.").format(
+            count=_n(scope.source_records)
+        )
     if case == "B":
         copies = why.duplicate_row_extra_copies or 0
         distinct = scope.distinct_records or 0
-        return (
-            f"{_plural(copies, 'repeated ID occurrence is', 'repeated ID occurrences are')} fully "
-            f"explained by {_plural(copies, 'exact duplicate row', 'exact duplicate rows')}. "
-            f"No ID conflicts remain among {_n(distinct)} distinct records."
-        )
+        return ngettext(
+            "{count} repeated ID occurrence is fully explained by {count} exact duplicate "
+            "row. No ID conflicts remain among {distinct} distinct records.",
+            "{count} repeated ID occurrences are fully explained by {count} exact duplicate "
+            "rows. No ID conflicts remain among {distinct} distinct records.",
+            copies,
+        ).format(count=_n(copies), distinct=_n(distinct))
     if case == "C":
         explained = why.id_repetitions_explained or 0
         residual = why.id_repetitions_residual or 0
         total = explained + residual
-        return (
-            f"{_plural(total, 'repetition', 'repetitions')}: {_n(explained)} explained by exact "
-            f"duplicate rows, {_n(residual)} remain between distinct records."
-        )
+        return ngettext(
+            "{count} repetition: {explained} explained by exact duplicate rows, "
+            "{residual} remain between distinct records.",
+            "{count} repetitions: {explained} explained by exact duplicate rows, "
+            "{residual} remain between distinct records.",
+            total,
+        ).format(count=_n(total), explained=_n(explained), residual=_n(residual))
     if case == "E":
         return _missing_text(item)
     if item.status == "failed":
-        return (
+        return gettext(
             "The measures of this column contradict each other. "
             "No conclusion about uniqueness after deduplication."
         )
-    return (
+    return gettext(
         "The exact number of distinct IDs or duplicate rows is unavailable. "
         "No conclusion about uniqueness after deduplication."
     )
@@ -144,38 +155,62 @@ def _missing_text(item: IdentifierUniqueness) -> str:
     """Case E: the records without an ID, and, when the copies were counted, what is left of the
     repetitions among the rows that have one (cahier 5.4)."""
     scope, why = item.scope, item.explanation
-    base = "Uniqueness after deduplication cannot be established: some records have no ID."
+    base = gettext(
+        "Uniqueness after deduplication cannot be established: some records have no ID."
+    )
     if item.interpretation not in ("unique_among_present_ids", "repeated_between_distinct_records"):
         return base
     copies = why.id_repetitions_explained or 0
     residual = why.id_repetitions_residual or 0
     present = scope.eligible_id_values
     rows = present - copies
-    head = (
-        f"{_plural(scope.missing_id_positions, 'record has', 'records have')} no ID. "
-        f"Among the {_plural(present, 'record', 'records')} that "
-        f"{'has' if present == 1 else 'have'} one, "
-        f"{_plural(copies, 'is an exact copy of a row', 'are exact copies of rows')}. "
-    )
+    sentences = [
+        ngettext(
+            "{count} record has no ID.",
+            "{count} records have no ID.",
+            scope.missing_id_positions,
+        ).format(count=_n(scope.missing_id_positions)),
+        ngettext(
+            "Among the {count} record that has one,",
+            "Among the {count} records that have one,",
+            present,
+        ).format(count=_n(present))
+        + " "
+        + ngettext(
+            "{count} is an exact copy of a row.",
+            "{count} are exact copies of rows.",
+            copies,
+        ).format(count=_n(copies)),
+    ]
     if residual == 0:
-        return head + f"No ID repeats between the {_n(rows)} distinct rows that have one."
-    return head + (
-        f"{_plural(residual, 'ID repetition remains', 'ID repetitions remain')} between "
-        f"the {_n(rows)} distinct rows that have one."
-    )
+        sentences.append(
+            gettext("No ID repeats between the {rows} distinct rows that have one.").format(
+                rows=_n(rows)
+            )
+        )
+    else:
+        sentences.append(
+            ngettext(
+                "{count} ID repetition remains between the {rows} distinct rows that have one.",
+                "{count} ID repetitions remain between the {rows} distinct rows that have one.",
+                residual,
+            ).format(count=_n(residual), rows=_n(rows))
+        )
+    return " ".join(sentences)
 
 
 def _short(case: Case, item: IdentifierUniqueness) -> str | None:
     if item.status != "complete":
         return None
     if case in ("A", "B"):
-        return UNIQUENESS_TITLES[UNIQUENESS_CASES[case]]
+        return gettext(UNIQUENESS_TITLES[UNIQUENESS_CASES[case]])
     if case == "C":
         residual = item.explanation.id_repetitions_residual or 0
-        return (
-            f"{_plural(residual, 'ID repetition', 'ID repetitions')} "
-            f"{'remains' if residual == 1 else 'remain'} between distinct records"
-        )
+        return ngettext(
+            "{count} ID repetition remains between distinct records",
+            "{count} ID repetitions remain between distinct records",
+            residual,
+        ).format(count=_n(residual))
     return None
 
 
@@ -184,31 +219,50 @@ def _near(item: IdentifierUniqueness) -> UniquenessNear | None:
     near = item.near_unique
     if near is None:
         return None
-    repetitions = _plural(near.residual_repetitions, "repetition", "repetitions")
+    count = near.residual_repetitions
     records = _n(near.distinct_records)
     if near.signal == "population_too_small":
-        text = (
-            f"{repetitions} among {records} distinct records: "
-            + UNIQUENESS_NEAR_TOO_SMALL.format(minimum=_n(MIN_POPULATION))
+        text = ngettext(
+            "{count} repetition among {records} distinct records: {reason}",
+            "{count} repetitions among {records} distinct records: {reason}",
+            count,
+        ).format(
+            count=_n(count),
+            records=records,
+            reason=gettext(UNIQUENESS_NEAR_TOO_SMALL).format(minimum=_n(MIN_POPULATION)),
         )
         caveat = None
     else:
         bound = (
-            UNIQUENESS_NEAR_BOUNDS[near.limiting_bound].format(
+            gettext(UNIQUENESS_NEAR_BOUNDS[near.limiting_bound]).format(
                 divisor=_n(RELATIVE_DIVISOR), cap=_n(ABSOLUTE_CAP)
             )
             if near.limiting_bound
             else ""
         )
-        verdict = "within" if near.signal == "near_unique" else "above"
-        text = (
-            f"{repetitions} among {records} distinct records, {verdict} the tolerance of "
-            f"{_n(near.tolerance)} (set by {bound})."
+        if near.signal == "near_unique":
+            sentence = ngettext(
+                "{count} repetition among {records} distinct records, within the tolerance "
+                "of {tolerance} (set by {bound}).",
+                "{count} repetitions among {records} distinct records, within the tolerance "
+                "of {tolerance} (set by {bound}).",
+                count,
+            )
+        else:
+            sentence = ngettext(
+                "{count} repetition among {records} distinct records, above the tolerance "
+                "of {tolerance} (set by {bound}).",
+                "{count} repetitions among {records} distinct records, above the tolerance "
+                "of {tolerance} (set by {bound}).",
+                count,
+            )
+        text = sentence.format(
+            count=_n(count), records=records, tolerance=_n(near.tolerance), bound=bound
         )
-        caveat = UNIQUENESS_NEAR_CAVEAT
+        caveat = gettext(UNIQUENESS_NEAR_CAVEAT)
     return UniquenessNear(
         signal=near.signal,
-        title=UNIQUENESS_NEAR_TITLES[near.signal],
+        title=gettext(UNIQUENESS_NEAR_TITLES[near.signal]),
         text=text,
         caveat=caveat,
     )
@@ -219,35 +273,44 @@ def _evidence(item: IdentifierUniqueness) -> list[str]:
     cardinality = item.evidence.id_cardinality
     if cardinality:
         lines.append(
-            "Distinct IDs: "
-            f"{UNIQUENESS_ACCURACY[cardinality.accuracy]}, from "
-            f"{UNIQUENESS_CARDINALITY_SOURCES[cardinality.source]}, "
-            f"{cardinality.domain} values."
+            gettext("Distinct IDs: {accuracy}, from {source}, {domain} values.").format(
+                accuracy=gettext(UNIQUENESS_ACCURACY[cardinality.accuracy]),
+                source=gettext(UNIQUENESS_CARDINALITY_SOURCES[cardinality.source]),
+                domain=cardinality.domain,
+            )
         )
     counted = item.evidence.missing_id_copies
     rows = item.evidence.duplicate_rows
     if rows:
-        line = (
-            "Duplicate rows: "
-            f"{UNIQUENESS_ACCURACY[rows.accuracy]}, from {UNIQUENESS_PROOF_SOURCES[rows.source]}, "
-            f"comparing {UNIQUENESS_IDENTITIES[rows.identity]}."
+        line = gettext("Duplicate rows: {accuracy}, from {source}, comparing {identity}.").format(
+            accuracy=gettext(UNIQUENESS_ACCURACY[rows.accuracy]),
+            source=gettext(UNIQUENESS_PROOF_SOURCES[rows.source]),
+            identity=gettext(UNIQUENESS_IDENTITIES[rows.identity]),
         )
         if rows.report:
-            line += f" Report {rows.report.name}, {UNIQUENESS_ORIGINS[rows.report.origin]}."
+            line += " " + gettext("Report {name}, {origin}.").format(
+                name=rows.report.name,
+                origin=gettext(UNIQUENESS_ORIGINS[rows.report.origin]),
+            )
         lines.append(line)
     if counted:
         lines.append(
-            "Copies of rows without an ID: "
-            f"{UNIQUENESS_ACCURACY[counted.accuracy]}, from "
-            f"{UNIQUENESS_MISSING_SOURCES[counted.source]}, "
-            f"comparing {UNIQUENESS_IDENTITIES[counted.identity]}."
+            gettext(
+                "Copies of rows without an ID: {accuracy}, from {source}, comparing {identity}."
+            ).format(
+                accuracy=gettext(UNIQUENESS_ACCURACY[counted.accuracy]),
+                source=gettext(UNIQUENESS_MISSING_SOURCES[counted.source]),
+                identity=gettext(UNIQUENESS_IDENTITIES[counted.identity]),
+            )
         )
     return lines
 
 
 def _rejected(item: IdentifierUniqueness) -> list[str]:
     return [
-        f"A Dedup report was not used: {UNIQUENESS_REJECTIONS[proof.reason]}."
+        gettext("A Dedup report was not used: {reason}.").format(
+            reason=gettext(UNIQUENESS_REJECTIONS[proof.reason])
+        )
         for proof in item.evidence.rejected
     ]
 
@@ -261,38 +324,45 @@ def uniqueness_view(item: IdentifierUniqueness | None) -> UniquenessView | None:
     caveat = None
     if item.status != "complete" and item.reason:
         counted = item.reason == "missing_ids" and item.explanation.id_repetitions_residual is not None
-        caveat = UNIQUENESS_REASONS["missing_ids_counted" if counted else item.reason]
+        caveat = gettext(
+            UNIQUENESS_REASONS["missing_ids_counted" if counted else item.reason]
+        )
     failed = item.status == "failed"
     return UniquenessView(
         case=case,
-        title=UNIQUENESS_TITLES[UNIQUENESS_CASES[case]],
+        title=gettext(UNIQUENESS_TITLES[UNIQUENESS_CASES[case]]),
         text=_text(case, item),
         short=_short(case, item),
         status=item.status,
-        status_word=UNIQUENESS_STATUS_WORDS[item.status],
+        status_word=gettext(UNIQUENESS_STATUS_WORDS[item.status]),
         caveat=caveat,
         rows=[]
         if failed
         else [
-            UniquenessRow(label="Source records", figure=scope.source_records),
-            UniquenessRow(label="Distinct IDs", figure=item.raw.id_distinct),
-            UniquenessRow(label="Repeated ID occurrences, all rows", figure=item.raw.id_redundant),
+            UniquenessRow(label=gettext("Source records"), figure=scope.source_records),
+            UniquenessRow(label=gettext("Distinct IDs"), figure=item.raw.id_distinct),
             UniquenessRow(
-                label="Explained by exact duplicate rows", figure=why.id_repetitions_explained
+                label=gettext("Repeated ID occurrences, all rows"),
+                figure=item.raw.id_redundant,
+            ),
+            UniquenessRow(
+                label=gettext("Explained by exact duplicate rows"),
+                figure=why.id_repetitions_explained,
             ),
             *(
                 [
                     UniquenessRow(
-                        label="Copies of rows without an ID",
+                        label=gettext("Copies of rows without an ID"),
                         figure=why.duplicate_row_extra_copies_without_id,
                     )
                 ]
                 if why.duplicate_row_extra_copies_without_id is not None
                 else []
             ),
-            UniquenessRow(label="Distinct rows", figure=scope.distinct_records),
+            UniquenessRow(label=gettext("Distinct rows"), figure=scope.distinct_records),
             UniquenessRow(
-                label="Left between distinct records", figure=why.id_repetitions_residual
+                label=gettext("Left between distinct records"),
+                figure=why.id_repetitions_residual,
             ),
         ],
         near=_near(item),
@@ -307,7 +377,7 @@ def page_type_name(view: UniquenessView | None) -> str | None:
     leaves the usual name."""
     if view is None or view.case not in ("A", "B", "C"):
         return None
-    return view.title if view.case in ("A", "B") else "ID"
+    return view.title if view.case in ("A", "B") else gettext("ID")
 
 
 def uniqueness_settings(columns: list[ColumnView]) -> UniquenessSettings | None:
@@ -322,30 +392,48 @@ def uniqueness_settings(columns: list[ColumnView]) -> UniquenessSettings | None:
         return None
     lines = []
     sources = {
-        UNIQUENESS_PROOF_SOURCES[i.evidence.duplicate_rows.source]
+        i.evidence.duplicate_rows.source
         for i in items
         if i.evidence.duplicate_rows and i.evidence.duplicate_rows.accuracy == "exact"
     }
     if sources:
-        lines.append("Exact duplicate rows read from " + " and ".join(sorted(sources)) + ".")
+        lines.append(
+            gettext("Exact duplicate rows read from {sources}.").format(
+                sources=_and_chain(
+                    sorted(gettext(UNIQUENESS_PROOF_SOURCES[source]) for source in sources)
+                )
+            )
+        )
     elif not all(i.interpretation == "raw_unique" for i in items):
-        lines.append("No exact count of duplicate rows was available.")
+        lines.append(gettext("No exact count of duplicate rows was available."))
     reports = {
-        (r.name, UNIQUENESS_ORIGINS[r.origin])
+        (r.name, r.origin)
         for i in items
         if i.evidence.duplicate_rows and (r := i.evidence.duplicate_rows.report)
     }
-    lines += [f"Dedup report {name}, {origin}." for name, origin in sorted(reports)]
+    lines += [
+        gettext("Dedup report {name}, {origin}.").format(
+            name=name, origin=gettext(UNIQUENESS_ORIGINS[origin])
+        )
+        for name, origin in sorted(reports)
+    ]
     refused = sorted({p.reason for i in items for p in i.evidence.rejected})
-    lines += [f"A Dedup report was not used: {UNIQUENESS_REJECTIONS[r]}." for r in refused]
+    lines += [
+        gettext("A Dedup report was not used: {reason}.").format(
+            reason=gettext(UNIQUENESS_REJECTIONS[r])
+        )
+        for r in refused
+    ]
     models = sorted({i.near_unique.model_version for i in items if i.near_unique})
     if models:
         lines.append(
-            "Near-unique reading, model version " + " and ".join(map(str, models)) + "."
+            gettext("Near-unique reading, model version {models}.").format(
+                models=_and_chain([str(model) for model in models])
+            )
         )
     if any(i.evidence.missing_id_copies for i in items):
-        lines.append("Copies of the rows without an ID counted by the second pass.")
-    lines.append("The qualification reads no data and does not run Dedup.")
+        lines.append(gettext("Copies of the rows without an ID counted by the second pass."))
+    lines.append(gettext("The qualification reads no data and does not run Dedup."))
     return UniquenessSettings(
         rule_version=items[0].rule_version, columns=len(items), lines=lines
     )

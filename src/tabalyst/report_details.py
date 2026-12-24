@@ -13,11 +13,11 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 
+from tabalyst.i18n import gettext, ngettext, num
 from tabalyst.report_labels import (
     DETAILS_MEASURES,
     DETAILS_NOTES,
     format_number,
-    plural,
 )
 from tabalyst.report_views import ColumnView
 from tabalyst.scanner.exposure import ExposureGate, ExposureMode
@@ -111,7 +111,10 @@ def _measure(
     label: str | None = None,
 ) -> DetailMeasure:
     return DetailMeasure(
-        name=name, label=label or DETAILS_MEASURES[name], value=value, accuracy=accuracy
+        name=name,
+        label=label or gettext(DETAILS_MEASURES[name]),
+        value=value,
+        accuracy=accuracy,
     )
 
 
@@ -213,12 +216,23 @@ def _distinct_total(column: ColumnView) -> tuple[int | None, DetailsAccuracy]:
 def _listing_note(examples: int, total: int | None, accuracy: DetailsAccuracy) -> str:
     """Why the list is not the whole column, never worded as exhaustive."""
     if not examples:
-        return DETAILS_NOTES["none"]
+        return gettext(DETAILS_NOTES["none"])
+    sample = gettext(DETAILS_NOTES["sample"])
     if total is None:
-        return DETAILS_NOTES["sample"]
-    prefix = "at least " if accuracy == "lower_bound" else ""
-    listed = plural(examples, "value", "values")
-    return f"{listed} of {prefix}{format_number(total)} distinct values; {DETAILS_NOTES['sample']}"
+        return sample
+    if accuracy == "lower_bound":
+        sentence = ngettext(
+            "{count} value of at least {total} distinct values; {note}",
+            "{count} values of at least {total} distinct values; {note}",
+            examples,
+        )
+    else:
+        sentence = ngettext(
+            "{count} value of {total} distinct values; {note}",
+            "{count} values of {total} distinct values; {note}",
+            examples,
+        )
+    return sentence.format(count=num(examples), total=format_number(total), note=sample)
 
 
 def printed_details(details: Details) -> Details:
@@ -229,9 +243,15 @@ def printed_details(details: Details) -> Details:
     if note is not None and details.state == "shown":
         note = _listing_note(len(details.examples), details.total, details.total_accuracy)
     elif note is not None:
-        note = DETAILS_NOTES[details.state]
+        note = gettext(DETAILS_NOTES[details.state])
     measures = [
-        measure.model_copy(update={"label": DETAILS_MEASURES.get(measure.name, measure.label)})
+        measure.model_copy(
+            update={
+                "label": gettext(DETAILS_MEASURES[measure.name])
+                if measure.name in DETAILS_MEASURES
+                else measure.label
+            }
+        )
         for measure in details.measures
     ]
     return details.model_copy(update={"note": note, "measures": measures})
@@ -256,7 +276,7 @@ def details_for(column: ColumnView) -> Details:
         )
         note = None if exhaustive else _listing_note(len(examples), total, accuracy)
     else:
-        note = DETAILS_NOTES[state]
+        note = gettext(DETAILS_NOTES[state])
     return Details(
         state=state,
         examples=examples,

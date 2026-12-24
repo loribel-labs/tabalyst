@@ -12,3 +12,4 @@ exclude src/tabalyst/generate_examples/computer/data/csv_files.md
 recursive-include examples/generate/common-references *.yaml
 recursive-include examples/generate/cohorts-anomalies *.yaml
 recursive-include src/tabalyst/generate_resources *.csv *.md
+recursive-include src/tabalyst/locales *.mo *.po *.pot

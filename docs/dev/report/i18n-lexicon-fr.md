@@ -4,8 +4,8 @@ The words the French translation uses, so that one English term always has the s
 French one (2026-12-23). Maintainer documentation, never published. Contract:
 `docs/dev/report/i18n.md`.
 
-Status: the terms marked V were accepted by the maintainer on 2026-12-23 with the
-analysis; the others are proposed and reviewed at gate 0.
+Status: every term of this lexicon was accepted by the maintainer at gate 0 (review of lot 0).
+A term added later is proposed here and reviewed with the lot that needs it.
 
 ## Rules of writing
 

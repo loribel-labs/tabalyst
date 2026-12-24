@@ -250,3 +250,230 @@ def test_the_templates_write_no_figure_without_the_language(name):
     assert bare == []
     # ``_`` is the translation function: a template that assigns it loses it.
     assert "set _ " not in text
+
+
+# The words and the sentences written in Python (lot 1) ------------------------
+
+
+def _use_catalogue(tmp_path, monkeypatch, messages: dict[str, str]) -> None:
+    """A French catalogue of ``messages`` in place of the one of the package."""
+    path = tmp_path / "locales" / "fr" / "LC_MESSAGES" / "tabalyst.mo"
+    path.parent.mkdir(parents=True)
+    header = "Content-Type: text/plain; charset=UTF-8\nPlural-Forms: nplurals=2; plural=(n > 1);\n"
+    path.write_bytes(_catalogue({"": header, **messages}))
+    monkeypatch.setattr(i18n, "files", lambda _: tmp_path)
+    i18n._catalogue.cache_clear()
+
+
+@pytest.fixture
+def catalogue(tmp_path, monkeypatch):
+    """``_use_catalogue`` with its cache cleared on both sides of the test."""
+    yield lambda messages: _use_catalogue(tmp_path, monkeypatch, messages)
+    i18n._catalogue.cache_clear()
+
+
+def test_a_marked_text_is_kept_and_translated_where_it_is_printed(catalogue):
+    table = {"a": i18n.N_("Column"), "b": i18n.N_("Row")}
+    catalogue({"Column": "Colonne"})
+
+    assert table == {"a": "Column", "b": "Row"}
+    with use_language("fr"):
+        assert i18n.translated(table) == {"a": "Colonne", "b": "Row"}
+        assert i18n.word(table, "a") == "Colonne"
+    assert i18n.translated(table) == table
+
+
+def test_a_code_without_a_word_is_shown_as_it_is_or_as_its_default():
+    table = {"a": i18n.N_("Column")}
+
+    assert i18n.word(table, "z") == "z"
+    assert i18n.word(table, "z", "unknown") == "unknown"
+
+
+def test_a_pair_of_forms_is_kept_for_a_count_to_choose(catalogue):
+    forms = i18n.NP_("column", "columns")
+    catalogue({"column\0columns": "colonne\0colonnes"})
+
+    assert forms == ("column", "columns")
+    with use_language("fr"):
+        assert [ngettext(*forms, n) for n in (0, 1, 2)] == ["colonne", "colonne", "colonnes"]
+    assert [ngettext(*forms, n) for n in (0, 1, 2)] == ["columns", "column", "columns"]
+
+
+def test_a_plain_word_takes_the_singular_form_of_its_plural_entry(catalogue):
+    """A catalogue holds one entry by English text: ``pattern`` in a table and
+    ``1 pattern``, ``2 patterns`` beside a figure are one plural entry."""
+    catalogue({"pattern\0patterns": "motif\0motifs"})
+
+    with use_language("fr"):
+        assert gettext("pattern") == "motif"
+        assert gettext("something else") == "something else"
+
+
+def test_the_catalogue_files_are_up_to_date():
+    """The three files are the result of the three steps: nobody edits ``.pot`` by hand."""
+    script = Path(tabalyst.__file__).parents[2] / "scripts" / "i18n_catalog.py"
+    if not script.is_file():
+        pytest.skip("the catalogue script is not part of an installed package")
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("i18n_catalog", script)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+
+    assert module.stale() == [], "run: python scripts/i18n_catalog.py all"
+
+
+def test_a_text_with_two_plural_forms_is_refused_and_a_plain_use_of_it_is_not():
+    script = Path(tabalyst.__file__).parents[2] / "scripts" / "i18n_catalog.py"
+    if not script.is_file():
+        pytest.skip("the catalogue script is not part of an installed package")
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("i18n_catalog", script)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+
+    plural = ("a.py", 1, ("value", "values"), [], None)
+    plain = ("b.py", 2, "value", [], None)
+    other = ("c.py", 3, ("value", "valeurs"), [], None)
+    module._refuse_clashes([plural, plain])
+    with pytest.raises(SystemExit):
+        module._refuse_clashes([plural, other])
+
+
+def test_every_catalogue_text_with_variables_has_the_same_ones_in_both_forms():
+    """A plural entry whose forms name different variables cannot be formatted by one call."""
+    pot = Path(tabalyst.__file__).parent / "locales" / "tabalyst.pot"
+    text = pot.read_text(encoding="utf-8")
+    variables = re.compile(r"\{(\w+)\}")
+    bad: list[str] = []
+    for block in text.split("\n\n"):
+        one = re.search(r'^msgid ((?:".*"\n?)+)', block, re.MULTILINE)
+        many = re.search(r'^msgid_plural ((?:".*"\n?)+)', block, re.MULTILINE)
+        if one and many and set(variables.findall(one.group(1))) - set(
+            variables.findall(many.group(1))
+        ) - {"count"}:
+            bad.append(one.group(1)[:60])
+    assert bad == []
+
+
+def _limit_diagnostic(code: str, message: str, **extra):
+    from tabalyst.scanner.models import Diagnostic
+
+    return Diagnostic(
+        code=code,
+        level="warning",
+        message=message,
+        count=extra.pop("count", 1),
+        dataset=None,
+        field=extra.pop("field", None),
+        detector=None,
+        details=extra.pop("details", {}),
+        locations=[],
+    )
+
+
+def test_a_limit_of_the_scan_is_written_again_in_the_language_of_the_page(catalogue):
+    from types import SimpleNamespace
+
+    from tabalyst.report_sections import printed_diagnostic
+    from tabalyst.scanner.config import LimitSettings
+    from tabalyst.scanner.diagnostic_texts import LIMIT_TEXTS, english_limit_text
+
+    limits = LimitSettings()
+    stored = english_limit_text("field_limit", max_fields=limits.max_fields)
+    diagnostic = _limit_diagnostic("field_limit", stored)
+    dataset = SimpleNamespace(fields=[], id="d")
+    catalogue({LIMIT_TEXTS["field_limit"]: "Plus de {max_fields} chemins de champs."})
+
+    assert printed_diagnostic(diagnostic, dataset, limits) == stored
+    with use_language("fr"):
+        assert (
+            printed_diagnostic(diagnostic, dataset, limits)
+            == f"Plus de {limits.max_fields} chemins de champs."
+        )
+
+
+def test_a_limit_scanned_with_other_settings_keeps_the_sentence_the_scan_stored(catalogue):
+    from types import SimpleNamespace
+
+    from tabalyst.report_sections import printed_diagnostic
+    from tabalyst.scanner.config import LimitSettings
+    from tabalyst.scanner.diagnostic_texts import LIMIT_TEXTS, english_limit_text
+
+    limits = LimitSettings()
+    stored = english_limit_text("depth_limit", max_depth=limits.max_depth + 1)
+    diagnostic = _limit_diagnostic("depth_limit", stored)
+    catalogue({LIMIT_TEXTS["depth_limit"]: "Contenu au-delà de {max_depth} niveaux."})
+
+    with use_language("fr"):
+        assert printed_diagnostic(diagnostic, SimpleNamespace(fields=[], id="d"), limits) == stored
+
+
+def test_the_measures_a_field_left_limited_are_named_by_the_diagnostic():
+    from types import SimpleNamespace
+
+    from tabalyst.report_sections import printed_diagnostic
+    from tabalyst.scanner.config import LimitSettings
+    from tabalyst.scanner.diagnostic_texts import english_limit_text
+
+    stored = english_limit_text("measures_limited", field="Amount", measures="median, mode")
+    diagnostic = _limit_diagnostic(
+        "measures_limited", stored, field="f1", details={"measures": ["median", "mode"]}
+    )
+    dataset = SimpleNamespace(fields=[SimpleNamespace(id="f1", display="Amount")], id="d")
+
+    assert printed_diagnostic(diagnostic, dataset, LimitSettings()) == stored
+
+
+def test_a_pair_of_columns_is_named_from_its_two_columns_and_its_feature(catalogue):
+    from types import SimpleNamespace
+
+    from tabalyst.report_deep import pair_display
+
+    pair = SimpleNamespace(
+        field="a", partner="b", display="A and B (prefix)", parameters={"feature": "prefix"}
+    )
+    alone = SimpleNamespace(field="a", partner=None, display="A", parameters={})
+    catalogue(
+        {
+            "{first} and {second}": "{first} et {second}",
+            "{names} ({feature})": "{names} ({feature})",
+            "prefix": "préfixe",
+        }
+    )
+    displays = {"a": "A", "b": "B"}
+
+    assert pair_display(pair, displays) == "A and B (prefix)"
+    assert pair_display(pair, None) == "A and B (prefix)"
+    assert pair_display(pair, {"a": "A"}) == "A and B (prefix)"
+    assert pair_display(alone, displays) == "A"
+    with use_language("fr"):
+        assert pair_display(pair, displays) == "A et B (préfixe)"
+
+
+def test_the_names_of_a_block_are_cut_out_of_one_sentence_the_language_writes():
+    from tabalyst.report_insights import MissingBlock, block_line
+
+    block = MissingBlock(
+        fields=("a", "b", "c"), displays=("A", "B", "C"), records=5, share=0.912, exact=True
+    )
+    line = block_line(block)
+
+    assert [(part.text, part.code) for part in line.parts] == [
+        ("A", True),
+        (", ", False),
+        ("B", True),
+        (" and ", False),
+        ("C", True),
+        (
+            (
+                " go missing together: 5 records lack all three, at least 91.2% of the "
+                "records that lack any one of them."
+            ),
+            False,
+        ),
+    ]

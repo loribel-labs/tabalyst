@@ -15,6 +15,7 @@ from collections.abc import Iterable
 
 from tabalyst.scanner.config import ScanConfig
 from tabalyst.scanner.detectors.registry import DetectorSet
+from tabalyst.scanner.diagnostic_texts import english_limit_text
 from tabalyst.scanner.diagnostics import DiagnosticCollector
 from tabalyst.scanner.field import StringClassifier
 from tabalyst.scanner.models import DatasetResult, FieldResult
@@ -165,10 +166,7 @@ class ScanEngine:
                 self.diagnostics.add(
                     "field_limit",
                     "warning",
-                    f"More than {limits.max_fields} field paths: later paths are "
-                    "not tracked and their observations are counted in "
-                    "structure.untracked_observations. Raise limits.max_fields "
-                    "to track them.",
+                    english_limit_text("field_limit", max_fields=limits.max_fields),
                     dataset=state.id,
                     location=state.field_limit_location,
                 )
@@ -176,10 +174,7 @@ class ScanEngine:
                 self.diagnostics.add(
                     "depth_limit",
                     "warning",
-                    f"Content deeper than {limits.max_depth} levels was not "
-                    "analyzed and is counted in "
-                    "structure.depth_truncated_observations. Raise "
-                    "limits.max_depth to analyze it.",
+                    english_limit_text("depth_limit", max_depth=limits.max_depth),
                     dataset=state.id,
                     location=state.depth_limit_location,
                 )
@@ -188,10 +183,9 @@ class ScanEngine:
             self.diagnostics.add(
                 "global_budget",
                 "warning",
-                f"More than {limits.max_tracked_values} distinct values were "
-                "stored for the whole scan: the largest frequency tables were "
-                "released and their table-based measures are limited with reason "
-                "global_budget. Raise limits.max_tracked_values to keep them.",
+                english_limit_text(
+                    "global_budget", max_tracked_values=limits.max_tracked_values
+                ),
                 count=budget.released,
             )
         reduced = _reduced_samples(results)
@@ -199,11 +193,11 @@ class ScanEngine:
             self.diagnostics.add(
                 "sample_budget",
                 "warning",
-                f"The samples of {reduced} fields were cut to fit "
-                f"limits.max_sample_memory ({limits.max_sample_memory} bytes): "
-                "their sample is smaller than the size asked for and its KMV "
-                "estimate less precise. Raise limits.max_sample_memory to "
-                "keep them.",
+                english_limit_text(
+                    "sample_budget",
+                    count=reduced,
+                    max_sample_memory=limits.max_sample_memory,
+                ),
                 count=reduced,
             )
         records = self.records.budget
@@ -211,11 +205,9 @@ class ScanEngine:
             self.diagnostics.add(
                 "record_budget",
                 "warning",
-                f"More than {limits.max_tracked_records} distinct records were "
-                "stored for duplicate detection: later records were compared "
-                "with the stored ones only, so duplicate counts are lower "
-                "bounds with reason record_budget. Raise "
-                "limits.max_tracked_records to count them exactly.",
+                english_limit_text(
+                    "record_budget", max_tracked_records=limits.max_tracked_records
+                ),
                 count=records.untracked,
             )
         for result in results:
@@ -225,9 +217,11 @@ class ScanEngine:
                     self.diagnostics.add(
                         "measures_limited",
                         "warning",
-                        f"Some measures of {field.display} are limited: "
-                        f"{', '.join(limited)}. The status of each measure "
-                        "gives its reason.",
+                        english_limit_text(
+                            "measures_limited",
+                            field=field.display,
+                            measures=", ".join(limited),
+                        ),
                         dataset=result.id,
                         field=field.id,
                         count=len(limited),

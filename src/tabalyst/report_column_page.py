@@ -12,6 +12,7 @@ column-page.md 4, 6). The models are never serialized.
 
 from __future__ import annotations
 
+from tabalyst.i18n import gettext, word
 from tabalyst.report_labels import (
     PAGE_DATE_ORDERS,
     PAGE_SHAPE,
@@ -95,7 +96,7 @@ def _formats(column: ColumnView) -> list[FormatRow]:
         return [
             FormatRow(
                 format=item.format,
-                read=PAGE_DATE_ORDERS.get(item.order or "", ""),
+                read=word(PAGE_DATE_ORDERS, item.order or "", ""),
                 count=item.count,
                 percent=item.percent,
             )
@@ -122,7 +123,10 @@ def _formats(column: ColumnView) -> list[FormatRow]:
 def _shape(column: ColumnView) -> ShapeBlock | None:
     if not (column.numeric or column.date_profile or column.string_profile or column.insights):
         return None
-    nav, title, lead = PAGE_SHAPE[PAGE_SHAPE_KIND.get(column.inferred_type, "other")]
+    nav, title, lead = (
+        gettext(text)
+        for text in PAGE_SHAPE[PAGE_SHAPE_KIND.get(column.inferred_type, "other")]
+    )
     return ShapeBlock(nav=nav, title=title, lead=lead)
 
 

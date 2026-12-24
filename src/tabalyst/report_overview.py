@@ -13,7 +13,7 @@ never said exact.
 
 from __future__ import annotations
 
-from tabalyst.i18n import num, num_text
+from tabalyst.i18n import NP_, gettext, num, num_text
 from tabalyst.report_labels import (
     OVERVIEW_COMPOSITION,
     OVERVIEW_KINDS,
@@ -239,16 +239,25 @@ def _whole(fact: OverviewFact) -> int:
 
 def _number(fact: OverviewFact) -> str:
     """The fact as a number, with ``at least`` when it is a lower bound."""
-    prefix = "at least " if fact.accuracy == "lower_bound" else ""
-    return f"{prefix}{num(_whole(fact))}"
+    count = num(_whole(fact))
+    if fact.accuracy == "lower_bound":
+        return gettext("at least {count}").format(count=count)
+    return count
 
 
-def _counted(fact: OverviewFact | None, one: str, many: str) -> str | None:
-    """The fact with the noun that agrees with it: ``1 format``, ``at least 3 formats``."""
+def _counted(
+    fact: OverviewFact | None, one: str, many: str, *, start: bool = False
+) -> str | None:
+    """The fact with the noun that agrees with it: ``1 format``, ``at least 3 formats``;
+    ``start`` is for a sentence that begins with it (``At least 3 formats``)."""
     if fact is None:
         return None
-    prefix = "at least " if fact.accuracy == "lower_bound" else ""
-    return f"{prefix}{plural(_whole(fact), one, many)}"
+    phrase = plural(_whole(fact), one, many)
+    if fact.accuracy != "lower_bound":
+        return phrase
+    if start:
+        return gettext("At least {phrase}").format(phrase=phrase)
+    return gettext("at least {phrase}").format(phrase=phrase)
 
 
 def _share(fact: OverviewFact | None) -> str | None:
@@ -258,79 +267,104 @@ def _share(fact: OverviewFact | None) -> str | None:
     text = format(share, ".2%")
     # Rounding must not claim that one value holds everything when it does not.
     if share < 1 and text == "100.00%":
-        return f"more than {num_text('99.99%')}"
+        return gettext("more than {share}").format(share=num_text("99.99%"))
     return num_text(text)
 
 
-def _capital(text: str) -> str:
-    return f"{text[0].upper()}{text[1:]}"
-
-
 def _formats_phrase(overview: Overview) -> str | None:
-    return _counted(_fact(overview, "formats"), "recurring format", "recurring formats")
+    return _counted(_fact(overview, "formats"), *NP_("recurring format", "recurring formats"))
 
 
 def _recognized(overview: Overview) -> str | None:
-    return _counted(_fact(overview, "formats"), "recognized format", "recognized formats")
+    return _counted(_fact(overview, "formats"), *NP_("recognized format", "recognized formats"))
 
 
 def _unique_id(overview: Overview) -> str:
     present = _fact(overview, "present")
     if present is None:
         raise ValueError("A unique identifier overview needs its 'present' fact.")
-    text = f"All {_number(present)} present values are distinct"
+    text = gettext("All {present} present values are distinct").format(
+        present=_number(present)
+    )
     if "partial_scope" in overview.notes:
-        text += " in the records the scan accepted"
+        text = gettext("{text} in the records the scan accepted").format(text=text)
     formats = _formats_phrase(overview)
-    return f"{text}, in {formats}." if formats else f"{text}."
+    if formats:
+        text = gettext("{text}, in {formats}").format(text=text, formats=formats)
+    return f"{text}."
 
 
 def _identifier(overview: Overview) -> str:
-    distinct = _counted(_fact(overview, "distinct"), "distinct value", "distinct values")
+    distinct = _counted(
+        _fact(overview, "distinct"),
+        *NP_("distinct value", "distinct values"),
+        start=True,
+    )
     if distinct is None:
-        return "Identifier values; their distinct count was not computed."
+        return gettext("Identifier values; their distinct count was not computed.")
     formats = _formats_phrase(overview)
-    text = _capital(distinct)
-    return f"{text} across {formats}." if formats else f"{text}."
+    if formats:
+        return gettext("{text} across {formats}").format(text=distinct, formats=formats) + "."
+    return f"{distinct}."
 
 
 def _enum(overview: Overview) -> str:
-    distinct = _counted(_fact(overview, "distinct"), "category", "categories")
+    distinct = _counted(
+        _fact(overview, "distinct"), *NP_("category", "categories"), start=True
+    )
     top = _share(_fact(overview, "top_share"))
-    text = _capital(distinct) if distinct else "Categories"
-    return f"{text}; the most frequent holds {top} of present values." if top else f"{text}."
+    text = distinct if distinct else gettext("Categories")
+    if top:
+        return gettext("{text}; the most frequent holds {share} of present values.").format(
+            text=text, share=top
+        )
+    return f"{text}."
 
 
 def _boolean(overview: Overview) -> str:
     top = _share(_fact(overview, "top_share"))
     if top is None:
-        return "Boolean-like values."
-    return f"Boolean-like values; the more frequent state holds {top} of present values."
+        return gettext("Boolean-like values.")
+    return gettext(
+        "Boolean-like values; the more frequent state holds {share} of present values."
+    ).format(share=top)
 
 
 def _constant(overview: Overview) -> str:
-    present = _counted(_fact(overview, "present"), "present position", "present positions")
-    return f"One value on all {present}."
+    present = _counted(
+        _fact(overview, "present"), *NP_("present position", "present positions")
+    )
+    return gettext("One value on all {present}.").format(present=present)
 
 
 def _numeric(overview: Overview) -> str:
-    text = OVERVIEW_NUMERIC[overview.type]
+    text = gettext(OVERVIEW_NUMERIC[overview.type])
     low = _fact(overview, "minimum")
     high = _fact(overview, "maximum")
     if low is not None and high is not None:
-        text += f" ranging from {format_number(_real(low))} to {format_number(_real(high))}"
+        text = gettext("{text} ranging from {minimum} to {maximum}").format(
+            text=text,
+            minimum=format_number(_real(low)),
+            maximum=format_number(_real(high)),
+        )
         median = _fact(overview, "median")
         if median is not None:
-            text += f", with a median of {format_number(_real(median))}"
+            text = gettext("{text}, with a median of {median}").format(
+                text=text, median=format_number(_real(median))
+            )
     dominant = _fact(overview, "dominant")
     if dominant is not None:
-        word = "most often" if dominant.accuracy == "exact" else "often"
-        text += f"; {word} {dominant.value}"
+        sentence = (
+            gettext("{text}; most often {value}")
+            if dominant.accuracy == "exact"
+            else gettext("{text}; often {value}")
+        )
+        text = sentence.format(text=text, value=dominant.value)
     return f"{text}."
 
 
 def _temporal(overview: Overview) -> str:
-    noun = OVERVIEW_TEMPORAL[overview.type]
+    noun = gettext(OVERVIEW_TEMPORAL[overview.type])
     parts = []
     for fact in overview.facts:
         if not fact.name.endswith("_minimum"):
@@ -339,41 +373,55 @@ def _temporal(overview: Overview) -> str:
         high = _fact(overview, f"{kind}_maximum")
         if high is None:
             raise ValueError(f"The overview fact {fact.name!r} has no maximum.")
-        parts.append(f"{OVERVIEW_KINDS[kind]} range from {fact.value} to {high.value}")
+        parts.append(
+            gettext("{kind} range from {minimum} to {maximum}").format(
+                kind=gettext(OVERVIEW_KINDS[kind]), minimum=fact.value, maximum=high.value
+            )
+        )
     if not parts:
-        return f"{noun}; their range was not computed."
+        return gettext("{noun}; their range was not computed.").format(noun=noun)
     text = "; ".join(parts)
     formats = _recognized(overview)
     if formats:
-        text += f", in {formats}"
+        text = gettext("{text}, in {formats}").format(text=text, formats=formats)
     if "ambiguous_left_out" in overview.notes:
-        text += " (ambiguous dates left out of the range)"
+        text = gettext("{text} (ambiguous dates left out of the range)").format(text=text)
     return f"{text}."
 
 
 def _shaped(overview: Overview) -> str:
-    text = OVERVIEW_SHAPED[overview.type]
+    text = gettext(OVERVIEW_SHAPED[overview.type])
     formats = _recognized(overview)
-    return f"{text} in {formats}." if formats else f"{text}."
+    if formats:
+        return gettext("{text} in {formats}").format(text=text, formats=formats) + "."
+    return f"{text}."
 
 
 def _text(overview: Overview) -> str:
     noun = OVERVIEW_TEXT.get(overview.type)
     median = _fact(overview, "median_length")
     if noun is None or median is None:
-        return "Text; its length class is not determined."
-    text = f"{noun}, with a median length of {format_number(_real(median))} characters"
-    distinct = _counted(_fact(overview, "distinct"), "distinct value", "distinct values")
+        return gettext("Text; its length class is not determined.")
+    text = gettext("{noun}, with a median length of {median} characters").format(
+        noun=gettext(noun), median=format_number(_real(median))
+    )
+    distinct = _counted(
+        _fact(overview, "distinct"), *NP_("distinct value", "distinct values")
+    )
     if distinct:
-        text += f" and {distinct}"
+        text = gettext("{text} and {distinct}").format(text=text, distinct=distinct)
     return f"{text}."
 
 
 def _mixed(overview: Overview) -> str:
-    kinds = [str(fact.value) for fact in overview.facts if fact.name == "composition"]
+    kinds = [
+        gettext(str(fact.value)) for fact in overview.facts if fact.name == "composition"
+    ]
     if len(kinds) < 2:
-        return "Present values mix several representations."
-    return f"Present values combine {', '.join(kinds[:-1])} and {kinds[-1]} representations."
+        return gettext("Present values mix several representations.")
+    return gettext("Present values combine {kinds} representations.").format(
+        kinds=gettext("{head} and {last}").format(head=", ".join(kinds[:-1]), last=kinds[-1])
+    )
 
 
 _SENTENCES = {
@@ -396,5 +444,5 @@ def overview_sentence(overview: Overview) -> str:
     if write is not None:
         return write(overview)
     if overview.kind == "empty":
-        return "No present values in the analyzed scope."
-    return "Values fit more than one type; none is established."
+        return gettext("No present values in the analyzed scope.")
+    return gettext("Values fit more than one type; none is established.")
