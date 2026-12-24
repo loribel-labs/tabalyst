@@ -23,6 +23,7 @@ from collections import defaultdict
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 
+from tabalyst.i18n import num, num_text
 from tabalyst.models import AnalysesBlock
 from tabalyst.report_deep import CONVENTION_WORDS, shown
 from tabalyst.report_labels import SHAPE_REASONS, STATS_REASONS, TABLE_REASONS, WEEKDAYS
@@ -111,7 +112,7 @@ def family_title(family: str) -> str:
 
 
 def _count(value: int) -> str:
-    return f"{value:,}"
+    return num(value)
 
 
 def _quantile(quantile: Quantile) -> tuple[str, InsightKind]:
@@ -170,7 +171,7 @@ def _histogram_bars(
 
 
 def _share(part: int, whole: int) -> str:
-    return f"{part / whole:.1%}" if whole else "0%"
+    return num(part / whole, ".1%") if whole else num_text("0%")
 
 
 def _facts_of_level(level: MeasureLevel, *, with_sum: bool = True) -> list[InsightFact]:
@@ -233,7 +234,7 @@ def _measures_card(
             facts.append(
                 InsightFact(
                     label=f"Dominant {marker}",
-                    value=f"{markers.modes[0]} ({markers.dominant_share:.0%})",
+                    value=f"{markers.modes[0]} ({num(markers.dominant_share, '.0%')})",
                 )
             )
         layout = markers.layout
@@ -343,11 +344,11 @@ def _shape_card(base: str, display: str, fields: list[str], result: ShapeResult)
         facts.append(
             InsightFact(
                 label="Skewness",
-                value=f"{moments.skewness:+.3f}",
+                value=num(moments.skewness, "+.3f"),
                 note="float64, relative error of a few units in 1e-12",
             )
         )
-        facts.append(InsightFact(label="Excess kurtosis", value=f"{moments.excess_kurtosis:+.3f}"))
+        facts.append(InsightFact(label="Excess kurtosis", value=num(moments.excess_kurtosis, "+.3f")))
     else:
         facts.append(
             InsightFact(
@@ -747,8 +748,8 @@ def _stats_card(
         facts.append(
             InsightFact(
                 label="Share of the variance the categories explain",
-                value=f"{found.eta_squared:.1%}",
-                note=f"{found.epsilon_squared:.1%} once corrected for the number of categories",
+                value=num(found.eta_squared, ".1%"),
+                note=f"{num(found.epsilon_squared, '.1%')} once corrected for the number of categories",
             )
         )
     else:
@@ -817,7 +818,7 @@ def _association_fact(label: str, found: TableAssociation) -> InsightFact:
         return InsightFact(label=label, value=f"no score: {why}")
     return InsightFact(
         label=label,
-        value=f"{found.corrected:.2f}",
+        value=num(found.corrected, ".2f"),
         note=None if found.stable else "low counts: read it with care",
     )
 
@@ -873,7 +874,7 @@ def _drift_card(
                 [
                     item.value,
                     _count(item.count),
-                    *(f"{part / whole:.1%}" if whole else "-" for part, whole in zip(item.counts, totals, strict=True)),
+                    *(num(part / whole, ".1%") if whole else "-" for part, whole in zip(item.counts, totals, strict=True)),
                 ]
                 for item in followed.listed
             ]
@@ -882,7 +883,7 @@ def _drift_card(
                     [
                         "(others)",
                         _count(sum(followed.other)),
-                        *(f"{part / whole:.1%}" if whole else "-" for part, whole in zip(followed.other, totals, strict=True)),
+                        *(num(part / whole, ".1%") if whole else "-" for part, whole in zip(followed.other, totals, strict=True)),
                     ]
                 )
             rows.append(
@@ -946,7 +947,7 @@ def _matrix_card(
             _count(item.missing),
             _count(item.both),
             _share(item.both, result.missing),
-            f"{_together(item.both, result.missing, item.missing):.1%}",
+            num(_together(item.both, result.missing, item.missing), ".1%"),
         ]
         for item in result.listed
     ]
@@ -999,7 +1000,7 @@ def _pairs_table(items: list[tuple[str, str, MissingMatrixResult]]) -> InsightTa
             )
     ranked = sorted(pairs.values(), key=lambda pair: (-pair[0], -pair[1], pair[2], pair[3]))
     rows = [
-        [name, other, _count(a), _count(b), _count(both), f"{share:.1%}"]
+        [name, other, _count(a), _count(b), _count(both), num(share, ".1%")]
         for share, both, name, other, a, b in ranked[:MAX_ROWS]
     ]
     return InsightTable(
@@ -1146,7 +1147,7 @@ def block_line(block: MissingBlock) -> InsightLine:
         InsightPart(
             text=(
                 f" go missing together: {'' if block.exact else 'at least '}{_count(block.records)} "
-                f"records lack {every}, at least {share:.1f}% of the records that lack "
+                f"records lack {every}, at least {num_text(f'{share:.1f}%')} of the records that lack "
                 f"{'either of them' if size == 2 else 'any one of them'}."
             )
         )
@@ -1405,7 +1406,7 @@ def _texts_card(
         ),
         InsightFact(
             label="Digits",
-            value=f"{_count(result.digits)} ({result.digit_share:.1%} of the characters)",
+            value=f"{_count(result.digits)} ({num(result.digit_share, '.1%')} of the characters)",
         ),
     ]
     bars = [

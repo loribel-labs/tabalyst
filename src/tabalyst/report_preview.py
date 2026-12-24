@@ -14,6 +14,7 @@ from __future__ import annotations
 
 from typing import Literal
 
+from tabalyst.i18n import num, num_text
 from tabalyst.report_details import exposed_evidence
 from tabalyst.report_finding_details import variant_details
 from tabalyst.report_findings import (
@@ -99,12 +100,12 @@ def percent_text(percent: float) -> str:
     '>99.99%'
     """
     if percent <= 0:
-        return "0.00%"
+        return num_text("0.00%")
     if percent < 0.01:
-        return "<0.01%"
+        return num_text("<0.01%")
     if 99.99 < percent < 100:
-        return ">99.99%"
-    return f"{percent:.2f}%"
+        return num_text(">99.99%")
+    return num_text(f"{percent:.2f}%")
 
 
 def _evidence_values(column: ColumnView, finding: Finding) -> list[str] | None:
@@ -189,7 +190,7 @@ def preview_of(finding: Finding, assessments: list[Assessment]) -> FindingPrevie
         title = finding_name(finding.code, unit)
     else:
         lower = finding.accuracy == "lower_bound"
-        count_text = f"{TABLE_AT_LEAST} {finding.count:,}" if lower else f"{finding.count:,}"
+        count_text = f"{TABLE_AT_LEAST} {num(finding.count)}" if lower else num(finding.count)
         title = finding_label(finding.code, finding.count, unit)
         if lower:
             title = f"{TABLE_AT_LEAST} {title}"
@@ -201,7 +202,7 @@ def preview_of(finding: Finding, assessments: list[Assessment]) -> FindingPrevie
         denominator = population_phrase(population.kind, finding.share.denominator)
         share_text = (
             f"{percent_text(finding.share.percent)} "
-            f"({finding.share.numerator:,} of {denominator})"
+            f"({num(finding.share.numerator)} of {denominator})"
         )
     examples = [item.value for item in finding.examples]
     state: ExamplesState = finding.examples_state or "none"
@@ -219,7 +220,7 @@ def preview_of(finding: Finding, assessments: list[Assessment]) -> FindingPrevie
         and check.tested < check.eligible
     ):
         limits.append(
-            f"The check covered {check.tested:,} of {check.eligible:,} eligible values."
+            f"The check covered {num(check.tested)} of {num(check.eligible)} eligible values."
         )
     cls: Literal["error", "issue"] = "error" if finding.cls == "error" else "issue"
     return FindingPreview(

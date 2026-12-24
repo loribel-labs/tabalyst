@@ -16,6 +16,8 @@ import math
 
 from pydantic import Field
 
+from tabalyst.i18n import num, num_text
+from tabalyst.report_details import printed_details
 from tabalyst.report_labels import (
     CASES_COMPLETE,
     CASES_SAMPLE,
@@ -262,8 +264,8 @@ def _small_percent(percent: float) -> str:
     if percent >= 0.01:
         return percent_text(percent)
     if percent >= 0.001:
-        return f"{percent:.3f}".rstrip("0") + "%"
-    return "<0.001%"
+        return num_text(f"{percent:.3f}".rstrip("0") + "%")
+    return num_text("<0.001%")
 
 
 def _share_percent(signal: Signal) -> float | None:
@@ -279,7 +281,7 @@ def _share(signal: Signal) -> str | None:
     if percent is None:
         return None
     prefix = "at least " if signal.lower_bound else ""
-    return f"{prefix}{_small_percent(percent)} of {signal.population:,}"
+    return f"{prefix}{_small_percent(percent)} of {num(signal.population)}"
 
 
 def _tile(signal: Signal) -> SignalTile:
@@ -498,7 +500,7 @@ def column_row(column: ColumnView, dataset_id: str) -> ColumnRow:
         missing=_missing(summary.findings.missing),
         errors=_cell(summary.findings.errors),
         issues=_cell(summary.findings.issues),
-        details=summary.details,
+        details=printed_details(summary.details),
         variants=summary.finding_details.variants,
         flags=list(summary.flags),
         uniqueness=uniqueness.short if uniqueness else None,
@@ -550,7 +552,7 @@ class FindingDetailView(ResultModel):
 
 def _omitted(count: int, one: str, many: str) -> list[str]:
     """The line that counts what a bounded list leaves out; none when it left nothing."""
-    return [f"+{count:,} more {one if count == 1 else many}"] if count else []
+    return [f"+{num(count)} more {one if count == 1 else many}"] if count else []
 
 
 def _dates_view(detail: DateDetail) -> FindingDetailView:
@@ -636,7 +638,7 @@ def _whitespace_view(detail: WhitespaceDetail, rule: str) -> FindingDetailView:
     sections = [
         DetailSection(
             title=(
-                f"{WHITESPACE_KIND_TITLES[kind]}: {counted[kind].occurrences:,} "
+                f"{WHITESPACE_KIND_TITLES[kind]}: {num(counted[kind].occurrences)} "
                 f"{WHITESPACE_CELLS[0] if counted[kind].occurrences == 1 else WHITESPACE_CELLS[1]}"
                 if kind in counted
                 else WHITESPACE_KIND_TITLES[kind]
@@ -694,7 +696,7 @@ def _types_view(detail: TypeDetail) -> FindingDetailView:
         preview=[f"{word(item.type)} {share(item.count)}" for item in detail.types[:2]],
         preview_figure=None,
         preview_more=max(0, len(detail.types) - 2),
-        notes=[f"{detail.outside:,} {one if detail.outside == 1 else many}.", TYPES_NOTE],
+        notes=[f"{num(detail.outside)} {one if detail.outside == 1 else many}.", TYPES_NOTE],
         sections=[
             DetailSection(title=TYPES_COMPOSITION, rows=rows),
             DetailSection(
@@ -706,7 +708,7 @@ def _types_view(detail: TypeDetail) -> FindingDetailView:
 
 
 def _characters(length: int) -> str:
-    return f"{length:,} {LENGTHS_UNIT[0] if length == 1 else LENGTHS_UNIT[1]}"
+    return f"{num(length)} {LENGTHS_UNIT[0] if length == 1 else LENGTHS_UNIT[1]}"
 
 
 def _lengths_view(detail: LengthDetail) -> FindingDetailView:

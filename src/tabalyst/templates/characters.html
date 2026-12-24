@@ -1,4 +1,4 @@
-{% macro pct(share) -%}{% if share > 0 and share < 0.001 %}&lt;0.1%{% else %}{{ '%.1f' | format(share * 100) }}%{% endif %}{%- endmacro %}
+{% macro pct(share) -%}{% if share > 0 and share < 0.001 %}&lt;{{ '0.1%' | num_text }}{% else %}{{ (share * 100) | percent }}{% endif %}{%- endmacro %}
 {% macro share_list(items, limit) -%}
 <ul class="cm-list">{% for item in items[:limit] %}<li><span class="cm-n">{{ item.label }}{% if item.name %} <small>{{ item.name }}</small>{% endif %}</span><span class="cm-b" aria-hidden="true"><i style="width:{{ '%.1f' | format(item.share * 100) }}%"></i></span><span class="cm-c"><b>{{ item.count | count }}</b> {{ pct(item.share) }}</span></li>{% endfor %}</ul>{% if items | length > limit %}<p class="muted">{{ items | length - limit }} more in the document.</p>{% endif %}
 {%- endmacro %}

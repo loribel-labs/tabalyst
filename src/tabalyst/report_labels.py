@@ -15,6 +15,7 @@ from dataclasses import dataclass
 
 from markupsafe import Markup, escape
 
+from tabalyst.i18n import num, num_text
 from tabalyst.report_understand_models import Highlight
 from tabalyst.scanner.models import Observation
 from tabalyst.summary_models import Finding, FindingRef
@@ -565,7 +566,7 @@ FINDING_NOUNS: dict[str, dict[str, tuple[str, str]]] = {
 def plural(count: int, one: str, many: str) -> str:
     """``count`` with the noun that agrees with its real quantity: ``1 group``,
     ``0 groups``, ``1,200 groups``. Integers are never rounded."""
-    return f"{count:,} {one if count == 1 else many}"
+    return f"{num(count)} {one if count == 1 else many}"
 
 
 def finding_label(code: str, count: int, unit: str) -> str:
@@ -636,10 +637,10 @@ def format_number(number: float) -> str:
     An integer is always written with all its digits (F06); only a float, which
     already is an approximation, is shortened."""
     if isinstance(number, int):
-        return f"{number:,}"
+        return num(number)
     if abs(number) > 10**10:
-        return f"{number:.4e}"
-    return f"{number:,.4f}".rstrip("0").rstrip(".")
+        return num(number, ".4e")
+    return num_text(f"{number:,.4f}".rstrip("0").rstrip("."))
 
 
 # Details (contract 7.2): the names of the complementary measures and the notes on
@@ -977,10 +978,10 @@ def values_lead(shown: int, stored: int, selection: str, distinct: int | None) -
     the page lists. Every count is exact whatever the list."""
     if selection == "complete":
         return "Every distinct value of the column, most frequent first, each with its exact count."
-    total = "a limited number of" if distinct is None else f"{distinct:,}"
+    total = "a limited number of" if distinct is None else num(distinct)
     kind = selection.replace("_", " ")
     return (
-        f"{shown:,} of the {stored:,} distinct values the Scan stored (a {kind} out of {total}). "
+        f"{num(shown)} of the {num(stored)} distinct values the Scan stored (a {kind} out of {total}). "
         "Each count is the exact frequency of that value in the column."
     )
 
@@ -1117,28 +1118,28 @@ def format_insight_metric(
     if metric_code == "undefined":
         value_text = "–"
     elif metric_code == "cramers_v":
-        value_text = f"{metric_value:.3f}"
+        value_text = num(metric_value, ".3f")
     else:
-        value_text = f"{metric_value * 100:.2f}%"
+        value_text = num_text(f"{metric_value * 100:.2f}%")
 
     if secondary_count is None:
-        detail_text = f"{count:,}"
+        detail_text = num(count)
     elif metric_code in ("epsilon_squared", "eta_squared", "undefined"):
-        detail_text = f"{secondary_count:,} groups · {count:,} rows"
+        detail_text = f"{num(secondary_count)} groups · {num(count)} rows"
     elif metric_code == "cramers_v":
         detail_text = (
-            f"{secondary_count:,} missing of {count:,}"
+            f"{num(secondary_count)} missing of {num(count)}"
             if secondary_count > 0
-            else f"{count:,} records"
+            else f"{num(count)} records"
         )
     elif metric_code == "variant_share":
-        detail_text = f"{secondary_count:,} variants · {count:,} objects"
+        detail_text = f"{num(secondary_count)} variants · {num(count)} objects"
     elif metric_code == "mask_diversity":
-        detail_text = f"{secondary_count:,} forms · {count:,} values"
+        detail_text = f"{num(secondary_count)} forms · {num(count)} values"
     elif metric_code == "array_variation":
-        detail_text = f"{secondary_count:,} empty of {count:,}"
+        detail_text = f"{num(secondary_count)} empty of {num(count)}"
     else:
-        detail_text = f"{secondary_count:,} of {count:,}"
+        detail_text = f"{num(secondary_count)} of {num(count)}"
     return value_text, detail_text
 
 
@@ -1193,10 +1194,10 @@ def _share_words(share: float) -> str:
     """A share as ``share_text`` writes it, never 0% or 100% when it is neither."""
     percent = 100 * share
     if 0 < percent < 0.01:
-        return "<0.01%"
+        return num_text("<0.01%")
     if 99.99 < percent < 100:
-        return ">99.99%"
-    return f"{percent:.2f}%"
+        return num_text(">99.99%")
+    return num_text(f"{percent:.2f}%")
 
 
 def _value(value: object) -> str:

@@ -18,6 +18,15 @@ from markupsafe import Markup, escape
 from tabalyst._version import get_version
 from tabalyst.config import InsightsCharts
 from tabalyst.errors import InputError
+from tabalyst.i18n import (
+    DEFAULT_LANGUAGE,
+    active_language,
+    gettext,
+    ngettext,
+    num,
+    num_text,
+    use_language,
+)
 from tabalyst.insights_categories import category_dashboard
 from tabalyst.insights_dates import date_dashboard
 from tabalyst.insights_identifiers import identifier_dashboard
@@ -33,7 +42,7 @@ from tabalyst.report_charts import (
 from tabalyst.report_column_page import Neighbour, column_page
 from tabalyst.report_config import ReportConfig
 from tabalyst.report_deep import column_analyses, second_pass_view
-from tabalyst.report_details import details_withheld, exposed_evidence
+from tabalyst.report_details import details_withheld, exposed_evidence, printed_details
 from tabalyst.report_finding_details import exposed_variant_groups
 from tabalyst.report_guide_labels import (
     BRIEF_GROUPS,
@@ -141,10 +150,25 @@ DISPLAY_LIMITS = {
 
 def format_seconds(seconds: float) -> str:
     """Display elapsed time with no more than two decimal places."""
-    return f"{seconds:.2f}".rstrip("0").rstrip(".")
+    return num_text(f"{seconds:.2f}".rstrip("0").rstrip("."))
 
 
 COMPACT_UNITS = ((1_000, "K"), (1_000_000, "M"), (1_000_000_000, "B"))
+# The units of ``format_compact`` and ``format_size`` where a language has its own; a
+# no-break space then keeps them beside their figure.
+_UNITS = {
+    "fr": {
+        "K": "\u00a0k",
+        "M": "\u00a0M",
+        "B": "\u00a0Md",
+        " KB": "\u00a0Ko",
+        " MB": "\u00a0Mo",
+    }
+}
+
+
+def _unit(suffix: str) -> str:
+    return _UNITS.get(active_language(), {}).get(suffix, suffix)
 
 
 def format_compact(number: int) -> str:
@@ -162,15 +186,15 @@ def format_compact(number: int) -> str:
         value = abs(number) / limit
         text = f"{value:.1f}" if round(value, 1) < 100 else f"{value:.0f}"
         if float(text) < 1_000 or index == len(COMPACT_UNITS) - 1:
-            return f"{sign}{text}{suffix}"
+            return f"{sign}{num_text(text)}{_unit(suffix)}"
     raise AssertionError("unreachable: the last unit always returns")
 
 
 def format_size(size_bytes: int) -> str:
     """Display source size in KB, switching to MB at one mebibyte."""
     if size_bytes >= 1024**2:
-        return f"{size_bytes / 1024**2:.1f} MB"
-    return f"{size_bytes / 1024:.1f} KB"
+        return f"{num(size_bytes / 1024**2, '.1f')}{_unit(' MB')}"
+    return f"{num(size_bytes / 1024, '.1f')}{_unit(' KB')}"
 
 
 # Separators after which a long name may break: snake case, paths and dates.
@@ -201,7 +225,9 @@ def dataset_views(profile: ReportProfile) -> list[DatasetView]:
     (``report_views``, ``report_sections``). A document written without its
     summaries gets them first, once (contract summary-table.md 20.4)."""
     if not has_summaries(profile):
-        attach_summaries(profile)
+        # What is attached is part of the document, which has no language.
+        with use_language(DEFAULT_LANGUAGE):
+            attach_summaries(profile)
     return build_dataset_views(profile)
 
 
@@ -398,9 +424,21 @@ def _environment() -> Environment:
     environment = Environment(
         autoescape=True,
         undefined=StrictUndefined,
+        extensions=["jinja2.ext.i18n"],
         loader=DictLoader({name: _macro_template(name) for name in MACRO_TEMPLATES}),
     )
-    environment.filters["count"] = lambda number: f"{number:,}"
+    environment.install_gettext_callables(  # type: ignore[attr-defined]
+        gettext, ngettext, newstyle=True
+    )
+    environment.globals["language"] = active_language()
+    # A figure by its format (``num``), one that is printed as it is stored
+    # (``num_text``), and a value out of 100 as a percentage.
+    environment.filters["num"] = num
+    environment.filters["num_text"] = lambda value: num_text(str(value))
+    environment.filters["percent"] = lambda value, places=1: num_text(
+        f"{value:.{places}f}%"
+    )
+    environment.filters["count"] = num
     environment.filters["number"] = format_number
     environment.filters["seconds"] = format_seconds
     environment.filters["size"] = format_size
@@ -410,6 +448,7 @@ def _environment() -> Environment:
     # A percentage already out of 100, with two fixed decimals: words only, since it
     # may read "<0.01%"; a CSS length takes ``pct_width`` (review U7b, bug 7).
     environment.filters["pct"] = lambda value: "–" if value is None else percent_text(float(value))
+    environment.filters["printed"] = printed_details
     environment.filters["width"] = lambda share: f"{100 * share:.2f}"
     environment.filters["pct_width"] = percent_width
     environment.filters["breakable"] = breakable
@@ -528,7 +567,7 @@ def _insights_presentation(
                 metric_display=value_text,
                 metric_detail=detail_text,
                 salience=item.salience,
-                salience_display=f"{item.salience:.3f}",
+                salience_display=num(item.salience, ".3f"),
                 accuracy=item.accuracy,
                 featured=item.featured,
                 withheld_exposure=item.withheld_exposure,
@@ -734,11 +773,25 @@ def render_report(
     column_links: dict[tuple[str, str], str] | None = None,
     views: list[DatasetView] | None = None,
     chart_links: Mapping[str, list[tuple[str, str, str]]] | None = None,
+    language: str | None = None,
 ) -> str:
     """Render exclusively from serialized analysis results; CSV access is unnecessary.
-    ``views`` are the ``dataset_views`` of ``profile`` when the caller has them;
-    ``chart_links`` the chart pages written beside the report, by dataset id, as
-    ``(topic, title, href)``. The report itself loads no script from outside."""
+    ``views`` are the ``dataset_views`` of ``profile`` when the caller has them, built in
+    the same language; ``chart_links`` the chart pages written beside the report, by
+    dataset id, as ``(topic, title, href)``. ``language`` is ``en`` or ``fr``, by default
+    the active one (English outside a rendering). The report itself loads no script from
+    outside."""
+    with use_language(language):
+        return _render_report(profile, column_links, views, chart_links)
+
+
+def _render_report(
+    profile: ReportProfile,
+    column_links: dict[tuple[str, str], str] | None,
+    views: list[DatasetView] | None,
+    chart_links: Mapping[str, list[tuple[str, str, str]]] | None,
+) -> str:
+    """The page of ``render_report`` in the active language."""
     resources = files("tabalyst")
     environment = _environment()
     template = environment.from_string(
@@ -951,7 +1004,7 @@ def render_chart_page(
         sections=sections,
         report_href=report_href,
         library=ECHARTS,
-        share=lambda part, whole: f"{part / whole:.1%}" if whole else "0%",
+        share=lambda part, whole: num(part / whole if whole else 0, ".1%" if whole else ".0%"),
         tabalyst_version=get_version(),
         theme_css=resources.joinpath("static/theme.css").read_text(encoding="utf-8"),
         report_js=resources.joinpath("static/report.js").read_text(encoding="utf-8"),

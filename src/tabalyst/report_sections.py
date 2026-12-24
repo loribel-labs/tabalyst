@@ -14,6 +14,7 @@ have is reported as not computed and never rebuilt (design 18.14).
 import unicodedata
 from typing import Literal
 
+from tabalyst.i18n import num
 from tabalyst.report_labels import (
     AT_LEAST,
     CHARACTER_CATEGORIES,
@@ -545,7 +546,7 @@ def character_view(
             status="limited",
             source="scan",
             reason_text=(
-                f"More distinct characters or emoji than the {found.limit:,} the map keeps: "
+                f"More distinct characters or emoji than the {num(found.limit)} the map keeps: "
                 "it lists none."
             ),
         )

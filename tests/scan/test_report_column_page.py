@@ -197,8 +197,9 @@ PUBLIC_PARAMETERS = {
     "generate_reports": (
         "input_specs output output_dir separator encoding collections config_path force"
         " details on_progress from_scan workers all_collections deep confirmed confirm dedup_report"
+        " language"
     ),
-    "render_report": "profile column_links views chart_links",
+    "render_report": "profile column_links views chart_links language",
 }
 
 

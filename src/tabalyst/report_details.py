@@ -221,6 +221,22 @@ def _listing_note(examples: int, total: int | None, accuracy: DetailsAccuracy) -
     return f"{listed} of {prefix}{format_number(total)} distinct values; {DETAILS_NOTES['sample']}"
 
 
+def printed_details(details: Details) -> Details:
+    """The Details as a page prints them. The document holds its note and the names of its
+    measures in English; they are written again from its counts and codes, in the language
+    of the page (docs/dev/report/i18n.md 6)."""
+    note = details.note
+    if note is not None and details.state == "shown":
+        note = _listing_note(len(details.examples), details.total, details.total_accuracy)
+    elif note is not None:
+        note = DETAILS_NOTES[details.state]
+    measures = [
+        measure.model_copy(update={"label": DETAILS_MEASURES.get(measure.name, measure.label)})
+        for measure in details.measures
+    ]
+    return details.model_copy(update={"note": note, "measures": measures})
+
+
 def details_for(column: ColumnView) -> Details:
     """The Details of a column. Alert examples are not here: they belong to the
     preview of the alert (RF-18)."""

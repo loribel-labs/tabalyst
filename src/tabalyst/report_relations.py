@@ -15,6 +15,7 @@ from collections.abc import Sequence
 
 from pydantic import Field
 
+from tabalyst.i18n import num
 from tabalyst.models import ColumnProfile
 from tabalyst.relations_models import (
     CategoricalRelation,
@@ -164,13 +165,13 @@ def _left_out_text(
 ) -> str:
     parts: list[str] = []
     if excluded.feature_missing:
-        parts.append(f"{excluded.feature_missing:,} missing {column_name}")
+        parts.append(f"{num(excluded.feature_missing)} missing {column_name}")
     if excluded.category_missing:
-        parts.append(f"{excluded.category_missing:,} missing {category_name}")
+        parts.append(f"{num(excluded.category_missing)} missing {category_name}")
     if excluded.both_missing:
-        parts.append(f"{excluded.both_missing:,} missing both")
+        parts.append(f"{num(excluded.both_missing)} missing both")
     if excluded.unclassified:
-        parts.append(f"{excluded.unclassified:,} unclassified")
+        parts.append(f"{num(excluded.unclassified)} unclassified")
     return "; ".join(parts)
 
 
@@ -180,7 +181,7 @@ def _association_note(item: CategoricalRelation) -> str | None:
         return f"No score: {TABLE_REASONS.get(reason, reason)}."
     if item.stable is False:
         return (
-            f"Expected counts are below 5 in {item.low_share or 0:.0%} of cells: "
+            f"Expected counts are below 5 in {num(item.low_share or 0, '.0%')} of cells: "
             "the score is unstable."
         )
     return None
@@ -299,7 +300,7 @@ def _correlation_view(
         reason = item.reason or "undefined"
         note = f"No coefficient: {PEARSON_REASONS.get(reason, reason)}."
     elif left_out:
-        note = f"{left_out:,} of {item.rows:,} rows lack a number in one column."
+        note = f"{num(left_out)} of {num(item.rows)} rows lack a number in one column."
     else:
         note = "All rows paired."
     return NumericCorrelationView(
@@ -333,7 +334,7 @@ def _correlation_view(
 
 
 def _plural(count: int, noun: str) -> str:
-    return f"{count:,} {noun}{'' if count == 1 else 's'}"
+    return f"{num(count)} {noun}{'' if count == 1 else 's'}"
 
 
 def _exploration_notes(exploration: ExplorationSummary | None) -> list[str]:
@@ -345,11 +346,11 @@ def _exploration_notes(exploration: ExplorationSummary | None) -> list[str]:
         note = (
             f"{_plural(block.possible, 'table')} of a category against a feature "
             f"{'was' if block.possible == 1 else 'were'} explored on {where} "
-            f"({block.rows:,} rows): {block.listed:,} listed"
+            f"({num(block.rows)} rows): {num(block.listed)} listed"
         )
         if block.undefined:
             reasons = ", ".join(
-                f"{count:,} {TABLE_REASONS.get(reason, reason)}"
+                f"{num(count)} {TABLE_REASONS.get(reason, reason)}"
                 for reason, count in block.undefined_reasons.items()
             )
             if reasons:
@@ -362,7 +363,7 @@ def _exploration_notes(exploration: ExplorationSummary | None) -> list[str]:
         notes.append(
             f"{_plural(pair.possible, 'pair')} of numeric columns "
             f"{'was' if pair.possible == 1 else 'were'} explored on {where} "
-            f"({pair.rows:,} rows): {pair.listed:,} listed."
+            f"({num(pair.rows)} rows): {num(pair.listed)} listed."
         )
     return notes
 

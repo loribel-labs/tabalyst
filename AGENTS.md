@@ -164,6 +164,10 @@ support is not yet required. Record format changes in the relevant changelogs.
   `docs/dev/insights/design.md` (ADR `2026-11-25-insights-reuses-report-chain`).
 - `src/tabalyst/progress.py`: presentation-neutral engine progress events.
 - `src/tabalyst/reporting.py`: JSON-to-HTML rendering without CSV access.
+- `src/tabalyst/i18n.py`: the language of a page (`use_language`, open only while a page is rendered) with its
+  texts (`gettext`, `ngettext`; English is the source and the key) and its figures (`num`, `num_text`). Every
+  displayed figure of the Report goes through them, never a bare `f"{n:,}"`; the profile has no language. The
+  contract is `docs/dev/report/i18n.md` (ADR `2026-12-23-report-languages-gettext`).
 - `src/tabalyst/inspector/`: Tabalyst Inspect, built in lots (JSON kind first,
   then Excel): document models, the JSON event pass and the selection rule.
   `excel_inspect/` is the Excel kind (sheets and named tables as candidates);

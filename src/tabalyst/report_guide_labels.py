@@ -14,6 +14,7 @@ from typing import NamedTuple
 
 from markupsafe import Markup
 
+from tabalyst.i18n import num, num_text
 from tabalyst.relations_models import CategoricalRelation
 from tabalyst.report_guide_models import (
     BriefItem,
@@ -58,24 +59,24 @@ def about(share: float) -> str:
     """A share as a round percentage for a sentence: ``86%``. Never 0% nor 100% when it
     is neither; the exact figure is in the tables."""
     if share <= 0:
-        return "0%"
+        return num_text("0%")
     if share >= 1:
-        return "100%"
+        return num_text("100%")
     percent = round(100 * share)
     if percent < 1:
-        return "less than 1%"
-    return "more than 99%" if percent > 99 else f"{percent}%"
+        return f"less than {num_text('1%')}"
+    return f"more than {num_text('99%')}" if percent > 99 else num_text(f"{percent}%")
 
 
 def plain_number(value: GuideParam) -> str:
     """A number of a sentence: an integer in full, a decimal with two places at most."""
     if isinstance(value, int):
-        return f"{value:,}"
+        return num(value)
     if not isinstance(value, float):
         return str(value)
     if value and abs(value) < 0.01:
-        return f"{value:.3g}"
-    return f"{value:,.2f}".rstrip("0").rstrip(".")
+        return num(value, ".3g")
+    return num_text(f"{value:,.2f}".rstrip("0").rstrip("."))
 
 
 def _join(parts: Sequence[str]) -> str:
@@ -176,11 +177,11 @@ def _quality_text(p: Params) -> str:
     if not affected:
         text = "The checks that ran found nothing to report in the columns"
         return f"{text}, which does not prove every value right."
-    text = f"The checks found something to look at in {affected:,} of {plural(of, 'column', 'columns')}"
+    text = f"The checks found something to look at in {num(affected)} of {plural(of, 'column', 'columns')}"
     if errors:
         verb = "holds" if errors == 1 else "hold"
         return (
-            f"{text}; {errors:,} of them {verb} values that are wrong for their type."
+            f"{text}; {num(errors)} of them {verb} values that are wrong for their type."
         )
     return f"{text}, and no value proven wrong."
 
@@ -210,7 +211,7 @@ def brief_text(item: BriefItem, names: Mapping[str, str]) -> Markup:
         rest = (
             "every other column is full"
             if _float(p, "others_filled") >= 1
-            else f"each of the {others:,} others is filled at {filled} or more"
+            else f"each of the {num(others)} others is filled at {filled} or more"
         )
         return Markup(
             "<b>{}</b> of the cells have a value. {} {} {} of the blanks; {}."
@@ -226,7 +227,7 @@ def brief_text(item: BriefItem, names: Mapping[str, str]) -> Markup:
             "<b>{}</b> of the cells have a value; the blanks are spread over {} of {}."
         ).format(
             about(_float(p, "completeness")),
-            f"{_int(p, 'columns'):,}",
+            num(_int(p, "columns")),
             plural(_int(p, "of"), "column", "columns"),
         )
     if item.code == "duplicates":
@@ -292,7 +293,7 @@ def role_text(item: ColumnReading) -> str:
         return f"Identifies each record, {rest}: use it to find one or to join another file."
     if item.role == "repeated_text":
         return (
-            f"Text that repeats, {_int(item.params, 'distinct'):,} different values in all: "
+            f"Text that repeats, {num(_int(item.params, 'distinct'))} different values in all: "
             "it can also group the records."
         )
     return ROLE_WORDS[item.role]
@@ -334,7 +335,7 @@ def note_text(note: ColumnNote) -> Markup:
         ).format(p.get("value", ""), about(_float(p, "share")))
     if note.code == "even_values":
         return Markup("The {} values are about equally frequent.").format(
-            f"{_int(p, 'distinct'):,}"
+            num(_int(p, "distinct"))
         )
     if note.code in ("average_above", "average_below"):
         way, side = (
@@ -533,8 +534,8 @@ def clue_text(clue: Clue, names: Mapping[str, str]) -> Markup:
         count = _int(p, "count")
         return Markup("In {}, {} of {} numbers {} below zero, down to {}.").format(
             first,
-            f"{count:,}",
-            f"{_int(p, 'of'):,}",
+            num(count),
+            num(_int(p, "of")),
             "is" if count == 1 else "are",
             plain_number(p["minimum"]),
         )
@@ -544,7 +545,7 @@ def clue_text(clue: Clue, names: Mapping[str, str]) -> Markup:
         ).format(
             first,
             plain_number(p["maximum"]),
-            f"{_int(p, 'times'):,}",
+            num(_int(p, "times")),
             plain_number(p["median"]),
         )
     if clue.code == "near_miss_values":
@@ -553,7 +554,7 @@ def clue_text(clue: Clue, names: Mapping[str, str]) -> Markup:
             for value, near in zip(_list(p, "values"), _list(p, "near"))
         ]
         more = _int(p, "distinct") - len(pairs)
-        tail = f", and {more:,} more" if more > 0 else ""
+        tail = f", and {num(more)} more" if more > 0 else ""
         return Markup("In {}: {}{} ({}).").format(
             first,
             Markup(", ").join(pairs),
@@ -562,7 +563,7 @@ def clue_text(clue: Clue, names: Mapping[str, str]) -> Markup:
         )
     if clue.code == "empty_together":
         return Markup("{} have the same number of cells without a value ({}).").format(
-            _names(ids, names), f"{_int(p, 'count'):,}"
+            _names(ids, names), num(_int(p, "count"))
         )
     return Markup("{} {} empty in at least half of their cells.").format(
         _all_names(ids, names) if len(ids) <= 6 else _names(ids, names),
@@ -640,21 +641,21 @@ def section_text(item: SectionReading, names: Mapping[str, str]) -> Markup:
             return Markup("No column has an Error or an Issue.")
         return Markup(
             "{} of {} have no Error and no Issue; only the others are listed at first."
-        ).format(f"{clear:,}", plural(of, "column", "columns"))
+        ).format(num(clear), plural(of, "column", "columns"))
     if item.code == "observations_mix":
         remarks = _int(p, "remarks")
         if remarks == of:
             return Markup("All of them are remarks, which ask for no action.")
         return Markup(
             "{} of {} are remarks, which ask for no action; start with the others."
-        ).format(f"{remarks:,}", plural(of, "line", "lines"))
+        ).format(num(remarks), plural(of, "line", "lines"))
     if item.code == "structure_optional":
         optional = _int(p, "optional")
         if not optional:
             return Markup("Every field is present wherever it is expected.")
         return Markup(
             "{} of {} are sometimes absent: expect records of different shapes."
-        ).format(f"{optional:,}", plural(of, "field", "fields"))
+        ).format(num(optional), plural(of, "field", "fields"))
     if item.code == "transformations_effect":
         cells = _int(p, "cells")
         if not cells:
@@ -677,7 +678,7 @@ def section_text(item: SectionReading, names: Mapping[str, str]) -> Markup:
         if not ambiguous:
             return Markup("{}.").format(text)
         return Markup("{}; {} could be day-month or month-day.").format(
-            text, f"{ambiguous:,}"
+            text, num(ambiguous)
         )
     if item.code == "strings_fixed":
         if not ids:
@@ -693,7 +694,7 @@ def section_text(item: SectionReading, names: Mapping[str, str]) -> Markup:
         return Markup(
             "{} of {} {} a known kind of value, such as a date, an email or a postal code."
         ).format(
-            f"{count:,}",
+            num(count),
             plural(of, "column", "columns"),
             "holds" if count == 1 else "hold",
         )
@@ -719,7 +720,7 @@ def section_text(item: SectionReading, names: Mapping[str, str]) -> Markup:
             return Markup("The analyses below ran and found nothing unusual.")
         return Markup(
             "{} of {} found something; the others ran and found nothing unusual."
-        ).format(f"{notable:,}", plural(of, "analysis", "analyses"))
+        ).format(num(notable), plural(of, "analysis", "analyses"))
     if item.code == "second_pass_medians":
         return Markup(
             "For {}, the median below is estimated from ranges and can differ from the one in "

@@ -13,6 +13,7 @@ never said exact.
 
 from __future__ import annotations
 
+from tabalyst.i18n import num, num_text
 from tabalyst.report_labels import (
     OVERVIEW_COMPOSITION,
     OVERVIEW_KINDS,
@@ -239,7 +240,7 @@ def _whole(fact: OverviewFact) -> int:
 def _number(fact: OverviewFact) -> str:
     """The fact as a number, with ``at least`` when it is a lower bound."""
     prefix = "at least " if fact.accuracy == "lower_bound" else ""
-    return f"{prefix}{_whole(fact):,}"
+    return f"{prefix}{num(_whole(fact))}"
 
 
 def _counted(fact: OverviewFact | None, one: str, many: str) -> str | None:
@@ -254,9 +255,11 @@ def _share(fact: OverviewFact | None) -> str | None:
     if fact is None:
         return None
     share = _real(fact)
-    text = f"{share:.2%}"
+    text = format(share, ".2%")
     # Rounding must not claim that one value holds everything when it does not.
-    return "more than 99.99%" if share < 1 and text == "100.00%" else text
+    if share < 1 and text == "100.00%":
+        return f"more than {num_text('99.99%')}"
+    return num_text(text)
 
 
 def _capital(text: str) -> str:

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="{{ language }}" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -66,7 +66,7 @@
   {% set shown = ev.values %}{% if shown %}{% set top = shown | map(attribute=1) | max %}
   <ol class="vbars">{% for value, n in shown %}<li><code class="ws">{{ value }}{% if value in ev.cut %}…{% endif %}</code><span class="vb" aria-hidden="true"><i style="width:{{ (100 * n / top) | round(1) }}%"></i></span><b>{{ n | count }}</b></li>{% endfor %}</ol>
   {% else %}<p class="muted">No stored values{% if column.exposure == 'hide' %}: the exposure setting of the column hides them{% endif %}.</p>{% endif %}
-  {% if sm.details.measures %}<details class="dsc"><summary><span>Measures of the Details column<span class="n">({{ sm.details.measures | length }})</span></span></summary><div class="column-list">{% for m in sm.details.measures %}<div class="column-line"><span>{{ m.label }}</span><b>{{ m.value | count if m.value is number and m.value is integer else m.value }}</b></div>{% endfor %}</div></details>{% endif %}
+  {% if sm.details.measures %}<details class="dsc"><summary><span>Measures of the Details column<span class="n">({{ sm.details.measures | length }})</span></span></summary><div class="column-list">{% for m in (sm.details | printed).measures %}<div class="column-line"><span>{{ m.label }}</span><b>{{ m.value | count if m.value is integer else m.value | num_text if m.value is number else m.value }}</b></div>{% endfor %}</div></details>{% endif %}
 </div></section>
 
 {% if page.shape %}<section class="panel" id="shape" aria-labelledby="shape-h"><div class="phead"><div><p class="eyebrow">{{ numbers['shape'] | join(' / ') }}</p><h2 id="shape-h">{{ page.shape.title }}</h2><p>{{ page.shape.lead }}</p></div></div><div class="pbody">
@@ -131,7 +131,7 @@
 
 <section class="panel" id="scan-evidence" aria-labelledby="scan-evidence-h"><div class="phead"><div><p class="eyebrow">{{ numbers['scan-evidence'] | join(' / ') }}</p><h2 id="scan-evidence-h">Scan evidence</h2><p>The facts of the field as the Scan wrote them. Open a group to read it.</p></div></div><div class="pbody ev-groups">
   <details class="dsc"><summary><span>Type, signals and storage</span></summary>
-    <p class="muted">Stored as <code>{{ column.inferred_type }}</code>{% if column.type_confidence is not none %}, {{ ((column.type_confidence * 100) | round(1)) ~ '% sure' }}{% endif %}.</p>
+    <p class="muted">Stored as <code>{{ column.inferred_type }}</code>{% if column.type_confidence is not none %}, {{ (((column.type_confidence * 100) | round(1)) ~ '%') | num_text }} sure{% endif %}.</p>
     <h3 class="rcard-title">Type counts</h3>{% for name, count in column.type_counts.items() %}<div class="column-line"><span>{{ name | replace('_',' ') }}</span><b>{{ count | count }}</b></div>{% else %}<p class="muted">No classified values.</p>{% endfor %}
     <h3 class="rcard-title sub">As stored in the source</h3>{% for name, count in column.field.native_types.items() %}<div class="column-line"><span>{{ name }}</span><b>{{ count | count }}</b></div>{% endfor %}
     {% if column.classification.evidence %}<h3 class="rcard-title sub">Signals used<span class="n">({{ column.classification.evidence | length }})</span></h3>{% for e in column.classification.evidence %}<div class="column-line"><span><code>{{ e.id }}</code></span><small class="sub-n">{{ 'supports the type' if e.role == 'supports' else ('context only' if e.role == 'context' else e.role) }}</small></div>{% endfor %}{% endif %}

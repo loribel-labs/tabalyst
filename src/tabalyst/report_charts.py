@@ -15,6 +15,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from urllib.parse import quote
 
+from tabalyst.i18n import num, num_text
 from tabalyst.models import ColumnProfile, ReportProfile
 from tabalyst.relations_models import DatasetRelations
 from tabalyst.report_insights import block_line, missing_blocks
@@ -125,7 +126,7 @@ class LeftOut:
 
 
 def _share(part: int, whole: int) -> str:
-    return f"{part / whole:.1%}" if whole else "0%"
+    return num(part / whole, ".1%") if whole else num_text("0%")
 
 
 def _reason(profile: ReportProfile, dataset: str) -> str:

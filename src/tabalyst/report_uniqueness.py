@@ -12,6 +12,7 @@ from __future__ import annotations
 
 from typing import Literal
 
+from tabalyst.i18n import num
 from tabalyst.identifier_uniqueness.models import IdentifierUniqueness
 from tabalyst.identifier_uniqueness.near_unique import (
     ABSOLUTE_CAP,
@@ -83,7 +84,7 @@ class UniquenessSettings(ResultModel):
 
 
 def _n(value: int) -> str:
-    return f"{value:,}"
+    return num(value)
 
 
 def _plural(n: int, one: str, many: str) -> str:
