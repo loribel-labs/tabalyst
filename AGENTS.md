@@ -171,6 +171,8 @@ support is not yet required. Record format changes in the relevant changelogs.
   `translated`/`word`), never a piece. The catalogue is `src/tabalyst/locales/` (`tabalyst.pot`, `fr/.../tabalyst.po`
   and `.mo`), made by `python scripts/i18n_catalog.py all`: run it after any change of a text, a test fails when it
   is out of date. The contract is `docs/dev/report/i18n.md` (ADR `2026-12-23-report-languages-gettext`).
+- `src/tabalyst/report_script.py`: the texts of `static/report.js` in the language of the page (`window.TABALYST_TEXT`,
+  set before the script in the same element); the script writes no sentence of its own.
 - `src/tabalyst/inspector/`: Tabalyst Inspect, built in lots (JSON kind first,
   then Excel): document models, the JSON event pass and the selection rule.
   `excel_inspect/` is the Excel kind (sheets and named tables as candidates);

@@ -40,11 +40,11 @@ msgstr ""
 msgid "no categorical relationship or numeric correlation met the reporting criteria"
 msgstr ""
 
-#: report_charts.py report_labels.py
+#: report_charts.py report_labels.py templates/report.html
 msgid "Missing values"
 msgstr ""
 
-#: report_charts.py reporting.py
+#: report_charts.py reporting.py templates/report.html
 msgid "Relationships"
 msgstr ""
 
@@ -648,7 +648,7 @@ msgstr[1] ""
 msgid "not computed"
 msgstr ""
 
-#: report_deep.py report_labels.py report_preview.py
+#: report_deep.py report_labels.py report_preview.py templates/characters.html
 msgid "value"
 msgid_plural "values"
 msgstr[0] ""
@@ -1237,10 +1237,6 @@ msgid "In {names} they come only from exact copies of a record: remove the copie
 msgstr ""
 
 #: report_guide_labels.py
-msgid "Dataset"
-msgstr ""
-
-#: report_guide_labels.py
 #, python-brace-format
 msgid "{share} of the values checked"
 msgstr ""
@@ -1641,10 +1637,6 @@ msgid "{first} and {second} do not move together."
 msgstr ""
 
 #: report_guide_labels.py
-msgid "Accuracy"
-msgstr ""
-
-#: report_guide_labels.py
 msgid ""
 "How a figure was obtained. Exact: every value was counted. At least: a safety limit stopped the "
 "count, so the real figure may be higher. Estimated or sample: worked out from part of the values."
@@ -1761,10 +1753,6 @@ msgid "The way a value is written, with 9 for a digit and A for a capital letter
 msgstr ""
 
 #: report_guide_labels.py
-msgid "Purity"
-msgstr ""
-
-#: report_guide_labels.py
 msgid "How often the most common match holds. 100%: no exception."
 msgstr ""
 
@@ -1776,10 +1764,6 @@ msgstr ""
 msgid ""
 "Three values that cut the sorted numbers in four equal parts. Half of the values are between the "
 "first and the third."
-msgstr ""
-
-#: report_guide_labels.py
-msgid "Salience"
 msgstr ""
 
 #: report_guide_labels.py
@@ -1810,40 +1794,35 @@ msgid ""
 "spread out."
 msgstr ""
 
-#: report_guide_labels.py report_insights.py
-msgid "Detector"
-msgstr ""
-
-#: report_guide_labels.py report_insights.py
-msgid "Pattern"
-msgstr ""
-
-#: report_guide_labels.py report_insights.py report_labels.py
-msgid "Distinct values"
-msgstr ""
-
-#: report_guide_labels.py report_insights.py report_labels.py
-msgid "Mean"
-msgstr ""
-
-#: report_guide_labels.py report_insights.py report_labels.py
-msgid "Median"
-msgstr ""
-
 #: report_guide_labels.py report_insights.py report_labels.py report_overview.py report_uniqueness.py
 #, python-brace-format
 msgid "{head} and {last}"
 msgstr ""
 
+#: report_guide_labels.py report_insights.py report_labels.py templates/patterns.html
+#: templates/report.html
+msgid "Distinct values"
+msgstr ""
+
+#: report_guide_labels.py report_insights.py report_labels.py templates/report.html
+msgid "Mean"
+msgstr ""
+
+#: report_guide_labels.py report_insights.py report_labels.py templates/report.html
+msgid "Median"
+msgstr ""
+
+#: report_guide_labels.py report_insights.py templates/report.html
+msgid "Detector"
+msgstr ""
+
+#: report_guide_labels.py report_insights.py templates/report.html
+msgid "Pattern"
+msgstr ""
+
 #: report_guide_labels.py report_labels.py
 msgid "text"
 msgid_plural "texts"
-msgstr[0] ""
-msgstr[1] ""
-
-#: report_guide_labels.py report_labels.py
-msgid "column"
-msgid_plural "columns"
 msgstr[0] ""
 msgstr[1] ""
 
@@ -1855,19 +1834,41 @@ msgstr ""
 msgid "Functional dependency"
 msgstr ""
 
-#: report_guide_labels.py report_labels.py
-msgid "Spelling variants"
-msgstr ""
-
 #: report_guide_labels.py report_labels.py report_overview.py
 msgid "category"
 msgid_plural "categories"
 msgstr[0] ""
 msgstr[1] ""
 
+#: report_guide_labels.py report_labels.py templates/report.html
+msgid "column"
+msgid_plural "columns"
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_guide_labels.py report_labels.py templates/report.html
+msgid "Spelling variants"
+msgstr ""
+
 #: report_guide_labels.py report_overview.py
 #, python-brace-format
 msgid "more than {share}"
+msgstr ""
+
+#: report_guide_labels.py templates/report.html
+msgid "Accuracy"
+msgstr ""
+
+#: report_guide_labels.py templates/report.html
+msgid "Purity"
+msgstr ""
+
+#: report_guide_labels.py templates/report.html
+msgid "Salience"
+msgstr ""
+
+#: report_guide_labels.py templates/report.html templates/report_parts.html
+msgid "Dataset"
 msgstr ""
 
 #: report_insights.py
@@ -1995,14 +1996,6 @@ msgstr ""
 
 #: report_insights.py
 msgid "Bins are [low, high); the last one includes its upper edge."
-msgstr ""
-
-#: report_insights.py
-msgid "Minimum"
-msgstr ""
-
-#: report_insights.py
-msgid "Maximum"
 msgstr ""
 
 #: report_insights.py
@@ -2187,10 +2180,6 @@ msgid "{reason} {count}"
 msgstr ""
 
 #: report_insights.py
-msgid "Invalid"
-msgstr ""
-
-#: report_insights.py
 msgid "Ambiguous dates read"
 msgstr ""
 
@@ -2302,24 +2291,12 @@ msgid "Why {detector} found them invalid"
 msgstr ""
 
 #: report_insights.py
-msgid "Reason"
-msgstr ""
-
-#: report_insights.py
-msgid "Occurrences"
-msgstr ""
-
-#: report_insights.py
 #, python-brace-format
 msgid "Most frequent values left out ({number})"
 msgstr ""
 
 #: report_insights.py
 msgid "First record"
-msgstr ""
-
-#: report_insights.py
-msgid "Value"
 msgstr ""
 
 #: report_insights.py
@@ -2340,14 +2317,6 @@ msgstr ""
 
 #: report_insights.py
 msgid "Eligible"
-msgstr ""
-
-#: report_insights.py
-msgid "Matched"
-msgstr ""
-
-#: report_insights.py
-msgid "Ambiguous"
 msgstr ""
 
 #: report_insights.py
@@ -2418,10 +2387,6 @@ msgid "{count} values found more than once."
 msgstr ""
 
 #: report_insights.py
-msgid "Rows"
-msgstr ""
-
-#: report_insights.py
 msgid "Rows with a category and a number"
 msgstr ""
 
@@ -2480,14 +2445,6 @@ msgid "low counts: read it with care"
 msgstr ""
 
 #: report_insights.py
-msgid "Records"
-msgstr ""
-
-#: report_insights.py
-msgid "Missing"
-msgstr ""
-
-#: report_insights.py
 msgid ""
 "The records are cut in ten slices of the same size, in file order. A change along the file shows "
 "that the column was filled or exported differently, not why."
@@ -2513,10 +2470,6 @@ msgstr ""
 
 #: report_insights.py
 msgid "Position and value (Cramér's V, corrected)"
-msgstr ""
-
-#: report_insights.py
-msgid "Count"
 msgstr ""
 
 #: report_insights.py
@@ -2558,10 +2511,6 @@ msgstr ""
 #: report_insights.py
 #, python-brace-format
 msgid "Also without a value where {column} has none"
-msgstr ""
-
-#: report_insights.py
-msgid "Column"
 msgstr ""
 
 #: report_insights.py
@@ -2698,14 +2647,6 @@ msgid "Without a value in"
 msgstr ""
 
 #: report_insights.py
-msgid "Columns"
-msgstr ""
-
-#: report_insights.py
-msgid "Share"
-msgstr ""
-
-#: report_insights.py
 #, python-brace-format
 msgid "{lacking} of the {records} records lack a value in at least one of {columns} columns."
 msgstr ""
@@ -2746,10 +2687,6 @@ msgstr ""
 
 #: report_insights.py
 msgid "Arrays"
-msgstr ""
-
-#: report_insights.py
-msgid "Empty arrays"
 msgstr ""
 
 #: report_insights.py
@@ -3048,10 +2985,6 @@ msgid "Values by class ({what})"
 msgstr ""
 
 #: report_insights.py
-msgid "Class"
-msgstr ""
-
-#: report_insights.py
 #, python-brace-format
 msgid "A class that fewer than {count} values take is summed up in (others)."
 msgstr ""
@@ -3196,10 +3129,6 @@ msgid "Currency"
 msgstr ""
 
 #: report_insights.py report_labels.py
-msgid "Values"
-msgstr ""
-
-#: report_insights.py report_labels.py
 msgid "Numbers"
 msgstr ""
 
@@ -3219,16 +3148,80 @@ msgstr ""
 msgid "Lengths of the arrays"
 msgstr ""
 
-#: report_insights.py report_table.py
+#: report_insights.py report_labels.py report_script.py templates/report_parts.html
+msgid "Values"
+msgstr ""
+
+#: report_insights.py report_script.py templates/patterns.html
+msgid "Value"
+msgstr ""
+
+#: report_insights.py report_script.py templates/report.html
+msgid "Minimum"
+msgstr ""
+
+#: report_insights.py report_script.py templates/report.html
+msgid "Maximum"
+msgstr ""
+
+#: report_insights.py report_table.py templates/report.html
 msgid "none"
 msgstr ""
 
-#: report_labels.py
-msgid "exact"
+#: report_insights.py templates/patterns.html templates/report.html
+msgid "Occurrences"
 msgstr ""
 
-#: report_labels.py
-msgid "estimated"
+#: report_insights.py templates/patterns.html templates/report.html
+msgid "Share"
+msgstr ""
+
+#: report_insights.py templates/report.html
+msgid "Invalid"
+msgstr ""
+
+#: report_insights.py templates/report.html
+msgid "Reason"
+msgstr ""
+
+#: report_insights.py templates/report.html
+msgid "Matched"
+msgstr ""
+
+#: report_insights.py templates/report.html
+msgid "Ambiguous"
+msgstr ""
+
+#: report_insights.py templates/report.html
+msgid "Rows"
+msgstr ""
+
+#: report_insights.py templates/report.html
+msgid "Records"
+msgstr ""
+
+#: report_insights.py templates/report.html
+msgid "Count"
+msgstr ""
+
+#: report_insights.py templates/report.html
+msgid "Empty arrays"
+msgstr ""
+
+#: report_insights.py templates/report.html
+msgid "Class"
+msgstr ""
+
+#: report_insights.py templates/report.html templates/report_parts.html
+msgid "Missing"
+msgstr ""
+
+#: report_insights.py templates/report.html templates/report_parts.html
+msgid "Column"
+msgstr ""
+
+#: report_insights.py templates/report.html templates/report_parts.html
+msgid "Columns"
 msgstr ""
 
 #: report_labels.py
@@ -3370,14 +3363,6 @@ msgid "Cells changed by collapsing repeated internal whitespace"
 msgstr ""
 
 #: report_labels.py
-msgid "Paths"
-msgstr ""
-
-#: report_labels.py
-msgid "Row sample"
-msgstr ""
-
-#: report_labels.py
 msgid "Value frequencies"
 msgstr ""
 
@@ -3391,10 +3376,6 @@ msgstr ""
 
 #: report_labels.py
 msgid "Samples by length"
-msgstr ""
-
-#: report_labels.py
-msgid "Variant groups"
 msgstr ""
 
 #: report_labels.py
@@ -3419,10 +3400,6 @@ msgstr ""
 
 #: report_labels.py
 msgid "Distinct after accent removal"
-msgstr ""
-
-#: report_labels.py
-msgid "Inferred patterns"
 msgstr ""
 
 #: report_labels.py
@@ -3494,23 +3471,7 @@ msgid "The inference failed for this column"
 msgstr ""
 
 #: report_labels.py
-msgid "Start"
-msgstr ""
-
-#: report_labels.py
-msgid "Sampled"
-msgstr ""
-
-#: report_labels.py
-msgid "End"
-msgstr ""
-
-#: report_labels.py
 msgid "Histogram and exact quantiles"
-msgstr ""
-
-#: report_labels.py
-msgid "Length distribution"
 msgstr ""
 
 #: report_labels.py
@@ -3527,10 +3488,6 @@ msgstr ""
 
 #: report_labels.py
 msgid "Pattern validation"
-msgstr ""
-
-#: report_labels.py
-msgid "Distribution over time"
 msgstr ""
 
 #: report_labels.py
@@ -3998,10 +3955,6 @@ msgid "Categorical"
 msgstr ""
 
 #: report_labels.py
-msgid "Numeric"
-msgstr ""
-
-#: report_labels.py
 msgid "Temporal"
 msgstr ""
 
@@ -4022,15 +3975,7 @@ msgid "Text"
 msgstr ""
 
 #: report_labels.py
-msgid "Other"
-msgstr ""
-
-#: report_labels.py
 msgid "Unique ID"
-msgstr ""
-
-#: report_labels.py
-msgid "Enum"
 msgstr ""
 
 #: report_labels.py
@@ -4114,15 +4059,55 @@ msgid "Very long string"
 msgstr ""
 
 #: report_labels.py
-msgid "Mixed"
-msgstr ""
-
-#: report_labels.py
 msgid "Empty"
 msgstr ""
 
 #: report_labels.py
 msgid "Unknown"
+msgstr ""
+
+#: report_labels.py
+msgid "Complex"
+msgstr ""
+
+#: report_labels.py
+msgid "valid"
+msgstr ""
+
+#: report_labels.py
+msgid "multiple formats"
+msgstr ""
+
+#: report_labels.py
+msgid "ambiguous"
+msgstr ""
+
+#: report_labels.py
+msgid "invalid"
+msgstr ""
+
+#: report_labels.py
+msgid "mixed"
+msgstr ""
+
+#: report_labels.py
+msgid "very short"
+msgstr ""
+
+#: report_labels.py
+msgid "short"
+msgstr ""
+
+#: report_labels.py
+msgid "medium"
+msgstr ""
+
+#: report_labels.py
+msgid "long"
+msgstr ""
+
+#: report_labels.py
+msgid "very long"
 msgstr ""
 
 #: report_labels.py
@@ -4180,12 +4165,6 @@ msgstr ""
 #: report_labels.py
 msgid "occurrence"
 msgid_plural "occurrences"
-msgstr[0] ""
-msgstr[1] ""
-
-#: report_labels.py
-msgid "group"
-msgid_plural "groups"
 msgstr[0] ""
 msgstr[1] ""
 
@@ -4315,10 +4294,6 @@ msgstr ""
 
 #: report_labels.py
 msgid "Amounts with a currency marker"
-msgstr ""
-
-#: report_labels.py
-msgid "Dates"
 msgstr ""
 
 #: report_labels.py
@@ -4501,12 +4476,6 @@ msgid "Lengths that few texts have"
 msgstr ""
 
 #: report_labels.py
-msgid "character"
-msgid_plural "characters"
-msgstr[0] ""
-msgstr[1] ""
-
-#: report_labels.py
 msgid "Lengths count the characters of the text after normalization."
 msgstr ""
 
@@ -4520,14 +4489,6 @@ msgstr ""
 
 #: report_labels.py
 msgid "Examples are texts of these cases chosen by the scan; there may be others."
-msgstr ""
-
-#: report_labels.py
-msgid "Masked values: equal masks are merged."
-msgstr ""
-
-#: report_labels.py
-msgid "Values hidden by the exposure setting of the column."
 msgstr ""
 
 #: report_labels.py
@@ -4591,22 +4552,6 @@ msgstr[1] ""
 
 #: report_labels.py
 msgid "more"
-msgstr ""
-
-#: report_labels.py
-msgid "masked"
-msgstr ""
-
-#: report_labels.py
-msgid "hidden"
-msgstr ""
-
-#: report_labels.py
-msgid "Masked values"
-msgstr ""
-
-#: report_labels.py
-msgid "Hidden values"
 msgstr ""
 
 #: report_labels.py
@@ -4721,10 +4666,6 @@ msgstr ""
 
 #: report_labels.py
 msgid "every value the Scan read was counted"
-msgstr ""
-
-#: report_labels.py
-msgid "At least"
 msgstr ""
 
 #: report_labels.py
@@ -4935,14 +4876,6 @@ msgstr ""
 
 #: report_labels.py
 msgid "Values with repeated whitespace"
-msgstr ""
-
-#: report_labels.py
-msgid "Error"
-msgstr ""
-
-#: report_labels.py
-msgid "Issue"
 msgstr ""
 
 #: report_labels.py
@@ -5236,10 +5169,6 @@ msgid "whole records (path, native type and raw value)"
 msgstr ""
 
 #: report_labels.py
-msgid "limited"
-msgstr ""
-
-#: report_labels.py
 msgid "Records with missing values"
 msgstr ""
 
@@ -5352,10 +5281,6 @@ msgstr ""
 
 #: report_labels.py
 msgid "Main measure"
-msgstr ""
-
-#: report_labels.py
-msgid "Measure"
 msgstr ""
 
 #: report_labels.py
@@ -5499,6 +5424,126 @@ msgstr ""
 
 #: report_labels.py report_uniqueness.py
 msgid "ID"
+msgstr ""
+
+#: report_labels.py templates/characters.html
+msgid "character"
+msgid_plural "characters"
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_labels.py templates/report.html
+msgid "exact"
+msgstr ""
+
+#: report_labels.py templates/report.html
+msgid "estimated"
+msgstr ""
+
+#: report_labels.py templates/report.html
+msgid "Paths"
+msgstr ""
+
+#: report_labels.py templates/report.html
+msgid "Row sample"
+msgstr ""
+
+#: report_labels.py templates/report.html
+msgid "Variant groups"
+msgstr ""
+
+#: report_labels.py templates/report.html
+msgid "Inferred patterns"
+msgstr ""
+
+#: report_labels.py templates/report.html
+msgid "Start"
+msgstr ""
+
+#: report_labels.py templates/report.html
+msgid "Sampled"
+msgstr ""
+
+#: report_labels.py templates/report.html
+msgid "End"
+msgstr ""
+
+#: report_labels.py templates/report.html
+msgid "Length distribution"
+msgstr ""
+
+#: report_labels.py templates/report.html
+msgid "Distribution over time"
+msgstr ""
+
+#: report_labels.py templates/report.html
+msgid "Numeric"
+msgstr ""
+
+#: report_labels.py templates/report.html
+msgid "Other"
+msgstr ""
+
+#: report_labels.py templates/report.html
+msgid "Enum"
+msgstr ""
+
+#: report_labels.py templates/report.html
+msgid "Mixed"
+msgstr ""
+
+#: report_labels.py templates/report.html
+msgid "group"
+msgid_plural "groups"
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_labels.py templates/report.html
+msgid "Dates"
+msgstr ""
+
+#: report_labels.py templates/report.html
+msgid "Masked values: equal masks are merged."
+msgstr ""
+
+#: report_labels.py templates/report.html
+msgid "Values hidden by the exposure setting of the column."
+msgstr ""
+
+#: report_labels.py templates/report.html
+msgid "At least"
+msgstr ""
+
+#: report_labels.py templates/report.html
+msgid "Issue"
+msgstr ""
+
+#: report_labels.py templates/report.html
+msgid "Measure"
+msgstr ""
+
+#: report_labels.py templates/report.html templates/report_parts.html
+msgid "hidden"
+msgstr ""
+
+#: report_labels.py templates/report.html templates/report_parts.html
+msgid "Error"
+msgstr ""
+
+#: report_labels.py templates/report.html templates/report_parts.html
+msgid "limited"
+msgstr ""
+
+#: report_labels.py templates/report_parts.html
+msgid "masked"
+msgstr ""
+
+#: report_labels.py templates/report_parts.html
+msgid "Masked values"
+msgstr ""
+
+#: report_labels.py templates/report_parts.html
+msgid "Hidden values"
 msgstr ""
 
 #: report_overview.py
@@ -5667,6 +5712,24 @@ msgstr ""
 msgid "every one of the {eligible} was tested"
 msgstr ""
 
+#: report_profile.py
+#, python-brace-format
+msgid "Ambiguous: {formats}"
+msgstr ""
+
+#: report_profile.py
+msgid "Invalid date"
+msgstr ""
+
+#: report_profile.py
+msgid "Not a date"
+msgstr ""
+
+#: report_profile.py report_table.py
+#, python-brace-format
+msgid "{first} or {second}"
+msgstr ""
+
 #: report_relations.py
 #, python-brace-format
 msgid "{feature} ({length} chars)"
@@ -5763,6 +5826,217 @@ msgid_plural "{count} pairs of numeric columns were explored on {where} ({rows} 
 msgstr[0] ""
 msgstr[1] ""
 
+#: report_script.py
+msgid "Theme: auto (system). Click to change."
+msgstr ""
+
+#: report_script.py
+msgid "Theme: light. Click to change."
+msgstr ""
+
+#: report_script.py
+msgid "Theme: dark. Click to change."
+msgstr ""
+
+#: report_script.py
+#, python-format
+msgid "Reset filters and sorting in %(count)s table"
+msgid_plural "Reset filters and sorting in %(count)s tables"
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_script.py
+#, python-format
+msgid "%(shown)s shown, "
+msgstr ""
+
+#: report_script.py
+#, python-format
+msgid "Sort by %(label)s (ascending)"
+msgstr ""
+
+#: report_script.py
+#, python-format
+msgid "Sort by %(label)s (descending)"
+msgstr ""
+
+#: report_script.py
+#, python-format
+msgid "Filter %(label)s (active)"
+msgstr ""
+
+#: report_script.py
+msgid "Equal to"
+msgstr ""
+
+#: report_script.py
+msgid "Greater than"
+msgstr ""
+
+#: report_script.py
+msgid "Greater than or equal"
+msgstr ""
+
+#: report_script.py
+msgid "Less than"
+msgstr ""
+
+#: report_script.py
+msgid "Less than or equal"
+msgstr ""
+
+#: report_script.py
+msgid "Between (inclusive)"
+msgstr ""
+
+#: report_script.py
+msgid "Search"
+msgstr ""
+
+#: report_script.py
+msgid "Search values"
+msgstr ""
+
+#: report_script.py
+msgid "Select all"
+msgstr ""
+
+#: report_script.py
+msgid "Select none"
+msgstr ""
+
+#: report_script.py
+msgid "(empty)"
+msgstr ""
+
+#: report_script.py
+msgid "Comparison"
+msgstr ""
+
+#: report_script.py
+msgid "Minimum (inclusive)"
+msgstr ""
+
+#: report_script.py
+msgid "Maximum (inclusive)"
+msgstr ""
+
+#: report_script.py
+msgid "Minimum must not exceed maximum."
+msgstr ""
+
+#: report_script.py
+msgid "Filter values containing"
+msgstr ""
+
+#: report_script.py
+msgid "Drag to move this filter"
+msgstr ""
+
+#: report_script.py
+msgid "Move filter"
+msgstr ""
+
+#: report_script.py
+msgid "Close filter"
+msgstr ""
+
+#: report_script.py
+msgid "Clear"
+msgstr ""
+
+#: report_script.py
+msgid "Close"
+msgstr ""
+
+#: report_script.py
+msgid "Copied"
+msgstr ""
+
+#: report_script.py
+msgid "Select to copy"
+msgstr ""
+
+#: report_script.py templates/report.html
+#, python-format
+msgid "%(visible)s of %(total)s sample rows"
+msgstr ""
+
+#: report_script.py templates/report.html
+#, python-format
+msgid "%(visible)s of %(total)s findings"
+msgstr ""
+
+#: report_script.py templates/report.html
+#, python-format
+msgid "%(visible)s of %(total)s paths"
+msgstr ""
+
+#: report_script.py templates/report.html
+#, python-format
+msgid "%(visible)s of %(total)s groups"
+msgstr ""
+
+#: report_script.py templates/report.html
+#, python-format
+msgid "%(visible)s of %(total)s analyses"
+msgstr ""
+
+#: report_script.py templates/report.html
+#, python-format
+msgid "%(visible)s of %(total)s insights"
+msgstr ""
+
+#: report_script.py templates/report.html
+#, python-format
+msgid "%(visible)s of %(total)s measures"
+msgstr ""
+
+#: report_script.py templates/report.html
+#, python-format
+msgid "%(visible)s of %(total)s patterns"
+msgstr ""
+
+#: report_script.py templates/report.html
+#, python-format
+msgid "%(visible)s of %(total)s detections"
+msgstr ""
+
+#: report_script.py templates/report.html
+#, python-format
+msgid "%(visible)s of %(total)s date columns"
+msgstr ""
+
+#: report_script.py templates/report.html
+#, python-format
+msgid "%(visible)s of %(total)s string columns"
+msgstr ""
+
+#: report_script.py templates/report.html
+#, python-format
+msgid "Expand %(name)s"
+msgstr ""
+
+#: report_script.py templates/report.html templates/report_parts.html
+#, python-format
+msgid "%(visible)s of %(total)s columns"
+msgstr ""
+
+#: report_script.py templates/report.html templates/report_parts.html
+#, python-format
+msgid "Collapse %(name)s"
+msgstr ""
+
+#: report_script.py templates/report.html templates/report_parts.html
+#, python-format
+msgid "Sort by %(label)s"
+msgstr ""
+
+#: report_script.py templates/report.html templates/report_parts.html
+#, python-format
+msgid "Filter %(label)s"
+msgstr ""
+
 #: report_sections.py
 #, python-brace-format
 msgid "More distinct characters or emoji than the {limit} the map keeps: it lists none."
@@ -5793,11 +6067,6 @@ msgstr ""
 #: report_table.py
 #, python-brace-format
 msgid "{label}: {finding}"
-msgstr ""
-
-#: report_table.py
-#, python-brace-format
-msgid "{first} or {second}"
 msgstr ""
 
 #: report_table.py
@@ -6028,6 +6297,22 @@ msgid "The qualification reads no data and does not run Dedup."
 msgstr ""
 
 #: reporting.py
+msgid "Understand"
+msgstr ""
+
+#: reporting.py
+msgid "Quality"
+msgstr ""
+
+#: reporting.py
+msgid "Reference"
+msgstr ""
+
+#: reporting.py templates/report.html
+msgid "Analysis"
+msgstr ""
+
+#: reporting.py templates/report.html
 msgid "Column overview"
 msgstr ""
 
@@ -6580,5 +6865,2526 @@ msgstr ""
 
 #: scanner/planner/reasons.py
 msgid "shows the distribution of dates over time by category"
+msgstr ""
+
+#: templates/characters.html
+#, python-format
+msgid "%(count)s more in the document."
+msgstr ""
+
+#: templates/characters.html
+msgid "Character map"
+msgstr ""
+
+#: templates/characters.html
+msgid "The document has no character map for this column."
+msgstr ""
+
+#: templates/characters.html
+msgid "Counted on every value of the column by the second pass."
+msgstr ""
+
+#: templates/characters.html
+msgid "Counted on every distinct value the scan stored, each weighted by its occurrences."
+msgstr ""
+
+#: templates/characters.html
+msgid ""
+"Counted on the sample of distinct values the scan stored, each weighted by its occurrences: a "
+"figure of the sample, not of the whole column. A deep pass counts them all."
+msgstr ""
+
+#: templates/characters.html
+#, python-format
+msgid "%(characters)s in %(values)s, %(distinct)s different."
+msgstr ""
+
+#: templates/characters.html
+msgid "Most frequent characters"
+msgstr ""
+
+#: templates/characters.html
+msgid "Share of all the characters."
+msgstr ""
+
+#: templates/characters.html
+msgid "Scripts of the letters"
+msgstr ""
+
+#: templates/characters.html
+msgid "No letter."
+msgstr ""
+
+#: templates/characters.html
+msgid "Kinds of characters"
+msgstr ""
+
+#: templates/characters.html
+msgid "Case of the values"
+msgstr ""
+
+#: templates/characters.html
+msgid "Share of the values."
+msgstr ""
+
+#: templates/characters.html
+msgid "Emoji"
+msgstr ""
+
+#: templates/characters.html
+#, python-format
+msgid "%(values)s with an emoji, %(sequences)s."
+msgstr ""
+
+#: templates/characters.html
+msgid "sequence"
+msgid_plural "sequences"
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/characters.html
+msgid "Share of the emoji sequences."
+msgstr ""
+
+#: templates/characters.html
+msgid "No emoji."
+msgstr ""
+
+#: templates/insights.html
+msgid "Open the chart page"
+msgstr ""
+
+#: templates/insights.html
+msgid "Column details:"
+msgstr ""
+
+#: templates/patterns.html
+#, python-format
+msgid "also %(values)s"
+msgstr ""
+
+#: templates/patterns.html
+msgid "principal"
+msgstr ""
+
+#: templates/patterns.html
+#, python-format
+msgid "<b>%(d)s</b> distinct · %(share)s"
+msgstr ""
+
+#: templates/patterns.html
+#, python-format
+msgid "%(o)s occurrences · %(share)s"
+msgstr ""
+
+#: templates/patterns.html
+msgid "Bits saved by this prefix on the distinct values and on the occurrences"
+msgstr ""
+
+#: templates/patterns.html
+#, python-format
+msgid "%(d)s bits d · %(o)s bits o"
+msgstr ""
+
+#: templates/patterns.html
+#, python-format
+msgid "file: %(count)s"
+msgstr ""
+
+#: templates/patterns.html
+#, python-format
+msgid "%(count)s distinct"
+msgstr ""
+
+#: templates/patterns.html
+#, python-format
+msgid "at least %(count)s distinct"
+msgstr ""
+
+#: templates/patterns.html
+#, python-format
+msgid "Family <code>%(key)s</code>"
+msgstr ""
+
+#: templates/patterns.html
+#, python-format
+msgid "merges %(values)s"
+msgstr ""
+
+#: templates/patterns.html
+#, python-format
+msgid "<b>%(d)s</b> distinct · %(sd)s · %(o)s occurrences · %(so)s"
+msgstr ""
+
+#: templates/patterns.html
+#, python-format
+msgid "New variants seen in the file, never in the sample: %(length)s of length, %(segment)s of segment."
+msgstr ""
+
+#: templates/patterns.html
+#, python-format
+msgid "token lengths %(lengths)s"
+msgstr ""
+
+#: templates/patterns.html
+msgid "Commonest format"
+msgstr ""
+
+#: templates/patterns.html
+msgid "On every value"
+msgstr ""
+
+#: templates/patterns.html
+#, python-format
+msgid "%(num)s example of the scan is not among the values this report keeps."
+msgid_plural "%(num)s examples of the scan are not among the values this report keeps."
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/patterns.html
+#, python-format
+msgid "Table: %(facet)s"
+msgstr ""
+
+#: templates/patterns.html
+msgid "Share of the bits of the positions read that this facet saves"
+msgstr ""
+
+#: templates/patterns.html
+#, python-format
+msgid "sigma %(value)s"
+msgstr ""
+
+#: templates/patterns.html
+msgid "saturated"
+msgstr ""
+
+#: templates/patterns.html
+#, python-format
+msgid "Table %(facet)s of family %(key)s"
+msgstr ""
+
+#: templates/patterns.html
+msgid "others"
+msgstr ""
+
+#: templates/patterns.html
+#, python-format
+msgid "(%(count)s values)"
+msgstr ""
+
+#: templates/patterns.html templates/report.html templates/report_parts.html
+msgid "Examples"
+msgstr ""
+
+#: templates/patterns.html templates/report.html templates/report_parts.html
+msgid "Distinct"
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid "Tabalyst profiling report for %(name)s"
+msgstr ""
+
+#: templates/report.html
+msgid "In this file"
+msgstr ""
+
+#: templates/report.html
+msgid "Why it matters"
+msgstr ""
+
+#: templates/report.html
+msgid "What to do"
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid "+%(count)s more"
+msgstr ""
+
+#: templates/report.html
+msgid "See the column"
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid "See %(section)s"
+msgstr ""
+
+#: templates/report.html
+msgid "Most frequent values"
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid "Values in %(count)s equal ranges"
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid "Values in %(count)s ranges"
+msgstr ""
+
+#: templates/report.html
+msgid "Values by year"
+msgstr ""
+
+#: templates/report.html
+msgid "Values by five years"
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid "%(count)s values"
+msgstr ""
+
+#: templates/report.html
+msgid "second pass"
+msgstr ""
+
+#: templates/report.html
+msgid "scan"
+msgstr ""
+
+#: templates/report.html
+msgid "other value"
+msgid_plural "other values"
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/report.html
+#, python-format
+msgid "%(name)s: %(count)s bars"
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid "%(start)s to %(end)s"
+msgstr ""
+
+#: templates/report.html
+msgid "Stage disabled by scan.normalization"
+msgstr ""
+
+#: templates/report.html
+msgid "off"
+msgstr ""
+
+#: templates/report.html
+msgid "Most frequent spelling of its group"
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid "+%(count)s more spellings"
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid "+%(count)s more groups; the Transformations section lists them."
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid "%(count)s+ groups"
+msgstr ""
+
+#: templates/report.html
+msgid "What it is"
+msgstr ""
+
+#: templates/report.html
+msgid "Counted in"
+msgstr ""
+
+#: templates/report.html
+msgid "Out of"
+msgstr ""
+
+#: templates/report.html
+msgid "Limit"
+msgstr ""
+
+#: templates/report.html
+msgid "Error:"
+msgstr ""
+
+#: templates/report.html
+msgid "Issue:"
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid "%(title)s: preview"
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid "%(count)s more error findings: preview"
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid "%(count)s more issue findings: preview"
+msgstr ""
+
+#: templates/report.html
+msgid "Error checks that did not look everywhere"
+msgstr ""
+
+#: templates/report.html
+msgid "Issue checks that did not look everywhere"
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid "Error: %(state)s"
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid "Issue: %(state)s"
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid "Errors: %(state)s"
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid "Issues: %(state)s"
+msgstr ""
+
+#: templates/report.html
+msgid "Errors"
+msgstr ""
+
+#: templates/report.html
+msgid "Measures"
+msgstr ""
+
+#: templates/report.html
+msgid "Skip to report"
+msgstr ""
+
+#: templates/report.html
+msgid "Report navigation"
+msgstr ""
+
+#: templates/report.html
+msgid "Tabalyst official website"
+msgstr ""
+
+#: templates/report.html
+msgid "Explore the report"
+msgstr ""
+
+#: templates/report.html
+msgid "Report sections"
+msgstr ""
+
+#: templates/report.html
+msgid "Understand data"
+msgstr ""
+
+#: templates/report.html
+msgid "Dataset overview"
+msgstr ""
+
+#: templates/report.html
+msgid "Data highlights"
+msgstr ""
+
+#: templates/report.html
+msgid "Key distributions"
+msgstr ""
+
+#: templates/report.html
+msgid "Data preview"
+msgstr ""
+
+#: templates/report.html
+msgid "Data quality"
+msgstr ""
+
+#: templates/report.html
+msgid "Quality overview"
+msgstr ""
+
+#: templates/report.html
+msgid "Column quality"
+msgstr ""
+
+#: templates/report.html
+msgid "Observations"
+msgstr ""
+
+#: templates/report.html
+msgid "Detailed analysis"
+msgstr ""
+
+#: templates/report.html
+msgid "Structure"
+msgstr ""
+
+#: templates/report.html
+msgid "Transformations"
+msgstr ""
+
+#: templates/report.html
+msgid "Strings"
+msgstr ""
+
+#: templates/report.html
+msgid "Detectors"
+msgstr ""
+
+#: templates/report.html
+msgid "Patterns"
+msgstr ""
+
+#: templates/report.html
+msgid "Insights"
+msgstr ""
+
+#: templates/report.html
+msgid "Technical reference"
+msgstr ""
+
+#: templates/report.html
+msgid "Second pass"
+msgstr ""
+
+#: templates/report.html
+msgid "Limits"
+msgstr ""
+
+#: templates/report.html
+msgid "Analysis settings"
+msgstr ""
+
+#: templates/report.html
+msgid "Glossary"
+msgstr ""
+
+#: templates/report.html
+msgid "Charts"
+msgstr ""
+
+#: templates/report.html
+msgid "Reset all filters"
+msgstr ""
+
+#: templates/report.html
+msgid "Theme: auto (system)"
+msgstr ""
+
+#: templates/report.html
+msgid "Print / PDF"
+msgstr ""
+
+#: templates/report.html
+msgid "Dataset report"
+msgstr ""
+
+#: templates/report.html
+msgid ""
+"What the file holds: its size, its completeness, the types of its columns and the first facts "
+"worth knowing."
+msgstr ""
+
+#: templates/report.html
+msgid "See where to start"
+msgstr ""
+
+#: templates/report.html
+msgid "New to some of these words?"
+msgstr ""
+
+#: templates/report.html
+msgid "Open the glossary"
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid "%(count)s empty records"
+msgstr ""
+
+#: templates/report.html
+msgid "No empty records"
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid "%(num)s family of types"
+msgid_plural "%(num)s families of types"
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/report.html
+msgid "Data points"
+msgstr ""
+
+#: templates/report.html
+msgid "Cell positions analyzed"
+msgstr ""
+
+#: templates/report.html
+msgid "File size"
+msgstr ""
+
+#: templates/report.html
+msgid "Data completeness"
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid "%(present)s present · %(missing)s missing"
+msgstr ""
+
+#: templates/report.html
+msgid "Exact duplicate records"
+msgstr ""
+
+#: templates/report.html
+msgid "Not checked"
+msgstr ""
+
+#: templates/report.html
+msgid "At least, beyond the first occurrence"
+msgstr ""
+
+#: templates/report.html
+msgid "Beyond the first occurrence"
+msgstr ""
+
+#: templates/report.html
+msgid "Key facts"
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid "The first of the %(count)s Data highlights"
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid "All %(count)s highlights"
+msgstr ""
+
+#: templates/report.html
+msgid "Families"
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid "%(columns)s across %(families)s; open a family or one of its types for its columns"
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid "%(num)s family"
+msgid_plural "%(num)s families"
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/report.html
+msgid "Columns by family"
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid "Show or hide the %(type)s columns"
+msgstr ""
+
+#: templates/report.html
+msgid "Technical types"
+msgstr ""
+
+#: templates/report.html
+msgid "What the values are made of"
+msgstr ""
+
+#: templates/report.html
+msgid "Columns by technical type"
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid "Mixed: fewer than %(share)s of present values agree on one type."
+msgstr ""
+
+#: templates/report.html
+msgid "See what needs attention"
+msgstr ""
+
+#: templates/report.html
+msgid ""
+"Facts worth knowing before reading the columns, chosen by fixed rules from the counts of the scan"
+" and the second pass; each one links to where it is shown in full."
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid "Show %(num)s more highlight"
+msgid_plural "Show %(num)s more highlights"
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/report.html
+msgid ""
+"How the values of a few main columns spread: the categories most present, the main measure and "
+"the main date column. Counts are exact; each chart names its source."
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid "Show %(num)s more chart"
+msgid_plural "Show %(num)s more charts"
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/report.html
+#, python-format
+msgid ""
+"What each column is: its family, its type, a factual sentence, what it can be used for, and "
+"examples. Missing values, Errors and Issues are under %(link)s."
+msgstr ""
+
+#: templates/report.html
+msgid "Type family"
+msgstr ""
+
+#: templates/report.html
+msgid "Overview"
+msgstr ""
+
+#: templates/report.html
+msgid "Details"
+msgstr ""
+
+#: templates/report.html
+msgid ""
+"Rows of the scan's row sample, with original row numbers and raw values: the first records, "
+"records drawn at random from the interior and the last records. The sampled rows are not uniform "
+"over the whole file."
+msgstr ""
+
+#: templates/report.html
+msgid "Rows with original row numbers and raw values."
+msgstr ""
+
+#: templates/report.html
+msgid "No row sample: <code>scan.records.sample.rows</code> is 0."
+msgstr ""
+
+#: templates/report.html
+msgid "This report keeps no row (<code>report.row_sample</code> asks for none)."
+msgstr ""
+
+#: templates/report.html
+msgid "No data records."
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid ""
+"%(shown)s of the %(sampled)s rows the scan sampled (%(start)s at the start, %(middle)s sampled, "
+"%(end)s at the end) out of %(records)s records. The sampled rows come from the interior, records "
+"%(first)s to %(last)s, where each record had the same chance by a seeded hash."
+msgstr ""
+
+#: templates/report.html
+msgid "The scan cut its sample to stay within its memory budget."
+msgstr ""
+
+#: templates/report.html
+msgid "Show rows"
+msgstr ""
+
+#: templates/report.html
+msgid "Raw data sample"
+msgstr ""
+
+#: templates/report.html
+msgid "Row"
+msgstr ""
+
+#: templates/report.html
+msgid "Part"
+msgstr ""
+
+#: templates/report.html
+msgid "absent"
+msgstr ""
+
+#: templates/report.html
+msgid "empty"
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid "Cut at %(count)s characters by the scan"
+msgstr ""
+
+#: templates/report.html
+msgid "… cut"
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid "Showing the first %(shown)s of %(total)s rows kept; the report JSON lists them all."
+msgstr ""
+
+#: templates/report.html
+msgid "Empty cell"
+msgstr ""
+
+#: templates/report.html
+msgid "Show more"
+msgstr ""
+
+#: templates/report.html
+msgid ""
+"What the checks found and the columns they affect. A check that found nothing does not prove the "
+"values valid."
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid "Finding types · %(count)s columns checked"
+msgstr ""
+
+#: templates/report.html
+msgid "Error types"
+msgstr ""
+
+#: templates/report.html
+msgid "Error type"
+msgstr ""
+
+#: templates/report.html
+msgid "Issue types"
+msgstr ""
+
+#: templates/report.html
+msgid "Issue type"
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid "%(count)s of %(total)s column"
+msgid_plural "%(count)s of %(total)s columns"
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/report.html
+msgid "Columns with error types"
+msgstr ""
+
+#: templates/report.html
+msgid "Columns with issue types"
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid "0 of %(total)s columns"
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid "%(count)s in %(cols)s column"
+msgid_plural "%(count)s in %(cols)s columns"
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/report.html
+msgid "Affected columns"
+msgstr ""
+
+#: templates/report.html
+msgid "Affected columns, the widest finding first"
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid "+%(num)s other type"
+msgid_plural "+%(num)s other types"
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/report.html
+#, python-format
+msgid "%(num)s type"
+msgid_plural "%(num)s types"
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/report.html
+msgid "Show all affected columns"
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid "+ <span data-n>%(n)s</span> more"
+msgstr ""
+
+#: templates/report.html
+msgid "Bar = largest finding share in the column"
+msgstr ""
+
+#: templates/report.html
+msgid "About the scale of the bars"
+msgstr ""
+
+#: templates/report.html
+msgid "Scale of the bars"
+msgstr ""
+
+#: templates/report.html
+msgid "Uses a log scale to keep small and large rates readable together."
+msgstr ""
+
+#: templates/report.html
+msgid "No Error and no Issue."
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid "%(count)s column was checked and the checks that ran found nothing to report."
+msgid_plural "%(count)s columns were checked and the checks that ran found nothing to report."
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/report.html
+#, python-format
+msgid "%(count)s of %(total)s"
+msgstr ""
+
+#: templates/report.html
+msgid "Errors and Issues"
+msgstr ""
+
+#: templates/report.html
+msgid "What the checks found, by kind"
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid "%(title)s: affected columns"
+msgstr ""
+
+#: templates/report.html
+msgid "See details"
+msgstr ""
+
+#: templates/report.html
+msgid "See findings"
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid "+ <span data-n>0</span> more, <a href=\"#%(px)sobservations\">listed in Observations</a>"
+msgstr ""
+
+#: templates/report.html
+msgid "No Error and no Issue was detected by the checks that ran."
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid "%(count)s of %(total)s columns were not completely checked."
+msgstr ""
+
+#: templates/report.html
+msgid "Where to start"
+msgstr ""
+
+#: templates/report.html
+msgid ""
+"What the checks found, in the order to look at it: what is wrong first, then what needs an "
+"answer, then what a simple rule can tidy."
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid "Show %(count)s more"
+msgstr ""
+
+#: templates/report.html
+msgid "Worth a question"
+msgstr ""
+
+#: templates/report.html
+msgid ""
+"Unusual facts that no check calls an Error or an Issue. They may be perfectly right: someone who "
+"knows the source can tell."
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid "%(count)s more are not kept in this report."
+msgstr ""
+
+#: templates/report.html
+msgid ""
+"Missing values and findings per column, the columns with a finding first shown. <em>Errors</em>: "
+"values a rule proves invalid. <em>Issues</em>: ambiguities and deviations to inspect. Remarks are"
+" under Observations."
+msgstr ""
+
+#: templates/report.html
+msgid "With errors"
+msgstr ""
+
+#: templates/report.html
+msgid ""
+"What the scan found, by rule, from its facts and never from a guess. A candidate anomaly is worth"
+" a look, a remark may be perfectly valid. Counts are exact unless marked."
+msgstr ""
+
+#: templates/report.html
+msgid ""
+"Not computed: the scan has no observations (<code>scan.observations.enabled</code> is false, or "
+"building them failed)."
+msgstr ""
+
+#: templates/report.html
+msgid "No observations: the scan found nothing to report."
+msgstr ""
+
+#: templates/report.html
+msgid "Confirmed issues"
+msgstr ""
+
+#: templates/report.html
+msgid "Defects of the source"
+msgstr ""
+
+#: templates/report.html
+msgid "Candidate anomalies"
+msgstr ""
+
+#: templates/report.html
+msgid "Worth a look"
+msgstr ""
+
+#: templates/report.html
+msgid "Remarks"
+msgstr ""
+
+#: templates/report.html
+msgid "May be valid"
+msgstr ""
+
+#: templates/report.html
+msgid "What the scan could not establish"
+msgstr ""
+
+#: templates/report.html
+msgid "Filter findings by name"
+msgstr ""
+
+#: templates/report.html
+msgid "Filter findings"
+msgstr ""
+
+#: templates/report.html
+msgid "Show findings"
+msgstr ""
+
+#: templates/report.html
+msgid "Finding"
+msgstr ""
+
+#: templates/report.html
+msgid "Detail"
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid "Patterns %(values)s"
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid "Limited by %(values)s"
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid "Diagnostics %(values)s"
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid "Showing the first %(shown)s of %(total)s findings; the report JSON lists them all."
+msgstr ""
+
+#: templates/report.html
+msgid ""
+"The scan listed only its first <code>scan.observations.max_items</code> findings; its summaries "
+"count all of them."
+msgstr ""
+
+#: templates/report.html
+msgid ""
+"Accuracy: <b>exact</b> counted on every value of the file; <b>at least</b> a scan limit stopped "
+"the count; <b>sample</b> counted on a sample of the distinct values. Remarks such as missing "
+"values are not quality issues."
+msgstr ""
+
+#: templates/report.html
+msgid "Status"
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid "Records %(records)s"
+msgstr ""
+
+#: templates/report.html
+msgid "dataset"
+msgstr ""
+
+#: templates/report.html
+msgid "JSON structure"
+msgstr ""
+
+#: templates/report.html
+msgid "Every path of the records, containers included, with presence per parent and array lengths."
+msgstr ""
+
+#: templates/report.html
+msgid "No records"
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid "%(count)s with values"
+msgstr ""
+
+#: templates/report.html
+msgid "Maximum depth"
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid "Limit %(limit)s"
+msgstr ""
+
+#: templates/report.html
+msgid "Path"
+msgstr ""
+
+#: templates/report.html
+msgid "Depth"
+msgstr ""
+
+#: templates/report.html
+msgid "Native types"
+msgstr ""
+
+#: templates/report.html
+msgid "Present"
+msgstr ""
+
+#: templates/report.html
+msgid "Absent"
+msgstr ""
+
+#: templates/report.html
+msgid "Array length"
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid "%(items)s items in %(arrays)s arrays"
+msgstr ""
+
+#: templates/report.html
+msgid "items"
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid "%(count)s of %(total)s parent records"
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid "%(count)s of %(total)s parent objects"
+msgstr ""
+
+#: templates/report.html
+msgid "Array items are never absent"
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid "mean %(mean)s"
+msgstr ""
+
+#: templates/report.html
+msgid "collection"
+msgstr ""
+
+#: templates/report.html
+msgid "container"
+msgstr ""
+
+#: templates/report.html
+msgid "No paths: the dataset has no records."
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid "%(count)s occurrences"
+msgstr ""
+
+#: templates/report.html
+msgid "Role"
+msgstr ""
+
+#: templates/report.html
+msgid ""
+"Occurrences changed by each normalization stage, and the spellings it groups. Raw preview values "
+"remain unchanged."
+msgstr ""
+
+#: templates/report.html
+msgid "With transform"
+msgstr ""
+
+#: templates/report.html
+msgid "Unicode composed"
+msgstr ""
+
+#: templates/report.html
+msgid "Trimmed"
+msgstr ""
+
+#: templates/report.html
+msgid "Whitespace collapsed"
+msgstr ""
+
+#: templates/report.html
+msgid "Case folded"
+msgstr ""
+
+#: templates/report.html
+msgid "Accents removed"
+msgstr ""
+
+#: templates/report.html
+msgid "Compared distinct"
+msgstr ""
+
+#: templates/report.html
+msgid ""
+"Raw spellings that every normalization stage compares as equal: an analytical equivalence, not "
+"proof of identity. Whitespace is shown as written."
+msgstr ""
+
+#: templates/report.html
+msgid "Filter groups by name"
+msgstr ""
+
+#: templates/report.html
+msgid "Filter groups"
+msgstr ""
+
+#: templates/report.html
+msgid "Comparison key"
+msgstr ""
+
+#: templates/report.html
+msgid "Spellings"
+msgstr ""
+
+#: templates/report.html
+msgid "Variants"
+msgstr ""
+
+#: templates/report.html
+msgid "Only the largest groups of each column are listed (<code>scan.limits.max_variant_groups</code>)."
+msgstr ""
+
+#: templates/report.html
+msgid "Numeric analysis"
+msgstr ""
+
+#: templates/report.html
+msgid "Range and distribution statistics for accepted numeric values."
+msgstr ""
+
+#: templates/report.html
+msgid "Range"
+msgstr ""
+
+#: templates/report.html
+msgid "average"
+msgstr ""
+
+#: templates/report.html
+msgid "middle value"
+msgstr ""
+
+#: templates/report.html
+msgid "different values"
+msgstr ""
+
+#: templates/report.html
+msgid "Not computed: a scan limit released the frequency table of this column"
+msgstr ""
+
+#: templates/report.html
+msgid "Date analysis"
+msgstr ""
+
+#: templates/report.html
+msgid ""
+"Strict date parsing keeps ambiguous, invalid and non-date values separate. Ambiguous values are "
+"never resolved from the other values of the column."
+msgstr ""
+
+#: templates/report.html
+msgid "Show date columns"
+msgstr ""
+
+#: templates/report.html
+msgid "Breakdown"
+msgstr ""
+
+#: templates/report.html
+msgid "Valid"
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid "Valid %(valid)s, ambiguous %(ambiguous)s, invalid %(invalid)s"
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid "%(num)s variant"
+msgid_plural "%(num)s variants"
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/report.html
+#, python-format
+msgid "Unambiguous values: %(orders)s."
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid ""
+"Only %(order)s is attested: set <code>scan.detectors.date.ambiguous_order</code> to %(order)s to "
+"resolve the ambiguous values."
+msgstr ""
+
+#: templates/report.html
+msgid "Evidence is shown, never applied."
+msgstr ""
+
+#: templates/report.html
+msgid ""
+"Valid dates counted by the second pass per calendar period, as written: the offset of a datetime "
+"is not converted, and ambiguous dates are counted apart and never placed, unless the unambiguous "
+"dates of the column prove one order and the second pass reads them with it."
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid "%(count)s dates by %(granularity)s, %(first)s to %(last)s"
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid "%(count)s ambiguous not placed"
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid "%(count)s ambiguous read as %(order)s (proved by %(proof)s unambiguous dates)"
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid "%(count)s not dates"
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid "Dates per %(granularity)s of %(name)s"
+msgstr ""
+
+#: templates/report.html
+msgid "Period"
+msgstr ""
+
+#: templates/report.html
+msgid "Formats"
+msgstr ""
+
+#: templates/report.html
+msgid "String analysis"
+msgstr ""
+
+#: templates/report.html
+msgid "Length classes, fixed widths and representative values."
+msgstr ""
+
+#: templates/report.html
+msgid "Show by length"
+msgstr ""
+
+#: templates/report.html
+msgid "Fixed"
+msgstr ""
+
+#: templates/report.html
+msgid "Not fixed"
+msgstr ""
+
+#: templates/report.html
+msgid "Show by enumeration"
+msgstr ""
+
+#: templates/report.html
+msgid "Min"
+msgstr ""
+
+#: templates/report.html
+msgid "Max"
+msgstr ""
+
+#: templates/report.html
+msgid "Lengths"
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid "%(num)s character"
+msgid_plural "%(num)s characters"
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/report.html
+msgid "Detectors and formats"
+msgstr ""
+
+#: templates/report.html
+msgid ""
+"What each detector recognized per column, with the formats it found. <em>Primary</em>: the "
+"interpretation the classification starts from."
+msgstr ""
+
+#: templates/report.html
+msgid "primary"
+msgstr ""
+
+#: templates/report.html
+msgid "failed"
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid "%(num)s format"
+msgid_plural "%(num)s formats"
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/report.html
+msgid ""
+"Structural patterns inferred from the distinct values the scan sampled, grouped by family (the "
+"values of one structure); the column page shows each family with its nodes and tables. "
+"<code>9</code> a digit, <code>A</code> a capital, <code>a</code> a lowercase letter, "
+"<code>@</code> any letter, <code>X</code> a capital or a digit, <code>x</code> a lowercase letter"
+" or a digit, <code>#</code> a letter or a digit, other characters as written. Shares count "
+"distinct values, never occurrences in the file, and are not validated against the whole file."
+msgstr ""
+
+#: templates/report.html
+msgid "Columns with patterns"
+msgstr ""
+
+#: templates/report.html
+msgid "Without patterns"
+msgstr ""
+
+#: templates/report.html
+msgid "Numbers, dates, masked or too few distinct values"
+msgstr ""
+
+#: templates/report.html
+msgid "Grammar"
+msgstr ""
+
+#: templates/report.html
+msgid "Version of the pattern rules"
+msgstr ""
+
+#: templates/report.html
+msgid "Filter patterns by name"
+msgstr ""
+
+#: templates/report.html
+msgid "Filter patterns"
+msgstr ""
+
+#: templates/report.html
+msgid "Basis"
+msgstr ""
+
+#: templates/report.html
+msgid "Validated on every value"
+msgstr ""
+
+#: templates/report.html
+msgid "Length"
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid "unmatched · %(count)s structures"
+msgstr ""
+
+#: templates/report.html
+msgid "other"
+msgstr ""
+
+#: templates/report.html
+msgid "Not validated: the second pass did not run this analysis"
+msgstr ""
+
+#: templates/report.html
+msgid "of every distinct value"
+msgstr ""
+
+#: templates/report.html
+msgid "of sampled distinct values"
+msgstr ""
+
+#: templates/report.html
+msgid "The sample values this report keeps do not include the examples of the scan"
+msgstr ""
+
+#: templates/report.html
+msgid "not kept"
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid "Showing the first %(shown)s of %(total)s patterns; the report JSON lists them all."
+msgstr ""
+
+#: templates/report.html
+msgid ""
+"A share is the part of the distinct values a pattern takes: <b>exact</b> when the scan held every"
+" distinct value, <b>sample</b> when it held a sample of them. A value counts for one pattern: the"
+" one of its family that has its lengths. Quoted text is a constant the pattern folds. "
+"<b>Validated on every value</b> is the second pass: how many occurrences of the whole file the "
+"pattern reads, exactly; a value no pattern reads is an observation of structure, not an error."
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid "of %(count)s columns"
+msgstr ""
+
+#: templates/report.html
+msgid "Family"
+msgstr ""
+
+#: templates/report.html
+msgid ""
+"How one column relates to another, counted on every row by the second pass. Counts and "
+"conditional shares come first; associations and candidate rules are descriptive only and do not "
+"imply causality or domain validity."
+msgstr ""
+
+#: templates/report.html
+msgid "1-1 equivalences"
+msgstr ""
+
+#: templates/report.html
+msgid "Exact value bijections"
+msgstr ""
+
+#: templates/report.html
+msgid "No exact 1-1 bijection"
+msgstr ""
+
+#: templates/report.html
+msgid "Primary relationships"
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid "of %(categorical)s categorical tables; %(secondary)s secondary"
+msgstr ""
+
+#: templates/report.html
+msgid "Numeric correlations"
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid "notable of %(count)s tested"
+msgstr ""
+
+#: templates/report.html
+msgid "Masked or hidden columns omitted"
+msgstr ""
+
+#: templates/report.html
+msgid "Open full relationships page"
+msgstr ""
+
+#: templates/report.html
+msgid "1-1 value equivalences"
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid "(canonical: <code>%(name)s</code> · %(count)s distinct values)"
+msgstr ""
+
+#: templates/report.html
+msgid "Primary relationships overview"
+msgstr ""
+
+#: templates/report.html
+msgid "Pair"
+msgstr ""
+
+#: templates/report.html
+msgid "Kind"
+msgstr ""
+
+#: templates/report.html
+msgid "Feature"
+msgstr ""
+
+#: templates/report.html
+msgid "how often it holds"
+msgstr ""
+
+#: templates/report.html
+msgid "Baseline"
+msgstr ""
+
+#: templates/report.html
+msgid "guess without it"
+msgstr ""
+
+#: templates/report.html
+msgid "Lift"
+msgstr ""
+
+#: templates/report.html
+msgid "what it adds"
+msgstr ""
+
+#: templates/report.html
+msgid "Cramér's V"
+msgstr ""
+
+#: templates/report.html
+msgid "strength, 0 to 1"
+msgstr ""
+
+#: templates/report.html
+msgid "Exceptions"
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid "%(value)s pp"
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid "by %(feature)s"
+msgstr ""
+
+#: templates/report.html
+msgid "Classified"
+msgstr ""
+
+#: templates/report.html
+msgid "Purity &amp; lift"
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid "baseline %(value)s"
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid "lift %(value)s pp"
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid "reverse %(value)s"
+msgstr ""
+
+#: templates/report.html
+msgid "Cramér's V, bias-corrected"
+msgstr ""
+
+#: templates/report.html
+msgid "Unstable: low counts"
+msgstr ""
+
+#: templates/report.html
+msgid "(Not defined)"
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid "(in %(count)s cells)"
+msgstr ""
+
+#: templates/report.html
+msgid "(exact fit)"
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid "%(category)s by %(feature)s of %(column)s"
+msgstr ""
+
+#: templates/report.html
+msgid "Coverage"
+msgstr ""
+
+#: templates/report.html
+msgid "dominant class"
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid "%(count)s rows"
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid "Exceptions of %(category)s by %(feature)s"
+msgstr ""
+
+#: templates/report.html
+msgid "First rows"
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid "Record %(record)s"
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid "Show all %(count)s listed exception cells"
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid "Remaining exceptions of %(category)s by %(feature)s"
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid "Showing the %(shown)s largest of %(total)s exception cells; the JSON lists them in its analyses."
+msgstr ""
+
+#: templates/report.html
+msgid "Candidate rules"
+msgstr ""
+
+#: templates/report.html
+msgid "candidate"
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid ""
+"When <code>%(category)s</code> is <b>%(label)s</b>, <code>%(column)s</code> reads %(class)s in "
+"%(ok)s of %(total)s rows (%(share)s)."
+msgstr ""
+
+#: templates/report.html
+msgid "Learned from the data, not validated."
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid "Show %(count)s more candidate rules"
+msgstr ""
+
+#: templates/report.html
+msgid "Checked rules"
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid "%(ok)s of %(total)s rows"
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid ""
+"Showing detailed matrices for the first %(shown)s of %(total)s primary relationships; all "
+"%(total)s are summarized above and listed in the report JSON."
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid "Secondary, redundant, and low-signal relationships (%(count)s)"
+msgstr ""
+
+#: templates/report.html
+msgid ""
+"Compact summary without repeating full contingency matrices; every table remains in the report "
+"JSON."
+msgstr ""
+
+#: templates/report.html
+msgid "Secondary relationships"
+msgstr ""
+
+#: templates/report.html
+msgid "Correlations between numeric columns"
+msgstr ""
+
+#: templates/report.html
+msgid "Correlations"
+msgstr ""
+
+#: templates/report.html
+msgid "Signal"
+msgstr ""
+
+#: templates/report.html
+msgid "Coefficient"
+msgstr ""
+
+#: templates/report.html
+msgid "Strength"
+msgstr ""
+
+#: templates/report.html
+msgid "Common rows"
+msgstr ""
+
+#: templates/report.html
+msgid "Note"
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid "%(first)s and %(second)s"
+msgstr ""
+
+#: templates/report.html
+msgid ""
+"Counts are <b>exact</b>: every row of the file is placed in one category and one class, or left "
+"out. <b>Purity</b> is the share of classified rows in the dominant class of each category; "
+"<b>lift</b> is the gain over the global majority baseline. The score is Cramér's V corrected for "
+"rows and classes. Correlations measure linear association on paired numeric rows. Observed "
+"associations and candidate rules are descriptive only and do not imply causality or domain "
+"validity."
+msgstr ""
+
+#: templates/report.html
+msgid "Withheld"
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid ""
+"What the second pass found in the values, ranked by salience: %(exact)s counts every value of the"
+" file, %(estimated)s comes with certain bounds."
+msgstr ""
+
+#: templates/report.html
+msgid ""
+"Each column page holds all of its cards in full; <code>tabalyst insights</code> provides full "
+"interactive per-column dashboards."
+msgstr ""
+
+#: templates/report.html
+msgid ""
+"Use <code>--details</code> for dedicated column pages, or <code>tabalyst insights</code> provides"
+" full interactive per-column dashboards."
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid "%(dataset)s dataset · %(column)s column"
+msgstr ""
+
+#: templates/report.html
+msgid "Families covered"
+msgstr ""
+
+#: templates/report.html
+msgid "of 11 report families"
+msgstr ""
+
+#: templates/report.html
+msgid "Columns covered"
+msgstr ""
+
+#: templates/report.html
+msgid "Featured"
+msgstr ""
+
+#: templates/report.html
+msgid "top ranked across families"
+msgstr ""
+
+#: templates/report.html
+msgid "Masked or hidden columns"
+msgstr ""
+
+#: templates/report.html
+msgid "Dataset insights"
+msgstr ""
+
+#: templates/report.html
+msgid "Most salient column insights"
+msgstr ""
+
+#: templates/report.html
+msgid "All column insights by salience"
+msgstr ""
+
+#: templates/report.html
+msgid "Filter insights by name"
+msgstr ""
+
+#: templates/report.html
+msgid "Filter insights"
+msgstr ""
+
+#: templates/report.html
+msgid "Show insights"
+msgstr ""
+
+#: templates/report.html
+msgid "Insights summary by salience"
+msgstr ""
+
+#: templates/report.html
+msgid "#"
+msgstr ""
+
+#: templates/report.html
+msgid "Column(s)"
+msgstr ""
+
+#: templates/report.html
+msgid "Key metric"
+msgstr ""
+
+#: templates/report.html
+msgid "interest, 0 to 1"
+msgstr ""
+
+#: templates/report.html
+msgid "Nothing unusual"
+msgstr ""
+
+#: templates/report.html
+msgid "Listed"
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid "of %(total)s"
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid "Remaining column insight cards (%(count)s)"
+msgstr ""
+
+#: templates/report.html
+msgid "Additional cards in salience rank order."
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid ""
+"Showing %(shown)s of %(total)s remaining cards (cap %(cap)s); run with <code>--details</code>, "
+"use <code>tabalyst insights</code>, or read the JSON profile for every card."
+msgstr ""
+
+#: templates/report.html
+msgid "Run with <code>--details</code> or <code>tabalyst insights</code> for dedicated per-column pages."
+msgstr ""
+
+#: templates/report.html
+msgid "Exact analyses added by reading the source again."
+msgstr ""
+
+#: templates/report.html
+msgid "Computed"
+msgstr ""
+
+#: templates/report.html
+msgid "Analyses with a result"
+msgstr ""
+
+#: templates/report.html
+msgid "Not computed"
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid "%(skipped)s skipped, %(failed)s failed"
+msgstr ""
+
+#: templates/report.html
+msgid "Already answered"
+msgstr ""
+
+#: templates/report.html
+msgid "By the scan, no reading needed"
+msgstr ""
+
+#: templates/report.html
+msgid "Not selected"
+msgstr ""
+
+#: templates/report.html
+msgid "Left out by the planner"
+msgstr ""
+
+#: templates/report.html
+msgid "Filter analyses by name"
+msgstr ""
+
+#: templates/report.html
+msgid "Filter analyses"
+msgstr ""
+
+#: templates/report.html
+msgid "Second pass analyses"
+msgstr ""
+
+#: templates/report.html
+msgid "Result"
+msgstr ""
+
+#: templates/report.html
+msgid "No analysis was run for this dataset."
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid "<b>Not selected</b>, by reason: %(reasons)s."
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid ""
+"The source was read again and checked against the digest of the scan, so no result mixes two "
+"versions of the data, %(seconds)s s."
+msgstr ""
+
+#: templates/report.html
+msgid ""
+"The source was read again and checked against the digest of the scan, so no result mixes two "
+"versions of the data."
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid "The source was read again, %(seconds)s s."
+msgstr ""
+
+#: templates/report.html
+msgid "The source was read again."
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid "This run computed %(executed)s analyses and reused %(reused)s stored ones."
+msgstr ""
+
+#: templates/report.html
+msgid "The source was not read for this report. Stored results and the facts of the scan were used."
+msgstr ""
+
+#: templates/report.html
+msgid "Limits and diagnostics"
+msgstr ""
+
+#: templates/report.html
+msgid ""
+"What the scan could not measure completely, and the technical events it recorded. Counters and "
+"statistics continue past a limit."
+msgstr ""
+
+#: templates/report.html
+msgid "Untracked observations"
+msgstr ""
+
+#: templates/report.html
+msgid "Paths beyond <code>scan.limits.max_fields</code>"
+msgstr ""
+
+#: templates/report.html
+msgid "Truncated by depth"
+msgstr ""
+
+#: templates/report.html
+msgid "Deeper than <code>scan.limits.max_depth</code>"
+msgstr ""
+
+#: templates/report.html
+msgid ""
+"The limited measures are not computed: the scan has no observations "
+"(<code>scan.observations.enabled</code> is false, or building them failed)."
+msgstr ""
+
+#: templates/report.html
+msgid "Limited measures"
+msgstr ""
+
+#: templates/report.html
+msgid "Field"
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid "Showing the first %(shown)s of %(total)s limits; the report JSON lists them all."
+msgstr ""
+
+#: templates/report.html
+msgid "Diagnostics"
+msgstr ""
+
+#: templates/report.html
+msgid "whole scan"
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid "(line %(line)s)"
+msgstr ""
+
+#: templates/report.html
+msgid "Rules used for this analysis, so the result can be reproduced."
+msgstr ""
+
+#: templates/report.html
+msgid "Scope"
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid "All %(count)s records"
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid "%(values)s; markers: %(markers)s"
+msgstr ""
+
+#: templates/report.html
+msgid "Marker comparison"
+msgstr ""
+
+#: templates/report.html
+msgid "Whitespace trimmed; case-sensitive"
+msgstr ""
+
+#: templates/report.html
+msgid "Whitespace trimmed; case-insensitive"
+msgstr ""
+
+#: templates/report.html
+msgid "Value normalization"
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid ""
+"Unicode composition (NFC): %(nfc)s; trim: %(trim)s; collapse internal whitespace: %(collapse)s; "
+"comparison also with case folding: %(casefold)s, accents removed: %(accents)s. Raw preview values"
+" are preserved."
+msgstr ""
+
+#: templates/report.html
+msgid "enabled"
+msgstr ""
+
+#: templates/report.html
+msgid "disabled"
+msgstr ""
+
+#: templates/report.html
+msgid "Duplicate comparison"
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid "Exact raw values across every column; up to %(count)s distinct records compared"
+msgstr ""
+
+#: templates/report.html
+msgid "Disabled"
+msgstr ""
+
+#: templates/report.html
+msgid "Type inference"
+msgstr ""
+
+#: templates/report.html
+msgid "or"
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid ""
+"At least %(share)s agreement across present values; numbers with %(conventions)s decimals, "
+"configured dates and true/false. Leading-zero identifiers remain text."
+msgstr ""
+
+#: templates/report.html
+msgid "Date detection"
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid ""
+"Orders: %(orders)s; separators: %(separators)s; month names: %(months)s; ambiguous order: "
+"%(ambiguous)s"
+msgstr ""
+
+#: templates/report.html
+msgid "unresolved, column evidence shown but never applied"
+msgstr ""
+
+#: templates/report.html
+msgid "Column types"
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid ""
+"The technical type, a detector matching at least %(share)s of present values, the length of the "
+"texts, the name of the column and, when the second pass counted them, the exact distinct values"
+msgstr ""
+
+#: templates/report.html
+msgid "Adaptive detection"
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid ""
+"Every detector on the first %(warmup)s distinct values of each column; detectors that recognized "
+"none of them, or at most %(share)s of them and none of the last %(last)s, then skip the others, "
+"except about 1 value in %(interval)s. Number and date detection always test every value"
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid ""
+"Every detector on the first %(warmup)s distinct values of each column; detectors that recognized "
+"none of them, or at most %(share)s of them and none of the last %(last)s, then skip the others. "
+"Number and date detection always test every value"
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid ""
+"Every detector on the first %(warmup)s distinct values of each column; detectors that recognized "
+"none of them then skip the others, except about 1 value in %(interval)s. Number and date "
+"detection always test every value"
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid ""
+"Every detector on the first %(warmup)s distinct values of each column; detectors that recognized "
+"none of them then skip the others. Number and date detection always test every value"
+msgstr ""
+
+#: templates/report.html
+msgid "Disabled: every detector tests every value"
+msgstr ""
+
+#: templates/report.html
+msgid "Enumerations"
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid "At most %(maximum)s distinct values among at least %(minimum)s present values"
+msgstr ""
+
+#: templates/report.html
+msgid "Sensitive values"
+msgstr ""
+
+#: templates/report.html
+msgid "Masked in examples and the data sample"
+msgstr ""
+
+#: templates/report.html
+msgid "Hidden in examples and the data sample"
+msgstr ""
+
+#: templates/report.html
+msgid "Shown in examples and the data sample"
+msgstr ""
+
+#: templates/report.html
+msgid "String lengths"
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid ""
+"Very short through %(very_short)s; short through %(short)s; medium through %(medium)s; long "
+"through %(long)s; otherwise very long. Up to %(examples)s examples per length are retained when "
+"the maximum is %(maximum)s or less."
+msgstr ""
+
+#: templates/report.html
+msgid "Value representation"
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid ""
+"Complete through %(full)s distinct values; otherwise a reproducible sample of up to %(sample)s "
+"distinct values, the ones with the smallest hash priorities"
+msgstr ""
+
+#: templates/report.html
+msgid "Row numbering"
+msgstr ""
+
+#: templates/report.html
+msgid "Data records start at 1, excluding the header. Quoted multiline values count as one record."
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid ""
+"The scan kept the first %(edge)s records, up to %(middle)s records drawn from the interior by a "
+"seeded hash, and the last %(edge)s; this report shows %(start)s at the start, %(sampled)s sampled"
+" and %(end)s at the end; raw values preserved"
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid ""
+"Inferred from the sampled distinct values: up to %(patterns)s per column, values up to %(length)s"
+" characters, at least %(distinct)s distinct values per pattern"
+msgstr ""
+
+#: templates/report.html
+msgid "Not computed: disabled by <code>scan.pattern_inference.enabled</code>"
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid "Rules version %(version)s; at most %(findings)s findings and %(limits)s limits listed"
+msgstr ""
+
+#: templates/report.html
+msgid "Not computed: disabled by <code>scan.observations.enabled</code>"
+msgstr ""
+
+#: templates/report.html
+msgid "Identifier uniqueness"
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid "Rule version %(version)s, %(num)s column."
+msgid_plural "Rule version %(version)s, %(num)s columns."
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/report.html
+msgid "JSON format"
+msgstr ""
+
+#: templates/report.html
+#, python-format
+msgid "%(version)s - revision %(revision)s (experimental)"
+msgstr ""
+
+#: templates/report.html
+msgid "SOURCE SHA-256"
+msgstr ""
+
+#: templates/report.html
+msgid "Copy"
+msgstr ""
+
+#: templates/report.html
+msgid "The words of this report, in plain language."
+msgstr ""
+
+#: templates/report.html
+msgid "About Tabalyst"
+msgstr ""
+
+#: templates/report.html
+msgid "Local-first CSV profiling and analysis."
+msgstr ""
+
+#: templates/report.html
+msgid "Tabalyst links"
+msgstr ""
+
+#: templates/report.html
+msgid "Official website"
+msgstr ""
+
+#: templates/report.html
+msgid "Documentation"
+msgstr ""
+
+#: templates/report.html
+msgid "GitHub"
+msgstr ""
+
+#: templates/report.html
+msgid "Tabalyst © 2026 Gregory Borelli · MPL-2.0 · Open source project by Loribel Labs"
+msgstr ""
+
+#: templates/report.html
+msgid "Report generated locally"
+msgstr ""
+
+#: templates/report.html templates/report_parts.html
+msgid "Not counted: a scan limit released the frequency table of this column"
+msgstr ""
+
+#: templates/report.html templates/report_parts.html
+msgid "(unnamed)"
+msgstr ""
+
+#: templates/report.html templates/report_parts.html
+msgid "Issues"
+msgstr ""
+
+#: templates/report.html templates/report_parts.html
+msgid "Reset"
+msgstr ""
+
+#: templates/report.html templates/report_parts.html
+msgid "Filter columns by name"
+msgstr ""
+
+#: templates/report.html templates/report_parts.html
+msgid "Filter columns"
+msgstr ""
+
+#: templates/report.html templates/report_parts.html
+msgid "Type"
+msgstr ""
+
+#: templates/report.html templates/report_parts.html
+msgid "All"
+msgstr ""
+
+#: templates/report.html templates/report_parts.html
+msgid "Show columns"
+msgstr ""
+
+#: templates/report.html templates/report_parts.html
+msgid "Quality issues"
+msgstr ""
+
+#: templates/report.html templates/report_parts.html
+msgid "With observations"
+msgstr ""
+
+#: templates/report_parts.html
+msgid "Exact: counted by the second pass on the original values"
+msgstr ""
+
+#: templates/report_parts.html
+msgid "2nd pass"
+msgstr ""
+
+#: templates/report_parts.html
+#, python-format
+msgid "%(title)s. Estimated %(estimate)s, relative error %(error)s"
+msgstr ""
+
+#: templates/report_parts.html
+#, python-format
+msgid "≈ %(estimate)s est."
+msgstr ""
+
+#: templates/report_parts.html
+#, python-format
+msgid "<b>%(n)s</b> records"
+msgstr ""
+
+#: templates/report_parts.html
+#, python-format
+msgid "<b>%(n)s</b> fields"
+msgstr ""
+
+#: templates/report_parts.html
+#, python-format
+msgid "<b>%(n)s</b> rows"
+msgstr ""
+
+#: templates/report_parts.html
+#, python-format
+msgid "<b>%(n)s</b> columns"
+msgstr ""
+
+#: templates/report_parts.html
+msgid "Delimiter"
+msgstr ""
+
+#: templates/report_parts.html
+#, python-format
+msgid "Analysis complete · %(seconds)s s"
+msgstr ""
+
+#: templates/report_parts.html
+msgid ""
+"Inferred type and classification per column. <em>Issues</em>: confirmed issues and candidate "
+"anomalies found by the scan; remarks such as missing values are under Observations."
+msgstr ""
+
+#: templates/report_parts.html
+msgid "Column summary"
+msgstr ""
+
+#: templates/report_parts.html
+msgid "Inferred type"
+msgstr ""
+
+#: templates/report_parts.html
+#, python-format
+msgid "+%(count)s remarks"
+msgstr ""
+
+#: templates/report_parts.html
+msgid ""
+"Distinct values are exact unless marked: <b>≥</b> at least (a scan limit stopped the count), "
+"<b>≈</b> estimated from a sample with its error."
 msgstr ""
 

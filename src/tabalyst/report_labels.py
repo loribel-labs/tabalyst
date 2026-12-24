@@ -441,6 +441,30 @@ TYPE_LABELS = {
     "other/empty": N_("Empty"),
     "other/unknown": N_("Unknown"),
 }
+# The technical type a column is read as (``ColumnSummary.type``), before its family.
+TECHNICAL_TYPE_WORDS = {
+    "text": N_("Text"),
+    "mixed": N_("Mixed"),
+    "integer": N_("Integer"),
+    "number": N_("Number"),
+    "boolean": N_("Boolean"),
+    "date": N_("Date"),
+    "empty": N_("Empty"),
+    "complex": N_("Complex"),
+}
+# What the table of dates and the table of strings say of a column (``status`` of its profile).
+PROFILE_STATUS_WORDS = {
+    "valid": N_("valid"),
+    "multiple_formats": N_("multiple formats"),
+    "ambiguous": N_("ambiguous"),
+    "invalid": N_("invalid"),
+    "mixed": N_("mixed"),
+    "very_short": N_("very short"),
+    "short": N_("short"),
+    "medium": N_("medium"),
+    "long": N_("long"),
+    "very_long": N_("very long"),
+}
 # The states of a classification, as a reader reads them.
 STATE_LABELS = {
     "established": N_("Established"),

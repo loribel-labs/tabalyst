@@ -9,11 +9,15 @@ pages of two states of the code byte for byte (control 1 of docs/dev/report/i18n
     python scripts/render_demo_pages.py D:/GIT.test/tabalyst/artifacts/i18n/after \
         --against D:/GIT.test/tabalyst/artifacts/i18n/before
 
+``--ignore-scripts`` leaves the content of the ``<script>`` elements out of the comparison, for
+a change of ``report.js`` itself: the page around it must still be byte identical.
+
 The output directory must be outside the checkout. No source is read and the demos are
 not touched.
 """
 
 import argparse
+import re
 import sys
 from pathlib import Path
 from time import perf_counter
@@ -59,11 +63,18 @@ def render(target: Path) -> int:
     return len(profiles)
 
 
-def pages(directory: Path) -> dict[str, bytes]:
+SCRIPT = re.compile(rb"(<script[^>]*>).*?(</script>)", re.DOTALL)
+
+
+def pages(directory: Path, *, ignore_scripts: bool = False) -> dict[str, bytes]:
     """The pages and profiles under ``directory`` by relative path. The execution
     histories hold dates and durations, so they are left out."""
     return {
-        path.relative_to(directory).as_posix(): path.read_bytes()
+        path.relative_to(directory).as_posix(): (
+            SCRIPT.sub(rb"\1\2", path.read_bytes())
+            if ignore_scripts and path.suffix == ".html"
+            else path.read_bytes()
+        )
         for path in sorted(directory.rglob("*"))
         if path.is_file() and path.name != "executions.json"
     }
@@ -94,6 +105,9 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("target", type=Path)
     parser.add_argument("--against", type=Path, help="pages of an earlier run")
+    parser.add_argument(
+        "--ignore-scripts", action="store_true", help="leave the <script> contents out"
+    )
     options = parser.parse_args()
     if options.target.resolve().is_relative_to(ROOT):
         parser.error("the output directory must be outside the checkout")
@@ -101,7 +115,8 @@ def main() -> int:
     if options.against is None:
         print(f"{count} demos, {len(pages(options.target))} files")
         return 0
-    before, after = pages(options.against), pages(options.target)
+    before = pages(options.against, ignore_scripts=options.ignore_scripts)
+    after = pages(options.target, ignore_scripts=options.ignore_scripts)
     found = differences(before, after)
     print("\n".join(found[:20]) if found else f"{len(after)} files identical")
     return 1 if found or not before else 0

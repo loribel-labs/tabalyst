@@ -191,9 +191,9 @@ def test_a_narrower_last_bar_is_never_called_an_equal_range(built) -> None:
     assert last.equal_ranges is False and last.bars[-1].end == 31
     assert _drawn(binned(100)).equal_ranges is True
     assert _drawn(binned(97)).equal_ranges is False
-    assert "{{ 'equal ranges' if d.equal_ranges else 'ranges' }}" in (
-        TEMPLATES / "report.html"
-    ).read_text(encoding="utf-8")
+    source = (TEMPLATES / "report.html").read_text(encoding="utf-8")
+    assert "{% if d.equal_ranges %}{{ _('Values in %(count)s equal ranges'" in source
+    assert "{% else %}{{ _('Values in %(count)s ranges'" in source
 
 
 # Bug 6 ------------------------------------------------------------------------------

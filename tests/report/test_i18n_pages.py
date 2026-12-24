@@ -32,7 +32,7 @@ from tabalyst.reporting import load_profile
 ROWS = 1_500
 # Texts of each page that cannot be translated yet: lower a bound when a lot makes texts
 # translatable, never raise it. A new sentence goes through ``_()`` or ``gettext``.
-UNTRANSLATABLE = {"report.html": 726, "column pages": 416, "chart pages": 309}
+UNTRANSLATABLE = {"report.html": 0, "column pages": 316, "chart pages": 301}
 # The figure of a rule, written in the sentence itself: its translation carries the comma.
 FIXED = re.compile(r"beyond 1\.5 interquartile ranges|1\.5× IQR")
 
@@ -142,6 +142,18 @@ def test_what_the_scripts_and_the_styles_read_is_the_same_in_every_language(repo
             if pair[0] != pair[1] and not sentence.fullmatch(pair[0])
         ]
         assert differ == [], name
+
+
+def test_every_page_that_runs_the_script_gives_it_its_texts_first(reports):
+    pages = _pages(reports["en"])
+
+    scripted = {
+        name: page for name, page in pages.items() if "const T = window.TABALYST_TEXT" in page
+    }
+    assert "orders.html" in scripted
+    for name, page in scripted.items():
+        texts = page.find("window.TABALYST_TEXT={")
+        assert 0 <= texts < page.find("const T = window.TABALYST_TEXT"), name
 
 
 def test_a_sorted_column_of_numbers_never_reads_a_figure_of_the_language(reports):

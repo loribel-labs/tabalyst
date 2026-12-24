@@ -31,6 +31,7 @@ from pathlib import Path
 from tabalyst._version import __version__
 from tabalyst.config import PresentationSettings, RowSampleSettings
 from tabalyst.errors import ConfigurationError
+from tabalyst.i18n import gettext
 from tabalyst.identifier_uniqueness.facts import UniquenessSources
 from tabalyst.models import (
     AnalysesBlock,
@@ -184,6 +185,14 @@ def _date_format(format_name: str, count: int, total: int) -> DateFormatCount:
     )
 
 
+def _or_list(items: list[str]) -> str:
+    """``a``, ``a or b``, ``a or b or c``, each join a whole sentence of the catalogue."""
+    text = items[0] if items else ""
+    for item in items[1:]:
+        text = gettext("{first} or {second}").format(first=text, second=item)
+    return text
+
+
 def build_date_profile(field: FieldResult) -> DateProfile | None:
     """Date formats of the scan's date detector, ambiguity kept unresolved."""
     detector = _date_detector(field)
@@ -215,7 +224,7 @@ def build_date_profile(field: FieldResult) -> DateProfile | None:
         # ambiguous value is unresolved (design 12.6).
         breakdown.extend(
             DateBreakdownItem(
-                label="Ambiguous: " + " or ".join(candidate["formats"]),
+                label=gettext("Ambiguous: {formats}").format(formats=_or_list(candidate["formats"])),
                 category="ambiguous",
                 count=candidate["count"],
                 percent=percent(candidate["count"], total),
@@ -225,13 +234,13 @@ def build_date_profile(field: FieldResult) -> DateProfile | None:
     breakdown.sort(key=lambda item: (-item.count, item.label))
     breakdown += [
         DateBreakdownItem(
-            label="Invalid date",
+            label=gettext("Invalid date"),
             category="invalid",
             count=invalid,
             percent=percent(invalid, total),
         ),
         DateBreakdownItem(
-            label="Not a date",
+            label=gettext("Not a date"),
             category="not_date",
             count=not_date,
             percent=percent(not_date, total),

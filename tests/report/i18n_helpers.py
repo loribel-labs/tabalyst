@@ -29,20 +29,35 @@ class _Texts(HTMLParser):
     def __init__(self) -> None:
         super().__init__(convert_charrefs=True)
         self.texts: list[str] = []
+        # The same texts in the order of the page, flagged when they are text and not an attribute.
+        self.flow: list[tuple[bool, str]] = []
         self._open: list[str] = []
+        self._join = False
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag == "wbr":
+            # A name broken for the line (``order_<wbr>id``) is still one text.
+            self._join = True
         if tag in _SILENT:
             self._open.append(tag)
-        self.texts += [value for name, value in attrs if name in _READ and value]
+        values = [value for name, value in attrs if name in _READ and value]
+        self.texts += values
+        self.flow += [(False, value) for value in values]
 
     def handle_endtag(self, tag: str) -> None:
         if self._open and self._open[-1] == tag:
             self._open.pop()
 
     def handle_data(self, data: str) -> None:
-        if not self._open:
+        joined, self._join = self._join, False
+        if self._open:
+            return
+        if joined and self.texts and self.flow and self.flow[-1][0]:
+            self.texts[-1] += data
+            self.flow[-1] = (True, self.flow[-1][1] + data)
+        else:
             self.texts.append(data)
+            self.flow.append((True, data))
 
 
 def page_texts(html: str) -> list[str]:
@@ -131,16 +146,55 @@ def profile_strings(profile: ReportProfile) -> set[str]:
     ) - set(DETAILS_MEASURES.values())
 
 
+# Names and units no language changes: the product, the formats, the units of a size.
+INVARIANT_WORDS = frozenset(
+    {
+        "tabalyst", "report", "csv", "json", "jsonl", "excel", "xlsx", "utc", "kb", "mb", "gb",
+        "utf", "sig", "sha", "github",
+    }
+)
+
+
+def _is_known(text: str, known: set[str]) -> bool:
+    """A text that is a string of the profile, or joins strings of the profile with the
+    separators of the page (``a / b``, ``a | Tabalyst``)."""
+    return text in known or all(
+        part in known or part.lower() in INVARIANT_WORDS for part in re.split(r" [|/·] ", text)
+    )
+
+
 def unmarked(html: str, known: set[str]) -> list[str]:
     """The texts with a word outside the marks of the test language that are not a string
-    of the profile: what is not translatable yet."""
+    of the profile: what is not translatable yet. A sentence that holds a tag (``<b>``,
+    ``<code>``) is one text for the catalogue, so its marks open in a node and close in
+    another: the depth of the marks is followed across the nodes of the page."""
     opening, closing = PSEUDO_MARKS
-    marked = re.compile(f"{opening}[^{closing}]*{closing}")
-    return [
-        text
-        for text in page_texts(html)
-        if text not in known and re.search(r"[^\W\d_]{2,}", marked.sub("", text))
-    ]
+    parser = _Texts()
+    parser.feed(html)
+    found: list[str] = []
+    depth = 0
+    for is_text, raw in parser.flow:
+        text = re.sub(r"[ \t\r\n]+", " ", " ".join(raw.split(" ")).strip())
+        if not text:
+            continue
+        # An attribute holds its marks on its own; a node of text may leave them open.
+        level = depth if is_text else 0
+        outside = []
+        for character in text:
+            if character == opening:
+                level += 1
+            elif character == closing:
+                level = max(level - 1, 0)
+            elif level == 0:
+                outside.append(character)
+        if is_text:
+            depth = level
+        words = re.findall(r"[^\W\d_]{2,}", "".join(outside))
+        if any(word.lower() not in INVARIANT_WORDS for word in words) and not _is_known(
+            text, known
+        ):
+            found.append(text)
+    return found
 
 
 def rendered(profile: ReportProfile, directory: Path, language: str) -> dict[str, str]:

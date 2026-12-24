@@ -83,18 +83,23 @@ from tabalyst.report_labels import (
     OUTCOME_WORDS,
     PAGE_NO_EXAMPLE,
     PREVIEW_CHECKS_TITLE,
+    PROFILE_STATUS_WORDS,
     SIGNAL_CLASS_WORDS,
     TABLE_AT_LEAST,
     TABLE_MORE,
+    TECHNICAL_TYPE_WORDS,
     TYPE_LABELS,
+    UNIT_NOUNS,
     format_insight_metric,
     format_number,
     highlight_accuracy,
     highlight_text,
+    plural,
 )
 from tabalyst.report_preview import percent_text
 from tabalyst.report_profile import build_views
 from tabalyst.report_relations import relations_presentation
+from tabalyst.report_script import script
 from tabalyst.report_sections import (
     cardinality_view,
     character_entries,
@@ -436,6 +441,8 @@ def _environment() -> Environment:
         gettext, ngettext, newstyle=True
     )
     environment.globals["language"] = active_language()
+    # ``plural(n, one, many)`` writes a count and its noun like the ``count`` filter.
+    environment.globals["plural"] = plural
     # A figure by its format (``num``), one that is printed as it is stored
     # (``num_text``), and a value out of 100 as a percentage.
     environment.filters["num"] = num
@@ -473,6 +480,10 @@ def _labels() -> dict[str, object]:
         "deep_reasons": translated(DEEP_REASONS),
         "family_titles": {family: family_title(family) for family in FAMILY_ORDER},
         "type_labels": translated(TYPE_LABELS),
+        "technical_words": translated(TECHNICAL_TYPE_WORDS),
+        "status_words": translated(PROFILE_STATUS_WORDS),
+        # The unit of a signal, as the plural noun its tile prints.
+        "unit_words": {code: ngettext(one, many, 2) for code, (one, many) in UNIT_NOUNS.items()},
         "family_labels": translated(FAMILY_LABELS),
         "highlight_titles": translated(HIGHLIGHT_TITLES),
         "highlight_accuracy": highlight_accuracy(),
@@ -618,10 +629,10 @@ def _insights_presentation(
 # The reading order of the report (contract docs/dev/report/understand.md 3.1): the four
 # groups with the word of their eyebrows and the anchors of their sections, in order.
 READING_ORDER: tuple[tuple[str, tuple[str, ...]], ...] = (
-    ("Understand", ("overview", "highlights", "distributions", "summary", "sample")),
-    ("Quality", ("quality", "column-quality", "observations")),
+    (N_("Understand"), ("overview", "highlights", "distributions", "summary", "sample")),
+    (N_("Quality"), ("quality", "column-quality", "observations")),
     (
-        "Analysis",
+        N_("Analysis"),
         (
             "columns",
             "structure",
@@ -635,7 +646,7 @@ READING_ORDER: tuple[tuple[str, tuple[str, ...]], ...] = (
             "insights",
         ),
     ),
-    ("Reference", ("second-pass", "limits", "settings", "glossary")),
+    (N_("Reference"), ("second-pass", "limits", "settings", "glossary")),
 )
 
 
@@ -646,9 +657,9 @@ SECTION_TITLES = {"relationships": N_("Relationships"), "summary": N_("Column ov
 # The reading order of a column page (contract understand.md 3.4): what the column
 # holds first, then its quality, then the technical reference.
 COLUMN_READING_ORDER: tuple[tuple[str, tuple[str, ...]], ...] = (
-    ("Understand", ("summary", "values", "shape", "formats", "sample")),
-    ("Quality", ("findings", "cleaning")),
-    ("Reference", ("limits", "scan-evidence")),
+    (N_("Understand"), ("summary", "values", "shape", "formats", "sample")),
+    (N_("Quality"), ("findings", "cleaning")),
+    (N_("Reference"), ("limits", "scan-evidence")),
 )
 
 
@@ -676,7 +687,7 @@ def section_numbers(
     for word, anchors in order:
         present = [anchor for anchor in anchors if anchor in shown]
         for place, anchor in enumerate(present, start=1):
-            numbers[anchor] = (word, f"{place:02d}")
+            numbers[anchor] = (gettext(word), f"{place:02d}")
     return numbers
 
 
@@ -831,7 +842,10 @@ def _render_report(
             f"d{index}-" if several else "",
             grammar,
             links,
-            list((chart_links or {}).get(dataset.id, [])),
+            [
+                (topic, gettext(title), href)
+                for topic, title, href in (chart_links or {}).get(dataset.id, [])
+            ],
         )
         for index, dataset in enumerate(datasets, start=1)
     ]
@@ -858,7 +872,7 @@ def _render_report(
         correlation_text=correlation_text,
         glossary=glossary(),
         theme_css=resources.joinpath("static/theme.css").read_text(encoding="utf-8"),
-        report_js=resources.joinpath("static/report.js").read_text(encoding="utf-8"),
+        report_js=script(),
         column_links=links,
     )
 
@@ -905,7 +919,7 @@ def render_column_report(
             item for item in dataset.limits.diagnostics if item.path == column.path
         ],
         theme_css=resources.joinpath("static/theme.css").read_text(encoding="utf-8"),
-        report_js=resources.joinpath("static/report.js").read_text(encoding="utf-8"),
+        report_js=script(),
         **_labels(),
     )
     return re.sub(r"(?m)^[ \t]+$", "", rendered)
@@ -938,7 +952,7 @@ def render_insights_report(
         source_suffix=Path(profile.source.name).suffix,
         **_labels(),
         theme_css=resources.joinpath("static/theme.css").read_text(encoding="utf-8"),
-        report_js=resources.joinpath("static/report.js").read_text(encoding="utf-8"),
+        report_js=script(),
         column_links=column_links,
     )
 
@@ -981,7 +995,7 @@ def render_insights_column(
         colored=(charts or InsightsCharts()).max_colored_categories,
         tabalyst_version=get_version(),
         theme_css=resources.joinpath("static/theme.css").read_text(encoding="utf-8"),
-        report_js=resources.joinpath("static/report.js").read_text(encoding="utf-8"),
+        report_js=script(),
         insights_js=resources.joinpath("static/insights.js").read_text(encoding="utf-8"),
         **_labels(),
     )
@@ -1010,7 +1024,7 @@ def render_chart_page(
         share=lambda part, whole: num(part / whole if whole else 0, ".1%" if whole else ".0%"),
         tabalyst_version=get_version(),
         theme_css=resources.joinpath("static/theme.css").read_text(encoding="utf-8"),
-        report_js=resources.joinpath("static/report.js").read_text(encoding="utf-8"),
+        report_js=script(),
         charts_js=resources.joinpath("static/charts.js").read_text(encoding="utf-8"),
         **_labels(),
     )
@@ -1041,7 +1055,7 @@ def render_relationships_page(
         library=ECHARTS,
         tabalyst_version=get_version(),
         theme_css=resources.joinpath("static/theme.css").read_text(encoding="utf-8"),
-        report_js=resources.joinpath("static/report.js").read_text(encoding="utf-8"),
+        report_js=script(),
         charts_relationships_js=resources.joinpath(
             "static/charts_relationships.js"
         ).read_text(encoding="utf-8"),
