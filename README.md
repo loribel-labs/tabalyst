@@ -111,6 +111,10 @@ Detailed analysis and Technical reference.
 - An opening dashboard: the key figures of the dataset, the composition of its
   columns by family and by technical type, data highlights and key
   distributions, all computed in the JSON profile.
+- A plain reading for people who are not data specialists: a summary of the
+  dataset, what each column can be used for, the findings in the order to look
+  at them with advice, unusual facts raised as questions, one conclusion per
+  section and a glossary. The technical figures all stay.
 - Dataset dimensions, missing cells, duplicates, and quality observations.
 - A family and a type for each column (identifier, text, date, boolean...),
   with the evidence behind them, and the technical type with its error rates.

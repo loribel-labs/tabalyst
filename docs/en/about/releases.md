@@ -1,7 +1,17 @@
 ---
 title: Release notes
-description: A short summary of what changed in each Tabalyst release from 0.1.x to 0.8.6.
+description: A short summary of what changed in each Tabalyst release from 0.1.x to 0.8.7.
 ---
+
+## 0.8.7
+
+[Tabalyst Report](../report/index.md) can now be read without knowing the
+words of data analysis. A summary opens the report, each column gets a short
+reading of what it can be used for, the findings are listed in the order to
+look at them, and unusual facts are raised as questions. A glossary closes the
+page. Nothing is removed: the technical figures stay. The JSON profile holds
+this reading in [`guide`](../report/json-profile.md#guide) (Report revision
+12).
 
 ## 0.8.6
 
