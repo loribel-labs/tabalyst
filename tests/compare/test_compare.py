@@ -372,6 +372,103 @@ def test_command_does_not_replace_a_foreign_file_without_force(
     assert foreign.read_text(encoding="utf-8") != "my notes\n"
 
 
+def _assert_inputs_are_kept(old: Path, new: Path, *options: str) -> None:
+    """The command is refused, names no other cause and changes no file."""
+    before = old.read_bytes(), new.read_bytes()
+    folder = sorted(old.parent.iterdir())
+
+    result = CliRunner().invoke(app, ["compare", str(old), str(new), *options])
+
+    assert result.exit_code == 4, result.output
+    assert "one of the two compared files" in result.stderr
+    assert (old.read_bytes(), new.read_bytes()) == before
+    assert sorted(old.parent.iterdir()) == folder
+
+
+@pytest.mark.parametrize("name", ["old.csv", "new.csv"])
+@pytest.mark.parametrize("force", [[], ["--force"]])
+def test_command_never_writes_the_document_over_a_compared_file(
+    tmp_path: Path, name: str, force: list[str]
+) -> None:
+    old, new = _pair(tmp_path, _rows(3), _rows(2))
+
+    _assert_inputs_are_kept(old, new, "-o", str(tmp_path / name), *force)
+
+
+def test_command_never_writes_the_page_over_a_compared_file(tmp_path: Path) -> None:
+    old = _write(tmp_path / "old.html", _rows(3))
+    new = _write(tmp_path / "new.csv", _rows(2))
+    output = tmp_path / "old.json"
+
+    _assert_inputs_are_kept(old, new, "-o", str(output), "--force")
+
+    without_page = CliRunner().invoke(
+        app, ["compare", str(old), str(new), "-o", str(output), "--no-html"]
+    )
+    assert without_page.exit_code == 0, without_page.output
+
+
+@pytest.mark.parametrize("name", ["new.compare.json", "new.compare.html"])
+def test_command_never_writes_a_default_output_over_the_reference(
+    tmp_path: Path, name: str
+) -> None:
+    old = _write(tmp_path / name, _rows(3))
+    new = _write(tmp_path / "new.csv", _rows(2))
+
+    _assert_inputs_are_kept(old, new, "--force")
+
+
+def test_command_recognizes_a_compared_file_by_a_relative_path(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    old, new = _pair(tmp_path, _rows(3), _rows(2))
+    (tmp_path / "sub").mkdir()
+    monkeypatch.chdir(tmp_path / "sub")
+
+    _assert_inputs_are_kept(old, new, "-o", "../old.csv", "--force")
+
+
+def test_command_recognizes_a_compared_file_written_in_another_case(
+    tmp_path: Path,
+) -> None:
+    old, new = _pair(tmp_path, _rows(3), _rows(2))
+    other_case = tmp_path / "OLD.CSV"
+    if not other_case.exists():
+        pytest.skip("the file system tells upper and lower case apart")
+
+    _assert_inputs_are_kept(old, new, "-o", str(other_case), "--force")
+
+
+@pytest.mark.parametrize("linked", ["input", "output"])
+def test_command_recognizes_a_compared_file_through_a_symbolic_link(
+    tmp_path: Path, linked: str
+) -> None:
+    old, new = _pair(tmp_path, _rows(3), _rows(2))
+    link = tmp_path / "link.csv"
+    try:
+        link.symlink_to(old)
+    except OSError:
+        pytest.skip("symbolic links are not available")
+    source, output = (link, old) if linked == "input" else (old, link)
+
+    _assert_inputs_are_kept(source, new, "-o", str(output), "--force")
+
+    assert link.is_symlink()
+
+
+def test_command_recognizes_a_compared_file_through_a_hard_link(
+    tmp_path: Path,
+) -> None:
+    old, new = _pair(tmp_path, _rows(3), _rows(2))
+    link = tmp_path / "link.csv"
+    try:
+        link.hardlink_to(old)
+    except OSError:
+        pytest.skip("hard links are not available")
+
+    _assert_inputs_are_kept(old, new, "-o", str(link), "--force")
+
+
 # ------------------------------------------------------------------ methods
 
 

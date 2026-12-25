@@ -36,7 +36,7 @@ This command is a first version: its options may change in the next releases.
 | `--no-html` | Write the JSON document only |
 | `--delimiter TEXT` | One-character CSV delimiter, for both files (default `,`) |
 | `--encoding TEXT` | CSV text encoding, for both files. Default: detected for each file |
-| `--force` | Replace a file at an output path that Compare did not write |
+| `--force` | Replace a file at an output path that Compare did not write. After version 0.8.7, never one of the two CSV files |
 | `--help` | Show the options and exit |
 
 An earlier result of Compare at the same path is replaced without `--force`. Any
@@ -46,8 +46,18 @@ other file is refused:
 Error: products-new.compare.json exists and is not a Compare document. Use --force to replace it.
 ```
 
-With `--force`, `-o` replaces any file, including one of the two CSV files:
-never give the path of a source.
+**Up to version 0.8.7**, `--force` does not protect the two CSV files: an output
+path that leads to one of them replaces it. With these versions, never give the
+path of a source to `-o`. `tabalyst --version` shows yours.
+
+**After version 0.8.7**, Compare never replaces one of the two CSV files, even with
+`--force`. The JSON document and the web page are both checked before the
+comparison starts, also when the path is written in another way or goes through a
+link:
+
+```text
+Error: products.csv is one of the two compared files: Compare never replaces them, even with --force. Choose another path with --output.
+```
 
 The command takes two file names, not patterns. It has no `-d`, `--config` or
 `--language` option.
@@ -86,7 +96,7 @@ tabalyst compare a.csv b.csv --key id --memory-budget-mb 4096
 | `1` | An output cannot be written, or the temporary storage of the key index failed |
 | `2` | Invalid option, such as a delimiter of two characters |
 | `3` | `--method memory` needs more than the memory budget and was not confirmed: nothing was started |
-| `4` | Input error: a missing or invalid file, different columns, a key column that is missing or repeats a value, `--window` with `--key`, or an output to replace without `--force` |
+| `4` | Input error: a missing or invalid file, different columns, a key column that is missing or repeats a value, `--window` with `--key`, an output to replace without `--force`, or, after version 0.8.7, an output path that leads to one of the two CSV files |
 
 ```text
 Error: The two files do not have the same structure (missing from the compared file: stock).

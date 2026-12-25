@@ -14,7 +14,7 @@ from typing import Annotated
 import typer
 from pydantic import ValidationError
 
-from tabalyst.batch import write_text_atomic
+from tabalyst.batch import is_same_file, write_text_atomic
 from tabalyst.cli.confirm import EXIT_CONFIRMATION_REQUIRED, is_interactive
 from tabalyst.cli.terminal import error_exit_code
 from tabalyst.compare import (
@@ -78,8 +78,17 @@ def _is_compare_page(path: Path) -> bool:
     return f'<meta name="generator" content="{GENERATOR_META} ' in head
 
 
-def _check_outputs(document: Path, page: Path | None, *, force: bool) -> None:
-    """Refuse to replace a file that is not an earlier Compare output, unless forced."""
+def _check_outputs(
+    document: Path, page: Path | None, *, inputs: tuple[Path, Path], force: bool
+) -> None:
+    """Refuse to replace a compared file, always, and unless forced any other file
+    that is not an earlier Compare output."""
+    for path in (document, page):
+        if path is not None and any(is_same_file(path, source) for source in inputs):
+            raise InputError(
+                f"{path} is one of the two compared files: Compare never replaces "
+                "them, even with --force. Choose another path with --output."
+            )
     if force:
         return
     checks = [(document, _is_compare_document, "a Compare document")]
@@ -226,7 +235,13 @@ def compare_command(
     ] = None,
     force: Annotated[
         bool,
-        typer.Option("--force", help="Replace existing files at the output paths."),
+        typer.Option(
+            "--force",
+            help=(
+                "Replace existing files at the output paths, never one of the two "
+                "compared files."
+            ),
+        ),
     ] = False,
 ) -> None:
     """Count the rows deleted and the values modified between two CSV files.
@@ -239,7 +254,9 @@ def compare_command(
     written = [document_path] if page_path is None else [document_path, page_path]
     try:
         config = _csv_config(delimiter, encoding)
-        _check_outputs(document_path, page_path, force=force)
+        _check_outputs(
+            document_path, page_path, inputs=(reference, compared), force=force
+        )
         plan = plan_method(
             reference,
             compared,

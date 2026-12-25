@@ -37,7 +37,7 @@ versions.
 | `--no-html` | N’écrire que le document JSON |
 | `--delimiter TEXT` | Séparateur CSV d’un caractère, pour les deux fichiers (`,` par défaut) |
 | `--encoding TEXT` | Encodage du texte CSV, pour les deux fichiers. Par défaut : détecté pour chaque fichier |
-| `--force` | Remplacer un fichier que Compare n’a pas écrit, au chemin d’une sortie |
+| `--force` | Remplacer un fichier que Compare n’a pas écrit, au chemin d’une sortie. Après la version 0.8.7, jamais l’un des deux fichiers CSV |
 | `--help` | Afficher les options et quitter |
 
 Un résultat précédent de Compare au même chemin est remplacé sans `--force`. Tout autre fichier
@@ -47,8 +47,17 @@ est refusé :
 Error: products-new.compare.json exists and is not a Compare document. Use --force to replace it.
 ```
 
-Avec `--force`, `-o` remplace n’importe quel fichier, y compris l’un des deux fichiers CSV : ne
-donnez jamais le chemin d’une source.
+**Jusqu’à la version 0.8.7**, `--force` ne protège pas les deux fichiers CSV : un chemin de sortie
+qui mène à l’un d’eux le remplace. Avec ces versions, ne donnez jamais le chemin d’une source à
+`-o`. `tabalyst --version` affiche la vôtre.
+
+**Après la version 0.8.7**, Compare ne remplace jamais l’un des deux fichiers CSV, même avec
+`--force`. Le document JSON et la page web sont tous deux vérifiés avant le début de la
+comparaison, même quand le chemin est écrit autrement ou passe par un lien :
+
+```text
+Error: products.csv is one of the two compared files: Compare never replaces them, even with --force. Choose another path with --output.
+```
 
 La commande prend deux noms de fichiers, pas des motifs. Elle n’a pas d’option `-d`, `--config`
 ni `--language`.
@@ -87,7 +96,7 @@ tabalyst compare a.csv b.csv --key id --memory-budget-mb 4096
 | `1` | Une sortie ne peut pas être écrite, ou le stockage temporaire de l’index des clés a échoué |
 | `2` | Option invalide, comme un séparateur de deux caractères |
 | `3` | `--method memory` demande plus que le budget de mémoire et n’a pas été confirmé : rien n’a commencé |
-| `4` | Erreur d’entrée : fichier absent ou invalide, colonnes différentes, colonne de clé absente ou avec une valeur répétée, `--window` avec `--key`, ou sortie à remplacer sans `--force` |
+| `4` | Erreur d’entrée : fichier absent ou invalide, colonnes différentes, colonne de clé absente ou avec une valeur répétée, `--window` avec `--key`, sortie à remplacer sans `--force` ou, après la version 0.8.7, chemin de sortie qui mène à l’un des deux fichiers CSV |
 
 ```text
 Error: The two files do not have the same structure (missing from the compared file: stock).

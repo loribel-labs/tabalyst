@@ -31,8 +31,8 @@ tabalyst report --help
   itself, so they behave the same in PowerShell, `cmd` and POSIX shells. It
   does not search subfolders.
 - **Compare inputs.** `compare` takes exactly two CSV files, without patterns. It
-  has no `-d`, `--config` or `--quiet`, and its `--force` does not protect the two
-  sources; see its [command reference](compare.md).
+  has no `-d`, `--config` or `--quiet`, and up to version 0.8.7 its `--force`
+  does not protect the two sources; see its [command reference](compare.md).
 - **Generate inputs.** `generate` takes one YAML definition or `--example`.
   It requires `-o` or `-d`; see its [command reference](generate.md).
 - **Outputs.** `-o` names one output file and accepts a single input. `-d`

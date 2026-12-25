@@ -38,6 +38,17 @@ def path_key(path: Path) -> str:
     return os.path.normcase(str(path.resolve()))
 
 
+def is_same_file(first: Path, second: Path) -> bool:
+    """Whether two paths lead to one file: another spelling, a symbolic or a hard link.
+
+    A path that does not exist yet is compared by its spelling only.
+    """
+    if path_key(first) == path_key(second):
+        return True
+    # The keys miss hard links and, on macOS, a name written in another case.
+    return first.exists() and second.exists() and first.samefile(second)
+
+
 def resolve_input_specs(input_specs: Sequence[str | Path]) -> list[Path]:
     """Resolve explicit files and shell-independent, non-recursive glob patterns.
 
