@@ -10,6 +10,13 @@
   const sections = Array.from(document.querySelectorAll('[data-rel-section]'));
   if (!sections.length) return;
 
+  // The texts come from the page, in its language, with the %(name)s variables to fill; the
+  // figures are written as the language of the page writes them (docs/dev/report/i18n.md 5).
+  const T = window.TABALYST_CHART_TEXT;
+  const locale = document.documentElement.lang === 'fr' ? 'fr-FR' : 'en-US';
+  const fmt = (text, values) => text.replace(/%\((\w+)\)s/g, (_, name) => values[name]);
+  const fixed = (n, places) => n.toLocaleString(locale, { minimumFractionDigits: places, maximumFractionDigits: places });
+
   const numOr = (val, fallback) => {
     if (val === '' || val === undefined || val === null) return fallback;
     const n = Number(val);
@@ -94,14 +101,14 @@
       toggleSecBtn.hidden = visibleDetails.length === 0;
       const anyClosed = visibleDetails.some((d) => !d.open);
       toggleSecBtn.setAttribute('aria-expanded', String(!anyClosed && visibleDetails.length > 0));
-      toggleSecBtn.textContent = anyClosed ? 'Expand visible matrices' : 'Collapse visible matrices';
+      toggleSecBtn.textContent = anyClosed ? T.expandMatrices : T.collapseMatrices;
     };
 
     const apply = () => {
       const pVis = updateGroup(primaryGroup, primaryList);
       const sVis = updateGroup(secondaryGroup, secondaryList);
       const vis = pVis + sVis;
-      if (live) live.textContent = vis + ' of ' + total + ' relationships';
+      if (live) live.textContent = fmt(T.live, { visible: vis, total });
       if (emptyMsg) emptyMsg.hidden = vis !== 0;
       const dirty =
         state.tier !== 'all' ||
@@ -223,8 +230,8 @@
         tooltip: {
           formatter: () =>
             edge.sourceName + ' → ' + edge.targetName +
-            '<br>' + edge.kindLabel + ' (' + edge.featureLabel + ', ' + edge.tier + ')' +
-            (typeof edge.v === 'number' ? '<br>Cramér\'s V: ' + edge.v.toFixed(2) : ''),
+            '<br>' + fmt(T.edge, { kind: edge.kindLabel, feature: edge.featureLabel, tier: T.tiers[edge.tier] || edge.tier }) +
+            (typeof edge.v === 'number' ? '<br>' + fmt(T.cramersV, { value: fixed(edge.v, 2) }) : ''),
         },
       });
     });
@@ -244,8 +251,7 @@
         tooltip: {
           formatter: () =>
             edge.sourceName + ' ↔ ' + edge.targetName +
-            '<br>Pearson r = ' + (typeof edge.r === 'number' ? edge.r.toFixed(3) : '–') +
-            ' (' + edge.tier + ')',
+            '<br>' + fmt(T.pearson, { value: typeof edge.r === 'number' ? fixed(edge.r, 3) : '–', tier: T.tiers[edge.tier] || edge.tier }),
         },
       });
     });
@@ -309,7 +315,7 @@
         series: [{
           type: 'bar',
           data: top.map((i) => ({ value: Number(i.value.toFixed(3)), itemStyle: { color: i.color } })),
-          label: { show: true, position: 'right', color: c.text, fontFamily: c.mono, fontSize: 10 },
+          label: { show: true, position: 'right', color: c.text, fontFamily: c.mono, fontSize: 10, formatter: (e) => e.value.toLocaleString(locale, { maximumFractionDigits: 3 }) },
         }],
       },
     };

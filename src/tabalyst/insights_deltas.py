@@ -13,6 +13,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from tabalyst.i18n import gettext, num
 from tabalyst.insights_numeric import MAX_DIMENSIONS, number
 from tabalyst.scanner.secondpass.models import (
     BinnedHistogram,
@@ -55,14 +56,19 @@ class DeltaView:
 
 
 def _share(part: int, whole: int, places: int = 1) -> str:
-    return f"{100 * part / whole:.{places}f}%" if whole else "0%"
+    return num(part / whole, f".{places}%") if whole else num(0, ".0%")
+
+
+def _unit_word(unit: str) -> str:
+    """The unit of an elapsed time (``days`` or ``seconds``) in the language of the page."""
+    return gettext("days") if unit == "days" else gettext("seconds") if unit == "seconds" else unit
 
 
 def _delta_num(value: float | None, unit: str) -> str:
     if value is not None and float(value).is_integer():
-        return f"{round(value):,}"
+        return num(round(value))
     if unit == "days" and value is not None and abs(value) >= 1000:
-        return f"{round(value):,}"
+        return num(round(value))
     return number(value)
 
 
@@ -74,8 +80,10 @@ def _resolution_note(column_name: str, resolution: object | None) -> str | None:
     if not order:
         return None
     if resolved:
-        return f"Ambiguous dates in {column_name} read as {order} ({resolved:,} resolved)."
-    return f"Ambiguous dates in {column_name} read as {order}."
+        return gettext("Ambiguous dates in {column} read as {order} ({resolved} resolved).").format(
+            column=column_name, order=order, resolved=num(resolved)
+        )
+    return gettext("Ambiguous dates in {column} read as {order}.").format(column=column_name, order=order)
 
 
 def _delta_bins(
@@ -127,19 +135,20 @@ def delta_views(
                     low=_delta_num(low, unit),
                     high=_delta_num(high, unit),
                     width=_delta_num(high - low, unit),
-                    count=f"{count:,}",
+                    count=num(count),
                     share=_share(count, total, 2),
                     cumulative=_share(cumulative, total, 2),
                 )
             )
             json_bins.append([low, high, count, share_pct, cum_pct])
 
+        unit_text = _unit_word(unit)
         quantiles = [
             (
                 f"P{round(item.level * 100):02d}",
-                f"{_delta_num(float(item.value), unit)} {unit}"
+                f"{_delta_num(float(item.value), unit)} {unit_text}"
                 if item.lower is None or item.upper is None
-                else f"{_delta_num(float(item.value), unit)} {unit} [{_delta_num(float(item.lower), unit)}, {_delta_num(float(item.upper), unit)}]",
+                else f"{_delta_num(float(item.value), unit)} {unit_text} [{_delta_num(float(item.lower), unit)}, {_delta_num(float(item.upper), unit)}]",
             )
             for item in result.quantiles
         ]
@@ -149,43 +158,47 @@ def delta_views(
 
         facts: list[tuple[str, str, str]] = [
             (
-                "Compared",
-                f"{result.compared:,}",
-                f"of {result.records:,} ({_share(result.compared, result.records)})",
+                gettext("Compared"),
+                num(result.compared),
+                gettext("of {total} ({share})").format(
+                    total=num(result.records), share=_share(result.compared, result.records)
+                ),
             ),
-            ("Negative (< 0)", f"{result.negative:,}", _share(result.negative, result.compared)),
-            ("Zero (= 0)", f"{result.zero:,}", _share(result.zero, result.compared)),
-            ("Positive (> 0)", f"{result.positive:,}", _share(result.positive, result.compared)),
+            (gettext("Negative (< 0)"), num(result.negative), _share(result.negative, result.compared)),
+            (gettext("Zero (= 0)"), num(result.zero), _share(result.zero, result.compared)),
+            (gettext("Positive (> 0)"), num(result.positive), _share(result.positive, result.compared)),
         ]
         marks: dict[str, object] = {}
         if result.numeric is not None:
-            num = result.numeric
+            stats = result.numeric
             facts.append(
                 (
-                    "Mean",
-                    f"{_delta_num(float(num.mean), unit)} {unit}",
-                    f"std {_delta_num(float(num.population_std), unit)}",
+                    gettext("Mean"),
+                    f"{_delta_num(float(stats.mean), unit)} {unit_text}",
+                    gettext("std {value}").format(value=_delta_num(float(stats.population_std), unit)),
                 )
             )
             if p50 is not None:
                 facts.append(
                     (
-                        "Median (est.)" if p50.accuracy == "estimated" else "Median",
-                        f"{_delta_num(float(p50.value), unit)} {unit}",
-                        "estimated" if p50.accuracy == "estimated" else "exact",
+                        gettext("Median (est.)") if p50.accuracy == "estimated" else gettext("Median"),
+                        f"{_delta_num(float(p50.value), unit)} {unit_text}",
+                        gettext("estimated") if p50.accuracy == "estimated" else gettext("exact"),
                     )
                 )
             facts.append(
                 (
-                    "Range",
-                    f"{_delta_num(float(num.min), unit)} to {_delta_num(float(num.max), unit)}",
-                    unit,
+                    gettext("Range"),
+                    gettext("{low} to {high}").format(
+                        low=_delta_num(float(stats.min), unit), high=_delta_num(float(stats.max), unit)
+                    ),
+                    unit_text,
                 )
             )
             marks = {
-                "min": float(num.min),
-                "max": float(num.max),
-                "mean": float(num.mean),
+                "min": float(stats.min),
+                "max": float(stats.max),
+                "mean": float(stats.mean),
                 "median": None if p50 is None else float(p50.value),
                 "q1": None if p25 is None else float(p25.value),
                 "q3": None if p75 is None else float(p75.value),
@@ -193,18 +206,22 @@ def delta_views(
 
         excluded = result.excluded
         left_out = [
-            (label, f"{count:,}")
+            (label, num(count))
             for label, count in (
-                ("Rows missing a date", excluded.missing),
-                ("Values that are not dates", excluded.not_a_date),
-                ("Ambiguous dates, not placed", excluded.ambiguous),
-                ("Different date kinds", excluded.other_kind),
+                (gettext("Rows missing a date"), excluded.missing),
+                (gettext("Values that are not dates"), excluded.not_a_date),
+                (gettext("Ambiguous dates, not placed"), excluded.ambiguous),
+                (gettext("Different date kinds"), excluded.other_kind),
             )
             if count
         ]
         notes: list[str] = []
         if estimated:
-            notes.append("Distinct deltas exceeded max_values; counts are exact and quantiles are estimated from the grid.")
+            notes.append(
+                gettext(
+                    "Distinct deltas exceeded max_values; counts are exact and quantiles are estimated from the grid."
+                )
+            )
         for note in (
             _resolution_note(first_name, result.resolution_first),
             _resolution_note(second_name, result.resolution_second),
@@ -217,7 +234,7 @@ def delta_views(
                 title=title,
                 first=first_name,
                 second=second_name,
-                unit=unit,
+                unit=unit_text,
                 accuracy=result.accuracy,
                 estimated=estimated,
                 compared=result.compared,

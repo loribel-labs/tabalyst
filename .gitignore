@@ -55,6 +55,9 @@ cover/
 # Translations
 *.mo
 *.pot
+# The catalogues of the report languages are sources (docs/dev/report/i18n.md 7).
+!src/tabalyst/locales/**/*.mo
+!src/tabalyst/locales/*.pot
 
 # Django stuff:
 *.log

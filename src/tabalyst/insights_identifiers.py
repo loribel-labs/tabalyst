@@ -15,6 +15,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from dataclasses import dataclass, field, replace
 
+from tabalyst.i18n import N_, gettext, ngettext, num, word
 from tabalyst.identifier_uniqueness.models import IdentifierUniqueness
 from tabalyst.insights_text import (
     CrosstabView,
@@ -31,6 +32,7 @@ from tabalyst.insights_text import (
     build_residuals_view,
 )
 from tabalyst.models import ReportProfile
+from tabalyst.report_labels import UNIQUENESS_ACCURACY
 from tabalyst.report_uniqueness import UniquenessView, uniqueness_view
 from tabalyst.report_views import ColumnView, DatasetView
 from tabalyst.scanner.planner.facts import ROOT_FIELD
@@ -47,14 +49,16 @@ from tabalyst.scanner.secondpass.models import (
 )
 
 _HIDDEN = frozenset({"mask", "hide"})
+# The accuracy of the whole-row counts as the page has always written it, code included.
+_ROWS_ACCURACY = {"exact": N_("exact"), "lower_bound": N_("lower_bound")}
 
 
 def _fmt_int(value: int | None) -> str:
-    return "not established" if value is None else f"{value:,}"
+    return gettext("not established") if value is None else num(value)
 
 
 def _share(part: float, whole: float, places: int = 1) -> str:
-    return f"{100 * part / whole:.{places}f}%" if whole else "0%"
+    return num(part / whole, f".{places}%") if whole else num(0, ".0%")
 
 
 def _pct(part: float, whole: float, places: int = 2) -> float:
@@ -174,35 +178,48 @@ def _build_uniqueness_section(
 
     distinct_sub = ""
     if uq.evidence.id_cardinality is not None:
-        distinct_sub = f"{uq.evidence.id_cardinality.accuracy} · {scope.eligible_id_values:,} present"
+        distinct_sub = gettext("{accuracy} · {count} present").format(
+            accuracy=word(UNIQUENESS_ACCURACY, uq.evidence.id_cardinality.accuracy),
+            count=num(scope.eligible_id_values),
+        )
 
     explained_sub = ""
     if exp.duplicate_row_extra_copies_without_id:
-        explained_sub = f"+ {exp.duplicate_row_extra_copies_without_id:,} without ID"
+        explained_sub = gettext("+ {count} without ID").format(
+            count=num(exp.duplicate_row_extra_copies_without_id)
+        )
 
     residual_attn = (
         exp.id_repetitions_residual is not None and exp.id_repetitions_residual > 0
     )
     kpis: list[tuple[str, str, str, bool]] = [
-        ("Source records", _fmt_int(total), f"{len(view.evidence)} sources", False),
-        ("Distinct IDs", _fmt_int(raw.id_distinct), distinct_sub, False),
         (
-            "Explained by row copies",
+            gettext("Source records"),
+            _fmt_int(total),
+            # One text in English (a count of 1 reads "1 sources" there); French has two forms.
+            ngettext("{count} sources", "{count} sources", len(view.evidence)).format(
+                count=num(len(view.evidence))
+            ),
+            False,
+        ),
+        (gettext("Distinct IDs"), _fmt_int(raw.id_distinct), distinct_sub, False),
+        (
+            gettext("Explained by row copies"),
             _fmt_int(exp.id_repetitions_explained),
             explained_sub,
             False,
         ),
         (
-            "Residual repetitions",
+            gettext("Residual repetitions"),
             _fmt_int(exp.id_repetitions_residual),
-            "between distinct records" if exp.id_repetitions_residual is not None else "",
+            gettext("between distinct records") if exp.id_repetitions_residual is not None else "",
             residual_attn,
         ),
     ]
     if scope.missing_id_positions > 0 or view.case == "E":
         kpis.append(
             (
-                "Missing IDs",
+                gettext("Missing IDs"),
                 _fmt_int(scope.missing_id_positions),
                 _share(scope.missing_id_positions, total) if total else "",
                 scope.missing_id_positions > 0,
@@ -216,7 +233,7 @@ def _build_uniqueness_section(
         if raw.id_distinct > 0:
             segments.append(
                 {
-                    "label": "Distinct IDs",
+                    "label": gettext("Distinct IDs"),
                     "value": raw.id_distinct,
                     "share": _pct(raw.id_distinct, total),
                     "kind": "ok",
@@ -227,7 +244,7 @@ def _build_uniqueness_section(
             if exp.id_repetitions_explained > 0:
                 segments.append(
                     {
-                        "label": "Explained by duplicate rows",
+                        "label": gettext("Explained by duplicate rows"),
                         "value": exp.id_repetitions_explained,
                         "share": _pct(exp.id_repetitions_explained, total),
                         "kind": "info",
@@ -237,7 +254,7 @@ def _build_uniqueness_section(
             if exp.id_repetitions_residual > 0:
                 segments.append(
                     {
-                        "label": "Residual repetitions",
+                        "label": gettext("Residual repetitions"),
                         "value": exp.id_repetitions_residual,
                         "share": _pct(exp.id_repetitions_residual, total),
                         "kind": "warn",
@@ -247,7 +264,7 @@ def _build_uniqueness_section(
         elif raw.id_redundant is not None and raw.id_redundant > 0:
             segments.append(
                 {
-                    "label": "Redundant ID occurrences",
+                    "label": gettext("Redundant ID occurrences"),
                     "value": raw.id_redundant,
                     "share": _pct(raw.id_redundant, total),
                     "kind": "warn",
@@ -258,7 +275,7 @@ def _build_uniqueness_section(
         if scope.missing_id_positions > 0:
             segments.append(
                 {
-                    "label": "Missing ID positions",
+                    "label": gettext("Missing ID positions"),
                     "value": scope.missing_id_positions,
                     "share": _pct(scope.missing_id_positions, total),
                     "kind": "muted",
@@ -270,7 +287,7 @@ def _build_uniqueness_section(
             remainder = total - accounted
             segments.append(
                 {
-                    "label": "Unestablished remainder",
+                    "label": gettext("Unestablished remainder"),
                     "value": remainder,
                     "share": _pct(remainder, total),
                     "kind": "muted",
@@ -290,7 +307,7 @@ def _build_uniqueness_section(
     if nu is not None:
         near_kpis.append(
             (
-                "Residual repetitions",
+                gettext("Residual repetitions"),
                 _fmt_int(nu.residual_repetitions),
                 _share(nu.residual_repetitions, nu.distinct_records, 3),
                 nu.signal == "not_near_unique",
@@ -298,17 +315,21 @@ def _build_uniqueness_section(
         )
         near_kpis.append(
             (
-                "Distinct records",
+                gettext("Distinct records"),
                 _fmt_int(nu.distinct_records),
                 "",
                 False,
             )
         )
         if nu.signal in ("near_unique", "not_near_unique") and nu.tolerance > 0:
-            bound_note = f"limiting bound: {nu.limiting_bound}" if nu.limiting_bound else ""
+            bound_note = (
+                gettext("limiting bound: {bound}").format(bound=nu.limiting_bound)
+                if nu.limiting_bound
+                else ""
+            )
             near_kpis.append(
                 (
-                    "Near-unique tolerance",
+                    gettext("Near-unique tolerance"),
                     _fmt_int(nu.tolerance),
                     bound_note,
                     False,
@@ -336,12 +357,12 @@ def _build_uniqueness_section(
 
 def _build_duplicate_rows_summary(res: DuplicateRowsResult) -> DuplicateRowsSummary:
     return DuplicateRowsSummary(
-        records=f"{res.records:,}",
-        distinct_rows=f"{res.distinct_rows:,}",
-        extra_copies=f"{res.extra_copies:,}",
-        duplicate_groups=f"{res.duplicate_groups:,}",
+        records=num(res.records),
+        distinct_rows=num(res.distinct_rows),
+        extra_copies=num(res.extra_copies),
+        duplicate_groups=num(res.duplicate_groups),
         copy_share=_share(res.extra_copies, res.records),
-        accuracy=res.accuracy,
+        accuracy=word(_ROWS_ACCURACY, res.accuracy),
         storage=res.storage,
         has_copies=res.extra_copies > 0,
     )
@@ -412,7 +433,7 @@ def identifier_dashboard(
     if column.exposure == "mask":
         if dup_view is not None:
             notes = list(dup_view.notes)
-            notes.append("Repeated identifier values are withheld by the mask exposure policy.")
+            notes.append(gettext("Repeated identifier values are withheld by the mask exposure policy."))
             dup_view = replace(dup_view, rows=[], notes=notes)
         forms_res = _result("sensitive_forms", FormsResult)
         forms_view, forms_payload = build_forms_view(

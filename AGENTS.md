@@ -51,6 +51,9 @@ support is not yet required. Record format changes in the relevant changelogs.
 ## Language
 
 - Use English for source code, public documentation, report labels and user-facing project content.
+- English is the source of the pages of a report; its translations (French first) live in
+  `src/tabalyst/locales/`, never in the code or the templates. A text of a page goes through the
+  catalogue (`docs/dev/report/i18n.md`); run `python scripts/i18n_catalog.py all` after adding one.
 - Conversation language may follow the user's preference.
 - Keep technical names and JSON field names stable once documented.
 
@@ -164,6 +167,18 @@ support is not yet required. Record format changes in the relevant changelogs.
   `docs/dev/insights/design.md` (ADR `2026-11-25-insights-reuses-report-chain`).
 - `src/tabalyst/progress.py`: presentation-neutral engine progress events.
 - `src/tabalyst/reporting.py`: JSON-to-HTML rendering without CSV access.
+- `src/tabalyst/i18n.py`: the language of a page (`use_language`, open only while a page is rendered) with its
+  texts (`gettext`, `ngettext`; English is the source and the key) and its figures (`num`, `num_text`). Every
+  displayed figure of the Report goes through them, never a bare `f"{n:,}"`; the profile has no language. A text
+  written in Python is a whole sentence through `gettext`/`ngettext` (or `N_`/`NP_` in a table of words, read with
+  `translated`/`word`), never a piece. The catalogue is `src/tabalyst/locales/` (`tabalyst.pot`, `fr/.../tabalyst.po`
+  and `.mo`), made by `python scripts/i18n_catalog.py all`: run it after any change of a text, a test fails when it
+  is out of date. The contract is `docs/dev/report/i18n.md` (ADR `2026-12-23-report-languages-gettext`).
+- `src/tabalyst/report_script.py`: the texts of `static/report.js` and of the chart scripts (`charts.js`,
+  `charts_relationships.js`) and of `static/insights.js` in the language of the page (`window.TABALYST_TEXT`, `window.TABALYST_CHART_TEXT`, `window.TABALYST_INSIGHTS_TEXT`,
+  set before the script in the same element); the scripts write no sentence of their own.
+- `src/tabalyst/report_codes.py`: `code_text`, the words of the codes a column page prints as they are stored
+  (detectors, stages of the cleaning, kinds of characters), read in the language of the page.
 - `src/tabalyst/inspector/`: Tabalyst Inspect, built in lots (JSON kind first,
   then Excel): document models, the JSON event pass and the selection rule.
   `excel_inspect/` is the Excel kind (sheets and named tables as candidates);

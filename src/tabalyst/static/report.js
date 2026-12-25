@@ -7,6 +7,10 @@
   const root = document.documentElement;
   const $ = (s, c = document) => c.querySelector(s);
   const $$ = (s, c = document) => Array.from(c.querySelectorAll(s));
+  /* The texts come from the page, in its language (window.TABALYST_TEXT, set before this script);
+     a text holds %(name)s variables that fmt fills in. */
+  const T = window.TABALYST_TEXT;
+  const fmt = (text, vars) => text.replace(/%\((\w+)\)s/g, (m, k) => (k in vars ? vars[k] : m));
 
   /* theme: auto (system preference) -> light -> dark */
   const themeBtn = $('#theme-toggle');
@@ -16,7 +20,7 @@
     root.dataset.themeMode = m;
     root.dataset.theme = m === 'auto' ? (media && media.matches ? 'light' : 'dark') : m;
     if (themeBtn) {
-      const label = 'Theme: ' + (m === 'auto' ? 'auto (system)' : m) + '. Click to change.';
+      const label = T.theme[m];
       themeBtn.setAttribute('aria-label', label);
       themeBtn.title = label;
       $$('[data-icon]', themeBtn).forEach((el) => { el.toggleAttribute('hidden', el.dataset.icon !== m); });
@@ -43,7 +47,7 @@
     const body = document.getElementById(b.getAttribute('aria-controls'));
     const open = b.getAttribute('aria-expanded') === 'true';
     b.setAttribute('aria-expanded', String(!open));
-    b.setAttribute('aria-label', (open ? 'Expand ' : 'Collapse ') + b.dataset.name);
+    b.setAttribute('aria-label', fmt(open ? T.expand : T.collapse, { name: b.dataset.name }));
     body.hidden = open;
   }));
   $$('.phead h2, .subhead .subh').forEach((h) => h.addEventListener('click', () => {
@@ -134,6 +138,7 @@
 
   /* ===== interactive tables: sort + filter per column, hover popups ===== */
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const M = T.menu;
   const EDGE = 20; // minimum gap between a popup and the viewport edge
   const controllers = [];
   const resetAllBtn = $('#reset-all');
@@ -143,12 +148,12 @@
     if (!resetAllBtn) return;
     resetAllBtn.hidden = n === 0;
     resetAllCount.textContent = n ? String(n) : '';
-    resetAllBtn.setAttribute('aria-label', 'Reset filters and sorting in ' + n + (n > 1 ? ' tables' : ' table'));
+    resetAllBtn.setAttribute('aria-label', fmt(T.resetAll[n > 1 ? 1 : 0], { count: n }));
   };
 
   const OPS = [
-    ['equal', '=', 'Equal to'], ['greater', '>', 'Greater than'], ['greaterOrEqual', '≥', 'Greater than or equal'],
-    ['less', '<', 'Less than'], ['lessOrEqual', '≤', 'Less than or equal'], ['between', '[··]', 'Between (inclusive)'],
+    ['equal', '='], ['greater', '>'], ['greaterOrEqual', '≥'],
+    ['less', '<'], ['lessOrEqual', '≤'], ['between', '[··]'],
   ];
   /* Numbers are compared as the text the report wrote: an integer beyond 2^53
      is compared as a BigInt, so a large counter is never rounded silently. */
@@ -283,12 +288,12 @@
           s.classList.toggle('on', !!sorted);
           s.dataset.dir = sorted ? sort.dir : '';
           if (sorted) th.setAttribute('aria-sort', sort.dir === 'asc' ? 'ascending' : 'descending'); else th.removeAttribute('aria-sort');
-          s.setAttribute('aria-label', 'Sort by ' + th.dataset.label + (sorted ? (sort.dir === 'asc' ? ' (ascending)' : ' (descending)') : ''));
+          s.setAttribute('aria-label', fmt(sorted ? (sort.dir === 'asc' ? T.sortAscending : T.sortDescending) : T.sortBy, { label: th.dataset.label }));
           f.classList.toggle('on', filters.has(idx));
           th.classList.toggle('filtered', filters.has(idx));
-          f.setAttribute('aria-label', 'Filter ' + th.dataset.label + (filters.has(idx) ? ' (active)' : ''));
+          f.setAttribute('aria-label', fmt(filters.has(idx) ? T.filterActive : T.filterBy, { label: th.dataset.label }));
         });
-        if (live) live.textContent = (shown < visible ? shown + ' shown, ' : '') + visible + ' of ' + rows.length + ' ' + noun;
+        if (live) live.textContent = (shown < visible ? fmt(T.shown, { shown }) : '') + fmt(T.live[noun], { visible, total: rows.length });
         resetBtns.forEach((b) => { b.hidden = !ctrl.isActive(); });
         refreshGlobal();
       },
@@ -312,11 +317,11 @@
       const selected = new Set(cur ? cur.values : values);
       const pillLike = th.dataset.pill === '1';
       body.innerHTML =
-        '<input type="search" class="fm-search" placeholder="Search" aria-label="Search values" autocomplete="off">' +
-        '<div class="fm-ctl"><button type="button" data-all>Select all</button><button type="button" data-none>Select none</button></div>' +
-        '<div class="fm-list" role="group" aria-label="Values">' +
+        '<input type="search" class="fm-search" placeholder="' + esc(M.search) + '" aria-label="' + esc(M.searchValues) + '" autocomplete="off">' +
+        '<div class="fm-ctl"><button type="button" data-all>' + esc(M.selectAll) + '</button><button type="button" data-none>' + esc(M.selectNone) + '</button></div>' +
+        '<div class="fm-list" role="group" aria-label="' + esc(M.values) + '">' +
         values.map((v) => {
-          const lab = pillLike ? '<span class="pill' + (attn.has(v) ? ' attn' : '') + '">' + esc(words.get(v).replace(/_/g, ' ')) + '</span>' : '<span class="fm-v">' + esc(v === '' ? '(empty)' : words.get(v)) + '</span>';
+          const lab = pillLike ? '<span class="pill' + (attn.has(v) ? ' attn' : '') + '">' + esc(words.get(v).replace(/_/g, ' ')) + '</span>' : '<span class="fm-v">' + esc(v === '' ? M.empty : words.get(v)) + '</span>';
           return '<button type="button" role="checkbox" class="fm-opt" data-v="' + esc(v) + '" aria-checked="' + selected.has(v) + '"><i aria-hidden="true"></i>' + lab + '<small>(' + counts.get(v) + ')</small></button>';
         }).join('') + '</div>';
       const opts = $$('.fm-opt', body);
@@ -340,9 +345,9 @@
       const cur = filters.get(idx) || { op: 'greater', a: NaN, b: NaN };
       let op = cur.op;
       body.innerHTML =
-        '<div class="fm-ops" role="group" aria-label="Comparison">' +
-        OPS.map(([v, s, l]) => '<button type="button" data-op="' + v + '" title="' + l + '" aria-label="' + l + '">' + s + '</button>').join('') +
-        '</div><div class="fm-fields"><input type="number" step="any" autocomplete="off" class="fm-a"><input type="number" step="any" autocomplete="off" class="fm-b" placeholder="Maximum" aria-label="Maximum (inclusive)"></div>' +
+        '<div class="fm-ops" role="group" aria-label="' + esc(M.comparison) + '">' +
+        OPS.map(([v, s]) => '<button type="button" data-op="' + v + '" title="' + esc(T.operators[v]) + '" aria-label="' + esc(T.operators[v]) + '">' + s + '</button>').join('') +
+        '</div><div class="fm-fields"><input type="number" step="any" autocomplete="off" class="fm-a"><input type="number" step="any" autocomplete="off" class="fm-b" placeholder="' + esc(M.maximum) + '" aria-label="' + esc(M.maximumInclusive) + '"></div>' +
         '<div class="fm-err" aria-live="polite" hidden></div>';
       const a = $('.fm-a', body), b = $('.fm-b', body), err = $('.fm-err', body);
       if (cur.as !== undefined) a.value = cur.as;
@@ -350,13 +355,13 @@
       const update = () => {
         const between = op === 'between';
         b.hidden = !between;
-        a.placeholder = between ? 'Minimum' : 'Value';
-        a.setAttribute('aria-label', between ? 'Minimum (inclusive)' : 'Value');
+        a.placeholder = between ? M.minimum : M.value;
+        a.setAttribute('aria-label', between ? M.minimumInclusive : M.value);
         $$('[data-op]', body).forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.op === op)));
         const lo = a.valueAsNumber, hi = b.valueAsNumber;
         const reversed = between && Number.isFinite(lo) && Number.isFinite(hi) && lo > hi;
         err.hidden = !reversed;
-        err.textContent = reversed ? 'Minimum must not exceed maximum.' : '';
+        err.textContent = reversed ? M.reversed : '';
         a.setAttribute('aria-invalid', String(reversed)); b.setAttribute('aria-invalid', String(reversed));
         const active = Number.isFinite(lo) && (!between || Number.isFinite(hi)) && !reversed;
         if (active) { const f = { op, a: lo, b: hi, as: a.value, bs: b.value }; f.test = numTest(f); filters.set(idx, f); } else filters.delete(idx);
@@ -367,13 +372,13 @@
       [a, b].forEach((x) => x.addEventListener('input', update));
       $$('[data-op]', body).forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.op === op)));
       b.hidden = op !== 'between';
-      a.placeholder = op === 'between' ? 'Minimum' : 'Value';
-      a.setAttribute('aria-label', op === 'between' ? 'Minimum (inclusive)' : 'Value');
+      a.placeholder = op === 'between' ? M.minimum : M.value;
+      a.setAttribute('aria-label', op === 'between' ? M.minimumInclusive : M.value);
     };
 
     const buildText = (idx, th, body, setTitleClear) => {
       const cur = filters.get(idx);
-      body.innerHTML = '<input type="search" class="fm-search" placeholder="Value" aria-label="Filter values containing" autocomplete="off">';
+      body.innerHTML = '<input type="search" class="fm-search" placeholder="' + esc(M.value) + '" aria-label="' + esc(M.containing) + '" autocomplete="off">';
       const inp = $('input', body);
       if (cur) inp.value = cur.q;
       inp.addEventListener('input', () => {
@@ -401,11 +406,11 @@
         const el = document.createElement('div');
         el.className = 'fmenu';
         el.setAttribute('role', 'dialog');
-        el.setAttribute('aria-label', 'Filter ' + th.dataset.label);
+        el.setAttribute('aria-label', fmt(T.filterBy, { label: th.dataset.label }));
         el.innerHTML =
-          '<div class="fm-handle" title="Drag to move this filter"><span>Move filter</span><button type="button" class="fm-close" aria-label="Close filter" title="Close filter">×</button></div>' +
+          '<div class="fm-handle" title="' + esc(M.drag) + '"><span>' + esc(M.move) + '</span><button type="button" class="fm-close" aria-label="' + esc(M.closeFilter) + '" title="' + esc(M.closeFilter) + '">×</button></div>' +
           '<div class="fm-in"><div class="fm-top"><span class="fm-title">' + esc(th.dataset.label) + '</span>' +
-          '<button type="button" class="fm-clear" hidden>Clear</button></div><div class="fm-body"></div></div>';
+          '<button type="button" class="fm-clear" hidden>' + esc(M.clear) + '</button></div><div class="fm-body"></div></div>';
         document.body.appendChild(el);
         const body = $('.fm-body', el), clear = $('.fm-clear', el);
         const setTitleClear = (on) => { clear.hidden = !on; };
@@ -578,7 +583,7 @@
     const close = document.createElement('button');
     close.type = 'button';
     close.className = 'pop-x';
-    close.textContent = 'Close';
+    close.textContent = T.close;
     close.addEventListener('click', () => closePop(true));
     dialog.replaceChildren(close, source.content.cloneNode(true));
     dialog.setAttribute('aria-label', source.dataset.label || '');
@@ -658,7 +663,7 @@
       t.remove();
     }
     const label = b.textContent;
-    b.textContent = ok ? 'Copied' : 'Select to copy';
+    b.textContent = ok ? T.copied : T.selectToCopy;
     setTimeout(() => { b.textContent = label; }, 2200);
   }));
 

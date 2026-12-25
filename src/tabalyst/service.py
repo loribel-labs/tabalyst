@@ -27,6 +27,7 @@ from tabalyst.execution_log import (
     append_execution,
     build_execution_entry,
 )
+from tabalyst.i18n import DEFAULT_LANGUAGE, Language, check_language, use_language
 from tabalyst.identifier_uniqueness.facts import check_dedup_option, proved_copies
 from tabalyst.inspector.resolution import (
     check_result,
@@ -474,6 +475,14 @@ def _scan_document_resolved(
     )
 
 
+def page_language(option: str | None, settings: SettingsFile) -> Language:
+    """The language of the pages: the option, else the ``report.language`` setting.
+
+    Raises ``ConfigurationError`` for a language the report does not have.
+    """
+    return settings.report.language if option is None else check_language(option)
+
+
 def check_details(details: bool, deep_section: DeepSection) -> None:
     """Refuse ``details`` when the configuration turns the second pass off: the chart
     pages need it, and the option would be ignored otherwise.
@@ -522,10 +531,12 @@ def write_scanned_report(
     on_progress: ProgressCallback | None,
     layout: PageLayout = "report",
     charts: InsightsCharts | None = None,
+    language: Language = DEFAULT_LANGUAGE,
 ) -> tuple[dict[str, Any], tuple[str, ...]]:
     """Run the second pass of a scanned Report, then build, render and write it
-    with the pages of ``layout``; ``charts`` is how the Insights pages draw the
-    categories. Returns the profile as a dictionary and the warnings."""
+    with the pages of ``layout``, written in ``language``; ``charts`` is how the
+    Insights pages draw the categories. Returns the profile as a dictionary and the
+    warnings."""
     started = perf_counter()
     analyses: AnalysesBlock | None = None
     if chain is not None:
@@ -564,6 +575,7 @@ def write_scanned_report(
         json_indent=scanned.indent,
         layout=layout,
         charts=charts,
+        language=language,
     )
     return written, warnings + notes
 
@@ -583,8 +595,10 @@ def _write_report(
     json_indent: bool = False,
     layout: PageLayout = "report",
     charts: InsightsCharts | None = None,
+    language: Language = DEFAULT_LANGUAGE,
 ) -> tuple[dict[str, Any], tuple[str, ...]]:
-    """Render and write the report artifacts of ``profile``; ``source`` names
+    """Render and write the report artifacts of ``profile``, the pages in ``language``
+    and the profile without any trace of it; ``source`` names
     the analyzed file in the execution history, ``progress_source`` the input
     in progress events. With ``details``, the column pages and the chart pages
     (``docs/dev/report/chart-pages.md``) are written beside the report. The
@@ -596,117 +610,119 @@ def _write_report(
     result = profile.model_dump(mode="json")
     json_text = dump_json(result, indent=json_indent)
     emit_progress(on_progress, progress_source, ProgressPhase.RENDERING)
-    views = dataset_views(profile)
-    pages = column_pages(profile, report, views) if details or insights else []
-    page_dir = report.with_suffix("")
-    if (details or insights) and (
-        page_dir.is_symlink() or (page_dir.exists() and not page_dir.is_dir())
-    ):
-        raise ReportError(f"Column report path is not a regular directory: {page_dir}")
-    page_links = {
-        (dataset.id, column.id): quote(page.name, safe="/") for page, dataset, column in pages
-    }
-    sections, left_out = missing_sections(profile, page_links) if details and not insights else ([], [])
-    rel_sections, rel_left_out = (
-        relationships_sections(profile, page_links) if details and not insights else ([], [])
-    )
-    chart_path = page_dir / CHART_FILES["missing"]
-    rel_chart_path = page_dir / CHART_FILES["relationships"]
-    charted = [
-        *([chart_path] if sections else []),
-        *([rel_chart_path] if rel_sections else []),
-    ]
-    notes = tuple(
-        f"no chart of the missing values for {item.dataset}: {item.words}" for item in left_out
-    ) + tuple(
-        f"no relationships chart for {item.dataset}: {item.words}" for item in rel_left_out
-    )
-    protected = {path.resolve() for path in (progress_source, source, report, json_report, execution_report)}
-    for page in [*(page for page, _, _ in pages), *charted]:
-        if page.resolve() in protected:
-            raise ReportError(f"Column report would overwrite an input or report file: {page}")
-        if page.is_symlink() or (page.exists() and (page.is_dir() or not force)):
-            raise ReportError(
-                f"Output file already exists: {page}. Enable overwrite explicitly to replace it."
-            )
-    try:
-        links = {
-            (dataset.id, column.id): quote(
-                page.relative_to(report.parent).as_posix(), safe="/"
-            )
-            for page, dataset, column in pages
+    # The profile is already written: nothing in this scope can reach it.
+    with use_language(language):
+        views = dataset_views(profile)
+        pages = column_pages(profile, report, views) if details or insights else []
+        page_dir = report.with_suffix("")
+        if (details or insights) and (
+            page_dir.is_symlink() or (page_dir.exists() and not page_dir.is_dir())
+        ):
+            raise ReportError(f"Column report path is not a regular directory: {page_dir}")
+        page_links = {
+            (dataset.id, column.id): quote(page.name, safe="/") for page, dataset, column in pages
         }
-        chart_links: dict[str, list[tuple[str, str, str]]] = {}
-        missing_href = quote(chart_path.relative_to(report.parent).as_posix(), safe="/")
-        for section in sections:
-            chart_links.setdefault(section.dataset, []).append(
-                (
-                    "missing",
-                    TOPIC_TITLES["missing"],
-                    f"{missing_href}#{quote(section.dataset, safe='')}",
+        sections, left_out = missing_sections(profile, page_links) if details and not insights else ([], [])
+        rel_sections, rel_left_out = (
+            relationships_sections(profile, page_links) if details and not insights else ([], [])
+        )
+        chart_path = page_dir / CHART_FILES["missing"]
+        rel_chart_path = page_dir / CHART_FILES["relationships"]
+        charted = [
+            *([chart_path] if sections else []),
+            *([rel_chart_path] if rel_sections else []),
+        ]
+        notes = tuple(
+            f"no chart of the missing values for {item.dataset}: {item.words}" for item in left_out
+        ) + tuple(
+            f"no relationships chart for {item.dataset}: {item.words}" for item in rel_left_out
+        )
+        protected = {path.resolve() for path in (progress_source, source, report, json_report, execution_report)}
+        for page in [*(page for page, _, _ in pages), *charted]:
+            if page.resolve() in protected:
+                raise ReportError(f"Column report would overwrite an input or report file: {page}")
+            if page.is_symlink() or (page.exists() and (page.is_dir() or not force)):
+                raise ReportError(
+                    f"Output file already exists: {page}. Enable overwrite explicitly to replace it."
                 )
-            )
-        rel_href = quote(rel_chart_path.relative_to(report.parent).as_posix(), safe="/")
-        for rel_section in rel_sections:
-            chart_links.setdefault(rel_section.dataset, []).append(
-                (
-                    "relationships",
-                    TOPIC_TITLES["relationships"],
-                    f"{rel_href}#{quote(rel_section.dataset, safe='')}",
-                )
-            )
-        neighbours = column_neighbours(pages)
-        if insights:
-            html = render_insights_report(profile, column_links=links, views=views)
-            column_html = [
-                (
-                    page,
-                    render_insights_column(
-                        profile,
-                        dataset,
-                        column,
-                        f"../{quote(report.name)}",
-                        *neighbours[(dataset.id, column.id)],
-                        charts=charts,
-                    ),
+        try:
+            links = {
+                (dataset.id, column.id): quote(
+                    page.relative_to(report.parent).as_posix(), safe="/"
                 )
                 for page, dataset, column in pages
-            ]
-        else:
-            html = render_report(profile, column_links=links, views=views, chart_links=chart_links)
-            column_html = [
-                (
-                    page,
-                    render_column_report(
-                        profile,
-                        dataset,
-                        column,
-                        f"../{quote(report.name)}",
-                        *neighbours[(dataset.id, column.id)],
-                        charts=(
-                            column_charts(sections, dataset.id, column.id)
-                            + relationship_column_charts(rel_sections, dataset.id, column.id)
+            }
+            chart_links: dict[str, list[tuple[str, str, str]]] = {}
+            missing_href = quote(chart_path.relative_to(report.parent).as_posix(), safe="/")
+            for section in sections:
+                chart_links.setdefault(section.dataset, []).append(
+                    (
+                        "missing",
+                        TOPIC_TITLES["missing"],
+                        f"{missing_href}#{quote(section.dataset, safe='')}",
+                    )
+                )
+            rel_href = quote(rel_chart_path.relative_to(report.parent).as_posix(), safe="/")
+            for rel_section in rel_sections:
+                chart_links.setdefault(rel_section.dataset, []).append(
+                    (
+                        "relationships",
+                        TOPIC_TITLES["relationships"],
+                        f"{rel_href}#{quote(rel_section.dataset, safe='')}",
+                    )
+                )
+            neighbours = column_neighbours(pages)
+            if insights:
+                html = render_insights_report(profile, column_links=links, views=views)
+                column_html = [
+                    (
+                        page,
+                        render_insights_column(
+                            profile,
+                            dataset,
+                            column,
+                            f"../{quote(report.name)}",
+                            *neighbours[(dataset.id, column.id)],
+                            charts=charts,
                         ),
-                    ),
+                    )
+                    for page, dataset, column in pages
+                ]
+            else:
+                html = render_report(profile, column_links=links, views=views, chart_links=chart_links)
+                column_html = [
+                    (
+                        page,
+                        render_column_report(
+                            profile,
+                            dataset,
+                            column,
+                            f"../{quote(report.name)}",
+                            *neighbours[(dataset.id, column.id)],
+                            charts=(
+                                column_charts(sections, dataset.id, column.id)
+                                + relationship_column_charts(rel_sections, dataset.id, column.id)
+                            ),
+                        ),
+                    )
+                    for page, dataset, column in pages
+                ]
+            if sections:
+                column_html.append(
+                    (
+                        chart_path,
+                        render_chart_page(profile, "missing", sections, f"../{quote(report.name)}"),
+                    )
                 )
-                for page, dataset, column in pages
-            ]
-        if sections:
-            column_html.append(
-                (
-                    chart_path,
-                    render_chart_page(profile, "missing", sections, f"../{quote(report.name)}"),
+            if rel_sections:
+                column_html.append(
+                    (
+                        rel_chart_path,
+                        render_relationships_page(profile, rel_sections, f"../{quote(report.name)}"),
+                    )
                 )
-            )
-        if rel_sections:
-            column_html.append(
-                (
-                    rel_chart_path,
-                    render_relationships_page(profile, rel_sections, f"../{quote(report.name)}"),
-                )
-            )
-    except OSError as exc:
-        raise ReportError(f"Cannot render HTML report {report}: {exc}") from exc
+        except OSError as exc:
+            raise ReportError(f"Cannot render HTML report {report}: {exc}") from exc
 
     emit_progress(on_progress, progress_source, ProgressPhase.WRITING)
     _write_text(json_report, json_text)
@@ -763,6 +779,7 @@ def analyze(
     deep: bool = False,
     confirmed: bool = False,
     dedup_report: str | Path | None = None,
+    language: str | None = None,
 ) -> dict[str, Any]:
     """Analyze one CSV, write sibling JSON/HTML reports and return the result.
 
@@ -781,6 +798,8 @@ def analyze(
     ``dedup_report`` is a Dedup report, or the folder holding the one of the
     source, that proves the copies of rows behind ``identifier_uniqueness``; it
     replaces the ``report.dedup_report`` setting.
+    ``language`` is the language of the pages, ``en`` or ``fr``; it replaces the
+    ``report.language`` setting and never changes the JSON.
     """
     source = Path(csv_path)
     report = Path(report_path)
@@ -793,6 +812,8 @@ def analyze(
     if dedup_report is not None:
         config = config.model_copy(update={"dedup_report": str(dedup_report)})
     top_level, scan_layer = load_config_layers(config_paths)
+    settings = settings_from_layer(top_level)
+    pages_language = page_language(language, settings)
     scanned = _scan_resolved(
         source,
         report,
@@ -804,11 +825,16 @@ def analyze(
         separator=separator,
         encoding=encoding,
     )
-    deep_section = settings_from_layer(top_level).deep
+    deep_section = settings.deep
     check_details(details, deep_section)
     chain = plan_report_chain(scanned, deep_section, deep=deep or details)
     require_confirmation(chain, confirmed=confirmed)
     result, _ = write_scanned_report(
-        scanned, chain, force=force, details=details, on_progress=None
+        scanned,
+        chain,
+        force=force,
+        details=details,
+        on_progress=None,
+        language=pages_language,
     )
     return result

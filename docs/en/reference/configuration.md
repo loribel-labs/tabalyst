@@ -64,10 +64,18 @@ presentation: changing them never scans the source again.
       "inline_display_size": 3
     },
     "row_sample": {"start": 10, "middle": 10, "end": 10},
-    "dedup_report": null
+    "dedup_report": null,
+    "language": "en"
   }
 }
 ```
+
+`report.language` is the language of the pages of [`tabalyst report`](cli/report.md)
+(the report and its `--details` pages) and of
+[`tabalyst insights`](cli/insights.md): `en` (default) or `fr`. The option
+`--language` replaces it. It only changes the words of the pages: the JSON profile
+holds no language, and values, column names, codes and JSON keys are never
+translated. Any other value is a configuration error.
 
 `report.dedup_report` is the file or folder of the Dedup report that proves the
 copies of rows behind the uniqueness of identifier columns, like the option

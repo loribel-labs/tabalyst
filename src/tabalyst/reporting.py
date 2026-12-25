@@ -18,6 +18,19 @@ from markupsafe import Markup, escape
 from tabalyst._version import get_version
 from tabalyst.config import InsightsCharts
 from tabalyst.errors import InputError
+from tabalyst.i18n import (
+    DEFAULT_LANGUAGE,
+    N_,
+    active_language,
+    gettext,
+    ngettext,
+    num,
+    num_text,
+    pgettext,
+    translated,
+    use_language,
+)
+from tabalyst.i18n import word as lookup
 from tabalyst.insights_categories import category_dashboard
 from tabalyst.insights_dates import date_dashboard
 from tabalyst.insights_identifiers import identifier_dashboard
@@ -30,19 +43,20 @@ from tabalyst.report_charts import (
     MissingSection,
     RelationshipSection,
 )
+from tabalyst.report_codes import code_text
 from tabalyst.report_column_page import Neighbour, column_page
 from tabalyst.report_config import ReportConfig
 from tabalyst.report_deep import column_analyses, second_pass_view
-from tabalyst.report_details import details_withheld, exposed_evidence
+from tabalyst.report_details import details_withheld, exposed_evidence, printed_details
 from tabalyst.report_finding_details import exposed_variant_groups
 from tabalyst.report_guide_labels import (
-    BRIEF_GROUPS,
-    CLUE_QUESTIONS,
-    CLUE_TITLES,
-    GLOSSARY,
+    brief_groups,
     brief_text,
+    clue_questions,
     clue_text,
+    clue_titles,
     correlation_text,
+    glossary,
     note_text,
     priority_view,
     reading_lines,
@@ -63,7 +77,7 @@ from tabalyst.report_labels import (
     DETAILS_STATES,
     DETAILS_TITLES,
     FAMILY_LABELS,
-    HIGHLIGHT_ACCURACY,
+    GRANULARITY_WORDS,
     HIGHLIGHT_TITLES,
     INSIGHT_FAMILY_LABELS,
     INSIGHT_METRIC_LABELS,
@@ -72,17 +86,23 @@ from tabalyst.report_labels import (
     OUTCOME_WORDS,
     PAGE_NO_EXAMPLE,
     PREVIEW_CHECKS_TITLE,
+    PROFILE_STATUS_WORDS,
     SIGNAL_CLASS_WORDS,
     TABLE_AT_LEAST,
     TABLE_MORE,
+    TECHNICAL_TYPE_WORDS,
     TYPE_LABELS,
+    UNIT_NOUNS,
     format_insight_metric,
     format_number,
+    highlight_accuracy,
     highlight_text,
+    plural,
 )
 from tabalyst.report_preview import percent_text
 from tabalyst.report_profile import build_views
 from tabalyst.report_relations import relations_presentation
+from tabalyst.report_script import chart_script, insights_script, script
 from tabalyst.report_sections import (
     cardinality_view,
     character_entries,
@@ -141,10 +161,25 @@ DISPLAY_LIMITS = {
 
 def format_seconds(seconds: float) -> str:
     """Display elapsed time with no more than two decimal places."""
-    return f"{seconds:.2f}".rstrip("0").rstrip(".")
+    return num_text(f"{seconds:.2f}".rstrip("0").rstrip("."))
 
 
 COMPACT_UNITS = ((1_000, "K"), (1_000_000, "M"), (1_000_000_000, "B"))
+# The units of ``format_compact`` and ``format_size`` where a language has its own; a
+# no-break space then keeps them beside their figure.
+_UNITS = {
+    "fr": {
+        "K": "\u00a0k",
+        "M": "\u00a0M",
+        "B": "\u00a0Md",
+        " KB": "\u00a0Ko",
+        " MB": "\u00a0Mo",
+    }
+}
+
+
+def _unit(suffix: str) -> str:
+    return _UNITS.get(active_language(), {}).get(suffix, suffix)
 
 
 def format_compact(number: int) -> str:
@@ -162,15 +197,15 @@ def format_compact(number: int) -> str:
         value = abs(number) / limit
         text = f"{value:.1f}" if round(value, 1) < 100 else f"{value:.0f}"
         if float(text) < 1_000 or index == len(COMPACT_UNITS) - 1:
-            return f"{sign}{text}{suffix}"
+            return f"{sign}{num_text(text)}{_unit(suffix)}"
     raise AssertionError("unreachable: the last unit always returns")
 
 
 def format_size(size_bytes: int) -> str:
     """Display source size in KB, switching to MB at one mebibyte."""
     if size_bytes >= 1024**2:
-        return f"{size_bytes / 1024**2:.1f} MB"
-    return f"{size_bytes / 1024:.1f} KB"
+        return f"{num(size_bytes / 1024**2, '.1f')}{_unit(' MB')}"
+    return f"{num(size_bytes / 1024, '.1f')}{_unit(' KB')}"
 
 
 # Separators after which a long name may break: snake case, paths and dates.
@@ -201,7 +236,9 @@ def dataset_views(profile: ReportProfile) -> list[DatasetView]:
     (``report_views``, ``report_sections``). A document written without its
     summaries gets them first, once (contract summary-table.md 20.4)."""
     if not has_summaries(profile):
-        attach_summaries(profile)
+        # What is attached is part of the document, which has no language.
+        with use_language(DEFAULT_LANGUAGE):
+            attach_summaries(profile)
     return build_dataset_views(profile)
 
 
@@ -229,6 +266,7 @@ def build_dataset_views(profile: ReportProfile) -> list[DatasetView]:
             profile.diagnostics,
             base,
             {column.id for column in projection.columns},
+            profile.config.limits,
         )
         # Grouped once: a dataset can have thousands of fields and findings.
         findings: dict[str, list[QualityItem]] = {}
@@ -238,7 +276,8 @@ def build_dataset_views(profile: ReportProfile) -> list[DatasetView]:
         for limit_item in limits.items:
             bounded.setdefault(limit_item.column_id or "", []).append(limit_item)
         exposure = {column.id: column.exposure for column in projection.columns}
-        insights = dataset_insights(profile.analyses, projection.id, exposure)
+        displays = {field.id: field.display for field in base.fields}
+        insights = dataset_insights(profile.analyses, projection.id, exposure, displays)
         # Indexed once: a dataset can have thousands of fields and cards.
         by_field: dict[str, list[InsightCard]] = {}
         for card in insights:
@@ -305,7 +344,7 @@ def build_dataset_views(profile: ReportProfile) -> list[DatasetView]:
                 patterns_available=bool(entries),
                 quality_issue_column_count=sum(c.has_quality_issues for c in columns),
                 observation_column_count=sum(c.has_observations for c in columns),
-                second_pass=second_pass_view(profile.analyses, projection.id),
+                second_pass=second_pass_view(profile.analyses, projection.id, displays),
                 insights=[card for card in insights if card.scope != "column"],
             )
         )
@@ -398,9 +437,25 @@ def _environment() -> Environment:
     environment = Environment(
         autoescape=True,
         undefined=StrictUndefined,
+        extensions=["jinja2.ext.i18n"],
         loader=DictLoader({name: _macro_template(name) for name in MACRO_TEMPLATES}),
     )
-    environment.filters["count"] = lambda number: f"{number:,}"
+    environment.install_gettext_callables(  # type: ignore[attr-defined]
+        gettext, ngettext, newstyle=True, pgettext=pgettext
+    )
+    environment.globals["language"] = active_language()
+    # ``plural(n, one, many)`` writes a count and its noun like the ``count`` filter.
+    environment.globals["plural"] = plural
+    environment.globals["code_text"] = code_text
+    environment.filters["code_text"] = code_text
+    # A figure by its format (``num``), one that is printed as it is stored
+    # (``num_text``), and a value out of 100 as a percentage.
+    environment.filters["num"] = num
+    environment.filters["num_text"] = lambda value: num_text(str(value))
+    environment.filters["percent"] = lambda value, places=1: num_text(
+        f"{value:.{places}f}%"
+    )
+    environment.filters["count"] = num
     environment.filters["number"] = format_number
     environment.filters["seconds"] = format_seconds
     environment.filters["size"] = format_size
@@ -410,6 +465,7 @@ def _environment() -> Environment:
     # A percentage already out of 100, with two fixed decimals: words only, since it
     # may read "<0.01%"; a CSS length takes ``pct_width`` (review U7b, bug 7).
     environment.filters["pct"] = lambda value: "–" if value is None else percent_text(float(value))
+    environment.filters["printed"] = printed_details
     environment.filters["width"] = lambda share: f"{100 * share:.2f}"
     environment.filters["pct_width"] = percent_width
     environment.filters["breakable"] = breakable
@@ -420,25 +476,35 @@ def _environment() -> Environment:
 def _labels() -> dict[str, object]:
     """The vocabulary every page prints (``report_labels``)."""
     return {
-        "acc_words": ACCURACY_WORDS,
-        "acc_titles": ACCURACY_TITLES,
-        "origin_words": ORIGIN_WORDS,
+        "acc_words": translated(ACCURACY_WORDS),
+        "acc_titles": translated(ACCURACY_TITLES),
+        "origin_words": translated(ORIGIN_WORDS),
         "display_limits": DISPLAY_LIMITS,
-        "mode_words": MODE_WORDS,
-        "outcome_words": OUTCOME_WORDS,
-        "deep_reasons": DEEP_REASONS,
+        "mode_words": translated(MODE_WORDS),
+        "outcome_words": translated(OUTCOME_WORDS),
+        "deep_reasons": translated(DEEP_REASONS),
         "family_titles": {family: family_title(family) for family in FAMILY_ORDER},
-        "type_labels": TYPE_LABELS,
-        "table_more": TABLE_MORE,
+        "type_labels": translated(TYPE_LABELS),
+        "technical_words": translated(TECHNICAL_TYPE_WORDS),
+        "status_words": translated(PROFILE_STATUS_WORDS),
+        # The unit of a signal, as the plural noun its tile prints.
+        "unit_words": {code: ngettext(one, many, 2) for code, (one, many) in UNIT_NOUNS.items()},
+        "family_labels": translated(FAMILY_LABELS),
+        "highlight_titles": translated(HIGHLIGHT_TITLES),
+        "highlight_accuracy": highlight_accuracy(),
+        "section_titles": translated(SECTION_TITLES),
+        "no_example": gettext(PAGE_NO_EXAMPLE),
+        "table_more": gettext(TABLE_MORE),
         "exposed_evidence": exposed_evidence,
         "exposed_variant_groups": exposed_variant_groups,
         "details_withheld": details_withheld,
-        "preview_checks_title": PREVIEW_CHECKS_TITLE,
-        "signal_class_words": SIGNAL_CLASS_WORDS,
+        "preview_checks_title": gettext(PREVIEW_CHECKS_TITLE),
+        "signal_class_words": translated(SIGNAL_CLASS_WORDS),
         "hidden_sections": HIDDEN_SECTIONS,
-        "table_at_least": TABLE_AT_LEAST,
-        "details_states": DETAILS_STATES,
-        "details_titles": DETAILS_TITLES,
+        "table_at_least": gettext(TABLE_AT_LEAST),
+        "details_states": translated(DETAILS_STATES),
+        "details_titles": translated(DETAILS_TITLES),
+        "granularity_words": translated(GRANULARITY_WORDS),
     }
 
 
@@ -521,14 +587,14 @@ def _insights_presentation(
                 rank=item.rank,
                 card_id=item.card_id,
                 family=item.family,
-                family_label=INSIGHT_FAMILY_LABELS.get(item.family, item.family),
+                family_label=lookup(INSIGHT_FAMILY_LABELS, item.family),
                 columns=col_refs,
                 column_search_text=" ".join(ref.name.lower() for ref in col_refs),
-                metric_label=INSIGHT_METRIC_LABELS.get(item.metric_code, item.metric_code),
+                metric_label=lookup(INSIGHT_METRIC_LABELS, item.metric_code),
                 metric_display=value_text,
                 metric_detail=detail_text,
                 salience=item.salience,
-                salience_display=f"{item.salience:.3f}",
+                salience_display=num(item.salience, ".3f"),
                 accuracy=item.accuracy,
                 featured=item.featured,
                 withheld_exposure=item.withheld_exposure,
@@ -569,10 +635,10 @@ def _insights_presentation(
 # The reading order of the report (contract docs/dev/report/understand.md 3.1): the four
 # groups with the word of their eyebrows and the anchors of their sections, in order.
 READING_ORDER: tuple[tuple[str, tuple[str, ...]], ...] = (
-    ("Understand", ("overview", "highlights", "distributions", "summary", "sample")),
-    ("Quality", ("quality", "column-quality", "observations")),
+    (N_("Understand"), ("overview", "highlights", "distributions", "summary", "sample")),
+    (N_("Quality"), ("quality", "column-quality", "observations")),
     (
-        "Analysis",
+        N_("Analysis"),
         (
             "columns",
             "structure",
@@ -586,20 +652,20 @@ READING_ORDER: tuple[tuple[str, tuple[str, ...]], ...] = (
             "insights",
         ),
     ),
-    ("Reference", ("second-pass", "limits", "settings", "glossary")),
+    (N_("Reference"), ("second-pass", "limits", "settings", "glossary")),
 )
 
 
 # The names of the sections a highlight links to.
-SECTION_TITLES = {"relationships": "Relationships", "summary": "Column overview"}
+SECTION_TITLES = {"relationships": N_("Relationships"), "summary": N_("Column overview")}
 
 
 # The reading order of a column page (contract understand.md 3.4): what the column
 # holds first, then its quality, then the technical reference.
 COLUMN_READING_ORDER: tuple[tuple[str, tuple[str, ...]], ...] = (
-    ("Understand", ("summary", "values", "shape", "formats", "sample")),
-    ("Quality", ("findings", "cleaning")),
-    ("Reference", ("limits", "scan-evidence")),
+    (N_("Understand"), ("summary", "values", "shape", "formats", "sample")),
+    (N_("Quality"), ("findings", "cleaning")),
+    (N_("Reference"), ("limits", "scan-evidence")),
 )
 
 
@@ -627,7 +693,7 @@ def section_numbers(
     for word, anchors in order:
         present = [anchor for anchor in anchors if anchor in shown]
         for place, anchor in enumerate(present, start=1):
-            numbers[anchor] = (word, f"{place:02d}")
+            numbers[anchor] = (gettext(word), f"{place:02d}")
     return numbers
 
 
@@ -734,11 +800,25 @@ def render_report(
     column_links: dict[tuple[str, str], str] | None = None,
     views: list[DatasetView] | None = None,
     chart_links: Mapping[str, list[tuple[str, str, str]]] | None = None,
+    language: str | None = None,
 ) -> str:
     """Render exclusively from serialized analysis results; CSV access is unnecessary.
-    ``views`` are the ``dataset_views`` of ``profile`` when the caller has them;
-    ``chart_links`` the chart pages written beside the report, by dataset id, as
-    ``(topic, title, href)``. The report itself loads no script from outside."""
+    ``views`` are the ``dataset_views`` of ``profile`` when the caller has them, built in
+    the same language; ``chart_links`` the chart pages written beside the report, by
+    dataset id, as ``(topic, title, href)``. ``language`` is ``en`` or ``fr``, by default
+    the active one (English outside a rendering). The report itself loads no script from
+    outside."""
+    with use_language(language):
+        return _render_report(profile, column_links, views, chart_links)
+
+
+def _render_report(
+    profile: ReportProfile,
+    column_links: dict[tuple[str, str], str] | None,
+    views: list[DatasetView] | None,
+    chart_links: Mapping[str, list[tuple[str, str, str]]] | None,
+) -> str:
+    """The page of ``render_report`` in the active language."""
     resources = files("tabalyst")
     environment = _environment()
     template = environment.from_string(
@@ -768,7 +848,10 @@ def render_report(
             f"d{index}-" if several else "",
             grammar,
             links,
-            list((chart_links or {}).get(dataset.id, [])),
+            [
+                (topic, gettext(title), href)
+                for topic, title, href in (chart_links or {}).get(dataset.id, [])
+            ],
         )
         for index, dataset in enumerate(datasets, start=1)
     ]
@@ -780,26 +863,22 @@ def render_report(
         source_suffix=Path(profile.source.name).suffix,
         type_colors=type_colors,
         family_colors=family_colors,
-        family_labels=FAMILY_LABELS,
         **_labels(),
-        highlight_titles=HIGHLIGHT_TITLES,
-        highlight_accuracy=HIGHLIGHT_ACCURACY,
         highlight_text=highlight_text,
-        section_titles=SECTION_TITLES,
-        brief_groups=BRIEF_GROUPS,
+        brief_groups=brief_groups(),
         brief_text=brief_text,
         role_text=role_text,
         note_text=note_text,
         priority_view=priority_view,
-        clue_titles=CLUE_TITLES,
-        clue_questions=CLUE_QUESTIONS,
+        clue_titles=clue_titles(),
+        clue_questions=clue_questions(),
         clue_text=clue_text,
         section_text=section_text,
         relation_text=relation_text,
         correlation_text=correlation_text,
-        glossary=GLOSSARY,
+        glossary=glossary(),
         theme_css=resources.joinpath("static/theme.css").read_text(encoding="utf-8"),
-        report_js=resources.joinpath("static/report.js").read_text(encoding="utf-8"),
+        report_js=script(),
         column_links=links,
     )
 
@@ -845,10 +924,8 @@ def render_column_report(
         diagnostics=[
             item for item in dataset.limits.diagnostics if item.path == column.path
         ],
-        family_labels=FAMILY_LABELS,
-        no_example=PAGE_NO_EXAMPLE,
         theme_css=resources.joinpath("static/theme.css").read_text(encoding="utf-8"),
-        report_js=resources.joinpath("static/report.js").read_text(encoding="utf-8"),
+        report_js=script(),
         **_labels(),
     )
     return re.sub(r"(?m)^[ \t]+$", "", rendered)
@@ -881,7 +958,7 @@ def render_insights_report(
         source_suffix=Path(profile.source.name).suffix,
         **_labels(),
         theme_css=resources.joinpath("static/theme.css").read_text(encoding="utf-8"),
-        report_js=resources.joinpath("static/report.js").read_text(encoding="utf-8"),
+        report_js=script(),
         column_links=column_links,
     )
 
@@ -923,10 +1000,9 @@ def render_insights_column(
         library=ECHARTS,
         colored=(charts or InsightsCharts()).max_colored_categories,
         tabalyst_version=get_version(),
-        family_labels=FAMILY_LABELS,
         theme_css=resources.joinpath("static/theme.css").read_text(encoding="utf-8"),
-        report_js=resources.joinpath("static/report.js").read_text(encoding="utf-8"),
-        insights_js=resources.joinpath("static/insights.js").read_text(encoding="utf-8"),
+        report_js=script(),
+        insights_js=insights_script(),
         **_labels(),
     )
     return re.sub(r"(?m)^[ \t]+$", "", rendered)
@@ -947,15 +1023,15 @@ def render_chart_page(
     )
     rendered = template.render(
         report=profile,
-        title=TOPIC_TITLES[topic],
+        title=gettext(TOPIC_TITLES[topic]),
         sections=sections,
         report_href=report_href,
         library=ECHARTS,
-        share=lambda part, whole: f"{part / whole:.1%}" if whole else "0%",
+        share=lambda part, whole: num(part / whole if whole else 0, ".1%" if whole else ".0%"),
         tabalyst_version=get_version(),
         theme_css=resources.joinpath("static/theme.css").read_text(encoding="utf-8"),
-        report_js=resources.joinpath("static/report.js").read_text(encoding="utf-8"),
-        charts_js=resources.joinpath("static/charts.js").read_text(encoding="utf-8"),
+        report_js=script(),
+        charts_js=chart_script("charts"),
         **_labels(),
     )
     return re.sub(r"(?m)^[ \t]+$", "", rendered)
@@ -979,16 +1055,14 @@ def render_relationships_page(
     )
     rendered = template.render(
         report=profile,
-        title=TOPIC_TITLES["relationships"],
+        title=gettext(TOPIC_TITLES["relationships"]),
         sections=sections,
         report_href=report_href,
         library=ECHARTS,
         tabalyst_version=get_version(),
         theme_css=resources.joinpath("static/theme.css").read_text(encoding="utf-8"),
-        report_js=resources.joinpath("static/report.js").read_text(encoding="utf-8"),
-        charts_relationships_js=resources.joinpath(
-            "static/charts_relationships.js"
-        ).read_text(encoding="utf-8"),
+        report_js=script(),
+        charts_relationships_js=chart_script("charts_relationships"),
         **_labels(),
     )
     return re.sub(r"(?m)^[ \t]+$", "", rendered)

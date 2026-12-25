@@ -13,6 +13,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from tabalyst.i18n import gettext, num, word
 from tabalyst.insights_numeric import MAX_DIMENSIONS, natural_order
 from tabalyst.report_labels import TABLE_REASONS
 from tabalyst.scanner.secondpass.models import (
@@ -68,11 +69,11 @@ class GroupedTimeView:
 def _association_text(result: GroupedPeriodCounts) -> tuple[str, str, str]:
     found = result.association
     if not found.defined or found.cramers_v is None:
-        why = TABLE_REASONS.get(found.reason or "", found.reason or "undefined")
+        why = word(TABLE_REASONS, found.reason or "undefined")
         return "-", "-", why
-    cramers = f"{found.cramers_v:.3f}"
-    corrected = "-" if found.corrected is None else f"{found.corrected:.3f}"
-    note = "" if found.stable is not False else "low expected counts"
+    cramers = num(found.cramers_v, ".3f")
+    corrected = "-" if found.corrected is None else num(found.corrected, ".3f")
+    note = "" if found.stable is not False else gettext("low expected counts")
     return cramers, corrected, note
 
 
@@ -109,13 +110,13 @@ def grouped_time_views(
         )
         excluded = result.excluded
         left_out = [
-            (label, f"{count:,}")
+            (label, num(count))
             for label, count in (
-                ("Rows without a date", excluded.date_missing),
-                ("Rows without a category", excluded.category_missing),
-                ("Rows with neither", excluded.both_missing),
-                ("Ambiguous dates, not placed", excluded.ambiguous),
-                ("Values that are not dates", excluded.unplaced),
+                (gettext("Rows without a date"), excluded.date_missing),
+                (gettext("Rows without a category"), excluded.category_missing),
+                (gettext("Rows with neither"), excluded.both_missing),
+                (gettext("Ambiguous dates, not placed"), excluded.ambiguous),
+                (gettext("Values that are not dates"), excluded.unplaced),
             )
             if count
         ]
@@ -128,8 +129,8 @@ def grouped_time_views(
         period_rows = [
             GroupedTimePeriodRow(
                 period=period,
-                total=f"{period_totals[idx]:,}",
-                counts=[f"{series.counts[idx]:,}" for _, series in ordered],
+                total=num(period_totals[idx]),
+                counts=[num(series.counts[idx]) for _, series in ordered],
             )
             for idx, period in enumerate(shown_periods)
         ]
@@ -150,10 +151,10 @@ def grouped_time_views(
                     GroupedTimeCategory(
                         label=item.label,
                         kind=item.kind,
-                        total=f"{series.total:,}",
-                        share=f"{100 * series.total / result.counted:.1f}%"
+                        total=num(series.total),
+                        share=num(series.total / result.counted, ".1%")
                         if result.counted
-                        else "0%",
+                        else num(0, ".0%"),
                     )
                     for item, series in ordered
                 ],

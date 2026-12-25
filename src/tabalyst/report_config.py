@@ -53,7 +53,8 @@ class ReportConfig(PresentationSettings):
     ) -> "ReportConfig":
         """The presentation settings, then the scan configuration they go with."""
         check_length_distribution(presentation, scan)
-        return cls(**presentation.model_dump(), scan=scan)
+        # The language belongs to the pages (``i18n``), not to what is analyzed.
+        return cls(**presentation.model_dump(exclude={"language"}), scan=scan)
 
     @classmethod
     def from_settings(cls, settings: SettingsFile, scan: ScanConfig) -> "ReportConfig":

@@ -31,6 +31,7 @@ from pydantic import (
 )
 
 from tabalyst.errors import ConfigurationError
+from tabalyst.i18n import DEFAULT_LANGUAGE, Language
 
 KEPT_PER_COLUMN_MAX = 1000
 ROW_SAMPLE_GROUP_MAX = 1000
@@ -124,6 +125,9 @@ class PresentationSettings(BaseModel):
     """Report presentation settings: the ``report`` object of configuration
     files."""
 
+    # This docstring is in the published schema of the report. ``ReportSection`` adds what
+    # the object accepts in a file and the document never stores.
+
     model_config = ConfigDict(extra="forbid")
 
     string_analysis: StringAnalysisConfig = Field(default_factory=StringAnalysisConfig)
@@ -135,6 +139,14 @@ class PresentationSettings(BaseModel):
     # the copies of rows behind ``identifier_uniqueness``. A CSV source only; the path is not
     # stored in the Report, which names the file only.
     dedup_report: str | None = None
+
+
+class ReportSection(PresentationSettings):
+    """The ``report`` object of configuration files: the presentation settings the
+    report stores, and ``language``, the language of its pages, which it never stores
+    (contract ``docs/dev/report/i18n.md``)."""
+
+    language: Language = DEFAULT_LANGUAGE
 
 
 class OutputSettings(BaseModel):
@@ -921,7 +933,7 @@ class SettingsFile(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     csv: CsvConfig = Field(default_factory=CsvConfig)
-    report: PresentationSettings = Field(default_factory=PresentationSettings)
+    report: ReportSection = Field(default_factory=ReportSection)
     output: OutputSettings = Field(default_factory=OutputSettings)
     deep: DeepSection = Field(default_factory=DeepSection)
     insights: InsightsSettings = Field(default_factory=InsightsSettings)

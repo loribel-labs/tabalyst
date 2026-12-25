@@ -16,13 +16,14 @@ import math
 
 from pydantic import Field
 
+from tabalyst.i18n import NP_, gettext, ngettext, num, num_text, word
+from tabalyst.report_details import printed_details
 from tabalyst.report_labels import (
     CASES_COMPLETE,
     CASES_SAMPLE,
     CAVEAT_STATES,
     DATES_CANDIDATES,
     DATES_FORMATS,
-    DATES_JOINER,
     DATES_ORDERS,
     DATES_READINGS,
     DATES_TITLE,
@@ -44,6 +45,7 @@ from tabalyst.report_labels import (
     PATTERNS_SAMPLE_EXAMPLES,
     PATTERNS_SAMPLE_POPULATION,
     PATTERNS_TITLE,
+    SIGNAL_CLASS_WORDS,
     SIGNAL_NOTES,
     SIGNAL_TARGETS,
     SIGNAL_TITLES,
@@ -53,7 +55,6 @@ from tabalyst.report_labels import (
     TYPES_OUTSIDE,
     TYPES_TITLE,
     TYPES_WORDS,
-    WHITESPACE_CELLS,
     WHITESPACE_KIND_TITLES,
     WHITESPACE_NO_EXAMPLES,
     WHITESPACE_NOTE,
@@ -262,8 +263,8 @@ def _small_percent(percent: float) -> str:
     if percent >= 0.01:
         return percent_text(percent)
     if percent >= 0.001:
-        return f"{percent:.3f}".rstrip("0") + "%"
-    return "<0.001%"
+        return num_text(f"{percent:.3f}".rstrip("0") + "%")
+    return num_text("<0.001%")
 
 
 def _share_percent(signal: Signal) -> float | None:
@@ -278,19 +279,30 @@ def _share(signal: Signal) -> str | None:
     percent = _share_percent(signal)
     if percent is None:
         return None
-    prefix = "at least " if signal.lower_bound else ""
-    return f"{prefix}{_small_percent(percent)} of {signal.population:,}"
+    sentence = (
+        gettext("at least {percent} of {population}")
+        if signal.lower_bound
+        else gettext("{percent} of {population}")
+    )
+    return sentence.format(
+        percent=_small_percent(percent), population=num(signal.population or 0)
+    )
 
 
 def _tile(signal: Signal) -> SignalTile:
     noun = finding_noun(signal.code, signal.unit, signal.total)
-    title, subtitle = SIGNAL_TITLES.get(signal.code, (noun[:1].upper() + noun[1:], ""))
+    titles = SIGNAL_TITLES.get(signal.code)
+    title, subtitle = (
+        (gettext(titles[0]), gettext(titles[1]))
+        if titles is not None
+        else (noun[:1].upper() + noun[1:], "")
+    )
     return SignalTile(
         **dict(signal),
         noun=noun,
         title=title,
         subtitle=subtitle,
-        note=SIGNAL_NOTES.get(signal.code),
+        note=word(SIGNAL_NOTES, signal.code, "") or None,
         target=SIGNAL_TARGETS.get(signal.code),
         share=_share(signal),
         bar=None if _share_percent(signal) is None else _bar(_share_percent(signal) or 0.0),
@@ -310,7 +322,7 @@ def _validation_rows(listing: ValidationList) -> ValidationRows:
         name=listing.name,
         with_findings=listing.with_findings,
         states=[
-            StateRow(**dict(item), label=LIST_STATE_LABELS[item.state])
+            StateRow(**dict(item), label=gettext(LIST_STATE_LABELS[item.state]))
             for item in listing.states
         ],
     )
@@ -345,6 +357,12 @@ def _bar(percent: float) -> float:
     return round(100 * math.log10(clamped / BAR_FLOOR) / math.log10(100 / BAR_FLOOR), 1)
 
 
+def _signal_title(code: str) -> str:
+    """The title of a finding code on a tile, or the code itself when it has none."""
+    titles = SIGNAL_TITLES.get(code)
+    return code if titles is None else gettext(titles[0])
+
+
 def _top_columns(view: QualityView) -> list[TopColumn]:
     """Every affected column, the widest share first, then the kinds of finding."""
     rows = []
@@ -366,11 +384,17 @@ def _top_columns(view: QualityView) -> list[TopColumn]:
         rows.append(
             TopColumn(
                 field_id=item.field_id,
-                labels=[f"{ref.cls.capitalize()}: {finding_text(ref)}" for ref in ordered],
+                labels=[
+                    gettext("{label}: {finding}").format(
+                        label=word(SIGNAL_CLASS_WORDS, ref.cls, ref.cls.capitalize()),
+                        finding=finding_text(ref),
+                    )
+                    for ref in ordered
+                ],
                 name=item.name,
                 errors=sum(ref.cls == "error" for ref in item.findings),
                 issues=sum(ref.cls == "issue" for ref in item.findings),
-                worst=None if worst is None else SIGNAL_TITLES.get(worst.code, (worst.code, ""))[0],
+                worst=None if worst is None else _signal_title(worst.code),
                 worst_cls=None if worst is None else worst.cls,
                 percent_text=None if percent is None else _small_percent(percent),
                 bar=bar,
@@ -433,10 +457,10 @@ def _caveat(listing: FindingList) -> tuple[str | None, list[CheckLine]]:
     if not incomplete:
         return None, []
     words = []
-    for state, phrase in CAVEAT_STATES.items():
+    for state, (one, many) in CAVEAT_STATES.items():
         count = sum(item.state == state for item in incomplete)
         if count:
-            words.append(f"{plural(count, 'check', 'checks')} {phrase}")
+            words.append(ngettext(one, many, count).format(count=num(count)))
     lines = [
         line
         for line in check_lines(listing, incomplete_only=True)
@@ -450,8 +474,8 @@ def _cell(listing: FindingList) -> FindingsCell:
     caveat, caveat_checks = _caveat(listing)
     return FindingsCell(
         state=listing.state,
-        state_label=LIST_STATE_LABELS[listing.state],
-        state_title=LIST_STATE_TITLES[listing.state],
+        state_label=gettext(LIST_STATE_LABELS[listing.state]),
+        state_title=gettext(LIST_STATE_TITLES[listing.state]),
         labels=labels,
         previews=[preview_of(item, listing.assessments) for item in listing.items],
         caveat=caveat,
@@ -491,14 +515,14 @@ def column_row(column: ColumnView, dataset_id: str) -> ColumnRow:
         path=column.path,
         position=column.position,
         family=classification.family,
-        family_label=FAMILY_LABELS[classification.family],
+        family_label=gettext(FAMILY_LABELS[classification.family]),
         type_key=f"{classification.family}/{classification.type}",
         type_label=type_label(classification.family, classification.type),
         overview=overview_sentence(summary.overview),
         missing=_missing(summary.findings.missing),
         errors=_cell(summary.findings.errors),
         issues=_cell(summary.findings.issues),
-        details=summary.details,
+        details=printed_details(summary.details),
         variants=summary.finding_details.variants,
         flags=list(summary.flags),
         uniqueness=uniqueness.short if uniqueness else None,
@@ -549,22 +573,31 @@ class FindingDetailView(ResultModel):
 
 
 def _omitted(count: int, one: str, many: str) -> list[str]:
-    """The line that counts what a bounded list leaves out; none when it left nothing."""
-    return [f"+{count:,} more {one if count == 1 else many}"] if count else []
+    """The line that counts what a bounded list leaves out; none when it left nothing.
+    ``one`` and ``many`` are the two forms of the whole line (``+{count} more pattern``)."""
+    return [ngettext(one, many, count).format(count=num(count))] if count else []
+
+
+def _either(items: list[str]) -> str:
+    """``a``, ``a or b``, ``a or b or c``: the formats that fit the same values."""
+    text = items[0] if items else ""
+    for item in items[1:]:
+        text = gettext("{first} or {second}").format(first=text, second=item)
+    return text
 
 
 def _dates_view(detail: DateDetail) -> FindingDetailView:
     candidates = [
-        DetailRow(label=DATES_JOINER.join(item.formats), figure=item.count)
+        DetailRow(label=_either(item.formats), figure=item.count)
         for item in detail.candidates
     ]
-    sections = [DetailSection(title=DATES_CANDIDATES, rows=candidates)]
+    sections = [DetailSection(title=gettext(DATES_CANDIDATES), rows=candidates)]
     if detail.readings:
         sections.append(
             DetailSection(
-                title=DATES_READINGS,
+                title=gettext(DATES_READINGS),
                 rows=[
-                    DetailRow(label=DATES_ORDERS[item.order], figure=item.count)
+                    DetailRow(label=gettext(DATES_ORDERS[item.order]), figure=item.count)
                     for item in detail.readings
                 ],
             )
@@ -572,22 +605,27 @@ def _dates_view(detail: DateDetail) -> FindingDetailView:
     if detail.formats:
         sections.append(
             DetailSection(
-                title=DATES_FORMATS,
+                title=gettext(DATES_FORMATS),
                 rows=[
                     DetailRow(label=item.format, figure=item.count) for item in detail.formats
                 ],
             )
         )
-    notes = [DATES_UNRESOLVED]
+    notes = [gettext(DATES_UNRESOLVED)]
     return FindingDetailView(
-        title=DATES_TITLE,
+        title=gettext(DATES_TITLE),
         preview=list(detail.candidates[0].formats) if detail.candidates else [],
         preview_figure=candidates[0].figure if candidates else None,
         preview_more=max(0, len(candidates) - 1) + detail.more_candidates,
         notes=notes,
         sections=sections,
-        footer=_omitted(detail.more_candidates, "pair of formats", "pairs of formats")
-        + _omitted(detail.more_formats, "format", "formats"),
+        footer=_omitted(
+            detail.more_candidates,
+            *NP_("+{count} more pair of formats", "+{count} more pairs of formats"),
+        )
+        + _omitted(
+            detail.more_formats, *NP_("+{count} more format", "+{count} more formats")
+        ),
     )
 
 
@@ -604,28 +642,32 @@ def _patterns_view(detail: PatternDetail) -> FindingDetailView:
         for item in detail.patterns
     ]
     notes = [
-        PATTERNS_NO_EXAMPLES
-        if detail.examples_from == "none"
-        else PATTERNS_SAMPLE_EXAMPLES
+        gettext(
+            PATTERNS_NO_EXAMPLES
+            if detail.examples_from == "none"
+            else PATTERNS_SAMPLE_EXAMPLES
+        )
     ]
     if not detail.population_complete:
-        notes.append(PATTERNS_SAMPLE_POPULATION)
+        notes.append(gettext(PATTERNS_SAMPLE_POPULATION))
     dominant = detail.dominant
     sections = [
         DetailSection(
-            title=PATTERNS_DOMINANT,
+            title=gettext(PATTERNS_DOMINANT),
             rows=[DetailRow(label=dominant.render, figure=dominant.distinct)],
         ),
-        DetailSection(title=PATTERNS_MINORITY, rows=rows),
+        DetailSection(title=gettext(PATTERNS_MINORITY), rows=rows),
     ]
     return FindingDetailView(
-        title=PATTERNS_TITLE,
+        title=gettext(PATTERNS_TITLE),
         preview=[item.render for item in detail.patterns[:2]],
         preview_figure=None,
         preview_more=max(0, len(detail.patterns) - 2) + detail.more_patterns,
         notes=notes,
         sections=sections,
-        footer=_omitted(detail.more_patterns, "pattern", "patterns"),
+        footer=_omitted(
+            detail.more_patterns, *NP_("+{count} more pattern", "+{count} more patterns")
+        ),
     )
 
 
@@ -636,10 +678,16 @@ def _whitespace_view(detail: WhitespaceDetail, rule: str) -> FindingDetailView:
     sections = [
         DetailSection(
             title=(
-                f"{WHITESPACE_KIND_TITLES[kind]}: {counted[kind].occurrences:,} "
-                f"{WHITESPACE_CELLS[0] if counted[kind].occurrences == 1 else WHITESPACE_CELLS[1]}"
+                ngettext(
+                    "{title}: {count} cell",
+                    "{title}: {count} cells",
+                    counted[kind].occurrences,
+                ).format(
+                    title=gettext(WHITESPACE_KIND_TITLES[kind]),
+                    count=num(counted[kind].occurrences),
+                )
                 if kind in counted
-                else WHITESPACE_KIND_TITLES[kind]
+                else gettext(WHITESPACE_KIND_TITLES[kind])
             ),
             rows=[
                 DetailRow(
@@ -655,58 +703,67 @@ def _whitespace_view(detail: WhitespaceDetail, rule: str) -> FindingDetailView:
         if kind in counted or any(item.kind == kind for item in examples)
     ]
     if detail.state == "masked":
-        example_note = EXAMPLES_MASKED
+        example_note = gettext(EXAMPLES_MASKED)
     elif detail.state == "hidden":
-        example_note = EXAMPLES_HIDDEN
+        example_note = gettext(EXAMPLES_HIDDEN)
     elif not examples:
-        example_note = WHITESPACE_NO_EXAMPLES
+        example_note = gettext(WHITESPACE_NO_EXAMPLES)
     elif all(item.complete for item in counted.values()):
-        example_note = CASES_COMPLETE
+        example_note = gettext(CASES_COMPLETE)
     else:
-        example_note = CASES_SAMPLE
+        example_note = gettext(CASES_SAMPLE)
     shown = examples[:2]
     return FindingDetailView(
-        title=WHITESPACE_TITLES[rule],
+        title=gettext(WHITESPACE_TITLES[rule]),
         preview=[visible_whitespace(item.value) for item in shown],
         preview_figure=None,
         preview_more=max(0, len(examples) - len(shown)),
-        notes=[example_note, WHITESPACE_NOTE] if examples else [example_note],
+        notes=[example_note, gettext(WHITESPACE_NOTE)] if examples else [example_note],
         sections=sections,
         preview_spoken=[spoken_whitespace(item.kind, item.value) for item in shown],
     )
 
 
 def _types_view(detail: TypeDetail) -> FindingDetailView:
-    def word(kind: str) -> str:
-        return TYPES_WORDS.get(kind, kind)
+    def name(kind: str) -> str:
+        return word(TYPES_WORDS, kind)
 
     def share(count: int) -> str:
         return percent_text(100 * count / detail.total)
 
     rows = [
-        DetailRow(label=word(item.type), figure=item.count, note=share(item.count))
+        DetailRow(label=name(item.type), figure=item.count, note=share(item.count))
         for item in detail.types
     ]
     closest = detail.closest
     one, many = TYPES_OUTSIDE
     return FindingDetailView(
-        title=TYPES_TITLE,
-        preview=[f"{word(item.type)} {share(item.count)}" for item in detail.types[:2]],
+        title=gettext(TYPES_TITLE),
+        preview=[f"{name(item.type)} {share(item.count)}" for item in detail.types[:2]],
         preview_figure=None,
         preview_more=max(0, len(detail.types) - 2),
-        notes=[f"{detail.outside:,} {one if detail.outside == 1 else many}.", TYPES_NOTE],
+        notes=[
+            ngettext(one, many, detail.outside).format(count=num(detail.outside)),
+            gettext(TYPES_NOTE),
+        ],
         sections=[
-            DetailSection(title=TYPES_COMPOSITION, rows=rows),
+            DetailSection(title=gettext(TYPES_COMPOSITION), rows=rows),
             DetailSection(
-                title=TYPES_CLOSEST,
-                rows=[DetailRow(label=word(closest.type), figure=closest.count, note=share(closest.count))],
+                title=gettext(TYPES_CLOSEST),
+                rows=[
+                    DetailRow(
+                        label=name(closest.type),
+                        figure=closest.count,
+                        note=share(closest.count),
+                    )
+                ],
             ),
         ],
     )
 
 
 def _characters(length: int) -> str:
-    return f"{length:,} {LENGTHS_UNIT[0] if length == 1 else LENGTHS_UNIT[1]}"
+    return plural(length, *LENGTHS_UNIT)
 
 
 def _lengths_view(detail: LengthDetail) -> FindingDetailView:
@@ -720,30 +777,32 @@ def _lengths_view(detail: LengthDetail) -> FindingDetailView:
         for item in detail.lengths
     ]
     if detail.state == "masked":
-        example_note = EXAMPLES_MASKED
+        example_note = gettext(EXAMPLES_MASKED)
     elif detail.state == "hidden":
-        example_note = EXAMPLES_HIDDEN
+        example_note = gettext(EXAMPLES_HIDDEN)
     elif detail.examples_from == "none":
-        example_note = LENGTHS_NO_EXAMPLES
+        example_note = gettext(LENGTHS_NO_EXAMPLES)
     elif all(item.complete for item in detail.lengths if item.examples):
-        example_note = CASES_COMPLETE
+        example_note = gettext(CASES_COMPLETE)
     else:
-        example_note = CASES_SAMPLE
+        example_note = gettext(CASES_SAMPLE)
     dominant = detail.dominant
     return FindingDetailView(
-        title=LENGTHS_TITLE,
+        title=gettext(LENGTHS_TITLE),
         preview=[_characters(item.length) for item in detail.lengths[:2]],
         preview_figure=None,
         preview_more=max(0, len(detail.lengths) - 2) + detail.more_lengths,
-        notes=[example_note, LENGTHS_ANALYTICAL],
+        notes=[example_note, gettext(LENGTHS_ANALYTICAL)],
         sections=[
             DetailSection(
-                title=LENGTHS_DOMINANT,
+                title=gettext(LENGTHS_DOMINANT),
                 rows=[DetailRow(label=_characters(dominant.length), figure=dominant.count)],
             ),
-            DetailSection(title=LENGTHS_MINORITY, rows=rows),
+            DetailSection(title=gettext(LENGTHS_MINORITY), rows=rows),
         ],
-        footer=_omitted(detail.more_lengths, "length", "lengths"),
+        footer=_omitted(
+            detail.more_lengths, *NP_("+{count} more length", "+{count} more lengths")
+        ),
     )
 
 

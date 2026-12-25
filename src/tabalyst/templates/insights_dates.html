@@ -4,25 +4,25 @@
 {% macro date_sections(d, library, over_time_number='02', numbers_number='03', grouped_number='04', delta_number='05') -%}
 <div data-ins-scope data-colored="{{ colored }}">
 {% if d.has_periods %}
-<section class="panel" id="over-time" aria-labelledby="over-time-h"><div class="phead"><div><p class="eyebrow">{{ over_time_number }} / Over time</p><h2 id="over-time-h">Records per {{ d.granularity }}</h2><p>How many dates of the column fall in each period. Counts are exact.</p></div></div><div class="pbody">
+<section class="panel" id="over-time" aria-labelledby="over-time-h"><div class="phead"><div><p class="eyebrow">{{ over_time_number }} / {{ _('Over time') }}</p><h2 id="over-time-h">{{ _('Records per %(period)s', period=granularity_words[d.granularity]) }}</h2><p>{{ _('How many dates of the column fall in each period. Counts are exact.') }}</p></div></div><div class="pbody">
   <dl class="metrics">
     {% for label, value in d.facts %}<div class="metric"><dt>{{ label }}</dt><dd><span class="v">{{ value }}</span></dd></div>{% endfor %}
   </dl>
-  <p class="chart-lib">The chart loads {{ library.name }} {{ library.version }} from a CDN; no data of the report leaves this page. The tables hold every figure and read without it.</p>
+  <p class="chart-lib">{{ _('The chart loads %(name)s %(version)s from a CDN; no data of the report leaves this page. The tables hold every figure and read without it.', name=library.name, version=library.version) }}</p>
   <script type="application/json" data-ins-data>{{ d.data | tojson }}</script>
   <figure class="chart-fig">
-    <div class="chart" data-chart="time" style="height:380px" role="img" aria-label="Records per {{ d.granularity }} of {{ d.data.name }}. The table below holds the same figures."></div>
-    <p class="chart-msg" data-msg role="status">This chart needs JavaScript and a network connection to load {{ library.name }}. The table below holds the same figures.</p>
+    <div class="chart" data-chart="time" style="height:380px" role="img" aria-label="{{ _('Records per %(period)s of %(name)s. The table below holds the same figures.', period=granularity_words[d.granularity], name=d.data.name) }}"></div>
+    <p class="chart-msg" data-msg role="status">{{ _('This chart needs JavaScript and a network connection to load %(name)s. The table below holds the same figures.', name=library.name) }}</p>
   </figure>
-  {% if d.others %}<p class="muted sub">Click a name in the legend to compare with the other date columns of the dataset: {% for name in d.others %}<code>{{ name }}</code>{% if not loop.last %}, {% endif %}{% endfor %}.</p>{% endif %}
-  <details class="ins-more"><summary>Records per {{ d.granularity }}<span class="n">({{ d.periods | length }}{% if d.more %} of {{ d.periods | length + d.more }}{% endif %} periods)</span></summary>
-  <div class="tscroll" tabindex="0" role="region" aria-label="Records per {{ d.granularity }} of {{ d.data.name }}" style="max-height:360px"><table class="dtable"><thead><tr><th scope="col"><div class="hc"><span class="ht">Period</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Records</span></div></th></tr></thead><tbody>
+  {% if d.others %}<p class="muted sub">{{ _('Click a name in the legend to compare with the other date columns of the dataset:') }} {% for name in d.others %}<code>{{ name }}</code>{% if not loop.last %}, {% endif %}{% endfor %}.</p>{% endif %}
+  <details class="ins-more"><summary>{{ _('Records per %(period)s', period=granularity_words[d.granularity]) }}<span class="n">{% if d.more %}{{ _('(%(shown)s of %(total)s periods)', shown=(d.periods | length), total=(d.periods | length + d.more)) }}{% else %}{{ _('(%(shown)s periods)', shown=(d.periods | length)) }}{% endif %}</span></summary>
+  <div class="tscroll" tabindex="0" role="region" aria-label="{{ _('Records per %(period)s of %(name)s', period=granularity_words[d.granularity], name=d.data.name) }}" style="max-height:360px"><table class="dtable"><thead><tr><th scope="col"><div class="hc"><span class="ht">{{ _('Period') }}</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">{{ _('Records') }}</span></div></th></tr></thead><tbody>
   {% for period, count in d.periods %}<tr><th scope="row">{{ period }}</th><td class="num">{{ count }}</td></tr>{% endfor %}
   </tbody></table></div>
-  {% if d.more %}<p class="muted sub">{{ d.more | count }} more periods are in the report JSON.</p>{% endif %}
+  {% if d.more %}<p class="muted sub">{{ _('%(more)s more periods are in the report JSON.', more=(d.more | count)) }}</p>{% endif %}
   </details>
   {% for name, rows in d.together %}
-  <h3 class="subh">With <code>{{ name }}</code></h3>
+  <h3 class="subh">{{ _('With <code>%(name)s</code>', name=name) }}</h3>
   <dl class="column-list">{% for label, value in rows %}<div class="column-line"><span>{{ label }}</span><b>{{ value }}</b></div>{% endfor %}</dl>
   {% endfor %}
 </div></section>
@@ -30,35 +30,35 @@
 <script type="application/json" data-ins-data>{{ d.data | tojson }}</script>
 {% endif %}
 {% if d.timelines %}{{ by_date(d.timelines, d.data.name, numbers_number, 'date', library) }}{% endif %}
-{% if d.grouped_times %}{{ by_grouped_time(d.grouped_times, d.data.name, grouped_number, 'date', library, 'grouped-time', 'Over time by category') }}{% endif %}
+{% if d.grouped_times %}{{ by_grouped_time(d.grouped_times, d.data.name, grouped_number, 'date', library, 'grouped-time', _('Over time by category')) }}{% endif %}
 {% if d.deltas %}
-<section class="panel" id="date-deltas" aria-labelledby="date-deltas-h"><div class="phead"><div><p class="eyebrow">{{ delta_number }} / Elapsed durations</p><h2 id="date-deltas-h">Elapsed durations with {{ d.data.name }}</h2><p>Distribution of <code>second − first</code> over every comparable record.</p></div></div><div class="pbody">
+<section class="panel" id="date-deltas" aria-labelledby="date-deltas-h"><div class="phead"><div><p class="eyebrow">{{ delta_number }} / {{ _('Elapsed durations') }}</p><h2 id="date-deltas-h">{{ _('Elapsed durations with %(name)s', name=d.data.name) }}</h2><p>{{ _('Distribution of <code>second − first</code> over every comparable record.') }}</p></div></div><div class="pbody">
   <div class="toolbar chart-tools" data-delta-tools hidden>
-    <label>Pair <select data-delta-dim>{% for delta in d.deltas %}<option value="{{ loop.index0 }}">{{ delta.first }} → {{ delta.second }} ({{ delta.unit }})</option>{% endfor %}</select></label>
-    <button type="button" class="btn" data-delta-ylog aria-pressed="false">Log counts</button>
-    <span class="cat-stat-line" data-delta-stat>{% if d.deltas[0].estimated %}Exact counts · quantiles estimated{% else %}Exact distribution{% endif %}</span>
+    <label>{{ _('Pair') }} <select data-delta-dim>{% for delta in d.deltas %}<option value="{{ loop.index0 }}">{{ delta.first }} → {{ delta.second }} ({{ delta.unit }})</option>{% endfor %}</select></label>
+    <button type="button" class="btn" data-delta-ylog aria-pressed="false">{{ _('Log counts') }}</button>
+    <span class="cat-stat-line" data-delta-stat>{% if d.deltas[0].estimated %}{{ _('Exact counts · quantiles estimated') }}{% else %}{{ _('Exact distribution') }}{% endif %}</span>
   </div>
   <dl class="metrics" data-delta-metrics>
     {% for label, value, sub in d.deltas[0].facts %}<div class="metric"><dt>{{ label }}</dt><dd><span class="v">{{ value }}</span>{% if sub %}<span class="s">{{ sub }}</span>{% endif %}</dd></div>{% endfor %}
   </dl>
   <figure class="chart-fig" data-delta-fig {% if d.deltas[0].compared == 0 %}hidden{% endif %}>
-    <div class="chart" data-chart="date-delta" style="height:380px" role="img" aria-label="Elapsed durations distribution for {{ d.data.name }}. The tables below hold the same figures."></div>
-    <p class="chart-msg" data-msg role="status">This chart needs JavaScript and a network connection to load {{ library.name }}. The tables below hold the same figures.</p>
+    <div class="chart" data-chart="date-delta" style="height:380px" role="img" aria-label="{{ _('Elapsed durations distribution for %(name)s. The tables below hold the same figures.', name=d.data.name) }}"></div>
+    <p class="chart-msg" data-msg role="status">{{ _('This chart needs JavaScript and a network connection to load %(name)s. The tables below hold the same figures.', name=library.name) }}</p>
   </figure>
-  <p class="muted sub" data-delta-empty {% if d.deltas[0].compared > 0 %}hidden{% endif %}>No comparable records were found for this pair.</p>
+  <p class="muted sub" data-delta-empty {% if d.deltas[0].compared > 0 %}hidden{% endif %}>{{ _('No comparable records were found for this pair.') }}</p>
   {% for delta in d.deltas %}
   <details class="ins-more ins-cat-table">
-    <summary><code>{{ delta.first }}</code> → <code>{{ delta.second }}</code><span class="n">({{ delta.compared | count }} of {{ delta.records | count }} compared, {{ delta.unit }}{% if delta.estimated %}, quantiles estimated{% endif %})</span><span class="ins-more-desc">{% for label, value in delta.left_out %}{{ label }}: {{ value }}. {% endfor %}{% for note in delta.notes %}{{ note }} {% endfor %}</span></summary>
+    <summary><code>{{ delta.first }}</code> → <code>{{ delta.second }}</code><span class="n">{% if delta.estimated %}{{ _('(%(compared)s of %(records)s compared, %(unit)s, quantiles estimated)', compared=(delta.compared | count), records=(delta.records | count), unit=delta.unit) }}{% else %}{{ _('(%(compared)s of %(records)s compared, %(unit)s)', compared=(delta.compared | count), records=(delta.records | count), unit=delta.unit) }}{% endif %}</span><span class="ins-more-desc">{% for label, value in delta.left_out %}{{ label }}: {{ value }}. {% endfor %}{% for note in delta.notes %}{{ note }} {% endfor %}</span></summary>
     <dl class="metrics">
       {% for label, value, sub in delta.facts %}<div class="metric"><dt>{{ label }}</dt><dd><span class="v">{{ value }}</span>{% if sub %}<span class="s">{{ sub }}</span>{% endif %}</dd></div>{% endfor %}
     </dl>
-    {% if delta.quantiles %}<p class="ins-facts">{% for label, value in delta.quantiles %}<span class="chip">{{ label }} <b>{{ value }}</b></span>{% endfor %}{% if delta.estimated %} <span class="muted sub">estimated from the grid</span>{% endif %}</p>{% endif %}
+    {% if delta.quantiles %}<p class="ins-facts">{% for label, value in delta.quantiles %}<span class="chip">{{ label }} <b>{{ value }}</b></span>{% endfor %}{% if delta.estimated %} <span class="muted sub">{{ _('estimated from the grid') }}</span>{% endif %}</p>{% endif %}
     {% if delta.rows %}
-    <div class="tscroll" tabindex="0" role="region" aria-label="Elapsed durations {{ delta.first }} to {{ delta.second }}" style="max-height:360px"><table class="dtable"><thead><tr><th scope="col" class="r"><div class="hc"><span class="ht">#</span></div></th>{% if delta.dense %}<th scope="col" class="r"><div class="hc"><span class="ht">Value ({{ delta.unit }})</span></div></th>{% else %}<th scope="col" class="r"><div class="hc"><span class="ht">From ({{ delta.unit }})</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">To (excluded)</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Width</span></div></th>{% endif %}<th scope="col" class="r"><div class="hc"><span class="ht">Count</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Share</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">Cumulative</span></div></th></tr></thead><tbody>
+    <div class="tscroll" tabindex="0" role="region" aria-label="{{ _('Elapsed durations %(first)s to %(second)s', first=delta.first, second=delta.second) }}" style="max-height:360px"><table class="dtable"><thead><tr><th scope="col" class="r"><div class="hc"><span class="ht">#</span></div></th>{% if delta.dense %}<th scope="col" class="r"><div class="hc"><span class="ht">{{ _('Value (%(unit)s)', unit=delta.unit) }}</span></div></th>{% else %}<th scope="col" class="r"><div class="hc"><span class="ht">{{ _('From (%(unit)s)', unit=delta.unit) }}</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">{{ _('To (excluded)') }}</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">{{ _('Width') }}</span></div></th>{% endif %}<th scope="col" class="r"><div class="hc"><span class="ht">{{ _('Count') }}</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">{{ _('Share') }}</span></div></th><th scope="col" class="r"><div class="hc"><span class="ht">{{ _('Cumulative') }}</span></div></th></tr></thead><tbody>
     {% for r in delta.rows %}<tr><td class="num">{{ r.index }}</td>{% if delta.dense %}<td class="num">{{ r.low }}</td>{% else %}<td class="num">{{ r.low }}</td><td class="num">{{ r.high }}</td><td class="num">{{ r.width }}</td>{% endif %}<td class="num">{{ r.count }}</td><td class="num">{{ r.share }}</td><td class="num">{{ r.cumulative }}</td></tr>{% endfor %}
     </tbody></table></div>
     {% else %}
-    <p class="muted sub">No comparable records were found for this pair.</p>
+    <p class="muted sub">{{ _('No comparable records were found for this pair.') }}</p>
     {% endif %}
   </details>
   {% endfor %}

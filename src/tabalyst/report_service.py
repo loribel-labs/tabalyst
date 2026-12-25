@@ -43,6 +43,7 @@ from tabalyst.service import (
     _scan_document_resolved,
     _scan_resolved,
     check_details,
+    page_language,
     plan_report_chain,
     write_scanned_report,
 )
@@ -390,6 +391,7 @@ def generate_reports(
     confirmed: bool = False,
     confirm: Callable[[Confirmation], bool] | None = None,
     dedup_report: str | Path | None = None,
+    language: str | None = None,
 ) -> BatchReportResult:
     """Plan and execute one or more reports without depending on the CLI.
 
@@ -420,6 +422,9 @@ def generate_reports(
     behind ``identifier_uniqueness`` (it replaces the ``report.dedup_report`` setting). A source
     that is not a CSV, or a path that does not exist, is an error, not a silence. Without it a
     ``<stem>.dedup.json`` beside the source is tried.
+
+    ``language`` is the language of the pages, ``en`` or ``fr`` (it replaces the
+    ``report.language`` setting); the JSON is the same in every language.
     """
     return run_report_batch(
         input_specs,
@@ -440,6 +445,7 @@ def generate_reports(
         confirmed=confirmed,
         confirm=confirm,
         dedup_report=dedup_report,
+        language=language,
     )
 
 
@@ -463,6 +469,7 @@ def run_report_batch(
     confirmed: bool = False,
     confirm: Callable[[Confirmation], bool] | None = None,
     dedup_report: str | Path | None = None,
+    language: str | None = None,
 ) -> BatchReportResult:
     """The batch of ``generate_reports`` and ``generate_insights``, which write the
     same profile with the pages of ``layout``. Insights forces the second pass and
@@ -523,6 +530,7 @@ def run_report_batch(
         plan = replace(plan, warnings=(*plan.warnings, *notices))
     top_level, scan_layer = load_config_layers(config_paths)
     settings = settings_from_layer(top_level)
+    pages_language = page_language(language, settings)
     deep_section = settings.deep
     check_details(details, deep_section)
     if layout == "insights" and deep_section.mode == "off":
@@ -599,6 +607,7 @@ def run_report_batch(
                 on_progress=item.forward,
                 layout=layout,
                 charts=settings.insights.charts,
+                language=pages_language,
             )
         except TabalystError as exc:
             fail(item.index, item.job, exc)
