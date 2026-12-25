@@ -119,6 +119,12 @@ def relative_date_base(expression: str) -> str | None:
     return None if base in PERIOD_BASES or base.startswith(REGIME_PREFIX) else base
 
 
+def relative_date_from_reference(expression: str) -> bool:
+    """Whether an expression is a well formed day measured from the reference date alone."""
+    match = RELATIVE_DATE.fullmatch(expression)
+    return match is not None and match.group("base") == "as_of"
+
+
 def relative_date_regime(expression: str) -> str | None:
     """The dated regime a relative date is measured from, None for any other base.
 

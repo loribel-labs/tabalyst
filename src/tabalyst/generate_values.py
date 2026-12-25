@@ -15,6 +15,7 @@ from decimal import Decimal, InvalidOperation
 from typing import Any
 
 from tabalyst.errors import ConfigurationError
+from tabalyst.generate_anomalies import PeriodContext, resolve_relative_date
 from tabalyst.generate_definition import MONTHS
 from tabalyst.generate_draws import truncated_lognormal, truncated_normal
 from tabalyst.generate_insurance import InsuranceProvider
@@ -166,8 +167,20 @@ def _weekend(picked: date, shares: dict, draw: float, lower: date, upper: date) 
     return _weekday(picked, lower, upper)
 
 
+def _resolved_when(when: dict, as_of_date: str) -> dict:
+    """A `when` whose days measured from the reference date are written as ISO days."""
+    context = PeriodContext(as_of=as_of_date)
+    return {column: {bound: resolve_relative_date(value, {}, context) if isinstance(value, str) else value
+                     for bound, value in condition.items()}
+            if isinstance(condition, dict) else condition
+            for column, condition in when.items()}
+
+
 def _matches(when: dict, row: dict[str, str]) -> bool:
-    """Whether a row meets every condition of a `by_condition` rule; an empty value meets none."""
+    """Whether a row meets every condition of a `by_condition` rule; an empty value meets none.
+
+    A range of days, resolved by `_resolved_when`, compares the day of the value as ISO text.
+    """
     for column, condition in when.items():
         value = row[column]
         if not value:
@@ -177,6 +190,10 @@ def _matches(when: dict, row: dict[str, str]) -> bool:
                 return False
         elif isinstance(condition, list):
             if value not in condition:
+                return False
+        elif any(isinstance(bound, str) for bound in condition.values()):
+            day = value[:10]
+            if day < condition.get("min", day) or day > condition.get("max", day):
                 return False
         else:
             try:
@@ -375,7 +392,7 @@ def generate_rows(dataset: str, columns: list[dict], count: int, seed: int,
     # Ordered rules merged once with their generator; the first match wins over `by_case`.
     condition_generators = {
         column["name"]: [
-            (rule["when"], column["generate"] | {key: value for key, value in rule.items() if key != "when"})
+            (_resolved_when(rule["when"], as_of_date), column["generate"] | {key: value for key, value in rule.items() if key != "when"})
             for rule in column["generate"]["by_condition"]
         ]
         for column in columns if "by_condition" in column["generate"]

@@ -67,7 +67,8 @@ valid period. It says when the business happened. It works with `ecommerce`,
 
 The period constrains the **main date** of each row, the event that makes the
 row belong to the period. Every other date follows from it and may leave the
-period, as a delivery in January for an order placed on 30 December does.
+period, as a delivery in January for an order placed on 30 December does when
+the data is observed later, with `--as-of-date`.
 
 | Example | Main date, always inside the period | Dates free to leave it |
 | --- | --- | --- |
@@ -115,9 +116,9 @@ tabalyst generate --example ecommerce --year 2024 --as-of-date 2024-06-30 -o ord
 The shape of the data survives a short period: the monthly seasonality of
 `ecommerce` amounts, its yearly growth, and the weekdays on which `crm` records
 activity. Details that are tied to the observation day keep their distance from
-it, so orders in transit are still dated the last days before the reference
-date. On a very short period they gather on the days there are: over one day,
-every order in transit is dated that day.
+it: the orders in transit are those of the last five days, the reference date
+included. A shorter period holds no delivered order, since a delivery takes
+five days: over one day, every order is in transit or cancelled.
 
 ### Insurance: a cohort, not a portfolio
 
@@ -181,7 +182,7 @@ period:
   anchor: order_date
   native:
     start: '2022-01-01'
-    end: '2026-09-24'
+    end: '2026-09-30'
 ```
 
 `native` must match the `min` and `max` of the anchor column in its schema.

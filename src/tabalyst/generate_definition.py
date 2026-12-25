@@ -25,13 +25,16 @@ from tabalyst.generate_anomalies import (
     OPERATION_KINDS,
     ROW_KINDS,
     SCENARIO_KINDS,
+    PeriodContext,
     condition_relative_date,
     is_relative_date,
     operation_option_error,
     relative_date_base,
     relative_date_error,
+    relative_date_from_reference,
     relative_date_needs_period,
     relative_date_regime,
+    resolve_relative_date,
 )
 from tabalyst.generate_rules import RuleCatalogue
 from tabalyst.generate_scenarios import (
@@ -267,14 +270,25 @@ def _weekend(source: Path, generator: dict, kind: str) -> None:
 
 
 def _condition_value(value: object) -> bool:
-    """A condition is a value, a list of values, or a numeric range with `min` or `max`."""
+    """A condition is a value, a list of values, or a range with `min` or `max`.
+
+    The bounds of a range are numbers, or days measured from the reference date
+    (`@as_of`, `@as_of-4d`) when the column read is a date.
+    """
     if isinstance(value, str):
         return bool(value)
     if isinstance(value, list):
         return bool(value) and all(isinstance(item, str) and item for item in value)
     if isinstance(value, dict):
-        return (bool(value) and set(value) <= {"min", "max"}
-                and all(_bounded_number(bound) for bound in value.values())
+        if not value or not set(value) <= {"min", "max"}:
+            return False
+        if all(isinstance(bound, str) for bound in value.values()):
+            days = {key: resolve_relative_date(bound, {}, PeriodContext(as_of="2000-01-01"))
+                    for key, bound in value.items() if relative_date_from_reference(bound)}
+            # ISO days compare as text; the order of the bounds is the same on any reference date.
+            return (len(days) == len(value) and all(days.values())
+                    and (days.get("min") or "") <= (days.get("max") or "9999-12-31"))
+        return (all(_bounded_number(bound) for bound in value.values())
                 and value.get("min", -MAX_NUMBER) <= value.get("max", MAX_NUMBER))
     return False
 
@@ -296,7 +310,8 @@ def _by_condition(source: Path, item: dict, dependencies: list, where: str) -> N
         if (not isinstance(when, dict) or not when or len(when) > 8
                 or any(not _condition_value(value) for value in when.values())):
             _fail(source, rule, f"{kind}.by_condition[{number}].when requires 1 to 8 columns, "
-                  "each with a value, a list of values or a min/max range")
+                  "each with a value, a list of values or a min/max range of numbers or "
+                  "of days written @as_of, @as_of+<n>d or @as_of-<n>d")
         if not set(when) <= set(dependencies):
             _fail(source, when, f"{kind}.by_condition[{number}].when columns must be declared in depends_on")
         override = {key: value for key, value in rule.items() if key != "when"}
@@ -811,6 +826,15 @@ def _columns(source: Path, value: Any, where: str) -> None:
             parent = by_name[generator["after"]]
             if parent["type"] != item["type"] or "format" in parent["generate"]:
                 _fail(source, generator, f"{generator['kind']}.after must name an ISO column of the same type")
+        for rule in generator.get("by_condition", ()):
+            for name, condition in rule["when"].items():
+                if not isinstance(condition, dict) or not any(
+                        isinstance(bound, str) for bound in condition.values()):
+                    continue
+                parent = by_name[name]
+                if parent["type"] not in {"date", "datetime"} or "format" in parent["generate"]:
+                    _fail(source, rule, f"{generator['kind']}.by_condition days must read an ISO "
+                          "date or datetime column")
         if generator["kind"] == "decimal" and "by_month" in generator:
             parent = by_name[generator["by_month"]["from"]]
             if parent["type"] not in {"date", "datetime"} or "format" in parent["generate"]:

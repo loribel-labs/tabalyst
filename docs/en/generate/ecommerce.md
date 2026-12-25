@@ -45,9 +45,11 @@ Rules tie the columns together. The clean file holds no exception to them:
   `Books & Media`). `order_status` is `Delivered`, `Shipped`, `Returned` or
   `Cancelled`: `Apparel` has a higher return rate (14%) and `Books & Media` a
   lower one (2%).
-- **Dates**: `order_date` runs from 2022 to `2026-09-24` with 25% annual growth,
-  except `Shipped` orders which are placed between `2026-09-25` and
-  `2026-09-29` (in transit at the reference date `2026-09-30`). `ship_date` is
+- **Dates**: `order_date` runs from 2022 to the end of September 2026 with 25%
+  annual growth. The orders of the last five days before the reference date
+  `2026-09-30`, that day included, are still in transit: they are `Shipped`, or
+  `Cancelled` (4%). No older order is `Shipped`, so this status is rare in the
+  default file: about 0.4% of the orders. `ship_date` is
   one day after `order_date` and empty when `Cancelled`. `delivery_date` is four
   days after `ship_date` and empty when `Cancelled` or `Shipped`.
 - **Order amount**: `order_amount` is drawn from 15 to 1,200 (log-normal draw,
@@ -68,9 +70,11 @@ tabalyst generate --example ecommerce --start-date 2025-01-01 --end-date 2025-03
 ```
 
 `order_date` falls inside the period, both days included. `ship_date` and
-`delivery_date` follow it and can fall after the end of the period. The
+`delivery_date` follow it and can fall after the end of the period when a later
+`--as-of-date` observes the data once the orders have arrived. The
 reference date becomes the end of the period unless you give `--as-of-date`, so
-the orders placed in the last five days are still `Shipped`. Seasonality,
+the orders placed in the last five days are still `Shipped`, a larger share of
+the file when the period is short. Seasonality,
 growth and the `rule_breaks` defects hold on any period. See
 [Choose the period of the data](index.md#choose-the-period-of-the-data).
 

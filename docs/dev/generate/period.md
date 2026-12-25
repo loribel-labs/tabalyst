@@ -25,7 +25,8 @@ the contact is created, the contract starts. Each package declares it.
 
 **Dependent date.** Any other date of the row. It follows business logic from
 the main date and may fall outside the period. A delivery in January for an
-order placed on 30 December is correct, not a defect.
+order placed on 30 December is correct, not a defect, when the data is observed
+in January.
 
 **Reference date** (`as_of_date`). When the dataset is observed. It decides
 statuses, ages and derived values. It is not the period and it is not replaced
@@ -135,7 +136,7 @@ period:
   anchor: order_date
   native:
     start: '2022-01-01'
-    end: '2026-09-24'
+    end: '2026-09-30'
 ```
 
 `native` is the declared window of the anchor column: its `start` and `end`
@@ -172,8 +173,8 @@ the window, and the other three are indexed by month or weekday, not by year.
 
 ### 5.1 Why absolute dates in schemas are a problem
 
-The shipped schemas carry absolute bounds, and one of them hides a relative
-intent. In `ecommerce/schemas/orders.yaml`, `order_date` has a `by_case` on
+The shipped schemas carry absolute bounds, and one of them hid a relative
+intent until 0.8.7. In `ecommerce/schemas/orders.yaml`, `order_date` had a `by_case` on
 `order_status = Shipped` fixed to `2026-09-25` through `2026-09-29`. That is
 "the last five days before `as_of_date`" written as literal dates: an order
 still in transit has to be recent. Translating those bounds blindly would keep
@@ -184,6 +185,19 @@ Note where those two days are: `2026-09-25` is *after* the `max` of
 `as_of_date`, `2026-09-30`. The case is not written relative to the window of
 the anchor at all. It is written relative to the day the data is observed,
 which is what 5.2 translates.
+
+That case is gone since 0.8.7, because it put the rule the wrong way round:
+the status was drawn first, 5% of the orders were in transit whatever the
+length of the window, and all of them were dated in four days. September 2026
+held almost three times the orders of August. The date is now drawn first,
+from the window alone, and the status follows it: `order_status` has a
+`by_condition` on `order_date` between `@as_of-4d` and `@as_of`, where an
+order is `Shipped` or `Cancelled`. The window of the anchor runs to the
+reference date, `2026-09-30`. The share of `Shipped` orders therefore depends
+on the length of the window, and no order can be delivered after the day the
+data is observed, unless an explicit `--as-of-date` falls before the end of the
+period. The engine still accepts dated cases on an anchor, and 5.2 and 5.3
+still say what a period does to them.
 
 ### 5.2 The shift is the shift of the reference date
 
@@ -214,9 +228,9 @@ cheaper than a change nobody asked for.
 
 Holding the nested bounds of the anchor inside the period is what keeps the
 guarantee when the period is shorter than the window a case asks for. Over a
-period of one day, the five last days before the reference date collapse onto
-that day: the orders in transit are dated the only day there is, instead of
-falling five days before the period. Refusing the run would be the other
+period of one day, a case asking for the five last days before the reference
+date collapses onto that day: its rows are dated the only day there is, instead
+of falling five days before the period. Refusing the run would be the other
 option, and it is worse, since rule 4 declares a one-day period valid.
 
 ## 6. Population and catalog engines

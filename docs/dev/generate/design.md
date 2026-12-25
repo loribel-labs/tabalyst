@@ -219,7 +219,11 @@ Further options tie a value to its row (all declared in `depends_on`):
   rules (at most 64), each with a `when` of 1 to 8 columns and the same
   parameters as a `by_case` entry. A condition is a text (equal), a list of
   texts (one of them) or `{min, max}` (a number within, either bound
-  optional); an empty value meets none. The first rule whose conditions all
+  optional); an empty value meets none. On an ISO `date` or `datetime` column
+  the bounds are days measured from the reference date, both included:
+  `@as_of`, `@as_of+<n>d` or `@as_of-<n>d` (the notation of
+  [period.md](period.md) 8.1, with the base `as_of` only). E-commerce uses it
+  for the orders in transit. The first rule whose conditions all
   hold wins over `by_case`; without one, `by_case` then the declared generator
   apply. Each rule is validated as a column of its own, like a case.
 - **`after: <column>`** on `date` and `datetime` raises `min` to the value of

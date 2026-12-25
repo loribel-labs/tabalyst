@@ -102,7 +102,7 @@ def test_ecommerce_cross_column_rules_and_seasonality(tmp_path: Path) -> None:
     for row in rows:
         status = row["order_status"]
         order_dt = date.fromisoformat(row["order_date"])
-        assert order_dt <= date(2026, 9, 29)
+        assert order_dt <= date(2026, 9, 30)
         if row["channel"] == "Web":
             assert row["payment_method"] != "Apple Pay"
 
@@ -110,11 +110,12 @@ def test_ecommerce_cross_column_rules_and_seasonality(tmp_path: Path) -> None:
             assert not row["ship_date"]
             assert not row["delivery_date"]
         elif status == "Shipped":
-            assert date(2026, 9, 25) <= order_dt <= date(2026, 9, 29)
+            assert date(2026, 9, 26) <= order_dt <= date(2026, 9, 30)
             assert date.fromisoformat(row["ship_date"]) == order_dt + timedelta(days=1)
             assert not row["delivery_date"]
         else:
             assert status in {"Delivered", "Returned"}
+            assert order_dt <= date(2026, 9, 25)
             ship_dt = date.fromisoformat(row["ship_date"])
             deliv_dt = date.fromisoformat(row["delivery_date"])
             assert ship_dt == order_dt + timedelta(days=1)
@@ -143,6 +144,21 @@ def test_ecommerce_cross_column_rules_and_seasonality(tmp_path: Path) -> None:
         row["order_status"] == "Returned" for row in rows if row["category"] == "Books & Media"
     ) / sum(row["category"] == "Books & Media" for row in rows)
     assert apparel_ret > 3 * books_ret
+
+
+def test_ecommerce_orders_do_not_pile_up_at_the_end_of_the_period(tmp_path: Path) -> None:
+    """The last days hold as many orders as the days before, and only they are in transit."""
+    rows = _ecommerce_rows(tmp_path, 50000)
+    days = Counter(date.fromisoformat(row["order_date"]) for row in rows)
+    last_days = [days[date(2026, 9, 26) + timedelta(days=offset)] for offset in range(4)]
+    before = [days[date(2026, 8, 27) + timedelta(days=offset)] for offset in range(30)]
+    assert 0.7 < statistics.mean(last_days) / statistics.mean(before) < 1.3
+
+    months = Counter(row["order_date"][:7] for row in rows)
+    assert 0.8 < months["2026-09"] / months["2026-08"] < 1.2
+
+    shipped = sum(row["order_status"] == "Shipped" for row in rows)
+    assert 0.8 * sum(last_days) < shipped < sum(last_days)
 
 
 def test_ecommerce_dirty_realistic_and_rule_breaks(tmp_path: Path) -> None:

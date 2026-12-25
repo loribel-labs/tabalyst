@@ -8,19 +8,11 @@ columns:
 - name: order_date
   type: date
   period_role: anchor
-  depends_on:
-  - order_status
   generate:
     kind: date
     min: '2022-01-01'
-    max: '2026-09-24'
+    max: '2026-09-30'
     growth: 0.25
-    by_case:
-      from: order_status
-      cases:
-        Shipped:
-          min: '2026-09-25'
-          max: '2026-09-29'
 - name: ship_date
   type: date
   depends_on:
@@ -167,31 +159,37 @@ columns:
   type: string
   depends_on:
   - category
+  - order_date
   generate:
     kind: choice
     weights:
-      Delivered: 84
-      Shipped: 5
+      Delivered: 89
       Returned: 7
       Cancelled: 4
+    # A delivery takes five days: an order of the last five days is still on its way.
+    by_condition:
+    - when:
+        order_date:
+          min: '@as_of-4d'
+          max: '@as_of'
+      weights:
+        Shipped: 96
+        Cancelled: 4
     by_case:
       from: category
       cases:
         Apparel:
           weights:
-            Delivered: 77
-            Shipped: 5
+            Delivered: 82
             Returned: 14
             Cancelled: 4
         Electronics:
           weights:
-            Delivered: 82
-            Shipped: 5
+            Delivered: 87
             Returned: 7
             Cancelled: 6
         Books & Media:
           weights:
-            Delivered: 90
-            Shipped: 5
+            Delivered: 95
             Returned: 2
             Cancelled: 3

@@ -465,6 +465,62 @@ def test_by_condition_takes_the_first_matching_rule_before_by_case(tmp_path: Pat
         assert row["owner"] == expected
 
 
+RECENT = """
+id: visits
+defaults: {rows: 3000, seed: 5, as_of_date: '2024-03-31'}
+datasets:
+  - id: visits
+    rows: 3000
+    columns:
+      - {name: day, type: date, generate: {kind: date, min: '2024-03-01', max: '2024-04-10'}}
+      - {name: at, type: datetime, generate: {kind: datetime, min: '2024-03-01T00:00:00', max: '2024-04-10T23:59:59'}}
+      - name: day_state
+        type: string
+        depends_on: [day]
+        generate:
+          kind: choice
+          weights: {other: 1}
+          by_condition: [{when: {day: {min: '@as_of-4d', max: '@as_of'}}, weights: {recent: 1}}]
+      - name: at_state
+        type: string
+        depends_on: [at]
+        generate:
+          kind: choice
+          weights: {other: 1}
+          by_condition: [{when: {at: {min: '@as_of-4d', max: '@as_of'}}, weights: {recent: 1}}]
+"""
+
+
+@pytest.mark.parametrize(("as_of", "first", "last"), [
+    (None, "2024-03-27", "2024-03-31"), ("2024-03-10", "2024-03-06", "2024-03-10")])
+def test_by_condition_reads_days_from_the_reference_date_both_included(
+        tmp_path: Path, as_of: str | None, first: str, last: str) -> None:
+    import csv
+    output = tmp_path / "visits.csv"
+    generate_datasets(build_generate_plan(definition(tmp_path, RECENT), output=output, as_of_date=as_of))
+    with output.open(encoding="utf-8", newline="") as stream:
+        rows = list(csv.DictReader(stream))
+    for row in rows:
+        assert (row["day_state"] == "recent") == (first <= row["day"] <= last)
+        assert (row["at_state"] == "recent") == (first <= row["at"][:10] <= last)
+    assert {first, last} <= {row["day"] for row in rows if row["day_state"] == "recent"}
+
+
+@pytest.mark.parametrize(("old", "new", "message"), [
+    ("day: {min: '@as_of-4d', max: '@as_of'}", "day: {min: '@as_of', max: '@as_of-4d'}", "when requires"),
+    ("day: {min: '@as_of-4d', max: '@as_of'}", "day: {min: '@at-4d'}", "when requires"),
+    ("day: {min: '@as_of-4d', max: '@as_of'}", "day: {min: '2024-03-27'}", "when requires"),
+    ("day: {min: '@as_of-4d', max: '@as_of'}", "day: {min: '@as_of-4d', max: 9}", "when requires"),
+    ("{name: day, type: date, generate: {kind: date,", "{name: day, type: date, generate: {kind: date, format: '%d/%m/%Y',",
+     "must read an ISO date"),
+])
+def test_by_condition_rejects_days_it_cannot_compare(tmp_path: Path, old: str, new: str,
+                                                     message: str) -> None:
+    assert old in RECENT
+    with pytest.raises(ConfigurationError, match=message):
+        validate_generate_package(definition(tmp_path, RECENT.replace(old, new, 1)))
+
+
 def test_integer_normal_centres_on_its_mean_within_the_bounds(tmp_path: Path) -> None:
     import csv
     import statistics

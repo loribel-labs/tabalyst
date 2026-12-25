@@ -69,10 +69,12 @@ MAIN_DATES = {
 # option. These digests are the non-regression guard, so a lot that changes one
 # of them has changed output it was not supposed to touch. The Insurance digest was
 # measured with the code of dc39398, before lot 4 gave that package its period, and the
-# Computer one with the code of 6d04655, before lot 5 gave that package its refusal.
+# Computer one with the code of 6d04655, before lot 5 gave that package its refusal. The
+# e-commerce digest was measured again for 0.8.7, which changed that package on purpose:
+# the status of an order follows its date (contract 5.1).
 BASELINE_DIGESTS = {
     ("ecommerce", "ecommerce-orders.csv"):
-        "35f576cf8af0600c4b8c0ba0b49b8c3a179639132fa8d63deb81fd0371c45d0e",
+        "4a02fd743306759193d23a085bbf0956eae83c56849e5fb211a03bef3a7fd8b1",
     ("crm", "crm-contacts.csv"):
         "2d309c295d17fa7e58e8360f5c4eb308f8f3d5ceebfcd47741b633ccf29d4757",
     ("insurance", "insurance-combined.csv"):
@@ -142,6 +144,30 @@ datasets:
         type: date
         period_role: anchor
         generate: {{kind: date, min: '2019-01-01', max: '2024-12-31'}}
+"""
+
+# Contract 5.3: a case of the anchor dated in the last days before the reference date.
+PERIOD_ANCHOR_CASE_PACKAGE = """
+id: period-case
+defaults: {rows: 200, seed: 3, as_of_date: '2024-12-31'}
+period:
+  dataset: events
+  anchor: event_date
+  native: {start: '2019-01-01', end: '2024-12-25'}
+datasets:
+  - id: events
+    rows: 200
+    columns:
+      - {name: state, type: string, generate: {kind: choice, weights: {closed: 3, open: 1}}}
+      - name: event_date
+        type: date
+        period_role: anchor
+        depends_on: [state]
+        generate:
+          kind: date
+          min: '2019-01-01'
+          max: '2024-12-25'
+          by_case: {from: state, cases: {open: {min: '2024-12-26', max: '2024-12-30'}}}
 """
 
 # Contract 5: an entity that declares the anchor. The pool of an entity is periodized
@@ -579,9 +605,13 @@ def test_every_clean_main_date_is_inside_the_period(
 
 @contract("2")
 def test_dependent_dates_may_leave_the_period(tmp_path: Path) -> None:
-    """Contract 4: a delivery after the period is business logic, not a defect."""
-    out = _generate("ecommerce", tmp_path, "--rows", "2000",
-                    "--start-date", "2023-01-01", "--end-date", "2023-12-31")
+    """Contract 4: a delivery after the period is business logic, not a defect.
+
+    The data is observed a month after the period: observed on its last day, the orders of
+    late December would still be in transit.
+    """
+    out = _generate("ecommerce", tmp_path, "--rows", "2000", "--start-date", "2023-01-01",
+                    "--end-date", "2023-12-31", "--as-of-date", "2024-01-31")
     rows = _rows(produced(out, "ecommerce-orders.csv"))
     # The guarantee first: without it the rest of this test would pass on the native
     # window, where 2024 deliveries exist whether the period was honored or not.
@@ -654,19 +684,37 @@ def test_follow_dates_keep_their_distance_to_the_reference_date(tmp_path: Path) 
 
 @contract("2")
 def test_the_anchor_by_case_is_held_inside_a_short_period(tmp_path: Path) -> None:
-    """Contract 5.1: the five last days before the reference fit inside a shorter period.
+    """Contract 5.3: the five last days before the reference fit inside a shorter period.
 
-    The ``Shipped`` case of ``order_date`` asks for a five-day window, which a period of
+    The ``open`` case of ``event_date`` asks for a five-day window, which a period of
     three days cannot hold. Holding its bounds inside the period keeps the guarantee,
     where refusing the run would reject a period the contract calls valid (rule 4).
     """
-    out = _generate("ecommerce", tmp_path, "--rows", "400",
-                    "--start-date", "2024-06-10", "--end-date", "2024-06-12")
-    rows = _rows(produced(out, "ecommerce-orders.csv"))
+    source = write_columns_package(tmp_path, PERIOD_ANCHOR_CASE_PACKAGE)
+    out = tmp_path / "out"
+    generate_datasets(build_generate_plan(source, output_dir=out, start_date="2024-06-10",
+                                          end_date="2024-06-12"))
+    rows = _rows(produced(out, "events.csv"))
     for row in rows:
-        assert date(2024, 6, 10) <= date.fromisoformat(row["order_date"]) <= date(2024, 6, 12)
-    shipped = [row["order_date"] for row in rows if row["order_status"] == "Shipped"]
-    assert shipped, "400 rows must still hold orders in transit"
+        assert date(2024, 6, 10) <= date.fromisoformat(row["event_date"]) <= date(2024, 6, 12)
+    assert any(row["state"] == "open" for row in rows)
+
+
+@contract("2")
+@pytest.mark.parametrize(("start", "end", "in_transit"), [
+    ("2024-01-01", "2024-12-31", "2024-12-27"),
+    ("2024-06-10", "2024-06-12", "2024-06-10"),
+])
+def test_ecommerce_orders_in_transit_are_those_of_the_last_five_days(
+    start: str, end: str, in_transit: str, tmp_path: Path,
+) -> None:
+    """Contract 5.1: the status follows the date, whatever the length of the period."""
+    out = _generate("ecommerce", tmp_path, "--rows", "4000", "--start-date", start, "--end-date", end)
+    rows = _rows(produced(out, "ecommerce-orders.csv"))
+    recent = {row["order_status"] for row in rows if row["order_date"] >= in_transit}
+    older = {row["order_status"] for row in rows if row["order_date"] < in_transit}
+    assert "Shipped" in recent and recent <= {"Shipped", "Cancelled"}
+    assert older == ({"Delivered", "Returned", "Cancelled"} if start < in_transit else set())
 
 
 @contract("2")

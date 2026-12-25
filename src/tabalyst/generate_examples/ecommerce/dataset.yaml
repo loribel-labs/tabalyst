@@ -12,7 +12,7 @@ period:
   anchor: order_date
   native:
     start: '2022-01-01'
-    end: '2026-09-24'
+    end: '2026-09-30'
 entities:
 - id: customers
   count: 2000
