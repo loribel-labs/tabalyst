@@ -5,7 +5,8 @@
 """The JSON document ``tabalyst.compare`` of a comparison, its schema and its text.
 
 The document names the files without their folder and keeps at most
-``settings.max_examples`` rows of each kind of difference.
+``settings.max_examples`` rows of each kind of difference. It holds every figure and
+reading of the comparison: its page computes nothing.
 """
 
 from __future__ import annotations
@@ -17,16 +18,29 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 from tabalyst import __version__
 from tabalyst.compare.budget import MIB
-from tabalyst.compare.result import MIN_SIMILARITY, CompareResult, SourceFile
+from tabalyst.compare.natures import NATURES, Nature
+from tabalyst.compare.result import (
+    MAX_COLUMN_EXAMPLES,
+    MIN_SIMILARITY,
+    ColumnDifferences,
+    CompareResult,
+    KeyFacts,
+    RepeatedRow,
+    RowExample,
+    SourceFile,
+)
+from tabalyst.compare.transformations import MAX_TRANSFORMATIONS
 from tabalyst.models import ReportGenerator
 
 FORMAT: Final = "tabalyst.compare"
 FORMAT_VERSION: Final = "0.2.0"
-FORMAT_REVISION: Final = 1
+FORMAT_REVISION: Final = 2
 SCHEMA_FILE: Final = "tabalyst.compare.schema.json"
 
 Count = Annotated[int, Field(ge=0)]
 Record = Annotated[int, Field(ge=1)]
+Share = Annotated[float, Field(ge=0, le=1)] | None
+"""A part of a whole, from 0 to 1; ``null`` when the whole is 0."""
 Sha256 = Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{64}$")]
 
 
@@ -34,50 +48,107 @@ class _Model(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
 
+class RepeatedValue(_Model):
+    """A value of a row that repeats a key, where it differs from the first row."""
+
+    column: str
+    first: str
+    repeated: str
+
+
+class RepeatedEntry(_Model):
+    """A row whose key the row ``first_record`` of the same file already has, and the
+    values that differ between them, none for an exact copy."""
+
+    record: Record
+    first_record: Record
+    key: str
+    differences: list[RepeatedValue]
+
+
+class RepeatedExamples(_Model):
+    """The first rows of each kind, in file order, at most ``max_examples`` of each."""
+
+    exact_copies: list[RepeatedEntry]
+    conflicts: list[RepeatedEntry]
+
+
+class Keys(_Model):
+    """The values of the key column in one file.
+
+    Only the first row of each key is compared. ``repeated_keys`` keys have
+    ``repeated_rows`` later rows: ``exact_copies`` of the first one, or ``conflicts``.
+    ``empty_rows`` counts the rows without a key, which share the empty one.
+    """
+
+    distinct: Count
+    repeated_keys: Count
+    repeated_rows: Count
+    exact_copies: Count
+    conflicts: Count
+    empty_rows: Count
+    examples: RepeatedExamples
+
+
 class FileFacts(_Model):
-    """One of the two files: its name, size, digest, the encoding it was read
-    with and its data rows (the header excluded)."""
+    """A file: its name, size, digest, the encoding it was read with, its data rows
+    (the header excluded) and its keys, ``null`` when rows are matched by order."""
 
     name: str
     size_bytes: Count
     sha256: Sha256
     encoding: str
     rows: Count
+    keys: Keys | None
 
 
 class Settings(_Model):
-    """What decided the result.
+    """What was asked for, the same for every compared file.
+
+    ``key`` is ``null`` when rows are matched by order. ``max_examples`` bounds the
+    rows of each kind of difference, ``max_column_examples`` the changes of each nature
+    of a column and ``max_transformations`` the repeated changes listed for a column.
+    """
+
+    matching: Literal["order", "key"]
+    key: str | None
+    min_similarity: Annotated[float, Field(gt=0, le=1)]
+    delimiter: str
+    memory_budget_mb: Annotated[int, Field(ge=1)]
+    max_examples: Count
+    max_column_examples: Count
+    max_transformations: Count
+
+
+class ReadingFacts(_Model):
+    """How the reference and a compared file were read.
 
     ``method`` is ``memory`` when both files were read whole, ``stream`` when they
     were read row by row. By order, ``stream`` holds ``window`` reference rows ahead;
     by key, it indexes the reference rows by key, and ``key_index`` says where the
     index was held: ``memory``, or ``disk`` when it passed the memory budget and moved
     to a temporary database. ``window`` is ``null`` except under ``stream`` by order,
-    ``key_index`` except under ``stream`` by key. ``memory_estimate_bytes`` is what ``memory`` was estimated to need,
-    against ``memory_budget_mb``. ``alignment`` is ``approximate`` when a count may
+    ``key_index`` except under ``stream`` by key. ``memory_estimate_bytes`` is what
+    ``memory`` was estimated to need. ``alignment`` is ``approximate`` when a count may
     be off: under ``memory`` a large gap aligned greedily, under ``stream`` rows
-    added, which may be a block of deletions longer than the window. ``key`` is
-    ``null`` when rows are matched by order.
+    added, which may be a block of deletions longer than the window.
     """
 
     method: Literal["memory", "stream"]
-    memory_budget_mb: Annotated[int, Field(ge=1)]
     memory_estimate_bytes: Count
     window: Annotated[int, Field(ge=1)] | None
     key_index: Literal["memory", "disk"] | None
-    matching: Literal["order", "key"]
-    key: str | None
     alignment: Literal["exact", "approximate"]
-    min_similarity: Annotated[float, Field(gt=0, le=1)]
-    delimiter: str
-    max_examples: Count
 
 
 class Rows(_Model):
     """The rows of each file and what became of them.
 
-    ``reference = deleted + matched``, ``compared = added + matched`` and
-    ``matched = unchanged + modified``.
+    ``reference = deleted + matched + reference_repeated``,
+    ``compared = added + matched + compared_repeated`` and
+    ``matched = unchanged + modified``. The repeated rows are those whose key came
+    earlier in their file. The shares are of the reference rows for ``deleted``, of the
+    compared rows for ``added``, of the matched rows for the others.
     """
 
     reference: Count
@@ -87,22 +158,93 @@ class Rows(_Model):
     unchanged: Count
     modified: Count
     added: Count
+    reference_repeated: Count
+    compared_repeated: Count
+    deleted_share: Share
+    unchanged_share: Share
+    modified_share: Share
+    added_share: Share
 
 
 class Values(_Model):
     """The values of the reference file, those checked one by one (every column of
-    the matched rows) and those that differ."""
+    the matched rows) and those that differ, with their share of the checked ones."""
 
     reference: Count
     compared: Count
     different: Count
+    different_share: Share
 
 
-class ColumnChanges(_Model):
-    """The values of one column that differ between matched rows."""
+class NatureFacts(_Model):
+    """The differences of one nature, their share of all the differences and the
+    number of columns that have some."""
+
+    nature: Nature
+    count: Record
+    share: Share
+    columns: Record
+
+
+class ColumnExample(_Model):
+    """A change of a column and the first reference row where it is found."""
+
+    reference_record: Record
+    compared_record: Record
+    key: str | None
+    before: str
+    after: str
+
+
+class ColumnNature(_Model):
+    """The differences of one nature in a column, their share of the differences of
+    the column, and the first distinct changes."""
+
+    nature: Nature
+    count: Record
+    share: Share
+    examples: list[ColumnExample]
+
+
+class TransformationFacts(_Model):
+    """A change found ``count`` times in a column: the same value before, the same
+    after. ``share`` is of the differences of the column."""
+
+    before: str
+    after: str
+    nature: Nature
+    count: Annotated[int, Field(ge=2)]
+    share: Share
+
+
+class ColumnTransformations(_Model):
+    """The repeated changes of a column.
+
+    Of its ``distinct`` changes, ``repeated`` are found at least twice and cover
+    ``covered`` differences; the most frequent are ``listed``.
+    """
+
+    distinct: Count
+    repeated: Count
+    covered: Count
+    listed: list[TransformationFacts]
+
+
+class ColumnFacts(_Model):
+    """The values of a column that differ between matched rows.
+
+    ``matched_share`` is their share of the matched rows, ``difference_share`` of the
+    differences of all the columns. ``main_nature`` is the most frequent nature,
+    ``null`` without a difference; ``natures`` go from the most frequent to the least.
+    """
 
     column: str
     different: Count
+    matched_share: Share
+    difference_share: Share
+    main_nature: Nature | None
+    natures: list[ColumnNature]
+    transformations: ColumnTransformations
 
 
 class RowEntry(_Model):
@@ -113,11 +255,13 @@ class RowEntry(_Model):
 
 
 class ChangeEntry(_Model):
-    """A value that differs, before (reference) and after (compared)."""
+    """A value that differs, before (reference) and after (compared), and the nature
+    of the change."""
 
     column: str
     before: str
     after: str
+    nature: Nature
 
 
 class ModifiedEntry(_Model):
@@ -138,7 +282,8 @@ class RowExamples(_Model):
 
 
 class ModifiedExamples(_Model):
-    """The first modified rows, in the order of the matching; ``total`` counts them all."""
+    """Modified rows, in the order of the reference; ``total`` counts them all. When
+    they are not all here, each nature gives its first row in turn, then its second."""
 
     total: Count
     rows: list[ModifiedEntry]
@@ -152,80 +297,227 @@ class Examples(_Model):
     added: RowExamples
 
 
-class CompareDocument(_Model):
-    """The report of a comparison between a reference CSV file and a compared one."""
+NoticeCode = Literal[
+    "reference_keys_repeated",
+    "compared_keys_repeated",
+    "reference_keys_empty",
+    "compared_keys_empty",
+    "alignment_approximate",
+    "rows_added",
+]
 
-    format: Literal["tabalyst.compare"] = FORMAT
-    format_version: Literal["0.2.0"] = FORMAT_VERSION
-    format_revision: Literal[1] = FORMAT_REVISION
-    generator: ReportGenerator
-    reference: FileFacts
-    compared: FileFacts
-    settings: Settings
-    columns: list[str]
+
+class Notice(_Model):
+    """Something to know before reading the counts: a stable code and the number of
+    rows concerned, ``null`` when it is not known."""
+
+    code: NoticeCode
+    rows: Count | None
+
+
+class ComparedFile(_Model):
+    """A compared file and what differs from the reference.
+
+    ``natures`` go from the most frequent to the least; ``columns`` holds every column,
+    in the order of the files.
+    """
+
+    file: FileFacts
+    reading: ReadingFacts
+    notices: list[Notice]
     rows: Rows
     values: Values
-    by_column: list[ColumnChanges]
+    natures: list[NatureFacts]
+    columns: list[ColumnFacts]
     examples: Examples
 
 
-def _file(source: SourceFile) -> FileFacts:
+class CompareDocument(_Model):
+    """The report of a comparison between a reference CSV file and compared ones."""
+
+    format: Literal["tabalyst.compare"] = FORMAT
+    format_version: Literal["0.2.0"] = FORMAT_VERSION
+    format_revision: Literal[2] = FORMAT_REVISION
+    generator: ReportGenerator
+    settings: Settings
+    columns: list[str]
+    reference: FileFacts
+    compared: Annotated[list[ComparedFile], Field(min_length=1)]
+
+
+def _share(part: int, whole: int) -> float | None:
+    return part / whole if whole else None
+
+
+def _repeated(rows: tuple[RepeatedRow, ...]) -> list[RepeatedEntry]:
+    return [
+        RepeatedEntry(
+            record=row.record,
+            first_record=row.first_record,
+            key=row.key,
+            differences=[
+                RepeatedValue(
+                    column=entry.column, first=entry.first, repeated=entry.repeated
+                )
+                for entry in row.differences
+            ],
+        )
+        for row in rows
+    ]
+
+
+def _file(source: SourceFile, keys: KeyFacts | None) -> FileFacts:
     return FileFacts(
         name=source.name,
         size_bytes=source.size_bytes,
         sha256=source.sha256,
         encoding=source.encoding,
         rows=source.rows,
+        keys=None
+        if keys is None
+        else Keys(
+            distinct=keys.distinct,
+            repeated_keys=keys.repeated_keys,
+            repeated_rows=keys.repeated_rows,
+            exact_copies=keys.exact_copies,
+            conflicts=keys.conflicts,
+            empty_rows=keys.empty_rows,
+            examples=RepeatedExamples(
+                exact_copies=_repeated(keys.copy_examples),
+                conflicts=_repeated(keys.conflict_examples),
+            ),
+        ),
     )
 
 
-def build_document(result: CompareResult) -> CompareDocument:
-    """The document of ``result``, as it is written beside the compared file."""
+def _notices(result: CompareResult) -> list[Notice]:
+    found: list[tuple[NoticeCode, int | None]] = []
+    if result.reference_keys is not None and result.compared_keys is not None:
+        old, new = result.reference_keys, result.compared_keys
+        found += [
+            ("reference_keys_repeated", old.repeated_rows),
+            ("compared_keys_repeated", new.repeated_rows),
+            ("reference_keys_empty", old.empty_rows),
+            ("compared_keys_empty", new.empty_rows),
+        ]
+    if result.alignment == "approximate":
+        found.append(("alignment_approximate", None))
+    found.append(("rows_added", result.added_rows))
+    return [Notice(code=code, rows=rows) for code, rows in found if rows != 0]
+
+
+def _natures(columns: tuple[ColumnDifferences, ...], total: int) -> list[NatureFacts]:
+    counts = dict.fromkeys(NATURES, 0)
+    holders = dict.fromkeys(NATURES, 0)
+    for column in columns:
+        for entry in column.natures:
+            counts[entry.nature] += entry.count
+            holders[entry.nature] += 1
+    present = [nature for nature in NATURES if counts[nature]]
+    present.sort(key=lambda nature: -counts[nature])
+    return [
+        NatureFacts(
+            nature=nature,
+            count=counts[nature],
+            share=_share(counts[nature], total),
+            columns=holders[nature],
+        )
+        for nature in present
+    ]
+
+
+def _column(column: ColumnDifferences, matched: int, total: int) -> ColumnFacts:
+    changes = column.transformations
+    return ColumnFacts(
+        column=column.column,
+        different=column.different,
+        matched_share=_share(column.different, matched),
+        difference_share=_share(column.different, total),
+        main_nature=column.natures[0].nature if column.natures else None,
+        natures=[
+            ColumnNature(
+                nature=entry.nature,
+                count=entry.count,
+                share=_share(entry.count, column.different),
+                examples=[
+                    ColumnExample(
+                        reference_record=example.reference_record,
+                        compared_record=example.compared_record,
+                        key=example.key,
+                        before=example.before,
+                        after=example.after,
+                    )
+                    for example in entry.examples
+                ],
+            )
+            for entry in column.natures
+        ],
+        transformations=ColumnTransformations(
+            distinct=changes.distinct,
+            repeated=changes.repeated,
+            covered=changes.covered,
+            listed=[
+                TransformationFacts(
+                    before=change.before,
+                    after=change.after,
+                    nature=change.nature,
+                    count=change.count,
+                    share=_share(change.count, column.different),
+                )
+                for change in changes.listed
+            ],
+        ),
+    )
+
+
+def _rows(total: int, rows: tuple[RowExample, ...]) -> RowExamples:
+    return RowExamples(
+        total=total,
+        rows=[RowEntry(record=row.record, values=list(row.values)) for row in rows],
+    )
+
+
+def _compared(result: CompareResult) -> ComparedFile:
     examples, reading = result.examples, result.reading
-    return CompareDocument(
-        generator=ReportGenerator(version=__version__),
-        reference=_file(result.reference),
-        compared=_file(result.compared),
-        settings=Settings(
+    matched, different = result.matched_rows, result.changed_values
+    old, new = result.reference_keys, result.compared_keys
+    return ComparedFile(
+        file=_file(result.compared, new),
+        reading=ReadingFacts(
             method=reading.method,
-            memory_budget_mb=reading.memory_budget_bytes // MIB,
             memory_estimate_bytes=reading.memory_estimate_bytes,
             window=reading.window,
             key_index=reading.key_index,
-            matching=result.matching,
-            key=result.key,
             alignment=result.alignment,
-            min_similarity=MIN_SIMILARITY,
-            delimiter=result.delimiter,
-            max_examples=result.max_examples,
         ),
-        columns=list(result.columns),
+        notices=_notices(result),
         rows=Rows(
             reference=result.reference_rows,
             compared=result.compared_rows,
             deleted=result.deleted_rows,
-            matched=result.matched_rows,
+            matched=matched,
             unchanged=result.unchanged_rows,
             modified=result.modified_rows,
             added=result.added_rows,
+            reference_repeated=0 if old is None else old.repeated_rows,
+            compared_repeated=0 if new is None else new.repeated_rows,
+            deleted_share=_share(result.deleted_rows, result.reference_rows),
+            unchanged_share=_share(result.unchanged_rows, matched),
+            modified_share=_share(result.modified_rows, matched),
+            added_share=_share(result.added_rows, result.compared_rows),
         ),
         values=Values(
             reference=result.reference_values,
             compared=result.compared_values,
-            different=result.changed_values,
+            different=different,
+            different_share=_share(different, result.compared_values),
         ),
-        by_column=[
-            ColumnChanges(column=name, different=count)
-            for name, count in result.changes_by_column.items()
+        natures=_natures(result.column_differences, different),
+        columns=[
+            _column(column, matched, different) for column in result.column_differences
         ],
         examples=Examples(
-            deleted=RowExamples(
-                total=result.deleted_rows,
-                rows=[
-                    RowEntry(record=row.record, values=list(row.values))
-                    for row in examples.deleted
-                ],
-            ),
+            deleted=_rows(result.deleted_rows, examples.deleted),
             modified=ModifiedExamples(
                 total=result.modified_rows,
                 rows=[
@@ -238,6 +530,7 @@ def build_document(result: CompareResult) -> CompareDocument:
                                 column=change.column,
                                 before=change.before,
                                 after=change.after,
+                                nature=change.nature,
                             )
                             for change in row.changes
                         ],
@@ -245,14 +538,28 @@ def build_document(result: CompareResult) -> CompareDocument:
                     for row in examples.modified
                 ],
             ),
-            added=RowExamples(
-                total=result.added_rows,
-                rows=[
-                    RowEntry(record=row.record, values=list(row.values))
-                    for row in examples.added
-                ],
-            ),
+            added=_rows(result.added_rows, examples.added),
         ),
+    )
+
+
+def build_document(result: CompareResult) -> CompareDocument:
+    """The document of ``result``, as it is written beside the compared file."""
+    return CompareDocument(
+        generator=ReportGenerator(version=__version__),
+        settings=Settings(
+            matching=result.matching,
+            key=result.key,
+            min_similarity=MIN_SIMILARITY,
+            delimiter=result.delimiter,
+            memory_budget_mb=result.reading.memory_budget_bytes // MIB,
+            max_examples=result.max_examples,
+            max_column_examples=MAX_COLUMN_EXAMPLES,
+            max_transformations=MAX_TRANSFORMATIONS,
+        ),
+        columns=list(result.columns),
+        reference=_file(result.reference, result.reference_keys),
+        compared=[_compared(result)],
     )
 
 
@@ -265,7 +572,8 @@ def document_text(document: CompareDocument) -> str:
 
 
 def load_document(text: str) -> CompareDocument:
-    """Read a document from its JSON text; raises ``pydantic.ValidationError``."""
+    """Read a document from its JSON text; raises ``pydantic.ValidationError``, also
+    for a document of another revision."""
     return CompareDocument.model_validate_json(text)
 
 
@@ -279,8 +587,9 @@ def compare_schema() -> dict[str, Any]:
     schema["title"] = "Tabalyst Compare"
     schema["description"] = (
         f"Document {FORMAT}, format {FORMAT_VERSION} revision {FORMAT_REVISION}: "
-        "the rows deleted, modified and added between two CSV files of the same "
-        "structure, with examples."
+        "the rows deleted, modified and added between a reference CSV file and "
+        "compared ones of the same structure, the nature of each difference and "
+        "examples."
     )
     finalize_schema(schema, {"format_revision": FORMAT_REVISION})
     return schema

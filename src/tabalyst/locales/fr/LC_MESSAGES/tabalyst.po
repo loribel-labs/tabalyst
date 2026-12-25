@@ -1623,12 +1623,6 @@ msgid "{column}: {copies} extra copies among {rows} without a value"
 msgstr "{column} : {copies} copies en trop parmi {rows} sans valeur"
 
 #: report_deep.py
-msgid "row"
-msgid_plural "rows"
-msgstr[0] "ligne"
-msgstr[1] "lignes"
-
-#: report_deep.py
 #, python-brace-format
 msgid "{counted} of {rows} rows described by {described} category"
 msgid_plural "{counted} of {rows} rows described by {described} categories"
@@ -2047,6 +2041,12 @@ msgid "pattern"
 msgid_plural "patterns"
 msgstr[0] "forme"
 msgstr[1] "formes"
+
+#: report_deep.py templates/compare.html
+msgid "row"
+msgid_plural "rows"
+msgstr[0] "ligne"
+msgstr[1] "lignes"
 
 #: report_details.py
 #, python-brace-format
@@ -3361,7 +3361,7 @@ msgstr "Dépendance fonctionnelle"
 msgid "Spelling variants"
 msgstr "Variantes d'écriture"
 
-#: report_guide_labels.py report_labels.py templates/report.html
+#: report_guide_labels.py report_labels.py templates/compare.html templates/report.html
 msgid "column"
 msgid_plural "columns"
 msgstr[0] "colonne"

@@ -7,36 +7,23 @@ once its accounted bytes pass the budget, on the model of the Dedup row store.""
 
 from __future__ import annotations
 
-import contextlib
 import json
-import shutil
 import sqlite3
 import sys
-import tempfile
-import weakref
 from collections.abc import Iterable, Iterator
-from enum import Enum
 from pathlib import Path
-from typing import Final
+from typing import Final, NamedTuple
 
 from tabalyst.compare.result import IndexStorage, Row
-from tabalyst.errors import TabalystError
+from tabalyst.compare.tempdb import MIB, TemporaryDatabase, storage_failure
 
-MIB: Final = 1 << 20
+ENTRY_BYTES: Final = 200
+"""Memory an entry takes besides its key and its row: its slot in the dictionary, its
+tuple and its numbers."""
 
-ENTRY_BYTES: Final = 120
-"""Memory an entry takes besides its key and its row: its slot in the dictionary, the
-pair of the record number and the row, and the record number."""
-
-MIN_FREE_BYTES: Final = 64 * MIB
-"""Free space that must stay on the temporary volume, over the estimated database."""
-
-DISK_FILL_FACTOR: Final = 1.25
-"""Margin of the database over the text it holds, since SQLite never fills its pages."""
-
-DISK_ENTRY_BYTES: Final = 48
-"""Bytes of the database per entry beyond its text: the record number, the cell
-headers of the table and of the unique index on the key, the JSON brackets."""
+DISK_ENTRY_BYTES: Final = 56
+"""Bytes of the database per entry beyond its text: the numbers, the cell headers of
+the table and of the unique index on the key, the JSON brackets."""
 
 COMMIT_INTERVAL: Final = 100_000
 """Operations between two commits. The database is disposable (no journal, no sync),
@@ -47,19 +34,42 @@ MIGRATION_CACHE_BYTES: Final = 16 * MIB
 
 _LOAD_BATCH: Final = 50_000
 
+_UNTAKEN: Final = -1
+_REFERENCE_REPEATS: Final = 1
+_COMPARED_REPEATS: Final = 2
 
-class KeyIndexError(TabalystError):
-    """The temporary storage of the key index is unusable or its volume is full."""
+
+class Paired(NamedTuple):
+    """The reference row a compared row is matched with, by its key."""
+
+    record: int
+    row: Row
 
 
-class Claim(Enum):
-    """What a compared row finds in the index besides a reference row to pair."""
+class Repeated(NamedTuple):
+    """The first row of the same file that has the key of a later one.
 
-    ADDED = "added"
-    """No reference row has the key: the compared row is added."""
+    ``again`` tells whether an earlier row already repeated the key in this file.
+    """
 
-    REPEATED = "repeated"
-    """A compared row already took the key: the compared file repeats it."""
+    record: int
+    row: Row
+    again: bool
+
+
+class _Entry(NamedTuple):
+    """What the index holds for a key.
+
+    ``record`` is the reference record, or ``-compared - 1`` for a key only the
+    compared file has. ``taken`` is the compared record that took the key, or
+    ``_UNTAKEN``; ``row`` is then the first compared row, which a later row with the
+    key is compared with, whole and never by a digest.
+    """
+
+    record: int
+    taken: int
+    repeats: int
+    row: Row
 
 
 def row_bytes(row: Row) -> int:
@@ -79,16 +89,14 @@ class KeyIndex:
     default). The switch depends on the rows only, never on the machine. ``close()``
     deletes the folder; so do garbage collection and the exit of the interpreter.
 
-    Raises ``KeyIndexError`` when the temporary storage is unusable or its volume
-    lacks the room the database needs.
+    Raises ``TemporaryStorageError`` when the temporary storage is unusable or its
+    volume lacks the room the database needs.
     """
 
     def __init__(self, budget_bytes: int, temp_dir: Path | None = None) -> None:
         self._budget = budget_bytes
-        self._directory = Path(tempfile.gettempdir()) if temp_dir is None else temp_dir
-        # A row of ``None`` marks a key that a compared row already took: the row is
-        # dropped, the key stays so that a repetition in the compared file is seen.
-        self._memory: dict[str, tuple[int, Row | None]] | None = {}
+        self._directory = temp_dir
+        self._memory: dict[str, _Entry] | None = {}
         self._accounted = 0
         self._disk: _SqliteIndex | None = None
 
@@ -97,52 +105,71 @@ class KeyIndex:
         """``memory`` until the switch, ``disk`` after it."""
         return "memory" if self._disk is None else "disk"
 
-    def add(self, key: str, record: int, row: Row) -> bool:
-        """Index a reference row; ``False`` when its key is already indexed."""
-        memory = self._memory
-        if memory is None:
+    def _find(self, key: str) -> _Entry | None:
+        if self._memory is not None:
+            return self._memory.get(key)
+        assert self._disk is not None
+        return self._disk.find(key)
+
+    def _insert(self, key: str, entry: _Entry) -> None:
+        if self._memory is None:
             assert self._disk is not None
-            return self._disk.add(key, record, row)
-        if key in memory:
-            return False
-        memory[key] = (record, row)
-        self._accounted += ENTRY_BYTES + sys.getsizeof(key) + row_bytes(row)
+            self._disk.insert(key, entry)
+            return
+        self._memory[key] = entry
+        self._accounted += ENTRY_BYTES + sys.getsizeof(key) + row_bytes(entry.row)
         if self._accounted > self._budget:
             self._spill()
-        return True
 
-    def claim(self, key: str, compared_at: int) -> tuple[int, Row] | Claim:
-        """The reference row of ``key`` for the compared row at ``compared_at``.
-
-        The key is taken: a later compared row with it gets ``Claim.REPEATED``. A key
-        no reference row has is kept as added, so that its repetition is seen too.
-        """
-        memory = self._memory
-        if memory is None:
+    def _replace(self, key: str, old: _Entry, new: _Entry) -> None:
+        if self._memory is None:
             assert self._disk is not None
-            return self._disk.claim(key, compared_at)
-        found = memory.get(key)
-        if found is None:
-            memory[key] = (-compared_at - 1, None)
-            self._accounted += ENTRY_BYTES + sys.getsizeof(key)
+            self._disk.replace(old, new)
+            return
+        self._memory[key] = new
+        if new.row is not old.row:
+            self._accounted += row_bytes(new.row) - row_bytes(old.row)
             if self._accounted > self._budget:
                 self._spill()
-            return Claim.ADDED
-        record, row = found
-        if row is None:
-            return Claim.REPEATED
-        memory[key] = (record, None)
-        self._accounted -= row_bytes(row)
-        return record, row
+
+    def _repeat(self, key: str, found: _Entry, record: int, side: int) -> Repeated:
+        again = bool(found.repeats & side)
+        if not again:
+            self._replace(key, found, found._replace(repeats=found.repeats | side))
+        return Repeated(record, found.row, again)
+
+    def add(self, key: str, record: int, row: Row) -> Repeated | None:
+        """Index a reference row, or return the first row that has its key."""
+        found = self._find(key)
+        if found is not None:
+            return self._repeat(key, found, found.record, _REFERENCE_REPEATS)
+        self._insert(key, _Entry(record, _UNTAKEN, 0, row))
+        return None
+
+    def claim(self, key: str, compared_at: int, row: Row) -> Paired | Repeated | None:
+        """The reference row of ``key`` for a compared row, ``None`` when no reference
+        row has the key, or the first compared row that already took it.
+
+        To be called once every reference row is indexed.
+        """
+        found = self._find(key)
+        if found is None:
+            self._insert(key, _Entry(-compared_at - 1, compared_at, 0, row))
+            return None
+        if found.taken != _UNTAKEN:
+            return self._repeat(key, found, found.taken, _COMPARED_REPEATS)
+        # The row of an unchanged pair is kept as it is: one text for both files.
+        kept = found.row if found.row == row else row
+        self._replace(key, found, found._replace(taken=compared_at, row=kept))
+        return Paired(found.record, found.row)
 
     def unclaimed(self) -> Iterator[tuple[int, Row]]:
         """The reference rows no compared row took, in the order of the file."""
         if self._memory is not None:
-            # A dictionary keeps the order of insertion: the reference rows came in
-            # the order of the file, the added keys after them.
-            for record, row in self._memory.values():
-                if row is not None:
-                    yield record, row
+            # A dictionary keeps the order of insertion, that of the file.
+            for entry in self._memory.values():
+                if entry.taken == _UNTAKEN:
+                    yield entry.record, entry.row
             return
         assert self._disk is not None
         yield from self._disk.unclaimed()
@@ -151,11 +178,12 @@ class KeyIndex:
         memory = self._memory
         assert memory is not None
         text = sum(
-            len(key) + (0 if row is None else sum(map(len, row)) + len(row) * 3)
-            for key, (_, row) in memory.items()
+            len(key) + sum(map(len, entry.row)) + len(entry.row) * 3
+            for key, entry in memory.items()
         )
-        reserve = int((text + len(memory) * DISK_ENTRY_BYTES) * DISK_FILL_FACTOR)
-        disk = _SqliteIndex(self._directory, reserve_bytes=reserve)
+        disk = _SqliteIndex(
+            self._directory, reserve_bytes=text + len(memory) * DISK_ENTRY_BYTES
+        )
         try:
             disk.load(memory.items())
         except BaseException:
@@ -184,107 +212,82 @@ class _SqliteIndex:
     compared whole, never by a digest.
     """
 
-    def __init__(self, directory: Path, *, reserve_bytes: int) -> None:
+    def __init__(self, directory: Path | None, *, reserve_bytes: int) -> None:
         self._pending = 0
+        self._database = TemporaryDatabase(
+            directory, reserve_bytes=reserve_bytes, cache_bytes=MIGRATION_CACHE_BYTES
+        )
+        self._conn = self._database.connection
         try:
-            self._folder = Path(
-                tempfile.mkdtemp(prefix="tabalyst-compare-", dir=directory)
-            )
-        except OSError as exc:
-            raise _failure(exc) from exc
-        try:
-            self._conn = sqlite3.connect(
-                self._folder / "keys.sqlite", isolation_level=None
-            )
-        except sqlite3.Error as exc:
-            _discard(None, self._folder)
-            raise _failure(exc) from exc
-        self._finalizer = weakref.finalize(self, _discard, self._conn, self._folder)
-        try:
-            self._ensure_space(reserve_bytes)
-            execute = self._conn.execute
-            execute("PRAGMA page_size = 16384")
-            execute("PRAGMA journal_mode = OFF")
-            execute("PRAGMA synchronous = OFF")
-            execute("PRAGMA locking_mode = EXCLUSIVE")
-            execute("PRAGMA temp_store = FILE")
-            self.set_cache_bytes(MIGRATION_CACHE_BYTES)
-            execute(
+            self._conn.execute(
                 "CREATE TABLE entries (record INTEGER PRIMARY KEY, "
-                "key TEXT NOT NULL UNIQUE, row TEXT)"
+                "key TEXT NOT NULL UNIQUE, taken INTEGER NOT NULL, "
+                "repeats INTEGER NOT NULL, row TEXT NOT NULL)"
             )
         except sqlite3.Error as exc:
-            self._finalizer()
-            raise _failure(exc) from exc
-        except BaseException:
-            self._finalizer()
-            raise
+            self.close()
+            raise storage_failure(exc) from exc
 
     def set_cache_bytes(self, cache_bytes: int) -> None:
-        try:
-            self._conn.execute(f"PRAGMA cache_size = {-max(cache_bytes // 1024, 1)}")
-        except sqlite3.Error as exc:
-            raise _failure(exc) from exc
+        self._database.set_cache_bytes(cache_bytes)
 
-    def load(self, entries: Iterable[tuple[str, tuple[int, Row | None]]]) -> None:
-        batch: list[tuple[int, str, str | None]] = []
+    def load(self, entries: Iterable[tuple[str, _Entry]]) -> None:
+        batch: list[tuple[int, str, int, int, str]] = []
         try:
-            for key, (record, row) in entries:
-                batch.append((record, key, None if row is None else _pack(row)))
+            for key, entry in entries:
+                batch.append(_columns(key, entry))
                 if len(batch) >= _LOAD_BATCH:
                     self._load(batch)
                     batch.clear()
             self._load(batch)
             self._commit()
         except (sqlite3.Error, OSError) as exc:
-            raise _failure(exc) from exc
+            raise storage_failure(exc) from exc
 
-    def _load(self, batch: list[tuple[int, str, str | None]]) -> None:
+    def _load(self, batch: list[tuple[int, str, int, int, str]]) -> None:
         if not batch:
             return
         self._begin()
-        self._conn.executemany(
-            "INSERT INTO entries (record, key, row) VALUES (?, ?, ?)", batch
-        )
+        self._conn.executemany(_INSERT, batch)
         self._pending += len(batch)
 
-    def add(self, key: str, record: int, row: Row) -> bool:
+    def find(self, key: str) -> _Entry | None:
         try:
-            self._begin()
-            try:
-                self._conn.execute(
-                    "INSERT INTO entries (record, key, row) VALUES (?, ?, ?)",
-                    (record, key, _pack(row)),
-                )
-            except sqlite3.IntegrityError:
-                return False
-            self._step()
-        except (sqlite3.Error, OSError) as exc:
-            raise _failure(exc) from exc
-        return True
-
-    def claim(self, key: str, compared_at: int) -> tuple[int, Row] | Claim:
-        try:
-            self._begin()
-            execute = self._conn.execute
-            found = execute(
-                "SELECT record, row FROM entries WHERE key = ?", (key,)
+            found = self._conn.execute(
+                "SELECT record, taken, repeats, row FROM entries WHERE key = ?", (key,)
             ).fetchone()
-            if found is None:
-                execute(
-                    "INSERT INTO entries (record, key, row) VALUES (?, ?, NULL)",
-                    (-compared_at - 1, key),
-                )
-                self._step()
-                return Claim.ADDED
-            record, packed = found
-            if packed is None:
-                return Claim.REPEATED
-            execute("UPDATE entries SET row = NULL WHERE record = ?", (record,))
+        except (sqlite3.Error, OSError) as exc:
+            raise storage_failure(exc) from exc
+        if found is None:
+            return None
+        record, taken, repeats, packed = found
+        return _Entry(record, taken, repeats, _unpack(packed))
+
+    def insert(self, key: str, entry: _Entry) -> None:
+        try:
+            self._begin()
+            self._conn.execute(_INSERT, _columns(key, entry))
             self._step()
         except (sqlite3.Error, OSError) as exc:
-            raise _failure(exc) from exc
-        return record, _unpack(packed)
+            raise storage_failure(exc) from exc
+
+    def replace(self, old: _Entry, new: _Entry) -> None:
+        try:
+            self._begin()
+            if new.row is old.row:
+                self._conn.execute(
+                    "UPDATE entries SET taken = ?, repeats = ? WHERE record = ?",
+                    (new.taken, new.repeats, old.record),
+                )
+            else:
+                self._conn.execute(
+                    "UPDATE entries SET taken = ?, repeats = ?, row = ? "
+                    "WHERE record = ?",
+                    (new.taken, new.repeats, _pack(new.row), old.record),
+                )
+            self._step()
+        except (sqlite3.Error, OSError) as exc:
+            raise storage_failure(exc) from exc
 
     def unclaimed(self) -> Iterator[tuple[int, Row]]:
         try:
@@ -292,12 +295,12 @@ class _SqliteIndex:
                 self._commit()
             cursor = self._conn.execute(
                 "SELECT record, row FROM entries "
-                "WHERE record >= 0 AND row IS NOT NULL ORDER BY record"
+                f"WHERE record >= 0 AND taken = {_UNTAKEN} ORDER BY record"
             )
             for record, packed in cursor:
                 yield record, _unpack(packed)
         except (sqlite3.Error, OSError) as exc:
-            raise _failure(exc) from exc
+            raise storage_failure(exc) from exc
 
     def _begin(self) -> None:
         if not self._pending:
@@ -314,21 +317,17 @@ class _SqliteIndex:
             self._conn.execute("COMMIT")
             self._pending = 0
 
-    def _ensure_space(self, reserve_bytes: int) -> None:
-        try:
-            free = shutil.disk_usage(self._folder).free
-        except OSError as exc:
-            raise _failure(exc) from exc
-        needed = MIN_FREE_BYTES + reserve_bytes
-        if free < needed:
-            raise KeyIndexError(
-                "The temporary folder does not have enough free space for the key "
-                f"index ({free // MIB:,} MiB free, {needed // MIB:,} MiB needed). "
-                "Free some space or raise --memory-budget-mb."
-            )
-
     def close(self) -> None:
-        self._finalizer()
+        self._database.close()
+
+
+_INSERT: Final = (
+    "INSERT INTO entries (record, key, taken, repeats, row) VALUES (?, ?, ?, ?, ?)"
+)
+
+
+def _columns(key: str, entry: _Entry) -> tuple[int, str, int, int, str]:
+    return entry.record, key, entry.taken, entry.repeats, _pack(entry.row)
 
 
 def _pack(row: Row) -> str:
@@ -337,23 +336,3 @@ def _pack(row: Row) -> str:
 
 def _unpack(text: str) -> Row:
     return tuple(json.loads(text))
-
-
-def _failure(exc: BaseException) -> KeyIndexError:
-    """The failure for an error of the temporary storage, named without a path."""
-    if isinstance(exc, sqlite3.OperationalError) and "full" in str(exc).lower():
-        return KeyIndexError(
-            "The temporary disk is full. Free some space or raise --memory-budget-mb."
-        )
-    detail = exc.strerror if isinstance(exc, OSError) and exc.strerror else str(exc)
-    return KeyIndexError(
-        f"The temporary storage of the key index is unusable "
-        f"({type(exc).__name__}: {detail})."
-    )
-
-
-def _discard(conn: sqlite3.Connection | None, folder: Path) -> None:
-    if conn is not None:
-        with contextlib.suppress(sqlite3.Error):
-            conn.close()
-    shutil.rmtree(folder, ignore_errors=True)

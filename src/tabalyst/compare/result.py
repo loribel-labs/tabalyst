@@ -8,10 +8,13 @@ tally both methods feed as they pair, delete and add rows."""
 from __future__ import annotations
 
 import heapq
+from collections import deque
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Literal
 
+from tabalyst.compare.natures import NATURES, Nature, nature_of
+from tabalyst.compare.transformations import ChangeCounter, Transformations
 from tabalyst.errors import InputError
 
 Row = tuple[str, ...]
@@ -28,7 +31,11 @@ counted as added rather than forced onto a reference row.
 """
 
 DEFAULT_MAX_EXAMPLES = 100
-"""Rows kept as examples for each kind of difference (deleted, modified, added)."""
+"""Rows kept as examples for each kind of difference (deleted, modified, added, and
+the exact copies and the conflicts of a repeated key)."""
+
+MAX_COLUMN_EXAMPLES = 3
+"""Distinct changes kept as examples for each nature of each column."""
 
 
 class StructureMismatchError(InputError):
@@ -67,6 +74,7 @@ class ValueChange:
     column: str
     before: str
     after: str
+    nature: Nature
 
 
 @dataclass(frozen=True)
@@ -83,9 +91,80 @@ class ModifiedExample:
 
 
 @dataclass(frozen=True)
+class ChangeExample:
+    """A change of a column, where its first occurrence in the reference is."""
+
+    reference_record: int
+    compared_record: int
+    key: str | None
+    before: str
+    after: str
+
+
+@dataclass(frozen=True)
+class NatureCount:
+    """The differences of one nature in a column, with a few distinct changes."""
+
+    nature: Nature
+    count: int
+    examples: tuple[ChangeExample, ...]
+
+
+@dataclass(frozen=True)
+class ColumnDifferences:
+    """The differences of a column: by nature, most frequent first, and the changes
+    repeated in it."""
+
+    column: str
+    different: int
+    natures: tuple[NatureCount, ...]
+    transformations: Transformations
+
+
+@dataclass(frozen=True)
+class RepeatedDifference:
+    """A value of a row that repeats a key, where it differs from the first row."""
+
+    column: str
+    first: str
+    repeated: str
+
+
+@dataclass(frozen=True)
+class RepeatedRow:
+    """A row whose key an earlier row of the same file has. Without ``differences``
+    it is an exact copy of that first row, otherwise a conflict."""
+
+    record: int
+    first_record: int
+    key: str
+    differences: tuple[RepeatedDifference, ...]
+
+
+@dataclass(frozen=True)
+class KeyFacts:
+    """The keys of one file. Only the first row of each key is compared: the
+    ``repeated_rows`` are ``exact_copies`` of it or ``conflicts``."""
+
+    distinct: int
+    repeated_keys: int
+    exact_copies: int
+    conflicts: int
+    empty_rows: int
+    copy_examples: tuple[RepeatedRow, ...] = ()
+    conflict_examples: tuple[RepeatedRow, ...] = ()
+
+    @property
+    def repeated_rows(self) -> int:
+        """Rows left out of the comparison because their key came earlier."""
+        return self.exact_copies + self.conflicts
+
+
+@dataclass(frozen=True)
 class Examples:
-    """The first rows of each kind of difference, at most ``max_examples`` of each;
-    the counts of the result say how many there are."""
+    """Rows of each kind of difference, at most ``max_examples`` of each: the first
+    deleted and added rows, and modified rows of every nature. The counts of the
+    result say how many there are."""
 
     deleted: tuple[RowExample, ...] = ()
     modified: tuple[ModifiedExample, ...] = ()
@@ -129,9 +208,16 @@ class CompareResult:
     added_rows: int
     changed_values: int
     reading: Reading
-    changes_by_column: dict[str, int] = field(default_factory=dict)
+    column_differences: tuple[ColumnDifferences, ...]
+    reference_keys: KeyFacts | None = None
+    compared_keys: KeyFacts | None = None
     max_examples: int = DEFAULT_MAX_EXAMPLES
     examples: Examples = field(default_factory=Examples)
+
+    @property
+    def changes_by_column(self) -> dict[str, int]:
+        """The values that differ in each column, ``0`` included."""
+        return {entry.column: entry.different for entry in self.column_differences}
 
     @property
     def reference_rows(self) -> int:
@@ -185,14 +271,112 @@ def similarity(left: Row, right: Row) -> float:
     return equal / len(left)
 
 
+class KeyTally:
+    """The keys of one file, fed one row at a time in the order of the file."""
+
+    def __init__(self, columns: tuple[str, ...], max_examples: int) -> None:
+        self._columns = columns
+        self._max_examples = max_examples
+        self._rows = self._empty = self._repeated_keys = 0
+        self._copies = self._conflicts = 0
+        self._copy_examples: list[RepeatedRow] = []
+        self._conflict_examples: list[RepeatedRow] = []
+
+    def row(self, key: str) -> None:
+        """Any row of the file, whether its key is repeated or not."""
+        self._rows += 1
+        if not key.strip():
+            self._empty += 1
+
+    def repeat(
+        self, at: int, key: str, row: Row, first_at: int, first: Row, *, again: bool
+    ) -> None:
+        """A row whose key the row ``first`` already has; ``again`` when it is not
+        the first one to repeat it. Record numbers are given from 0."""
+        if not again:
+            self._repeated_keys += 1
+        if row == first:
+            self._copies += 1
+            kept = self._copy_examples
+        else:
+            self._conflicts += 1
+            kept = self._conflict_examples
+        if len(kept) < self._max_examples:
+            kept.append(
+                RepeatedRow(
+                    record=at + 1,
+                    first_record=first_at + 1,
+                    key=key,
+                    differences=tuple(
+                        RepeatedDifference(name, one, other)
+                        for name, one, other in zip(
+                            self._columns, first, row, strict=True
+                        )
+                        if one != other
+                    ),
+                )
+            )
+
+    def facts(self) -> KeyFacts:
+        """The counts once every row was fed."""
+        return KeyFacts(
+            distinct=self._rows - self._copies - self._conflicts,
+            repeated_keys=self._repeated_keys,
+            exact_copies=self._copies,
+            conflicts=self._conflicts,
+            empty_rows=self._empty,
+            copy_examples=tuple(self._copy_examples),
+            conflict_examples=tuple(self._conflict_examples),
+        )
+
+
+class _FirstChanges:
+    """The distinct changes of a nature in a column that come first in the reference.
+
+    What is kept does not depend on the order of the calls: a change dropped for
+    earlier ones can only come back with a record earlier than theirs.
+    """
+
+    __slots__ = ("count", "kept")
+
+    def __init__(self) -> None:
+        self.count = 0
+        self.kept: dict[tuple[str, str], ChangeExample] = {}
+
+    def add(
+        self,
+        reference_at: int,
+        compared_at: int,
+        key: str | None,
+        pair: tuple[str, str],
+    ) -> None:
+        self.count += 1
+        kept = self.kept
+        record = reference_at + 1
+        known = kept.get(pair)
+        if known is not None:
+            if known.reference_record <= record:
+                return
+        elif len(kept) == MAX_COLUMN_EXAMPLES:
+            last = max(kept, key=lambda other: kept[other].reference_record)
+            if kept[last].reference_record <= record:
+                return
+            del kept[last]
+        kept[pair] = ChangeExample(record, compared_at + 1, key, *pair)
+
+    def examples(self) -> tuple[ChangeExample, ...]:
+        return tuple(
+            sorted(self.kept.values(), key=lambda example: example.reference_record)
+        )
+
+
 class Tally:
     """The counts and the examples of a comparison, fed one row at a time.
 
-    Record numbers are given from 0 (the first data row) and kept from 1. The modified
-    examples are the first pairs fed, or with ``modified_by_reference`` the pairs of
-    the first reference rows, whatever the order they are fed in: a method that pairs
-    in the order of the compared file then keeps the examples of one that pairs in the
-    order of the reference.
+    Record numbers are given from 0 (the first data row) and kept from 1. The pairs may
+    be fed in any order: the examples and the counts are the same. The deleted and the
+    added rows are fed in the order of their file. ``changes`` counts the repeated
+    changes; its owner closes it.
     """
 
     def __init__(
@@ -200,22 +384,20 @@ class Tally:
         columns: tuple[str, ...],
         key_index: int | None,
         max_examples: int,
-        *,
-        modified_by_reference: bool = False,
+        changes: ChangeCounter,
     ) -> None:
         self.columns = columns
         self.key_index = key_index
         self.max_examples = max_examples
         self.unchanged = self.modified = self.changed_values = 0
         self.deleted = self.added = 0
-        self.by_column = [0] * len(columns)
         self.deleted_examples: list[RowExample] = []
         self.added_examples: list[RowExample] = []
-        self.modified_examples: list[ModifiedExample] = []
-        self.modified_by_reference = modified_by_reference
-        # The examples of the lowest reference records, kept as a heap whose top is
-        # the highest of them, so that a lower one replaces it in logarithmic time.
-        self._lowest: list[tuple[int, ModifiedExample]] = []
+        self._changes = changes
+        self._natures: list[dict[Nature, _FirstChanges]] = [{} for _ in columns]
+        # For each nature, the modified rows of the lowest reference records, as a heap
+        # whose top is the highest of them: a lower one replaces it in logarithmic time.
+        self._lowest: dict[Nature, list[tuple[int, ModifiedExample]]] = {}
 
     def pair(self, reference_at: int, compared_at: int, old: Row, new: Row) -> None:
         """A reference row and the compared row matched with it."""
@@ -223,41 +405,41 @@ class Tally:
             self.unchanged += 1
             return
         self.modified += 1
-        changes: list[ValueChange] = []
+        key = None if self.key_index is None else old[self.key_index]
+        found: list[tuple[int, Nature]] = []
         for index, (before, after) in enumerate(zip(old, new, strict=True)):
-            if before != after:
-                self.by_column[index] += 1
-                self.changed_values += 1
-                changes.append(ValueChange(self.columns[index], before, after))
-        if self.modified_by_reference:
-            self._keep_lowest(reference_at, compared_at, old, changes)
-        elif len(self.modified_examples) < self.max_examples:
-            self.modified_examples.append(
-                self._example(reference_at, compared_at, old, changes)
-            )
+            if before == after:
+                continue
+            nature = nature_of(before, after)
+            found.append((index, nature))
+            self._changes.add(index, before, after)
+            natures = self._natures[index]
+            changes = natures.get(nature)
+            if changes is None:
+                changes = natures[nature] = _FirstChanges()
+            changes.add(reference_at, compared_at, key, (before, after))
+        self.changed_values += len(found)
 
-    def _example(
-        self, reference_at: int, compared_at: int, old: Row, changes: list[ValueChange]
-    ) -> ModifiedExample:
-        return ModifiedExample(
-            reference_record=reference_at + 1,
-            compared_record=compared_at + 1,
-            key=None if self.key_index is None else old[self.key_index],
-            changes=tuple(changes),
-        )
-
-    def _keep_lowest(
-        self, reference_at: int, compared_at: int, old: Row, changes: list[ValueChange]
-    ) -> None:
-        if self.max_examples == 0:
-            return
-        lowest = self._lowest
-        if len(lowest) < self.max_examples:
-            example = self._example(reference_at, compared_at, old, changes)
-            heapq.heappush(lowest, (-reference_at, example))
-        elif -lowest[0][0] > reference_at:
-            example = self._example(reference_at, compared_at, old, changes)
-            heapq.heapreplace(lowest, (-reference_at, example))
+        example: ModifiedExample | None = None
+        for nature in {nature for _, nature in found}:
+            lowest = self._lowest.setdefault(nature, [])
+            full = len(lowest) >= self.max_examples
+            if full and (not lowest or -lowest[0][0] <= reference_at):
+                continue
+            if example is None:
+                example = ModifiedExample(
+                    reference_record=reference_at + 1,
+                    compared_record=compared_at + 1,
+                    key=key,
+                    changes=tuple(
+                        ValueChange(self.columns[index], old[index], new[index], kind)
+                        for index, kind in found
+                    ),
+                )
+            if full:
+                heapq.heapreplace(lowest, (-reference_at, example))
+            else:
+                heapq.heappush(lowest, (-reference_at, example))
 
     def delete(self, reference_at: int, row: Row) -> None:
         """A reference row with no match in the compared file."""
@@ -271,6 +453,45 @@ class Tally:
         if len(self.added_examples) < self.max_examples:
             self.added_examples.append(RowExample(compared_at + 1, row))
 
+    def _modified_examples(self) -> tuple[ModifiedExample, ...]:
+        """At most ``max_examples`` modified rows in the order of the reference: each
+        nature gives its first row, then its second, until the rows are enough."""
+        queues = [
+            deque(sorted(self._lowest[nature], key=lambda kept: -kept[0]))
+            for nature in NATURES
+            if nature in self._lowest
+        ]
+        taken: dict[int, ModifiedExample] = {}
+        while queues and len(taken) < self.max_examples:
+            for queue in queues:
+                while queue and -queue[0][0] in taken:
+                    queue.popleft()
+                if queue and len(taken) < self.max_examples:
+                    at, example = queue.popleft()
+                    taken[-at] = example
+            queues = [queue for queue in queues if queue]
+        return tuple(taken[at] for at in sorted(taken))
+
+    def _column_differences(self) -> tuple[ColumnDifferences, ...]:
+        repeated = self._changes.results()
+        columns = []
+        for index, name in enumerate(self.columns):
+            natures = [
+                NatureCount(nature, changes.count, changes.examples())
+                for nature in NATURES
+                if (changes := self._natures[index].get(nature)) is not None
+            ]
+            natures.sort(key=lambda entry: -entry.count)
+            columns.append(
+                ColumnDifferences(
+                    column=name,
+                    different=sum(entry.count for entry in natures),
+                    natures=tuple(natures),
+                    transformations=repeated.get(index, Transformations()),
+                )
+            )
+        return tuple(columns)
+
     def result(
         self,
         *,
@@ -280,14 +501,10 @@ class Tally:
         key: str | None,
         alignment: Alignment,
         reading: Reading,
+        reference_keys: KeyFacts | None = None,
+        compared_keys: KeyFacts | None = None,
     ) -> CompareResult:
-        """The result once every row was fed. The examples are the first rows fed of
-        each kind: a method feeds deleted and added rows in file order."""
-        if self.modified_by_reference:
-            self.modified_examples = [
-                example
-                for _, example in sorted(self._lowest, key=lambda kept: -kept[0])
-            ]
+        """The result once every row was fed."""
         return CompareResult(
             reference=reference,
             compared=compared,
@@ -301,11 +518,13 @@ class Tally:
             deleted_rows=self.deleted,
             added_rows=self.added,
             changed_values=self.changed_values,
-            changes_by_column=dict(zip(self.columns, self.by_column, strict=True)),
+            column_differences=self._column_differences(),
+            reference_keys=reference_keys,
+            compared_keys=compared_keys,
             max_examples=self.max_examples,
             examples=Examples(
                 deleted=tuple(self.deleted_examples),
-                modified=tuple(self.modified_examples),
+                modified=self._modified_examples(),
                 added=tuple(self.added_examples),
             ),
             reading=reading,

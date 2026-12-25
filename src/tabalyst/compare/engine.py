@@ -16,7 +16,6 @@ from tabalyst.compare.budget import (
     MethodPlan,
     plan_method,
 )
-from tabalyst.compare.keyindex import KeyIndexError
 from tabalyst.compare.keystream import compare_by_key_as_stream
 from tabalyst.compare.memory import compare_in_memory
 from tabalyst.compare.result import (
@@ -27,6 +26,7 @@ from tabalyst.compare.result import (
     StructureMismatchError,
 )
 from tabalyst.compare.stream import compare_as_stream
+from tabalyst.compare.tempdb import TemporaryStorageError
 from tabalyst.config import CsvConfig
 from tabalyst.errors import InputError, TabalystError
 
@@ -36,9 +36,9 @@ __all__ = [
     "MIN_SIMILARITY",
     "CompareResult",
     "ConfirmationRequired",
-    "KeyIndexError",
     "SourceFile",
     "StructureMismatchError",
+    "TemporaryStorageError",
     "compare_csv",
     "plan_method",
 ]
@@ -80,14 +80,17 @@ def compare_csv(
     memory budget, else as a stream (``stream``). By order, ``stream`` holds
     ``window`` reference rows ahead, sized from the budget by default; by key, it
     indexes the reference rows by key, in memory within the budget and in a temporary
-    database under ``temp_dir`` beyond it, deleted on return. ``on_progress``
-    receives the compared rows read so far, under ``stream`` only.
+    database under ``temp_dir`` beyond it, deleted on return. The count of the repeated
+    changes does the same, whatever the method. Of the rows of a file that share a key,
+    only the first is compared; ``reference_keys`` and ``compared_keys`` count the
+    others. ``on_progress`` receives the compared rows read so far, under ``stream``
+    only.
 
     Raises ``ConfirmationRequired`` when ``memory`` is asked for beyond the budget
     without ``confirmed``, ``StructureMismatchError`` when the headers differ,
-    ``InputError`` for an invalid option or a key column missing or repeating a
-    value, and ``KeyIndexError`` when the temporary storage of the index fails; the
-    CSV reading errors are ``CsvRecordError``.
+    ``InputError`` for an invalid option or a missing key column, and
+    ``TemporaryStorageError`` when the temporary storage fails; the CSV reading errors
+    are ``CsvRecordError``.
     """
     if max_examples < 0:
         raise InputError("The number of examples cannot be negative.")
@@ -111,6 +114,7 @@ def compare_csv(
             key=key,
             max_examples=max_examples,
             plan=plan,
+            temp_dir=temp_dir,
         )
     if key is not None:
         return compare_by_key_as_stream(
@@ -130,5 +134,6 @@ def compare_csv(
         max_examples=max_examples,
         plan=plan,
         window=window,
+        temp_dir=temp_dir,
         on_progress=on_progress,
     )

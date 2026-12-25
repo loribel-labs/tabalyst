@@ -6,6 +6,7 @@
 
 import json
 from pathlib import Path
+from typing import Literal
 
 import jsonschema
 import pytest
@@ -22,8 +23,8 @@ from tabalyst.compare import (
     render_compare_page,
 )
 from tabalyst.compare.engine import CompareResult
-from tabalyst.compare.keyindex import Claim, KeyIndex, row_bytes
-from tabalyst.errors import InputError
+from tabalyst.compare.keyindex import KeyIndex, Paired, Repeated, row_bytes
+from tabalyst.csv_records import CsvRecordError
 
 HEADER = ["id", "name", "city", "amount"]
 
@@ -92,7 +93,7 @@ def test_stream_by_key_agrees_with_memory_whatever_the_order(
     assert stream.reading.window is None
     assert _counts(stream) == _counts(memory) == (4, 4, 292, 2, 4)
     assert stream.alignment == "exact"
-    assert stream.changes_by_column == memory.changes_by_column
+    assert stream.column_differences == memory.column_differences
     assert stream.examples == memory.examples
     assert (stream.reference, stream.compared) == (memory.reference, memory.compared)
 
@@ -113,31 +114,125 @@ def test_stream_by_key_keeps_examples_in_file_order_with_their_key(
     assert modified[0].changes[0].after == "changed"
 
 
+def _repeated_scenario(tmp_path: Path) -> tuple[Path, Path]:
+    """Copies and conflicts in both files, on kept, modified, deleted and added keys,
+    and rows without a key."""
+    reference = _rows(30)
+    reference += [
+        reference[2][:],
+        ["5", "other", "city5", "50"],
+        reference[4][:],
+        reference[9][:],
+        ["", "a", "b", "c"],
+        ["", "a", "b", "d"],
+    ]
+    compared = [row[:] for row in _rows(30) if row[0] != "10"]
+    compared[2][1] = "changed"
+    compared += [
+        compared[2][:],
+        _rows(3)[2],  # the reference row, not the first compared row of the key
+        ["x", "a", "b", "c"],
+        ["x", "a", "b", "c"],
+        ["x", "a", "z", "z"],
+    ]
+    compared.reverse()
+    return _pair(tmp_path, reference, compared)
+
+
 @pytest.mark.parametrize("disk", [False, True])
-@pytest.mark.parametrize("repeated_in", ["reference", "compared"])
-def test_stream_by_key_refuses_a_repeated_key_like_memory(
-    tmp_path: Path, disk: bool, repeated_in: str
+def test_repeated_keys_are_counted_apart_like_memory(
+    tmp_path: Path, disk: bool
 ) -> None:
-    reference, compared = _rows(10), _rows(10)
-    target = reference if repeated_in == "reference" else compared
-    target[6][0] = target[2][0]
+    old, new = _repeated_scenario(tmp_path)
+
+    memory = compare_csv(old, new, key="id", method="memory")
+    stream = _stream(old, new, disk=disk)
+
+    assert stream.reference_keys == memory.reference_keys
+    assert stream.compared_keys == memory.compared_keys
+    assert stream.column_differences == memory.column_differences
+    assert stream.examples == memory.examples
+    assert _counts(stream) == _counts(memory)
+    keys = memory.reference_keys
+    assert keys is not None
+    assert (keys.distinct, keys.repeated_keys) == (31, 4)
+    assert (keys.exact_copies, keys.conflicts, keys.empty_rows) == (3, 2, 2)
+    keys = memory.compared_keys
+    assert keys is not None
+    assert (keys.distinct, keys.repeated_keys) == (30, 2)
+    assert (keys.exact_copies, keys.conflicts, keys.empty_rows) == (0, 4, 0)
+
+
+@pytest.mark.parametrize("method", ["memory", "stream"])
+def test_the_rows_of_each_file_add_up_with_repeated_keys(
+    tmp_path: Path, method: Literal["memory", "stream"]
+) -> None:
+    old, new = _repeated_scenario(tmp_path)
+
+    result = compare_csv(old, new, key="id", method=method)
+    rows = build_document(result).compared[0].rows
+
+    assert rows.reference == rows.deleted + rows.matched + rows.reference_repeated
+    assert rows.compared == rows.added + rows.matched + rows.compared_repeated
+    assert rows.matched == rows.unchanged + rows.modified
+
+
+@pytest.mark.parametrize("disk", [False, True])
+def test_a_repeated_key_is_compared_by_its_first_row(
+    tmp_path: Path, disk: bool
+) -> None:
+    reference, compared = _rows(5), _rows(5)
+    compared[1][1] = "first"
+    compared.append(["2", "second", "city2", "20"])
+    compared.append(compared[1][:])
     old, new = _pair(tmp_path, reference, compared)
 
-    with pytest.raises(InputError) as memory:
-        compare_csv(old, new, key="id", method="memory")
-    with pytest.raises(InputError) as stream:
-        _stream(old, new, disk=disk)
+    result = _stream(old, new, disk=disk)
 
-    assert str(stream.value) == str(memory.value)
-    assert "data record 7" in str(stream.value)
+    (modified,) = result.examples.modified
+    assert modified.changes[0].after == "first"
+    keys = result.compared_keys
+    assert keys is not None
+    (conflict,) = keys.conflict_examples
+    assert (conflict.key, conflict.first_record, conflict.record) == ("2", 2, 6)
+    (difference,) = conflict.differences
+    assert (difference.column, difference.first, difference.repeated) == (
+        "name",
+        "first",
+        "second",
+    )
+    (copy,) = keys.copy_examples
+    assert (copy.first_record, copy.record, copy.differences) == (2, 7, ())
 
 
-def test_stream_by_key_refuses_an_added_key_repeated(tmp_path: Path) -> None:
-    compared = _rows(5) + [["x", "a", "b", "c"], ["x", "d", "e", "f"]]
-    old, new = _pair(tmp_path, _rows(5), compared)
+def test_command_warns_about_a_repeated_key_and_succeeds(tmp_path: Path) -> None:
+    old, new = _repeated_scenario(tmp_path)
 
-    with pytest.raises(InputError, match="repeats a value in new.csv"):
-        _stream(old, new, disk=True)
+    result = CliRunner().invoke(app, ["compare", str(old), str(new), "--key", "id"])
+
+    assert result.exit_code == 0, result.output
+    assert "Warning: key column 'id' repeats values." in result.stderr
+    assert "5 in old.csv (exact copies 3, conflicts 2)" in result.stderr
+    assert "their key came earlier" in result.stdout
+    text = (tmp_path / "new.compare.json").read_text(encoding="utf-8")
+    jsonschema.validate(json.loads(text), compare_schema())
+    codes = [notice["code"] for notice in json.loads(text)["compared"][0]["notices"]]
+    assert codes == [
+        "reference_keys_repeated",
+        "compared_keys_repeated",
+        "reference_keys_empty",
+        "rows_added",
+    ]
+    page = (tmp_path / "new.compare.html").read_text(encoding="utf-8")
+    assert "Rows left out because their key came earlier" in page
+
+
+def test_command_without_a_repeated_key_gives_no_warning(tmp_path: Path) -> None:
+    old, new = _keyed_scenario(tmp_path)
+
+    result = CliRunner().invoke(app, ["compare", str(old), str(new), "--key", "id"])
+
+    assert "Warning" not in result.stderr
 
 
 def test_auto_matches_by_key_as_a_stream_beyond_the_memory_budget(
@@ -179,13 +274,13 @@ def test_the_temporary_database_exists_during_the_run_and_is_deleted_after(
 def test_the_temporary_database_is_deleted_when_the_comparison_fails(
     tmp_path: Path,
 ) -> None:
-    reference, compared = _rows(10), _rows(10)
-    compared[8][0] = compared[1][0]
-    old, new = _pair(tmp_path, reference, compared)
+    old, new = _pair(tmp_path, _rows(10), _rows(10))
+    with new.open("a", encoding="utf-8") as handle:
+        handle.write("11,short\n")
     temp = tmp_path / "temp"
     temp.mkdir()
 
-    with pytest.raises(InputError, match="repeats a value"):
+    with pytest.raises(CsvRecordError):
         _stream(old, new, disk=True, temp_dir=temp)
 
     assert list(temp.iterdir()) == []
@@ -200,16 +295,20 @@ def test_index_moves_to_disk_when_its_accounted_bytes_pass_the_budget(
     try:
         storages = []
         for at, row in enumerate(rows[:40]):
-            assert index.add(row[0], at, row)
+            assert index.add(row[0], at, row) is None
             storages.append(index.storage)
         assert storages[0] == "memory"
         assert storages[-1] == "disk"
-        assert not index.add(rows[3][0], 99, rows[3])
+        assert index.add(rows[3][0], 99, rows[3]) == Repeated(3, rows[3], False)
+        assert index.add(rows[3][0], 100, rows[5]) == Repeated(3, rows[3], True)
 
-        assert index.claim("5", 0) == (4, rows[4])
-        assert index.claim("5", 1) is Claim.REPEATED
-        assert index.claim("zz", 2) is Claim.ADDED
-        assert index.claim("zz", 3) is Claim.REPEATED
+        changed = ("5", "changed", "", "")
+        assert index.claim("5", 0, changed) == Paired(4, rows[4])
+        assert index.claim("5", 1, rows[4]) == Repeated(0, changed, False)
+        assert index.claim("5", 2, rows[4]) == Repeated(0, changed, True)
+        added = ("zz", "", "", "")
+        assert index.claim("zz", 3, added) is None
+        assert index.claim("zz", 4, added) == Repeated(3, added, False)
         unclaimed = list(index.unclaimed())
         assert [record for record, _ in unclaimed] == [n for n in range(40) if n != 4]
         assert unclaimed[0][1] == rows[0]
@@ -224,14 +323,14 @@ def test_document_and_page_say_the_key_index_went_to_disk(tmp_path: Path) -> Non
     document = build_document(_stream(old, new, disk=True))
     page = render_compare_page(document)
 
-    assert document.settings.method == "stream"
-    assert document.settings.key_index == "disk"
-    assert document.settings.window is None
+    assert document.compared[0].reading.method == "stream"
+    assert document.compared[0].reading.key_index == "disk"
+    assert document.compared[0].reading.window is None
     assert "in a temporary database on disk" in page
     jsonschema.validate(json.loads(document_text(document)), compare_schema())
 
     in_memory = build_document(compare_csv(old, new, key="id", method="memory"))
-    assert in_memory.settings.key_index is None
+    assert in_memory.compared[0].reading.key_index is None
 
 
 def test_command_matches_by_key_as_a_stream(tmp_path: Path) -> None:
@@ -245,4 +344,4 @@ def test_command_matches_by_key_as_a_stream(tmp_path: Path) -> None:
     assert result.exit_code == 0, result.output
     assert "Method       stream, reference indexed by key in memory" in result.stdout
     document = json.loads((tmp_path / "new.compare.json").read_text(encoding="utf-8"))
-    assert document["settings"]["key_index"] == "memory"
+    assert document["compared"][0]["reading"]["key_index"] == "memory"

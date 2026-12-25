@@ -13,12 +13,14 @@ from __future__ import annotations
 
 from collections import deque
 from collections.abc import Callable, Iterable, Iterator
+from contextlib import closing
 from itertools import chain, islice
 from pathlib import Path
 
 from tabalyst.compare.budget import (
     WINDOW_SAMPLE_ROWS,
     MethodPlan,
+    changes_budget,
     row_cost,
     window_for,
 )
@@ -32,6 +34,7 @@ from tabalyst.compare.result import (
     check_structure,
     similarity,
 )
+from tabalyst.compare.transformations import ChangeCounter
 from tabalyst.config import CsvConfig
 from tabalyst.csv_records import open_records
 
@@ -135,16 +138,21 @@ def compare_as_stream(
     max_examples: int,
     plan: MethodPlan,
     window: int | None = None,
+    temp_dir: Path | None = None,
     on_progress: Callable[[int], None] | None = None,
 ) -> CompareResult:
     """Compare two files of the same order, reading them at once row by row.
 
     ``window`` is the number of reference rows held ahead; by default it is sized
-    from the budget of ``plan`` and the memory the first reference rows take. Raises
-    ``StructureMismatchError`` when the headers differ; the reading errors are
-    ``CsvRecordError``.
+    from the budget of ``plan`` and the memory the first reference rows take. The count
+    of the repeated changes may move to a temporary database under ``temp_dir``. Raises
+    ``StructureMismatchError`` when the headers differ, ``TemporaryStorageError`` when
+    the temporary storage fails; the reading errors are ``CsvRecordError``.
     """
     with (
+        closing(
+            ChangeCounter(changes_budget(plan.memory_budget_bytes), temp_dir)
+        ) as changes,
         open_records(reference, config, hash_content=True) as old_records,
         open_records(compared, config, hash_content=True) as new_records,
     ):
@@ -154,7 +162,7 @@ def compare_as_stream(
         sample = list(islice(old_rows, WINDOW_SAMPLE_ROWS))
         size = window or window_for(plan.memory_budget_bytes, row_cost(sample))
         ahead = _Window(chain(sample, old_rows), size)
-        tally = Tally(columns, None, max_examples)
+        tally = Tally(columns, None, max_examples, changes)
 
         new_rows = (tuple(row) for row in new_records)
         b = 0
@@ -204,18 +212,18 @@ def compare_as_stream(
             encoding=new_records.encoding,
         )
 
-    return tally.result(
-        reference=reference_file,
-        compared=compared_file,
-        delimiter=config.delimiter,
-        key=None,
-        # Under stream, a row added may be a block of deletions longer than the
-        # window, which also turns the rows after it into deletions and additions.
-        alignment="approximate" if tally.added else "exact",
-        reading=Reading(
-            method="stream",
-            memory_budget_bytes=plan.memory_budget_bytes,
-            memory_estimate_bytes=plan.memory_estimate_bytes,
-            window=size,
-        ),
-    )
+        return tally.result(
+            reference=reference_file,
+            compared=compared_file,
+            delimiter=config.delimiter,
+            key=None,
+            # Under stream, a row added may be a block of deletions longer than the
+            # window, which also turns the rows after it into deletions and additions.
+            alignment="approximate" if tally.added else "exact",
+            reading=Reading(
+                method="stream",
+                memory_budget_bytes=plan.memory_budget_bytes,
+                memory_estimate_bytes=plan.memory_estimate_bytes,
+                window=size,
+            ),
+        )

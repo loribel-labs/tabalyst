@@ -45,6 +45,17 @@ and its entry in the index of positions."""
 BASE_BYTES = 128 * 1024 * 1024
 """Memory set aside from the budget for the interpreter, the reading and the examples."""
 
+ROWS_SHARE = 0.85
+"""Share of the budget, past what is set aside, for the reference rows held: the window
+of ``stream`` by order, or its index by key. The index accounts for less than it takes:
+the old and new tables of a dictionary live together while it grows."""
+
+CHANGES_SHARE = 0.05
+"""Share of the budget, past what is set aside, for the count of the repeated changes."""
+
+MIN_CHANGES_BYTES = 4 * 1024 * 1024
+"""Least memory the count of the repeated changes may take, whatever the budget."""
+
 
 @dataclass(frozen=True)
 class MethodPlan:
@@ -125,5 +136,16 @@ def row_cost(rows: list[Row]) -> float:
 def window_for(memory_budget_bytes: int, row_bytes: float) -> int:
     """The reference rows ``stream`` can keep ahead within the budget, at least
     ``MIN_WINDOW``. ``row_bytes`` is the memory one row takes (``row_cost``)."""
+    return max(MIN_WINDOW, int(rows_budget(memory_budget_bytes) // max(row_bytes, 1.0)))
+
+
+def rows_budget(memory_budget_bytes: int) -> int:
+    """The accounted bytes the reference rows held by ``stream`` may take."""
+    return int(max(memory_budget_bytes - BASE_BYTES, 0) * ROWS_SHARE)
+
+
+def changes_budget(memory_budget_bytes: int) -> int:
+    """The accounted bytes the count of the repeated changes may take before it moves
+    to a temporary database."""
     usable = max(memory_budget_bytes - BASE_BYTES, 0)
-    return max(MIN_WINDOW, int(usable // max(row_bytes, 1.0)))
+    return max(MIN_CHANGES_BYTES, int(usable * CHANGES_SHARE))

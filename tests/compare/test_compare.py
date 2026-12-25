@@ -137,13 +137,6 @@ def test_matches_rows_by_key_whatever_their_order(tmp_path: Path) -> None:
     assert (result.modified_rows, result.changed_values) == (1, 1)
 
 
-def test_key_with_a_repeated_value_is_refused(tmp_path: Path) -> None:
-    old, new = _pair(tmp_path, _rows(3) + [["1", "a", "b", "c"]], _rows(3))
-
-    with pytest.raises(InputError, match="repeats a value"):
-        compare_csv(old, new, key="id")
-
-
 def test_unknown_key_column_is_refused(tmp_path: Path) -> None:
     old, new = _pair(tmp_path, _rows(3), _rows(3))
 
@@ -229,8 +222,13 @@ def test_examples_are_bounded_while_the_counts_stay_exact(tmp_path: Path) -> Non
     document = build_document(result)
 
     assert result.deleted_rows == 10
-    assert document.examples.deleted.total == 10
-    assert [row.record for row in document.examples.deleted.rows] == [1, 4, 7, 10]
+    assert document.compared[0].examples.deleted.total == 10
+    assert [row.record for row in document.compared[0].examples.deleted.rows] == [
+        1,
+        4,
+        7,
+        10,
+    ]
 
 
 def test_a_large_gap_is_reported_as_an_approximate_alignment(tmp_path: Path) -> None:
@@ -256,9 +254,10 @@ def test_document_describes_the_files_and_the_counts(tmp_path: Path) -> None:
     assert data["format"] == "tabalyst.compare"
     assert data["reference"]["name"] == "old.csv"
     assert data["reference"]["size_bytes"] == old.stat().st_size
-    assert len(data["compared"]["sha256"]) == 64
+    assert len(data["compared"][0]["file"]["sha256"]) == 64
     assert data["settings"]["matching"] == "order"
-    assert data["rows"] == {
+    (compared_file,) = data["compared"]
+    assert compared_file["rows"] == {
         "reference": 10,
         "compared": 9,
         "deleted": 1,
@@ -266,9 +265,29 @@ def test_document_describes_the_files_and_the_counts(tmp_path: Path) -> None:
         "unchanged": 8,
         "modified": 1,
         "added": 0,
+        "reference_repeated": 0,
+        "compared_repeated": 0,
+        "deleted_share": 0.1,
+        "unchanged_share": 8 / 9,
+        "modified_share": 1 / 9,
+        "added_share": 0.0,
     }
-    assert data["values"] == {"reference": 40, "compared": 36, "different": 1}
-    assert {"column": "city", "different": 1} in data["by_column"]
+    assert compared_file["values"] == {
+        "reference": 40,
+        "compared": 36,
+        "different": 1,
+        "different_share": 1 / 36,
+    }
+    assert [
+        (column["column"], column["different"], column["main_nature"])
+        for column in compared_file["columns"]
+    ] == [
+        ("id", 0, None),
+        ("name", 0, None),
+        ("city", 1, "other_text"),
+        ("amount", 0, None),
+    ]
+    assert data["reference"]["keys"] is None
     assert load_document(document_text(document)) == document
 
 
@@ -313,7 +332,7 @@ def test_command_writes_the_document_and_the_page_beside_the_compared_file(
 
     assert result.exit_code == 0, result.output
     document = json.loads((tmp_path / "new.compare.json").read_text(encoding="utf-8"))
-    assert document["rows"]["deleted"] == 1
+    assert document["compared"][0]["rows"]["deleted"] == 1
     page = (tmp_path / "new.compare.html").read_text(encoding="utf-8")
     assert "Tabalyst Compare" in page
     assert "Deleted rows" in result.stdout
@@ -506,7 +525,7 @@ def test_stream_and_memory_agree_when_the_order_is_kept(tmp_path: Path) -> None:
 
     assert stream.reading.method == "stream"
     assert _counts(stream) == _counts(memory)
-    assert stream.changes_by_column == memory.changes_by_column
+    assert stream.column_differences == memory.column_differences
     assert stream.examples == memory.examples
     assert (stream.reference, stream.compared) == (memory.reference, memory.compared)
 
@@ -528,7 +547,8 @@ def test_auto_reads_as_a_stream_beyond_the_memory_budget(
 
 
 def test_window_grows_with_the_budget_and_never_falls_below_its_floor() -> None:
-    usable = 1024 * budget.MIB - budget.BASE_BYTES
+    usable = budget.rows_budget(1024 * budget.MIB)
+    assert usable < 1024 * budget.MIB - budget.BASE_BYTES
     assert budget.window_for(1024 * budget.MIB, 1000) == usable // 1000
     assert budget.window_for(1, 1000) == budget.MIN_WINDOW
 
@@ -583,8 +603,8 @@ def test_document_and_page_name_the_stream_method(tmp_path: Path) -> None:
     document = build_document(compare_csv(old, new, method="stream", window=500))
     page = render_compare_page(document)
 
-    assert document.settings.method == "stream"
-    assert document.settings.window == 500
+    assert document.compared[0].reading.method == "stream"
+    assert document.compared[0].reading.window == 500
     assert document.settings.memory_budget_mb == budget.DEFAULT_MEMORY_BUDGET_MB
     assert "read row by row" in page
     jsonschema.validate(json.loads(document_text(document)), compare_schema())

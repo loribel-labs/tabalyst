@@ -14,11 +14,12 @@ import difflib
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from tabalyst.compare.budget import MethodPlan
-from tabalyst.compare.keystream import key_repeated
+from tabalyst.compare.budget import MethodPlan, changes_budget
 from tabalyst.compare.result import (
     MIN_SIMILARITY,
     CompareResult,
+    KeyFacts,
+    KeyTally,
     Reading,
     Row,
     SourceFile,
@@ -26,6 +27,7 @@ from tabalyst.compare.result import (
     check_structure,
     similarity,
 )
+from tabalyst.compare.transformations import ChangeCounter
 from tabalyst.config import CsvConfig
 from tabalyst.csv_records import open_records
 from tabalyst.errors import InputError
@@ -49,17 +51,24 @@ def compare_in_memory(
     key: str | None,
     max_examples: int,
     plan: MethodPlan,
+    temp_dir: Path | None = None,
 ) -> CompareResult:
     """Compare two files read whole into memory.
 
+    Of the rows of a file that share a key, only the first is compared. Only the count
+    of the repeated changes may move to a temporary database under ``temp_dir``.
+
     Raises ``StructureMismatchError`` when the headers differ, ``InputError`` when the
-    key column is missing or repeats a value; the reading errors are ``CsvRecordError``.
+    key column is missing, ``TemporaryStorageError`` when the temporary storage fails;
+    the reading errors are ``CsvRecordError``.
     """
     reference_header, reference_rows, reference_file = _read(reference, config)
     compared_header, compared_rows, compared_file = _read(compared, config)
     check_structure(reference_header, compared_header)
     columns = tuple(reference_header)
 
+    reference_keys: KeyFacts | None = None
+    compared_keys: KeyFacts | None = None
     if key is None:
         matched = _match_by_order(reference_rows, compared_rows)
         key_index = None
@@ -67,29 +76,35 @@ def compare_in_memory(
         if key not in columns:
             raise InputError(f"Key column {key!r} is not in the header.")
         key_index = columns.index(key)
-        matched = _match_by_key(
-            reference_rows, compared_rows, key_index, reference, compared, key
-        )
+        old, reference_keys = _by_key(reference_rows, key_index, columns, max_examples)
+        new, compared_keys = _by_key(compared_rows, key_index, columns, max_examples)
+        matched = _match_by_key(old, new)
 
-    tally = Tally(columns, key_index, max_examples)
-    for a, b in matched.pairs:
-        tally.pair(a, b, reference_rows[a], compared_rows[b])
-    for a in matched.deleted:
-        tally.delete(a, reference_rows[a])
-    for b in matched.added:
-        tally.add(b, compared_rows[b])
-    return tally.result(
-        reference=reference_file,
-        compared=compared_file,
-        delimiter=config.delimiter,
-        key=key,
-        alignment="approximate" if matched.approximate else "exact",
-        reading=Reading(
-            method="memory",
-            memory_budget_bytes=plan.memory_budget_bytes,
-            memory_estimate_bytes=plan.memory_estimate_bytes,
-        ),
-    )
+    changes = ChangeCounter(changes_budget(plan.memory_budget_bytes), temp_dir)
+    try:
+        tally = Tally(columns, key_index, max_examples, changes)
+        for a, b in matched.pairs:
+            tally.pair(a, b, reference_rows[a], compared_rows[b])
+        for a in matched.deleted:
+            tally.delete(a, reference_rows[a])
+        for b in matched.added:
+            tally.add(b, compared_rows[b])
+        return tally.result(
+            reference=reference_file,
+            compared=compared_file,
+            delimiter=config.delimiter,
+            key=key,
+            alignment="approximate" if matched.approximate else "exact",
+            reading=Reading(
+                method="memory",
+                memory_budget_bytes=plan.memory_budget_bytes,
+                memory_estimate_bytes=plan.memory_estimate_bytes,
+            ),
+            reference_keys=reference_keys,
+            compared_keys=compared_keys,
+        )
+    finally:
+        changes.close()
 
 
 def _read(path: Path, config: CsvConfig) -> tuple[list[str], list[Row], SourceFile]:
@@ -205,16 +220,7 @@ def _align_greedy(
     return pairs
 
 
-def _match_by_key(
-    reference: list[Row],
-    compared: list[Row],
-    index: int,
-    reference_path: Path,
-    compared_path: Path,
-    key: str,
-) -> _Matched:
-    old = _by_key(reference, index, reference_path, key)
-    new = _by_key(compared, index, compared_path, key)
+def _match_by_key(old: dict[str, int], new: dict[str, int]) -> _Matched:
     matched = _Matched()
     for value, a in old.items():
         b = new.get(value)
@@ -226,11 +232,18 @@ def _match_by_key(
     return matched
 
 
-def _by_key(rows: list[Row], index: int, path: Path, key: str) -> dict[str, int]:
+def _by_key(
+    rows: list[Row], index: int, columns: tuple[str, ...], max_examples: int
+) -> tuple[dict[str, int], KeyFacts]:
+    """The first row of each key, and what the other rows of the key are."""
     keyed: dict[str, int] = {}
+    repeated: set[str] = set()
+    tally = KeyTally(columns, max_examples)
     for at, row in enumerate(rows):
         value = row[index]
-        if value in keyed:
-            raise InputError(key_repeated(key, path, at + 1))
-        keyed[value] = at
-    return keyed
+        tally.row(value)
+        first = keyed.setdefault(value, at)
+        if first != at:
+            tally.repeat(at, value, row, first, rows[first], again=value in repeated)
+            repeated.add(value)
+    return keyed, tally.facts()

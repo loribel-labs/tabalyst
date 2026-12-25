@@ -24,6 +24,7 @@ from tabalyst.compare import (
     document_text,
     render_compare_page,
     render_text,
+    repeated_keys_warning,
 )
 from tabalyst.compare.budget import DEFAULT_MEMORY_BUDGET_MB, MIB, MethodPlan
 from tabalyst.compare.document import FORMAT
@@ -168,8 +169,9 @@ def compare_command(
             "--key",
             "-k",
             help=(
-                "Match rows by this column (unique values) instead of their order; "
-                "exact whatever the order. Beyond the memory budget the reference is "
+                "Match rows by this column instead of their order; exact whatever the "
+                "order. When a value is repeated in a file, only its first row is "
+                "compared and the others are counted apart. Beyond the memory budget the reference is "
                 "indexed in a temporary database."
             ),
         ),
@@ -289,5 +291,8 @@ def compare_command(
         typer.echo(f"Error: cannot write the report: {exc}", err=True)
         raise typer.Exit(1) from exc
     typer.echo(render_text(result), nl=False)
+    warning = repeated_keys_warning(result)
+    if warning is not None:
+        typer.echo(f"Warning: {warning}", err=True)
     for path in written:
         typer.echo(f"Written {path}", err=True)

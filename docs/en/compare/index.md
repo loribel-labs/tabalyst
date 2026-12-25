@@ -13,6 +13,11 @@ in the same order. The options, the page and the JSON document may change in the
 next releases. The page, the summary and the messages are in English only: there
 is no `--language` option.
 
+**This page describes the versions after 0.8.7.** Version 0.8.7 counts the same
+differences, but it stops on a repeated key, does not tell the nature of a
+difference and writes revision 1 of the JSON document. `tabalyst --version` shows
+yours.
+
 ```console
 tabalyst compare products.csv products-new.csv
 ```
@@ -66,6 +71,10 @@ Values
   Compared values                       25
   Different values                       3  (12.00% of 25)
 
+Different values by nature
+  Other number                           2  (66.67% of 3)
+  Same number                            1  (33.33% of 3)
+
 Different values by column
   price                                  2
   stock                                  1
@@ -75,7 +84,7 @@ It writes two files beside the compared file:
 
 | File | Content |
 | --- | --- |
-| `products-new.compare.html` | A web page with the counts, the columns that changed, the modified rows with each value before and after, and the deleted and added rows. It works offline. `--no-html` skips it |
+| `products-new.compare.html` | A web page with the counts, the nature of the differences, a table of the columns that changed to sort and filter, with the repeated changes and examples of each, the modified rows with each value before and after, and the deleted and added rows. It works offline. `--no-html` skips it |
 | `products-new.compare.json` | The same result as a JSON document, for a script |
 
 Both files contain values of your data: share them accordingly.
@@ -96,7 +105,42 @@ line endings of the file do not matter.
 | Different values | Compared values that differ | 3 |
 
 The counts always add up: reference rows equal deleted rows plus matched rows,
-and compared rows equal added rows plus matched rows.
+and compared rows equal added rows plus matched rows. With `--key`, the rows left
+out because their key is repeated are added to each side.
+
+## The nature of a difference
+
+Each different value has one nature: what its two texts prove, never why they
+differ. The natures are tried in this order and the first that fits wins.
+
+| Nature | Label | Example |
+| --- | --- | --- |
+| `emptied` | Emptied | `12` becomes empty, or only spaces |
+| `filled` | Filled | An empty value becomes `12` |
+| `whitespace` | Spaces | `New  York` becomes `New York` |
+| `case` | Letter case | `PARIS` becomes `Paris` |
+| `accents` | Accents | `Montréal` becomes `Montreal` |
+| `same_number` | Same number | `3,50` becomes `3.5` |
+| `same_date` | Same date | `2026-04-13` becomes `13/04/2026` |
+| `ambiguous` | Ambiguous | `03/04/2026` becomes `2026-04-03`, or `1,234` becomes `1234` |
+| `leading_zeros` | Leading zeros | `007` becomes `7` |
+| `other_number` | Other number | `149` becomes `159`, or `3.50` becomes `350` |
+| `other_date` | Other date | `2026-04-13` becomes `2026-04-14` |
+| `type_changed` | Type changed | `12` becomes `N/A`: a number, a date and a text are three types |
+| `punctuation` | Punctuation | `Saint-Jean` becomes `Saint Jean` |
+| `other_text` | Other text | Everything else |
+
+- `case`, `accents` and `punctuation` also cover the lighter differences:
+  `MONTRÉAL` changed to `Montreal` is `accents`.
+- `ambiguous` means that a number or a date reads in two ways and that the answer
+  depends on the reading: `03/04/2026` is 3 April or 4 March. Compare reads each
+  value alone; it does not use the rest of the column to decide.
+- A plain decimal is read with its point: `39.900` and `39.9` are the same number.
+- Only an empty value, or one made of spaces, is empty: `N/A` and `NULL` are text.
+
+A change found at least twice in a column, with the same value before and the same
+after, is a **repeated change**. Their counts are exact; the page and the JSON
+document list the 20 most frequent of each column.
 
 ## Match rows by order or by key
 
@@ -129,12 +173,39 @@ Matching     by key column 'id'
 By order, the same two files give 5 deleted rows and 5 added rows. Many deleted
 and added rows at once are often the sign that a key is needed.
 
-The key is one column, present in both files, and each file must hold every key
-value only once. Otherwise the command stops and names the first repetition:
+The key is one column, present in both files.
+
+### Repeated keys
+
+When a file holds the same key several times, Compare warns and continues. In each
+file, only the **first row** of a key is compared. The later ones are left out, and
+counted apart from the deleted, added and modified rows:
+
+- an **exact copy** is identical to the first row of its key in the same file;
+- a **conflict** differs from it in at least one value.
+
+Here `products-merged.csv` holds the rows of `products-new.csv`, then product 102
+again, unchanged, and product 103 with another price and stock:
 
 ```text
-Error: Key column 'category' repeats a value in products.csv (data record 4): rows cannot be matched by key.
+  Matched rows                           5
+  Added rows                             0
+
+Rows left out: their key came earlier in the file
+  Reference rows                         0  (exact copies 0, conflicts 0)
+  Compared rows                          2  (exact copies 1, conflicts 1)
 ```
+
+The command also prints a warning, and its exit code stays `0`:
+
+```text
+Warning: key column 'id' repeats values. Only the first row of each key is compared; rows left out: 2 in products-merged.csv (exact copies 1, conflicts 1).
+```
+
+The page and the JSON document show these rows and, for a conflict, the values that
+differ. Rows without a key share the empty key: the first one is compared, and their
+number is given. Many conflicts are often the sign that the column is not a key. To
+find the repeated rows of one file, use [Tabalyst Dedup](../dedup/index.md).
 
 ## Large files
 
@@ -151,8 +222,12 @@ By order, `stream` does not recognize a block of deleted rows longer than its
 window: these rows and those after them then count as deleted and added. A note in
 the summary says when the counts may be an estimate. Use `--key` when the file
 has one, or a larger budget or `--window`. With `memory`, a very long stretch of
-changed rows is also matched approximately; the page and `settings.alignment` of
+changed rows is also matched approximately; the page and `reading.alignment` of
 the JSON document say so.
+
+The repeated changes are counted exactly with every method. When they are too many
+for the memory budget, their count moves to a temporary database on disk, deleted at
+the end.
 
 `--method memory` or `--method stream` forces the choice. When `memory` needs more
 than the budget, the command asks before it starts; outside a terminal, it needs
@@ -161,47 +236,106 @@ than the budget, the command asks before it starts; outside a terminal, it needs
 ## The JSON document
 
 `<name>.compare.json` has `format` `tabalyst.compare`, `format_version` `0.2.0`
-and `format_revision` 1. The format is experimental. It holds:
+and `format_revision` 2. The format is experimental. It holds:
 
 | Member | Content |
 | --- | --- |
-| `reference`, `compared` | Name, size, SHA-256, encoding and rows of each file |
-| `settings` | Method, memory budget, matching, key and `alignment`: `exact`, or `approximate` when the counts may be an estimate |
+| `settings` | Matching, key, memory budget and the limits of the examples |
 | `columns` | The columns, in order |
-| `rows` | `reference`, `compared`, `deleted`, `matched`, `unchanged`, `modified` and `added` |
-| `values` | `reference`, `compared` and `different` |
-| `by_column` | The number of different values of every column, `0` included |
-| `examples` | The first `deleted`, `modified` and `added` rows, with the `total` of each |
+| `reference` | Name, size, SHA-256, encoding, rows and `keys` of the reference |
+| `compared` | A list with one entry for each compared file: always one for now |
 
-For example, one of the modified rows above:
+An entry of `compared` holds:
+
+| Member | Content |
+| --- | --- |
+| `file` | The same facts as `reference`, for the compared file |
+| `reading` | Method, memory estimate, window, key index and `alignment`: `exact`, or `approximate` when the counts may be an estimate |
+| `notices` | What to know before reading the counts: a `code` and the number of `rows` concerned |
+| `rows` | `reference`, `compared`, `deleted`, `matched`, `unchanged`, `modified`, `added`, `reference_repeated` and `compared_repeated`, with shares |
+| `values` | `reference`, `compared` and `different`, with its share |
+| `natures` | The `count`, the `share` and the number of `columns` of each nature found |
+| `columns` | Every column: its differences, their natures with up to 3 examples of each, and its repeated changes (`transformations`) |
+| `examples` | `deleted`, `modified` and `added` rows, with the `total` of each |
+
+With `--key`, `keys` holds `distinct`, `repeated_keys`, `repeated_rows`,
+`exact_copies`, `conflicts`, `empty_rows` and `examples`; it is `null` otherwise. A
+share goes from 0 to 1, and is `null` when there is nothing to divide by. The codes
+of the notices are `reference_keys_repeated`, `compared_keys_repeated`,
+`reference_keys_empty`, `compared_keys_empty`, `alignment_approximate` and
+`rows_added`.
+
+For example, the column `price` above:
 
 ```json
 {
-  "reference_record": 2,
-  "compared_record": 2,
-  "key": null,
-  "changes": [
+  "column": "price",
+  "different": 2,
+  "matched_share": 0.4,
+  "difference_share": 0.6666666666666666,
+  "main_nature": "same_number",
+  "natures": [
     {
-      "column": "price",
-      "before": "149.00",
-      "after": "159.00"
+      "nature": "same_number",
+      "count": 1,
+      "share": 0.5,
+      "examples": [
+        {
+          "reference_record": 3,
+          "compared_record": 3,
+          "key": null,
+          "before": "3.50",
+          "after": "3.5"
+        }
+      ]
+    },
+    {
+      "nature": "other_number",
+      "count": 1,
+      "share": 0.5,
+      "examples": [
+        {
+          "reference_record": 2,
+          "compared_record": 2,
+          "key": null,
+          "before": "149.00",
+          "after": "159.00"
+        }
+      ]
     }
-  ]
+  ],
+  "transformations": {
+    "distinct": 2,
+    "repeated": 0,
+    "covered": 0,
+    "listed": []
+  }
 }
 ```
 
 Records are numbered from 1, the first row after the header. The document and the
-page keep the first 100 rows of each kind; `--max-examples` changes this number.
-The counts always cover the whole files.
+page keep the first 100 deleted and added rows, exact copies and conflicts, and 100
+modified rows chosen so that every nature has some; `--max-examples` changes this
+number. The counts always cover the whole files.
+
+### Format revisions
+
+| Revision | Version | Change |
+| --- | --- | --- |
+| 1 | 0.8.5 to 0.8.7 | First format: one compared file, `by_column` with the count of each column |
+| 2 | After 0.8.7 | `compared` is a list and holds the results of each file; natures, repeated changes, repeated keys, shares and notices are added; `by_column` becomes `columns`, and the method moves from `settings` to `reading` |
+
+A document of revision 1 does not follow the schema of revision 2: run the
+comparison again.
 
 ## Limits of this first version
 
 - CSV files only, two at a time: no Excel, JSON, folder or pattern.
 - The same columns in the same order. A column added, removed, renamed or moved
   stops the command with an error.
-- One key column, without repeated values.
-- No tolerance: no rounding, no date conversion, no option to ignore the case,
-  the spaces or a column.
+- One key column. Only the first row of a repeated key is compared.
+- No tolerance: `3.50` and `3.5` are still a difference, of the nature
+  `same_number`. No option ignores a nature or a column.
 - A difference is not a failure: the exit code is `0` whether the files differ or
   not. A script reads the counts in the JSON document.
 - No public Python function yet, and no `compare` settings in the configuration

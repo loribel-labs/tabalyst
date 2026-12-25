@@ -5,6 +5,30 @@ that carries them is decided, merge this file into its notes `<version>.md` and 
 entry to `docs/en/about/releases.md` and `docs/fr/about/releases.md`. Nothing here has been
 tagged, published or deployed.
 
+## Added
+
+- **Repeated keys.** With `--key`, a value repeated in a file no longer stops the command. The first
+  row of each key is compared; the others are counted apart, as exact copies or conflicts, in the
+  summary, the page and the document, and a warning goes to the standard error. The exit code stays
+  `0`.
+- **Nature of each difference.** One of 14 codes, read from the two values alone, never a cause:
+  `emptied`, `filled`, `whitespace`, `case`, `accents`, `same_number`, `same_date`, `ambiguous`,
+  `leading_zeros`, `other_number`, `other_date`, `type_changed`, `punctuation`, `other_text`.
+- **Repeated changes.** The same value before and after in a column, with its exact count; the 20
+  most frequent of each column are listed.
+- **Examples by nature.** Three distinct changes for each nature of a column, and modified rows
+  chosen so that every nature has some.
+- **Page.** A table of the columns to sort and filter, with the detail of each.
+
+## Changed
+
+- **`tabalyst.compare` 0.2.0 revision 2** (breaking): `compared` is a list of files, each with its
+  results; see "Format revisions" in `docs/en/compare/index.md`. A script that reads `rows`,
+  `values`, `by_column` or `examples` at the root must read them in `compared[0]`.
+- The window of `stream` by order takes 85% of the memory budget past what is set aside, instead of
+  all of it, to leave room for the count of the repeated changes.
+- `KeyIndexError` becomes `TemporaryStorageError` (`tabalyst.compare.engine`, not a public API).
+
 ## Fixed
 
 - **`--force` never replaces a compared file.** Up to 0.8.7, `tabalyst compare a.csv b.csv -o a.csv
@@ -19,4 +43,6 @@ tagged, published or deployed.
 The public pages describe both behaviors, because the site can be rebuilt from `main` while 0.8.7
 is the published version. Once the fix is published, keep only the new behavior in
 `reference/cli/compare.md` (option `--force`, the two paragraphs after the options, exit code `4`)
-and `reference/cli/index.md` ("Compare inputs"), in English and in French.
+and `reference/cli/index.md` ("Compare inputs"), in English and in French. Do the same in
+`compare/index.md` (the paragraph on version 0.8.7, "After 0.8.7" in the format revisions) and in
+`reference/cli/compare.md` (option `--key`, exit code `4`).

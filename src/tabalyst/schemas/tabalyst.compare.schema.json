@@ -2,7 +2,7 @@
   "$defs": {
     "ChangeEntry": {
       "additionalProperties": false,
-      "description": "A value that differs, before (reference) and after (compared).",
+      "description": "A value that differs, before (reference) and after (compared), and the nature\nof the change.",
       "properties": {
         "column": {
           "title": "Column",
@@ -15,19 +15,84 @@
         "after": {
           "title": "After",
           "type": "string"
+        },
+        "nature": {
+          "enum": [
+            "emptied",
+            "filled",
+            "whitespace",
+            "case",
+            "accents",
+            "same_number",
+            "same_date",
+            "ambiguous",
+            "leading_zeros",
+            "other_number",
+            "other_date",
+            "type_changed",
+            "punctuation",
+            "other_text"
+          ],
+          "title": "Nature",
+          "type": "string"
         }
       },
       "required": [
         "column",
         "before",
-        "after"
+        "after",
+        "nature"
       ],
       "title": "ChangeEntry",
       "type": "object"
     },
-    "ColumnChanges": {
+    "ColumnExample": {
       "additionalProperties": false,
-      "description": "The values of one column that differ between matched rows.",
+      "description": "A change of a column and the first reference row where it is found.",
+      "properties": {
+        "reference_record": {
+          "minimum": 1,
+          "title": "Reference Record",
+          "type": "integer"
+        },
+        "compared_record": {
+          "minimum": 1,
+          "title": "Compared Record",
+          "type": "integer"
+        },
+        "key": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Key"
+        },
+        "before": {
+          "title": "Before",
+          "type": "string"
+        },
+        "after": {
+          "title": "After",
+          "type": "string"
+        }
+      },
+      "required": [
+        "reference_record",
+        "compared_record",
+        "key",
+        "before",
+        "after"
+      ],
+      "title": "ColumnExample",
+      "type": "object"
+    },
+    "ColumnFacts": {
+      "additionalProperties": false,
+      "description": "The values of a column that differ between matched rows.\n\n``matched_share`` is their share of the matched rows, ``difference_share`` of the\ndifferences of all the columns. ``main_nature`` is the most frequent nature,\n``null`` without a difference; ``natures`` go from the most frequent to the least.",
       "properties": {
         "column": {
           "title": "Column",
@@ -37,13 +102,230 @@
           "minimum": 0,
           "title": "Different",
           "type": "integer"
+        },
+        "matched_share": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Matched Share"
+        },
+        "difference_share": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Difference Share"
+        },
+        "main_nature": {
+          "anyOf": [
+            {
+              "enum": [
+                "emptied",
+                "filled",
+                "whitespace",
+                "case",
+                "accents",
+                "same_number",
+                "same_date",
+                "ambiguous",
+                "leading_zeros",
+                "other_number",
+                "other_date",
+                "type_changed",
+                "punctuation",
+                "other_text"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Main Nature"
+        },
+        "natures": {
+          "items": {
+            "$ref": "#/$defs/ColumnNature"
+          },
+          "title": "Natures",
+          "type": "array"
+        },
+        "transformations": {
+          "$ref": "#/$defs/ColumnTransformations"
         }
       },
       "required": [
         "column",
-        "different"
+        "different",
+        "matched_share",
+        "difference_share",
+        "main_nature",
+        "natures",
+        "transformations"
       ],
-      "title": "ColumnChanges",
+      "title": "ColumnFacts",
+      "type": "object"
+    },
+    "ColumnNature": {
+      "additionalProperties": false,
+      "description": "The differences of one nature in a column, their share of the differences of\nthe column, and the first distinct changes.",
+      "properties": {
+        "nature": {
+          "enum": [
+            "emptied",
+            "filled",
+            "whitespace",
+            "case",
+            "accents",
+            "same_number",
+            "same_date",
+            "ambiguous",
+            "leading_zeros",
+            "other_number",
+            "other_date",
+            "type_changed",
+            "punctuation",
+            "other_text"
+          ],
+          "title": "Nature",
+          "type": "string"
+        },
+        "count": {
+          "minimum": 1,
+          "title": "Count",
+          "type": "integer"
+        },
+        "share": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Share"
+        },
+        "examples": {
+          "items": {
+            "$ref": "#/$defs/ColumnExample"
+          },
+          "title": "Examples",
+          "type": "array"
+        }
+      },
+      "required": [
+        "nature",
+        "count",
+        "share",
+        "examples"
+      ],
+      "title": "ColumnNature",
+      "type": "object"
+    },
+    "ColumnTransformations": {
+      "additionalProperties": false,
+      "description": "The repeated changes of a column.\n\nOf its ``distinct`` changes, ``repeated`` are found at least twice and cover\n``covered`` differences; the most frequent are ``listed``.",
+      "properties": {
+        "distinct": {
+          "minimum": 0,
+          "title": "Distinct",
+          "type": "integer"
+        },
+        "repeated": {
+          "minimum": 0,
+          "title": "Repeated",
+          "type": "integer"
+        },
+        "covered": {
+          "minimum": 0,
+          "title": "Covered",
+          "type": "integer"
+        },
+        "listed": {
+          "items": {
+            "$ref": "#/$defs/TransformationFacts"
+          },
+          "title": "Listed",
+          "type": "array"
+        }
+      },
+      "required": [
+        "distinct",
+        "repeated",
+        "covered",
+        "listed"
+      ],
+      "title": "ColumnTransformations",
+      "type": "object"
+    },
+    "ComparedFile": {
+      "additionalProperties": false,
+      "description": "A compared file and what differs from the reference.\n\n``natures`` go from the most frequent to the least; ``columns`` holds every column,\nin the order of the files.",
+      "properties": {
+        "file": {
+          "$ref": "#/$defs/FileFacts"
+        },
+        "reading": {
+          "$ref": "#/$defs/ReadingFacts"
+        },
+        "notices": {
+          "items": {
+            "$ref": "#/$defs/Notice"
+          },
+          "title": "Notices",
+          "type": "array"
+        },
+        "rows": {
+          "$ref": "#/$defs/Rows"
+        },
+        "values": {
+          "$ref": "#/$defs/Values"
+        },
+        "natures": {
+          "items": {
+            "$ref": "#/$defs/NatureFacts"
+          },
+          "title": "Natures",
+          "type": "array"
+        },
+        "columns": {
+          "items": {
+            "$ref": "#/$defs/ColumnFacts"
+          },
+          "title": "Columns",
+          "type": "array"
+        },
+        "examples": {
+          "$ref": "#/$defs/Examples"
+        }
+      },
+      "required": [
+        "file",
+        "reading",
+        "notices",
+        "rows",
+        "values",
+        "natures",
+        "columns",
+        "examples"
+      ],
+      "title": "ComparedFile",
       "type": "object"
     },
     "Examples": {
@@ -70,7 +352,7 @@
     },
     "FileFacts": {
       "additionalProperties": false,
-      "description": "One of the two files: its name, size, digest, the encoding it was read\nwith and its data rows (the header excluded).",
+      "description": "A file: its name, size, digest, the encoding it was read with, its data rows\n(the header excluded) and its keys, ``null`` when rows are matched by order.",
       "properties": {
         "name": {
           "title": "Name",
@@ -94,6 +376,16 @@
           "minimum": 0,
           "title": "Rows",
           "type": "integer"
+        },
+        "keys": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Keys"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "required": [
@@ -101,9 +393,60 @@
         "size_bytes",
         "sha256",
         "encoding",
-        "rows"
+        "rows",
+        "keys"
       ],
       "title": "FileFacts",
+      "type": "object"
+    },
+    "Keys": {
+      "additionalProperties": false,
+      "description": "The values of the key column in one file.\n\nOnly the first row of each key is compared. ``repeated_keys`` keys have\n``repeated_rows`` later rows: ``exact_copies`` of the first one, or ``conflicts``.\n``empty_rows`` counts the rows without a key, which share the empty one.",
+      "properties": {
+        "distinct": {
+          "minimum": 0,
+          "title": "Distinct",
+          "type": "integer"
+        },
+        "repeated_keys": {
+          "minimum": 0,
+          "title": "Repeated Keys",
+          "type": "integer"
+        },
+        "repeated_rows": {
+          "minimum": 0,
+          "title": "Repeated Rows",
+          "type": "integer"
+        },
+        "exact_copies": {
+          "minimum": 0,
+          "title": "Exact Copies",
+          "type": "integer"
+        },
+        "conflicts": {
+          "minimum": 0,
+          "title": "Conflicts",
+          "type": "integer"
+        },
+        "empty_rows": {
+          "minimum": 0,
+          "title": "Empty Rows",
+          "type": "integer"
+        },
+        "examples": {
+          "$ref": "#/$defs/RepeatedExamples"
+        }
+      },
+      "required": [
+        "distinct",
+        "repeated_keys",
+        "repeated_rows",
+        "exact_copies",
+        "conflicts",
+        "empty_rows",
+        "examples"
+      ],
+      "title": "Keys",
       "type": "object"
     },
     "ModifiedEntry": {
@@ -150,7 +493,7 @@
     },
     "ModifiedExamples": {
       "additionalProperties": false,
-      "description": "The first modified rows, in the order of the matching; ``total`` counts them all.",
+      "description": "Modified rows, in the order of the reference; ``total`` counts them all. When\nthey are not all here, each nature gives its first row in turn, then its second.",
       "properties": {
         "total": {
           "minimum": 0,
@@ -170,6 +513,248 @@
         "rows"
       ],
       "title": "ModifiedExamples",
+      "type": "object"
+    },
+    "NatureFacts": {
+      "additionalProperties": false,
+      "description": "The differences of one nature, their share of all the differences and the\nnumber of columns that have some.",
+      "properties": {
+        "nature": {
+          "enum": [
+            "emptied",
+            "filled",
+            "whitespace",
+            "case",
+            "accents",
+            "same_number",
+            "same_date",
+            "ambiguous",
+            "leading_zeros",
+            "other_number",
+            "other_date",
+            "type_changed",
+            "punctuation",
+            "other_text"
+          ],
+          "title": "Nature",
+          "type": "string"
+        },
+        "count": {
+          "minimum": 1,
+          "title": "Count",
+          "type": "integer"
+        },
+        "share": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Share"
+        },
+        "columns": {
+          "minimum": 1,
+          "title": "Columns",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "nature",
+        "count",
+        "share",
+        "columns"
+      ],
+      "title": "NatureFacts",
+      "type": "object"
+    },
+    "Notice": {
+      "additionalProperties": false,
+      "description": "Something to know before reading the counts: a stable code and the number of\nrows concerned, ``null`` when it is not known.",
+      "properties": {
+        "code": {
+          "enum": [
+            "reference_keys_repeated",
+            "compared_keys_repeated",
+            "reference_keys_empty",
+            "compared_keys_empty",
+            "alignment_approximate",
+            "rows_added"
+          ],
+          "title": "Code",
+          "type": "string"
+        },
+        "rows": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Rows"
+        }
+      },
+      "required": [
+        "code",
+        "rows"
+      ],
+      "title": "Notice",
+      "type": "object"
+    },
+    "ReadingFacts": {
+      "additionalProperties": false,
+      "description": "How the reference and a compared file were read.\n\n``method`` is ``memory`` when both files were read whole, ``stream`` when they\nwere read row by row. By order, ``stream`` holds ``window`` reference rows ahead;\nby key, it indexes the reference rows by key, and ``key_index`` says where the\nindex was held: ``memory``, or ``disk`` when it passed the memory budget and moved\nto a temporary database. ``window`` is ``null`` except under ``stream`` by order,\n``key_index`` except under ``stream`` by key. ``memory_estimate_bytes`` is what\n``memory`` was estimated to need. ``alignment`` is ``approximate`` when a count may\nbe off: under ``memory`` a large gap aligned greedily, under ``stream`` rows\nadded, which may be a block of deletions longer than the window.",
+      "properties": {
+        "method": {
+          "enum": [
+            "memory",
+            "stream"
+          ],
+          "title": "Method",
+          "type": "string"
+        },
+        "memory_estimate_bytes": {
+          "minimum": 0,
+          "title": "Memory Estimate Bytes",
+          "type": "integer"
+        },
+        "window": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Window"
+        },
+        "key_index": {
+          "anyOf": [
+            {
+              "enum": [
+                "memory",
+                "disk"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Key Index"
+        },
+        "alignment": {
+          "enum": [
+            "exact",
+            "approximate"
+          ],
+          "title": "Alignment",
+          "type": "string"
+        }
+      },
+      "required": [
+        "method",
+        "memory_estimate_bytes",
+        "window",
+        "key_index",
+        "alignment"
+      ],
+      "title": "ReadingFacts",
+      "type": "object"
+    },
+    "RepeatedEntry": {
+      "additionalProperties": false,
+      "description": "A row whose key the row ``first_record`` of the same file already has, and the\nvalues that differ between them, none for an exact copy.",
+      "properties": {
+        "record": {
+          "minimum": 1,
+          "title": "Record",
+          "type": "integer"
+        },
+        "first_record": {
+          "minimum": 1,
+          "title": "First Record",
+          "type": "integer"
+        },
+        "key": {
+          "title": "Key",
+          "type": "string"
+        },
+        "differences": {
+          "items": {
+            "$ref": "#/$defs/RepeatedValue"
+          },
+          "title": "Differences",
+          "type": "array"
+        }
+      },
+      "required": [
+        "record",
+        "first_record",
+        "key",
+        "differences"
+      ],
+      "title": "RepeatedEntry",
+      "type": "object"
+    },
+    "RepeatedExamples": {
+      "additionalProperties": false,
+      "description": "The first rows of each kind, in file order, at most ``max_examples`` of each.",
+      "properties": {
+        "exact_copies": {
+          "items": {
+            "$ref": "#/$defs/RepeatedEntry"
+          },
+          "title": "Exact Copies",
+          "type": "array"
+        },
+        "conflicts": {
+          "items": {
+            "$ref": "#/$defs/RepeatedEntry"
+          },
+          "title": "Conflicts",
+          "type": "array"
+        }
+      },
+      "required": [
+        "exact_copies",
+        "conflicts"
+      ],
+      "title": "RepeatedExamples",
+      "type": "object"
+    },
+    "RepeatedValue": {
+      "additionalProperties": false,
+      "description": "A value of a row that repeats a key, where it differs from the first row.",
+      "properties": {
+        "column": {
+          "title": "Column",
+          "type": "string"
+        },
+        "first": {
+          "title": "First",
+          "type": "string"
+        },
+        "repeated": {
+          "title": "Repeated",
+          "type": "string"
+        }
+      },
+      "required": [
+        "column",
+        "first",
+        "repeated"
+      ],
+      "title": "RepeatedValue",
       "type": "object"
     },
     "ReportGenerator": {
@@ -242,7 +827,7 @@
     },
     "Rows": {
       "additionalProperties": false,
-      "description": "The rows of each file and what became of them.\n\n``reference = deleted + matched``, ``compared = added + matched`` and\n``matched = unchanged + modified``.",
+      "description": "The rows of each file and what became of them.\n\n``reference = deleted + matched + reference_repeated``,\n``compared = added + matched + compared_repeated`` and\n``matched = unchanged + modified``. The repeated rows are those whose key came\nearlier in their file. The shares are of the reference rows for ``deleted``, of the\ncompared rows for ``added``, of the matched rows for the others.",
       "properties": {
         "reference": {
           "minimum": 0,
@@ -278,6 +863,68 @@
           "minimum": 0,
           "title": "Added",
           "type": "integer"
+        },
+        "reference_repeated": {
+          "minimum": 0,
+          "title": "Reference Repeated",
+          "type": "integer"
+        },
+        "compared_repeated": {
+          "minimum": 0,
+          "title": "Compared Repeated",
+          "type": "integer"
+        },
+        "deleted_share": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Deleted Share"
+        },
+        "unchanged_share": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Unchanged Share"
+        },
+        "modified_share": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Modified Share"
+        },
+        "added_share": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Added Share"
         }
       },
       "required": [
@@ -287,60 +934,21 @@
         "matched",
         "unchanged",
         "modified",
-        "added"
+        "added",
+        "reference_repeated",
+        "compared_repeated",
+        "deleted_share",
+        "unchanged_share",
+        "modified_share",
+        "added_share"
       ],
       "title": "Rows",
       "type": "object"
     },
     "Settings": {
       "additionalProperties": false,
-      "description": "What decided the result.\n\n``method`` is ``memory`` when both files were read whole, ``stream`` when they\nwere read row by row. By order, ``stream`` holds ``window`` reference rows ahead;\nby key, it indexes the reference rows by key, and ``key_index`` says where the\nindex was held: ``memory``, or ``disk`` when it passed the memory budget and moved\nto a temporary database. ``window`` is ``null`` except under ``stream`` by order,\n``key_index`` except under ``stream`` by key. ``memory_estimate_bytes`` is what ``memory`` was estimated to need,\nagainst ``memory_budget_mb``. ``alignment`` is ``approximate`` when a count may\nbe off: under ``memory`` a large gap aligned greedily, under ``stream`` rows\nadded, which may be a block of deletions longer than the window. ``key`` is\n``null`` when rows are matched by order.",
+      "description": "What was asked for, the same for every compared file.\n\n``key`` is ``null`` when rows are matched by order. ``max_examples`` bounds the\nrows of each kind of difference, ``max_column_examples`` the changes of each nature\nof a column and ``max_transformations`` the repeated changes listed for a column.",
       "properties": {
-        "method": {
-          "enum": [
-            "memory",
-            "stream"
-          ],
-          "title": "Method",
-          "type": "string"
-        },
-        "memory_budget_mb": {
-          "minimum": 1,
-          "title": "Memory Budget Mb",
-          "type": "integer"
-        },
-        "memory_estimate_bytes": {
-          "minimum": 0,
-          "title": "Memory Estimate Bytes",
-          "type": "integer"
-        },
-        "window": {
-          "anyOf": [
-            {
-              "minimum": 1,
-              "type": "integer"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "title": "Window"
-        },
-        "key_index": {
-          "anyOf": [
-            {
-              "enum": [
-                "memory",
-                "disk"
-              ],
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "title": "Key Index"
-        },
         "matching": {
           "enum": [
             "order",
@@ -360,14 +968,6 @@
           ],
           "title": "Key"
         },
-        "alignment": {
-          "enum": [
-            "exact",
-            "approximate"
-          ],
-          "title": "Alignment",
-          "type": "string"
-        },
         "min_similarity": {
           "exclusiveMinimum": 0,
           "maximum": 1,
@@ -378,31 +978,104 @@
           "title": "Delimiter",
           "type": "string"
         },
+        "memory_budget_mb": {
+          "minimum": 1,
+          "title": "Memory Budget Mb",
+          "type": "integer"
+        },
         "max_examples": {
           "minimum": 0,
           "title": "Max Examples",
           "type": "integer"
+        },
+        "max_column_examples": {
+          "minimum": 0,
+          "title": "Max Column Examples",
+          "type": "integer"
+        },
+        "max_transformations": {
+          "minimum": 0,
+          "title": "Max Transformations",
+          "type": "integer"
         }
       },
       "required": [
-        "method",
-        "memory_budget_mb",
-        "memory_estimate_bytes",
-        "window",
-        "key_index",
         "matching",
         "key",
-        "alignment",
         "min_similarity",
         "delimiter",
-        "max_examples"
+        "memory_budget_mb",
+        "max_examples",
+        "max_column_examples",
+        "max_transformations"
       ],
       "title": "Settings",
       "type": "object"
     },
+    "TransformationFacts": {
+      "additionalProperties": false,
+      "description": "A change found ``count`` times in a column: the same value before, the same\nafter. ``share`` is of the differences of the column.",
+      "properties": {
+        "before": {
+          "title": "Before",
+          "type": "string"
+        },
+        "after": {
+          "title": "After",
+          "type": "string"
+        },
+        "nature": {
+          "enum": [
+            "emptied",
+            "filled",
+            "whitespace",
+            "case",
+            "accents",
+            "same_number",
+            "same_date",
+            "ambiguous",
+            "leading_zeros",
+            "other_number",
+            "other_date",
+            "type_changed",
+            "punctuation",
+            "other_text"
+          ],
+          "title": "Nature",
+          "type": "string"
+        },
+        "count": {
+          "minimum": 2,
+          "title": "Count",
+          "type": "integer"
+        },
+        "share": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Share"
+        }
+      },
+      "required": [
+        "before",
+        "after",
+        "nature",
+        "count",
+        "share"
+      ],
+      "title": "TransformationFacts",
+      "type": "object"
+    },
     "Values": {
       "additionalProperties": false,
-      "description": "The values of the reference file, those checked one by one (every column of\nthe matched rows) and those that differ.",
+      "description": "The values of the reference file, those checked one by one (every column of\nthe matched rows) and those that differ, with their share of the checked ones.",
       "properties": {
         "reference": {
           "minimum": 0,
@@ -418,19 +1091,33 @@
           "minimum": 0,
           "title": "Different",
           "type": "integer"
+        },
+        "different_share": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Different Share"
         }
       },
       "required": [
         "reference",
         "compared",
-        "different"
+        "different",
+        "different_share"
       ],
       "title": "Values",
       "type": "object"
     }
   },
   "additionalProperties": false,
-  "description": "Document tabalyst.compare, format 0.2.0 revision 1: the rows deleted, modified and added between two CSV files of the same structure, with examples.",
+  "description": "Document tabalyst.compare, format 0.2.0 revision 2: the rows deleted, modified and added between a reference CSV file and compared ones of the same structure, the nature of each difference and examples.",
   "properties": {
     "format": {
       "const": "tabalyst.compare",
@@ -445,16 +1132,10 @@
       "type": "string"
     },
     "format_revision": {
-      "const": 1
+      "const": 2
     },
     "generator": {
       "$ref": "#/$defs/ReportGenerator"
-    },
-    "reference": {
-      "$ref": "#/$defs/FileFacts"
-    },
-    "compared": {
-      "$ref": "#/$defs/FileFacts"
     },
     "settings": {
       "$ref": "#/$defs/Settings"
@@ -466,33 +1147,24 @@
       "title": "Columns",
       "type": "array"
     },
-    "rows": {
-      "$ref": "#/$defs/Rows"
+    "reference": {
+      "$ref": "#/$defs/FileFacts"
     },
-    "values": {
-      "$ref": "#/$defs/Values"
-    },
-    "by_column": {
+    "compared": {
       "items": {
-        "$ref": "#/$defs/ColumnChanges"
+        "$ref": "#/$defs/ComparedFile"
       },
-      "title": "By Column",
+      "minItems": 1,
+      "title": "Compared",
       "type": "array"
-    },
-    "examples": {
-      "$ref": "#/$defs/Examples"
     }
   },
   "required": [
     "generator",
-    "reference",
-    "compared",
     "settings",
     "columns",
-    "rows",
-    "values",
-    "by_column",
-    "examples",
+    "reference",
+    "compared",
     "format",
     "format_version",
     "format_revision"

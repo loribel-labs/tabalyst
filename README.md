@@ -281,9 +281,10 @@ tabalyst compare products.csv products-new.csv --key id
 ```
 
 Compare counts the rows deleted, modified and added and the values that differ
-in each column. It prints a summary and writes `products-new.compare.html`, a
+in each column, and names the nature of each difference (spaces, case, same number,
+other date...). It prints a summary and writes `products-new.compare.html`, a
 page with each value before and after, and `products-new.compare.json` beside the
-compared file. Rows are matched by their order, or by a column of unique values
+compared file. Rows are matched by their order, or by a key column
 with `--key`.
 
 This is a first version: both files must be CSV files with the same columns in

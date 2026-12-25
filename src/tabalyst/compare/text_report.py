@@ -6,7 +6,9 @@
 
 from __future__ import annotations
 
-from tabalyst.compare.result import CompareResult
+from tabalyst.compare.labels import NATURE_LABELS
+from tabalyst.compare.natures import NATURES
+from tabalyst.compare.result import CompareResult, KeyFacts
 
 RULE = "-" * 63
 LABEL_WIDTH = 28
@@ -31,6 +33,37 @@ def _method(result: CompareResult) -> str:
     if reading.method == "stream":
         return f"stream, window of {reading.window:,} reference rows"
     return "memory"
+
+
+def _repeats(keys: KeyFacts) -> str:
+    return f"  (exact copies {keys.exact_copies:,}, conflicts {keys.conflicts:,})"
+
+
+def _keys(name: str, keys: KeyFacts) -> list[str]:
+    lines = [_line(f"{name} rows", keys.repeated_rows, _repeats(keys))]
+    if keys.empty_rows:
+        lines.append(_line("  With an empty key", keys.empty_rows))
+    return lines
+
+
+def repeated_keys_warning(result: CompareResult) -> str | None:
+    """One sentence when a file repeats a key, ``None`` otherwise."""
+    if result.reference_keys is None or result.compared_keys is None:
+        return None
+    parts = [
+        f"{keys.repeated_rows:,} in {source.name}{_repeats(keys)[1:]}"
+        for source, keys in (
+            (result.reference, result.reference_keys),
+            (result.compared, result.compared_keys),
+        )
+        if keys.repeated_rows
+    ]
+    if not parts:
+        return None
+    return (
+        f"key column {result.key!r} repeats values. Only the first row of each key is "
+        f"compared; rows left out: {' and '.join(parts)}."
+    )
 
 
 def render_text(result: CompareResult) -> str:
@@ -67,6 +100,13 @@ def render_text(result: CompareResult) -> str:
             _percent(result.modified_rows, result.matched_rows),
         ),
         _line("Added rows", result.added_rows),
+    ]
+    if result.reference_keys is not None and result.compared_keys is not None:
+        old, new = result.reference_keys, result.compared_keys
+        if old.repeated_rows or new.repeated_rows or old.empty_rows or new.empty_rows:
+            lines += ["", "Rows left out: their key came earlier in the file"]
+            lines += _keys("Reference", old) + _keys("Compared", new)
+    lines += [
         "",
         "Values",
         _line("Reference values", result.reference_values),
@@ -77,6 +117,21 @@ def render_text(result: CompareResult) -> str:
             _percent(result.changed_values, result.compared_values),
         ),
     ]
+    counts = dict.fromkeys(NATURES, 0)
+    for column in result.column_differences:
+        for entry in column.natures:
+            counts[entry.nature] += entry.count
+    if result.changed_values:
+        lines += ["", "Different values by nature"]
+        lines += [
+            _line(
+                NATURE_LABELS[nature][0],
+                count,
+                _percent(count, result.changed_values),
+            )
+            for nature, count in sorted(counts.items(), key=lambda item: -item[1])
+            if count
+        ]
     changed = [
         (name, count) for name, count in result.changes_by_column.items() if count
     ]

@@ -16,7 +16,8 @@ tabalyst compare products.csv products-new.csv
 Counts the rows deleted, modified and added between two CSV files with the same
 columns in the same order. Prints a summary and writes, beside the compared
 file, `<stem>.compare.json` and the web page `<stem>.compare.html`. See
-[Tabalyst Compare](../../compare/index.md) for the meaning of the counts.
+[Tabalyst Compare](../../compare/index.md) for the meaning of the counts and of the
+nature of each difference.
 
 This command is a first version: its options may change in the next releases.
 
@@ -27,8 +28,8 @@ This command is a first version: its options may change in the next releases.
 | `REFERENCE` | The reference CSV file, the original (required) |
 | `COMPARED` | The CSV file to compare with the reference (required) |
 | `-o`, `--output PATH` | Path of the JSON document. The web page goes beside it, with the extension `.html`. Default: `<stem>.compare.json` beside the compared file |
-| `-k`, `--key COLUMN` | Match the rows by this column, whose values are unique in each file, instead of their order |
-| `--max-examples N` | Rows kept as examples for each kind of difference (default 100, at least 0) |
+| `-k`, `--key COLUMN` | Match the rows by this column instead of their order. When a file repeats a value, only its first row is compared and a warning counts the others. Up to version 0.8.7, a repeated value is an error |
+| `--max-examples N` | Rows kept as examples for each kind of difference (default 100, at least 0). The modified rows are chosen so that every nature has some |
 | `--method auto\|memory\|stream` | `memory` reads both files whole, `stream` reads them row by row. `auto`, the default, chooses from the memory budget |
 | `--memory-budget-mb N` | Memory in MiB that chooses the method and sizes `stream` (default 1024, at least 1) |
 | `--window N` | Reference rows that `stream` keeps ahead when it matches by order (at least 1). Default: sized from the memory budget. An error with `--key` or `--method memory` |
@@ -64,7 +65,7 @@ The command takes two file names, not patterns. It has no `-d`, `--config` or
 
 ## Examples
 
-Rows in another order, matched by a column of unique values:
+Rows in another order, matched by a column that identifies them:
 
 ```console
 tabalyst compare products.csv products-new.csv --key id
@@ -93,10 +94,10 @@ tabalyst compare a.csv b.csv --key id --memory-budget-mb 4096
 | Code | When |
 | --- | --- |
 | `0` | The comparison is done, whether the files differ or not |
-| `1` | An output cannot be written, or the temporary storage of the key index failed |
+| `1` | An output cannot be written, or the temporary storage on disk failed |
 | `2` | Invalid option, such as a delimiter of two characters |
 | `3` | `--method memory` needs more than the memory budget and was not confirmed: nothing was started |
-| `4` | Input error: a missing or invalid file, different columns, a key column that is missing or repeats a value, `--window` with `--key`, an output to replace without `--force`, or, after version 0.8.7, an output path that leads to one of the two CSV files |
+| `4` | Input error: a missing or invalid file, different columns, a missing key column (up to version 0.8.7, also one that repeats a value), `--window` with `--key`, an output to replace without `--force`, or, after version 0.8.7, an output path that leads to one of the two CSV files |
 
 ```text
 Error: The two files do not have the same structure (missing from the compared file: stock).

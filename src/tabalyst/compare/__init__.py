@@ -18,7 +18,7 @@ from tabalyst.compare.engine import (
     compare_csv,
 )
 from tabalyst.compare.page import compare_page_path, render_compare_page
-from tabalyst.compare.text_report import render_text
+from tabalyst.compare.text_report import render_text, repeated_keys_warning
 
 __all__ = [
     "CompareDocument",
@@ -33,4 +33,5 @@ __all__ = [
     "load_document",
     "render_compare_page",
     "render_text",
+    "repeated_keys_warning",
 ]

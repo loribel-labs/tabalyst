@@ -1,0 +1,153 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+"""The nature of a difference between two values: what the text itself proves, read
+value by value, never a cause."""
+
+from __future__ import annotations
+
+import re
+import unicodedata
+from datetime import date, datetime, time
+from decimal import Decimal
+from functools import lru_cache
+from typing import Final, Literal, get_args
+
+from tabalyst.scanner.detectors.number import NumberDetector
+from tabalyst.scanner.detectors.temporal import DateDetector
+
+Nature = Literal[
+    "emptied",
+    "filled",
+    "whitespace",
+    "case",
+    "accents",
+    "same_number",
+    "same_date",
+    "ambiguous",
+    "leading_zeros",
+    "other_number",
+    "other_date",
+    "type_changed",
+    "punctuation",
+    "other_text",
+]
+
+NATURES: Final[tuple[Nature, ...]] = get_args(Nature)
+"""Every nature, in the order they are tried: a difference has the first that fits."""
+
+_CACHED_PAIRS: Final = 4096
+"""Pairs whose nature is remembered: a repeated change is read once."""
+
+_NUMBER = NumberDetector({})
+_NUMBER_CONVENTIONS = tuple(
+    NumberDetector({"conventions": (name,)}) for name in ("dot", "comma")
+)
+_DATE_ORDERS = tuple(
+    DateDetector({"orders": ("YMD", order)}) for order in ("MDY", "DMY")
+)
+
+# The combining diacritical marks. Other scripts write vowels with combining marks:
+# removing those would make different words equal.
+_MARKS = re.compile("[\u0300-\u036f]")
+
+_Instant = tuple[str, datetime | time]
+
+
+@lru_cache(maxsize=_CACHED_PAIRS)
+def nature_of(before: str, after: str) -> Nature:
+    """The nature of the change from ``before`` to ``after``, two different texts.
+
+    Numbers and dates are read as Scan reads them, without the evidence of the other
+    values of the column: a change whose reading depends on a convention (``1,234``) or
+    on the order of a date (``03/04/2026``) is ``ambiguous``. Numbers and dates are
+    tried before punctuation, or ``3.50`` changed to ``350`` would pass for a comma.
+    """
+    old, new = " ".join(before.split()), " ".join(after.split())
+    if old == new:
+        return "whitespace"
+    if not new:
+        return "emptied"
+    if not old:
+        return "filled"
+    if old.casefold() == new.casefold():
+        return "case"
+    plain_old, plain_new = _plain(old), _plain(new)
+    if plain_old == plain_new:
+        return "accents"
+
+    old_numbers, new_numbers = _numbers(old), _numbers(new)
+    old_dates = frozenset() if old_numbers else _dates(old)
+    new_dates = frozenset() if new_numbers else _dates(new)
+    if old_numbers and new_numbers:
+        if not old_numbers & new_numbers:
+            return "other_number"
+        if len(old_numbers) == len(new_numbers) == 1:
+            return "same_number"
+        # A plain decimal such as 39.900 is read with its point, as Scan does.
+        usual = _usual_number(old)
+        same = usual is not None and usual == _usual_number(new)
+        return "same_number" if same else "ambiguous"
+    if old_dates and new_dates:
+        if not old_dates & new_dates:
+            return "other_date"
+        return "same_date" if len(old_dates) == len(new_dates) == 1 else "ambiguous"
+    if old.lstrip("0") == new.lstrip("0"):
+        return "leading_zeros"
+    if old_numbers or new_numbers or old_dates or new_dates:
+        return "type_changed"
+
+    if old.replace(" ", "") == new.replace(" ", ""):
+        return "whitespace"
+    if _letters(plain_old) == _letters(plain_new):
+        return "punctuation"
+    return "other_text"
+
+
+def _plain(text: str) -> str:
+    return _MARKS.sub("", unicodedata.normalize("NFD", text)).casefold()
+
+
+def _letters(text: str) -> str:
+    """``text`` without its spaces and punctuation; symbols such as ``+`` stay."""
+    return "".join(
+        character
+        for character in text
+        if not character.isspace() and unicodedata.category(character)[0] != "P"
+    )
+
+
+def _decimal(value: object) -> Decimal | None:
+    return Decimal(value) if isinstance(value, int | Decimal) else None
+
+
+def _numbers(text: str) -> frozenset[Decimal]:
+    """The numbers ``text`` may be, one per convention that reads it."""
+    found = (detector.classify(text) for detector in _NUMBER_CONVENTIONS)
+    values = (_decimal(reading.value) for reading in found if reading is not None)
+    return frozenset(value for value in values if value is not None)
+
+
+def _usual_number(text: str) -> Decimal | None:
+    reading = _NUMBER.classify(text)
+    return None if reading is None else _decimal(reading.value)
+
+
+def _dates(text: str) -> frozenset[_Instant]:
+    """The dates or times ``text`` may be, one per order of day and month.
+
+    A date is its midnight, so that adding ``00:00`` is a change of format; a date
+    and time with an offset never equals one without.
+    """
+    instants: set[_Instant] = set()
+    for detector in _DATE_ORDERS:
+        reading = detector.classify(text)
+        value = None if reading is None else reading.value
+        if isinstance(value, datetime):
+            instants.add(("local" if value.tzinfo is None else "zoned", value))
+        elif isinstance(value, date):
+            instants.add(("local", datetime.combine(value, time())))
+        elif isinstance(value, time):
+            instants.add(("time", value))
+    return frozenset(instants)

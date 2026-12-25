@@ -1655,7 +1655,7 @@ msgstr ""
 msgid "{column}: {copies} extra copies among {rows} without a value"
 msgstr ""
 
-#: report_deep.py
+#: report_deep.py templates/compare.html
 msgid "row"
 msgid_plural "rows"
 msgstr[0] ""
@@ -2205,7 +2205,7 @@ msgid ""
 "right."
 msgstr ""
 
-#: report_guide_labels.py report_labels.py templates/report.html
+#: report_guide_labels.py report_labels.py templates/compare.html templates/report.html
 msgid "column"
 msgid_plural "columns"
 msgstr[0] ""

@@ -100,8 +100,9 @@ a tenth of the time of a scan.
   run two commands on the same outputs at once.
 - **Compare is a first version.** [`tabalyst compare`](../compare/index.md) reads
   two CSV files that have the same columns in the same order, matches the rows by
-  their order or by one column of unique values, and compares the values as text.
-  Its page and its messages are in English only, and it has no Python function
+  their order or by one key column, of which it compares the first row of each value,
+  and compares the values as text. It names the nature of each difference, value by
+  value, without the rest of the column: some dates and numbers stay ambiguous. Its page and its messages are in English only, and it has no Python function
   yet.
 - **Derived files in patterns.** `tabalyst dedup` skips the files it wrote when
   a pattern finds them, but `report`, `scan` and `sample` do not yet: a pattern

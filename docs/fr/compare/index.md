@@ -12,6 +12,10 @@ même ordre. Les options, la page et le document JSON peuvent changer dans les p
 versions. La page, le résumé et les messages sont en anglais seulement : il n’y a pas d’option
 `--language`.
 
+**Cette page décrit les versions après la 0.8.7.** La version 0.8.7 compte les mêmes
+différences, mais elle s’arrête sur une clé répétée, ne dit pas la nature d’une différence et
+écrit la révision 1 du document JSON. `tabalyst --version` affiche la vôtre.
+
 ```console
 tabalyst compare products.csv products-new.csv
 ```
@@ -65,6 +69,10 @@ Values
   Compared values                       25
   Different values                       3  (12.00% of 25)
 
+Different values by nature
+  Other number                           2  (66.67% of 3)
+  Same number                            1  (33.33% of 3)
+
 Different values by column
   price                                  2
   stock                                  1
@@ -74,7 +82,7 @@ Elle écrit deux fichiers à côté du fichier comparé :
 
 | Fichier | Contenu |
 | --- | --- |
-| `products-new.compare.html` | Une page web avec les nombres, les colonnes qui ont changé, les lignes modifiées avec chaque valeur avant et après, et les lignes supprimées et ajoutées. Elle fonctionne hors ligne. `--no-html` évite de l’écrire |
+| `products-new.compare.html` | Une page web avec les nombres, la nature des différences, un tableau des colonnes qui ont changé, à trier et à filtrer, avec les changements répétés et des exemples de chacune, les lignes modifiées avec chaque valeur avant et après, et les lignes supprimées et ajoutées. Elle fonctionne hors ligne. `--no-html` évite de l’écrire |
 | `products-new.compare.json` | Le même résultat en document JSON, pour un script |
 
 Les deux fichiers contiennent des valeurs de vos données : partagez-les en conséquence.
@@ -96,6 +104,41 @@ et les fins de ligne du fichier ne comptent pas.
 
 Les nombres tombent toujours juste : les lignes de la référence sont les lignes supprimées plus
 les lignes appariées, et les lignes comparées sont les lignes ajoutées plus les lignes appariées.
+Avec `--key`, les lignes écartées parce que leur clé est répétée s’ajoutent de chaque côté.
+
+## La nature d’une différence
+
+Chaque valeur différente a une seule nature : ce que ses deux textes prouvent, jamais pourquoi ils
+diffèrent. Les natures sont essayées dans cet ordre et la première qui convient l’emporte.
+
+| Nature | Libellé | Exemple |
+| --- | --- | --- |
+| `emptied` | Emptied | `12` devient vide, ou seulement des espaces |
+| `filled` | Filled | Une valeur vide devient `12` |
+| `whitespace` | Spaces | `New  York` devient `New York` |
+| `case` | Letter case | `PARIS` devient `Paris` |
+| `accents` | Accents | `Montréal` devient `Montreal` |
+| `same_number` | Same number | `3,50` devient `3.5` |
+| `same_date` | Same date | `2026-04-13` devient `13/04/2026` |
+| `ambiguous` | Ambiguous | `03/04/2026` devient `2026-04-03`, ou `1,234` devient `1234` |
+| `leading_zeros` | Leading zeros | `007` devient `7` |
+| `other_number` | Other number | `149` devient `159`, ou `3.50` devient `350` |
+| `other_date` | Other date | `2026-04-13` devient `2026-04-14` |
+| `type_changed` | Type changed | `12` devient `N/A` : un nombre, une date et un texte sont trois types |
+| `punctuation` | Punctuation | `Saint-Jean` devient `Saint Jean` |
+| `other_text` | Other text | Tout le reste |
+
+- `case`, `accents` et `punctuation` couvrent aussi les différences plus légères : `MONTRÉAL`
+  changé en `Montreal` est `accents`.
+- `ambiguous` veut dire qu’un nombre ou une date se lit de deux façons et que la réponse dépend de
+  la lecture : `03/04/2026` est le 3 avril ou le 4 mars. Compare lit chaque valeur seule ; il
+  n’utilise pas le reste de la colonne pour décider.
+- Un décimal simple est lu avec son point : `39.900` et `39.9` sont le même nombre.
+- Seule une valeur vide, ou faite d’espaces, est vide : `N/A` et `NULL` sont du texte.
+
+Un changement trouvé au moins deux fois dans une colonne, avec la même valeur avant et la même
+après, est un **changement répété**. Leurs nombres sont exacts ; la page et le document JSON
+donnent les 20 plus fréquents de chaque colonne.
 
 ## Apparier les lignes par ordre ou par clé
 
@@ -128,12 +171,40 @@ Matching     by key column 'id'
 Par ordre, les deux mêmes fichiers donnent 5 lignes supprimées et 5 lignes ajoutées. Beaucoup de
 lignes supprimées et ajoutées à la fois sont souvent le signe qu’il faut une clé.
 
-La clé est une seule colonne, présente dans les deux fichiers, et chaque fichier ne doit contenir
-chaque valeur de clé qu’une fois. Sinon, la commande s’arrête et nomme la première répétition :
+La clé est une seule colonne, présente dans les deux fichiers.
+
+### Clés répétées
+
+Quand un fichier contient plusieurs fois la même clé, Compare avertit et continue. Dans chaque
+fichier, seule la **première ligne** d’une clé est comparée. Les suivantes sont écartées, et
+comptées à part des lignes supprimées, ajoutées et modifiées :
+
+- une **copie exacte** (`exact copy`) est identique à la première ligne de sa clé dans le même
+  fichier ;
+- un **conflit** (`conflict`) en diffère par au moins une valeur.
+
+Ici, `products-merged.csv` contient les lignes de `products-new.csv`, puis de nouveau le produit
+102, inchangé, et le produit 103 avec un autre prix et un autre stock :
 
 ```text
-Error: Key column 'category' repeats a value in products.csv (data record 4): rows cannot be matched by key.
+  Matched rows                           5
+  Added rows                             0
+
+Rows left out: their key came earlier in the file
+  Reference rows                         0  (exact copies 0, conflicts 0)
+  Compared rows                          2  (exact copies 1, conflicts 1)
 ```
+
+La commande affiche aussi un avertissement, et son code de sortie reste `0` :
+
+```text
+Warning: key column 'id' repeats values. Only the first row of each key is compared; rows left out: 2 in products-merged.csv (exact copies 1, conflicts 1).
+```
+
+La page et le document JSON montrent ces lignes et, pour un conflit, les valeurs qui diffèrent.
+Les lignes sans clé partagent la clé vide : la première est comparée, et leur nombre est donné.
+Beaucoup de conflits sont souvent le signe que la colonne n’est pas une clé. Pour trouver les
+lignes répétées d’un seul fichier, utilisez [Tabalyst Dedup](../dedup/index.md).
 
 ## Grands fichiers
 
@@ -150,8 +221,12 @@ Par ordre, `stream` ne reconnaît pas un bloc de lignes supprimées plus long qu
 lignes et celles qui les suivent comptent alors comme supprimées et ajoutées. Une note dans le
 résumé dit quand les nombres peuvent être une estimation. Utilisez `--key` quand le fichier a une
 clé, sinon un budget plus grand ou `--window`. Avec `memory`, une très longue suite de lignes
-changées est aussi appariée de façon approximative ; la page et `settings.alignment` dans le
+changées est aussi appariée de façon approximative ; la page et `reading.alignment` dans le
 document JSON le disent.
+
+Les changements répétés sont comptés exactement avec toutes les méthodes. Quand ils sont trop
+nombreux pour le budget de mémoire, leur compte passe dans une base temporaire sur le disque,
+supprimée à la fin.
 
 `--method memory` ou `--method stream` impose le choix. Quand `memory` demande plus que le
 budget, la commande pose la question avant de commencer ; hors d’un terminal, il lui faut
@@ -160,47 +235,104 @@ budget, la commande pose la question avant de commencer ; hors d’un terminal,
 ## Le document JSON
 
 `<name>.compare.json` a pour `format` `tabalyst.compare`, pour `format_version` `0.2.0` et pour
-`format_revision` 1. Le format est expérimental. Il contient :
+`format_revision` 2. Le format est expérimental. Il contient :
 
 | Membre | Contenu |
 | --- | --- |
-| `reference`, `compared` | Nom, taille, SHA-256, encodage et lignes de chaque fichier |
-| `settings` | Méthode, budget de mémoire, appariement, clé et `alignment` : `exact`, ou `approximate` quand les nombres peuvent être une estimation |
+| `settings` | Appariement, clé, budget de mémoire et limites des exemples |
 | `columns` | Les colonnes, dans l’ordre |
-| `rows` | `reference`, `compared`, `deleted`, `matched`, `unchanged`, `modified` et `added` |
-| `values` | `reference`, `compared` et `different` |
-| `by_column` | Le nombre de valeurs différentes de chaque colonne, `0` compris |
-| `examples` | Les premières lignes `deleted`, `modified` et `added`, avec le `total` de chacune |
+| `reference` | Nom, taille, SHA-256, encodage, lignes et `keys` de la référence |
+| `compared` | Une liste avec une entrée par fichier comparé : toujours une seule pour l’instant |
 
-Par exemple, une des lignes modifiées ci-dessus :
+Une entrée de `compared` contient :
+
+| Membre | Contenu |
+| --- | --- |
+| `file` | Les mêmes informations que `reference`, pour le fichier comparé |
+| `reading` | Méthode, estimation de mémoire, fenêtre, index des clés et `alignment` : `exact`, ou `approximate` quand les nombres peuvent être une estimation |
+| `notices` | Ce qu’il faut savoir avant de lire les nombres : un `code` et le nombre de lignes concernées (`rows`) |
+| `rows` | `reference`, `compared`, `deleted`, `matched`, `unchanged`, `modified`, `added`, `reference_repeated` et `compared_repeated`, avec des parts |
+| `values` | `reference`, `compared` et `different`, avec sa part |
+| `natures` | Le nombre (`count`), la part (`share`) et le nombre de colonnes (`columns`) de chaque nature trouvée |
+| `columns` | Toutes les colonnes : leurs différences, leurs natures avec jusqu’à 3 exemples de chacune, et leurs changements répétés (`transformations`) |
+| `examples` | Des lignes `deleted`, `modified` et `added`, avec le `total` de chacune |
+
+Avec `--key`, `keys` contient `distinct`, `repeated_keys`, `repeated_rows`, `exact_copies`,
+`conflicts`, `empty_rows` et `examples` ; sinon, il vaut `null`. Une part va de 0 à 1, et vaut
+`null` quand il n’y a rien à diviser. Les codes des avis sont `reference_keys_repeated`,
+`compared_keys_repeated`, `reference_keys_empty`, `compared_keys_empty`,
+`alignment_approximate` et `rows_added`.
+
+Par exemple, la colonne `price` ci-dessus :
 
 ```json
 {
-  "reference_record": 2,
-  "compared_record": 2,
-  "key": null,
-  "changes": [
+  "column": "price",
+  "different": 2,
+  "matched_share": 0.4,
+  "difference_share": 0.6666666666666666,
+  "main_nature": "same_number",
+  "natures": [
     {
-      "column": "price",
-      "before": "149.00",
-      "after": "159.00"
+      "nature": "same_number",
+      "count": 1,
+      "share": 0.5,
+      "examples": [
+        {
+          "reference_record": 3,
+          "compared_record": 3,
+          "key": null,
+          "before": "3.50",
+          "after": "3.5"
+        }
+      ]
+    },
+    {
+      "nature": "other_number",
+      "count": 1,
+      "share": 0.5,
+      "examples": [
+        {
+          "reference_record": 2,
+          "compared_record": 2,
+          "key": null,
+          "before": "149.00",
+          "after": "159.00"
+        }
+      ]
     }
-  ]
+  ],
+  "transformations": {
+    "distinct": 2,
+    "repeated": 0,
+    "covered": 0,
+    "listed": []
+  }
 }
 ```
 
 Les enregistrements sont numérotés à partir de 1, la première ligne après l’en-tête. Le document
-et la page gardent les 100 premières lignes de chaque sorte ; `--max-examples` change ce nombre.
+et la page gardent les 100 premières lignes supprimées, ajoutées, copies exactes et conflits, et
+100 lignes modifiées choisies pour que chaque nature en ait ; `--max-examples` change ce nombre.
 Les nombres portent toujours sur les fichiers entiers.
+
+### Révisions du format
+
+| Révision | Version | Changement |
+| --- | --- | --- |
+| 1 | 0.8.5 à 0.8.7 | Premier format : un seul fichier comparé, `by_column` avec le nombre de chaque colonne |
+| 2 | Après 0.8.7 | `compared` est une liste et contient les résultats de chaque fichier ; les natures, les changements répétés, les clés répétées, les parts et les avis s’ajoutent ; `by_column` devient `columns`, et la méthode passe de `settings` à `reading` |
+
+Un document de révision 1 ne suit pas le schéma de la révision 2 : relancez la comparaison.
 
 ## Limites de cette première version
 
 - Fichiers CSV seulement, deux à la fois : ni Excel, ni JSON, ni dossier, ni motif.
 - Les mêmes colonnes dans le même ordre. Une colonne ajoutée, retirée, renommée ou déplacée
   arrête la commande avec une erreur.
-- Une seule colonne de clé, sans valeur répétée.
-- Aucune tolérance : ni arrondi, ni conversion de dates, ni option pour ignorer la casse, les
-  espaces ou une colonne.
+- Une seule colonne de clé. Seule la première ligne d’une clé répétée est comparée.
+- Aucune tolérance : `3.50` et `3.5` restent une différence, de nature `same_number`. Aucune option
+  n’ignore une nature ou une colonne.
 - Une différence n’est pas un échec : le code de sortie est `0`, que les fichiers diffèrent ou
   non. Un script lit les nombres dans le document JSON.
 - Pas encore de fonction Python publique, ni de réglages `compare` dans le fichier de

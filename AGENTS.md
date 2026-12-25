@@ -153,6 +153,12 @@ support is not yet required. Record format changes in the relevant changelogs.
   plan, confirmation, run, the `analyses` member; design 20.11);
   `src/tabalyst/deep_store.py` writes the second-pass document beside its Scan
   and holds `ConfirmationRequired`. `report_deep.py` is what the HTML reads of it.
+- `src/tabalyst/compare/`: Tabalyst Compare. `engine.py` chooses the method, `memory.py`, `stream.py` and
+  `keystream.py` pair the rows and feed the `Tally` of `result.py`, whose result does not depend on the order it
+  is fed in; `natures.py` names the nature of a difference, `transformations.py` counts the repeated changes and
+  `keyindex.py` indexes the reference by key, both moving to `tempdb.py` beyond their budget. `document.py` holds
+  every figure of `tabalyst.compare`; `page.py` and `templates/compare.html` print it (ADR
+  `2026-12-25-compare-natures-and-repeated-keys`).
 - `src/tabalyst/config.py`: validated configuration and defaults.
 - `src/tabalyst/service.py`: reusable analysis boundary for the CLI and future API adapters.
 - `src/tabalyst/batch.py`: glob resolution, output planning, collision
