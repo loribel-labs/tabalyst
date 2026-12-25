@@ -117,6 +117,39 @@ def test_report_from_a_scan_includes_the_scan_duration(tmp_path):
     assert 12.5 < entry["analysis_seconds"] <= entry["total_seconds"] < 17.5
 
 
+def test_report_counts_a_scan_it_makes_once_and_adds_one_it_reuses(tmp_path, monkeypatch):
+    import time
+
+    from tabalyst import shared_scan_service
+
+    source = write_text(tmp_path, "data.csv", ROWS)
+    real_scan = shared_scan_service.scan
+
+    def slow_scan(*args, **kwargs):
+        started = time.perf_counter()
+        time.sleep(1.5)
+        result = real_scan(*args, **kwargs)
+        run = result.run.model_copy(update={"duration_seconds": time.perf_counter() - started})
+        return result.model_copy(update={"run": run})
+
+    monkeypatch.setattr(shared_scan_service, "scan", slow_scan)
+    started = time.perf_counter()
+    first = generate_reports([source], output_dir=tmp_path / "first")
+    elapsed = time.perf_counter() - started
+    assert first.succeeded
+    made = json.loads((tmp_path / "first" / "data.json").read_text(encoding="utf-8"))
+    assert 1.5 < made["report"]["processing_seconds"] <= elapsed
+
+    second = generate_reports([source], output_dir=tmp_path / "second")
+    assert second.succeeded
+    reused = json.loads((tmp_path / "second" / "data.json").read_text(encoding="utf-8"))
+    assert reused["run"] == made["run"]
+    assert reused["report"]["processing_seconds"] > made["run"]["duration_seconds"]
+    history = json.loads((tmp_path / "second" / "executions.json").read_text(encoding="utf-8"))
+    entry = history["executions"][0]
+    assert entry["analysis_seconds"] <= entry["total_seconds"]
+
+
 def test_report_from_a_scan_never_reads_the_source(tmp_path, monkeypatch):
     source = write_text(tmp_path, "data.csv", ROWS)
     scan_document = _scan(source)

@@ -299,8 +299,10 @@ class ScannedReport:
     """A Report whose Scan is done and whose second pass and files are not.
 
     ``scan_path`` is the Scan document the second-pass document stands beside;
-    ``spent`` the seconds used so far, so that a batch that waits for a
-    confirmation does not count the wait in ``processing_seconds``.
+    ``spent`` the seconds used so far, the first pass included when it was made now,
+    so that a batch that waits for a confirmation does not count the wait in
+    ``processing_seconds``. ``scan_reused`` says that the first pass was made by an
+    earlier command, whose duration ``spent`` does not hold.
     """
 
     source: Path
@@ -316,6 +318,7 @@ class ScannedReport:
     # Where the source of a scan document is, if it is there.
     source_found: Path | None
     shared: bool
+    scan_reused: bool
     warnings: tuple[str, ...] = ()
     # Reports of scan documents: whether the source was checked for staleness.
     checked: bool | None = None
@@ -406,6 +409,7 @@ def _scan_resolved(
         spent=perf_counter() - started,
         source_found=source,
         shared=True,
+        scan_reused=shared.reused,
         warnings=warnings,
         workers=workers,
     )
@@ -463,6 +467,7 @@ def _scan_document_resolved(
         spent=perf_counter() - started,
         source_found=source if checked else None,
         shared=False,
+        scan_reused=True,
         warnings=tuple(warnings),
         checked=checked,
         from_scan=True,
@@ -537,9 +542,10 @@ def write_scanned_report(
         # A report of a scan document looks beside the document, as it may not have its source.
         source_dir=scanned.scan_path.parent if scanned.from_scan else scanned.source.parent,
     )
-    scan_seconds = scanned.result.run.duration_seconds
+    # A first pass made now is already in ``spent``: only a reused one is added.
+    earlier = scanned.result.run.duration_seconds if scanned.scan_reused else 0.0
     profile.report.processing_seconds = round(
-        scan_seconds + scanned.spent + perf_counter() - started, 4
+        earlier + scanned.spent + perf_counter() - started, 4
     )
     warnings = scanned.warnings
     if analyses is not None and analyses.outcome == "failed" and analyses.reason:
@@ -553,8 +559,7 @@ def write_scanned_report(
         scanned.execution_report,
         force=force,
         details=details,
-        # The history counts the first pass too when it was not made now.
-        started=started - scanned.spent - (scan_seconds if scanned.from_scan else 0.0),
+        started=started - scanned.spent - earlier,
         on_progress=on_progress,
         json_indent=scanned.indent,
         layout=layout,
