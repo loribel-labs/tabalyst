@@ -339,15 +339,15 @@ documentation. See `docs/README.md`.
   clicked. URLs follow the pattern `/tool/subject/` with short, stable slugs;
   titles can be long. The sidebar order is set in `tabalyst-studio`
   (`src/navigation.ts`); add a new page there too.
-- `docs/fr/`: a single page, the French translation of the Overview, whose links
-  lead to the English pages. Tabalyst documents in English only during the
-  beta; keep this page in sync with `docs/en/index.md` and do not translate
-  other pages.
+- `docs/fr/`: the French translation of `docs/en/`, published under `/fr/`, with
+  the same files, the same headings in the same order and the same code blocks.
+  English is the source: write a page there first, then translate it.
 - `docs/dev/`: maintainer documentation, never published.
 
-Writing rules for `docs/en/`:
+Writing rules for `docs/en/` and `docs/fr/`:
 
-1. English is the only documentation language during the beta.
+1. Every page exists in English and in French. A change to a page of `docs/en/`
+   comes with the same change to its page of `docs/fr/`.
 2. Never translate commands, CLI options, JSON keys, module names, file paths or
    product names.
 3. "Tabalyst" is always one word with a capital T only. "Tabalyst" is the
@@ -362,7 +362,10 @@ Writing rules for `docs/en/`:
    Document a feature in the same change that implements it, so the docs ship
    with the release.
 8. Slugs are in English. Link pages with relative `.md` paths.
-9. Use the terms of `docs/en/reference/glossary.md`.
+9. Use the terms of `docs/en/reference/glossary.md`. The French terms are those of
+   `docs/dev/report/i18n-lexicon-fr.md`, and a French page quotes the labels of a
+   report made with `--language fr`. In French, use « vous », the typographic
+   apostrophe (’) and no-break spaces before `:`, `;`, `?`, `!` and `%`.
 10. Pages start with a `title` and `description` frontmatter and have no `# H1`.
     The `description` is one sentence that says what the page answers: it feeds
     `llms.txt` and search results.
@@ -382,7 +385,7 @@ Writing rules for `docs/en/`:
       hash in an example (`"sha256": "ece53017..."`).
     - Check a page at desktop width after editing: output must not scroll.
 
-When a user-facing behavior changes, update the matching page in `docs/en/`.
+When a user-facing behavior changes, update the matching pages in `docs/en/` and `docs/fr/`.
 The contents of `docs/en/` and `docs/fr/` are licensed under CC BY 4.0
 (`docs/LICENSE`); the code stays MPL-2.0.
 

@@ -1,0 +1,84 @@
+---
+title: "Concepts"
+description: "Comment fonctionne Tabalyst - la boîte à outils et ses outils, le parcours d’un fichier à un rapport, le traitement local, le masquage des valeurs sensibles, les formats JSON expérimentaux et le statut bêta."
+---
+
+## La boîte à outils et ses outils
+
+**Tabalyst** est une boîte à outils open source, locale d’abord, pour comprendre des données
+structurées inconnues. Vous installez Tabalyst, jamais un outil seul, et il vous donne :
+
+| Outil | Commande | Rôle |
+| --- | --- | --- |
+| [Tabalyst Report](../report/index.md) | `tabalyst report` | Rapport HTML et profil JSON |
+| [Tabalyst Scan](../scan/index.md) | `tabalyst scan` | Description JSON complète de chaque champ |
+| [Tabalyst Inspect](../inspect/json.md) | `tabalyst inspect` | Trouve comment lire un fichier JSON, JSONL ou Excel |
+| [Tabalyst Sample](../sample/index.md) | `tabalyst sample` | Fichiers CSV plus petits |
+| [Tabalyst Dedup](../dedup/index.md) | `tabalyst dedup` | Lignes en double exactes des fichiers CSV, dans de nouveaux fichiers CSV |
+
+## Le parcours des données
+
+```text
+CSV, JSON, JSONL ou Excel
+  -> Scan -> document de scan -> Report -> rapport HTML et profil JSON
+        ^
+        Inspect (sources JSON, JSONL et Excel seulement) :
+        quelle collection ou quel tableau, comment aplatir
+```
+
+- **Scan** lit le fichier une fois, en flux, et consigne ce qu’il trouve sur chaque champ.
+- **Report** construit le profil à partir du scan, puis produit le HTML à partir du profil seul.
+  Le profil est le résultat de référence, pour les scripts et les autres outils.
+- **Inspect** décide comment lire un fichier JSON, JSONL ou Excel : quel tableau JSON, quelle
+  feuille ou quel tableau Excel contient les enregistrements et, pour le JSON, comment les
+  objets imbriqués deviennent des colonnes nommées par leur chemin, comme `address.city`. Scan
+  et Report le lancent d’eux-mêmes au besoin, et tiennent compte de vos modifications de son
+  fichier si vous en avez fait.
+- **Sample** est indépendant : il réduit un fichier CSV à une taille maniable.
+- **Dedup** est indépendant lui aussi : il lit un fichier CSV par lui-même, ne lance jamais de
+  scan, et écrit les lignes uniques, les lignes répétées et toutes les copies d’une ligne
+  répétée dans de nouveaux fichiers CSV.
+
+Un scan est réutilisé quand le contenu de la source, la configuration effective et la version de
+Tabalyst n’ont pas changé ; sinon il est remplacé.
+
+## Local d’abord
+
+Tabalyst analyse les fichiers sur votre ordinateur, sans télémétrie ni traitement à distance. Le
+rapport HTML fonctionne sans connexion réseau. Les fichiers sources ne sont jamais modifiés :
+Tabalyst n’écrit que de nouveaux fichiers, et refuse de remplacer les fichiers existants sans
+`--force`.
+
+## Valeurs sensibles
+
+Les fichiers JSON et HTML générés contiennent des valeurs de votre source, dont un échantillon
+des premières lignes. Les colonnes sensibles, comme les adresses courriel et les numéros de
+téléphone, ne sont pas encore traitées : toutes les valeurs sont listées par défaut
+(`scan.exposure.sensitive_values` peut les masquer ou les cacher), donc partagez les sorties
+comme vous partageriez les données.
+
+## Décrire, pas corriger
+
+Les types, les formats et les sens détectés sont des indications qui décrivent les valeurs.
+Tabalyst ne convertit pas, ne répare pas et ne valide pas vos données selon des règles métier,
+et les valeurs ambiguës, comme la date `02/03/2025`, restent ambiguës tant que vous ne
+configurez pas la façon de les lire.
+
+## Mémoire bornée
+
+Les rapports, les scans, les échantillons et Inspect lisent les fichiers en flux. La mémoire est
+bornée par des limites configurables, pas par la taille du fichier. Quand une limite est
+atteinte, les résultats montrent des bornes inférieures prouvées au lieu d’échouer. Le détail se
+trouve dans [Limites connues](limitations.md) et dans la
+[référence de la configuration](../reference/configuration.md).
+
+## Bêta et formats expérimentaux
+
+Tabalyst est en bêta jusqu’à sa première version stable 1.0. Les commandes et les options
+peuvent changer, et les formats JSON sont expérimentaux : le
+[profil JSON](../report/json-profile.md), le [format du scan](../scan/format.md) et le
+[format d’Inspect](../inspect/format.md) peuvent changer de façon incompatible d’une version à
+l’autre, sans aide à la migration. Chacun a son journal des modifications et porte un
+`format_version` et un `format_revision` toujours croissant ; vérifiez-les avant de lire un
+fichier. Mettez à jour avec `pip install --upgrade tabalyst` : cette documentation décrit la
+dernière version.

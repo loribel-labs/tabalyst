@@ -3,7 +3,7 @@
 | Folder | Content | Published |
 | --- | --- | --- |
 | `en/` | User documentation in English, the source of truth | Yes, on docs.tabalyst.com |
-| `fr/` | French overview of Tabalyst; its links lead to the English pages | Yes, at `/fr/` |
+| `fr/` | French translation of `en/`, with the same files | Yes, under `/fr/` |
 | `dev/` | Maintainer documentation: architecture, progress, packaging, release notes | No |
 
 `en/` is organized by tool: `get-started/`, `report/`, `inspect/`, `scan/`, `sample/`, `dedup/`, `generate/`,
@@ -31,7 +31,8 @@ the reference of its JSON format with its changelog.
 | `about/` | Overview, concepts, known limitations, release notes, contributing and issues |
 
 To add a page, create it in the folder of its tool with a one-sentence
-`description`, link it with relative `.md` paths and add it to
+`description`, link it with relative `.md` paths, translate it in the same place of
+`fr/` and add it, with its English and French labels, to
 `src/navigation.ts` in `tabalyst-studio`: a page missing there is absent from the
 menu, `llms.txt` and the Markdown twins. A new command gets its own folder, an
 `index.md` and a menu group, and is documented in the release that ships it.
