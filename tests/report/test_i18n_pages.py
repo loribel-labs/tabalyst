@@ -26,7 +26,7 @@ from typer.testing import CliRunner
 from tabalyst import analyze, generate_insights, generate_reports, render_report
 from tabalyst.cli import app
 from tabalyst.errors import ConfigurationError
-from tabalyst.i18n import PSEUDO
+from tabalyst.i18n import PSEUDO, gettext, use_language
 from tabalyst.reporting import load_profile
 
 ROWS = 1_500
@@ -130,7 +130,17 @@ def test_what_the_scripts_and_the_styles_read_is_the_same_in_every_language(repo
     """Sorting, filters and bars read these attributes: a comma there breaks them."""
     read = re.compile(r'\s(?:data-v|data-s|data-kind|style|id|href)="[^"]*"')
     sentence = re.compile(r' data-v="[^"]* [^"]*"')
+    word = re.compile(r' data-v="([^"]*)"')
     english, french = _pages(reports["en"]), _pages(reports["fr"])
+
+    def shown_word(ours: str, theirs: str) -> bool:
+        """A filter of words (the part of a row, a type, a status) lists the word the
+        cell shows, so its value is that word in the language of the page."""
+        one, other = word.fullmatch(ours), word.fullmatch(theirs)
+        if not one or not other:
+            return False
+        with use_language("fr"):
+            return gettext(one.group(1)) == other.group(1)
 
     for name, page in english.items():
         ours, theirs = read.findall(page), read.findall(french[name])
@@ -139,7 +149,9 @@ def test_what_the_scripts_and_the_styles_read_is_the_same_in_every_language(repo
         differ = [
             pair
             for pair in zip(ours, theirs, strict=True)
-            if pair[0] != pair[1] and not sentence.fullmatch(pair[0])
+            if pair[0] != pair[1]
+            and not sentence.fullmatch(pair[0])
+            and not shown_word(*pair)
         ]
         assert differ == [], name
 

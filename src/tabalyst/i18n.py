@@ -87,6 +87,9 @@ class _PseudoTranslations(NullTranslations):
     def ngettext(self, msgid1: str, msgid2: str, n: int) -> str:
         return super().ngettext(msgid1, msgid2, n).join(PSEUDO_MARKS)
 
+    def pgettext(self, context: str, message: str) -> str:
+        return message.join(PSEUDO_MARKS)
+
 
 class _Translations(GNUTranslations):
     """A compiled catalogue that also answers a plain ``gettext`` with the singular form
@@ -127,6 +130,13 @@ def gettext(message: str) -> str:
 def ngettext(one: str, many: str, number: int) -> str:
     """The form of a message that agrees with ``number`` in the active language."""
     return _catalogue(_active.get()).ngettext(one, many, number)
+
+
+def pgettext(context: str, message: str) -> str:
+    """``message`` in the active language, as it reads in ``context``: for an English word
+    that two places of the page need in two different words of another language (a menu
+    entry beside a type, a table header beside a type). English prints ``message``."""
+    return _catalogue(_active.get()).pgettext(context, message)
 
 
 def N_(message: str) -> str:

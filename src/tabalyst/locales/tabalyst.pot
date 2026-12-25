@@ -2021,7 +2021,8 @@ msgstr ""
 msgid "By unit"
 msgstr ""
 
-#: report_insights.py report_labels.py
+#: report_insights.py
+msgctxt "marker"
 msgid "Currency"
 msgstr ""
 
@@ -2332,16 +2333,26 @@ msgid "{count} dates."
 msgstr ""
 
 #: report_insights.py
+#, python-brace-format
+msgid "Left out: {detector} found them invalid"
+msgstr ""
+
+#: report_insights.py
+#, python-brace-format
+msgid "Left out: {detector} found them not matched"
+msgstr ""
+
+#: report_insights.py
+#, python-brace-format
+msgid "Left out: {detector} found them other"
+msgstr ""
+
+#: report_insights.py
 msgid "Values read"
 msgstr ""
 
 #: report_insights.py
 msgid "Left out: no pattern reads them"
-msgstr ""
-
-#: report_insights.py
-#, python-brace-format
-msgid "Left out: {detector} found them {state}"
 msgstr ""
 
 #: report_insights.py
@@ -3996,7 +4007,7 @@ msgstr ""
 msgid "Categorical"
 msgstr ""
 
-#: report_labels.py templates/report.html
+#: report_labels.py
 msgid "Numeric"
 msgstr ""
 
@@ -4050,6 +4061,10 @@ msgstr ""
 
 #: report_labels.py
 msgid "Number"
+msgstr ""
+
+#: report_labels.py
+msgid "Currency"
 msgstr ""
 
 #: report_labels.py
@@ -7341,6 +7356,11 @@ msgstr ""
 
 #: templates/report.html
 msgid "Transformations"
+msgstr ""
+
+#: templates/report.html
+msgctxt "menu"
+msgid "Numeric"
 msgstr ""
 
 #: templates/report.html

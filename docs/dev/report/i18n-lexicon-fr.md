@@ -126,9 +126,11 @@ A term added later is proposed here and reviewed with the lot that needs it.
 | Boolean | Oui/non | |
 | Constant | Constante | |
 | Numeric | Nombre | |
+| Numeric (entry of the menu, `pgettext('menu', ...)`) | Nombres | |
 | Integer | Entier | |
 | Number | Nombre décimal | |
 | Currency | Montant | |
+| Currency (header of the markers of a column, `pgettext('marker', ...)`) | Devise | |
 | Percentage | Pourcentage | |
 | Quantity | Quantité | |
 | Temporal | Date et heure | |
@@ -158,6 +160,7 @@ A term added later is proposed here and reviewed with the lot that needs it.
 | Share | Part | |
 | Count | Nombre | |
 | Baseline, Lift | Référence, Gain | |
+| pp (percentage points) | pts | |
 | Purity | Pureté | |
 | Strength: negligible, weak, moderate, strong | Force : négligeable, faible, modérée, forte | |
 | Functional dependency | Dépendance fonctionnelle | |

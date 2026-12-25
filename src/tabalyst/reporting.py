@@ -26,6 +26,7 @@ from tabalyst.i18n import (
     ngettext,
     num,
     num_text,
+    pgettext,
     translated,
     use_language,
 )
@@ -438,7 +439,7 @@ def _environment() -> Environment:
         loader=DictLoader({name: _macro_template(name) for name in MACRO_TEMPLATES}),
     )
     environment.install_gettext_callables(  # type: ignore[attr-defined]
-        gettext, ngettext, newstyle=True
+        gettext, ngettext, newstyle=True, pgettext=pgettext
     )
     environment.globals["language"] = active_language()
     # ``plural(n, one, many)`` writes a count and its noun like the ``count`` filter.

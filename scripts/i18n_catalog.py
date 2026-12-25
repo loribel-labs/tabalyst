@@ -44,6 +44,8 @@ KEYWORDS = {
     "plural": (2, 3),
     "_plural": (2, 3),
     "_": None,
+    # A word read in a context, where another language needs two words for one English one.
+    "pgettext": ((1, "c"), 2),
 }
 METHODS = [
     ("templates/**.html", "jinja2"),

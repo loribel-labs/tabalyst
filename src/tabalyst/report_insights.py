@@ -24,7 +24,7 @@ from collections import defaultdict
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 
-from tabalyst.i18n import N_, gettext, ngettext, num, num_text, word
+from tabalyst.i18n import N_, gettext, ngettext, num, num_text, pgettext, word
 from tabalyst.models import AnalysesBlock
 from tabalyst.report_deep import pair_display, shown
 from tabalyst.report_labels import SHAPE_REASONS, STATS_REASONS, TABLE_REASONS, WEEKDAYS
@@ -163,11 +163,12 @@ _BY_MARKER = {
     "percentage": N_("By sign"),
     "quantity": N_("By unit"),
 }
-_MARKER_HEADERS = {
-    "currency": N_("Currency"),
-    "percentage": N_("Sign"),
-    "quantity": N_("Unit"),
-}
+def _marker_header(detector: str) -> str:
+    """The header of the column of markers. "Currency" is also the name of a type, which
+    another language may call otherwise, hence the context."""
+    if detector == "currency":
+        return pgettext("marker", "Currency")
+    return gettext("Sign") if detector == "percentage" else gettext("Unit")
 _CONVENTION_VALUES = {
     "dot": N_("{count} with the decimal point convention"),
     "comma": N_("{count} with the decimal comma convention"),
@@ -371,7 +372,7 @@ def _measures_card(
                 caption=gettext(_BY_MARKER[detector]),
                 kind="estimated" if estimated else "exact",
                 headers=[
-                    gettext(_MARKER_HEADERS[detector]),
+                    _marker_header(detector),
                     gettext("Numbers"),
                     gettext("Minimum"),
                     gettext("Median"),
@@ -477,7 +478,7 @@ def _shape_card(base: str, display: str, fields: list[str], result: ShapeResult)
         facts.append(
             InsightFact(
                 label=gettext("{name} (beyond {factor} interquartile ranges)").format(
-                    name=name, factor=f"{fence.factor:g}"
+                    name=name, factor=num(fence.factor, "g")
                 ),
                 value=value,
                 kind="exact" if exact_quartiles else "estimated",
@@ -672,6 +673,15 @@ def _parts_card(base: str, display: str, fields: list[str], result: PartsResult)
     )
 
 
+# One whole sentence by state of a detector, so that the state is never a word added
+# to a sentence; the English keeps the words the page always printed.
+_LEFT_OUT = {
+    "invalid": N_("Left out: {detector} found them invalid"),
+    "not_matched": N_("Left out: {detector} found them not matched"),
+    "other": N_("Left out: {detector} found them other"),
+}
+
+
 def _residuals_card(
     base: str, display: str, fields: list[str], result: ResidualResult, hidden: bool
 ) -> InsightCard:
@@ -683,9 +693,7 @@ def _residuals_card(
         if table.source == "pattern":
             left_out = gettext("Left out: no pattern reads them")
         else:
-            left_out = gettext("Left out: {detector} found them {state}").format(
-                detector=table.detector, state=table.state.replace("_", " ")
-            )
+            left_out = gettext(_LEFT_OUT[table.state]).format(detector=table.detector)
         kind: InsightKind = "exact" if table.complete else "at_least"
         facts.append(
             InsightFact(

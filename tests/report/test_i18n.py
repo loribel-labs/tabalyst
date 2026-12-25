@@ -179,7 +179,7 @@ def test_the_test_language_marks_every_translated_text():
         (lambda: format_number(1234.5), "1,234.5", "1\u202f234,5"),
         (lambda: format_number(12345678901.0 * 10), "1.2346e+11", "1,2346e+11"),
         (lambda: percent_text(99.996), ">99.99%", ">99,99\u00a0%"),
-        (lambda: about(0.001), "less than 1%", "less than 1\u00a0%"),
+        (lambda: about(0.001), "less than 1%", "moins de 1\u00a0%"),
         (lambda: plain_number(2.50), "2.5", "2,5"),
         (lambda: format_seconds(1.20), "1.2", "1,2"),
         (lambda: format_compact(999), "999", "999"),
@@ -203,7 +203,7 @@ def test_a_share_rounded_to_everything_is_not_written_so_in_any_language():
 
     assert overview_share(fact) == "more than 99.99%"
     with use_language("fr"):
-        assert overview_share(fact) == "more than 99,99\u00a0%"
+        assert overview_share(fact) == "plus de 99,99\u00a0%"
 
 
 def test_the_report_modules_write_no_figure_without_the_language():
@@ -283,6 +283,21 @@ def test_a_marked_text_is_kept_and_translated_where_it_is_printed(catalogue):
     assert i18n.translated(table) == table
 
 
+def test_a_word_read_in_a_context_has_a_translation_of_its_own(catalogue):
+    catalogue({"Numeric": "Nombre", "menu\x04Numeric": "Nombres"})
+
+    with use_language("fr"):
+        assert gettext("Numeric") == "Nombre"
+        assert i18n.pgettext("menu", "Numeric") == "Nombres"
+        assert i18n.pgettext("other", "Numeric") == "Numeric"
+        assert _environment().from_string("{{ pgettext('menu', 'Numeric') }}").render() == (
+            "Nombres"
+        )
+    assert i18n.pgettext("menu", "Numeric") == "Numeric"
+    with use_language(PSEUDO):
+        assert i18n.pgettext("menu", "Numeric") == "\u27e6Numeric\u27e7"
+
+
 def test_a_code_without_a_word_is_shown_as_it_is_or_as_its_default():
     table = {"a": i18n.N_("Column")}
 
@@ -358,6 +373,80 @@ def test_every_catalogue_text_with_variables_has_the_same_ones_in_both_forms():
         ) - {"count"}:
             bad.append(one.group(1)[:60])
     assert bad == []
+
+
+_VARIABLES = re.compile(r"\{[A-Za-z_]\w*(?:[!:][^{}]*)?\}|%\(\w+\)[sd]|%%")
+_TAGS = re.compile(r"</?([a-z]+)")
+
+
+def _shape(text: str) -> tuple[list[str], list[str]]:
+    """What a translation must keep of its English text: the variables and the tags."""
+    return sorted(_VARIABLES.findall(text)), sorted(_TAGS.findall(text))
+
+
+def _catalogue_defects(catalogue) -> dict[str, list[str]]:
+    """The entries of a catalogue that control 4 refuses, by kind."""
+    defects: dict[str, list[str]] = {"missing": [], "fuzzy": [], "changed": [], "dash": []}
+    for message in catalogue:
+        if not message.id:
+            continue
+        sources = message.id if isinstance(message.id, tuple) else (message.id,)
+        forms = message.string if isinstance(message.string, tuple) else (message.string,)
+        if not all(forms):
+            defects["missing"].append(sources[0])
+            continue
+        if message.fuzzy:
+            defects["fuzzy"].append(sources[0])
+        for index, form in enumerate(forms):
+            if _shape(form) != _shape(sources[min(index, len(sources) - 1)]):
+                defects["changed"].append(f"{sources[0]!r} -> {form!r}")
+            if "\u2014" in form:
+                defects["dash"].append(form)
+    return defects
+
+
+@pytest.mark.parametrize(
+    "language", [language for language in i18n.LANGUAGES if language != "en"]
+)
+def test_every_text_of_the_catalogue_is_translated_with_the_variables_of_the_english(
+    language,
+):
+    """Control 4: a text missing, marked fuzzy, or that lost or gained a variable or a tag
+    of the English one fails, so a page never prints half in English or breaks a format.
+    The translations never use the em dash either."""
+    pofile = pytest.importorskip("babel.messages.pofile")
+    path = SOURCES / "locales" / language / "LC_MESSAGES" / "tabalyst.po"
+    with path.open("rb") as stream:
+        catalogue = pofile.read_po(stream, locale=language)
+    assert _catalogue_defects(catalogue) == {
+        "missing": [],
+        "fuzzy": [],
+        "changed": [],
+        "dash": [],
+    }
+
+
+def test_control_4_finds_a_missing_a_fuzzy_and_a_changed_translation():
+    catalog = pytest.importorskip("babel.messages.catalog")
+    catalogue = catalog.Catalog(locale="fr")
+    catalogue.add("Column", "")
+    catalogue.add("Row", "Ligne", flags=["fuzzy"])
+    catalogue.add("{count} values", "valeurs")
+    catalogue.add(("%(num)s column", "%(num)s columns"), ("%(num)s colonne", "colonnes"))
+    catalogue.add("<b>{n}</b> rows", "{n} lignes")
+    catalogue.add("Values", "Valeurs \u2014 toutes")
+    catalogue.add("Kept", "Gardé")
+
+    defects = _catalogue_defects(catalogue)
+
+    assert defects["missing"] == ["Column"]
+    assert defects["fuzzy"] == ["Row"]
+    assert [line.split(" -> ")[0] for line in defects["changed"]] == [
+        "'{count} values'",
+        "'%(num)s column'",
+        "'<b>{n}</b> rows'",
+    ]
+    assert defects["dash"] == ["Valeurs \u2014 toutes"]
 
 
 def _limit_diagnostic(code: str, message: str, **extra):
