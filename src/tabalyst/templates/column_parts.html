@@ -33,7 +33,7 @@
   </div>
 </div></header>
 {%- endmacro %}
-{% macro column_summary(number='01 / Summary') -%}
+{% macro column_summary(number='01 / ' ~ _('Summary')) -%}
 {% set sm = column.summary %}
 {% set n_err = page.errors %}
 {% set n_iss = page.issues %}

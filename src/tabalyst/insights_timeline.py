@@ -15,15 +15,16 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from tabalyst.i18n import N_, gettext, num
 from tabalyst.insights_numeric import MAX_DIMENSIONS, number
+from tabalyst.report_labels import WEEKDAYS
 from tabalyst.scanner.secondpass.models import DateStatsResult, MomentSummary
 
-WEEKDAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
 VIEW_TITLES = {
-    "period": "By month",
-    "year": "By year",
-    "weekday": "By day of the week",
-    "hour": "By hour",
+    "period": N_("By month"),
+    "year": N_("By year"),
+    "weekday": N_("By day of the week"),
+    "hour": N_("By hour"),
 }
 
 
@@ -122,19 +123,19 @@ def _views(result: DateStatsResult) -> list[tuple[str, str, list[_Group]]]:
             views.append(("year", years_of(result)))
     if result.weekdays:
         views.append(
-            ("weekday", [_group(WEEKDAYS[item.value], item) for item in result.weekdays])
+            ("weekday", [_group(gettext(WEEKDAYS[item.value]), item) for item in result.weekdays])
         )
     if result.hours:
         views.append(("hour", [_group(f"{item.value:02d}h", item) for item in result.hours]))
     by_year = result.granularity == "year"
     return [
-        (key, "By year" if key == "period" and by_year else VIEW_TITLES[key], groups)
+        (key, gettext("By year") if key == "period" and by_year else gettext(VIEW_TITLES[key]), groups)
         for key, groups in views
     ]
 
 
 def _ratio(value: float | None) -> str:
-    return "-" if value is None else f"{value:.1%}"
+    return "-" if value is None else num(value, ".1%")
 
 
 def timeline_views(
@@ -153,13 +154,13 @@ def timeline_views(
         views = _views(result)
         excluded = result.excluded
         left_out = [
-            (label, f"{count:,}")
+            (label, num(count))
             for label, count in (
-                ("Rows without a date", excluded.date_missing),
-                ("Rows without a number", excluded.value_missing),
-                ("Rows with neither", excluded.both_missing),
-                ("Ambiguous dates, not placed", excluded.ambiguous),
-                ("Values that are not dates", excluded.unplaced),
+                (gettext("Rows without a date"), excluded.date_missing),
+                (gettext("Rows without a number"), excluded.value_missing),
+                (gettext("Rows with neither"), excluded.both_missing),
+                (gettext("Ambiguous dates, not placed"), excluded.ambiguous),
+                (gettext("Values that are not dates"), excluded.unplaced),
             )
             if count
         ]
@@ -180,12 +181,12 @@ def timeline_views(
                         rows=[
                             TimeRow(
                                 label=group.label,
-                                rows=f"{group.rows:,}",
-                                count=f"{group.count:,}",
+                                rows=num(group.rows),
+                                count=num(group.count),
                                 share=(
-                                    f"{100 * group.count / result.counted:.1f}%"
+                                    num(group.count / result.counted, ".1%")
                                     if result.counted
-                                    else "0%"
+                                    else num(0, ".0%")
                                 ),
                                 total=number(group.sum),
                                 mean=number(group.mean),

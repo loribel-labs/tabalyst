@@ -31,6 +31,7 @@ def generate_insights(
     confirmed: bool = False,
     confirm: Callable[[Confirmation], bool] | None = None,
     dedup_report: str | Path | None = None,
+    language: str | None = None,
 ) -> BatchReportResult:
     """Plan and write the Insights of one or more sources without depending on the CLI.
 
@@ -40,6 +41,9 @@ def generate_insights(
     this follows step by step, except that the second pass is always forced: a costly one
     is not started before it is confirmed (``confirmed`` or ``confirm``), and
     ``ConfirmationRequired`` is raised otherwise. This function never prompts.
+
+    ``language`` is the language of the pages, ``en`` or ``fr``; the JSON is the same in
+    every language.
 
     Raises ``ConfigurationError`` when ``deep.mode`` is ``off`` in the configuration.
     """
@@ -62,4 +66,5 @@ def generate_insights(
         confirmed=confirmed,
         confirm=confirm,
         dedup_report=dedup_report,
+        language=language,
     )

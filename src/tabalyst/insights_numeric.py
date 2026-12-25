@@ -17,6 +17,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, TypeVar
 
+from tabalyst.i18n import N_, NC_, gettext, num, pgettext
 from tabalyst.models import ReportProfile
 from tabalyst.report_views import ColumnView, DatasetView
 from tabalyst.scanner.secondpass.models import (
@@ -36,14 +37,14 @@ MAX_DIMENSIONS = 6
 
 _HIDDEN = {"mask", "hide"}
 HISTOGRAM_TITLES = {
-    "linear": "Equal widths",
-    "log": "Logarithmic",
-    "equal_count": "Equal counts (quantiles)",
+    "linear": N_("Equal widths"),
+    "log": N_("Logarithmic"),
+    "equal_count": N_("Equal counts (quantiles)"),
 }
 HISTOGRAM_NOTES = {
-    "linear": "Every class has the same width: the bulk and the long tail of the values.",
-    "log": "Every class spans the same ratio: the shape of values that grow by factors.",
-    "equal_count": (
+    "linear": N_("Every class has the same width: the bulk and the long tail of the values."),
+    "log": N_("Every class spans the same ratio: the shape of values that grow by factors."),
+    "equal_count": N_(
         "The bounds are quantiles of the Scan's samples: classes narrow where the values crowd."
     ),
 }
@@ -118,8 +119,8 @@ def number(value: float | None, places: int = 2) -> str:
     if value is None:
         return "-"
     if isinstance(value, int) or float(value).is_integer() and abs(value) >= 1000:
-        return f"{round(value):,}"
-    return f"{value:,.{places}f}"
+        return num(round(value))
+    return num(value, f",.{places}f")
 
 
 def compact(value: float | None) -> str:
@@ -127,14 +128,19 @@ def compact(value: float | None) -> str:
     if value is None:
         return "-"
     size = abs(value)
-    for step, suffix in ((1e12, "T"), (1e9, "B"), (1e6, "M"), (1e3, "k")):
+    for step, suffix in (
+        (1e12, NC_("compact", " T")),
+        (1e9, NC_("compact", " B")),
+        (1e6, NC_("compact", " M")),
+        (1e3, NC_("compact", " k")),
+    ):
         if size >= step:
-            return f"{value / step:,.2f} {suffix}"
+            return num(value / step, ",.2f") + pgettext("compact", suffix)
     return number(value)
 
 
 def _share(part: float, whole: float, places: int = 1) -> str:
-    return f"{100 * part / whole:.{places}f}%" if whole else "0%"
+    return num(part / whole, f".{places}%") if whole else num(0, ".0%")
 
 
 @dataclass(frozen=True, slots=True)
@@ -240,7 +246,7 @@ def _histogram_view(
                 low=number(low),
                 high=number(high),
                 width=number(high - low),
-                count=f"{count:,}",
+                count=num(count),
                 share=_share(count, total, 2),
                 cumulative=_share(cumulative, total, 2),
             )
@@ -251,8 +257,8 @@ def _histogram_view(
     ]
     view = HistogramView(
         key=key,
-        title=HISTOGRAM_TITLES[key],
-        note=HISTOGRAM_NOTES[key],
+        title=gettext(HISTOGRAM_TITLES[key]),
+        note=gettext(HISTOGRAM_NOTES[key]),
         count=total,
         rows=rows,
         quantiles=quantiles,
@@ -274,37 +280,39 @@ def _kpis(column: ColumnView, shape: ShapeResult | None) -> tuple[list[Kpi], lis
         median_value = median.value if getattr(median, "status", "") == "complete" else None
         kpis.append(
             Kpi(
-                "Total",
+                gettext("Total"),
                 compact(stats.sum),
-                f"{number(stats.sum)} over {present:,} values",
+                gettext("{total} over {count} values").format(total=number(stats.sum), count=num(present)),
             )
         )
-        ratio = (
-            f" · mean / median {stats.mean / median_value:.2f}×"
-            if median_value and median_value > 0
-            else ""
-        )
+        deviation = number(stats.population_std)
+        if median_value and median_value > 0:
+            sub = gettext("Standard deviation {deviation} · mean / median {ratio}×").format(
+                deviation=deviation, ratio=num(stats.mean / median_value, ".2f")
+            )
+        else:
+            sub = gettext("Standard deviation {deviation}").format(deviation=deviation)
         kpis.append(
             Kpi(
-                "Mean and median",
+                gettext("Mean and median"),
                 f"{number(stats.mean)} / {number(median_value)}",
-                f"Standard deviation {number(stats.population_std)}{ratio}",
+                sub,
             )
         )
         facts += [
-            ("Minimum", number(stats.min)),
-            ("Maximum", number(stats.max)),
-            ("Positive", f"{stats.positive:,}"),
-            ("Negative", f"{stats.negative:,}"),
-            ("Zero", f"{stats.zero:,}"),
+            (gettext("Minimum"), number(stats.min)),
+            (gettext("Maximum"), number(stats.max)),
+            (gettext("Positive"), num(stats.positive)),
+            (gettext("Negative"), num(stats.negative)),
+            (gettext("Zero"), num(stats.zero)),
         ]
     if shape is not None:
         tukey = shape.tukey
         kpis.append(
             Kpi(
-                "Quartiles",
-                f"{number(tukey.q1.value)} to {number(tukey.q3.value)}",
-                f"Interquartile range {number(tukey.iqr)}",
+                gettext("Quartiles"),
+                gettext("{low} to {high}").format(low=number(tukey.q1.value), high=number(tukey.q3.value)),
+                gettext("Interquartile range {value}").format(value=number(tukey.iqr)),
             )
         )
         mild = next((fence for fence in tukey.fences if fence.factor == 1.5), None)
@@ -312,35 +320,46 @@ def _kpis(column: ColumnView, shape: ShapeResult | None) -> tuple[list[Kpi], lis
         skew = shape.moments.skewness
         if mild is not None:
             beyond = mild.above.certain
-            far_text = f" · {far.above.certain:,} beyond 3×" if far is not None else ""
-            skew_text = f" · skewness {skew:.2f}" if skew is not None else ""
+            far_text = (
+                gettext(" · {count} beyond 3×").format(count=num(far.above.certain))
+                if far is not None
+                else ""
+            )
+            skew_text = gettext(" · skewness {value}").format(value=num(skew, ".2f")) if skew is not None else ""
             kpis.append(
                 Kpi(
-                    "High outliers",
-                    f"{beyond:,}",
-                    f"{_share(beyond, present, 2)} above {number(mild.high)} (1.5× IQR)"
-                    f"{far_text}{skew_text}",
+                    gettext("High outliers"),
+                    num(beyond),
+                    gettext("{share} above {limit} (1.5× IQR)").format(
+                        share=_share(beyond, present, 2), limit=number(mild.high)
+                    )
+                    + far_text
+                    + skew_text,
                     attn=beyond > 0,
                 )
             )
         if shape.moments.excess_kurtosis is not None:
-            facts.append(("Excess kurtosis", f"{shape.moments.excess_kurtosis:.3f}"))
+            facts.append((gettext("Excess kurtosis"), num(shape.moments.excess_kurtosis, ".3f")))
         if skew is not None:
-            facts.append(("Skewness", f"{skew:.3f}"))
+            facts.append((gettext("Skewness"), num(skew, ".3f")))
         if shape.scale.places:
-            facts.append(("Decimals, at most", str(shape.scale.max_places)))
+            facts.append((gettext("Decimals, at most"), num(shape.scale.max_places, "")))
     kpis.append(
         Kpi(
-            "Completeness",
+            gettext("Completeness"),
             _share(present, rows, 2),
-            f"{present:,} filled · {missing:,} missing",
+            gettext("{filled} filled · {missing} missing").format(filled=num(present), missing=num(missing)),
             attn=bool(missing),
         )
     )
     distinct = column.distinct
     if distinct.kind == "exact" and distinct.value is not None:
         kpis.append(
-            Kpi("Distinct values", f"{distinct.value:,}", f"{_share(distinct.value, present)} of the values")
+            Kpi(
+                gettext("Distinct values"),
+                num(distinct.value),
+                gettext("{share} of the values").format(share=_share(distinct.value, present)),
+            )
         )
     return kpis, facts
 
@@ -372,7 +391,7 @@ def value_classes(field: FieldResult | None, edges: Sequence[float]) -> list[str
         # The last bin is closed on the right: the maximum belongs to it.
         held[min(bisect_right(edges, value) - 1, bins - 1)].append(text)
     return [
-        None if not texts else texts[0] if len(texts) == 1 else f"{texts[0]} to {texts[-1]}"
+        None if not texts else texts[0] if len(texts) == 1 else gettext("{low} to {high}").format(low=texts[0], high=texts[-1])
         for texts in held
     ]
 
@@ -404,11 +423,11 @@ def dimension_views(
         found = result.association
         excluded = result.excluded
         left_out = [
-            (label, f"{count:,}")
+            (label, num(count))
             for label, count in (
-                ("Rows without a category", excluded.category_missing),
-                ("Rows without a number", excluded.value_missing),
-                ("Rows with neither", excluded.both_missing),
+                (gettext("Rows without a category"), excluded.category_missing),
+                (gettext("Rows without a number"), excluded.value_missing),
+                (gettext("Rows with neither"), excluded.both_missing),
             )
             if count
         ]
@@ -418,15 +437,15 @@ def dimension_views(
                 display=other_name,
                 counted=result.counted,
                 rows=result.rows,
-                eta="-" if found.eta_squared is None else f"{found.eta_squared:.1%}",
-                epsilon="-" if found.epsilon_squared is None else f"{found.epsilon_squared:.1%}",
+                eta="-" if found.eta_squared is None else num(found.eta_squared, ".1%"),
+                epsilon="-" if found.epsilon_squared is None else num(found.epsilon_squared, ".1%"),
                 left_out=left_out,
                 groups=[
                     GroupRow(
                         label=item.label,
-                        rows=f"{group.rows:,}",
-                        count=f"{group.count:,}",
-                        missing=f"{group.value_missing:,}",
+                        rows=num(group.rows),
+                        count=num(group.count),
+                        missing=num(group.value_missing),
                         total=number(group.sum),
                         mean=number(group.mean),
                         median="-" if group.median is None else number(group.median.value),

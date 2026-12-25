@@ -12,6 +12,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
+from tabalyst.i18n import gettext, num
 from tabalyst.insights_deltas import DeltaView, delta_views
 from tabalyst.insights_grouped_time import (
     MAX_PERIODS,
@@ -134,10 +135,10 @@ def date_dashboard(
                 (
                     partner.display,
                     [
-                        ("Date and number present", f"{both:,}"),
-                        ("Date without number", f"{present - both:,}"),
-                        ("Number without date", f"{matrix.records - partner.missing - both:,}"),
-                        ("Neither", f"{partner.both:,}"),
+                        (gettext("Date and number present"), num(both)),
+                        (gettext("Date without number"), num(present - both)),
+                        (gettext("Number without date"), num(matrix.records - partner.missing - both)),
+                        (gettext("Neither"), num(partner.both)),
                     ],
                 )
             )
@@ -145,15 +146,15 @@ def date_dashboard(
     series_payload: list[dict[str, object]] = []
     if own is not None:
         facts = [
-            ("Dates placed", f"{own.count:,}"),
-            ("First", own.first),
-            ("Last", own.last),
-            ("Periods", f"{len(own.periods):,}"),
+            (gettext("Dates placed"), num(own.count)),
+            (gettext("First"), own.first),
+            (gettext("Last"), own.last),
+            (gettext("Periods"), num(len(own.periods))),
         ]
         if own.ambiguous:
-            facts.append(("Ambiguous, not placed", f"{own.ambiguous:,}"))
+            facts.append((gettext("Ambiguous, not placed"), num(own.ambiguous)))
         if own.unplaced:
-            facts.append(("Not a date, not placed", f"{own.unplaced:,}"))
+            facts.append((gettext("Not a date, not placed"), num(own.unplaced)))
         series_payload = [
             _series(column.name, own),
             *(_series(display, result) for display, result in others),
@@ -166,7 +167,7 @@ def date_dashboard(
         first=own.first if own is not None else "",
         last=own.last if own is not None else "",
         facts=facts,
-        periods=[(p.period, f"{p.count:,}") for p in own.periods[:MAX_PERIODS]]
+        periods=[(p.period, num(p.count)) for p in own.periods[:MAX_PERIODS]]
         if own is not None
         else [],
         more=max(0, len(own.periods) - MAX_PERIODS) if own is not None else 0,

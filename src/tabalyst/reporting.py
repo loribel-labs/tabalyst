@@ -77,6 +77,7 @@ from tabalyst.report_labels import (
     DETAILS_STATES,
     DETAILS_TITLES,
     FAMILY_LABELS,
+    GRANULARITY_WORDS,
     HIGHLIGHT_TITLES,
     INSIGHT_FAMILY_LABELS,
     INSIGHT_METRIC_LABELS,
@@ -101,7 +102,7 @@ from tabalyst.report_labels import (
 from tabalyst.report_preview import percent_text
 from tabalyst.report_profile import build_views
 from tabalyst.report_relations import relations_presentation
-from tabalyst.report_script import chart_script, script
+from tabalyst.report_script import chart_script, insights_script, script
 from tabalyst.report_sections import (
     cardinality_view,
     character_entries,
@@ -503,6 +504,7 @@ def _labels() -> dict[str, object]:
         "table_at_least": gettext(TABLE_AT_LEAST),
         "details_states": translated(DETAILS_STATES),
         "details_titles": translated(DETAILS_TITLES),
+        "granularity_words": translated(GRANULARITY_WORDS),
     }
 
 
@@ -1000,7 +1002,7 @@ def render_insights_column(
         tabalyst_version=get_version(),
         theme_css=resources.joinpath("static/theme.css").read_text(encoding="utf-8"),
         report_js=script(),
-        insights_js=resources.joinpath("static/insights.js").read_text(encoding="utf-8"),
+        insights_js=insights_script(),
         **_labels(),
     )
     return re.sub(r"(?m)^[ \t]+$", "", rendered)

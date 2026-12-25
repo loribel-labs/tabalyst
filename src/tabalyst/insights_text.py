@@ -14,8 +14,10 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 
+from tabalyst.i18n import N_, gettext, num, word
 from tabalyst.insights_numeric import MAX_DIMENSIONS, number
 from tabalyst.models import ReportProfile
+from tabalyst.report_codes import code_text
 from tabalyst.report_insights import CLASS_WORDS, is_valid_forms_result
 from tabalyst.report_labels import FEATURE_WORDS, TABLE_REASONS
 from tabalyst.report_views import CharacterMapView, ColumnView, DatasetView
@@ -42,8 +44,16 @@ MAX_TABLE_ROWS = 100
 MAX_CROSSTABS = MAX_DIMENSIONS
 
 
+# The states of the values a detector leaves out, as the page has always written them.
+_RESIDUAL_STATES = {
+    "other": N_("other"),
+    "invalid": N_("invalid"),
+    "not_matched": N_("not matched"),
+}
+
+
 def _share(part: float, whole: float, places: int = 1) -> str:
-    return f"{100 * part / whole:.{places}f}%" if whole else "0%"
+    return num(part / whole, f".{places}%") if whole else num(0, ".0%")
 
 
 def _pct(part: float, whole: float, places: int = 2) -> float:
@@ -52,16 +62,18 @@ def _pct(part: float, whole: float, places: int = 2) -> float:
 
 def _bucket_label(bucket: TextBucket) -> str:
     if bucket.low == bucket.high:
-        return f"{bucket.low:,}"
-    return f"{bucket.low:,} to {bucket.high:,}"
+        return num(bucket.low)
+    return gettext("{low} to {high}").format(low=num(bucket.low), high=num(bucket.high))
 
 
 def _digit_label(index: int) -> str:
     if index == 0:
-        return "0% (none)"
+        return gettext("0% (none)")
     if index == 1:
-        return "up to 10%"
-    return f"{(index - 1) * 10}% to {index * 10}%"
+        return gettext("up to 10%")
+    return gettext("{low} to {high}").format(
+        low=num((index - 1) / 10, ".0%"), high=num(index / 10, ".0%")
+    )
 
 
 # --- Shared structural & relational views (reused by insights_identifiers) ----------------
@@ -263,7 +275,7 @@ def build_lengths_view(
             rows.append(
                 LengthRow(
                     length=item.length,
-                    count=f"{item.count:,}",
+                    count=num(item.count),
                     share=_share(item.count, total, 2),
                     cumulative=_share(cumulative, total, 2),
                 )
@@ -326,9 +338,9 @@ def build_patterns_view(
             PatternRowView(
                 render=render,
                 family=fam_label,
-                occurrences=f"{occ:,}",
+                occurrences=num(occ),
                 share_occ=_share(occ, total),
-                distinct=("" if exact else "≥ ") + f"{dist:,}",
+                distinct=("" if exact else "≥ ") + num(dist),
                 share_dist=_share(dist, total_distinct) if total_distinct else "-",
             )
             for render, fam_label, occ, dist, exact in flat[:MAX_TABLE_ROWS]
@@ -350,7 +362,7 @@ def build_patterns_view(
             rest_dist = sum(item[3] for item in flat[MAX_BAR_ITEMS:])
             chart_items.append(
                 {
-                    "label": f"(other {len(flat) - MAX_BAR_ITEMS:,} patterns)",
+                    "label": gettext("(other {count} patterns)").format(count=num(len(flat) - MAX_BAR_ITEMS)),
                     "family": "",
                     "occ": rest_occ,
                     "dist": rest_dist,
@@ -362,7 +374,7 @@ def build_patterns_view(
         if outside > 0:
             chart_items.append(
                 {
-                    "label": "(outside patterns)",
+                    "label": gettext("(outside patterns)"),
                     "family": "",
                     "occ": outside,
                     "dist": 0,
@@ -374,7 +386,7 @@ def build_patterns_view(
         if excluded > 0:
             chart_items.append(
                 {
-                    "label": "(excluded)",
+                    "label": gettext("(excluded)"),
                     "family": "",
                     "occ": excluded,
                     "dist": 0,
@@ -385,20 +397,20 @@ def build_patterns_view(
             )
         notes: list[str] = []
         if deep_patterns.computed_from == "samples":
-            notes.append("Computed from complete distinct samples of the Scan.")
+            notes.append(gettext("Computed from complete distinct samples of the Scan."))
         if excluded:
             exc = deep_patterns.excluded
             parts = [
-                f"{count:,} {label}"
+                label.format(count=num(count))
                 for label, count in (
-                    ("non-string", exc.non_string),
-                    ("too long", exc.too_long),
-                    ("too complex", exc.too_complex),
+                    (gettext("{count} non-string"), exc.non_string),
+                    (gettext("{count} too long"), exc.too_long),
+                    (gettext("{count} too complex"), exc.too_complex),
                 )
                 if count
             ]
             if parts:
-                notes.append("Excluded from pattern matching: " + ", ".join(parts) + ".")
+                notes.append(gettext("Excluded from pattern matching: {parts}.").format(parts=", ".join(parts)))
         view = PatternsView(
             source="second_pass",
             total_values=total,
@@ -431,9 +443,9 @@ def build_patterns_view(
             PatternRowView(
                 render=render,
                 family=fam_key,
-                occurrences=f"{occ:,}",
+                occurrences=num(occ),
                 share_occ=_share(occ, total_occ),
-                distinct=f"{dist:,}",
+                distinct=num(dist),
                 share_dist=_share(dist, total_dist),
             )
             for render, fam_key, occ, dist, _ in flat_scan[:MAX_TABLE_ROWS]
@@ -454,7 +466,7 @@ def build_patterns_view(
         if outside_occ > 0:
             chart_items.append(
                 {
-                    "label": "(outside patterns)",
+                    "label": gettext("(outside patterns)"),
                     "family": "",
                     "occ": outside_occ,
                     "dist": outside_dist,
@@ -464,9 +476,9 @@ def build_patterns_view(
                 }
             )
         notes = (
-            ["Counts come from all distinct values stored by the Scan."]
+            [gettext("Counts come from all distinct values stored by the Scan.")]
             if entry.population.complete
-            else ["Counts come from the Scan's distinct value sample, not validated on the full source."]
+            else [gettext("Counts come from the Scan's distinct value sample, not validated on the full source.")]
         )
         return (
             PatternsView(
@@ -494,9 +506,11 @@ def build_residuals_view(
     bars: list[dict[str, object]] = []
     for tbl in result.tables:
         title = (
-            "Unmatched by any pattern"
+            gettext("Unmatched by any pattern")
             if tbl.source == "pattern"
-            else f"{tbl.detector}: {tbl.state.replace('_', ' ')}"
+            else gettext("{detector}: {state}").format(
+                detector=code_text(tbl.detector or ""), state=word(_RESIDUAL_STATES, tbl.state)
+            )
         )
         bars.append(
             {
@@ -510,22 +524,22 @@ def build_residuals_view(
         tables.append(
             ResidualTableView(
                 title=title,
-                occurrences=f"{tbl.occurrences:,}",
-                distinct=f"{tbl.distinct:,}",
+                occurrences=num(tbl.occurrences),
+                distinct=num(tbl.distinct),
                 complete=tbl.complete,
                 untracked=tbl.untracked,
                 too_long=tbl.too_long,
                 truncated=tbl.truncated,
                 reasons=[
-                    (item.reason.replace("_", " "), f"{item.count:,}")
+                    (code_text(item.reason.replace("_", " ")), num(item.count))
                     for item in (tbl.reasons or [])
                 ],
                 rows=[
                     ResidualItemRow(
                         value=item.value,
-                        count=f"{item.count:,}",
+                        count=num(item.count),
                         share=_share(item.count, result.values),
-                        first_record=f"{item.first_record:,}" if item.first_record else "-",
+                        first_record=num(item.first_record) if item.first_record else "-",
                     )
                     for item in tbl.listed[:MAX_TABLE_ROWS]
                 ],
@@ -534,11 +548,11 @@ def build_residuals_view(
     detectors = [
         (
             det.detector,
-            f"{det.eligible:,}",
-            f"{det.matched:,}",
-            f"{det.ambiguous:,}",
-            f"{det.invalid:,}",
-            f"{det.not_matched:,}",
+            num(det.eligible),
+            num(det.matched),
+            num(det.ambiguous),
+            num(det.invalid),
+            num(det.not_matched),
         )
         for det in result.detectors
     ]
@@ -561,7 +575,7 @@ def build_forms_view(
         return None, None
     total = result.values
     masks = [
-        FormRowView(form=item.form, count=f"{item.count:,}", share=_share(item.count, total))
+        FormRowView(form=item.form, count=num(item.count), share=_share(item.count, total))
         for item in result.listed[:MAX_TABLE_ROWS]
     ]
     mask_items: list[dict[str, object]] = [
@@ -576,7 +590,9 @@ def build_forms_view(
     if result.other_values > 0:
         mask_items.append(
             {
-                "label": f"(other {result.other_forms:,} masks < {result.min_count})",
+                "label": gettext("(other {count} masks < {minimum})").format(
+                    count=num(result.other_forms), minimum=result.min_count
+                ),
                 "count": result.other_values,
                 "share": _pct(result.other_values, total, 1),
                 "kind": "other",
@@ -585,7 +601,7 @@ def build_forms_view(
     if result.untracked > 0:
         mask_items.append(
             {
-                "label": "(untracked)",
+                "label": gettext("(untracked)"),
                 "count": result.untracked,
                 "share": _pct(result.untracked, total, 1),
                 "kind": "other",
@@ -600,7 +616,7 @@ def build_forms_view(
     if classes_obj is not None:
         detector_label = CLASS_WORDS.get(classes_obj.detector, classes_obj.detector)
         class_rows = [
-            FormRowView(form=item.form, count=f"{item.count:,}", share=_share(item.count, total))
+            FormRowView(form=item.form, count=num(item.count), share=_share(item.count, total))
             for item in classes_obj.listed
         ]
         class_items = [
@@ -613,20 +629,20 @@ def build_forms_view(
             for item in classes_obj.listed
         ]
         if classes_obj.other:
-            class_other = f"{classes_obj.other:,}"
+            class_other = num(classes_obj.other)
             class_items.append(
                 {
-                    "label": "(other classes)",
+                    "label": gettext("(other classes)"),
                     "count": classes_obj.other,
                     "share": _pct(classes_obj.other, total, 1),
                     "kind": "other",
                 }
             )
         if classes_obj.unclassified:
-            class_unclassified = f"{classes_obj.unclassified:,}"
+            class_unclassified = num(classes_obj.unclassified)
             class_items.append(
                 {
-                    "label": "(unclassified)",
+                    "label": gettext("(unclassified)"),
                     "count": classes_obj.unclassified,
                     "share": _pct(classes_obj.unclassified, total, 1),
                     "kind": "other",
@@ -639,7 +655,7 @@ def build_forms_view(
         untracked=result.untracked,
         min_count=result.min_count,
         other_forms=result.other_forms,
-        other_values=f"{result.other_values:,}",
+        other_values=num(result.other_values),
         other_share=_share(result.other_values, total),
         masks=masks,
         detector_label=detector_label,
@@ -667,17 +683,19 @@ def build_duplicates_view(
     if isinstance(result, DuplicatesLimited):
         view = DuplicatesView(
             limited=True,
-            values=f"{result.values_read:,}",
-            distinct=f"≥ {result.distinct:,}",
-            repeated_distinct=f"≥ {result.repeated:,}",
-            redundant="not established",
+            values=num(result.values_read),
+            distinct="≥ " + num(result.distinct),
+            repeated_distinct="≥ " + num(result.repeated),
+            redundant=gettext("not established"),
             unique=False,
             complete=False,
             untracked=0,
             truncated=False,
             rows=[],
             notes=[
-                "Memory budget stopped duplicate tracking: distinct and repeated counts are lower bounds."
+                gettext(
+                    "Memory budget stopped duplicate tracking: distinct and repeated counts are lower bounds."
+                )
             ],
         )
         return view, None
@@ -685,12 +703,14 @@ def build_duplicates_view(
     repeated = result.repeated
     notes: list[str] = []
     if result.computed_from == "samples":
-        notes.append("Computed from complete distinct samples: first record index is unavailable.")
+        notes.append(gettext("Computed from complete distinct samples: first record index is unavailable."))
     if hidden:
-        notes.append("Values are withheld by the column's exposure setting.")
+        notes.append(gettext("Values are withheld by the column's exposure setting."))
     elif not result.unique and not repeated.complete:
         notes.append(
-            f"{repeated.untracked:,} occurrences belong to repeated values beyond the tracked table."
+            gettext("{count} occurrences belong to repeated values beyond the tracked table.").format(
+                count=num(repeated.untracked)
+            )
         )
     rows: list[DuplicateValueRow] = []
     items: list[dict[str, object]] = []
@@ -700,10 +720,10 @@ def build_duplicates_view(
             rows.append(
                 DuplicateValueRow(
                     value=val_text,
-                    count=f"{entry.count:,}",
-                    extra=f"{max(0, entry.count - 1):,}",
+                    count=num(entry.count),
+                    extra=num(max(0, entry.count - 1)),
                     share=_share(entry.count, result.values),
-                    first_record=f"{entry.first_record:,}" if entry.first_record else "-",
+                    first_record=num(entry.first_record) if entry.first_record else "-",
                 )
             )
             if len(items) < MAX_BAR_ITEMS:
@@ -718,10 +738,10 @@ def build_duplicates_view(
                 )
     view = DuplicatesView(
         limited=False,
-        values=f"{result.values:,}",
-        distinct=f"{result.distinct:,}",
-        repeated_distinct=f"{repeated.distinct:,}",
-        redundant=f"{result.redundant:,}",
+        values=num(result.values),
+        distinct=num(result.distinct),
+        repeated_distinct=num(repeated.distinct),
+        redundant=num(result.redundant),
         unique=result.unique,
         complete=repeated.complete,
         untracked=repeated.untracked,
@@ -751,26 +771,26 @@ def build_crosstabs_view(
     views: list[CrosstabView] = []
     payload: list[dict[str, object]] = []
     for result, _, partner_name in ranked:
-        feature_word = FEATURE_WORDS.get(result.feature.kind, result.feature.kind)
-        title = f"{partner_name} ({feature_word})"
+        feature_word = word(FEATURE_WORDS, result.feature.kind)
+        title = gettext("{column} ({feature})").format(column=partner_name, feature=feature_word)
         assoc = result.association
         if not assoc.defined or assoc.cramers_v is None:
             cramers = "-"
             corrected = "-"
-            note = TABLE_REASONS.get(assoc.reason or "", assoc.reason or "undefined")
+            note = word(TABLE_REASONS, assoc.reason or "undefined")
         else:
-            cramers = f"{assoc.cramers_v:.3f}"
-            corrected = "-" if assoc.corrected is None else f"{assoc.corrected:.3f}"
-            note = "" if assoc.stable is not False else "low expected counts"
+            cramers = num(assoc.cramers_v, ".3f")
+            corrected = "-" if assoc.corrected is None else num(assoc.corrected, ".3f")
+            note = "" if assoc.stable is not False else gettext("low expected counts")
 
         excluded = result.excluded
         left_out = [
-            (label, f"{count:,}")
+            (label, num(count))
             for label, count in (
-                ("Missing category", excluded.category_missing),
-                ("Missing value", excluded.feature_missing),
-                ("Both missing", excluded.both_missing),
-                ("Unclassified value", excluded.unclassified),
+                (gettext("Missing category"), excluded.category_missing),
+                (gettext("Missing value"), excluded.feature_missing),
+                (gettext("Both missing"), excluded.both_missing),
+                (gettext("Unclassified value"), excluded.unclassified),
             )
             if count
         ]
@@ -796,12 +816,12 @@ def build_crosstabs_view(
             table_rows.append(
                 CrosstabTableRow(
                     label=cat_cls.label,
-                    rows=f"{cat_sum.rows:,}",
-                    classified=f"{cat_sum.classified:,}",
-                    coverage="-" if cat_sum.coverage is None else f"{cat_sum.coverage:.1%}",
+                    rows=num(cat_sum.rows),
+                    classified=num(cat_sum.classified),
+                    coverage="-" if cat_sum.coverage is None else num(cat_sum.coverage, ".1%"),
                     dominant=dom_label,
-                    purity="-" if cat_sum.purity is None else f"{cat_sum.purity:.1%}",
-                    counts=[f"{cnt:,}" for cnt in row_counts],
+                    purity="-" if cat_sum.purity is None else num(cat_sum.purity, ".1%"),
+                    counts=[num(cnt) for cnt in row_counts],
                 )
             )
             if cat_sum.classified > 0 and len(cat_labels) < MAX_BAR_ITEMS:
@@ -825,9 +845,9 @@ def build_crosstabs_view(
                 cramers_v=cramers,
                 corrected_v=corrected,
                 association_note=note,
-                purity_forward="-" if fwd is None else f"{fwd:.1%}",
-                purity_reverse="-" if rev is None else f"{rev:.1%}",
-                baseline="-" if base is None else f"{base:.1%}",
+                purity_forward="-" if fwd is None else num(fwd, ".1%"),
+                purity_reverse="-" if rev is None else num(rev, ".1%"),
+                baseline="-" if base is None else num(base, ".1%"),
                 left_out=left_out,
                 class_headers=class_headers,
                 table_rows=table_rows[:MAX_TABLE_ROWS],
@@ -1008,15 +1028,15 @@ def _build_composition(
     if text_prof is not None:
         total_t = text_prof.texts
         word_rows = [
-            (_bucket_label(b), f"{b.count:,}", _share(b.count, total_t))
+            (_bucket_label(b), num(b.count), _share(b.count, total_t))
             for b in text_prof.word_buckets
         ]
         line_rows = [
-            (_bucket_label(b), f"{b.count:,}", _share(b.count, total_t))
+            (_bucket_label(b), num(b.count), _share(b.count, total_t))
             for b in text_prof.line_buckets
         ]
         digit_rows = [
-            (_digit_label(i), f"{cnt:,}", _share(cnt, total_t))
+            (_digit_label(i), num(cnt), _share(cnt, total_t))
             for i, cnt in enumerate(text_prof.digit_buckets)
             if cnt
         ]
@@ -1024,7 +1044,7 @@ def _build_composition(
         for key, title, items in (
             (
                 "words",
-                "Words per text",
+                gettext("Words per text"),
                 [
                     {"label": _bucket_label(b), "count": b.count, "share": _pct(b.count, total_t, 1)}
                     for b in text_prof.word_buckets
@@ -1032,7 +1052,7 @@ def _build_composition(
             ),
             (
                 "lines",
-                "Lines per text",
+                gettext("Lines per text"),
                 [
                     {"label": _bucket_label(b), "count": b.count, "share": _pct(b.count, total_t, 1)}
                     for b in text_prof.line_buckets
@@ -1040,7 +1060,7 @@ def _build_composition(
             ),
             (
                 "digits",
-                "Share of digits",
+                gettext("Share of digits"),
                 [
                     {"label": _digit_label(i), "count": cnt, "share": _pct(cnt, total_t, 1)}
                     for i, cnt in enumerate(text_prof.digit_buckets)
@@ -1064,26 +1084,26 @@ def _build_composition(
     char_source = ""
     if has_ch and chars.summary is not None:
         m = chars.summary
-        char_total = f"{m.characters:,}"
-        char_values = f"{m.values:,}"
-        char_distinct = f"{m.distinct:,}"
+        char_total = num(m.characters)
+        char_values = num(m.values)
+        char_distinct = num(m.distinct)
         char_source = (
             "second_pass"
             if chars.source == "second_pass"
             else ("scan_exact" if chars.basis == "exact" else "scan_sample")
         )
         char_categories = [
-            (c.label, c.name or "", f"{c.count:,}", _share(c.count, m.characters))
+            (c.label, c.name or "", num(c.count), _share(c.count, m.characters))
             for c in chars.categories
         ]
         char_scripts = [
-            (s.label, f"{s.count:,}", _share(s.count, m.characters)) for s in chars.scripts
+            (s.label, num(s.count), _share(s.count, m.characters)) for s in chars.scripts
         ]
         char_case = [
-            (item.label, f"{item.count:,}", _share(item.count, m.values)) for item in chars.case
+            (item.label, num(item.count), _share(item.count, m.values)) for item in chars.case
         ]
         char_tiles = [
-            (t.symbol, t.codepoint, t.name, f"{t.count:,}", _share(t.count, m.characters))
+            (t.symbol, t.codepoint, t.name, num(t.count), _share(t.count, m.characters))
             for t in chars.tiles
         ]
         cat_bars = [
@@ -1104,22 +1124,26 @@ def _build_composition(
     view = TextCompositionView(
         has_text_profile=has_tp,
         has_characters=has_ch,
-        texts=f"{text_prof.texts:,}" if text_prof else "0",
-        characters=f"{text_prof.characters:,}" if text_prof else "0",
-        words=f"{text_prof.words:,}" if text_prof else "0",
+        texts=num(text_prof.texts) if text_prof else "0",
+        characters=num(text_prof.characters) if text_prof else "0",
+        words=num(text_prof.words) if text_prof else "0",
         mean_words=number(float(text_prof.mean_words), 1) if text_prof else "-",
         word_range=(
-            f"{text_prof.min_words:,} to {text_prof.max_words:,}" if text_prof else "-"
-        ),
-        lines=f"{text_prof.lines:,}" if text_prof else "0",
-        max_lines=f"{text_prof.max_lines:,}" if text_prof else "0",
-        multi_line=(
-            f"{text_prof.multi_line:,} ({_share(text_prof.multi_line, text_prof.texts)})"
+            gettext("{low} to {high}").format(low=num(text_prof.min_words), high=num(text_prof.max_words))
             if text_prof
             else "-"
         ),
-        digits=f"{text_prof.digits:,}" if text_prof else "0",
-        digit_share=f"{float(text_prof.digit_share):.1%}" if text_prof else "-",
+        lines=num(text_prof.lines) if text_prof else "0",
+        max_lines=num(text_prof.max_lines) if text_prof else "0",
+        multi_line=(
+            gettext("{count} ({share})").format(
+                count=num(text_prof.multi_line), share=_share(text_prof.multi_line, text_prof.texts)
+            )
+            if text_prof
+            else "-"
+        ),
+        digits=num(text_prof.digits) if text_prof else "0",
+        digit_share=num(float(text_prof.digit_share), ".1%") if text_prof else "-",
         word_buckets=word_rows,
         line_buckets=line_rows,
         digit_buckets=digit_rows,
@@ -1164,7 +1188,7 @@ def _build_values_section(
             FrequencyRow(
                 value=item.value,
                 native_type=item.type,
-                count=f"{item.count:,}",
+                count=num(item.count),
                 share=_share(item.count, freq.count),
             )
             for item in freq.values[:MAX_TABLE_ROWS]
@@ -1191,7 +1215,7 @@ def _build_values_section(
             FrequencyRow(
                 value=item.value,
                 native_type=item.type,
-                count=f"{item.count:,}",
+                count=num(item.count),
                 share=_share(item.count, freq_total),
             )
             for item in listed[:MAX_TABLE_ROWS]
@@ -1214,7 +1238,7 @@ def _build_values_section(
             FingerprintRow(
                 digest=item.digest,
                 short_digest=f"{item.digest[:16]}...",
-                count=f"{item.count:,}",
+                count=num(item.count),
                 share=_share(item.count, fp.values),
             )
             for item in fp.listed[:MAX_TABLE_ROWS]
@@ -1391,9 +1415,9 @@ def text_dashboard(
 
     kpis.append(
         (
-            "Completeness",
+            gettext("Completeness"),
             _share(present, rows_total, 2),
-            f"{present:,} values · {missing:,} missing",
+            gettext("{count} values · {missing} missing").format(count=num(present), missing=num(missing)),
             bool(missing),
         )
     )
@@ -1401,29 +1425,33 @@ def text_dashboard(
     if distinct.kind == "exact" and distinct.value is not None:
         kpis.append(
             (
-                "Distinct values",
-                f"{distinct.value:,}",
-                f"{_share(distinct.value, present)} of values",
+                gettext("Distinct values"),
+                num(distinct.value),
+                gettext("{share} of values").format(share=_share(distinct.value, present)),
                 False,
             )
         )
     elif fp_res is not None and isinstance(fp_res, FingerprintResult):
         kpis.append(
             (
-                "Distinct (fingerprint)",
-                f"{fp_res.distinct:,}",
-                "every text differs"
+                gettext("Distinct (fingerprint)"),
+                num(fp_res.distinct),
+                gettext("every text differs")
                 if fp_res.unique
-                else f"{fp_res.repeated:,} repeated · {fp_res.bits}-bit {fp_res.algorithm}",
+                else gettext("{count} repeated · {bits}-bit {algorithm}").format(
+                    count=num(fp_res.repeated), bits=fp_res.bits, algorithm=fp_res.algorithm
+                ),
                 not fp_res.unique,
             )
         )
     elif distinct.kind == "at_least" and distinct.value is not None:
         kpis.append(
             (
-                "Distinct values",
-                f"≥ {distinct.value:,}",
-                f"est. ≈ {round(distinct.estimate):,}" if distinct.estimate is not None else "lower bound",
+                gettext("Distinct values"),
+                "≥ " + num(distinct.value),
+                gettext("est. ≈ {count}").format(count=num(round(distinct.estimate)))
+                if distinct.estimate is not None
+                else gettext("lower bound"),
                 False,
             )
         )
@@ -1431,37 +1459,48 @@ def text_dashboard(
     if lengths_view is not None:
         kpis.append(
             (
-                "Length (chars)",
-                f"{lengths_view.min_length:,}"
+                gettext("Length (chars)"),
+                num(lengths_view.min_length)
                 if lengths_view.fixed
-                else f"{lengths_view.min_length:,} to {lengths_view.max_length:,}",
-                "fixed length"
+                else gettext("{low} to {high}").format(
+                    low=num(lengths_view.min_length), high=num(lengths_view.max_length)
+                ),
+                gettext("fixed length")
                 if lengths_view.fixed
-                else f"mean {lengths_view.mean_length} · median {lengths_view.median_length}",
+                else gettext("mean {mean} · median {median}").format(
+                    mean=lengths_view.mean_length, median=lengths_view.median_length
+                ),
                 False,
             )
         )
     if text_prof is not None:
         kpis.append(
             (
-                "Words & lines",
-                f"{text_prof.mean_words:.1f} words/text",
-                f"{text_prof.min_words:,} to {text_prof.max_words:,} words · {text_prof.multi_line:,} multi-line",
+                gettext("Words & lines"),
+                gettext("{count} words/text").format(count=num(text_prof.mean_words, ".1f")),
+                gettext("{low} to {high} words · {multi} multi-line").format(
+                    low=num(text_prof.min_words),
+                    high=num(text_prof.max_words),
+                    multi=num(text_prof.multi_line),
+                ),
                 False,
             )
         )
-        chips.append(("Total characters", f"{text_prof.characters:,}"))
-        chips.append(("Total words", f"{text_prof.words:,}"))
-        chips.append(("Digit share", f"{float(text_prof.digit_share):.1%}"))
+        chips.append((gettext("Total characters"), num(text_prof.characters)))
+        chips.append((gettext("Total words"), num(text_prof.words)))
+        chips.append((gettext("Digit share"), num(float(text_prof.digit_share), ".1%")))
     if patterns_view is not None:
         chips.append(
             (
-                "Pattern coverage",
-                f"{_share(patterns_view.matched, patterns_view.total_values)} ({len(patterns_view.rows):,} patterns)",
+                gettext("Pattern coverage"),
+                gettext("{share} ({count} patterns)").format(
+                    share=_share(patterns_view.matched, patterns_view.total_values),
+                    count=num(len(patterns_view.rows)),
+                ),
             )
         )
     if column.characters.status == "complete" and column.characters.summary is not None:
-        chips.append(("Distinct characters", f"{column.characters.summary.distinct:,}"))
+        chips.append((gettext("Distinct characters"), num(column.characters.summary.distinct)))
 
     has_charts = bool(
         lengths_payload

@@ -20,7 +20,6 @@ from tabalyst.config import load_config_layers, settings_from_layer
 from tabalyst.deep_store import ConfirmationRequired
 from tabalyst.errors import ConfigurationError, InputError, ReportError, TabalystError
 from tabalyst.execution_log import EXECUTION_LOG_NAME
-from tabalyst.i18n import DEFAULT_LANGUAGE
 from tabalyst.inspector.choices import collection_slug
 from tabalyst.inspector.models import ExcelCandidate, InspectDocument
 from tabalyst.inspector.resolution import detect_collections
@@ -532,9 +531,6 @@ def run_report_batch(
     top_level, scan_layer = load_config_layers(config_paths)
     settings = settings_from_layer(top_level)
     pages_language = page_language(language, settings)
-    if layout == "insights":
-        # The pages of Insights are not translatable yet (i18n.md 2, lot 5).
-        pages_language = DEFAULT_LANGUAGE
     deep_section = settings.deep
     check_details(details, deep_section)
     if layout == "insights" and deep_section.mode == "off":

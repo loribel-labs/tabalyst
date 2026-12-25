@@ -11,7 +11,7 @@ the same ``<script>`` element, and fills the ``%(name)s`` variables itself (docs
 import json
 from importlib.resources import files
 
-from tabalyst.i18n import gettext, ngettext
+from tabalyst.i18n import gettext, ngettext, pgettext
 
 # The tables that show "N of M <noun>" under their toolbar, by the ``data-noun`` of the table. The
 # English noun is a key the script reads, never printed, and every sentence is its own text.
@@ -125,3 +125,99 @@ def chart_script(name: str) -> str:
     texts = json.dumps(chart_texts(name), ensure_ascii=False).replace("<", "\\u003c")
     code = files("tabalyst").joinpath(f"static/{name}.js").read_text(encoding="utf-8")
     return f"window.TABALYST_CHART_TEXT={texts};\n{code}"
+
+
+def insights_texts() -> dict[str, object]:
+    """The texts of ``static/insights.js`` in the active language, by the name the script reads from ``T``.
+
+    A percent sign is a variable of the sentence, so that no message holds a bare ``%``.
+    """
+    percent = {"percent": "%"}
+    return {
+        "units": {
+            "T": pgettext("axis unit", "T"),
+            "B": pgettext("axis unit", "B"),
+            "M": pgettext("axis unit", "M"),
+            "k": pgettext("axis unit", "k"),
+        },
+        "narrow": gettext("Narrow the slider to read the names"),
+        "values": gettext("Values"),
+        "cumulative": gettext("Cumulative %(percent)s") % percent,
+        "median": gettext("Median"),
+        "mean": gettext("Mean"),
+        "iqr": gettext("1.5× IQR"),
+        "histTip": gettext("%(count)s values, %(share)s<br>Cumulative %(cumulative)s"),
+        "headingMean": gettext("Mean & median of %(num)s by %(of)s"),
+        "headingSum": gettext("Total %(num)s by %(of)s"),
+        "headingCount": gettext("Count of %(num)s by %(of)s"),
+        "variance": gettext("Variance explained"),
+        "varianceTip": gettext(
+            "Share of individual values' variance explained by differences between group means (eta²). "
+            "Corrected for the number of groups (epsilon²): %(epsilon)s."
+        ),
+        "gini": gettext("Gini"),
+        "na": gettext("n/a"),
+        "negativeTotals": gettext("· negative totals"),
+        "topOne": gettext("· Top 1:"),
+        "pareto": gettext(" (%(share)s) · %(eighty)s in %(count)s of %(total)s"),
+        "giniTip": gettext(
+            "Normalized Gini concentration across the %(count)s categories on %(label)s "
+            "(%(zero)s = equal across groups, %(hundred)s = all in one group)."
+        ),
+        "total": gettext("Total"),
+        "count": gettext("Count"),
+        "numbers": gettext("Numbers"),
+        "categoryTip": gettext(
+            "%(count)s numbers, %(share)s<br>Total %(total)s<br>Mean %(mean)s<br>Median (est.) %(median)s"
+            "<br>Min %(min)s, max %(max)s"
+        ),
+        "medianEst": gettext("Median (est.)"),
+        "range": gettext("%(low)s to %(high)s"),
+        "unitShare": gettext("(%(percent)s of the value)"),
+        "unitCount": gettext("(number of values)"),
+        "unitTotal": gettext("(total)"),
+        "unitTotalEst": gettext("(total, est.)"),
+        "distributionAll": gettext("Distribution of %(num)s inside each value of %(of)s %(unit)s"),
+        "distributionTop": gettext("Distribution of %(num)s inside the %(count)s largest values of %(of)s %(unit)s"),
+        "legend": gettext("Legend"),
+        "legendCurves": gettext("Legend of the curves"),
+        "closeLegend": gettext("Close the legend"),
+        "legendHint": gettext("Hover to highlight, click to hide or show."),
+        "records": gettext("Records"),
+        "recordsCount": gettext("%(count)s records"),
+        "periodTip": gettext(
+            "%(count)s numbers, %(share)s<br>Total %(total)s<br>Mean %(mean)s<br>Min %(min)s, max %(max)s"
+        ),
+        "clickMonths": gettext("Click to see its months"),
+        "measureOf": gettext("%(measure)s of %(name)s"),
+        "totalHead": gettext("Total %(total)s"),
+        "cramers": gettext("Cramér's V"),
+        "deltaEstimated": gettext("Exact counts · quantiles estimated"),
+        "deltaExact": gettext("Exact distribution"),
+        "deltaTip": gettext("%(count)s records (%(share)s)<br>Cumulative %(cumulative)s"),
+        "lengthHead": gettext("Length %(length)s"),
+        "lengthTip": gettext("%(count)s values (%(share)s)<br>Cumulative %(cumulative)s"),
+        "characters": gettext("Characters"),
+        "occTip": gettext("%(count)s occurrences (%(share)s)"),
+        "distinct": gettext("%(count)s distinct"),
+        "distinctMin": gettext("≥ %(count)s distinct"),
+        "classified": gettext("%(count)s classified"),
+        "textsTip": gettext("%(count)s texts (%(share)s)"),
+        "charsTip": gettext("%(count)s characters (%(share)s)"),
+        "valuesTip": gettext("%(count)s values (%(share)s)"),
+        "firstRecord": gettext("First record: %(record)s"),
+        "recordsTip": gettext("%(count)s records (%(share)s)"),
+        "residual": gettext("Residual repetitions"),
+        "residualTip": gettext("%(count)s across %(distinct)s distinct records (%(share)s)"),
+        "toleranceTitle": gettext("Near-unique tolerance"),
+        "toleranceTip": gettext("%(count)s max allowed (%(share)s)"),
+        "limitingBound": gettext("Limiting bound: %(bound)s"),
+        "tolerance": gettext("Tolerance"),
+    }
+
+
+def insights_script() -> str:
+    """The content of ``static/insights.js`` with its texts, in the active language, set before it."""
+    texts = json.dumps(insights_texts(), ensure_ascii=False).replace("<", "\\u003c")
+    code = files("tabalyst").joinpath("static/insights.js").read_text(encoding="utf-8")
+    return f"window.TABALYST_INSIGHTS_TEXT={texts};\n{code}"

@@ -139,6 +139,15 @@ def insights_command(
             ),
         ),
     ] = None,
+    language: Annotated[
+        str | None,
+        typer.Option(
+            "--language",
+            help="Language of the pages: en (default) or fr. The JSON does not change.",
+            # Shown with the documentation of the languages (docs/dev/report/i18n.md 2).
+            hidden=True,
+        ),
+    ] = None,
     yes: Annotated[
         bool,
         typer.Option(
@@ -184,6 +193,7 @@ def insights_command(
             all_collections=all_collections,
             confirm=confirm,
             dedup_report=dedup_report,
+            language=language,
         )
     except ConfirmationRequired as exc:
         if decisions and decisions[-1] is Decision.DECLINED:

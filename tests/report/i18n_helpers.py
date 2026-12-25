@@ -6,6 +6,7 @@
 translate yet and the figures written the English way (docs/dev/report/i18n.md 6)."""
 
 import re
+import unicodedata
 from collections.abc import Iterator
 from html.parser import HTMLParser
 from pathlib import Path
@@ -150,7 +151,7 @@ def profile_strings(profile: ReportProfile) -> set[str]:
 INVARIANT_WORDS = frozenset(
     {
         "tabalyst", "report", "csv", "json", "jsonl", "excel", "xlsx", "utc", "kb", "mb", "gb",
-        "utf", "sig", "sha", "github",
+        "utf", "sig", "sha", "github", "insights",
     }
 )
 
@@ -161,6 +162,22 @@ def _is_known(text: str, known: set[str]) -> bool:
     return text in known or all(
         part in known or part.lower() in INVARIANT_WORDS for part in re.split(r" [|/·] ", text)
     )
+
+
+def _is_character_name(text: str) -> bool:
+    """A Unicode character name (``LATIN SMALL LETTER E``): the name the standard gives, in English."""
+    try:
+        unicodedata.lookup(text)
+    except KeyError:
+        return False
+    return True
+
+
+def _only_names(outside: str, known: set[str]) -> bool:
+    """What is left of a text once its marked parts are taken out is made of names of the profile
+    (``date_a → date_b (⟦days⟧)``: two names around a translated unit)."""
+    tokens = [token for token in re.split(r"[\s,→()|/·]+", outside) if token]
+    return all(token in known or token.lower() in INVARIANT_WORDS for token in tokens)
 
 
 def unmarked(html: str, known: set[str]) -> list[str]:
@@ -190,8 +207,11 @@ def unmarked(html: str, known: set[str]) -> list[str]:
         if is_text:
             depth = level
         words = re.findall(r"[^\W\d_]{2,}", "".join(outside))
-        if any(word.lower() not in INVARIANT_WORDS for word in words) and not _is_known(
-            text, known
+        if (
+            any(word.lower() not in INVARIANT_WORDS for word in words)
+            and not _is_known(text, known)
+            and not _only_names("".join(outside), known)
+            and not _is_character_name(text)
         ):
             found.append(text)
     return found
@@ -212,6 +232,30 @@ def rendered(profile: ReportProfile, directory: Path, language: str) -> dict[str
         started=perf_counter(),
         on_progress=None,
         language=language,  # type: ignore[arg-type]
+    )
+    return {
+        path.name: path.read_text(encoding="utf-8")
+        for path in sorted(directory.rglob("*.html"))
+    }
+
+
+def rendered_insights(
+    profile: ReportProfile, directory: Path, language: str
+) -> dict[str, str]:
+    """Every Insights page of ``profile`` written in ``language`` under ``directory``, by file name."""
+    service._write_report(
+        profile,
+        directory / "source.csv",
+        directory / "source.csv",
+        directory / "insights.html",
+        directory / "insights.json",
+        directory / "executions.json",
+        force=True,
+        details=False,
+        started=perf_counter(),
+        on_progress=None,
+        language=language,  # type: ignore[arg-type]
+        layout="insights",
     )
     return {
         path.name: path.read_text(encoding="utf-8")

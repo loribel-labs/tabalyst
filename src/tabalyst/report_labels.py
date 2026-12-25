@@ -305,6 +305,8 @@ PROVIDED_RULE_STATUS_LABELS = {
     "unknown_class": N_("Unknown class"),
 }
 # Why an association has no score (``TableAssociation.reason``), in words.
+# The period a count of dates is made by (``PeriodCounts.granularity``), as the noun that follows "per".
+GRANULARITY_WORDS = {"day": N_("day"), "month": N_("month"), "year": N_("year")}
 TABLE_REASONS = {
     "too_few_rows": N_("too few rows are classified in both columns"),
     "single_category": N_("only one category has rows"),

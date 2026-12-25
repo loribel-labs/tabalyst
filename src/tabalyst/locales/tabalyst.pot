@@ -14,6 +14,638 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.19.0\n"
 
+#: insights_dates.py
+msgid "Date and number present"
+msgstr ""
+
+#: insights_dates.py
+msgid "Date without number"
+msgstr ""
+
+#: insights_dates.py
+msgid "Number without date"
+msgstr ""
+
+#: insights_dates.py
+msgid "Neither"
+msgstr ""
+
+#: insights_dates.py report_insights.py
+msgid "Dates placed"
+msgstr ""
+
+#: insights_dates.py
+msgid "First"
+msgstr ""
+
+#: insights_dates.py
+msgid "Last"
+msgstr ""
+
+#: insights_dates.py
+msgid "Periods"
+msgstr ""
+
+#: insights_dates.py report_insights.py
+msgid "Ambiguous, not placed"
+msgstr ""
+
+#: insights_dates.py
+msgid "Not a date, not placed"
+msgstr ""
+
+#: insights_deltas.py
+msgid "days"
+msgstr ""
+
+#: insights_deltas.py
+msgid "seconds"
+msgstr ""
+
+#: insights_deltas.py
+#, python-brace-format
+msgid "Ambiguous dates in {column} read as {order} ({resolved} resolved)."
+msgstr ""
+
+#: insights_deltas.py
+#, python-brace-format
+msgid "Ambiguous dates in {column} read as {order}."
+msgstr ""
+
+#: insights_deltas.py
+msgid "Compared"
+msgstr ""
+
+#: insights_deltas.py
+#, python-brace-format
+msgid "of {total} ({share})"
+msgstr ""
+
+#: insights_deltas.py
+msgid "Negative (< 0)"
+msgstr ""
+
+#: insights_deltas.py
+msgid "Zero (= 0)"
+msgstr ""
+
+#: insights_deltas.py
+msgid "Positive (> 0)"
+msgstr ""
+
+#: insights_deltas.py report_guide_labels.py report_insights.py report_labels.py report_script.py
+#: templates/column.html templates/insights_numeric.html templates/insights_text.html
+#: templates/insights_timeline.html templates/report.html
+msgid "Mean"
+msgstr ""
+
+#: insights_deltas.py
+#, python-brace-format
+msgid "std {value}"
+msgstr ""
+
+#: insights_deltas.py report_guide_labels.py report_insights.py report_labels.py report_script.py
+#: templates/column.html templates/column_parts.html templates/insights_text.html templates/report.html
+msgid "Median"
+msgstr ""
+
+#: insights_deltas.py report_script.py templates/insights_numeric.html
+msgid "Median (est.)"
+msgstr ""
+
+#: insights_deltas.py insights_identifiers.py report_labels.py templates/report.html
+msgid "exact"
+msgstr ""
+
+#: insights_deltas.py report_labels.py templates/report.html
+msgid "estimated"
+msgstr ""
+
+#: insights_deltas.py templates/report.html
+msgid "Range"
+msgstr ""
+
+#: insights_deltas.py insights_numeric.py insights_text.py
+#, python-brace-format
+msgid "{low} to {high}"
+msgstr ""
+
+#: insights_deltas.py
+msgid "Rows missing a date"
+msgstr ""
+
+#: insights_deltas.py insights_grouped_time.py insights_timeline.py
+msgid "Values that are not dates"
+msgstr ""
+
+#: insights_deltas.py insights_grouped_time.py insights_timeline.py
+msgid "Ambiguous dates, not placed"
+msgstr ""
+
+#: insights_deltas.py
+msgid "Different date kinds"
+msgstr ""
+
+#: insights_deltas.py
+msgid "Distinct deltas exceeded max_values; counts are exact and quantiles are estimated from the grid."
+msgstr ""
+
+#: insights_grouped_time.py insights_text.py
+msgid "low expected counts"
+msgstr ""
+
+#: insights_grouped_time.py insights_timeline.py
+msgid "Rows without a date"
+msgstr ""
+
+#: insights_grouped_time.py insights_numeric.py report_insights.py
+msgid "Rows without a category"
+msgstr ""
+
+#: insights_grouped_time.py insights_numeric.py insights_timeline.py report_insights.py
+msgid "Rows with neither"
+msgstr ""
+
+#: insights_identifiers.py
+msgid "lower_bound"
+msgstr ""
+
+#: insights_identifiers.py insights_text.py templates/column_parts.html
+#: templates/insights_identifiers.html
+msgid "not established"
+msgstr ""
+
+#: insights_identifiers.py
+#, python-brace-format
+msgid "{accuracy} · {count} present"
+msgstr ""
+
+#: insights_identifiers.py
+#, python-brace-format
+msgid "+ {count} without ID"
+msgstr ""
+
+#: insights_identifiers.py report_uniqueness.py
+msgid "Source records"
+msgstr ""
+
+#: insights_identifiers.py
+#, python-brace-format
+msgid "{count} sources"
+msgstr ""
+
+#: insights_identifiers.py report_uniqueness.py
+msgid "Distinct IDs"
+msgstr ""
+
+#: insights_identifiers.py
+msgid "Explained by row copies"
+msgstr ""
+
+#: insights_identifiers.py report_script.py
+msgid "Residual repetitions"
+msgstr ""
+
+#: insights_identifiers.py
+msgid "between distinct records"
+msgstr ""
+
+#: insights_identifiers.py report_labels.py
+msgid "Missing IDs"
+msgstr ""
+
+#: insights_identifiers.py
+msgid "Explained by duplicate rows"
+msgstr ""
+
+#: insights_identifiers.py
+msgid "Redundant ID occurrences"
+msgstr ""
+
+#: insights_identifiers.py
+msgid "Missing ID positions"
+msgstr ""
+
+#: insights_identifiers.py
+msgid "Unestablished remainder"
+msgstr ""
+
+#: insights_identifiers.py
+msgid "Distinct records"
+msgstr ""
+
+#: insights_identifiers.py
+#, python-brace-format
+msgid "limiting bound: {bound}"
+msgstr ""
+
+#: insights_identifiers.py report_script.py
+msgid "Near-unique tolerance"
+msgstr ""
+
+#: insights_identifiers.py
+msgid "Repeated identifier values are withheld by the mask exposure policy."
+msgstr ""
+
+#: insights_numeric.py
+msgid "Equal widths"
+msgstr ""
+
+#: insights_numeric.py
+msgid "Logarithmic"
+msgstr ""
+
+#: insights_numeric.py
+msgid "Equal counts (quantiles)"
+msgstr ""
+
+#: insights_numeric.py
+msgid "Every class has the same width: the bulk and the long tail of the values."
+msgstr ""
+
+#: insights_numeric.py
+msgid "Every class spans the same ratio: the shape of values that grow by factors."
+msgstr ""
+
+#: insights_numeric.py
+msgid "The bounds are quantiles of the Scan's samples: classes narrow where the values crowd."
+msgstr ""
+
+#: insights_numeric.py
+msgctxt "compact"
+msgid " T"
+msgstr ""
+
+#: insights_numeric.py
+msgctxt "compact"
+msgid " B"
+msgstr ""
+
+#: insights_numeric.py
+msgctxt "compact"
+msgid " M"
+msgstr ""
+
+#: insights_numeric.py
+msgctxt "compact"
+msgid " k"
+msgstr ""
+
+#: insights_numeric.py report_script.py templates/insights_grouped_time.html
+#: templates/insights_numeric.html templates/insights_timeline.html
+msgid "Total"
+msgstr ""
+
+#: insights_numeric.py
+#, python-brace-format
+msgid "{total} over {count} values"
+msgstr ""
+
+#: insights_numeric.py
+#, python-brace-format
+msgid "Standard deviation {deviation} · mean / median {ratio}×"
+msgstr ""
+
+#: insights_numeric.py
+#, python-brace-format
+msgid "Standard deviation {deviation}"
+msgstr ""
+
+#: insights_numeric.py
+msgid "Mean and median"
+msgstr ""
+
+#: insights_numeric.py report_insights.py report_script.py templates/column.html
+#: templates/insights_numeric.html templates/insights_timeline.html templates/report.html
+msgid "Minimum"
+msgstr ""
+
+#: insights_numeric.py report_insights.py report_script.py templates/column.html
+#: templates/insights_numeric.html templates/insights_timeline.html templates/report.html
+msgid "Maximum"
+msgstr ""
+
+#: insights_numeric.py
+msgid "Positive"
+msgstr ""
+
+#: insights_numeric.py
+msgid "Negative"
+msgstr ""
+
+#: insights_numeric.py
+msgid "Zero"
+msgstr ""
+
+#: insights_numeric.py report_guide_labels.py
+msgid "Quartiles"
+msgstr ""
+
+#: insights_numeric.py
+#, python-brace-format
+msgid "Interquartile range {value}"
+msgstr ""
+
+#: insights_numeric.py
+#, python-brace-format
+msgid " · {count} beyond 3×"
+msgstr ""
+
+#: insights_numeric.py
+#, python-brace-format
+msgid " · skewness {value}"
+msgstr ""
+
+#: insights_numeric.py
+msgid "High outliers"
+msgstr ""
+
+#: insights_numeric.py
+#, python-brace-format
+msgid "{share} above {limit} (1.5× IQR)"
+msgstr ""
+
+#: insights_numeric.py report_insights.py
+msgid "Excess kurtosis"
+msgstr ""
+
+#: insights_numeric.py report_insights.py
+msgid "Skewness"
+msgstr ""
+
+#: insights_numeric.py
+msgid "Decimals, at most"
+msgstr ""
+
+#: insights_numeric.py insights_text.py report_guide_labels.py
+msgid "Completeness"
+msgstr ""
+
+#: insights_numeric.py
+#, python-brace-format
+msgid "{filled} filled · {missing} missing"
+msgstr ""
+
+#: insights_numeric.py insights_text.py report_guide_labels.py report_insights.py report_labels.py
+#: templates/patterns.html templates/report.html
+msgid "Distinct values"
+msgstr ""
+
+#: insights_numeric.py
+#, python-brace-format
+msgid "{share} of the values"
+msgstr ""
+
+#: insights_numeric.py insights_timeline.py report_insights.py
+msgid "Rows without a number"
+msgstr ""
+
+#: insights_text.py templates/report.html
+msgid "other"
+msgstr ""
+
+#: insights_text.py report_labels.py
+msgid "invalid"
+msgstr ""
+
+#: insights_text.py
+msgid "not matched"
+msgstr ""
+
+#: insights_text.py
+msgid "0% (none)"
+msgstr ""
+
+#: insights_text.py report_insights.py
+msgid "up to 10%"
+msgstr ""
+
+#: insights_text.py
+#, python-brace-format
+msgid "(other {count} patterns)"
+msgstr ""
+
+#: insights_text.py
+msgid "(outside patterns)"
+msgstr ""
+
+#: insights_text.py
+msgid "(excluded)"
+msgstr ""
+
+#: insights_text.py
+msgid "Computed from complete distinct samples of the Scan."
+msgstr ""
+
+#: insights_text.py
+#, python-brace-format
+msgid "{count} non-string"
+msgstr ""
+
+#: insights_text.py
+#, python-brace-format
+msgid "{count} too long"
+msgstr ""
+
+#: insights_text.py
+#, python-brace-format
+msgid "{count} too complex"
+msgstr ""
+
+#: insights_text.py
+#, python-brace-format
+msgid "Excluded from pattern matching: {parts}."
+msgstr ""
+
+#: insights_text.py
+msgid "Counts come from all distinct values stored by the Scan."
+msgstr ""
+
+#: insights_text.py
+msgid "Counts come from the Scan's distinct value sample, not validated on the full source."
+msgstr ""
+
+#: insights_text.py
+msgid "Unmatched by any pattern"
+msgstr ""
+
+#: insights_text.py
+#, python-brace-format
+msgid "{detector}: {state}"
+msgstr ""
+
+#: insights_text.py
+#, python-brace-format
+msgid "(other {count} masks < {minimum})"
+msgstr ""
+
+#: insights_text.py
+msgid "(untracked)"
+msgstr ""
+
+#: insights_text.py templates/insights_text.html
+msgid "(other classes)"
+msgstr ""
+
+#: insights_text.py templates/insights_text.html
+msgid "(unclassified)"
+msgstr ""
+
+#: insights_text.py
+msgid "Memory budget stopped duplicate tracking: distinct and repeated counts are lower bounds."
+msgstr ""
+
+#: insights_text.py
+msgid "Computed from complete distinct samples: first record index is unavailable."
+msgstr ""
+
+#: insights_text.py
+msgid "Values are withheld by the column's exposure setting."
+msgstr ""
+
+#: insights_text.py
+#, python-brace-format
+msgid "{count} occurrences belong to repeated values beyond the tracked table."
+msgstr ""
+
+#: insights_text.py
+#, python-brace-format
+msgid "{column} ({feature})"
+msgstr ""
+
+#: insights_text.py
+msgid "Missing category"
+msgstr ""
+
+#: insights_text.py report_guide_labels.py
+msgid "Missing value"
+msgstr ""
+
+#: insights_text.py
+msgid "Both missing"
+msgstr ""
+
+#: insights_text.py
+msgid "Unclassified value"
+msgstr ""
+
+#: insights_text.py templates/insights_text.html
+msgid "Words per text"
+msgstr ""
+
+#: insights_text.py templates/insights_text.html
+msgid "Lines per text"
+msgstr ""
+
+#: insights_text.py
+msgid "Share of digits"
+msgstr ""
+
+#: insights_text.py
+#, python-brace-format
+msgid "{count} ({share})"
+msgstr ""
+
+#: insights_text.py
+#, python-brace-format
+msgid "{count} values · {missing} missing"
+msgstr ""
+
+#: insights_text.py
+#, python-brace-format
+msgid "{share} of values"
+msgstr ""
+
+#: insights_text.py templates/insights_text.html
+msgid "Distinct (fingerprint)"
+msgstr ""
+
+#: insights_text.py
+msgid "every text differs"
+msgstr ""
+
+#: insights_text.py
+#, python-brace-format
+msgid "{count} repeated · {bits}-bit {algorithm}"
+msgstr ""
+
+#: insights_text.py
+#, python-brace-format
+msgid "est. ≈ {count}"
+msgstr ""
+
+#: insights_text.py
+msgid "lower bound"
+msgstr ""
+
+#: insights_text.py
+msgid "Length (chars)"
+msgstr ""
+
+#: insights_text.py templates/insights_text.html
+msgid "fixed length"
+msgstr ""
+
+#: insights_text.py
+#, python-brace-format
+msgid "mean {mean} · median {median}"
+msgstr ""
+
+#: insights_text.py
+msgid "Words & lines"
+msgstr ""
+
+#: insights_text.py
+#, python-brace-format
+msgid "{count} words/text"
+msgstr ""
+
+#: insights_text.py
+#, python-brace-format
+msgid "{low} to {high} words · {multi} multi-line"
+msgstr ""
+
+#: insights_text.py
+msgid "Total characters"
+msgstr ""
+
+#: insights_text.py
+msgid "Total words"
+msgstr ""
+
+#: insights_text.py templates/insights_text.html
+msgid "Digit share"
+msgstr ""
+
+#: insights_text.py
+msgid "Pattern coverage"
+msgstr ""
+
+#: insights_text.py
+#, python-brace-format
+msgid "{share} ({count} patterns)"
+msgstr ""
+
+#: insights_text.py
+msgid "Distinct characters"
+msgstr ""
+
+#: insights_timeline.py
+msgid "By month"
+msgstr ""
+
+#: insights_timeline.py
+msgid "By year"
+msgstr ""
+
+#: insights_timeline.py
+msgid "By day of the week"
+msgstr ""
+
+#: insights_timeline.py
+msgid "By hour"
+msgstr ""
+
 #: report_charts.py report_labels.py templates/report.html
 msgid "Missing values"
 msgstr ""
@@ -468,6 +1100,111 @@ msgstr ""
 
 #: report_codes.py
 msgctxt "code"
+msgid "detector error"
+msgstr ""
+
+#: report_codes.py
+msgctxt "code"
+msgid "invalid area code"
+msgstr ""
+
+#: report_codes.py
+msgctxt "code"
+msgid "invalid character"
+msgstr ""
+
+#: report_codes.py
+msgctxt "code"
+msgid "invalid compression"
+msgstr ""
+
+#: report_codes.py
+msgctxt "code"
+msgid "invalid domain"
+msgstr ""
+
+#: report_codes.py
+msgctxt "code"
+msgid "invalid exchange code"
+msgstr ""
+
+#: report_codes.py
+msgctxt "code"
+msgid "invalid first letter"
+msgstr ""
+
+#: report_codes.py
+msgctxt "code"
+msgid "invalid group"
+msgstr ""
+
+#: report_codes.py
+msgctxt "code"
+msgid "invalid group count"
+msgstr ""
+
+#: report_codes.py
+msgctxt "code"
+msgid "invalid hex digit"
+msgstr ""
+
+#: report_codes.py
+msgctxt "code"
+msgid "invalid host"
+msgstr ""
+
+#: report_codes.py
+msgctxt "code"
+msgid "invalid leading digit"
+msgstr ""
+
+#: report_codes.py
+msgctxt "code"
+msgid "invalid leading zero"
+msgstr ""
+
+#: report_codes.py
+msgctxt "code"
+msgid "invalid letter"
+msgstr ""
+
+#: report_codes.py
+msgctxt "code"
+msgid "invalid local part"
+msgstr ""
+
+#: report_codes.py
+msgctxt "code"
+msgid "invalid octet"
+msgstr ""
+
+#: report_codes.py
+msgctxt "code"
+msgid "invalid percent encoding"
+msgstr ""
+
+#: report_codes.py
+msgctxt "code"
+msgid "invalid port"
+msgstr ""
+
+#: report_codes.py
+msgctxt "code"
+msgid "invalid trunk prefix"
+msgstr ""
+
+#: report_codes.py
+msgctxt "code"
+msgid "local part too long"
+msgstr ""
+
+#: report_codes.py
+msgctxt "code"
+msgid "no values"
+msgstr ""
+
+#: report_codes.py
+msgctxt "code"
 msgid "absent"
 msgstr ""
 
@@ -691,19 +1428,19 @@ msgstr ""
 msgid "{count} dates by year, {first} to {last}"
 msgstr ""
 
-#: report_deep.py report_guide_labels.py
+#: report_deep.py report_guide_labels.py report_labels.py
 msgid "day"
 msgid_plural "days"
 msgstr[0] ""
 msgstr[1] ""
 
-#: report_deep.py
+#: report_deep.py report_labels.py
 msgid "month"
 msgid_plural "months"
 msgstr[0] ""
 msgstr[1] ""
 
-#: report_deep.py
+#: report_deep.py report_labels.py
 msgid "year"
 msgid_plural "years"
 msgstr[0] ""
@@ -1897,7 +2634,8 @@ msgstr[1] ""
 msgid "In {names} they come only from exact copies of a record: remove the copies first."
 msgstr ""
 
-#: report_guide_labels.py templates/report.html templates/report_parts.html
+#: report_guide_labels.py templates/insights_index.html templates/report.html
+#: templates/report_parts.html
 msgid "Dataset"
 msgstr ""
 
@@ -2333,10 +3071,6 @@ msgid ""
 msgstr ""
 
 #: report_guide_labels.py
-msgid "Completeness"
-msgstr ""
-
-#: report_guide_labels.py
 msgid "The share of cells that have a value."
 msgstr ""
 
@@ -2358,7 +3092,7 @@ msgid ""
 "column holds the same piece of information for every record."
 msgstr ""
 
-#: report_guide_labels.py report_insights.py templates/report.html
+#: report_guide_labels.py report_insights.py templates/insights_text.html templates/report.html
 msgid "Detector"
 msgstr ""
 
@@ -2370,11 +3104,6 @@ msgstr ""
 
 #: report_guide_labels.py
 msgid "How many different values a column holds, each counted once."
-msgstr ""
-
-#: report_guide_labels.py report_insights.py report_labels.py templates/patterns.html
-#: templates/report.html
-msgid "Distinct values"
 msgstr ""
 
 #: report_guide_labels.py
@@ -2405,28 +3134,14 @@ msgstr ""
 msgid "Knowing one column is enough to know the other, as a postal code gives a province."
 msgstr ""
 
-#: report_guide_labels.py report_insights.py report_labels.py templates/column.html
-#: templates/report.html
-msgid "Mean"
-msgstr ""
-
 #: report_guide_labels.py
 msgid ""
 "The usual average: the total divided by the number of values. A few extreme values can move it a "
 "lot."
 msgstr ""
 
-#: report_guide_labels.py report_insights.py report_labels.py templates/column.html
-#: templates/column_parts.html templates/report.html
-msgid "Median"
-msgstr ""
-
 #: report_guide_labels.py
 msgid "The middle value: half of the values are below it, half above. Extreme values hardly move it."
-msgstr ""
-
-#: report_guide_labels.py
-msgid "Missing value"
 msgstr ""
 
 #: report_guide_labels.py
@@ -2441,7 +3156,7 @@ msgstr ""
 msgid "A value far from most of the others. It may be a mistake or a real exceptional case."
 msgstr ""
 
-#: report_guide_labels.py report_insights.py templates/report.html
+#: report_guide_labels.py report_insights.py templates/insights_text.html templates/report.html
 msgid "Pattern"
 msgstr ""
 
@@ -2453,12 +3168,9 @@ msgstr ""
 msgid "How often the most common match holds. 100%: no exception."
 msgstr ""
 
-#: report_guide_labels.py templates/charts_relationships.html templates/report.html
+#: report_guide_labels.py templates/charts_relationships.html templates/insights_text.html
+#: templates/report.html
 msgid "Purity"
-msgstr ""
-
-#: report_guide_labels.py
-msgid "Quartiles"
 msgstr ""
 
 #: report_guide_labels.py
@@ -2519,7 +3231,7 @@ msgstr ""
 msgid "Values left out"
 msgstr ""
 
-#: report_insights.py report_labels.py
+#: report_insights.py report_labels.py templates/insights_text.html
 msgid "Repeated values"
 msgstr ""
 
@@ -2687,29 +3399,17 @@ msgstr ""
 msgid "Bins are [low, high); the last one includes its upper edge."
 msgstr ""
 
-#: report_insights.py report_script.py templates/column.html templates/report.html
-msgid "Minimum"
-msgstr ""
-
-#: report_insights.py report_script.py templates/column.html templates/report.html
-msgid "Maximum"
-msgstr ""
-
 #: report_insights.py templates/column.html
 msgid "Sum"
 msgstr ""
 
 #: report_insights.py report_labels.py report_script.py templates/column.html
-#: templates/report_parts.html
+#: templates/insights_numeric.html templates/insights_text.html templates/report_parts.html
 msgid "Values"
 msgstr ""
 
 #: report_insights.py
 msgid "Numbers read"
-msgstr ""
-
-#: report_insights.py
-msgid "Ambiguous, not placed"
 msgstr ""
 
 #: report_insights.py
@@ -2751,7 +3451,8 @@ msgstr ""
 msgid "Distribution of the numbers"
 msgstr ""
 
-#: report_insights.py report_labels.py
+#: report_insights.py report_labels.py report_script.py templates/insights_numeric.html
+#: templates/insights_timeline.html
 msgid "Numbers"
 msgstr ""
 
@@ -2774,15 +3475,7 @@ msgid "{parsed} numbers read from {values} values."
 msgstr ""
 
 #: report_insights.py
-msgid "Skewness"
-msgstr ""
-
-#: report_insights.py
 msgid "float64, relative error of a few units in 1e-12"
-msgstr ""
-
-#: report_insights.py
-msgid "Excess kurtosis"
 msgstr ""
 
 #: report_insights.py
@@ -2885,7 +3578,7 @@ msgstr ""
 msgid "{reason} {count}"
 msgstr ""
 
-#: report_insights.py templates/column.html templates/report.html
+#: report_insights.py templates/column.html templates/insights_text.html templates/report.html
 msgid "Invalid"
 msgstr ""
 
@@ -2912,7 +3605,7 @@ msgstr ""
 msgid "Day of the week"
 msgstr ""
 
-#: report_insights.py
+#: report_insights.py templates/insights_timeline.html
 msgid "Hour"
 msgstr ""
 
@@ -2926,10 +3619,6 @@ msgstr ""
 
 #: report_insights.py
 msgid "Order"
-msgstr ""
-
-#: report_insights.py
-msgid "Dates placed"
 msgstr ""
 
 #: report_insights.py
@@ -2982,7 +3671,7 @@ msgstr ""
 msgid "Left out: {detector} found them other"
 msgstr ""
 
-#: report_insights.py
+#: report_insights.py templates/insights_text.html
 msgid "Values read"
 msgstr ""
 
@@ -3010,11 +3699,12 @@ msgstr ""
 msgid "Why {detector} found them invalid"
 msgstr ""
 
-#: report_insights.py templates/column.html templates/patterns.html templates/report.html
+#: report_insights.py templates/column.html templates/insights_text.html templates/patterns.html
+#: templates/report.html
 msgid "Occurrences"
 msgstr ""
 
-#: report_insights.py templates/report.html
+#: report_insights.py templates/insights_text.html templates/report.html
 msgid "Reason"
 msgstr ""
 
@@ -3023,11 +3713,11 @@ msgstr ""
 msgid "Most frequent values left out ({number})"
 msgstr ""
 
-#: report_insights.py templates/column.html
+#: report_insights.py templates/column.html templates/insights_text.html
 msgid "First record"
 msgstr ""
 
-#: report_insights.py report_script.py templates/patterns.html
+#: report_insights.py report_script.py templates/insights_text.html templates/patterns.html
 msgid "Value"
 msgstr ""
 
@@ -3047,19 +3737,19 @@ msgstr ""
 msgid "Detectors replayed on every value"
 msgstr ""
 
-#: report_insights.py templates/column.html
+#: report_insights.py templates/column.html templates/insights_text.html
 msgid "Eligible"
 msgstr ""
 
-#: report_insights.py templates/column.html templates/report.html
+#: report_insights.py templates/column.html templates/insights_text.html templates/report.html
 msgid "Matched"
 msgstr ""
 
-#: report_insights.py templates/column.html templates/report.html
+#: report_insights.py templates/column.html templates/insights_text.html templates/report.html
 msgid "Ambiguous"
 msgstr ""
 
-#: report_insights.py
+#: report_insights.py templates/insights_text.html
 msgid "Not matched"
 msgstr ""
 
@@ -3134,24 +3824,13 @@ msgstr ""
 msgid "{count} values found more than once."
 msgstr ""
 
-#: report_insights.py templates/charts_relationships.html templates/report.html
+#: report_insights.py templates/charts_relationships.html templates/insights_numeric.html
+#: templates/insights_text.html templates/insights_timeline.html templates/report.html
 msgid "Rows"
 msgstr ""
 
 #: report_insights.py
 msgid "Rows with a category and a number"
-msgstr ""
-
-#: report_insights.py
-msgid "Rows without a category"
-msgstr ""
-
-#: report_insights.py
-msgid "Rows without a number"
-msgstr ""
-
-#: report_insights.py
-msgid "Rows with neither"
 msgstr ""
 
 #: report_insights.py
@@ -3178,7 +3857,7 @@ msgstr ""
 msgid "{column} by category"
 msgstr ""
 
-#: report_insights.py
+#: report_insights.py templates/insights_numeric.html templates/insights_text.html
 msgid "Category"
 msgstr ""
 
@@ -3196,7 +3875,8 @@ msgstr ""
 msgid "low counts: read it with care"
 msgstr ""
 
-#: report_insights.py templates/charts.html templates/report.html
+#: report_insights.py report_script.py templates/charts.html templates/insights_dates.html
+#: templates/report.html
 msgid "Records"
 msgstr ""
 
@@ -3232,7 +3912,8 @@ msgstr ""
 msgid "Position and value (Cramér's V, corrected)"
 msgstr ""
 
-#: report_insights.py templates/report.html
+#: report_insights.py report_script.py templates/insights_dates.html
+#: templates/insights_identifiers.html templates/insights_numeric.html templates/report.html
 msgid "Count"
 msgstr ""
 
@@ -3414,12 +4095,14 @@ msgstr ""
 msgid "Without a value in"
 msgstr ""
 
-#: report_insights.py templates/charts.html templates/report.html templates/report_parts.html
+#: report_insights.py templates/charts.html templates/insights_index.html templates/report.html
+#: templates/report_parts.html
 msgid "Columns"
 msgstr ""
 
-#: report_insights.py templates/charts.html templates/column.html templates/patterns.html
-#: templates/report.html
+#: report_insights.py templates/charts.html templates/column.html templates/insights_dates.html
+#: templates/insights_numeric.html templates/insights_text.html templates/insights_timeline.html
+#: templates/patterns.html templates/report.html
 msgid "Share"
 msgstr ""
 
@@ -3612,23 +4295,19 @@ msgid "Keys missing"
 msgstr ""
 
 #: report_insights.py
-msgid "up to 10%"
-msgstr ""
-
-#: report_insights.py
 #, python-brace-format
 msgid "over {low}% to {high}%"
 msgstr ""
 
-#: report_insights.py
+#: report_insights.py templates/insights_text.html
 msgid "Texts"
 msgstr ""
 
-#: report_insights.py
+#: report_insights.py report_script.py
 msgid "Characters"
 msgstr ""
 
-#: report_insights.py
+#: report_insights.py templates/insights_text.html
 msgid "Words"
 msgstr ""
 
@@ -3637,7 +4316,7 @@ msgstr ""
 msgid "{first} to {last} a text, {mean} on average"
 msgstr ""
 
-#: report_insights.py
+#: report_insights.py templates/insights_grouped_time.html templates/insights_text.html
 msgid "Lines"
 msgstr ""
 
@@ -3650,7 +4329,7 @@ msgstr ""
 msgid "Texts on several lines"
 msgstr ""
 
-#: report_insights.py
+#: report_insights.py templates/insights_text.html
 msgid "Digits"
 msgstr ""
 
@@ -3716,7 +4395,7 @@ msgstr ""
 msgid "The texts found most often, by digest"
 msgstr ""
 
-#: report_insights.py
+#: report_insights.py templates/insights_text.html
 msgid "Digest"
 msgstr ""
 
@@ -3742,7 +4421,7 @@ msgstr ""
 msgid "{count} occurrences repeat an earlier text."
 msgstr ""
 
-#: report_insights.py
+#: report_insights.py templates/insights_text.html
 msgid "Distinct masks"
 msgstr ""
 
@@ -3760,7 +4439,7 @@ msgstr ""
 msgid "Masks of the values (values)"
 msgstr ""
 
-#: report_insights.py
+#: report_insights.py templates/insights_text.html
 msgid "Mask"
 msgstr ""
 
@@ -3777,7 +4456,8 @@ msgstr ""
 msgid "Values by class ({what})"
 msgstr ""
 
-#: report_insights.py templates/charts_relationships.html templates/report.html
+#: report_insights.py templates/charts_relationships.html templates/insights_text.html
+#: templates/report.html
 msgid "Class"
 msgstr ""
 
@@ -3867,14 +4547,6 @@ msgstr ""
 
 #: report_insights.py
 msgid "Derived from the Scan, without reading the source again."
-msgstr ""
-
-#: report_labels.py templates/report.html
-msgid "exact"
-msgstr ""
-
-#: report_labels.py templates/report.html
-msgid "estimated"
 msgstr ""
 
 #: report_labels.py
@@ -4799,7 +5471,7 @@ msgstr ""
 msgid "Quantity"
 msgstr ""
 
-#: report_labels.py
+#: report_labels.py templates/insights_grouped_time.html templates/insights_timeline.html
 msgid "Date"
 msgstr ""
 
@@ -4881,10 +5553,6 @@ msgstr ""
 
 #: report_labels.py
 msgid "ambiguous"
-msgstr ""
-
-#: report_labels.py
-msgid "invalid"
 msgstr ""
 
 #: report_labels.py
@@ -5797,7 +6465,7 @@ msgstr ""
 msgid "Lengths and characters of the values, from the Scan and from the second pass."
 msgstr ""
 
-#: report_labels.py
+#: report_labels.py templates/insights_column.html templates/insights_numeric.html
 msgid "Distribution"
 msgstr ""
 
@@ -5854,10 +6522,6 @@ msgstr ""
 
 #: report_labels.py
 msgid "Uniqueness not fully assessed"
-msgstr ""
-
-#: report_labels.py
-msgid "Missing IDs"
 msgstr ""
 
 #: report_labels.py
@@ -6157,7 +6821,8 @@ msgstr ""
 msgid "Main measure"
 msgstr ""
 
-#: report_labels.py templates/report.html
+#: report_labels.py templates/insights_identifiers.html templates/insights_numeric.html
+#: templates/insights_timeline.html templates/report.html
 msgid "Measure"
 msgstr ""
 
@@ -6828,6 +7493,269 @@ msgstr ""
 msgid "primary"
 msgstr ""
 
+#: report_script.py
+msgctxt "axis unit"
+msgid "T"
+msgstr ""
+
+#: report_script.py
+msgctxt "axis unit"
+msgid "B"
+msgstr ""
+
+#: report_script.py
+msgctxt "axis unit"
+msgid "M"
+msgstr ""
+
+#: report_script.py
+msgctxt "axis unit"
+msgid "k"
+msgstr ""
+
+#: report_script.py
+msgid "Narrow the slider to read the names"
+msgstr ""
+
+#: report_script.py
+#, python-format
+msgid "Cumulative %(percent)s"
+msgstr ""
+
+#: report_script.py
+msgid "1.5× IQR"
+msgstr ""
+
+#: report_script.py
+#, python-format
+msgid "%(count)s values, %(share)s<br>Cumulative %(cumulative)s"
+msgstr ""
+
+#: report_script.py
+#, python-format
+msgid "Mean & median of %(num)s by %(of)s"
+msgstr ""
+
+#: report_script.py
+#, python-format
+msgid "Total %(num)s by %(of)s"
+msgstr ""
+
+#: report_script.py
+#, python-format
+msgid "Count of %(num)s by %(of)s"
+msgstr ""
+
+#: report_script.py templates/insights_numeric.html
+msgid "Variance explained"
+msgstr ""
+
+#: report_script.py
+#, python-format
+msgid ""
+"Share of individual values' variance explained by differences between group means (eta²). "
+"Corrected for the number of groups (epsilon²): %(epsilon)s."
+msgstr ""
+
+#: report_script.py
+msgid "Gini"
+msgstr ""
+
+#: report_script.py
+msgid "n/a"
+msgstr ""
+
+#: report_script.py
+msgid "· negative totals"
+msgstr ""
+
+#: report_script.py
+msgid "· Top 1:"
+msgstr ""
+
+#: report_script.py
+#, python-format
+msgid " (%(share)s) · %(eighty)s in %(count)s of %(total)s"
+msgstr ""
+
+#: report_script.py
+#, python-format
+msgid ""
+"Normalized Gini concentration across the %(count)s categories on %(label)s (%(zero)s = equal "
+"across groups, %(hundred)s = all in one group)."
+msgstr ""
+
+#: report_script.py
+#, python-format
+msgid ""
+"%(count)s numbers, %(share)s<br>Total %(total)s<br>Mean %(mean)s<br>Median (est.) "
+"%(median)s<br>Min %(min)s, max %(max)s"
+msgstr ""
+
+#: report_script.py
+#, python-format
+msgid "%(low)s to %(high)s"
+msgstr ""
+
+#: report_script.py
+#, python-format
+msgid "(%(percent)s of the value)"
+msgstr ""
+
+#: report_script.py
+msgid "(number of values)"
+msgstr ""
+
+#: report_script.py
+msgid "(total)"
+msgstr ""
+
+#: report_script.py
+msgid "(total, est.)"
+msgstr ""
+
+#: report_script.py
+#, python-format
+msgid "Distribution of %(num)s inside each value of %(of)s %(unit)s"
+msgstr ""
+
+#: report_script.py
+#, python-format
+msgid "Distribution of %(num)s inside the %(count)s largest values of %(of)s %(unit)s"
+msgstr ""
+
+#: report_script.py
+msgid "Legend"
+msgstr ""
+
+#: report_script.py
+msgid "Legend of the curves"
+msgstr ""
+
+#: report_script.py
+msgid "Close the legend"
+msgstr ""
+
+#: report_script.py
+msgid "Hover to highlight, click to hide or show."
+msgstr ""
+
+#: report_script.py
+#, python-format
+msgid "%(count)s records"
+msgstr ""
+
+#: report_script.py
+#, python-format
+msgid "%(count)s numbers, %(share)s<br>Total %(total)s<br>Mean %(mean)s<br>Min %(min)s, max %(max)s"
+msgstr ""
+
+#: report_script.py
+msgid "Click to see its months"
+msgstr ""
+
+#: report_script.py
+#, python-format
+msgid "%(measure)s of %(name)s"
+msgstr ""
+
+#: report_script.py
+#, python-format
+msgid "Total %(total)s"
+msgstr ""
+
+#: report_script.py templates/insights_grouped_time.html templates/insights_text.html
+#: templates/report.html
+msgid "Cramér's V"
+msgstr ""
+
+#: report_script.py templates/insights_dates.html
+msgid "Exact counts · quantiles estimated"
+msgstr ""
+
+#: report_script.py templates/insights_dates.html
+msgid "Exact distribution"
+msgstr ""
+
+#: report_script.py
+#, python-format
+msgid "%(count)s records (%(share)s)<br>Cumulative %(cumulative)s"
+msgstr ""
+
+#: report_script.py
+#, python-format
+msgid "Length %(length)s"
+msgstr ""
+
+#: report_script.py
+#, python-format
+msgid "%(count)s values (%(share)s)<br>Cumulative %(cumulative)s"
+msgstr ""
+
+#: report_script.py
+#, python-format
+msgid "%(count)s occurrences (%(share)s)"
+msgstr ""
+
+#: report_script.py templates/patterns.html
+#, python-format
+msgid "%(count)s distinct"
+msgstr ""
+
+#: report_script.py
+#, python-format
+msgid "≥ %(count)s distinct"
+msgstr ""
+
+#: report_script.py
+#, python-format
+msgid "%(count)s classified"
+msgstr ""
+
+#: report_script.py
+#, python-format
+msgid "%(count)s texts (%(share)s)"
+msgstr ""
+
+#: report_script.py
+#, python-format
+msgid "%(count)s characters (%(share)s)"
+msgstr ""
+
+#: report_script.py
+#, python-format
+msgid "%(count)s values (%(share)s)"
+msgstr ""
+
+#: report_script.py
+#, python-format
+msgid "First record: %(record)s"
+msgstr ""
+
+#: report_script.py
+#, python-format
+msgid "%(count)s records (%(share)s)"
+msgstr ""
+
+#: report_script.py
+#, python-format
+msgid "%(count)s across %(distinct)s distinct records (%(share)s)"
+msgstr ""
+
+#: report_script.py
+#, python-format
+msgid "%(count)s max allowed (%(share)s)"
+msgstr ""
+
+#: report_script.py
+#, python-format
+msgid "Limiting bound: %(bound)s"
+msgstr ""
+
+#: report_script.py
+msgid "Tolerance"
+msgstr ""
+
 #: report_sections.py
 msgid "structure"
 msgstr ""
@@ -7061,14 +7989,6 @@ msgid "A Dedup report was not used: {reason}."
 msgstr ""
 
 #: report_uniqueness.py
-msgid "Source records"
-msgstr ""
-
-#: report_uniqueness.py
-msgid "Distinct IDs"
-msgstr ""
-
-#: report_uniqueness.py
 msgid "Repeated ID occurrences, all rows"
 msgstr ""
 
@@ -7080,7 +8000,7 @@ msgstr ""
 msgid "Copies of rows without an ID"
 msgstr ""
 
-#: report_uniqueness.py
+#: report_uniqueness.py templates/insights_identifiers.html
 msgid "Distinct rows"
 msgstr ""
 
@@ -7793,7 +8713,7 @@ msgid "Chart page navigation"
 msgstr ""
 
 #: templates/charts.html templates/charts_relationships.html templates/column.html
-#: templates/report.html
+#: templates/insights_column.html templates/insights_index.html templates/report.html
 msgid "Tabalyst official website"
 msgstr ""
 
@@ -7802,6 +8722,7 @@ msgid "Datasets"
 msgstr ""
 
 #: templates/charts.html templates/charts_relationships.html templates/column.html
+#: templates/insights_column.html
 msgid "Navigation"
 msgstr ""
 
@@ -7810,12 +8731,12 @@ msgid "Full report"
 msgstr ""
 
 #: templates/charts.html templates/charts_relationships.html templates/column.html
-#: templates/report.html
+#: templates/insights_column.html templates/insights_index.html templates/report.html
 msgid "Theme: auto (system)"
 msgstr ""
 
 #: templates/charts.html templates/charts_relationships.html templates/column.html
-#: templates/report.html
+#: templates/insights_column.html templates/insights_index.html templates/report.html
 msgid "Print / PDF"
 msgstr ""
 
@@ -8000,31 +8921,32 @@ msgid "Columns that lack values in %(dataset)s"
 msgstr ""
 
 #: templates/charts.html templates/charts_relationships.html templates/column.html
+#: templates/insights_column.html
 msgid "Local-first CSV and JSON profiling."
 msgstr ""
 
 #: templates/charts.html templates/charts_relationships.html templates/column.html
-#: templates/report.html
+#: templates/insights_column.html templates/insights_index.html templates/report.html
 msgid "About Tabalyst"
 msgstr ""
 
 #: templates/charts.html templates/charts_relationships.html templates/column.html
-#: templates/report.html
+#: templates/insights_column.html templates/insights_index.html templates/report.html
 msgid "Tabalyst links"
 msgstr ""
 
 #: templates/charts.html templates/charts_relationships.html templates/column.html
-#: templates/report.html
+#: templates/insights_column.html templates/insights_index.html templates/report.html
 msgid "Official website"
 msgstr ""
 
 #: templates/charts.html templates/charts_relationships.html templates/column.html
-#: templates/report.html
+#: templates/insights_column.html templates/insights_index.html templates/report.html
 msgid "Documentation"
 msgstr ""
 
 #: templates/charts.html templates/charts_relationships.html templates/column.html
-#: templates/report.html
+#: templates/insights_column.html templates/insights_index.html templates/report.html
 msgid "Tabalyst © 2026 Gregory Borelli · MPL-2.0 · Open source project by Loribel Labs"
 msgstr ""
 
@@ -8042,13 +8964,13 @@ msgstr ""
 msgid "All"
 msgstr ""
 
-#: templates/charts_relationships.html templates/report.html
-#, python-format
-msgid "%(category)s by %(feature)s of %(column)s"
+#: templates/charts_relationships.html templates/insights_text.html templates/report.html
+msgid "Coverage"
 msgstr ""
 
 #: templates/charts_relationships.html templates/report.html
-msgid "Coverage"
+#, python-format
+msgid "%(category)s by %(feature)s of %(column)s"
 msgstr ""
 
 #: templates/charts_relationships.html templates/report.html
@@ -8134,7 +9056,7 @@ msgstr ""
 msgid "Jump to referenced card"
 msgstr ""
 
-#: templates/charts_relationships.html templates/report.html
+#: templates/charts_relationships.html templates/insights_text.html templates/report.html
 msgid "Classified"
 msgstr ""
 
@@ -8373,7 +9295,7 @@ msgstr ""
 msgid "Pairs / Rows"
 msgstr ""
 
-#: templates/charts_relationships.html templates/report.html
+#: templates/charts_relationships.html templates/insights_dates.html templates/report.html
 msgid "Pair"
 msgstr ""
 
@@ -8409,7 +9331,8 @@ msgid ""
 "validity."
 msgstr ""
 
-#: templates/column.html templates/column_parts.html templates/report.html templates/report_parts.html
+#: templates/column.html templates/column_parts.html templates/insights_column.html
+#: templates/report.html templates/report_parts.html
 msgid "(unnamed)"
 msgstr ""
 
@@ -8459,15 +9382,15 @@ msgstr ""
 msgid "Skip to column report"
 msgstr ""
 
-#: templates/column.html
+#: templates/column.html templates/insights_column.html
 msgid "Column navigation"
 msgstr ""
 
-#: templates/column.html
+#: templates/column.html templates/insights_column.html
 msgid "Explore the column"
 msgstr ""
 
-#: templates/column.html
+#: templates/column.html templates/insights_column.html
 msgid "Column sections"
 msgstr ""
 
@@ -8475,7 +9398,7 @@ msgstr ""
 msgid "Understand data"
 msgstr ""
 
-#: templates/column.html
+#: templates/column.html templates/column_parts.html templates/insights_column.html
 msgid "Summary"
 msgstr ""
 
@@ -8550,18 +9473,6 @@ msgid "Valid"
 msgstr ""
 
 #: templates/column.html
-msgid "Shortest"
-msgstr ""
-
-#: templates/column.html
-msgid "characters"
-msgstr ""
-
-#: templates/column.html
-msgid "Longest"
-msgstr ""
-
-#: templates/column.html
 msgid "Mean length"
 msgstr ""
 
@@ -8572,6 +9483,18 @@ msgstr ""
 #: templates/column.html
 #, python-format
 msgid "fixed length %(length)s"
+msgstr ""
+
+#: templates/column.html templates/insights_text.html
+msgid "Shortest"
+msgstr ""
+
+#: templates/column.html templates/insights_text.html
+msgid "characters"
+msgstr ""
+
+#: templates/column.html templates/insights_text.html
+msgid "Longest"
 msgstr ""
 
 #: templates/column.html
@@ -8627,7 +9550,7 @@ msgid_plural "%(num)s distinct values"
 msgstr[0] ""
 msgstr[1] ""
 
-#: templates/column.html templates/report.html
+#: templates/column.html templates/insights_text.html templates/report.html
 msgid "Patterns"
 msgstr ""
 
@@ -9024,8 +9947,8 @@ msgstr[1] ""
 msgid "%(share)s of values"
 msgstr ""
 
-#: templates/column_parts.html templates/patterns.html templates/report.html
-#: templates/report_parts.html
+#: templates/column_parts.html templates/insights_text.html templates/patterns.html
+#: templates/report.html templates/report_parts.html
 msgid "Distinct"
 msgstr ""
 
@@ -9068,12 +9991,8 @@ msgstr ""
 msgid "Could also be"
 msgstr ""
 
-#: templates/column_parts.html templates/report.html
+#: templates/column_parts.html templates/insights_identifiers.html templates/report.html
 msgid "Identifier uniqueness"
-msgstr ""
-
-#: templates/column_parts.html
-msgid "not established"
 msgstr ""
 
 #: templates/insights.html
@@ -9082,6 +10001,1181 @@ msgstr ""
 
 #: templates/insights.html
 msgid "Column details:"
+msgstr ""
+
+#: templates/insights_categories.html templates/insights_column.html templates/insights_numeric.html
+msgid "By category"
+msgstr ""
+
+#: templates/insights_categories.html templates/insights_column.html templates/insights_dates.html
+msgid "Over time"
+msgstr ""
+
+#: templates/insights_column.html
+#, python-format
+msgid "Insights for the column %(column)s in %(source)s"
+msgstr ""
+
+#: templates/insights_column.html
+msgid "Skip to column insights"
+msgstr ""
+
+#: templates/insights_column.html
+msgid "Read"
+msgstr ""
+
+#: templates/insights_column.html templates/insights_numeric.html
+msgid "Key figures"
+msgstr ""
+
+#: templates/insights_column.html templates/insights_timeline.html
+msgid "By date"
+msgstr ""
+
+#: templates/insights_column.html templates/insights_numeric.html
+msgid "Detailed tables"
+msgstr ""
+
+#: templates/insights_column.html templates/insights_timeline.html
+msgid "Numbers over time"
+msgstr ""
+
+#: templates/insights_column.html templates/insights_dates.html templates/insights_grouped_time.html
+msgid "Over time by category"
+msgstr ""
+
+#: templates/insights_column.html templates/insights_dates.html
+msgid "Elapsed durations"
+msgstr ""
+
+#: templates/insights_column.html templates/insights_text.html
+msgid "Text overview"
+msgstr ""
+
+#: templates/insights_column.html templates/insights_text.html
+msgid "Lengths &amp; patterns"
+msgstr ""
+
+#: templates/insights_column.html templates/insights_text.html
+msgid "Text composition"
+msgstr ""
+
+#: templates/insights_column.html templates/insights_text.html
+msgid "Values &amp; residuals"
+msgstr ""
+
+#: templates/insights_column.html templates/insights_text.html
+msgid "Sensitive forms"
+msgstr ""
+
+#: templates/insights_column.html templates/insights_text.html
+msgid "Category cross-tabs"
+msgstr ""
+
+#: templates/insights_column.html
+msgid "As a category"
+msgstr ""
+
+#: templates/insights_column.html templates/insights_identifiers.html
+msgid "Uniqueness"
+msgstr ""
+
+#: templates/insights_column.html templates/insights_identifiers.html
+msgid "Duplicates"
+msgstr ""
+
+#: templates/insights_column.html templates/insights_identifiers.html
+msgid "Structure &amp; forms"
+msgstr ""
+
+#: templates/insights_column.html
+msgid "All columns"
+msgstr ""
+
+#: templates/insights_column.html
+msgid "Column insights"
+msgstr ""
+
+#: templates/insights_column.html templates/insights_index.html
+msgid "Insights generated locally"
+msgstr ""
+
+#: templates/insights_dates.html
+msgid "How many dates of the column fall in each period. Counts are exact."
+msgstr ""
+
+#: templates/insights_dates.html
+#, python-format
+msgid "Records per %(period)s"
+msgstr ""
+
+#: templates/insights_dates.html
+#, python-format
+msgid ""
+"The chart loads %(name)s %(version)s from a CDN; no data of the report leaves this page. The "
+"tables hold every figure and read without it."
+msgstr ""
+
+#: templates/insights_dates.html
+#, python-format
+msgid "Records per %(period)s of %(name)s. The table below holds the same figures."
+msgstr ""
+
+#: templates/insights_dates.html templates/insights_identifiers.html templates/insights_text.html
+#, python-format
+msgid ""
+"This chart needs JavaScript and a network connection to load %(name)s. The table below holds the "
+"same figures."
+msgstr ""
+
+#: templates/insights_dates.html
+msgid "Click a name in the legend to compare with the other date columns of the dataset:"
+msgstr ""
+
+#: templates/insights_dates.html
+#, python-format
+msgid "(%(shown)s of %(total)s periods)"
+msgstr ""
+
+#: templates/insights_dates.html
+#, python-format
+msgid "(%(shown)s periods)"
+msgstr ""
+
+#: templates/insights_dates.html
+#, python-format
+msgid "Records per %(period)s of %(name)s"
+msgstr ""
+
+#: templates/insights_dates.html templates/insights_grouped_time.html templates/insights_timeline.html
+#: templates/report.html
+msgid "Period"
+msgstr ""
+
+#: templates/insights_dates.html templates/insights_grouped_time.html
+#, python-format
+msgid "%(more)s more periods are in the report JSON."
+msgstr ""
+
+#: templates/insights_dates.html
+#, python-format
+msgid "With <code>%(name)s</code>"
+msgstr ""
+
+#: templates/insights_dates.html
+#, python-format
+msgid "Elapsed durations with %(name)s"
+msgstr ""
+
+#: templates/insights_dates.html
+msgid "Distribution of <code>second − first</code> over every comparable record."
+msgstr ""
+
+#: templates/insights_dates.html templates/insights_numeric.html templates/insights_text.html
+msgid "Log counts"
+msgstr ""
+
+#: templates/insights_dates.html
+#, python-format
+msgid "Elapsed durations distribution for %(name)s. The tables below hold the same figures."
+msgstr ""
+
+#: templates/insights_dates.html templates/insights_grouped_time.html templates/insights_numeric.html
+#: templates/insights_text.html templates/insights_timeline.html
+#, python-format
+msgid ""
+"This chart needs JavaScript and a network connection to load %(name)s. The tables below hold the "
+"same figures."
+msgstr ""
+
+#: templates/insights_dates.html
+msgid "No comparable records were found for this pair."
+msgstr ""
+
+#: templates/insights_dates.html
+#, python-format
+msgid "(%(compared)s of %(records)s compared, %(unit)s, quantiles estimated)"
+msgstr ""
+
+#: templates/insights_dates.html
+#, python-format
+msgid "(%(compared)s of %(records)s compared, %(unit)s)"
+msgstr ""
+
+#: templates/insights_dates.html
+msgid "estimated from the grid"
+msgstr ""
+
+#: templates/insights_dates.html
+#, python-format
+msgid "Elapsed durations %(first)s to %(second)s"
+msgstr ""
+
+#: templates/insights_dates.html
+#, python-format
+msgid "Value (%(unit)s)"
+msgstr ""
+
+#: templates/insights_dates.html
+#, python-format
+msgid "From (%(unit)s)"
+msgstr ""
+
+#: templates/insights_dates.html templates/insights_numeric.html
+msgid "To (excluded)"
+msgstr ""
+
+#: templates/insights_dates.html templates/insights_numeric.html
+msgid "Width"
+msgstr ""
+
+#: templates/insights_dates.html templates/insights_numeric.html templates/insights_text.html
+msgid "Cumulative"
+msgstr ""
+
+#: templates/insights_grouped_time.html
+#, python-format
+msgid "%(name)s over time by category"
+msgstr ""
+
+#: templates/insights_grouped_time.html
+#, python-format
+msgid "%(name)s over time"
+msgstr ""
+
+#: templates/insights_grouped_time.html
+msgid "Exact record counts per period and category."
+msgstr ""
+
+#: templates/insights_grouped_time.html
+#, python-format
+msgid "Exact record counts of %(name)s across each date column's periods."
+msgstr ""
+
+#: templates/insights_grouped_time.html
+msgid "Association is measured by Cramér's V."
+msgstr ""
+
+#: templates/insights_grouped_time.html templates/insights_numeric.html
+msgid "Group by"
+msgstr ""
+
+#: templates/insights_grouped_time.html templates/insights_text.html
+msgid "Display"
+msgstr ""
+
+#: templates/insights_grouped_time.html templates/insights_text.html
+msgid "Display mode"
+msgstr ""
+
+#: templates/insights_grouped_time.html
+msgid "Stacked"
+msgstr ""
+
+#: templates/insights_grouped_time.html
+#, python-format
+msgid "%(name)s over time by category. The tables below hold the same figures."
+msgstr ""
+
+#: templates/insights_grouped_time.html
+#, python-format
+msgid "%(name)s over time. The tables below hold the same figures."
+msgstr ""
+
+#: templates/insights_grouped_time.html
+msgid "No comparable records with both a date and a category."
+msgstr ""
+
+#: templates/insights_grouped_time.html
+#, python-format
+msgid "(%(periods)s periods, %(categories)s categories)"
+msgstr ""
+
+#: templates/insights_grouped_time.html
+#, python-format
+msgid "%(counted)s of %(rows)s rows placed (%(period)s, %(first)s to %(last)s)."
+msgstr ""
+
+#: templates/insights_grouped_time.html
+#, python-format
+msgid "%(counted)s of %(rows)s rows placed (%(period)s)."
+msgstr ""
+
+#: templates/insights_grouped_time.html
+#, python-format
+msgid "No score: %(note)s."
+msgstr ""
+
+#: templates/insights_grouped_time.html templates/insights_text.html
+#, python-format
+msgid "Cramér's V %(value)s"
+msgstr ""
+
+#: templates/insights_grouped_time.html templates/insights_text.html
+#, python-format
+msgid "(%(value)s corrected)"
+msgstr ""
+
+#: templates/insights_grouped_time.html
+#, python-format
+msgid "%(display)s, counts per %(period)s"
+msgstr ""
+
+#: templates/insights_identifiers.html templates/insights_numeric.html templates/insights_text.html
+#, python-format
+msgid ""
+"The charts load %(name)s %(version)s from a CDN; no data of the report leaves this page. The "
+"tables hold every figure and read without it."
+msgstr ""
+
+#: templates/insights_identifiers.html
+#, python-format
+msgid ""
+"Record and identifier decomposition for %(name)s. The breakdown table below holds the same "
+"figures."
+msgstr ""
+
+#: templates/insights_identifiers.html
+#, python-format
+msgid "Residual identifier repetitions compared with near-unique tolerance for %(name)s."
+msgstr ""
+
+#: templates/insights_identifiers.html
+#, python-format
+msgid ""
+"This chart needs JavaScript and a network connection to load %(name)s. The figures above and "
+"below match this view."
+msgstr ""
+
+#: templates/insights_identifiers.html
+msgid "Uniqueness breakdown"
+msgstr ""
+
+#: templates/insights_identifiers.html
+#, python-format
+msgid "(%(rows)s figures)"
+msgstr ""
+
+#: templates/insights_identifiers.html
+#, python-format
+msgid "Identifier uniqueness breakdown for %(name)s"
+msgstr ""
+
+#: templates/insights_identifiers.html
+msgid "Repeated values and whole-row copies"
+msgstr ""
+
+#: templates/insights_identifiers.html
+#, python-format
+msgid "Repeated occurrences in %(name)s and dataset row duplication."
+msgstr ""
+
+#: templates/insights_identifiers.html
+msgid "Dataset whole-row duplication (column values withheld by exposure)."
+msgstr ""
+
+#: templates/insights_identifiers.html
+msgid "Whole-row copies"
+msgstr ""
+
+#: templates/insights_identifiers.html
+msgid "Rows read"
+msgstr ""
+
+#: templates/insights_identifiers.html
+msgid "Extra row copies"
+msgstr ""
+
+#: templates/insights_identifiers.html
+#, python-format
+msgid "%(copy_share)s · %(duplicate_groups)s groups"
+msgstr ""
+
+#: templates/insights_identifiers.html
+msgid "Structure, patterns, forms and relations"
+msgstr ""
+
+#: templates/insights_identifiers.html
+#, python-format
+msgid "Structural breakdown of %(name)s."
+msgstr ""
+
+#: templates/insights_index.html
+#, python-format
+msgid "Tabalyst Insights for %(name)s"
+msgstr ""
+
+#: templates/insights_index.html
+msgid "Skip to insights"
+msgstr ""
+
+#: templates/insights_index.html
+msgid "Insights navigation"
+msgstr ""
+
+#: templates/insights_index.html
+msgid "Explore the insights"
+msgstr ""
+
+#: templates/insights_index.html
+msgid "Insights sections"
+msgstr ""
+
+#: templates/insights_index.html templates/report.html
+msgid "Reset all filters"
+msgstr ""
+
+#: templates/insights_index.html templates/report.html
+msgid "Dataset insights"
+msgstr ""
+
+#: templates/insights_index.html templates/report.html
+msgid "Structure"
+msgstr ""
+
+#: templates/insights_index.html templates/report.html
+msgid "Local-first CSV profiling and analysis."
+msgstr ""
+
+#: templates/insights_numeric.html
+#, python-format
+msgid "Compare %(name)s across categories"
+msgstr ""
+
+#: templates/insights_numeric.html
+#, python-format
+msgid "Compare numbers across %(name)s"
+msgstr ""
+
+#: templates/insights_numeric.html
+msgid "Mean &amp; median"
+msgstr ""
+
+#: templates/insights_numeric.html
+msgid "About this metric"
+msgstr ""
+
+#: templates/insights_numeric.html
+#, python-format
+msgid ""
+"Share of individual values' variance explained by differences between group means (eta²). "
+"Corrected (epsilon²): %(epsilon)s."
+msgstr ""
+
+#: templates/insights_numeric.html
+msgid "Bars by the measure, largest first; otherwise by name or value"
+msgstr ""
+
+#: templates/insights_numeric.html
+msgid "Descending"
+msgstr ""
+
+#: templates/insights_numeric.html templates/insights_timeline.html
+msgid "Log scale"
+msgstr ""
+
+#: templates/insights_numeric.html
+#, python-format
+msgid "Mean &amp; median of %(name)s by %(first)s"
+msgstr ""
+
+#: templates/insights_numeric.html
+#, python-format
+msgid "Mean &amp; median of %(first)s by %(name)s"
+msgstr ""
+
+#: templates/insights_numeric.html
+#, python-format
+msgid "Mean, median, total or count of %(name)s per category. The tables below hold the same figures."
+msgstr ""
+
+#: templates/insights_numeric.html
+msgid ""
+"Mean, median, total or count of the selected column per category. The tables below hold the same "
+"figures."
+msgstr ""
+
+#: templates/insights_numeric.html
+#, python-format
+msgid "Distribution of %(name)s inside each value of %(first)s (%% of the value)"
+msgstr ""
+
+#: templates/insights_numeric.html
+#, python-format
+msgid "Distribution of %(first)s inside each value of %(name)s (%% of the value)"
+msgstr ""
+
+#: templates/insights_numeric.html
+msgid "Share of each category in each class of the numbers. The tables below hold the same figures."
+msgstr ""
+
+#: templates/insights_numeric.html templates/insights_text.html
+#, python-format
+msgid ""
+"These charts need JavaScript and a network connection to load %(name)s. The tables below hold the"
+" same figures."
+msgstr ""
+
+#: templates/insights_numeric.html
+#, python-format
+msgid "(%(groups)s categories)"
+msgstr ""
+
+#: templates/insights_numeric.html
+#, python-format
+msgid ""
+"%(counted)s of %(rows)s rows have a category and a number. The categories explain %(eta)s of the "
+"variance of the numbers (%(epsilon)s once corrected for the number of categories)."
+msgstr ""
+
+#: templates/insights_numeric.html
+#, python-format
+msgid ""
+"%(counted)s of %(rows)s rows have a category and a number. The categories explain %(eta)s of the "
+"variance of <code>%(display)s</code> (%(epsilon)s once corrected for the number of categories)."
+msgstr ""
+
+#: templates/insights_numeric.html
+#, python-format
+msgid "%(name)s by %(first)s"
+msgstr ""
+
+#: templates/insights_numeric.html
+msgid "No category column was crossed with this column: the second pass found none worth counting."
+msgstr ""
+
+#: templates/insights_numeric.html
+msgid "No numeric column was crossed with this column: the second pass found none worth counting."
+msgstr ""
+
+#: templates/insights_numeric.html
+msgid "The numbers at a glance"
+msgstr ""
+
+#: templates/insights_numeric.html
+msgid "Exact figures of the whole file, read from the Scan and the second pass."
+msgstr ""
+
+#: templates/insights_numeric.html
+msgid "Histograms"
+msgstr ""
+
+#: templates/insights_numeric.html
+msgid ""
+"The same values in three views: equal widths, equal ratios and equal counts. Counts per class are"
+" exact."
+msgstr ""
+
+#: templates/insights_numeric.html
+msgid "Histogram view"
+msgstr ""
+
+#: templates/insights_numeric.html
+msgid "Classes"
+msgstr ""
+
+#: templates/insights_numeric.html
+msgid "As counted"
+msgstr ""
+
+#: templates/insights_numeric.html
+msgid "About 50"
+msgstr ""
+
+#: templates/insights_numeric.html
+msgid "About 25"
+msgstr ""
+
+#: templates/insights_numeric.html
+msgid "About 10"
+msgstr ""
+
+#: templates/insights_numeric.html
+#, python-format
+msgid "Cumulative %%"
+msgstr ""
+
+#: templates/insights_numeric.html
+msgid "Median, mean, quartiles"
+msgstr ""
+
+#: templates/insights_numeric.html
+#, python-format
+msgid "Histogram of %(name)s: the count of values per class. The tables below hold the same figures."
+msgstr ""
+
+#: templates/insights_numeric.html
+msgid "Every class of every histogram"
+msgstr ""
+
+#: templates/insights_numeric.html
+msgid "The counts the charts draw, class by class."
+msgstr ""
+
+#: templates/insights_numeric.html
+#, python-format
+msgid "(%(rows)s classes, %(h_count)s values)"
+msgstr ""
+
+#: templates/insights_numeric.html
+msgid "estimated from the classes"
+msgstr ""
+
+#: templates/insights_numeric.html
+msgid "Classes of the equal widths histogram"
+msgstr ""
+
+#: templates/insights_numeric.html
+msgid "Classes of the logarithmic histogram"
+msgstr ""
+
+#: templates/insights_numeric.html
+msgid "Classes of the equal counts (quantiles) histogram"
+msgstr ""
+
+#: templates/insights_numeric.html
+msgid "From"
+msgstr ""
+
+#: templates/insights_text.html templates/report.html
+msgid "String lengths"
+msgstr ""
+
+#: templates/insights_text.html
+#, python-format
+msgid "Distribution of string lengths for %(name)s. The table below holds the same figures."
+msgstr ""
+
+#: templates/insights_text.html
+#, python-format
+msgid "(%(shown)s of %(total)s distinct lengths, %(count)s values)"
+msgstr ""
+
+#: templates/insights_text.html
+#, python-format
+msgid "(%(shown)s distinct lengths, %(count)s values)"
+msgstr ""
+
+#: templates/insights_text.html templates/report.html
+msgid "Lengths"
+msgstr ""
+
+#: templates/insights_text.html
+#, python-format
+msgid "String lengths of %(name)s"
+msgstr ""
+
+#: templates/insights_text.html templates/report.html
+msgid "Length"
+msgstr ""
+
+#: templates/insights_text.html
+#, python-format
+msgid "%(more)s more lengths are in the report JSON."
+msgstr ""
+
+#: templates/insights_text.html
+msgid "Pattern measure"
+msgstr ""
+
+#: templates/insights_text.html
+#, python-format
+msgid "Pattern coverage for %(name)s. The table below holds the same figures."
+msgstr ""
+
+#: templates/insights_text.html
+#, python-format
+msgid "(%(rows)s patterns, %(total_values)s values)"
+msgstr ""
+
+#: templates/insights_text.html
+#, python-format
+msgid "Patterns of %(name)s"
+msgstr ""
+
+#: templates/insights_text.html
+msgid "Distinct share"
+msgstr ""
+
+#: templates/insights_text.html templates/report.html
+msgid "Family"
+msgstr ""
+
+#: templates/insights_text.html
+msgid "Values left out (residuals)"
+msgstr ""
+
+#: templates/insights_text.html
+#, python-format
+msgid "Values left out by patterns and detectors for %(name)s. The tables below hold the same figures."
+msgstr ""
+
+#: templates/insights_text.html
+#, python-format
+msgid "(%(occurrences)s occurrences, %(distinct)s tracked)"
+msgstr ""
+
+#: templates/insights_text.html
+#, python-format
+msgid "(%(occurrences)s occurrences, %(distinct)s tracked, bounded)"
+msgstr ""
+
+#: templates/insights_text.html
+#, python-format
+msgid "%(untracked)s occurrences untracked beyond limit."
+msgstr ""
+
+#: templates/insights_text.html
+#, python-format
+msgid "%(too_long)s occurrences too long to list."
+msgstr ""
+
+#: templates/insights_text.html
+#, python-format
+msgid "Invalid reasons for %(title)s"
+msgstr ""
+
+#: templates/insights_text.html
+#, python-format
+msgid "Residual values for %(title)s"
+msgstr ""
+
+#: templates/insights_text.html
+msgid "Replayed detectors"
+msgstr ""
+
+#: templates/insights_text.html
+#, python-format
+msgid "Replayed detectors on %(name)s"
+msgstr ""
+
+#: templates/insights_text.html
+#, python-format
+msgid "min count %(min_count)s"
+msgstr ""
+
+#: templates/insights_text.html
+#, python-format
+msgid "Rare masks (&lt; %(min_count)s)"
+msgstr ""
+
+#: templates/insights_text.html
+#, python-format
+msgid "%(other_values)s values (%(other_share)s)"
+msgstr ""
+
+#: templates/insights_text.html
+#, python-format
+msgid ""
+"Exposure masks the raw values. Only shape masks and closed detector classes with at least "
+"%(min_count)s occurrences are shown; rarer shapes are grouped together."
+msgstr ""
+
+#: templates/insights_text.html
+#, python-format
+msgid "Shape masks for %(name)s. The table below holds the same figures."
+msgstr ""
+
+#: templates/insights_text.html
+msgid "Shape masks"
+msgstr ""
+
+#: templates/insights_text.html
+#, python-format
+msgid "Detected classes for %(name)s. The table below holds the same figures."
+msgstr ""
+
+#: templates/insights_text.html
+#, python-format
+msgid "Classes (%(detector_label)s)"
+msgstr ""
+
+#: templates/insights_text.html
+#, python-format
+msgid "(%(masks)s listed)"
+msgstr ""
+
+#: templates/insights_text.html
+#, python-format
+msgid "Shape masks of %(name)s"
+msgstr ""
+
+#: templates/insights_text.html
+#, python-format
+msgid "(%(classes)s listed)"
+msgstr ""
+
+#: templates/insights_text.html
+#, python-format
+msgid "Detector classes of %(name)s"
+msgstr ""
+
+#: templates/insights_text.html
+msgid "Repeated distinct"
+msgstr ""
+
+#: templates/insights_text.html
+msgid "all values distinct"
+msgstr ""
+
+#: templates/insights_text.html
+#, python-format
+msgid "%(redundant)s extra occurrences"
+msgstr ""
+
+#: templates/insights_text.html
+#, python-format
+msgid "Most repeated values in %(name)s. The table below holds the same figures."
+msgstr ""
+
+#: templates/insights_text.html
+#, python-format
+msgid "(%(count)s top listed)"
+msgstr ""
+
+#: templates/insights_text.html
+#, python-format
+msgid "Repeated values of %(name)s"
+msgstr ""
+
+#: templates/insights_text.html
+msgid "Extra copies"
+msgstr ""
+
+#: templates/insights_text.html
+msgid "Category × feature"
+msgstr ""
+
+#: templates/insights_text.html
+#, python-format
+msgid "Share %%"
+msgstr ""
+
+#: templates/insights_text.html
+msgid "Counts"
+msgstr ""
+
+#: templates/insights_text.html
+#, python-format
+msgid "Cross-tabulation of %(name)s against category columns. The tables below hold the same figures."
+msgstr ""
+
+#: templates/insights_text.html
+msgid "No comparable rows for this cross-tabulation."
+msgstr ""
+
+#: templates/insights_text.html
+#, python-format
+msgid "(%(counted)s of %(rows)s rows, purity %(purity_forward)s)"
+msgstr ""
+
+#: templates/insights_text.html
+#, python-format
+msgid "Reverse purity %(purity_reverse)s, baseline %(baseline)s."
+msgstr ""
+
+#: templates/insights_text.html
+#, python-format
+msgid "%(title)s for %(name)s"
+msgstr ""
+
+#: templates/insights_text.html
+msgid "Dominant"
+msgstr ""
+
+#: templates/insights_text.html
+msgid "Text shape at a glance"
+msgstr ""
+
+#: templates/insights_text.html
+msgid "Exact figures from the Scan and the second pass."
+msgstr ""
+
+#: templates/insights_text.html
+msgid "Lengths and structural patterns"
+msgstr ""
+
+#: templates/insights_text.html
+#, python-format
+msgid "Exact length counts and pattern coverage over %(name)s."
+msgstr ""
+
+#: templates/insights_text.html
+msgid "Words, lines, digits and characters"
+msgstr ""
+
+#: templates/insights_text.html
+#, python-format
+msgid "Structural profile and character distribution of %(name)s."
+msgstr ""
+
+#: templates/insights_text.html
+#, python-format
+msgid "%(characters)s chars"
+msgstr ""
+
+#: templates/insights_text.html
+#, python-format
+msgid "%(mean_words)s avg · %(word_range)s"
+msgstr ""
+
+#: templates/insights_text.html
+#, python-format
+msgid "max %(max_lines)s · %(multi_line)s multi-line"
+msgstr ""
+
+#: templates/insights_text.html
+#, python-format
+msgid "%(digit_share)s of characters"
+msgstr ""
+
+#: templates/insights_text.html
+msgid "Text measure"
+msgstr ""
+
+#: templates/insights_text.html
+#, python-format
+msgid "Words, lines and digit share in %(name)s. The tables below hold the same figures."
+msgstr ""
+
+#: templates/insights_text.html
+#, python-format
+msgid "Unicode categories (%(char_distinct)s distinct chars)"
+msgstr ""
+
+#: templates/insights_text.html
+#, python-format
+msgid "Character categories in %(name)s. The tables below hold the same figures."
+msgstr ""
+
+#: templates/insights_text.html
+#, python-format
+msgid "(%(word_buckets)s buckets)"
+msgstr ""
+
+#: templates/insights_text.html
+#, python-format
+msgid "Words per text of %(name)s"
+msgstr ""
+
+#: templates/insights_text.html
+#, python-format
+msgid "(%(line_buckets)s buckets)"
+msgstr ""
+
+#: templates/insights_text.html
+#, python-format
+msgid "Lines per text of %(name)s"
+msgstr ""
+
+#: templates/insights_text.html
+msgid "Texts by share of digits"
+msgstr ""
+
+#: templates/insights_text.html
+#, python-format
+msgid "(%(digit_buckets)s buckets)"
+msgstr ""
+
+#: templates/insights_text.html
+#, python-format
+msgid "Digit share buckets of %(name)s"
+msgstr ""
+
+#: templates/insights_text.html
+msgid "Characters and Unicode families"
+msgstr ""
+
+#: templates/insights_text.html
+#, python-format
+msgid "(%(char_total)s chars in %(char_values)s values, %(char_distinct)s distinct)"
+msgstr ""
+
+#: templates/insights_text.html
+#, python-format
+msgid "Unicode categories of %(name)s"
+msgstr ""
+
+#: templates/insights_text.html
+msgid "Code"
+msgstr ""
+
+#: templates/insights_text.html
+#, python-format
+msgid "Top characters of %(name)s"
+msgstr ""
+
+#: templates/insights_text.html
+msgid "Symbol"
+msgstr ""
+
+#: templates/insights_text.html
+msgid "Codepoint"
+msgstr ""
+
+#: templates/insights_text.html
+msgid "Name"
+msgstr ""
+
+#: templates/insights_text.html
+msgid "Top values, repetitions and residuals"
+msgstr ""
+
+#: templates/insights_text.html
+msgid "Frequent values, long-text fingerprints and values left out by patterns or detectors."
+msgstr ""
+
+#: templates/insights_text.html templates/report.html
+msgid "Most frequent values"
+msgstr ""
+
+#: templates/insights_text.html
+#, python-format
+msgid "Most frequent values of %(name)s. The table below holds the same figures."
+msgstr ""
+
+#: templates/insights_text.html
+msgid "Top values"
+msgstr ""
+
+#: templates/insights_text.html
+#, python-format
+msgid "(%(frequencies)s of %(frequencies_distinct)s distinct, %(frequencies_total)s total)"
+msgstr ""
+
+#: templates/insights_text.html
+#, python-format
+msgid "Top values of %(name)s"
+msgstr ""
+
+#: templates/insights_text.html templates/report.html templates/report_parts.html
+msgid "Type"
+msgstr ""
+
+#: templates/insights_text.html
+#, python-format
+msgid "Long-text fingerprints (%(fingerprints_bits)s-bit %(fingerprints_algorithm)s)"
+msgstr ""
+
+#: templates/insights_text.html
+msgid "Repeated texts"
+msgstr ""
+
+#: templates/insights_text.html
+msgid "all texts distinct"
+msgstr ""
+
+#: templates/insights_text.html
+#, python-format
+msgid "%(fingerprints_redundant)s extra occurrences"
+msgstr ""
+
+#: templates/insights_text.html
+#, python-format
+msgid "Repeated long-text fingerprints in %(name)s. The table below holds the same figures."
+msgstr ""
+
+#: templates/insights_text.html
+msgid "Repeated digests"
+msgstr ""
+
+#: templates/insights_text.html
+#, python-format
+msgid "Repeated digests of %(name)s"
+msgstr ""
+
+#: templates/insights_text.html
+msgid "Masked forms and classes"
+msgstr ""
+
+#: templates/insights_text.html
+msgid "Shape masks and closed detector classes without exposing any raw value."
+msgstr ""
+
+#: templates/insights_text.html
+#, python-format
+msgid "%(name)s across categories"
+msgstr ""
+
+#: templates/insights_text.html
+#, python-format
+msgid ""
+"Structural features of %(name)s crossed with category columns. Exact counts; shows association, "
+"not cause."
+msgstr ""
+
+#: templates/insights_timeline.html
+#, python-format
+msgid "%(name)s by date"
+msgstr ""
+
+#: templates/insights_timeline.html
+#, python-format
+msgid "Numbers by %(name)s"
+msgstr ""
+
+#: templates/insights_timeline.html
+msgid "The numbers of the column for each month, year, day of the week and hour of a date column."
+msgstr ""
+
+#: templates/insights_timeline.html
+msgid "The numbers of each numeric column for each month, year, day of the week and hour of this column."
+msgstr ""
+
+#: templates/insights_timeline.html
+msgid ""
+"Counts, minima and maxima are exact; totals and means are 64-bit floats. An association, not a "
+"cause."
+msgstr ""
+
+#: templates/insights_timeline.html
+msgid "Group"
+msgstr ""
+
+#: templates/insights_timeline.html
+msgid "Number of values"
+msgstr ""
+
+#: templates/insights_timeline.html
+#, python-format
+msgid "Total, mean or count of %(name)s by part of the date. The tables below hold the same figures."
+msgstr ""
+
+#: templates/insights_timeline.html
+msgid ""
+"Total, mean or count of the selected column by part of the date. The tables below hold the same "
+"figures."
+msgstr ""
+
+#: templates/insights_timeline.html
+#, python-format
+msgid ""
+"%(counted)s of %(rows)s rows have a date and a number. The periods explain %(eta_period)s of the "
+"variance of the numbers, the days of the week %(eta_weekday)s."
+msgstr ""
+
+#: templates/insights_timeline.html
+#, python-format
+msgid ""
+"%(counted)s of %(rows)s rows have a date and a number. The periods explain %(eta_period)s of the "
+"variance of the numbers."
+msgstr ""
+
+#: templates/insights_timeline.html
+#, python-format
+msgid "(%(rows)s rows)"
+msgstr ""
+
+#: templates/insights_timeline.html
+msgid "Day"
+msgstr ""
+
+#: templates/insights_timeline.html
+msgid "No date column was crossed with this column in the second pass."
+msgstr ""
+
+#: templates/insights_timeline.html
+msgid "No numeric column was crossed with this column in the second pass."
 msgstr ""
 
 #: templates/patterns.html
@@ -9115,11 +11209,6 @@ msgstr ""
 #: templates/patterns.html
 #, python-format
 msgid "file: %(count)s"
-msgstr ""
-
-#: templates/patterns.html
-#, python-format
-msgid "%(count)s distinct"
 msgstr ""
 
 #: templates/patterns.html
@@ -9228,10 +11317,6 @@ msgstr ""
 #: templates/report.html
 #, python-format
 msgid "See %(section)s"
-msgstr ""
-
-#: templates/report.html
-msgid "Most frequent values"
 msgstr ""
 
 #: templates/report.html
@@ -9419,10 +11504,6 @@ msgid "Detailed analysis"
 msgstr ""
 
 #: templates/report.html
-msgid "Structure"
-msgstr ""
-
-#: templates/report.html
 msgid "Transformations"
 msgstr ""
 
@@ -9453,10 +11534,6 @@ msgstr ""
 
 #: templates/report.html
 msgid "Charts"
-msgstr ""
-
-#: templates/report.html
-msgid "Reset all filters"
 msgstr ""
 
 #: templates/report.html
@@ -9641,10 +11718,6 @@ msgstr ""
 
 #: templates/report.html
 msgid "Details"
-msgstr ""
-
-#: templates/report.html templates/report_parts.html
-msgid "Type"
 msgstr ""
 
 #: templates/report.html
@@ -10186,10 +12259,6 @@ msgid "Range and distribution statistics for accepted numeric values."
 msgstr ""
 
 #: templates/report.html
-msgid "Range"
-msgstr ""
-
-#: templates/report.html
 msgid "average"
 msgstr ""
 
@@ -10284,10 +12353,6 @@ msgid "Dates per %(granularity)s of %(name)s"
 msgstr ""
 
 #: templates/report.html
-msgid "Period"
-msgstr ""
-
-#: templates/report.html
 msgid "String analysis"
 msgstr ""
 
@@ -10317,10 +12382,6 @@ msgstr ""
 
 #: templates/report.html
 msgid "Max"
-msgstr ""
-
-#: templates/report.html
-msgid "Lengths"
 msgstr ""
 
 #: templates/report.html
@@ -10398,16 +12459,8 @@ msgid "Validated on every value"
 msgstr ""
 
 #: templates/report.html
-msgid "Length"
-msgstr ""
-
-#: templates/report.html
 #, python-format
 msgid "unmatched · %(count)s structures"
-msgstr ""
-
-#: templates/report.html
-msgid "other"
 msgstr ""
 
 #: templates/report.html
@@ -10447,10 +12500,6 @@ msgstr ""
 #: templates/report.html
 #, python-format
 msgid "of %(count)s columns"
-msgstr ""
-
-#: templates/report.html
-msgid "Family"
 msgstr ""
 
 #: templates/report.html
@@ -10501,10 +12550,6 @@ msgstr ""
 
 #: templates/report.html
 msgid "what it adds"
-msgstr ""
-
-#: templates/report.html
-msgid "Cramér's V"
 msgstr ""
 
 #: templates/report.html
@@ -10657,10 +12702,6 @@ msgstr ""
 
 #: templates/report.html
 msgid "Masked or hidden columns"
-msgstr ""
-
-#: templates/report.html
-msgid "Dataset insights"
 msgstr ""
 
 #: templates/report.html
@@ -11048,10 +13089,6 @@ msgid "Shown in examples and the data sample"
 msgstr ""
 
 #: templates/report.html
-msgid "String lengths"
-msgstr ""
-
-#: templates/report.html
 #, python-format
 msgid ""
 "Very short through %(very_short)s; short through %(short)s; medium through %(medium)s; long "
@@ -11132,10 +13169,6 @@ msgstr ""
 
 #: templates/report.html
 msgid "The words of this report, in plain language."
-msgstr ""
-
-#: templates/report.html
-msgid "Local-first CSV profiling and analysis."
 msgstr ""
 
 #: templates/report.html

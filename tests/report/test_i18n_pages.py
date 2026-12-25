@@ -23,7 +23,7 @@ from i18n_helpers import (
 )
 from typer.testing import CliRunner
 
-from tabalyst import analyze, generate_insights, generate_reports, render_report
+from tabalyst import analyze, generate_reports, render_report
 from tabalyst.cli import app
 from tabalyst.errors import ConfigurationError
 from tabalyst.i18n import PSEUDO, gettext, use_language
@@ -313,11 +313,3 @@ def test_analyze_takes_the_language(source, tmp_path):
     analyze(source, tmp_path / "api.html", language="fr")
 
     assert _language(tmp_path / "api.html") == "fr"
-
-
-def test_insights_pages_stay_in_english_until_their_lot(source, tmp_path):
-    config = tmp_path / "settings.json"
-    config.write_text('{"report": {"language": "fr"}}', encoding="utf-8")
-
-    assert generate_insights([source], config_path=config).succeeded
-    assert _language(tmp_path / "small.insights.html") == "en"
