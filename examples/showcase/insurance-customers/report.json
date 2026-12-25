@@ -27,23 +27,23 @@
   },
   "status": "complete",
   "run": {
-    "started_at": "2026-12-25T04:07:42.758877Z",
-    "duration_seconds": 5.167334,
+    "started_at": "2026-12-23T17:12:00.139274Z",
+    "duration_seconds": 2.515541,
     "timings": {
-      "reading": 0.787789,
-      "analysis": 1.481431,
-      "finalize": 1.313669,
-      "derived": 0.246802,
-      "other": 1.337642
+      "reading": 0.264904,
+      "analysis": 0.713416,
+      "finalize": 0.80445,
+      "derived": 0.056759,
+      "other": 0.676011
     },
     "workers": 6,
-    "peak_memory_bytes": 174620672
+    "peak_memory_bytes": 184496128
   },
   "source": {
     "format": "csv",
     "name": "insurance-customers-100k.csv",
     "size_bytes": 26315510,
-    "modified_at": "2026-12-25T04:07:39.840399Z",
+    "modified_at": "2026-12-23T17:11:58.669130Z",
     "sha256": "54b95b59720c792f4b1d32cf56073c44f0a6849d44536109b766468b60732327",
     "encoding": "utf-8-sig",
     "shape": {
@@ -69676,7 +69676,7 @@
   },
   "analyses": {
     "mode": "auto",
-    "outcome": "ran",
+    "outcome": "reused",
     "deep": {
       "format": "tabalyst.scan.deep",
       "format_version": "0.2.0",
@@ -69687,7 +69687,7 @@
         "engine_version": "0.8.7",
         "source_sha256": "54b95b59720c792f4b1d32cf56073c44f0a6849d44536109b766468b60732327",
         "config_sha256": "5207449bf6401632967c0f84560f9589c4b97c422a4f6be9431fe90325ebeb5e",
-        "facts_sha256": "3f8afb988cff7a7f73dda06ce9685eda31a87751c0b762738f371f07f2ea1534"
+        "facts_sha256": "ded315445505947a1aa907cd54629a420d667c743aa7626477e349b0a476392b"
       },
       "settings": {
         "bins": 100,
@@ -69828,13 +69828,13 @@
         "planner_version": 1,
         "utility_version": 1,
         "cost_model_version": 24,
-        "plan_id": "3b21c4e4e4cd2784935bc4ad9aea3d6df6f1b69541a86a1b767e4e489c732eaf",
+        "plan_id": "b127a2eeb40cae8ab3aed43ee1cc9db7dc4ea2fee8f5d79d0f22559616b5f3b2",
         "base": {
           "format_revision": 4,
           "engine_version": "0.8.7",
           "source_sha256": "54b95b59720c792f4b1d32cf56073c44f0a6849d44536109b766468b60732327",
           "config_sha256": "5207449bf6401632967c0f84560f9589c4b97c422a4f6be9431fe90325ebeb5e",
-          "facts_sha256": "3f8afb988cff7a7f73dda06ce9685eda31a87751c0b762738f371f07f2ea1534"
+          "facts_sha256": "ded315445505947a1aa907cd54629a420d667c743aa7626477e349b0a476392b"
         },
         "objective": {
           "automatic": true,
@@ -77604,21 +77604,21 @@
         ]
       },
       "run": {
-        "started_at": "2026-12-25T04:07:49.045000Z",
-        "duration_seconds": 7.223653,
+        "started_at": "2026-12-25T06:17:51.352737Z",
+        "duration_seconds": 0.003683,
         "timings": {
-          "reading": 0.816605,
-          "analysis": 4.409896,
-          "other": 1.997152
+          "reading": 0.0,
+          "analysis": 0.0,
+          "other": 0.003683
         },
-        "workers": 6,
-        "peak_memory_bytes": 174620672,
-        "source_read": true,
-        "source_verified": true,
-        "records_read": 100000,
-        "cells_read": 3200000,
-        "executed": 48,
-        "reused": 0,
+        "workers": 1,
+        "peak_memory_bytes": 213803008,
+        "source_read": false,
+        "source_verified": false,
+        "records_read": 0,
+        "cells_read": 0,
+        "executed": 0,
+        "reused": 48,
         "skipped": 0
       },
       "analyses": [
@@ -77634,7 +77634,7 @@
             "distinct": 136
           },
           "domain": "analytical",
-          "key": "84d582b7b3263b394f9c5381a37fab5a6f40313e7743998b15a2c0f6013796a0",
+          "key": "45ea8fae12da1921a1fe30346edae450082b64066c9e11b17b9538c04b03ee05",
           "status": "complete",
           "result": {
             "kind": "frequencies",
@@ -78344,7 +78344,7 @@
             "distinct": 220
           },
           "domain": "analytical",
-          "key": "03f032b328d44862da1e760bf0a099b3e3cd552b5725503b7d9bb91184d0653b",
+          "key": "e1f2d717adbc9fba996eaae88c7c6e4e873b03f0a7afe2c922160fbe8cd96385",
           "status": "complete",
           "result": {
             "kind": "frequencies",
@@ -79474,7 +79474,7 @@
             "distinct": 123
           },
           "domain": "analytical",
-          "key": "08232f6d7b4b11906730689f8a6c6bf770eafaf47816dd25a5aeb8791c1e843b",
+          "key": "a2df03be20877dd51e0cb952ac10fe15a9ce70f98d88a57638fb366d7036a2d4",
           "status": "complete",
           "result": {
             "kind": "frequencies",
@@ -80119,7 +80119,7 @@
             "distinct": 999
           },
           "domain": "analytical",
-          "key": "887a5b9948e9bc3d49f299779dcc1a799b790f65b115857f821c5dd3075eed0f",
+          "key": "cb94dba8732dbf531ec5607abee7c1b2ef699612ea4562c7d98f01ab300118d7",
           "status": "complete",
           "result": {
             "kind": "frequencies",
@@ -85144,7 +85144,7 @@
             "distinct": 139
           },
           "domain": "analytical",
-          "key": "615d92258a763546036eb619364e50a564e2c79fccb2b2e47e481383ae88f72f",
+          "key": "d5d0ba9d499d410ca71db8b283b6f2460555cd9ab2b8953dcbab9afe34e7371c",
           "status": "complete",
           "result": {
             "kind": "frequencies",
@@ -85869,7 +85869,7 @@
             "domain": 9999
           },
           "domain": "analytical",
-          "key": "e07f9c53f2b7e71c0148c2a11b84994656820096cbc006e243ca63d185643f8b",
+          "key": "47034f211d5aff712cebee394cd1788912239d2b6e2d0a6ec6cd471cf18c5910",
           "status": "complete",
           "result": {
             "kind": "dense_counts",
@@ -125925,7 +125925,7 @@
             "domain": 999
           },
           "domain": "analytical",
-          "key": "5367e9e63f6b81fdcfd01069f9b3b41a0a0528eb2afaafe0d465424610e4e8db",
+          "key": "5e0e65d5c169a75c7342fc549ea080b9b5f8498682fc4ccb3889c2c6c8250f48",
           "status": "complete",
           "result": {
             "kind": "dense_counts",
@@ -129982,7 +129982,7 @@
             "strategy": "linear"
           },
           "domain": "analytical",
-          "key": "0a052bb04a97f3caaffe12bd3638de572d736117c254a8359efb8d785b3352a2",
+          "key": "c215c3b0790931db8577ab2bdba9990a620e95ef10515050398fd5ca08c70f8d",
           "status": "complete",
           "result": {
             "kind": "bins",
@@ -130260,7 +130260,7 @@
             "strategy": "linear"
           },
           "domain": "analytical",
-          "key": "16f216f0bd0b682c8a33009db8a6396b3727569b8e02ba79ee6f28f8a9025351",
+          "key": "ee58338472279cfa4a93bcc31244e7d891f2d153f5f273ca85f191ab3b69a08c",
           "status": "complete",
           "result": {
             "kind": "bins",
@@ -130544,7 +130544,7 @@
             "discovery_sha256": "aa00d12b8d965c42f6df97c24ed916a358e1649bc974df62ac6d207c8e51dacd"
           },
           "domain": "original",
-          "key": "bd4aaf2fe5a3a338868c4d0d4ea0763663e8b1de4824a1262b28cd4309a7e07b",
+          "key": "f8e4c312deba2e8b3627e2431a143562442927e02be78ee9ae9935d8123b5dcb",
           "status": "complete",
           "result": {
             "kind": "pattern_counts",
@@ -130782,7 +130782,7 @@
             "discovery_sha256": "aa00d12b8d965c42f6df97c24ed916a358e1649bc974df62ac6d207c8e51dacd"
           },
           "domain": "original",
-          "key": "e8fe66eadbb21d57a80b00bf867b5b12ac9c8fffd8ad5d5128d75b707d6b992a",
+          "key": "5679629fcfe16f7125c1e645dbd47b7f24ddb0f4b44e4f5efcedd516c4ec36bd",
           "status": "complete",
           "result": {
             "kind": "pattern_counts",
@@ -130846,7 +130846,7 @@
             "discovery_sha256": "aa00d12b8d965c42f6df97c24ed916a358e1649bc974df62ac6d207c8e51dacd"
           },
           "domain": "original",
-          "key": "150c6bf60dbc1b9f863bda71e6c1ef0cf4ebe3fa2a91dd4a6cf674be9edb96e8",
+          "key": "b1f801c39af2413facfad7d17c93df5a7e0186c653ab078bd9562bd462a47c88",
           "status": "complete",
           "result": {
             "kind": "pattern_counts",
@@ -131624,7 +131624,7 @@
             "discovery_sha256": "aa00d12b8d965c42f6df97c24ed916a358e1649bc974df62ac6d207c8e51dacd"
           },
           "domain": "original",
-          "key": "d606d52b8f4544204a9f956a5fea42b164641981a75d6112a7c3286d171f3505",
+          "key": "20cb0310a7bd1d3859fd44b188533c2fcd18cd995040752fde6562f83f37352b",
           "status": "complete",
           "result": {
             "kind": "pattern_counts",
@@ -132742,7 +132742,7 @@
             "discovery_sha256": "aa00d12b8d965c42f6df97c24ed916a358e1649bc974df62ac6d207c8e51dacd"
           },
           "domain": "original",
-          "key": "f459fdb579efbf0e5f1bfa84a4744cdd080eee0654d4c114da67d0a41ed5235c",
+          "key": "b45f73cd2e18668319f955f18999586736cf11852200a3949faecc0bda99a74f",
           "status": "complete",
           "result": {
             "kind": "pattern_counts",
@@ -133143,7 +133143,7 @@
             "discovery_sha256": "aa00d12b8d965c42f6df97c24ed916a358e1649bc974df62ac6d207c8e51dacd"
           },
           "domain": "original",
-          "key": "a2c16190f82464329aa2a9ff041137faa20a9c5a243c7432de7148691d17412d",
+          "key": "c66d992efb4d5bf8aef169e9a263fae0b902db59b8e5e28720f703533ab31117",
           "status": "complete",
           "result": {
             "kind": "pattern_counts",
@@ -133482,7 +133482,7 @@
             "discovery_sha256": "aa00d12b8d965c42f6df97c24ed916a358e1649bc974df62ac6d207c8e51dacd"
           },
           "domain": "original",
-          "key": "bdfa3279906f592c605a03bceed57581d62b98fa263ec4cab6f0688e6fa5ba9a",
+          "key": "4f9e0fc4f91166d268d8f1b52340897fec0765a2470a91e8340537f10a013e06",
           "status": "complete",
           "result": {
             "kind": "pattern_counts",
@@ -134027,7 +134027,7 @@
             "discovery_sha256": "aa00d12b8d965c42f6df97c24ed916a358e1649bc974df62ac6d207c8e51dacd"
           },
           "domain": "original",
-          "key": "d4bb99a5d8e6d8c3b14ea7c4398fe064f7cc378d877be58f1dbf0e6cb7ec054e",
+          "key": "2ed07d914540a2dc6a52a1814498db3fa3ffc8d6830f5de6c26926b80b95b540",
           "status": "complete",
           "result": {
             "kind": "pattern_counts",
@@ -134232,7 +134232,7 @@
             "discovery_sha256": "aa00d12b8d965c42f6df97c24ed916a358e1649bc974df62ac6d207c8e51dacd"
           },
           "domain": "original",
-          "key": "8fd3504807e6e71abea30bdf18e83e187a1f287cecdae88418f47fdad95fdbd9",
+          "key": "8dcef2628ee7b1d26414b5718f60719332cd1a5056ff470de858990673c26ee5",
           "status": "complete",
           "result": {
             "kind": "pattern_counts",
@@ -134879,7 +134879,7 @@
             "discovery_sha256": "aa00d12b8d965c42f6df97c24ed916a358e1649bc974df62ac6d207c8e51dacd"
           },
           "domain": "original",
-          "key": "0ffcf3a6ad7243bf63f160bbe141833779bae085d592d778075cd91bf3d615c5",
+          "key": "25bf2a07e268462f8a40c93c13c81ae316a50242d6c0bd46060572489ad84270",
           "status": "complete",
           "result": {
             "kind": "pattern_counts",
@@ -135202,7 +135202,7 @@
             "discovery_sha256": "aa00d12b8d965c42f6df97c24ed916a358e1649bc974df62ac6d207c8e51dacd"
           },
           "domain": "original",
-          "key": "093a45137ac185c62dfaa3568a49541235dc7ff0a3bfc7310858940c33a19539",
+          "key": "497003a7678b86c5655eec3d27aa2c9eeb36386371d62b11cddd2aedc7ff00af",
           "status": "complete",
           "result": {
             "kind": "pattern_counts",
@@ -135406,7 +135406,7 @@
             "discovery_sha256": "aa00d12b8d965c42f6df97c24ed916a358e1649bc974df62ac6d207c8e51dacd"
           },
           "domain": "original",
-          "key": "c643d1c4fc1b7e3e80131594403bdda93154539bce6e3ebcee050358177049ab",
+          "key": "a7b9c05d593404eb72d4c01f10aa9b8cea26be706df33d10a295d88cbb2ff589",
           "status": "complete",
           "result": {
             "kind": "pattern_counts",
@@ -135603,7 +135603,7 @@
             "discovery_sha256": "aa00d12b8d965c42f6df97c24ed916a358e1649bc974df62ac6d207c8e51dacd"
           },
           "domain": "original",
-          "key": "df53dd4a60cae4edd248f1801b836194767521d5a81d555c979aba0f0cd63667",
+          "key": "a152772952946f95e0a564c33fda4778fdab4697615e57e17300b200e9c5fef3",
           "status": "complete",
           "result": {
             "kind": "pattern_counts",
@@ -136266,7 +136266,7 @@
             "discovery_sha256": "aa00d12b8d965c42f6df97c24ed916a358e1649bc974df62ac6d207c8e51dacd"
           },
           "domain": "original",
-          "key": "19e11fe955db4446207e4f483d9a774ed837e20a03a313fe9c06aafa5a1a4b3c",
+          "key": "66ed7a886fcbb28f625fa30fc4fa22cf88fb6a581728c9539ae16e1f6b01c120",
           "status": "complete",
           "result": {
             "kind": "pattern_counts",
@@ -136652,7 +136652,7 @@
             "discovery_sha256": "aa00d12b8d965c42f6df97c24ed916a358e1649bc974df62ac6d207c8e51dacd"
           },
           "domain": "original",
-          "key": "b2cdee6ad7b4d6bb5364dcddbfe53ae86945eac67d1b085737431fe1d6b62ea9",
+          "key": "a5aa785d46f14c3e85a2db84ce745ff138aca97cf024e2a24984d5f5e8b96ee8",
           "status": "complete",
           "result": {
             "kind": "pattern_counts",
@@ -136988,7 +136988,7 @@
             "date_order": ""
           },
           "domain": "analytical",
-          "key": "21defad94738639632df375d9446ceb304f0194a6086ead9665f09d02d584f55",
+          "key": "d546f199feafbffe119f5b7b85f42e9d015c763a47615a8c88cc24f30f2561e4",
           "status": "complete",
           "result": {
             "kind": "periods",
@@ -137537,7 +137537,7 @@
             "date_order": ""
           },
           "domain": "analytical",
-          "key": "df14f53eaddfc3ead2b1b085ddefae343bf724e1dd548b7e3c071393213c18d9",
+          "key": "8a4480195d1f60b66f2f55b458f043e880b7f2149a491a3dd6d11a7050aa4a46",
           "status": "complete",
           "result": {
             "kind": "periods",
@@ -138058,7 +138058,7 @@
             "date_order": ""
           },
           "domain": "analytical",
-          "key": "c6e537f82a7fb5e3aea15f8ceda58d31cd3496cbd2c06b9c907380cb8855f6e7",
+          "key": "e2e3da6f6eb60d827d64750605230f42a7b2b01e09a3625c957b1425e66221f8",
           "status": "complete",
           "result": {
             "kind": "periods",
@@ -138579,7 +138579,7 @@
             "date_order": ""
           },
           "domain": "analytical",
-          "key": "52b7aa56cc4aeec1b7f36026097559033d5385230e672a81dffadbcac561f715",
+          "key": "f86201ed7163fc43a1118321d8919a19b31ce43448dd159a4a410c6f442f0c74",
           "status": "complete",
           "result": {
             "kind": "periods",
@@ -139094,7 +139094,7 @@
             "records": 0
           },
           "domain": "mixed",
-          "key": "1e3a885fb1a4909eb613edab6f40e34d9cb9fb946fda8a9c4ca73309e599507f",
+          "key": "481e74e1f516f393c0f1290236ebd41341ecce498724b3a563a374cf1ac48ab6",
           "status": "complete",
           "result": {
             "kind": "residual_values",
@@ -139363,7 +139363,7 @@
             "records": 0
           },
           "domain": "mixed",
-          "key": "f175ab3d552233a2c3c4afca9ae4097860af6f8de6661e40e3cf1814865a714e",
+          "key": "52d60cce1f4bb6ae34f37212628839ccc1c73b86dc143305912ed32a41bb8ae7",
           "status": "complete",
           "result": {
             "kind": "residual_values",
@@ -139767,7 +139767,7 @@
             "records": 0
           },
           "domain": "mixed",
-          "key": "d3d9a7d8cc6a76656185643627a156146591b3c400cdc9955a8965c8fb2254b7",
+          "key": "5dc3ff0332cedece6e855b8af59d0ab15aa4d14919211d7257dcacf748493595",
           "status": "complete",
           "result": {
             "kind": "residual_values",
@@ -139820,7 +139820,7 @@
             "records": 0
           },
           "domain": "mixed",
-          "key": "2b30eb1a3956e61c4b6f1f29ff814388c827a42b7f82b33d9429e36f2c055332",
+          "key": "b5f82df1deeee4334d44b62f220791ff9900ca307e4acafb9a84680ed0e3e7a1",
           "status": "complete",
           "result": {
             "kind": "residual_values",
@@ -139926,7 +139926,7 @@
             "records": 0
           },
           "domain": "mixed",
-          "key": "47c872f5e871c872d6c5f47bf2475faf54e24d9e57a64feadf967268fa38cf76",
+          "key": "44b9814d4502c88477cb0177b163ee0738570bf6ecfa3c7fe17cefa888e6d9f8",
           "status": "complete",
           "result": {
             "kind": "residual_values",
@@ -140032,7 +140032,7 @@
             "records": 0
           },
           "domain": "mixed",
-          "key": "55b166a9095177ce008f5370d4ce85a787984ee7b580cee94696835c6ac3c29f",
+          "key": "e2ea1679d0f93129cce56a2199980dc15b10ac76301fb81b5335826dc49d8d82",
           "status": "complete",
           "result": {
             "kind": "residual_values",
@@ -140143,7 +140143,7 @@
             "records": 0
           },
           "domain": "mixed",
-          "key": "0eb270cb875bc2358767967818b0a0eea36f89f7e567594a2b7a40282b8f2e0b",
+          "key": "bc2fe82a521edb8f9fa269ff8940c02eae951fbc9b46a8581dd2466875062035",
           "status": "complete",
           "result": {
             "kind": "residual_values",
@@ -140228,7 +140228,7 @@
             "records": 0
           },
           "domain": "mixed",
-          "key": "7540dbef56dda82d34857ecb7af93a78ea7fad8f595ef462d476abc84e449f9f",
+          "key": "ff491b9148dc01158c09882b453c84484a6dc256e24602ed8c0cee11a952fa9a",
           "status": "complete",
           "result": {
             "kind": "residual_values",
@@ -140279,7 +140279,7 @@
             "records": 0
           },
           "domain": "analytical",
-          "key": "c6b98d0f0fae253b603d5e213cf590a27955b37eb058ebc55c93224b46f7db38",
+          "key": "13e264cbf702701f0c97d3e68b5fa833257702e6995e752a9c3867f7cf161fcc",
           "status": "complete",
           "result": {
             "kind": "duplicates",
@@ -140356,7 +140356,7 @@
             "records": 0
           },
           "domain": "analytical",
-          "key": "82ba4c05f9e3c2f1f91701d9378759dd2e86c801492cb441196510827503d0d3",
+          "key": "b1df677e1c543dcd2846fd61184d0a379467280e17e64a20581fb9d5921edc19",
           "status": "complete",
           "result": {
             "kind": "duplicates",
@@ -140498,7 +140498,7 @@
             "max_classes": 12
           },
           "domain": "mixed",
-          "key": "07a12eb365eae2dd01c9479d390f0313abe3c36a39200a1300caf0d99ee1843e",
+          "key": "be24e28a622cf2e6766852a3ff58b3e03bf8ec8d9f8d19ae17294023a0c39e6a",
           "status": "complete",
           "result": {
             "kind": "crosstab",
@@ -140694,7 +140694,7 @@
             "prefix_length": 2
           },
           "domain": "mixed",
-          "key": "0f3b60fd91a3db18f25e2e58cc7d5330414c484e68f6ac18ac12dec18c6f1523",
+          "key": "7fadd422d0fd730bdbaed15a7fdd6a9edaac1180f47733ce48027981b9c53c21",
           "status": "complete",
           "result": {
             "kind": "crosstab",
@@ -140931,7 +140931,7 @@
             "max_classes": 12
           },
           "domain": "mixed",
-          "key": "9c5bca7a532938ab7526adfd30159ed5567373c20181530f24413ee779c9a9d4",
+          "key": "71e77cea9da2656fc715c62b0eebb12b270e9675c942010b2b3405043e170f61",
           "status": "complete",
           "result": {
             "kind": "crosstab",
@@ -141364,7 +141364,7 @@
             "max_classes": 12
           },
           "domain": "mixed",
-          "key": "8c757fe9945cf5eae8e42300831b217e09b21492fad91577e12b2e02d12cb08a",
+          "key": "05b99f9907edf5b504aaf9827f8e9abdd6fef797067860597f6b83e58da8df9a",
           "status": "complete",
           "result": {
             "kind": "crosstab",
@@ -142236,7 +142236,7 @@
             "prefix_length": 2
           },
           "domain": "mixed",
-          "key": "371a4f02a075fac86eab07f874d24a8c192eb90062c291634444e6dcb03e7aca",
+          "key": "89fc926dc0cb8c41c0e9257701151a071382f405c28250c631c20501dc5cec5d",
           "status": "complete",
           "result": {
             "kind": "crosstab",
@@ -143248,7 +143248,7 @@
             "prefix_length": 2
           },
           "domain": "mixed",
-          "key": "70fdc02cb84690c6f3befda105605e2dc9336de62c9cff48ca9441587ef6f6b8",
+          "key": "b8e8cbae6eb70fe14d8cd7f8a99d22ffeffdb82cbb224a40c4c89a558e5eb806",
           "status": "complete",
           "result": {
             "kind": "crosstab",
@@ -144022,7 +144022,7 @@
             "prefix_length": 2
           },
           "domain": "mixed",
-          "key": "eebde59a07e760121b3a87a35eeb2e21a215d8c70b5c8d4dc0e0d270198db990",
+          "key": "e2819bafd608516713d89634de43dd1db6eba8b144f1bb43aa2a1051086b7687",
           "status": "complete",
           "result": {
             "kind": "crosstab",
@@ -144722,7 +144722,7 @@
             "max_classes": 12
           },
           "domain": "mixed",
-          "key": "63e64c83a9eca95587be333ab78e164da09f3c59b38a8aa0d7e46b3e5f656631",
+          "key": "5c448651e6df15a0f66071ce58c9565a338518672b30e73a25da1b259641391d",
           "status": "complete",
           "result": {
             "kind": "crosstab",
@@ -145216,7 +145216,7 @@
             "strategy": "linear"
           },
           "domain": "analytical",
-          "key": "63ca35698aa71e0e876504c687b31b1af9c014ad1b12aa26f978789a4c319095",
+          "key": "deaf943cad07253bf1869f25c90ef718bd1c3b01aeb59ee9fac1d1c76ba2c9a8",
           "status": "complete",
           "result": {
             "kind": "category_stats",
@@ -146520,7 +146520,7 @@
             "columns": "[[\"column_20\", 20]]"
           },
           "domain": "analytical",
-          "key": "b9e8f37edfbbb73067406f4e8829674061f3cca29451e55a069e46a3c81cadf2",
+          "key": "fc02c98c235a9a769bb89fe8782829354a0e2ebb59672046ec76790299acc275",
           "status": "complete",
           "result": {
             "kind": "missing_id_copies",
@@ -146544,12 +146544,12 @@
     }
   },
   "report": {
-    "generated_at": "2026-12-25T04:07:57.483758Z",
+    "generated_at": "2026-12-25T06:17:53.088283Z",
     "generator": {
       "name": "tabalyst",
       "version": "0.8.7"
     },
-    "processing_seconds": 14.3535,
+    "processing_seconds": 4.7181,
     "config": {
       "string_analysis": {
         "length_distribution_max_length": 50,
@@ -146580,7 +146580,7 @@
       "engine_version": "0.8.7",
       "source_sha256": "54b95b59720c792f4b1d32cf56073c44f0a6849d44536109b766468b60732327",
       "config_sha256": "5207449bf6401632967c0f84560f9589c4b97c422a4f6be9431fe90325ebeb5e",
-      "facts_sha256": "3f8afb988cff7a7f73dda06ce9685eda31a87751c0b762738f371f07f2ea1534"
+      "facts_sha256": "ded315445505947a1aa907cd54629a420d667c743aa7626477e349b0a476392b"
     },
     "datasets": [
       {
