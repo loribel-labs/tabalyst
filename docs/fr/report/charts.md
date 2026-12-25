@@ -77,18 +77,17 @@ résume les liens secondaires, `charts-relationships.html` montre toutes les rel
 de chaque jeu de données (`charts-relationships.html#rows` pour un fichier CSV), sans
 troncature :
 
-- **Bandeau de synthèse** : nombre d’équivalences `1-1`, de relations catégorielles `Primary`
-  (principales) et `Secondary` (secondaires), de corrélations entre nombres
-  (`Numeric correlations`) et d’analyses `Withheld` (masquées) quand des colonnes sont masquées
-  ou cachées.
+- **Bandeau de synthèse** : nombre d’équivalences `1-1`, de relations catégorielles
+  « Principale » et « Secondaire », de « Corrélations entre nombres », et d’analyses « Masqué »
+  quand des colonnes sont masquées ou cachées.
 - **Graphe interactif des relations** : un graphe ECharts construit à partir des données déjà
   calculées du profil, qui relie les équivalences `1-1`, les relations catégorielles `primary`
   et `secondary`, et les corrélations entre nombres. Sur un écran de moins de 600 px, il devient
   des barres horizontales de synthèse.
 - **Équivalences de valeurs `1-1`** : toutes les bijections exactes entre colonnes, avec leur
   représentant canonique et leur nombre de valeurs distinctes.
-- **Barre de filtres et de tri dans le navigateur** : filtrez les cartes par rang (`All`,
-  `Primary`, `Secondary`), sorte de relation, caractéristique (`value`, `pattern`, `prefix`,
+- **Barre de filtres et de tri dans le navigateur** : filtrez les cartes par rang (« Tout »,
+  « Principale », « Secondaire »), sorte de relation, caractéristique (`value`, `pattern`, `prefix`,
   `length`) ou nom de colonne, et triez par ordre du JSON, V de Cramér, gain, pureté ou nombre
   d’exceptions. Les filtres et le tri portent sur des attributs déjà écrits dans la page, sans
   recalculer de statistiques.

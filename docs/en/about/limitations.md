@@ -54,11 +54,11 @@ a tenth of the time of a scan.
   (`arrays.mode` is `preserve`), and collection paths use a limited syntax: keys
   from the root, ending with `[]`.
 - **Inspect is for JSON, JSONL and Excel.** `tabalyst inspect` refuses CSV files.
-- **JSON reports show scalar fields.** A JSON report lists the fields holding
-  strings, numbers, booleans or nulls; the structure of objects and arrays
-  (nesting, array lengths) appears only in `tabalyst scan` results. A record
-  with a missing value is counted in `missing_values` only for nulls and empty
-  values, not for absent fields.
+- **JSON reports analyze scalar fields.** The columns of a JSON report are the
+  fields holding strings, numbers, booleans or nulls. Objects and arrays appear
+  only in its [JSON structure](../report/json.md#structure) section. A field
+  absent from an object counts as missing, like a null or an empty value; when
+  the object itself is absent, its fields are not counted as missing.
 - **JSON integers.** Integers of more than 4,300 digits, the Python limit, make
   a JSON file invalid.
 - **Invalid JSON stops everything.** A syntax error anywhere in a `.json` file,

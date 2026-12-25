@@ -55,11 +55,11 @@ lève.
   d’enregistrements (`arrays.mode` vaut `preserve`), et les chemins de collection utilisent une
   syntaxe limitée : des clés depuis la racine, avec `[]` à la fin.
 - **Inspect est pour JSON, JSONL et Excel.** `tabalyst inspect` refuse les fichiers CSV.
-- **Les rapports JSON montrent les champs simples.** Un rapport JSON liste les champs qui
-  contiennent des chaînes, des nombres, des booléens ou des nuls ; la structure des objets et
-  des tableaux (imbrication, longueur des tableaux) n’apparaît que dans les résultats de
-  `tabalyst scan`. Un enregistrement avec une valeur manquante n’est compté dans
-  `missing_values` que pour les nuls et les valeurs vides, pas pour les champs absents.
+- **Les rapports JSON analysent les champs simples.** Les colonnes d’un rapport JSON sont les
+  champs qui contiennent des chaînes, des nombres, des booléens ou des nuls. Les objets et les
+  tableaux n’apparaissent que dans sa section [Structure du JSON](../report/json.md#structure).
+  Un champ absent d’un objet compte comme manquant, comme un nul ou une valeur vide ; quand
+  l’objet lui-même est absent, ses champs ne sont pas comptés comme manquants.
 - **Entiers JSON.** Les entiers de plus de 4 300 chiffres, la limite de Python, rendent un
   fichier JSON invalide.
 - **Un JSON invalide arrête tout.** Une erreur de syntaxe n’importe où dans un fichier `.json`,
