@@ -152,7 +152,7 @@ Other files: out/insurance-combined-fr/ (4 files)
 Done in 3.1s
 ```
 
-When writing both locales, file stems receive `-en` and `-fr` suffixes so both sets coexist cleanly in the target directory. The primary branch is symmetrically named `insurance-main-en.csv` and `insurance-main-fr.csv`, in the folder `insurance-combined-en/`.
+When writing both locales, file stems receive `-en` and `-fr` suffixes so both sets coexist cleanly in the target directory. The primary branch is named `insurance-main-en.csv` in the folder `insurance-combined-en/`, and `insurance-main-fr.csv` in the folder `insurance-combined-fr/`.
 
 In relational mode (`--relational --locales en,fr`), both English tables (`customers.csv`, `contracts.csv`, `claims.csv`, `payments.csv`) and French tables (`clients.csv`, `contrats.csv`, `reclamations.csv`, `paiements.csv`) are written side-by-side, and the ground truth of each language goes to its own folder, `insurance-relational-en/` and `insurance-relational-fr/`.
 
@@ -311,8 +311,8 @@ Done in 2.8s, 1,064 cells changed
 The change log has a `class` column with the name of the kind of each
 change, so you can count what was injected and compare it with what a
 profile of the file finds. The profile needs enough rows for its fixed
-counts: it stops with an error on a file that is too small, about 1,000 rows
-or more.
+counts: generate about 1,000 rows or more, since it stops with an error on a
+file that is too small.
 
 ### Break the rules on purpose
 

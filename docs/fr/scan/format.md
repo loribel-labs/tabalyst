@@ -1056,7 +1056,7 @@ enregistrements, diagnostics, formes).
 ```json
 {
   "observations": {
-    "version": 1,
+    "version": 2,
     "truncated": false,
     "summary": {
       "informational": 19,

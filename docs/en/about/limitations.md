@@ -148,7 +148,9 @@ a tenth of the time of a scan.
 - **Changing commands.** Commands and options may change incompatibly while
   Tabalyst is in beta. Update often with `pip install --upgrade tabalyst`: this
   documentation describes the latest release.
-- **English report.** The HTML report is only available in English.
+- **Languages of the pages.** The HTML report and the Insights pages exist in
+  English and in French (`--language fr`). The Scan and Sample pages exist in
+  English only.
 - **Raw data in outputs.** The report, the JSON profile and scan documents
   contain values from the source file, including a sample of rows in reports. Sensitive columns, such as email addresses and phone numbers,
   are not handled yet: every value is listed by default, and

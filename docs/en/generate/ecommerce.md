@@ -81,7 +81,7 @@ growth and the `rule_breaks` defects hold on any period. See
 ## Add defects on purpose
 
 The `dirty_realistic` anomaly profile keeps the clean file and writes an altered
-copy, a cell change log and a JSON summary (`-d` is required):
+copy, a cell change log and a JSON summary:
 
 ```console
 tabalyst generate --example ecommerce --rows 5000 -d ecom-dirty/ --anomaly-profile dirty_realistic

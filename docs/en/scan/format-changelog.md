@@ -21,7 +21,7 @@ own version and changelog. Beta revisions may be incompatible; automatic
 migration is not provided. `tabalyst report --scan` reads the current Scan
 version only: scan the source again to use an older document.
 
-## Version 0.2.0, revision 1 — 2026-10-06
+## Version 0.2.0, revision 1 (2026-10-06)
 
 This is the starting point for the current [Scan format](format.md). It
 describes CSV, JSON, JSONL and Excel sources, their effective configuration,

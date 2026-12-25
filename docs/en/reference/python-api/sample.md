@@ -35,6 +35,10 @@ tabalyst.sample_csv(
     encoding="auto",
     force=False,
     max_strata=100_000,
+    per_value=None,
+    first_rows=None,
+    random_rows=None,
+    last_rows=None,
 )
 ```
 
@@ -48,15 +52,17 @@ that had more rows than the quota and were drawn from). These are `None` for
 the other methods.
 
 - `source`: the CSV file.
-- `method`: `"first"`, `"last"`, `"random"`, `"stratified"` or
+- `method`: `"first"`, `"last"`, `"random"`, `"mixed"`, `"stratified"` or
   `"stratified-balanced"`, or a `tabalyst.SampleMethod`.
 - `rows`, `percent`: the size of the sample, as a number of data rows or a
   percentage rounded up to a whole row. Give exactly one, except with
-  `"stratified-balanced"`, which refuses both. A `"stratified"` size under the
+  `"mixed"` and `"stratified-balanced"`, which refuse both. A `"stratified"` size under the
   number of strata raises `tabalyst.InputError`.
 - `per_value`: with `"stratified-balanced"`, required: the most rows kept from
   each stratum, a whole number of at least 1. `sample_rows` is then the number of
   rows really written. `tabalyst.InputError` with any other method.
+- `first_rows`, `random_rows`, `last_rows`: with `"mixed"`, the rows kept from
+  the start, drawn among the others and kept from the end; no row is kept twice.
 - `field`: the field that defines the strata, or a list of fields whose
   combinations define them; required by `"stratified"` and `"stratified-balanced"`.
 - `max_strata`: the most strata a stratified sample may hold, 100,000 by

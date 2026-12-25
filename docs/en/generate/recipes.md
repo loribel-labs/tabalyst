@@ -5,8 +5,8 @@ description: Copy-and-paste tabalyst generate commands for common tasks (first f
 
 Each recipe is one command you can copy and run as it is, followed by what
 every part of it does. Run it in any folder: the files are written there.
-Install Tabalyst 0.8.4 or later to use every recipe on this page. The recipes
-that need nothing newer than 0.7.3 say so. For the complete list of options,
+Install Tabalyst 0.8.4 or later to use every recipe on this page; most of them
+already work with 0.7.3. For the complete list of options,
 see [CLI: tabalyst generate](../reference/cli/generate.md).
 
 Two options choose where the files go, and the recipes use both:

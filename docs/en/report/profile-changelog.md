@@ -21,7 +21,7 @@ documentation, performance improvements and corrections that preserve the
 JSON contract do not change it. Beta revisions may be incompatible; automatic
 migration is not provided.
 
-## Version 0.2.0, revision 1 — 2026-10-06
+## Version 0.2.0, revision 1 (2026-10-06)
 
 This is the starting point for the current [JSON profile](json-profile.md).
 It describes the existing Report profile, including CSV, JSON, JSONL and Excel
@@ -287,7 +287,7 @@ holding deterministic salience scores, global ranking, and featured card selecti
 Exposure rules (`mask`/`hide`) match `dataset_insights`: withheld columns set
 `withheld_exposure = true` (counted in `summary.withheld_count`), raw values and digests are
 never emitted, `forms` (`sensitive_forms`) is omitted and counted in `withheld_count` when
-`exposure == "hide"` (decision O61) or validated when `exposure == "mask"`, and `missing` items
+`exposure == "hide"` or validated when `exposure == "mask"`, and `missing` items
 omit withheld `missing_patterns` / `missing_matrix` members. The HTML `13 / Insights` section
 reads `report.datasets[].insights_summary` directly without recomputing salience or ranking,
 and omits the section when rendering profiles from revision `8` or earlier.

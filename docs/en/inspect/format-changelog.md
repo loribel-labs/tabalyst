@@ -22,7 +22,7 @@ changelogs. Beta revisions may be incompatible; automatic migration is not
 provided. Tabalyst refuses a file of another version, and
 `tabalyst inspect --force` writes a new one.
 
-## Version 0.2.0, revision 1 — 2026-10-06
+## Version 0.2.0, revision 1 (2026-10-06)
 
 This is the starting point for the current [Inspect format](format.md). It
 describes the `json` and `excel` kinds, their source identity, detection,

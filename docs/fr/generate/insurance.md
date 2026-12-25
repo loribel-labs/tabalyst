@@ -171,7 +171,7 @@ Done in 3.1s
 Quand les deux langues sont écrites, les noms de fichiers reçoivent les suffixes `-en` et `-fr`,
 pour que les deux ensembles cohabitent dans le dossier de destination. La succursale principale
 s’appelle `insurance-main-en.csv` dans le dossier `insurance-combined-en/`, et
-`insurance-main-fr.csv` dans le dossier de l’ensemble français.
+`insurance-main-fr.csv` dans le dossier `insurance-combined-fr/`.
 
 En mode relationnel (`--relational --locales en,fr`), les tables anglaises (`customers.csv`,
 `contracts.csv`, `claims.csv`, `payments.csv`) et françaises (`clients.csv`, `contrats.csv`,

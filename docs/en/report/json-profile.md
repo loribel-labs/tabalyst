@@ -22,7 +22,7 @@ documents reads the profile too: see [Reading the base](#reading-the-base).
 
 The format is **experimental**: it can change incompatibly between releases.
 Always check `format_version` and `format_revision` first. This page describes
-format `0.2.0`, revision `11`.
+format `0.2.0`, revision `12`.
 
 ## Example
 
@@ -694,8 +694,8 @@ sentence: the page prints it as it is.
 | `preview.row_count` | Rows the Data preview shows first |
 | `preview.records` | Record numbers of those rows |
 
-Shares are rounded to four decimals. A family or a type with no column is left
-out.
+Shares are rounded to six decimals, and `relative` to four. A family or a type
+with no column is left out.
 
 The codes of `highlights`, in their order: `record_identifier` (a column that
 identifies each record), `temporal_coverage` (the span of the main date column:
@@ -806,7 +806,6 @@ arbitrary-size integers.
 - Revisions can be incompatible, and no migration is provided. See the
   [JSON profile changelog](profile-changelog.md).
 
-The profile contains values from the source file, in `examples` and
-`value_profile` of the report, and in the samples and the row sample of the base;
-only sensitive columns are masked. Share it as
-you would share the data.
+The profile contains values from the source file, in `examples` of the report,
+and in the samples and the row sample of the base; only sensitive columns can be
+masked (`scan.exposure.sensitive_values`). Share it as you would share the data.

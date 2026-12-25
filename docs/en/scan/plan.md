@@ -307,7 +307,7 @@ value of your data. A rare target weighs more than a frequent one, up to a
 ceiling; a target whose frequency is unknown gets a neutral weight, and its
 `frequency` says `unknown`. A target is `mandatory` when the plan can promise
 it: the values of a column whose table of values is complete, and the confirmed
-issues. The others are `optional`. A target the sample cannot recognize yet, such
+issues. The others are `optional`. A target the sample cannot recognize yet
 says `not_evaluable` and why (no rule of the scan is in that case now). A duplicate row is one
 target for the whole file, covered by any row that repeats an earlier row: a
 sample keeps at least one such row, not one per group of copies.

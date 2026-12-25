@@ -693,7 +693,7 @@ colonnes, jamais une phrase : la page l’affiche tel quel.
 | `preview.row_count` | Lignes que l’Aperçu des données montre d’abord |
 | `preview.records` | Numéros d’enregistrement de ces lignes |
 
-Les parts sont arrondies à quatre décimales. Une famille ou un type sans colonne est laissé de côté.
+Les parts sont arrondies à six décimales, et `relative` à quatre. Une famille ou un type sans colonne est laissé de côté.
 
 Les codes de `highlights`, dans leur ordre : `record_identifier` (une colonne qui identifie
 chaque enregistrement), `temporal_coverage` (l’étendue de la colonne de dates principale :
@@ -803,7 +803,6 @@ de taille.
 - Les révisions peuvent être incompatibles, et aucune migration n’est fournie. Voir le
   [Journal des modifications du profil JSON](profile-changelog.md).
 
-Le profil contient des valeurs du fichier source, dans les `examples` et le `value_profile` du
-rapport, et dans les échantillons et l’échantillon de lignes de la base ; seules les colonnes
+Le profil contient des valeurs du fichier source, dans les `examples` du rapport, et dans les échantillons et l’échantillon de lignes de la base ; seules les colonnes
 sensibles peuvent y être masquées (`scan.exposure.sensitive_values`). Partagez-le comme vous
 partageriez les données.

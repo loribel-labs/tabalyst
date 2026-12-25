@@ -1164,7 +1164,7 @@ value in. The plan names it `missing_patterns:<dataset>:$`, one for the dataset.
 ```
 
 - `texts` is the content strings of the field and is checked against the scan. The texts are
-  the original ones (design 21): a word is what `str.split` cuts, a line what `str.splitlines`
+  the original ones: a word is what `str.split` cuts, a line what `str.splitlines`
   cuts, a digit a decimal digit of Unicode (category `Nd`). A bucket counts the texts whose
   number is from `low` to `high` (0; 1; 2 to 3; 4 to 7; and so on), from the first that holds
   a text to the last. `digit_buckets` has 11 counts: the texts without a digit, then those
@@ -1358,7 +1358,7 @@ The results `array_profile` of the analyzer `array_profile` (the lengths of the 
 field `$`), `text_profile` of `text_profile` (the words, lines and digits of long texts), `fingerprint_distinct`
 of `fingerprint_distinct` (the distinct values by 128-bit fingerprint, with the `fingerprint_based` accuracy)
 and `sensitive_forms` of `sensitive_forms` (the masks and classes of a masked field, with a floor). The
-analyzer `exact_distinct` also runs on a masked or hidden field (decision O61), with the plan parameter
+analyzer `exact_distinct` also runs on a masked or hidden field, with the plan parameter
 `exposure`. The settings have the members `deep.arrays`, `deep.structure`, `deep.texts` and `deep.sensitive`.
 
 The result `category_stats` of the analyzer `category_stats`: the count, extremes, sum, mean, spread,

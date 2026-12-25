@@ -214,11 +214,12 @@ an existing output without `--force`.
 ## Sensitive values
 
 Fields holding email addresses, phone numbers or IP addresses are sensitive.
-By default, their values are masked in the result: letters become `A` or `a`
-and digits `9`, so `jane@example.com` is listed as `aaaa@aaaaaaa.aaa`. Counts
-and formats stay exact. Set `exposure.sensitive_values` to `hide` to remove
-these values, or to `show` to keep them. Values of other fields are always
-shown: share a scan as you would share the data.
+By default (`show`), their values are listed like those of the other fields.
+Set `exposure.sensitive_values` to `mask` to mask them in the result: letters
+become `A` or `a` and digits `9`, so `jane@example.com` is listed as
+`aaaa@aaaaaaa.aaa`. Counts and formats stay exact. Set it to `hide` to remove
+these values. Values of other fields are always shown: share a scan as you
+would share the data.
 
 ## Large files
 

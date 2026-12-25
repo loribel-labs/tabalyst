@@ -35,6 +35,10 @@ tabalyst.sample_csv(
     encoding="auto",
     force=False,
     max_strata=100_000,
+    per_value=None,
+    first_rows=None,
+    random_rows=None,
+    last_rows=None,
 )
 ```
 
@@ -47,15 +51,17 @@ ligne). Un échantillon `"stratified-balanced"` donne aussi `per_value` (le quot
 fait). Ces membres valent `None` pour les autres méthodes.
 
 - `source` : le fichier CSV.
-- `method` : `"first"`, `"last"`, `"random"`, `"stratified"` ou `"stratified-balanced"`, ou un
+- `method` : `"first"`, `"last"`, `"random"`, `"mixed"`, `"stratified"` ou `"stratified-balanced"`, ou un
   `tabalyst.SampleMethod`.
 - `rows`, `percent` : la taille de l’échantillon, en nombre de lignes de données ou en
   pourcentage arrondi à la ligne entière supérieure. Donnez exactement l’un des deux, sauf avec
-  `"stratified-balanced"`, qui refuse les deux. Une taille `"stratified"` inférieure au nombre
+  `"mixed"` et `"stratified-balanced"`, qui refusent les deux. Une taille `"stratified"` inférieure au nombre
   de strates lève `tabalyst.InputError`.
 - `per_value` : avec `"stratified-balanced"`, obligatoire : le plus grand nombre de lignes
   gardées de chaque strate, un nombre entier d’au moins 1. `sample_rows` est alors le nombre de
   lignes réellement écrites. `tabalyst.InputError` avec toute autre méthode.
+- `first_rows`, `random_rows`, `last_rows` : avec `"mixed"`, les lignes gardées au début, tirées
+  au hasard parmi les autres et gardées à la fin ; aucune ligne n’est gardée deux fois.
 - `field` : le champ qui définit les strates, ou une liste de champs dont les combinaisons les
   définissent ; obligatoire pour `"stratified"` et `"stratified-balanced"`.
 - `max_strata` : le plus grand nombre de strates que peut contenir un échantillon stratifié,

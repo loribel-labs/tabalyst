@@ -180,8 +180,7 @@ configurations, each row with its own `product_id`, stock and reviews, while
 ## Add defects on purpose
 
 Computer has five anomaly profiles. They keep the clean file and write an
-altered copy, a change log and a summary (with `-d`), or only the altered file
-and its log (with `-o`).
+altered copy, a change log and a summary, with `-d` as with `-o`.
 
 | Profile | What it does |
 | --- | --- |
