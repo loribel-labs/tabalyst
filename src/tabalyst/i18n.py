@@ -146,6 +146,12 @@ def N_(message: str) -> str:
     return message
 
 
+def NC_(context: str, message: str) -> str:
+    """Mark ``message`` read in ``context`` (``pgettext``) for the catalogue, and keep it as it
+    is: for a table of words that is read later, where it is printed."""
+    return message
+
+
 def word(words: Mapping[str, str], code: str, default: str | None = None) -> str:
     """The text of ``code`` in a table of ``N_`` texts, in the active language. A code that
     the table does not know is shown spelled out (``default``, else the code itself),

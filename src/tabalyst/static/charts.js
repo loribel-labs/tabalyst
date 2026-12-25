@@ -18,8 +18,16 @@
 
   const root = document.documentElement;
   const css = (name) => getComputedStyle(root).getPropertyValue(name).trim();
-  const count = (n) => n.toLocaleString('en-US');
-  const share = (part, whole) => (whole ? (100 * part / whole).toFixed(1) + '%' : '0%');
+  // The texts come from the page, in its language, with the %(name)s variables to fill; the
+  // figures are written as the language of the page writes them (docs/dev/report/i18n.md 5).
+  const T = window.TABALYST_CHART_TEXT;
+  const locale = root.lang === 'fr' ? 'fr-FR' : 'en-US';
+  const fmt = (text, values) => text.replace(/%\((\w+)\)s/g, (_, name) => values[name]);
+  const count = (n) => n.toLocaleString(locale);
+  const share = (part, whole) => {
+    const percent = whole ? (100 * part / whole).toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : '0';
+    return percent + (root.lang === 'fr' ? '\u00a0%' : '%');
+  };
 
   const palette = () => ({
     bar: css('--orange') || '#f98510',
@@ -46,7 +54,7 @@
   };
 
   const tooltip = (data, p) =>
-    p.cols.map((c) => data.columns[c]).join(', ') + '<br>' + count(p.count) + ' records, ' + share(p.count, data.records);
+    p.cols.map((c) => data.columns[c]).join(', ') + '<br>' + fmt(T.records, { count: count(p.count), share: share(p.count, data.records) });
 
   const wide = (data, drawn, width, c) => {
     // The columns of the drawn patterns only, the ones that lack the most first.
@@ -116,7 +124,7 @@
             type: 'bar', xAxisIndex: 2, yAxisIndex: 2, barCategoryGap: '35%',
             itemStyle: { color: c.sets },
             data: used.map((col) => data.missing[col]),
-            tooltip: { formatter: (e) => names[e.dataIndex] + '<br>' + count(e.value) + ' records without a value, ' + share(e.value, data.records) },
+            tooltip: { formatter: (e) => names[e.dataIndex] + '<br>' + fmt(T.withoutValue, { count: count(e.value), share: share(e.value, data.records) }) },
           },
         ],
       },
@@ -162,7 +170,7 @@
       const width = el.clientWidth;
       const list = visible(data, state);
       const drawn = list.slice(0, data.drawn);
-      if (live) live.textContent = drawn.length + ' of ' + list.length + ' combinations drawn';
+      if (live) live.textContent = fmt(drawn.length === 1 ? T.drawnOne : T.drawn, { shown: count(drawn.length), total: count(list.length) });
       const c = palette();
       const built = width < NARROW ? narrow(data, drawn, c) : wide(data, drawn, width, c);
       el.style.height = built.height + 'px';

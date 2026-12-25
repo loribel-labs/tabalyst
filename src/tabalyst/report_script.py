@@ -97,3 +97,31 @@ def script() -> str:
     texts = json.dumps(script_texts(), ensure_ascii=False).replace("<", "\\u003c")
     code = files("tabalyst").joinpath("static/report.js").read_text(encoding="utf-8")
     return f"window.TABALYST_TEXT={texts};\n{code}"
+
+
+def chart_texts(name: str) -> dict[str, object]:
+    """The texts of ``static/<name>.js`` (a chart script) in the active language, by the name the
+    script reads from ``T``."""
+    if name == "charts":
+        return {
+            "records": gettext("%(count)s records, %(share)s"),
+            "withoutValue": gettext("%(count)s records without a value, %(share)s"),
+            "drawn": ngettext("%(shown)s of %(total)s combinations drawn", "%(shown)s of %(total)s combinations drawn", 2),
+            "drawnOne": ngettext("%(shown)s of %(total)s combinations drawn", "%(shown)s of %(total)s combinations drawn", 1),
+        }
+    return {
+        "expandMatrices": gettext("Expand visible matrices"),
+        "collapseMatrices": gettext("Collapse visible matrices"),
+        "live": gettext("%(visible)s of %(total)s relationships"),
+        "edge": gettext("%(kind)s (%(feature)s, %(tier)s)"),
+        "cramersV": gettext("Cramér's V: %(value)s"),
+        "pearson": gettext("Pearson r = %(value)s (%(tier)s)"),
+        "tiers": {"primary": gettext("primary"), "secondary": gettext("secondary")},
+    }
+
+
+def chart_script(name: str) -> str:
+    """The content of the ``<script>`` element of a chart page: its texts, then ``static/<name>.js``."""
+    texts = json.dumps(chart_texts(name), ensure_ascii=False).replace("<", "\\u003c")
+    code = files("tabalyst").joinpath(f"static/{name}.js").read_text(encoding="utf-8")
+    return f"window.TABALYST_CHART_TEXT={texts};\n{code}"

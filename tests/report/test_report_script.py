@@ -9,7 +9,7 @@ import re
 from importlib.resources import files
 
 from tabalyst.i18n import PSEUDO, PSEUDO_MARKS, use_language
-from tabalyst.report_script import script, script_texts
+from tabalyst.report_script import chart_script, chart_texts, script, script_texts
 
 SCRIPT = files("tabalyst").joinpath("static/report.js").read_text(encoding="utf-8")
 
@@ -67,3 +67,30 @@ def test_a_translation_can_never_close_the_script_element(monkeypatch):
     )
 
     assert "</script>" not in script().split("\n", 1)[0]
+
+
+def test_every_text_a_chart_script_reads_is_given_by_the_page():
+    for name in ("charts", "charts_relationships"):
+        code = files("tabalyst").joinpath(f"static/{name}.js").read_text(encoding="utf-8")
+        texts = chart_texts(name)
+
+        assert set(re.findall(r"\bT\.(\w+)", code)) <= set(texts)
+        # A chart script writes no sentence of its own.
+        kept = [
+            text
+            for text in _leaves(texts)
+            if " " in text and any(f"{quote}{text}{quote}" in code for quote in "'\"`")
+        ]
+        assert kept == []
+
+
+def test_the_chart_texts_are_set_before_the_script_in_the_active_language():
+    with use_language(PSEUDO):
+        pseudo = chart_script("charts")
+
+    opening, closing = PSEUDO_MARKS
+    table = json.loads(
+        pseudo.split("\n", 1)[0].removeprefix("window.TABALYST_CHART_TEXT=").rstrip(";")
+    )
+    assert chart_script("charts").startswith("window.TABALYST_CHART_TEXT={")
+    assert all(text.startswith(opening) and text.endswith(closing) for text in _leaves(table))

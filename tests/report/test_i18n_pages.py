@@ -32,7 +32,7 @@ from tabalyst.reporting import load_profile
 ROWS = 1_500
 # Texts of each page that cannot be translated yet: lower a bound when a lot makes texts
 # translatable, never raise it. A new sentence goes through ``_()`` or ``gettext``.
-UNTRANSLATABLE = {"report.html": 0, "column pages": 316, "chart pages": 301}
+UNTRANSLATABLE = {"report.html": 0, "column pages": 0, "chart pages": 0}
 # The figure of a rule, written in the sentence itself: its translation carries the comma.
 FIXED = re.compile(r"beyond 1\.5 interquartile ranges|1\.5× IQR")
 
@@ -166,6 +166,34 @@ def test_every_page_that_runs_the_script_gives_it_its_texts_first(reports):
     for name, page in scripted.items():
         texts = page.find("window.TABALYST_TEXT={")
         assert 0 <= texts < page.find("const T = window.TABALYST_TEXT"), name
+
+
+def _by_file_name(folder: Path) -> dict[str, str]:
+    return {Path(name).name: page for name, page in _pages(folder).items()}
+
+
+def test_every_chart_page_gives_its_script_its_texts_first(reports):
+    for language in ("en", "fr"):
+        pages = _by_file_name(reports[language])
+        for name in ("charts-missing.html", "charts-relationships.html"):
+            page = pages[name]
+            texts = page.find("window.TABALYST_CHART_TEXT={")
+            assert 0 <= texts < page.find("const T = window.TABALYST_CHART_TEXT"), name
+
+
+def test_the_chart_pages_write_their_figures_as_the_language_does(reports):
+    english = _by_file_name(reports["en"])["charts-missing.html"]
+    french = _by_file_name(reports["fr"])["charts-missing.html"]
+    assert "const locale = root.lang === 'fr' ? 'fr-FR' : 'en-US'" in english
+    assert "Combinaisons de valeurs manquantes" in french
+    assert "Combinations of missing values" not in french
+
+
+def test_a_french_column_page_keeps_no_english_sentence(reports):
+    page = _by_file_name(reports["fr"])["col-01-order-id.html"]
+    for sentence in ("What this column holds", "Skip to column report", "Scan evidence", "Print / PDF"):
+        assert sentence not in page
+    assert "Ce que contient cette colonne" in page
 
 
 def test_a_sorted_column_of_numbers_never_reads_a_figure_of_the_language(reports):

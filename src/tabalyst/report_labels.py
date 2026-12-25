@@ -355,6 +355,33 @@ DEEP_REASONS = {
 
 
 # The general categories of Unicode, as the character map names them.
+# The scripts of the letters, by the first word of the Unicode name of a character; the others print
+# in title case as they are.
+SCRIPT_NAMES = {
+    "LATIN": N_("Latin"),
+    "GREEK": N_("Greek"),
+    "CYRILLIC": N_("Cyrillic"),
+    "ARABIC": N_("Arabic"),
+    "HEBREW": N_("Hebrew"),
+    "ARMENIAN": N_("Armenian"),
+    "GEORGIAN": N_("Georgian"),
+    "DEVANAGARI": N_("Devanagari"),
+    "BENGALI": N_("Bengali"),
+    "TAMIL": N_("Tamil"),
+    "THAI": N_("Thai"),
+    "HANGUL": N_("Hangul"),
+    "HIRAGANA": N_("Hiragana"),
+    "KATAKANA": N_("Katakana"),
+    "CJK": N_("Cjk"),
+    "ETHIOPIC": N_("Ethiopic"),
+    "KHMER": N_("Khmer"),
+    "LAO": N_("Lao"),
+    "TIBETAN": N_("Tibetan"),
+    "MONGOLIAN": N_("Mongolian"),
+    "COPTIC": N_("Coptic"),
+    "RUNIC": N_("Runic"),
+}
+
 CHARACTER_CATEGORIES = {
     "Lu": N_("Uppercase letters"),
     "Ll": N_("Lowercase letters"),

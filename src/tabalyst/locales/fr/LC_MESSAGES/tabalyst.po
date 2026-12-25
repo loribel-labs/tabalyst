@@ -48,6 +48,636 @@ msgstr "Valeurs manquantes"
 msgid "Relationships"
 msgstr "Relations"
 
+#: report_codes.py
+msgctxt "code"
+msgid "Boolean"
+msgstr "Oui/non"
+
+#: report_codes.py
+msgctxt "code"
+msgid "Currency"
+msgstr "Montant"
+
+#: report_codes.py
+msgctxt "code"
+msgid "Date"
+msgstr "Date"
+
+#: report_codes.py
+msgctxt "code"
+msgid "Email"
+msgstr "Courriel"
+
+#: report_codes.py
+msgctxt "code"
+msgid "Enumeration"
+msgstr "Liste de valeurs"
+
+#: report_codes.py
+msgctxt "code"
+msgid "Ip Address"
+msgstr "Adresse IP"
+
+#: report_codes.py
+msgctxt "code"
+msgid "Number"
+msgstr "Nombre"
+
+#: report_codes.py
+msgctxt "code"
+msgid "Percentage"
+msgstr "Pourcentage"
+
+#: report_codes.py
+msgctxt "code"
+msgid "Phone"
+msgstr "Téléphone"
+
+#: report_codes.py
+msgctxt "code"
+msgid "Postal Code"
+msgstr "Code postal"
+
+#: report_codes.py
+msgctxt "code"
+msgid "Quantity"
+msgstr "Quantité"
+
+#: report_codes.py
+msgctxt "code"
+msgid "Url"
+msgstr "URL"
+
+#: report_codes.py
+msgctxt "code"
+msgid "Uuid"
+msgstr "UUID"
+
+#: report_codes.py
+msgctxt "code"
+msgid "complete"
+msgstr "complet"
+
+#: report_codes.py
+msgctxt "code"
+msgid "detected"
+msgstr "détecté"
+
+#: report_codes.py
+msgctxt "code"
+msgid "limited"
+msgstr "limité"
+
+#: report_codes.py
+msgctxt "code"
+msgid "not_applicable"
+msgstr "sans objet"
+
+#: report_codes.py
+msgctxt "code"
+msgid "partial"
+msgstr "partiel"
+
+#: report_codes.py
+msgctxt "code"
+msgid "empty"
+msgstr "vide"
+
+#: report_codes.py
+msgctxt "code"
+msgid "candidate"
+msgstr "candidat"
+
+#: report_codes.py
+msgctxt "code"
+msgid "failed"
+msgstr "échec"
+
+#: report_codes.py
+msgctxt "code"
+msgid "disabled"
+msgstr "désactivé"
+
+#: report_codes.py
+msgctxt "code"
+msgid "not_matched"
+msgstr "non reconnu"
+
+#: report_codes.py
+msgctxt "code"
+msgid "matched"
+msgstr "reconnu"
+
+#: report_codes.py
+msgctxt "code"
+msgid "ambiguous"
+msgstr "ambigu"
+
+#: report_codes.py
+msgctxt "code"
+msgid "invalid"
+msgstr "invalide"
+
+#: report_codes.py
+msgctxt "code"
+msgid "established"
+msgstr "établi"
+
+#: report_codes.py
+msgctxt "code"
+msgid "selected"
+msgstr "retenu"
+
+#: report_codes.py
+msgctxt "code"
+msgid "rejected"
+msgstr "écarté"
+
+#: report_codes.py
+msgctxt "code"
+msgid "applicable"
+msgstr "applicable"
+
+#: report_codes.py
+msgctxt "code"
+msgid "exact"
+msgstr "exact"
+
+#: report_codes.py
+msgctxt "code"
+msgid "fallback"
+msgstr "par défaut"
+
+#: report_codes.py
+msgctxt "code"
+msgid "inferred"
+msgstr "déduit"
+
+#: report_codes.py
+msgctxt "code"
+msgid "sample"
+msgstr "échantillon"
+
+#: report_codes.py
+msgctxt "code"
+msgid "principal"
+msgstr "principal"
+
+#: report_codes.py
+msgctxt "code"
+msgid "secondary"
+msgstr "secondaire"
+
+#: report_codes.py
+msgctxt "code"
+msgid "first column"
+msgstr "première colonne"
+
+#: report_codes.py
+msgctxt "code"
+msgid "fixed length"
+msgstr "longueur fixe"
+
+#: report_codes.py
+msgctxt "code"
+msgid "multiple patterns"
+msgstr "plusieurs formes"
+
+#: report_codes.py
+msgctxt "code"
+msgid "observed unique"
+msgstr "unique observé"
+
+#: report_codes.py
+msgctxt "code"
+msgid "single pattern"
+msgstr "une seule forme"
+
+#: report_codes.py
+msgctxt "code"
+msgid "raw"
+msgstr "brut"
+
+#: report_codes.py
+msgctxt "code"
+msgid "nfc"
+msgstr "NFC"
+
+#: report_codes.py
+msgctxt "code"
+msgid "trim"
+msgstr "sans espaces aux bords"
+
+#: report_codes.py
+msgctxt "code"
+msgid "collapse whitespace"
+msgstr "espaces fusionnés"
+
+#: report_codes.py
+msgctxt "code"
+msgid "casefold"
+msgstr "minuscules"
+
+#: report_codes.py
+msgctxt "code"
+msgid "strip accents"
+msgstr "sans accents"
+
+#: report_codes.py
+msgctxt "code"
+msgid "string"
+msgstr "texte"
+
+#: report_codes.py
+msgctxt "code"
+msgid "integer"
+msgstr "entier"
+
+#: report_codes.py
+msgctxt "code"
+msgid "number"
+msgstr "nombre"
+
+#: report_codes.py
+msgctxt "code"
+msgid "boolean"
+msgstr "oui/non"
+
+#: report_codes.py
+msgctxt "code"
+msgid "null"
+msgstr "nul"
+
+#: report_codes.py
+msgctxt "code"
+msgid "object"
+msgstr "objet"
+
+#: report_codes.py
+msgctxt "code"
+msgid "array"
+msgstr "tableau"
+
+#: report_codes.py
+msgctxt "code"
+msgid "date"
+msgstr "date"
+
+#: report_codes.py
+msgctxt "code"
+msgid "datetime"
+msgstr "date et heure"
+
+#: report_codes.py
+msgctxt "code"
+msgid "datetime naive"
+msgstr "date et heure sans fuseau"
+
+#: report_codes.py
+msgctxt "code"
+msgid "datetime aware"
+msgstr "date et heure avec fuseau"
+
+#: report_codes.py
+msgctxt "code"
+msgid "time"
+msgstr "heure"
+
+#: report_codes.py
+msgctxt "code"
+msgid "text"
+msgstr "texte"
+
+#: report_codes.py
+msgctxt "code"
+msgid "text short"
+msgstr "texte court"
+
+#: report_codes.py
+msgctxt "code"
+msgid "text very short"
+msgstr "texte très court"
+
+#: report_codes.py
+msgctxt "code"
+msgid "categorical"
+msgstr "catégorie"
+
+#: report_codes.py
+msgctxt "code"
+msgid "numeric"
+msgstr "nombre"
+
+#: report_codes.py
+msgctxt "code"
+msgid "temporal"
+msgstr "date et heure"
+
+#: report_codes.py
+msgctxt "code"
+msgid "identifier"
+msgstr "identifiant"
+
+#: report_codes.py
+msgctxt "code"
+msgid "id"
+msgstr "identifiant"
+
+#: report_codes.py
+msgctxt "code"
+msgid "currency"
+msgstr "montant"
+
+#: report_codes.py
+msgctxt "code"
+msgid "enumeration"
+msgstr "liste de valeurs"
+
+#: report_codes.py
+msgctxt "code"
+msgid "ip address"
+msgstr "adresse IP"
+
+#: report_codes.py
+msgctxt "code"
+msgid "percentage"
+msgstr "pourcentage"
+
+#: report_codes.py
+msgctxt "code"
+msgid "quantity"
+msgstr "quantité"
+
+#: report_codes.py
+msgctxt "code"
+msgid "url"
+msgstr "URL"
+
+#: report_codes.py
+msgctxt "code"
+msgid "uuid"
+msgstr "UUID"
+
+#: report_codes.py
+msgctxt "code"
+msgid "unique id"
+msgstr "identifiant unique"
+
+#: report_codes.py
+msgctxt "code"
+msgid "contact"
+msgstr "contact"
+
+#: report_codes.py
+msgctxt "code"
+msgid "email"
+msgstr "courriel"
+
+#: report_codes.py
+msgctxt "code"
+msgid "phone"
+msgstr "téléphone"
+
+#: report_codes.py
+msgctxt "code"
+msgid "geographic"
+msgstr "lieu"
+
+#: report_codes.py
+msgctxt "code"
+msgid "postal code"
+msgstr "code postal"
+
+#: report_codes.py
+msgctxt "code"
+msgid "enum"
+msgstr "liste de valeurs"
+
+#: report_codes.py
+msgctxt "code"
+msgid "constant"
+msgstr "constante"
+
+#: report_codes.py
+msgctxt "code"
+msgid "mixed"
+msgstr "mélangé"
+
+#: report_codes.py
+msgctxt "code"
+msgid "other"
+msgstr "autre"
+
+#: report_codes.py
+msgctxt "code"
+msgid "absent"
+msgstr "absent"
+
+#: report_codes.py
+msgctxt "code"
+msgid "blank"
+msgstr "espaces seuls"
+
+#: report_codes.py
+msgctxt "code"
+msgid "marker"
+msgstr "marqueur"
+
+#: report_codes.py
+msgctxt "code"
+msgid "content"
+msgstr "contenu"
+
+#: report_codes.py
+msgctxt "code"
+msgid "count"
+msgstr "nombre"
+
+#: report_codes.py
+msgctxt "code"
+msgid "very short"
+msgstr "très court"
+
+#: report_codes.py
+msgctxt "code"
+msgid "short"
+msgstr "court"
+
+#: report_codes.py
+msgctxt "code"
+msgid "medium"
+msgstr "moyen"
+
+#: report_codes.py
+msgctxt "code"
+msgid "long"
+msgstr "long"
+
+#: report_codes.py
+msgctxt "code"
+msgid "very long"
+msgstr "très long"
+
+#: report_codes.py
+msgctxt "code"
+msgid "non ascii"
+msgstr "hors ASCII"
+
+#: report_codes.py
+msgctxt "code"
+msgid "with line breaks"
+msgstr "avec sauts de ligne"
+
+#: report_codes.py
+msgctxt "code"
+msgid "with control characters"
+msgstr "avec caractères de contrôle"
+
+#: report_codes.py
+msgctxt "code"
+msgid "with surrounding whitespace"
+msgstr "avec espaces aux bords"
+
+#: report_codes.py
+msgctxt "code"
+msgid "with repeated whitespace"
+msgstr "avec espaces répétés"
+
+#: report_codes.py
+msgctxt "code"
+msgid "uppercase"
+msgstr "majuscules"
+
+#: report_codes.py
+msgctxt "code"
+msgid "lowercase"
+msgstr "minuscules"
+
+#: report_codes.py
+msgctxt "code"
+msgid "mixed case"
+msgstr "casse mixte"
+
+#: report_codes.py
+msgctxt "code"
+msgid "no letters"
+msgstr "sans lettres"
+
+#: report_codes.py
+msgctxt "code"
+msgid "with ascii lowercase"
+msgstr "avec minuscules ASCII"
+
+#: report_codes.py
+msgctxt "code"
+msgid "with ascii uppercase"
+msgstr "avec majuscules ASCII"
+
+#: report_codes.py
+msgctxt "code"
+msgid "with other latin letters"
+msgstr "avec autres lettres latines"
+
+#: report_codes.py
+msgctxt "code"
+msgid "with non latin letters"
+msgstr "avec lettres non latines"
+
+#: report_codes.py
+msgctxt "code"
+msgid "with ascii digits"
+msgstr "avec chiffres ASCII"
+
+#: report_codes.py
+msgctxt "code"
+msgid "with other digits"
+msgstr "avec autres chiffres"
+
+#: report_codes.py
+msgctxt "code"
+msgid "starts uppercase"
+msgstr "commence par une majuscule"
+
+#: report_codes.py
+msgctxt "code"
+msgid "starts lowercase"
+msgstr "commence par une minuscule"
+
+#: report_codes.py
+msgctxt "code"
+msgid "with tabs"
+msgstr "avec tabulations"
+
+#: report_codes.py
+msgctxt "code"
+msgid "with non breaking spaces"
+msgstr "avec espaces insécables"
+
+#: report_codes.py
+msgctxt "code"
+msgid "ascii only"
+msgstr "ASCII seulement"
+
+#: report_codes.py
+msgctxt "code"
+msgid "letters only"
+msgstr "lettres seulement"
+
+#: report_codes.py
+msgctxt "code"
+msgid "digits only"
+msgstr "chiffres seulement"
+
+#: report_codes.py
+msgctxt "code"
+msgid "alphanumeric only"
+msgstr "alphanumérique seulement"
+
+#: report_codes.py
+msgctxt "code"
+msgid "letters and digits"
+msgstr "lettres et chiffres"
+
+#: report_codes.py
+msgctxt "code"
+msgid "with invisible characters"
+msgstr "avec caractères invisibles"
+
+#: report_codes.py
+msgctxt "code"
+msgid "with replacement character"
+msgstr "avec caractère de remplacement"
+
+#: report_codes.py
+msgctxt "code"
+msgid "characters"
+msgstr "caractères"
+
+#: report_codes.py
+msgctxt "code"
+msgid "distinct characters"
+msgstr "caractères distincts"
+
+#: report_codes.py
+msgctxt "code"
+msgid "special characters"
+msgstr "caractères spéciaux"
+
+#: report_codes.py
+msgctxt "code"
+msgid "fatal"
+msgstr "fatal"
+
+#: report_codes.py
+msgctxt "code"
+msgid "error"
+msgstr "erreur"
+
+#: report_codes.py
+msgctxt "code"
+msgid "warning"
+msgstr "avertissement"
+
 #: report_deep.py
 #, python-brace-format
 msgid "{count} dates by day, {first} to {last}"
@@ -649,20 +1279,21 @@ msgid "no score: {reason}"
 msgstr "aucun score : {reason}"
 
 #: report_deep.py report_labels.py
-msgid "pattern"
-msgid_plural "patterns"
-msgstr[0] "forme"
-msgstr[1] "formes"
-
-#: report_deep.py report_labels.py
 msgid "not computed"
 msgstr "non calculé"
 
 #: report_deep.py report_labels.py report_preview.py templates/characters.html
+#: templates/charts_relationships.html
 msgid "value"
 msgid_plural "values"
 msgstr[0] "valeur"
 msgstr[1] "valeurs"
+
+#: report_deep.py report_labels.py templates/charts_relationships.html
+msgid "pattern"
+msgid_plural "patterns"
+msgstr[0] "forme"
+msgstr[1] "formes"
 
 #: report_details.py
 #, python-brace-format
@@ -1945,10 +2576,6 @@ msgstr ""
 "QUEBEC."
 
 #: report_guide_labels.py
-msgid "Standard deviation"
-msgstr "Écart type"
-
-#: report_guide_labels.py
 msgid ""
 "How far the values usually are from the average: small when they are alike, large when they are "
 "spread out."
@@ -1961,18 +2588,20 @@ msgstr ""
 msgid "{head} and {last}"
 msgstr "{head} et {last}"
 
+#: report_guide_labels.py report_insights.py report_labels.py templates/column.html
+#: templates/column_parts.html templates/report.html
+msgid "Median"
+msgstr "Médiane"
+
+#: report_guide_labels.py report_insights.py report_labels.py templates/column.html
+#: templates/report.html
+msgid "Mean"
+msgstr "Moyenne"
+
 #: report_guide_labels.py report_insights.py report_labels.py templates/patterns.html
 #: templates/report.html
 msgid "Distinct values"
 msgstr "Valeurs distinctes"
-
-#: report_guide_labels.py report_insights.py report_labels.py templates/report.html
-msgid "Mean"
-msgstr "Moyenne"
-
-#: report_guide_labels.py report_insights.py report_labels.py templates/report.html
-msgid "Median"
-msgstr "Médiane"
 
 #: report_guide_labels.py report_insights.py templates/report.html
 msgid "Detector"
@@ -1992,15 +2621,19 @@ msgstr[1] "textes"
 msgid "Duplicate records"
 msgstr "Enregistrements en double"
 
-#: report_guide_labels.py report_labels.py
-msgid "Functional dependency"
-msgstr "Dépendance fonctionnelle"
-
 #: report_guide_labels.py report_labels.py report_overview.py
 msgid "category"
 msgid_plural "categories"
 msgstr[0] "catégorie"
 msgstr[1] "catégories"
+
+#: report_guide_labels.py report_labels.py templates/charts_relationships.html
+msgid "Functional dependency"
+msgstr "Dépendance fonctionnelle"
+
+#: report_guide_labels.py report_labels.py templates/column.html templates/report.html
+msgid "Spelling variants"
+msgstr "Variantes d'écriture"
 
 #: report_guide_labels.py report_labels.py templates/report.html
 msgid "column"
@@ -2008,22 +2641,23 @@ msgid_plural "columns"
 msgstr[0] "colonne"
 msgstr[1] "colonnes"
 
-#: report_guide_labels.py report_labels.py templates/report.html
-msgid "Spelling variants"
-msgstr "Variantes d'écriture"
-
 #: report_guide_labels.py report_overview.py
 #, python-brace-format
 msgid "more than {share}"
 msgstr "plus de {share}"
 
-#: report_guide_labels.py templates/report.html
+#: report_guide_labels.py templates/charts_relationships.html templates/column.html
+#: templates/report.html
 msgid "Accuracy"
 msgstr "Précision"
 
-#: report_guide_labels.py templates/report.html
+#: report_guide_labels.py templates/charts_relationships.html templates/report.html
 msgid "Purity"
 msgstr "Pureté"
+
+#: report_guide_labels.py templates/column.html
+msgid "Standard deviation"
+msgstr "Écart type"
 
 #: report_guide_labels.py templates/report.html
 msgid "Salience"
@@ -2172,10 +2806,6 @@ msgid "Bins are [low, high); the last one includes its upper edge."
 msgstr ""
 "Chaque intervalle inclut sa borne basse et exclut sa borne haute ; le dernier inclut aussi sa "
 "borne haute."
-
-#: report_insights.py
-msgid "Sum"
-msgstr "Somme"
 
 #: report_insights.py
 msgid "Numbers read"
@@ -2489,10 +3119,6 @@ msgid "Most frequent values left out ({number})"
 msgstr "Valeurs laissées de côté les plus fréquentes ({number})"
 
 #: report_insights.py
-msgid "First record"
-msgstr "Premier enregistrement"
-
-#: report_insights.py
 msgid "The list is bounded; the occurrences of the values it holds are exact."
 msgstr "La liste est bornée ; les occurrences des valeurs qu'elle contient sont exactes."
 
@@ -2507,10 +3133,6 @@ msgstr "Exemple"
 #: report_insights.py
 msgid "Detectors replayed on every value"
 msgstr "Détecteurs rejoués sur chaque valeur"
-
-#: report_insights.py
-msgid "Eligible"
-msgstr "Éligibles"
 
 #: report_insights.py
 msgid "Not matched"
@@ -2704,10 +3326,6 @@ msgid "{count} records in ten slices."
 msgstr "{count} enregistrements en dix tranches."
 
 #: report_insights.py
-msgid "Records without a value"
-msgstr "Enregistrements sans valeur"
-
-#: report_insights.py
 msgid "Other columns that miss a value"
 msgstr "Autres colonnes où il manque une valeur"
 
@@ -2859,10 +3477,6 @@ msgid "Combinations of columns without a value"
 msgstr "Combinaisons de colonnes sans valeur"
 
 #: report_insights.py
-msgid "Without a value in"
-msgstr "Sans valeur dans"
-
-#: report_insights.py
 #, python-brace-format
 msgid "{lacking} of the {records} records lack a value in at least one of {columns} columns."
 msgstr ""
@@ -2870,16 +3484,8 @@ msgstr ""
 "colonnes."
 
 #: report_insights.py
-msgid "Records with every value"
-msgstr "Enregistrements qui ont toutes leurs valeurs"
-
-#: report_insights.py
 msgid "Lack at least one"
 msgstr "Il en manque au moins une"
-
-#: report_insights.py
-msgid "Combinations"
-msgstr "Combinaisons"
 
 #: report_insights.py
 msgid ""
@@ -3379,57 +3985,103 @@ msgstr "Colonnes manquantes ensemble"
 msgid "Lengths of the arrays"
 msgstr "Longueurs des tableaux"
 
-#: report_insights.py report_labels.py report_script.py templates/report_parts.html
+#: report_insights.py report_labels.py report_script.py templates/column.html
+#: templates/report_parts.html
 msgid "Values"
 msgstr "Valeurs"
+
+#: report_insights.py report_script.py templates/column.html templates/report.html
+msgid "Minimum"
+msgstr "Minimum"
+
+#: report_insights.py report_script.py templates/column.html templates/report.html
+msgid "Maximum"
+msgstr "Maximum"
 
 #: report_insights.py report_script.py templates/patterns.html
 msgid "Value"
 msgstr "Valeur"
 
-#: report_insights.py report_script.py templates/report.html
-msgid "Minimum"
-msgstr "Minimum"
-
-#: report_insights.py report_script.py templates/report.html
-msgid "Maximum"
-msgstr "Maximum"
-
 #: report_insights.py report_table.py templates/report.html
 msgid "none"
 msgstr "aucun"
 
-#: report_insights.py templates/patterns.html templates/report.html
-msgid "Occurrences"
-msgstr "Occurrences"
+#: report_insights.py templates/charts.html
+msgid "Records without a value"
+msgstr "Enregistrements sans valeur"
 
-#: report_insights.py templates/patterns.html templates/report.html
+#: report_insights.py templates/charts.html
+msgid "Without a value in"
+msgstr "Sans valeur dans"
+
+#: report_insights.py templates/charts.html
+msgid "Records with every value"
+msgstr "Enregistrements qui ont toutes leurs valeurs"
+
+#: report_insights.py templates/charts.html
+msgid "Combinations"
+msgstr "Combinaisons"
+
+#: report_insights.py templates/charts.html templates/column.html templates/patterns.html
+#: templates/report.html
 msgid "Share"
 msgstr "Part"
 
-#: report_insights.py templates/report.html
+#: report_insights.py templates/charts.html templates/report.html
+msgid "Records"
+msgstr "Enregistrements"
+
+#: report_insights.py templates/charts.html templates/report.html templates/report_parts.html
+msgid "Column"
+msgstr "Colonne"
+
+#: report_insights.py templates/charts.html templates/report.html templates/report_parts.html
+msgid "Columns"
+msgstr "Colonnes"
+
+#: report_insights.py templates/charts_relationships.html templates/report.html
+msgid "Rows"
+msgstr "Lignes"
+
+#: report_insights.py templates/charts_relationships.html templates/report.html
+msgid "Class"
+msgstr "Classe"
+
+#: report_insights.py templates/column.html
+msgid "Sum"
+msgstr "Somme"
+
+#: report_insights.py templates/column.html
+msgid "First record"
+msgstr "Premier enregistrement"
+
+#: report_insights.py templates/column.html
+msgid "Eligible"
+msgstr "Éligibles"
+
+#: report_insights.py templates/column.html templates/patterns.html templates/report.html
+msgid "Occurrences"
+msgstr "Occurrences"
+
+#: report_insights.py templates/column.html templates/report.html
 msgid "Invalid"
 msgstr "Invalides"
+
+#: report_insights.py templates/column.html templates/report.html
+msgid "Matched"
+msgstr "Reconnues"
+
+#: report_insights.py templates/column.html templates/report.html
+msgid "Ambiguous"
+msgstr "Ambiguës"
+
+#: report_insights.py templates/column_parts.html templates/report.html templates/report_parts.html
+msgid "Missing"
+msgstr "Manquantes"
 
 #: report_insights.py templates/report.html
 msgid "Reason"
 msgstr "Raison"
-
-#: report_insights.py templates/report.html
-msgid "Matched"
-msgstr "Reconnues"
-
-#: report_insights.py templates/report.html
-msgid "Ambiguous"
-msgstr "Ambiguës"
-
-#: report_insights.py templates/report.html
-msgid "Rows"
-msgstr "Lignes"
-
-#: report_insights.py templates/report.html
-msgid "Records"
-msgstr "Enregistrements"
 
 #: report_insights.py templates/report.html
 msgid "Count"
@@ -3438,22 +4090,6 @@ msgstr "Nombre"
 #: report_insights.py templates/report.html
 msgid "Empty arrays"
 msgstr "Tableaux vides"
-
-#: report_insights.py templates/report.html
-msgid "Class"
-msgstr "Classe"
-
-#: report_insights.py templates/report.html templates/report_parts.html
-msgid "Missing"
-msgstr "Manquantes"
-
-#: report_insights.py templates/report.html templates/report_parts.html
-msgid "Column"
-msgstr "Colonne"
-
-#: report_insights.py templates/report.html templates/report_parts.html
-msgid "Columns"
-msgstr "Colonnes"
 
 #: report_labels.py
 msgid "sample"
@@ -3752,10 +4388,6 @@ msgid "A column along the file"
 msgstr "Une colonne le long du fichier"
 
 #: report_labels.py
-msgid "Combinations of missing values"
-msgstr "Combinaisons de valeurs manquantes"
-
-#: report_labels.py
 msgid "Order of two dates"
 msgstr "Ordre de deux dates"
 
@@ -3820,14 +4452,6 @@ msgid "Sunday"
 msgstr "dimanche"
 
 #: report_labels.py
-msgid "length"
-msgstr "longueur"
-
-#: report_labels.py
-msgid "prefix"
-msgstr "préfixe"
-
-#: report_labels.py
 msgid "negligible"
 msgstr "négligeable"
 
@@ -3838,26 +4462,6 @@ msgstr "faible"
 #: report_labels.py
 msgid "moderate"
 msgstr "modérée"
-
-#: report_labels.py
-msgid "1-1 equivalence"
-msgstr "Équivalence un à un"
-
-#: report_labels.py
-msgid "Near-functional"
-msgstr "Presque fonctionnelle"
-
-#: report_labels.py
-msgid "Association"
-msgstr "Association"
-
-#: report_labels.py
-msgid "Primary"
-msgstr "Principale"
-
-#: report_labels.py
-msgid "Secondary"
-msgstr "Secondaire"
 
 #: report_labels.py
 msgid "Redundant feature"
@@ -4044,6 +4648,94 @@ msgid "no executor in this version"
 msgstr "aucun exécutant dans cette version"
 
 #: report_labels.py
+msgid "Latin"
+msgstr "latin"
+
+#: report_labels.py
+msgid "Greek"
+msgstr "grec"
+
+#: report_labels.py
+msgid "Cyrillic"
+msgstr "cyrillique"
+
+#: report_labels.py
+msgid "Arabic"
+msgstr "arabe"
+
+#: report_labels.py
+msgid "Hebrew"
+msgstr "hébreu"
+
+#: report_labels.py
+msgid "Armenian"
+msgstr "arménien"
+
+#: report_labels.py
+msgid "Georgian"
+msgstr "géorgien"
+
+#: report_labels.py
+msgid "Devanagari"
+msgstr "dévanagari"
+
+#: report_labels.py
+msgid "Bengali"
+msgstr "bengali"
+
+#: report_labels.py
+msgid "Tamil"
+msgstr "tamoul"
+
+#: report_labels.py
+msgid "Thai"
+msgstr "thaï"
+
+#: report_labels.py
+msgid "Hangul"
+msgstr "hangûl"
+
+#: report_labels.py
+msgid "Hiragana"
+msgstr "hiragana"
+
+#: report_labels.py
+msgid "Katakana"
+msgstr "katakana"
+
+#: report_labels.py
+msgid "Cjk"
+msgstr "CJK"
+
+#: report_labels.py
+msgid "Ethiopic"
+msgstr "éthiopien"
+
+#: report_labels.py
+msgid "Khmer"
+msgstr "khmer"
+
+#: report_labels.py
+msgid "Lao"
+msgstr "lao"
+
+#: report_labels.py
+msgid "Tibetan"
+msgstr "tibétain"
+
+#: report_labels.py
+msgid "Mongolian"
+msgstr "mongol"
+
+#: report_labels.py
+msgid "Coptic"
+msgstr "copte"
+
+#: report_labels.py
+msgid "Runic"
+msgstr "runique"
+
+#: report_labels.py
 msgid "Uppercase letters"
 msgstr "Lettres majuscules"
 
@@ -4210,10 +4902,6 @@ msgstr "Web et réseau"
 #: report_labels.py
 msgid "Text"
 msgstr "Texte"
-
-#: report_labels.py
-msgid "Unique ID"
-msgstr "Identifiant unique"
 
 #: report_labels.py
 msgid "Boolean"
@@ -5073,10 +5761,6 @@ msgid "Repetitions of an identifier beyond its first occurrence."
 msgstr "Les répétitions d'un identifiant après sa première occurrence."
 
 #: report_labels.py
-msgid "Invalid dates"
-msgstr "Dates invalides"
-
-#: report_labels.py
 msgid "Dates that do not exist in the calendar"
 msgstr "Dates qui n'existent pas dans le calendrier"
 
@@ -5716,7 +6400,7 @@ msgstr[1] "valeurs éligibles"
 msgid "Detected"
 msgstr "Détecté"
 
-#: report_labels.py report_uniqueness.py
+#: report_labels.py report_uniqueness.py templates/column_parts.html
 msgid "ID"
 msgstr "Identifiant"
 
@@ -5725,6 +6409,71 @@ msgid "character"
 msgid_plural "characters"
 msgstr[0] "caractère"
 msgstr[1] "caractères"
+
+#: report_labels.py templates/charts.html
+msgid "Combinations of missing values"
+msgstr "Combinaisons de valeurs manquantes"
+
+#: report_labels.py templates/charts_relationships.html
+msgid "length"
+msgstr "longueur"
+
+#: report_labels.py templates/charts_relationships.html
+msgid "prefix"
+msgstr "préfixe"
+
+#: report_labels.py templates/charts_relationships.html
+msgid "1-1 equivalence"
+msgstr "Équivalence un à un"
+
+#: report_labels.py templates/charts_relationships.html
+msgid "Near-functional"
+msgstr "Presque fonctionnelle"
+
+#: report_labels.py templates/charts_relationships.html
+msgid "Association"
+msgstr "Association"
+
+#: report_labels.py templates/charts_relationships.html
+msgid "Primary"
+msgstr "Principale"
+
+#: report_labels.py templates/charts_relationships.html
+msgid "Secondary"
+msgstr "Secondaire"
+
+#: report_labels.py templates/column.html
+msgid "Invalid dates"
+msgstr "Dates invalides"
+
+#: report_labels.py templates/column.html templates/column_parts.html templates/report.html
+#: templates/report_parts.html
+msgid "limited"
+msgstr "limité"
+
+#: report_labels.py templates/column.html templates/report.html
+msgid "Masked values: equal masks are merged."
+msgstr "Valeurs masquées : les masques égaux sont fusionnés."
+
+#: report_labels.py templates/column.html templates/report.html
+msgid "Values hidden by the exposure setting of the column."
+msgstr "Valeurs cachées par le réglage d'exposition de la colonne."
+
+#: report_labels.py templates/column.html templates/report.html
+msgid "Issue"
+msgstr "Point à vérifier"
+
+#: report_labels.py templates/column.html templates/report.html templates/report_parts.html
+msgid "hidden"
+msgstr "caché"
+
+#: report_labels.py templates/column.html templates/report.html templates/report_parts.html
+msgid "Error"
+msgstr "Erreur"
+
+#: report_labels.py templates/column_parts.html
+msgid "Unique ID"
+msgstr "Identifiant unique"
 
 #: report_labels.py templates/report.html
 msgid "exact"
@@ -5793,36 +6542,12 @@ msgid "Dates"
 msgstr "Dates"
 
 #: report_labels.py templates/report.html
-msgid "Masked values: equal masks are merged."
-msgstr "Valeurs masquées : les masques égaux sont fusionnés."
-
-#: report_labels.py templates/report.html
-msgid "Values hidden by the exposure setting of the column."
-msgstr "Valeurs cachées par le réglage d'exposition de la colonne."
-
-#: report_labels.py templates/report.html
 msgid "At least"
 msgstr "Au moins"
 
 #: report_labels.py templates/report.html
-msgid "Issue"
-msgstr "Point à vérifier"
-
-#: report_labels.py templates/report.html
 msgid "Measure"
 msgstr "Mesure"
-
-#: report_labels.py templates/report.html templates/report_parts.html
-msgid "hidden"
-msgstr "caché"
-
-#: report_labels.py templates/report.html templates/report_parts.html
-msgid "Error"
-msgstr "Erreur"
-
-#: report_labels.py templates/report.html templates/report_parts.html
-msgid "limited"
-msgstr "limité"
 
 #: report_labels.py templates/report_parts.html
 msgid "masked"
@@ -6253,6 +6978,55 @@ msgstr "Copié"
 msgid "Select to copy"
 msgstr "Sélectionner pour copier"
 
+#: report_script.py
+#, python-format
+msgid "%(count)s records, %(share)s"
+msgstr "%(count)s enregistrements, %(share)s"
+
+#: report_script.py
+#, python-format
+msgid "%(count)s records without a value, %(share)s"
+msgstr "%(count)s enregistrements sans valeur, %(share)s"
+
+#: report_script.py
+#, python-format
+msgid "%(shown)s of %(total)s combinations drawn"
+msgid_plural "%(shown)s of %(total)s combinations drawn"
+msgstr[0] "%(shown)s combinaison dessinée sur %(total)s"
+msgstr[1] "%(shown)s combinaisons dessinées sur %(total)s"
+
+#: report_script.py
+msgid "Collapse visible matrices"
+msgstr "Replier les matrices visibles"
+
+#: report_script.py
+#, python-format
+msgid "%(kind)s (%(feature)s, %(tier)s)"
+msgstr "%(kind)s (%(feature)s, %(tier)s)"
+
+#: report_script.py
+#, python-format
+msgid "Cramér's V: %(value)s"
+msgstr "V de Cramér : %(value)s"
+
+#: report_script.py
+#, python-format
+msgid "Pearson r = %(value)s (%(tier)s)"
+msgstr "r de Pearson = %(value)s (%(tier)s)"
+
+#: report_script.py
+msgid "secondary"
+msgstr "secondaire"
+
+#: report_script.py templates/charts_relationships.html
+msgid "Expand visible matrices"
+msgstr "Déplier les matrices visibles"
+
+#: report_script.py templates/charts_relationships.html
+#, python-format
+msgid "%(visible)s of %(total)s relationships"
+msgstr "%(visible)s relations sur %(total)s"
+
 #: report_script.py templates/report.html
 #, python-format
 msgid "%(visible)s of %(total)s sample rows"
@@ -6313,6 +7087,10 @@ msgstr "%(visible)s colonnes de textes sur %(total)s"
 msgid "Expand %(name)s"
 msgstr "Déplier %(name)s"
 
+#: report_script.py templates/report.html
+msgid "primary"
+msgstr "principale"
+
 #: report_script.py templates/report.html templates/report_parts.html
 #, python-format
 msgid "%(visible)s of %(total)s columns"
@@ -6332,6 +7110,34 @@ msgstr "Trier par %(label)s"
 #, python-format
 msgid "Filter %(label)s"
 msgstr "Filtrer %(label)s"
+
+#: report_sections.py
+msgid "structure"
+msgstr "structure"
+
+#: report_sections.py
+msgid "lengths"
+msgstr "longueurs"
+
+#: report_sections.py
+#, python-brace-format
+msgid "start of token {number}"
+msgstr "début du segment {number}"
+
+#: report_sections.py
+#, python-brace-format
+msgid "end of token {number}"
+msgstr "fin du segment {number}"
+
+#: report_sections.py
+#, python-brace-format
+msgid "whole of token {number}"
+msgstr "segment {number} entier"
+
+#: report_sections.py
+#, python-brace-format
+msgid "{kind} of token {number}"
+msgstr "{kind} du segment {number}"
 
 #: report_sections.py
 #, python-brace-format
@@ -7292,6 +8098,11 @@ msgid "Share of all the characters."
 msgstr "Part de tous les caractères."
 
 #: templates/characters.html
+#, python-format
+msgid "%(character)s: %(count)s"
+msgstr "%(character)s : %(count)s"
+
+#: templates/characters.html
 msgid "Scripts of the letters"
 msgstr "Écritures des lettres"
 
@@ -7333,6 +8144,1372 @@ msgstr "Part des séquences d'emoji."
 #: templates/characters.html
 msgid "No emoji."
 msgstr "Aucun emoji."
+
+#: templates/charts.html
+#, python-format
+msgid "Charts of the %(title)s in %(source)s"
+msgstr "%(title)s : graphiques de %(source)s"
+
+#: templates/charts.html
+msgid "Skip to the charts"
+msgstr "Aller aux graphiques"
+
+#: templates/charts.html
+msgid "Second pass, exact counts"
+msgstr "Seconde lecture, comptes exacts"
+
+#: templates/charts.html
+#, python-format
+msgid ""
+"The charts load %(library)s %(version)s from a CDN; no data of the report leaves this page. The "
+"tables hold every figure and read without it."
+msgstr ""
+"Les graphiques chargent %(library)s %(version)s depuis un CDN ; aucune donnée du rapport ne "
+"quitte cette page. Les tableaux contiennent tous les chiffres et se lisent sans cette "
+"bibliothèque."
+
+#: templates/charts.html
+msgid ""
+"Each record counts once, under the exact set of the columns it lacks a value in: the bars are "
+"exclusive."
+msgstr ""
+"Chaque enregistrement compte une seule fois, sous l'ensemble exact des colonnes où il n'a pas de "
+"valeur : les barres sont exclusives."
+
+#: templates/charts.html
+#, python-format
+msgid "%(share)s of %(records)s %(accuracy)s"
+msgstr "%(share)s de %(records)s %(accuracy)s"
+
+#: templates/charts.html
+#, python-format
+msgid "%(num)s records"
+msgid_plural "%(num)s records"
+msgstr[0] "%(num)s enregistrement"
+msgstr[1] "%(num)s enregistrements"
+
+#: templates/charts.html
+msgid "Lack at least one value"
+msgstr "Avec au moins une valeur manquante"
+
+#: templates/charts.html
+#, python-format
+msgid "%(share)s of the records, in %(columns)s %(accuracy)s"
+msgstr "%(share)s des enregistrements, dans %(columns)s %(accuracy)s"
+
+#: templates/charts.html
+#, python-format
+msgid "%(num)s columns"
+msgid_plural "%(num)s columns"
+msgstr[0] "%(num)s colonne"
+msgstr[1] "%(num)s colonnes"
+
+#: templates/charts.html
+#, python-format
+msgid "seen in the file %(accuracy)s"
+msgstr "vues dans le fichier %(accuracy)s"
+
+#: templates/charts.html
+#, python-format
+msgid "at least, the table stopped growing %(accuracy)s"
+msgstr "au moins, la table a cessé de grandir %(accuracy)s"
+
+#: templates/charts.html
+msgid "By records"
+msgstr "Par nombre d'enregistrements"
+
+#: templates/charts.html
+msgid "By number of columns"
+msgstr "Par nombre de colonnes"
+
+#: templates/charts.html
+msgid "Show"
+msgstr "Afficher"
+
+#: templates/charts.html
+msgid "Every combination"
+msgstr "Toutes les combinaisons"
+
+#: templates/charts.html
+msgid "Two columns or more"
+msgstr "Deux colonnes ou plus"
+
+#: templates/charts.html
+#, python-format
+msgid "With %(column)s"
+msgstr "Avec %(column)s"
+
+#: templates/charts.html
+#, python-format
+msgid ""
+"UpSet plot of the combinations of missing values of %(dataset)s: bars of the records of each "
+"combination over a matrix of its columns. The table below holds the same figures."
+msgstr ""
+"Graphique UpSet des combinaisons de valeurs manquantes de %(dataset)s : barres des "
+"enregistrements de chaque combinaison au-dessus d'une matrice de ses colonnes. Le tableau ci-"
+"dessous contient les mêmes chiffres."
+
+#: templates/charts.html
+#, python-format
+msgid ""
+"This chart needs JavaScript and a network connection to load %(library)s. The tables below hold "
+"the same figures."
+msgstr ""
+"Ce graphique a besoin de JavaScript et d'une connexion réseau pour charger %(library)s. Les "
+"tableaux ci-dessous contiennent les mêmes chiffres."
+
+#: templates/charts.html
+msgid ""
+"Each record is in one combination only, the exact set of the columns it lacks a value in; the "
+"records with every value are in none."
+msgstr ""
+"Chaque enregistrement appartient à une seule combinaison, l'ensemble exact des colonnes où il n'a"
+" pas de valeur ; ceux qui ont toutes leurs valeurs n'en ont aucune."
+
+#: templates/charts.html
+#, python-format
+msgid ""
+"The plot draws the first %(drawn)s combinations in the order chosen; the %(others)s others "
+"(%(records)s records) are in the table. The bars on the left count the records that lack each "
+"column."
+msgstr ""
+"Le graphique dessine les %(drawn)s premières combinaisons dans l'ordre choisi ; les %(others)s "
+"autres (%(records)s enregistrements) figurent dans le tableau. Les barres de gauche comptent les "
+"enregistrements qui n'ont pas de valeur dans chaque colonne."
+
+#: templates/charts.html
+#, python-format
+msgid ""
+"The plot draws the first %(drawn)s combinations in the order chosen. The bars on the left count "
+"the records that lack each column."
+msgstr ""
+"Le graphique dessine les %(drawn)s premières combinaisons dans l'ordre choisi. Les barres de "
+"gauche comptent les enregistrements qui n'ont pas de valeur dans chaque colonne."
+
+#: templates/charts.html
+msgid ""
+"A value is missing when its cell is empty, blank or a null marker of the configuration, as the "
+"scan counts it."
+msgstr ""
+"Une valeur est manquante quand sa cellule est vide, faite d'espaces ou porte un marqueur de "
+"valeur nulle de la configuration, comme le scan la compte."
+
+#: templates/charts.html
+#, python-format
+msgid ""
+"The totals were checked against the scan: the %(records)s records are the complete ones and those"
+" of each combination."
+msgstr ""
+"Les totaux ont été vérifiés avec le scan : les %(records)s enregistrements sont les "
+"enregistrements complets et ceux de chaque combinaison."
+
+#: templates/charts.html
+msgid "It shows that values go missing together, not why."
+msgstr "Cela montre que des valeurs manquent ensemble, pas pourquoi."
+
+#: templates/charts.html
+#, python-format
+msgid "Combinations of missing values of %(dataset)s"
+msgstr "Combinaisons de valeurs manquantes de %(dataset)s"
+
+#: templates/charts.html
+#, python-format
+msgid ""
+"%(count)s rarer combinations (%(records)s records) are counted but not listed: "
+"<code>deep.missing.max_patterns_listed</code> keeps the most frequent."
+msgstr ""
+"%(count)s combinaisons plus rares (%(records)s enregistrements) sont comptées mais non listées : "
+"<code>deep.missing.max_patterns_listed</code> garde les plus fréquentes."
+
+#: templates/charts.html
+#, python-format
+msgid ""
+"%(count)s records lack values in combinations found once <code>deep.missing.max_patterns</code> "
+"combinations were tracked; they are counted, not told apart."
+msgstr ""
+"%(count)s enregistrements n'ont pas de valeur dans des combinaisons trouvées une fois que "
+"<code>deep.missing.max_patterns</code> combinaisons étaient suivies ; ils sont comptés, sans être"
+" distingués."
+
+#: templates/charts.html
+msgid "Columns that lack values"
+msgstr "Colonnes avec des valeurs manquantes"
+
+#: templates/charts.html
+#, python-format
+msgid "Columns that lack values in %(dataset)s"
+msgstr "Colonnes avec des valeurs manquantes dans %(dataset)s"
+
+#: templates/charts.html templates/charts_relationships.html
+#, python-format
+msgid "%(title)s | %(source)s | Tabalyst"
+msgstr "%(title)s | %(source)s | Tabalyst"
+
+#: templates/charts.html templates/charts_relationships.html
+msgid "Chart page navigation"
+msgstr "Navigation de la page de graphiques"
+
+#: templates/charts.html templates/charts_relationships.html
+msgid "Datasets"
+msgstr "Jeux de données"
+
+#: templates/charts.html templates/charts_relationships.html
+#, python-format
+msgid "Chart page · %(source)s"
+msgstr "Page de graphiques · %(source)s"
+
+#: templates/charts.html templates/charts_relationships.html
+#, python-format
+msgid "<b>%(count)s</b> dataset"
+msgid_plural "<b>%(count)s</b> datasets"
+msgstr[0] "<b>%(count)s</b> jeu de données"
+msgstr[1] "<b>%(count)s</b> jeux de données"
+
+#: templates/charts.html templates/charts_relationships.html
+msgid "Report"
+msgstr "Rapport"
+
+#: templates/charts.html templates/charts_relationships.html
+msgid "Sort"
+msgstr "Trier"
+
+#: templates/charts.html templates/charts_relationships.html templates/column.html
+msgid "Navigation"
+msgstr "Navigation"
+
+#: templates/charts.html templates/charts_relationships.html templates/column.html
+msgid "Full report"
+msgstr "Rapport complet"
+
+#: templates/charts.html templates/charts_relationships.html templates/column.html
+msgid "Local-first CSV and JSON profiling."
+msgstr "Profilage local de fichiers CSV et JSON."
+
+#: templates/charts.html templates/charts_relationships.html templates/column.html
+#: templates/report.html
+msgid "Tabalyst official website"
+msgstr "Site officiel de Tabalyst"
+
+#: templates/charts.html templates/charts_relationships.html templates/column.html
+#: templates/report.html
+msgid "Theme: auto (system)"
+msgstr "Thème : automatique (système)"
+
+#: templates/charts.html templates/charts_relationships.html templates/column.html
+#: templates/report.html
+msgid "Print / PDF"
+msgstr "Imprimer / PDF"
+
+#: templates/charts.html templates/charts_relationships.html templates/column.html
+#: templates/report.html
+msgid "About Tabalyst"
+msgstr "À propos de Tabalyst"
+
+#: templates/charts.html templates/charts_relationships.html templates/column.html
+#: templates/report.html
+msgid "Tabalyst links"
+msgstr "Liens Tabalyst"
+
+#: templates/charts.html templates/charts_relationships.html templates/column.html
+#: templates/report.html
+msgid "Official website"
+msgstr "Site officiel"
+
+#: templates/charts.html templates/charts_relationships.html templates/column.html
+#: templates/report.html
+msgid "Documentation"
+msgstr "Documentation"
+
+#: templates/charts.html templates/charts_relationships.html templates/column.html
+#: templates/report.html
+msgid "Tabalyst © 2026 Gregory Borelli · MPL-2.0 · Open source project by Loribel Labs"
+msgstr "Tabalyst © 2026 Gregory Borelli · MPL-2.0 · Projet open source de Loribel Labs"
+
+#: templates/charts.html templates/charts_relationships.html templates/column.html
+#: templates/report.html
+msgid "Report generated locally"
+msgstr "Rapport généré en local"
+
+#: templates/charts_relationships.html
+#, python-format
+msgid "Complete relationships view for %(source)s"
+msgstr "Vue complète des relations de %(source)s"
+
+#: templates/charts_relationships.html
+#, python-format
+msgid "(%(rows)s rows · %(listed)s listed)"
+msgstr "(%(rows)s lignes · %(listed)s listées)"
+
+#: templates/charts_relationships.html
+#, python-format
+msgid "Showing the %(listed)s listed of %(cells)s exception cells stored in the report JSON."
+msgstr ""
+"Affichage des %(listed)s cellules d'exception listées sur les %(cells)s enregistrées dans le JSON"
+" du rapport."
+
+#: templates/charts_relationships.html
+#, python-format
+msgid ""
+"When <code>%(category)s</code> is <b>%(label)s</b>, <code>%(column)s</code> reads %(class)s in "
+"%(held)s of %(support)s rows (%(share)s)."
+msgstr ""
+"Quand <code>%(category)s</code> vaut <b>%(label)s</b>, <code>%(column)s</code> se lit %(class)s "
+"dans %(held)s lignes sur %(support)s (%(share)s)."
+
+#: templates/charts_relationships.html
+#, python-format
+msgid "%(held)s of %(support)s rows, %(share)s"
+msgstr "%(held)s lignes sur %(support)s, %(share)s"
+
+#: templates/charts_relationships.html
+#, python-format
+msgid "%(held)s of %(support)s rows"
+msgstr "%(held)s lignes sur %(support)s"
+
+#: templates/charts_relationships.html
+msgid "Counter-examples:"
+msgstr "Contre-exemples :"
+
+#: templates/charts_relationships.html
+msgid "Jump to referenced card"
+msgstr "Aller à la fiche citée"
+
+#: templates/charts_relationships.html
+#, python-format
+msgid "baseline %(share)s"
+msgstr "référence %(share)s"
+
+#: templates/charts_relationships.html
+#, python-format
+msgid "lift %(gain)s pp"
+msgstr "gain %(gain)s pts"
+
+#: templates/charts_relationships.html
+#, python-format
+msgid "reverse %(share)s"
+msgstr "sens inverse %(share)s"
+
+#: templates/charts_relationships.html
+msgid "Not defined"
+msgstr "Non défini"
+
+#: templates/charts_relationships.html
+#, python-format
+msgid "in %(count)s cells"
+msgstr "dans %(count)s cellules"
+
+#: templates/charts_relationships.html
+msgid "exact fit"
+msgstr "correspondance exacte"
+
+#: templates/charts_relationships.html
+#, python-format
+msgid ""
+"Contingency matrix, exceptions, and rules (%(categories)s categories · %(exceptions)s exceptions "
+"· %(rules)s candidate rules)"
+msgstr ""
+"Matrice de contingence, exceptions et règles (%(categories)s catégories · %(exceptions)s "
+"exceptions · %(rules)s règles candidates)"
+
+#: templates/charts_relationships.html
+msgid "Skip to relationships"
+msgstr "Aller aux relations"
+
+#: templates/charts_relationships.html
+msgid "Second pass, complete relationship tables"
+msgstr "Seconde lecture, tables de relations complètes"
+
+#: templates/charts_relationships.html
+#, python-format
+msgid ""
+"The charts load %(library)s %(version)s from a CDN; no data of the report leaves this page. Every"
+" relationship, matrix, exception, and correlation stays readable below without it."
+msgstr ""
+"Les graphiques chargent %(library)s %(version)s depuis un CDN ; aucune donnée du rapport ne "
+"quitte cette page. Chaque relation, matrice, exception et corrélation reste lisible ci-dessous "
+"sans cette bibliothèque."
+
+#: templates/charts_relationships.html
+msgid "Complete relationships"
+msgstr "Relations complètes"
+
+#: templates/charts_relationships.html
+msgid ""
+"All categorical tables (primary and secondary), 1-1 value equivalences, and numeric correlations "
+"read directly from the report JSON."
+msgstr ""
+"Toutes les tables de catégories (principales et secondaires), les équivalences un à un entre "
+"valeurs et les corrélations entre nombres, lues directement dans le JSON du rapport."
+
+#: templates/charts_relationships.html
+#, python-format
+msgid "of %(count)s categorical tables"
+msgstr "sur %(count)s tables de catégories"
+
+#: templates/charts_relationships.html
+msgid "Redundant, transitive, or low signal"
+msgstr "Redondantes, transitives ou peu marquées"
+
+#: templates/charts_relationships.html
+#, python-format
+msgid "%(count)s notable"
+msgstr "%(count)s notables"
+
+#: templates/charts_relationships.html
+#, python-format
+msgid ""
+"Relationship network for %(dataset)s showing 1-1 equivalences, primary and secondary categorical "
+"tables, and numeric correlations. Complete tables follow below."
+msgstr ""
+"Réseau des relations de %(dataset)s : équivalences un à un, tables de catégories principales et "
+"secondaires, corrélations entre nombres. Les tables complètes suivent ci-dessous."
+
+#: templates/charts_relationships.html
+#, python-format
+msgid ""
+"This chart needs JavaScript and a network connection to load %(library)s. Complete relationship "
+"cards and tables follow below."
+msgstr ""
+"Ce graphique a besoin de JavaScript et d'une connexion réseau pour charger %(library)s. Les "
+"fiches et les tables complètes des relations suivent ci-dessous."
+
+#: templates/charts_relationships.html
+#, python-format
+msgid "canonical: <code>%(name)s</code> · %(count)s distinct values"
+msgstr "forme canonique : <code>%(name)s</code> · %(count)s valeurs distinctes"
+
+#: templates/charts_relationships.html
+msgid "Filter by tier"
+msgstr "Filtrer par niveau"
+
+#: templates/charts_relationships.html
+msgid "All kinds"
+msgstr "Toutes les sortes"
+
+#: templates/charts_relationships.html
+msgid "All features"
+msgstr "Toutes les caractéristiques"
+
+#: templates/charts_relationships.html
+msgid "Filter relationships by column name"
+msgstr "Filtrer les relations par nom de colonne"
+
+#: templates/charts_relationships.html
+msgid "JSON order"
+msgstr "Ordre du JSON"
+
+#: templates/charts_relationships.html
+msgid "Cramér's V (high to low)"
+msgstr "V de Cramér (décroissant)"
+
+#: templates/charts_relationships.html
+msgid "Lift (high to low)"
+msgstr "Gain (décroissant)"
+
+#: templates/charts_relationships.html
+msgid "Purity (high to low)"
+msgstr "Pureté (décroissante)"
+
+#: templates/charts_relationships.html
+msgid "Exceptions (low to high)"
+msgstr "Exceptions (croissant)"
+
+#: templates/charts_relationships.html
+msgid "Exceptions (high to low)"
+msgstr "Exceptions (décroissant)"
+
+#: templates/charts_relationships.html
+msgid "No categorical relationship matches the active filters."
+msgstr "Aucune relation entre catégories ne correspond aux filtres actifs."
+
+#: templates/charts_relationships.html
+msgid ""
+"Redundant, mirror, equivalent, transitive, or low-signal categorical tables. Matrices, "
+"exceptions, and rules stay collapsed per card until opened."
+msgstr ""
+"Tables de catégories redondantes, en miroir, équivalentes, transitives ou peu marquées. Les "
+"matrices, exceptions et règles restent repliées dans chaque fiche jusqu'à leur ouverture."
+
+#: templates/charts_relationships.html
+msgid "Pearson r"
+msgstr "r de Pearson"
+
+#: templates/charts_relationships.html
+msgid "R²"
+msgstr "R²"
+
+#: templates/charts_relationships.html
+msgid "Slope"
+msgstr "Pente"
+
+#: templates/charts_relationships.html
+msgid "Intercept"
+msgstr "Ordonnée à l'origine"
+
+#: templates/charts_relationships.html
+msgid "Spearman ρ"
+msgstr "ρ de Spearman"
+
+#: templates/charts_relationships.html
+msgid "Pairs / Rows"
+msgstr "Paires / Lignes"
+
+#: templates/charts_relationships.html
+#, python-format
+msgid "of %(count)s"
+msgstr "sur %(count)s"
+
+#: templates/charts_relationships.html templates/report.html
+#, python-format
+msgid "%(category)s by %(feature)s of %(column)s"
+msgstr "%(category)s selon %(feature)s de %(column)s"
+
+#: templates/charts_relationships.html templates/report.html
+msgid "Coverage"
+msgstr "Couverture"
+
+#: templates/charts_relationships.html templates/report.html
+msgid "dominant class"
+msgstr "classe dominante"
+
+#: templates/charts_relationships.html templates/report.html
+msgid "Exceptions"
+msgstr "Exceptions"
+
+#: templates/charts_relationships.html templates/report.html
+#, python-format
+msgid "Records %(records)s"
+msgstr "Enregistrements %(records)s"
+
+#: templates/charts_relationships.html templates/report.html
+#, python-format
+msgid "Exceptions of %(category)s by %(feature)s"
+msgstr "Exceptions de %(category)s selon %(feature)s"
+
+#: templates/charts_relationships.html templates/report.html
+msgid "First rows"
+msgstr "Premières lignes"
+
+#: templates/charts_relationships.html templates/report.html
+#, python-format
+msgid "Record %(record)s"
+msgstr "Enregistrement %(record)s"
+
+#: templates/charts_relationships.html templates/report.html
+msgid "Candidate rules"
+msgstr "Règles candidates"
+
+#: templates/charts_relationships.html templates/report.html
+msgid "candidate"
+msgstr "candidate"
+
+#: templates/charts_relationships.html templates/report.html
+msgid "Learned from the data, not validated."
+msgstr "Apprise à partir des données, non validée."
+
+#: templates/charts_relationships.html templates/report.html
+msgid "Checked rules"
+msgstr "Règles vérifiées"
+
+#: templates/charts_relationships.html templates/report.html
+#, python-format
+msgid "by %(feature)s"
+msgstr "selon %(feature)s"
+
+#: templates/charts_relationships.html templates/report.html
+msgid "Classified"
+msgstr "Classées"
+
+#: templates/charts_relationships.html templates/report.html
+msgid "Purity &amp; lift"
+msgstr "Pureté et gain"
+
+#: templates/charts_relationships.html templates/report.html
+msgid "Cramér's V, bias-corrected"
+msgstr "V de Cramér, corrigé du biais"
+
+#: templates/charts_relationships.html templates/report.html
+msgid "Unstable: low counts"
+msgstr "Instable : effectifs faibles"
+
+#: templates/charts_relationships.html templates/report.html
+msgid "1-1 equivalences"
+msgstr "Équivalences un à un"
+
+#: templates/charts_relationships.html templates/report.html
+msgid "Exact value bijections"
+msgstr "Correspondances exactes de valeurs, une à une"
+
+#: templates/charts_relationships.html templates/report.html
+msgid "No exact 1-1 bijection"
+msgstr "Aucune correspondance exacte un à un"
+
+#: templates/charts_relationships.html templates/report.html
+msgid "Primary relationships"
+msgstr "Relations principales"
+
+#: templates/charts_relationships.html templates/report.html
+msgid "Secondary relationships"
+msgstr "Relations secondaires"
+
+#: templates/charts_relationships.html templates/report.html
+msgid "Numeric correlations"
+msgstr "Corrélations entre nombres"
+
+#: templates/charts_relationships.html templates/report.html
+msgid "Masked or hidden columns omitted"
+msgstr "Colonnes masquées ou cachées omises"
+
+#: templates/charts_relationships.html templates/report.html
+msgid "Withheld"
+msgstr "Masqué"
+
+#: templates/charts_relationships.html templates/report.html
+msgid "1-1 value equivalences"
+msgstr "Équivalences de valeurs un à un"
+
+#: templates/charts_relationships.html templates/report.html
+msgid "Kind"
+msgstr "Sorte"
+
+#: templates/charts_relationships.html templates/report.html
+msgid "Feature"
+msgstr "Caractéristique"
+
+#: templates/charts_relationships.html templates/report.html
+msgid "Correlations between numeric columns"
+msgstr "Corrélations entre colonnes de nombres"
+
+#: templates/charts_relationships.html templates/report.html
+msgid "Pair"
+msgstr "Paire"
+
+#: templates/charts_relationships.html templates/report.html
+msgid "Signal"
+msgstr "Signal"
+
+#: templates/charts_relationships.html templates/report.html
+msgid "Strength"
+msgstr "Force"
+
+#: templates/charts_relationships.html templates/report.html
+msgid "Note"
+msgstr "Note"
+
+#: templates/charts_relationships.html templates/report.html
+#, python-format
+msgid "%(first)s and %(second)s"
+msgstr "%(first)s et %(second)s"
+
+#: templates/charts_relationships.html templates/report.html
+msgid ""
+"Counts are <b>exact</b>: every row of the file is placed in one category and one class, or left "
+"out. <b>Purity</b> is the share of classified rows in the dominant class of each category; "
+"<b>lift</b> is the gain over the global majority baseline. The score is Cramér's V corrected for "
+"rows and classes. Correlations measure linear association on paired numeric rows. Observed "
+"associations and candidate rules are descriptive only and do not imply causality or domain "
+"validity."
+msgstr ""
+"Les effectifs sont <b>exacts</b> : chaque ligne du fichier est placée dans une catégorie et une "
+"classe, ou laissée de côté. La <b>pureté</b> est la part des lignes classées dans la classe "
+"dominante de chaque catégorie ; le <b>gain</b> est ce qu'elle apporte par rapport à la référence "
+"de la classe majoritaire globale. Le score est le V de Cramér corrigé selon les lignes et les "
+"classes. Les corrélations mesurent une association linéaire sur des lignes de nombres appariées. "
+"Les associations observées et les règles candidates sont seulement descriptives et n'impliquent "
+"ni causalité ni validité métier."
+
+#: templates/charts_relationships.html templates/report.html templates/report_parts.html
+msgid "All"
+msgstr "Tout"
+
+#: templates/charts_relationships.html templates/report.html templates/report_parts.html
+msgid "Filter columns"
+msgstr "Filtrer les colonnes"
+
+#: templates/charts_relationships.html templates/report.html templates/report_parts.html
+msgid "Reset"
+msgstr "Réinitialiser"
+
+#: templates/column.html
+#, python-format
+msgid "Column profile for %(column)s in %(source)s"
+msgstr "Profil de la colonne %(column)s dans %(source)s"
+
+#: templates/column.html
+msgid "Examples, matched"
+msgstr "Exemples reconnus"
+
+#: templates/column.html
+msgid "Examples, ambiguous"
+msgstr "Exemples ambigus"
+
+#: templates/column.html
+msgid "Examples, invalid"
+msgstr "Exemples invalides"
+
+#: templates/column.html
+msgid "Examples, not matched"
+msgstr "Exemples non reconnus"
+
+#: templates/column.html
+#, python-format
+msgid "Show %(count)s more groups"
+msgid_plural "Show %(count)s more groups"
+msgstr[0] "Afficher %(count)s groupe de plus"
+msgstr[1] "Afficher %(count)s groupes de plus"
+
+#: templates/column.html
+#, python-format
+msgid "+%(count)s more groups, not kept in the report."
+msgstr "+%(count)s groupes de plus, non conservés dans le rapport."
+
+#: templates/column.html
+msgid "Skip to column report"
+msgstr "Aller au rapport de la colonne"
+
+#: templates/column.html
+msgid "Column navigation"
+msgstr "Navigation des colonnes"
+
+#: templates/column.html
+msgid "Explore the column"
+msgstr "Explorer la colonne"
+
+#: templates/column.html
+msgid "Column sections"
+msgstr "Sections de la colonne"
+
+#: templates/column.html
+msgid "Summary"
+msgstr "Résumé"
+
+#: templates/column.html
+msgid "Formats and patterns"
+msgstr "Formats et formes"
+
+#: templates/column.html
+msgid "Data sample"
+msgstr "Échantillon de données"
+
+#: templates/column.html
+msgid "Cleaning"
+msgstr "Nettoyage"
+
+#: templates/column.html
+msgid "Scan evidence"
+msgstr "Données du Scan"
+
+#: templates/column.html
+msgid "In Column overview"
+msgstr "Dans l'aperçu des colonnes"
+
+#: templates/column.html
+msgid "In Column quality"
+msgstr "Dans la qualité par colonne"
+
+#: templates/column.html
+msgid "No stored values: the exposure setting of the column hides them."
+msgstr "Aucune valeur conservée : le réglage d'exposition de la colonne les cache."
+
+#: templates/column.html
+msgid "No stored values."
+msgstr "Aucune valeur conservée."
+
+#: templates/column.html
+msgid "Measures of the Details column"
+msgstr "Mesures de la colonne Détails"
+
+#: templates/column.html
+#, python-format
+msgid "Range %(range)s"
+msgstr "Étendue %(range)s"
+
+#: templates/column.html
+msgid "Other values"
+msgstr "Autres valeurs"
+
+#: templates/column.html
+msgid "Shortest"
+msgstr "Plus court"
+
+#: templates/column.html
+msgid "characters"
+msgstr "caractères"
+
+#: templates/column.html
+msgid "Longest"
+msgstr "Plus long"
+
+#: templates/column.html
+msgid "Mean length"
+msgstr "Longueur moyenne"
+
+#: templates/column.html
+msgid "Median length"
+msgstr "Longueur médiane"
+
+#: templates/column.html
+#, python-format
+msgid "fixed length %(length)s"
+msgstr "longueur fixe %(length)s"
+
+#: templates/column.html
+msgid ""
+"The shapes the values take, once each: the formats the detectors recognized, then the patterns "
+"inferred from the values."
+msgstr ""
+"Les formes que prennent les valeurs, une fois chacune : les formats reconnus par les détecteurs, "
+"puis les formes déduites des valeurs."
+
+#: templates/column.html
+msgid "Format"
+msgstr "Format"
+
+#: templates/column.html
+msgid "Read as"
+msgstr "Lu comme"
+
+#: templates/column.html
+msgid "No format was recognized."
+msgstr "Aucun format n'a été reconnu."
+
+#: templates/column.html
+msgctxt "detector"
+msgid "primary"
+msgstr "principal"
+
+#: templates/column.html
+#, python-format
+msgid "(%(patterns)s in %(families)s, %(accuracy)s on %(distinct)s)"
+msgstr "(%(patterns)s dans %(families)s, %(accuracy)s sur %(distinct)s)"
+
+#: templates/column.html
+msgid "family"
+msgid_plural "families"
+msgstr[0] "famille"
+msgstr[1] "familles"
+
+#: templates/column.html
+#, python-format
+msgid "%(num)s distinct values"
+msgid_plural "%(num)s distinct values"
+msgstr[0] "%(num)s valeur distincte"
+msgstr[1] "%(num)s valeurs distinctes"
+
+#: templates/column.html
+msgid ""
+"Patterns are inferred from the distinct values the scan sampled: <code>9</code> a digit, "
+"<code>A</code> a capital, <code>a</code> a lowercase letter, <code>@</code> any letter, "
+"<code>X</code> a capital or a digit, <code>x</code> a lowercase letter or a digit, <code>#</code>"
+" a letter or a digit. Quoted text is a constant."
+msgstr ""
+"Les formes sont déduites des valeurs distinctes que le scan a échantillonnées : <code>9</code> un"
+" chiffre, <code>A</code> une majuscule, <code>a</code> une minuscule, <code>@</code> une lettre "
+"quelconque, <code>X</code> une majuscule ou un chiffre, <code>x</code> une minuscule ou un "
+"chiffre, <code>#</code> une lettre ou un chiffre. Un texte entre guillemets est une constante."
+
+#: templates/column.html
+msgid "Reading notes"
+msgstr "Notes de lecture"
+
+#: templates/column.html
+msgid "Unmatched values"
+msgstr "Valeurs non reconnues"
+
+#: templates/column.html
+msgid "Long texts, not read"
+msgstr "Textes longs, non lus"
+
+#: templates/column.html
+msgid "Values too long"
+msgstr "Valeurs trop longues"
+
+#: templates/column.html
+msgid "Values too complex"
+msgstr "Valeurs trop complexes"
+
+#: templates/column.html
+msgid "Empty values"
+msgstr "Valeurs vides"
+
+#: templates/column.html
+msgid "Not text"
+msgstr "Pas du texte"
+
+#: templates/column.html
+#, python-format
+msgid "Bounded by %(limits)s."
+msgstr "Limité par %(limits)s."
+
+#: templates/column.html
+msgid "Not validated against the whole file."
+msgstr "Non validé sur l'ensemble du fichier."
+
+#: templates/column.html
+#, python-format
+msgid ""
+"%(start)s rows at the start, %(middle)s sampled from the interior and %(end)s at the end, with "
+"their original row numbers. The sample is not uniform over the file."
+msgstr ""
+"%(start)s lignes au début, %(middle)s tirées de l'intérieur et %(end)s à la fin, avec leur numéro"
+" de ligne d'origine. L'échantillon n'est pas uniforme sur le fichier."
+
+#: templates/column.html
+#, python-format
+msgid "Row %(record)s"
+msgstr "Ligne %(record)s"
+
+#: templates/column.html
+msgid ""
+"What Tabalyst found in this column, each with what it counts, how sure it is and the evidence "
+"behind it. Errors first, then issues, then remarks."
+msgstr ""
+"Ce que Tabalyst a trouvé dans cette colonne, avec ce qui est compté, le degré de certitude et les"
+" preuves. Les erreurs d'abord, puis les points à vérifier, puis les remarques."
+
+#: templates/column.html
+msgid "Nothing was found in this column."
+msgstr "Rien n'a été trouvé dans cette colonne."
+
+#: templates/column.html
+#, python-format
+msgid "out of %(population)s"
+msgstr "sur %(population)s"
+
+#: templates/column.html
+#, python-format
+msgid "<b>%(accuracy)s</b>: %(note)s"
+msgstr "<b>%(accuracy)s</b> : %(note)s"
+
+#: templates/column.html
+msgid ""
+"Some of these repetitions may come from copied rows: <a href=\"#uniqueness\">see how they "
+"split</a>."
+msgstr ""
+"Une partie de ces répétitions peut venir de lignes copiées : <a href=\"#uniqueness\">voir comment"
+" elles se répartissent</a>."
+
+#: templates/column.html
+msgid "not defects"
+msgstr "pas des défauts"
+
+#: templates/column.html
+#, python-format
+msgid "%(noun)s out of %(total)s"
+msgstr "%(noun)s sur %(total)s"
+
+#: templates/column.html
+msgid "Checked, nothing found"
+msgstr "Contrôlé, rien trouvé"
+
+#: templates/column.html
+msgid "How the values are normalized before they are compared. The raw values stay in the data sample."
+msgstr ""
+"Comment les valeurs sont normalisées avant d'être comparées. Les valeurs brutes restent dans "
+"l'échantillon de données."
+
+#: templates/column.html
+msgid "Stage"
+msgstr "Étape"
+
+#: templates/column.html
+msgid "Values changed"
+msgstr "Valeurs modifiées"
+
+#: templates/column.html
+msgid "Distinct after"
+msgstr "Distinctes après"
+
+#: templates/column.html
+#, python-format
+msgid "Spelling variants (%(groups)s groups) are listed with the findings."
+msgid_plural "Spelling variants (%(groups)s groups) are listed with the findings."
+msgstr[0] "Les variantes d'écriture (%(groups)s groupe) sont listées avec les constats."
+msgstr[1] "Les variantes d'écriture (%(groups)s groupes) sont listées avec les constats."
+
+#: templates/column.html
+msgid "See Findings"
+msgstr "Voir les constats"
+
+#: templates/column.html
+msgid "Limits and accuracy"
+msgstr "Limites et précision"
+
+#: templates/column.html
+msgid "What the scan could not establish for this column, and how to read the accuracy marks."
+msgstr "Ce que le scan n'a pas pu établir pour cette colonne, et comment lire les marques de précision."
+
+#: templates/column.html
+#, python-format
+msgid "limit %(limit)s"
+msgstr "limite %(limit)s"
+
+#: templates/column.html
+msgid "No measure of this column was limited."
+msgstr "Aucune mesure de cette colonne n'a été limitée."
+
+#: templates/column.html
+msgid "The facts of the field as the Scan wrote them. Open a group to read it."
+msgstr "Les faits du champ tels que le Scan les a écrits. Ouvrez un groupe pour le lire."
+
+#: templates/column.html
+msgid "Type, signals and storage"
+msgstr "Type, signaux et stockage"
+
+#: templates/column.html
+#, python-format
+msgid "Stored as <code>%(type)s</code>, %(share)s sure."
+msgstr "Stocké comme <code>%(type)s</code>, sûr à %(share)s."
+
+#: templates/column.html
+#, python-format
+msgid "Stored as <code>%(type)s</code>."
+msgstr "Stocké comme <code>%(type)s</code>."
+
+#: templates/column.html
+msgid "Type counts"
+msgstr "Nombre par type"
+
+#: templates/column.html
+msgid "No classified values."
+msgstr "Aucune valeur classée."
+
+#: templates/column.html
+msgid "As stored in the source"
+msgstr "Tel que stocké dans la source"
+
+#: templates/column.html
+msgid "Signals used"
+msgstr "Signaux utilisés"
+
+#: templates/column.html
+msgid "supports the type"
+msgstr "confirme le type"
+
+#: templates/column.html
+msgid "context only"
+msgstr "contexte seulement"
+
+#: templates/column.html
+msgid "Presence and missing"
+msgstr "Présence et valeurs manquantes"
+
+#: templates/column.html
+#, python-format
+msgid "Missing definition: %(definition)s"
+msgstr "Définition de « manquant » : %(definition)s"
+
+#: templates/column.html
+msgid "First and last values"
+msgstr "Première et dernière valeurs"
+
+#: templates/column.html
+#, python-format
+msgid "First · record %(record)s"
+msgstr "Première · ligne %(record)s"
+
+#: templates/column.html
+#, python-format
+msgid "Last · record %(record)s"
+msgstr "Dernière · ligne %(record)s"
+
+#: templates/column.html
+msgid "No visible values."
+msgstr "Aucune valeur visible."
+
+#: templates/column.html
+msgid "String categories and characteristics"
+msgstr "Catégories et caractéristiques des textes"
+
+#: templates/column.html
+msgid "Scan length histogram"
+msgstr "Histogramme des longueurs du scan"
+
+#: templates/column.html
+#, python-format
+msgid "%(length)s characters"
+msgid_plural "%(length)s characters"
+msgstr[0] "%(length)s caractère"
+msgstr[1] "%(length)s caractères"
+
+#: templates/column.html
+msgid "Numeric statistics"
+msgstr "Statistiques des nombres"
+
+#: templates/column.html
+msgid "Numeric values"
+msgstr "Valeurs numériques"
+
+#: templates/column.html
+msgid "Variance"
+msgstr "Variance"
+
+#: templates/column.html
+msgid "Positive / negative / zero"
+msgstr "Positives / négatives / zéro"
+
+#: templates/column.html
+msgid "Boolean values"
+msgstr "Valeurs oui/non"
+
+#: templates/column.html
+msgid "True"
+msgstr "Vrai"
+
+#: templates/column.html
+msgid "False"
+msgstr "Faux"
+
+#: templates/column.html
+msgid "Temporal range"
+msgstr "Étendue des dates"
+
+#: templates/column.html
+#, python-format
+msgid "%(count)s recognized; %(ambiguous)s ambiguous."
+msgstr "%(count)s reconnues ; %(ambiguous)s ambiguës."
+
+#: templates/column.html templates/column_parts.html
+msgid "Findings"
+msgstr "Constats"
+
+#: templates/column.html templates/column_parts.html
+#, python-format
+msgid "%(title)s chart"
+msgstr "Graphique : %(title)s"
+
+#: templates/column.html templates/column_parts.html templates/report.html templates/report_parts.html
+msgid "(unnamed)"
+msgstr "(sans nom)"
+
+#: templates/column.html templates/patterns.html templates/report.html templates/report_parts.html
+msgid "Examples"
+msgstr "Exemples"
+
+#: templates/column.html templates/report.html
+msgid "Most frequent spelling of its group"
+msgstr "Écriture la plus fréquente de son groupe"
+
+#: templates/column.html templates/report.html
+#, python-format
+msgid "+%(count)s more spellings"
+msgstr "+%(count)s autres écritures"
+
+#: templates/column.html templates/report.html
+msgid "Understand data"
+msgstr "Comprendre les données"
+
+#: templates/column.html templates/report.html
+msgid "Data quality"
+msgstr "Qualité des données"
+
+#: templates/column.html templates/report.html
+msgid "Technical reference"
+msgstr "Référence technique"
+
+#: templates/column.html templates/report.html
+msgid "Limits"
+msgstr "Limites"
+
+#: templates/column.html templates/report.html
+msgid "Valid"
+msgstr "Valides"
+
+#: templates/column.html templates/report.html
+msgid "Formats"
+msgstr "Formats"
+
+#: templates/column.html templates/report.html
+msgid "Detectors"
+msgstr "Détecteurs"
+
+#: templates/column.html templates/report.html
+msgid "Status"
+msgstr "Statut"
+
+#: templates/column.html templates/report.html
+msgid "Patterns"
+msgstr "Formes"
+
+#: templates/column.html templates/report.html
+msgid "absent"
+msgstr "absent"
+
+#: templates/column.html templates/report.html
+msgid "empty"
+msgstr "vide"
+
+#: templates/column.html templates/report.html
+msgid "What it is"
+msgstr "Ce que c'est"
+
+#: templates/column.html templates/report.html
+msgid "Counted in"
+msgstr "Compté dans"
+
+#: templates/column.html templates/report.html
+msgid "Limit"
+msgstr "Limite"
+
+#: templates/column.html templates/report.html
+msgid "Remarks"
+msgstr "Remarques"
+
+#: templates/column.html templates/report.html
+msgid "disabled"
+msgstr "désactivé"
+
+#: templates/column.html templates/report.html
+msgid "Diagnostics"
+msgstr "Diagnostics"
+
+#: templates/column.html templates/report.html
+msgid "Present"
+msgstr "Présent"
+
+#: templates/column.html templates/report.html
+msgid "Absent"
+msgstr "Absent"
+
+#: templates/column_parts.html
+msgid "Probable unique ID"
+msgstr "Identifiant unique probable"
+
+#: templates/column_parts.html
+#, python-format
+msgid "Column report · %(source)s"
+msgstr "Rapport de colonne · %(source)s"
+
+#: templates/column_parts.html
+#, python-format
+msgid "<b>Column %(position)s</b> of %(total)s"
+msgstr "<b>Colonne %(position)s</b> sur %(total)s"
+
+#: templates/column_parts.html
+#, python-format
+msgid "%(num)s rows"
+msgid_plural "%(num)s rows"
+msgstr[0] "%(num)s ligne"
+msgstr[1] "%(num)s lignes"
+
+#: templates/column_parts.html
+msgid "Neighbouring columns"
+msgstr "Colonnes voisines"
+
+#: templates/column_parts.html
+msgid "Previous column:"
+msgstr "Colonne précédente :"
+
+#: templates/column_parts.html
+msgid "Next column:"
+msgstr "Colonne suivante :"
+
+#: templates/column_parts.html
+#, python-format
+msgid "<b>%(count)s</b> kind of error"
+msgid_plural "<b>%(count)s</b> kinds of error"
+msgstr[0] "<b>%(count)s</b> type d'erreur"
+msgstr[1] "<b>%(count)s</b> types d'erreur"
+
+#: templates/column_parts.html
+msgid "No error detected"
+msgstr "Aucune erreur détectée"
+
+#: templates/column_parts.html
+#, python-format
+msgid "<b>%(count)s</b> kind of issue"
+msgid_plural "<b>%(count)s</b> kinds of issue"
+msgstr[0] "<b>%(count)s</b> type de point à vérifier"
+msgstr[1] "<b>%(count)s</b> types de point à vérifier"
+
+#: templates/column_parts.html
+msgid "Values masked"
+msgstr "Valeurs masquées"
+
+#: templates/column_parts.html
+msgid "Values hidden"
+msgstr "Valeurs cachées"
+
+#: templates/column_parts.html
+msgid "What this column holds"
+msgstr "Ce que contient cette colonne"
+
+#: templates/column_parts.html
+msgid "The figures of the column, and how Tabalyst reads its type."
+msgstr "Les chiffres de la colonne et la façon dont Tabalyst lit son type."
+
+#: templates/column_parts.html
+msgid "Analyzable values"
+msgstr "Valeurs analysables"
+
+#: templates/column_parts.html
+#, python-format
+msgid "in %(rows)s"
+msgstr "sur %(rows)s"
+
+#: templates/column_parts.html
+#, python-format
+msgid "%(num)s values"
+msgid_plural "%(num)s values"
+msgstr[0] "%(num)s valeur"
+msgstr[1] "%(num)s valeurs"
+
+#: templates/column_parts.html
+#, python-format
+msgid "%(share)s of values"
+msgstr "%(share)s des valeurs"
+
+#: templates/column_parts.html
+#, python-format
+msgid "from %(low)s to %(high)s"
+msgstr "de %(low)s à %(high)s"
+
+#: templates/column_parts.html
+msgid "error"
+msgid_plural "errors"
+msgstr[0] "erreur"
+msgstr[1] "erreurs"
+
+#: templates/column_parts.html
+msgid "issue"
+msgid_plural "issues"
+msgstr[0] "point à vérifier"
+msgstr[1] "points à vérifier"
+
+#: templates/column_parts.html
+msgid "remark"
+msgid_plural "remarks"
+msgstr[0] "remarque"
+msgstr[1] "remarques"
+
+#: templates/column_parts.html
+msgid "Masked"
+msgstr "Masquée"
+
+#: templates/column_parts.html
+msgid "Hidden"
+msgstr "Cachée"
+
+#: templates/column_parts.html
+msgid "Traits"
+msgstr "Particularités"
+
+#: templates/column_parts.html
+msgid "Could also be"
+msgstr "Pourrait aussi être"
+
+#: templates/column_parts.html
+msgid "not established"
+msgstr "non établi"
+
+#: templates/column_parts.html templates/patterns.html templates/report.html
+#: templates/report_parts.html
+msgid "Distinct"
+msgstr "Distinctes"
+
+#: templates/column_parts.html templates/report.html
+msgid "Identifier uniqueness"
+msgstr "Unicité de l'identifiant"
 
 #: templates/insights.html
 msgid "Open the chart page"
@@ -7459,14 +9636,6 @@ msgstr "autres"
 msgid "(%(count)s values)"
 msgstr "(%(count)s valeurs)"
 
-#: templates/patterns.html templates/report.html templates/report_parts.html
-msgid "Examples"
-msgstr "Exemples"
-
-#: templates/patterns.html templates/report.html templates/report_parts.html
-msgid "Distinct"
-msgstr "Distinctes"
-
 #: templates/report.html
 #, python-format
 msgid "Tabalyst profiling report for %(name)s"
@@ -7558,15 +9727,6 @@ msgid "off"
 msgstr "désactivée"
 
 #: templates/report.html
-msgid "Most frequent spelling of its group"
-msgstr "Écriture la plus fréquente de son groupe"
-
-#: templates/report.html
-#, python-format
-msgid "+%(count)s more spellings"
-msgstr "+%(count)s autres écritures"
-
-#: templates/report.html
 #, python-format
 msgid "+%(count)s more groups; the Transformations section lists them."
 msgstr "+%(count)s autres groupes ; la section Transformations les liste."
@@ -7577,20 +9737,8 @@ msgid "%(count)s+ groups"
 msgstr "%(count)s groupes ou plus"
 
 #: templates/report.html
-msgid "What it is"
-msgstr "Ce que c'est"
-
-#: templates/report.html
-msgid "Counted in"
-msgstr "Compté dans"
-
-#: templates/report.html
 msgid "Out of"
 msgstr "Sur"
-
-#: templates/report.html
-msgid "Limit"
-msgstr "Limite"
 
 #: templates/report.html
 msgid "Error:"
@@ -7660,20 +9808,12 @@ msgid "Report navigation"
 msgstr "Navigation du rapport"
 
 #: templates/report.html
-msgid "Tabalyst official website"
-msgstr "Site officiel de Tabalyst"
-
-#: templates/report.html
 msgid "Explore the report"
 msgstr "Explorer le rapport"
 
 #: templates/report.html
 msgid "Report sections"
 msgstr "Sections du rapport"
-
-#: templates/report.html
-msgid "Understand data"
-msgstr "Comprendre les données"
 
 #: templates/report.html
 msgid "Dataset overview"
@@ -7690,10 +9830,6 @@ msgstr "Distributions principales"
 #: templates/report.html
 msgid "Data preview"
 msgstr "Aperçu des données"
-
-#: templates/report.html
-msgid "Data quality"
-msgstr "Qualité des données"
 
 #: templates/report.html
 msgid "Quality overview"
@@ -7729,28 +9865,12 @@ msgid "Strings"
 msgstr "Textes"
 
 #: templates/report.html
-msgid "Detectors"
-msgstr "Détecteurs"
-
-#: templates/report.html
-msgid "Patterns"
-msgstr "Formes"
-
-#: templates/report.html
 msgid "Insights"
 msgstr "Analyses"
 
 #: templates/report.html
-msgid "Technical reference"
-msgstr "Référence technique"
-
-#: templates/report.html
 msgid "Second pass"
 msgstr "Seconde lecture"
-
-#: templates/report.html
-msgid "Limits"
-msgstr "Limites"
 
 #: templates/report.html
 msgid "Analysis settings"
@@ -7767,14 +9887,6 @@ msgstr "Graphiques"
 #: templates/report.html
 msgid "Reset all filters"
 msgstr "Réinitialiser tous les filtres"
-
-#: templates/report.html
-msgid "Theme: auto (system)"
-msgstr "Thème : automatique (système)"
-
-#: templates/report.html
-msgid "Print / PDF"
-msgstr "Imprimer / PDF"
 
 #: templates/report.html
 msgid "Dataset report"
@@ -8027,14 +10139,6 @@ msgstr "Ligne"
 #: templates/report.html
 msgid "Part"
 msgstr "Partie"
-
-#: templates/report.html
-msgid "absent"
-msgstr "absent"
-
-#: templates/report.html
-msgid "empty"
-msgstr "vide"
 
 #: templates/report.html
 #, python-format
@@ -8300,10 +10404,6 @@ msgid "Worth a look"
 msgstr "Méritent un coup d'œil"
 
 #: templates/report.html
-msgid "Remarks"
-msgstr "Remarques"
-
-#: templates/report.html
 msgid "May be valid"
 msgstr "Peuvent être valables"
 
@@ -8370,15 +10470,6 @@ msgstr ""
 "remarques, comme les valeurs manquantes, ne sont pas des problèmes de qualité."
 
 #: templates/report.html
-msgid "Status"
-msgstr "Statut"
-
-#: templates/report.html
-#, python-format
-msgid "Records %(records)s"
-msgstr "Enregistrements %(records)s"
-
-#: templates/report.html
 msgid "dataset"
 msgstr "jeu de données"
 
@@ -8421,14 +10512,6 @@ msgstr "Profondeur"
 #: templates/report.html
 msgid "Native types"
 msgstr "Types natifs"
-
-#: templates/report.html
-msgid "Present"
-msgstr "Présent"
-
-#: templates/report.html
-msgid "Absent"
-msgstr "Absent"
 
 #: templates/report.html
 msgid "Array length"
@@ -8603,10 +10686,6 @@ msgid "Breakdown"
 msgstr "Ventilation"
 
 #: templates/report.html
-msgid "Valid"
-msgstr "Valides"
-
-#: templates/report.html
 #, python-format
 msgid "Valid %(valid)s, ambiguous %(ambiguous)s, invalid %(invalid)s"
 msgstr "Valides %(valid)s, ambiguës %(ambiguous)s, invalides %(invalid)s"
@@ -8677,10 +10756,6 @@ msgid "Period"
 msgstr "Période"
 
 #: templates/report.html
-msgid "Formats"
-msgstr "Formats"
-
-#: templates/report.html
 msgid "String analysis"
 msgstr "Analyse des textes"
 
@@ -8734,10 +10809,6 @@ msgid ""
 msgstr ""
 "Ce que chaque détecteur a reconnu par colonne, avec les formats qu'il a trouvés. "
 "<em>Principale</em> : l'interprétation dont part la classification."
-
-#: templates/report.html
-msgid "primary"
-msgstr "principale"
 
 #: templates/report.html
 msgid "failed"
@@ -8876,29 +10947,9 @@ msgstr ""
 "candidates sont seulement descriptives et n'impliquent ni causalité ni validité métier."
 
 #: templates/report.html
-msgid "1-1 equivalences"
-msgstr "Équivalences un à un"
-
-#: templates/report.html
-msgid "Exact value bijections"
-msgstr "Correspondances exactes de valeurs, une à une"
-
-#: templates/report.html
-msgid "No exact 1-1 bijection"
-msgstr "Aucune correspondance exacte un à un"
-
-#: templates/report.html
-msgid "Primary relationships"
-msgstr "Relations principales"
-
-#: templates/report.html
 #, python-format
 msgid "of %(categorical)s categorical tables; %(secondary)s secondary"
 msgstr "sur %(categorical)s tableaux de catégories ; %(secondary)s secondaires"
-
-#: templates/report.html
-msgid "Numeric correlations"
-msgstr "Corrélations entre nombres"
 
 #: templates/report.html
 #, python-format
@@ -8906,16 +10957,8 @@ msgid "notable of %(count)s tested"
 msgstr "notables sur %(count)s testées"
 
 #: templates/report.html
-msgid "Masked or hidden columns omitted"
-msgstr "Colonnes masquées ou cachées omises"
-
-#: templates/report.html
 msgid "Open full relationships page"
 msgstr "Ouvrir la page complète des relations"
-
-#: templates/report.html
-msgid "1-1 value equivalences"
-msgstr "Équivalences de valeurs un à un"
 
 #: templates/report.html
 #, python-format
@@ -8925,18 +10968,6 @@ msgstr "(canonique : <code>%(name)s</code> · %(count)s valeurs distinctes)"
 #: templates/report.html
 msgid "Primary relationships overview"
 msgstr "Aperçu des relations principales"
-
-#: templates/report.html
-msgid "Pair"
-msgstr "Paire"
-
-#: templates/report.html
-msgid "Kind"
-msgstr "Sorte"
-
-#: templates/report.html
-msgid "Feature"
-msgstr "Caractéristique"
 
 #: templates/report.html
 msgid "how often it holds"
@@ -8967,26 +10998,9 @@ msgid "strength, 0 to 1"
 msgstr "force, de 0 à 1"
 
 #: templates/report.html
-msgid "Exceptions"
-msgstr "Exceptions"
-
-#: templates/report.html
 #, python-format
 msgid "%(value)s pp"
 msgstr "%(value)s pts"
-
-#: templates/report.html
-#, python-format
-msgid "by %(feature)s"
-msgstr "selon %(feature)s"
-
-#: templates/report.html
-msgid "Classified"
-msgstr "Classées"
-
-#: templates/report.html
-msgid "Purity &amp; lift"
-msgstr "Pureté et gain"
 
 #: templates/report.html
 #, python-format
@@ -9004,14 +11018,6 @@ msgid "reverse %(value)s"
 msgstr "inverse %(value)s"
 
 #: templates/report.html
-msgid "Cramér's V, bias-corrected"
-msgstr "V de Cramér, corrigé du biais"
-
-#: templates/report.html
-msgid "Unstable: low counts"
-msgstr "Instable : effectifs faibles"
-
-#: templates/report.html
 msgid "(Not defined)"
 msgstr "(Non défini)"
 
@@ -9026,35 +11032,8 @@ msgstr "(correspondance exacte)"
 
 #: templates/report.html
 #, python-format
-msgid "%(category)s by %(feature)s of %(column)s"
-msgstr "%(category)s selon %(feature)s de %(column)s"
-
-#: templates/report.html
-msgid "Coverage"
-msgstr "Couverture"
-
-#: templates/report.html
-msgid "dominant class"
-msgstr "classe dominante"
-
-#: templates/report.html
-#, python-format
 msgid "%(count)s rows"
 msgstr "%(count)s lignes"
-
-#: templates/report.html
-#, python-format
-msgid "Exceptions of %(category)s by %(feature)s"
-msgstr "Exceptions de %(category)s selon %(feature)s"
-
-#: templates/report.html
-msgid "First rows"
-msgstr "Premières lignes"
-
-#: templates/report.html
-#, python-format
-msgid "Record %(record)s"
-msgstr "Enregistrement %(record)s"
 
 #: templates/report.html
 #, python-format
@@ -9074,14 +11053,6 @@ msgstr ""
 "ses analyses."
 
 #: templates/report.html
-msgid "Candidate rules"
-msgstr "Règles candidates"
-
-#: templates/report.html
-msgid "candidate"
-msgstr "candidate"
-
-#: templates/report.html
 #, python-format
 msgid ""
 "When <code>%(category)s</code> is <b>%(label)s</b>, <code>%(column)s</code> reads %(class)s in "
@@ -9091,17 +11062,9 @@ msgstr ""
 "dans %(ok)s lignes sur %(total)s (%(share)s)."
 
 #: templates/report.html
-msgid "Learned from the data, not validated."
-msgstr "Apprise à partir des données, non validée."
-
-#: templates/report.html
 #, python-format
 msgid "Show %(count)s more candidate rules"
 msgstr "Afficher %(count)s autres règles candidates"
-
-#: templates/report.html
-msgid "Checked rules"
-msgstr "Règles vérifiées"
 
 #: templates/report.html
 #, python-format
@@ -9131,62 +11094,16 @@ msgstr ""
 " JSON du rapport."
 
 #: templates/report.html
-msgid "Secondary relationships"
-msgstr "Relations secondaires"
-
-#: templates/report.html
-msgid "Correlations between numeric columns"
-msgstr "Corrélations entre colonnes de nombres"
-
-#: templates/report.html
 msgid "Correlations"
 msgstr "Corrélations"
-
-#: templates/report.html
-msgid "Signal"
-msgstr "Signal"
 
 #: templates/report.html
 msgid "Coefficient"
 msgstr "Coefficient"
 
 #: templates/report.html
-msgid "Strength"
-msgstr "Force"
-
-#: templates/report.html
 msgid "Common rows"
 msgstr "Lignes communes"
-
-#: templates/report.html
-msgid "Note"
-msgstr "Note"
-
-#: templates/report.html
-#, python-format
-msgid "%(first)s and %(second)s"
-msgstr "%(first)s et %(second)s"
-
-#: templates/report.html
-msgid ""
-"Counts are <b>exact</b>: every row of the file is placed in one category and one class, or left "
-"out. <b>Purity</b> is the share of classified rows in the dominant class of each category; "
-"<b>lift</b> is the gain over the global majority baseline. The score is Cramér's V corrected for "
-"rows and classes. Correlations measure linear association on paired numeric rows. Observed "
-"associations and candidate rules are descriptive only and do not imply causality or domain "
-"validity."
-msgstr ""
-"Les effectifs sont <b>exacts</b> : chaque ligne du fichier est placée dans une catégorie et une "
-"classe, ou laissée de côté. La <b>pureté</b> est la part des lignes classées dans la classe "
-"dominante de chaque catégorie ; le <b>gain</b> est ce qu'elle apporte par rapport à la référence "
-"de la classe majoritaire globale. Le score est le V de Cramér corrigé selon les lignes et les "
-"classes. Les corrélations mesurent une association linéaire sur des lignes de nombres appariées. "
-"Les associations observées et les règles candidates sont seulement descriptives et n'impliquent "
-"ni causalité ni validité métier."
-
-#: templates/report.html
-msgid "Withheld"
-msgstr "Masqué"
 
 #: templates/report.html
 #, python-format
@@ -9473,10 +11390,6 @@ msgid "Showing the first %(shown)s of %(total)s limits; the report JSON lists th
 msgstr "Affichage des %(shown)s premières des %(total)s limites ; le JSON du rapport les liste toutes."
 
 #: templates/report.html
-msgid "Diagnostics"
-msgstr "Diagnostics"
-
-#: templates/report.html
 msgid "whole scan"
 msgstr "tout le scan"
 
@@ -9533,10 +11446,6 @@ msgstr ""
 #: templates/report.html
 msgid "enabled"
 msgstr "activé"
-
-#: templates/report.html
-msgid "disabled"
-msgstr "désactivé"
 
 #: templates/report.html
 msgid "Duplicate comparison"
@@ -9751,10 +11660,6 @@ msgid "Not computed: disabled by <code>scan.observations.enabled</code>"
 msgstr "Non calculé : désactivé par <code>scan.observations.enabled</code>"
 
 #: templates/report.html
-msgid "Identifier uniqueness"
-msgstr "Unicité de l'identifiant"
-
-#: templates/report.html
 #, python-format
 msgid "Rule version %(version)s, %(num)s column."
 msgid_plural "Rule version %(version)s, %(num)s columns."
@@ -9783,68 +11688,28 @@ msgid "The words of this report, in plain language."
 msgstr "Les mots de ce rapport, en langage simple."
 
 #: templates/report.html
-msgid "About Tabalyst"
-msgstr "À propos de Tabalyst"
-
-#: templates/report.html
 msgid "Local-first CSV profiling and analysis."
 msgstr "Profilage et analyse de fichiers CSV, en local."
 
 #: templates/report.html
-msgid "Tabalyst links"
-msgstr "Liens Tabalyst"
-
-#: templates/report.html
-msgid "Official website"
-msgstr "Site officiel"
-
-#: templates/report.html
-msgid "Documentation"
-msgstr "Documentation"
-
-#: templates/report.html
 msgid "GitHub"
 msgstr "GitHub"
-
-#: templates/report.html
-msgid "Tabalyst © 2026 Gregory Borelli · MPL-2.0 · Open source project by Loribel Labs"
-msgstr "Tabalyst © 2026 Gregory Borelli · MPL-2.0 · Projet open source de Loribel Labs"
-
-#: templates/report.html
-msgid "Report generated locally"
-msgstr "Rapport généré en local"
 
 #: templates/report.html templates/report_parts.html
 msgid "Not counted: a scan limit released the frequency table of this column"
 msgstr "Non compté : une limite du scan a libéré le tableau de fréquences de cette colonne"
 
 #: templates/report.html templates/report_parts.html
-msgid "(unnamed)"
-msgstr "(sans nom)"
-
-#: templates/report.html templates/report_parts.html
 msgid "Issues"
 msgstr "Points à vérifier"
-
-#: templates/report.html templates/report_parts.html
-msgid "Reset"
-msgstr "Réinitialiser"
 
 #: templates/report.html templates/report_parts.html
 msgid "Filter columns by name"
 msgstr "Filtrer les colonnes par nom"
 
 #: templates/report.html templates/report_parts.html
-msgid "Filter columns"
-msgstr "Filtrer les colonnes"
-
-#: templates/report.html templates/report_parts.html
 msgid "Type"
 msgstr "Type"
-
-#: templates/report.html templates/report_parts.html
-msgid "All"
-msgstr "Tout"
 
 #: templates/report.html templates/report_parts.html
 msgid "Show columns"
@@ -9934,4 +11799,28 @@ msgid ""
 msgstr ""
 "Les valeurs distinctes sont exactes sauf indication : <b>≥</b> au moins (une limite du scan a "
 "arrêté le décompte), <b>≈</b> estimé à partir d'un échantillon, avec son erreur."
+
+#~ msgid "Chart page"
+#~ msgstr ""
+
+#~ msgid "Column report"
+#~ msgstr ""
+
+#~ msgid "missing"
+#~ msgstr ""
+
+#~ msgid "relationships"
+#~ msgstr ""
+
+#~ msgid "quantityquantitycurrency"
+#~ msgstr ""
+
+#~ msgid "word"
+#~ msgstr ""
+
+#~ msgid "title"
+#~ msgstr ""
+
+#~ msgid "missing_ids_counted"
+#~ msgstr ""
 

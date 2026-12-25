@@ -43,6 +43,7 @@ from tabalyst.report_charts import (
     MissingSection,
     RelationshipSection,
 )
+from tabalyst.report_codes import code_text
 from tabalyst.report_column_page import Neighbour, column_page
 from tabalyst.report_config import ReportConfig
 from tabalyst.report_deep import column_analyses, second_pass_view
@@ -100,7 +101,7 @@ from tabalyst.report_labels import (
 from tabalyst.report_preview import percent_text
 from tabalyst.report_profile import build_views
 from tabalyst.report_relations import relations_presentation
-from tabalyst.report_script import script
+from tabalyst.report_script import chart_script, script
 from tabalyst.report_sections import (
     cardinality_view,
     character_entries,
@@ -444,6 +445,8 @@ def _environment() -> Environment:
     environment.globals["language"] = active_language()
     # ``plural(n, one, many)`` writes a count and its noun like the ``count`` filter.
     environment.globals["plural"] = plural
+    environment.globals["code_text"] = code_text
+    environment.filters["code_text"] = code_text
     # A figure by its format (``num``), one that is printed as it is stored
     # (``num_text``), and a value out of 100 as a percentage.
     environment.filters["num"] = num
@@ -1026,7 +1029,7 @@ def render_chart_page(
         tabalyst_version=get_version(),
         theme_css=resources.joinpath("static/theme.css").read_text(encoding="utf-8"),
         report_js=script(),
-        charts_js=resources.joinpath("static/charts.js").read_text(encoding="utf-8"),
+        charts_js=chart_script("charts"),
         **_labels(),
     )
     return re.sub(r"(?m)^[ \t]+$", "", rendered)
@@ -1057,9 +1060,7 @@ def render_relationships_page(
         tabalyst_version=get_version(),
         theme_css=resources.joinpath("static/theme.css").read_text(encoding="utf-8"),
         report_js=script(),
-        charts_relationships_js=resources.joinpath(
-            "static/charts_relationships.js"
-        ).read_text(encoding="utf-8"),
+        charts_relationships_js=chart_script("charts_relationships"),
         **_labels(),
     )
     return re.sub(r"(?m)^[ \t]+$", "", rendered)

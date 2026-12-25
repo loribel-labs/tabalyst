@@ -14,7 +14,7 @@ have is reported as not computed and never rebuilt (design 18.14).
 import unicodedata
 from typing import Literal
 
-from tabalyst.i18n import gettext, num, word
+from tabalyst.i18n import N_, gettext, num, word
 from tabalyst.report_labels import (
     AT_LEAST,
     CHARACTER_CATEGORIES,
@@ -27,6 +27,7 @@ from tabalyst.report_labels import (
     REASON_NOTES,
     REASON_SETTINGS,
     SAMPLE,
+    SCRIPT_NAMES,
     STATUS_CLASSES,
     STATUS_TITLES,
     STATUS_WORDS,
@@ -333,8 +334,8 @@ def _sample_values(field: FieldResult) -> dict[int, str]:
 
 
 FACET_WORDS = {
-    "composition": "structure",
-    "lengths": "lengths",
+    "composition": N_("structure"),
+    "lengths": N_("lengths"),
 }
 
 
@@ -342,8 +343,15 @@ def facet_text(facet: str) -> str:
     """A facet in words: ``head:2`` is the start of the second token."""
     kind, _, number = facet.partition(":")
     if not number:
-        return FACET_WORDS.get(kind, kind)
-    return {"head": "start", "tail": "end", "token": "whole"}.get(kind, kind) + f" of token {number}"
+        return word(FACET_WORDS, kind)
+    sentences = {
+        "head": gettext("start of token {number}"),
+        "tail": gettext("end of token {number}"),
+        "token": gettext("whole of token {number}"),
+    }
+    if kind in sentences:
+        return sentences[kind].format(number=number)
+    return gettext("{kind} of token {number}").format(kind=kind, number=number)
 
 
 def _share(count: int, total: int) -> float:
@@ -621,7 +629,7 @@ def _character_map(
         ],
         scripts=[
             CharacterShare(
-                label=item.name.title(),
+                label=word(SCRIPT_NAMES, item.name, item.name.title()),
                 count=item.occurrence_count,
                 share=_ratio(item.occurrence_count, characters),
             )
