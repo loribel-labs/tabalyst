@@ -1,6 +1,6 @@
 ---
 title: Read exact, estimated and limited results
-description: Explains how Tabalyst qualifies every figure as exact, estimated, sample, limited or fingerprint-based, and how the distinct sample, the row sample and the smart sample differ.
+description: "How Tabalyst qualifies every figure (exact, estimated, sample, limited, fingerprint-based) and how its three kinds of sample differ."
 ---
 
 Every figure of a Tabalyst document says how it was obtained. Read that word

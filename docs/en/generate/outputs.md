@@ -1,6 +1,6 @@
 ---
 title: Generate output files and folders
-description: Where tabalyst generate puts the main CSV files, the folder of supplementary files beside each one, and the generation metadata that --metadata and --no-metadata control.
+description: "Where tabalyst generate puts the main CSV files, the folder of other files beside each one, and the optional generation metadata."
 ---
 
 From Tabalyst 0.8.4, `tabalyst generate` puts the data you use at the top of

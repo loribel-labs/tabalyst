@@ -115,9 +115,11 @@ lève.
   détecteur a reconnu, avec ses formats, et les groupes de variantes de normalisation de chaque
   colonne. Les exemples et les détails qui servent de preuves à chaque détecteur ne sont que
   dans les documents de `tabalyst scan`.
-- **Les dates ambiguës restent ambiguës.** Des valeurs comme `02/03/2025` ne sont jamais
-  tranchées d’après les autres valeurs de la colonne ; réglez
-  `scan.detectors.date.ambiguous_order` pour les lire d’une seule façon.
+- **Les dates ambiguës restent ambiguës dans un scan.** Il ne tranche jamais des valeurs comme
+  `02/03/2025` d’après les autres valeurs de la colonne ; réglez
+  `scan.detectors.date.ambiguous_order` pour les lire d’une seule façon. La seconde lecture les
+  lit dans l’ordre que prouvent les autres dates de la colonne, quand elles concordent toutes
+  ([`deep.datetime.infer_order`](../reference/configuration.md)).
 - **La syntaxe seulement.** Les détecteurs vérifient la forme des valeurs, jamais si une
   adresse, un numéro ou un code existe.
 - **Valeurs rares et tardives dans les grandes colonnes.** Dans une colonne de plus de

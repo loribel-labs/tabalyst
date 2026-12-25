@@ -1,6 +1,6 @@
 ---
 title: Generate insurance customers
-description: How to create synthetic insurance customer files for three branches and one combined file, which rules tie their columns, and which defects the dirty_realistic, dirty_stress and rule_breaks profiles inject.
+description: "Create synthetic insurance customer files for three branches and one combined file, with the rules between columns and the errors you can add."
 ---
 
 The insurance example creates the customer files of a fictional insurer: one

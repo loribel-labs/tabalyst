@@ -1,6 +1,6 @@
 ---
 title: Insurance ground truth files
-description: What the truth.csv, rules.json, metrics.json and manifest.json files of an insurance scenario profile hold, and how to declare the scenarios and rules that produce them.
+description: "What the truth.csv, rules.json, metrics.json and manifest.json files of an insurance scenario hold, and how to declare scenarios and rules."
 ---
 
 A **scenario profile** of the insurance example injects defects that each

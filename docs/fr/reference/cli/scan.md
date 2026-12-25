@@ -1,6 +1,6 @@
 ---
 title: "CLI : tabalyst scan"
-description: "Toutes les options de tabalyst scan et des exemples pour les fichiers CSV, JSON, JSONL et Excel, y compris le choix d’une collection JSON ou d’un tableau Excel avec --collection."
+description: "Toutes les options de tabalyst scan, avec des exemples CSV, JSON, JSONL et Excel et le choix d’une collection avec --collection."
 ---
 
 ```console

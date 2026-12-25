@@ -1,6 +1,6 @@
 ---
 title: Tabalyst Inspect
-description: Overview of Tabalyst Inspect, the tool that finds which array of a JSON, JSONL or NDJSON file, or which sheet or table of an Excel workbook, holds its records and writes an editable Inspect file.
+description: "Overview of Tabalyst Inspect, which finds the records of a JSON, JSONL or NDJSON file or an Excel workbook and writes an editable Inspect file."
 ---
 
 A JSON file can hold several arrays, and an Excel workbook several sheets.

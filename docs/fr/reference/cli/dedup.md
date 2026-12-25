@@ -1,6 +1,6 @@
 ---
 title: "CLI : tabalyst dedup"
-description: "Toutes les options de tabalyst dedup, le résumé qu’il affiche, les fichiers qu’il écrit, ses codes de sortie et des exemples pour un fichier, un lot, un dossier de sortie, une exécution forcée et une vérification du contenu."
+description: "Toutes les options de tabalyst dedup, les fichiers écrits, les codes de sortie et des exemples pour un fichier, un lot ou un dossier de sortie."
 ---
 
 ```console

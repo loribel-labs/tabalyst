@@ -1,6 +1,6 @@
 ---
 title: "Événements rares de l’assurance"
-description: "Comment le profil rare_events de l’exemple de l’assurance injecte quelques cas exacts et très rares (une clé réutilisée, cinq dates de naissance futures, 500 agences étrangères), refuse un fichier trop court et dit quelle probabilité a un échantillon de manquer chaque cas."
+description: "Comment le profil rare_events de l’assurance injecte quelques cas exacts et très rares, et la probabilité qu’un échantillon manque chacun."
 ---
 
 Le profil `rare_events` de l’exemple de l’assurance injecte des défauts volontairement rares :

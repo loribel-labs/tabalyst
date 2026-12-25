@@ -1,6 +1,6 @@
 ---
 title: "Générer des commandes en ligne"
-description: "Comment créer un CSV synthétique de commandes en ligne aux États-Unis et au Canada avec des poids réalistes par État et par province, et quels défauts ses profils d’anomalies injectent."
+description: "Créez un CSV synthétique de commandes en ligne aux États-Unis et au Canada, avec des poids réalistes par région et des erreurs ajoutées exprès."
 ---
 
 L’exemple de commerce en ligne crée un CSV de commandes de détail aux États-Unis et au Canada,

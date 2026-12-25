@@ -1,6 +1,6 @@
 ---
 title: Plan the analyses a scan could add
-description: What tabalyst scan --plan shows, how the planner chooses analyses under memory, cell and CPU limits, when a run would ask for a confirmation, the decisions and reasons in a plan, the advice on stratified sampling and the plan of a smart sample, and the Python functions that return it.
+description: "What tabalyst scan --plan shows: the analyses chosen under memory and CPU limits, the reasons, the sampling advice and the smart sample plan."
 ---
 
 `tabalyst scan --plan` shows which further analyses would be useful and possible

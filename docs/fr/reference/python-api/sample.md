@@ -1,6 +1,6 @@
 ---
 title: "API Python : échantillonnage"
-description: "Les fonctions Python qui écrivent un fichier CSV plus petit - sample_csv, generate_samples et les deux étapes d’un échantillon intelligent - avec leurs paramètres, leurs valeurs de retour et des exemples."
+description: "Les fonctions Python qui écrivent un fichier CSV plus petit, échantillons intelligents compris : paramètres, valeurs de retour et exemples."
 ---
 
 `tabalyst.sample_csv()` échantillonne un fichier CSV et `tabalyst.generate_samples()` plusieurs.

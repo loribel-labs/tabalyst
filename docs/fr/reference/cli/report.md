@@ -1,6 +1,6 @@
 ---
 title: "CLI : tabalyst report"
-description: "Toutes les options de tabalyst report et des exemples pour les fichiers CSV, JSON et Excel, y compris la seconde lecture qu’il ajoute de lui-même, --deep et --yes, le choix d’un tableau avec --collection et le rapport de tous les tableaux avec --all-collections."
+description: "Toutes les options de tabalyst report, avec des exemples CSV, JSON et Excel, la seconde lecture et le choix d’un tableau ou de tous."
 ---
 
 ```console

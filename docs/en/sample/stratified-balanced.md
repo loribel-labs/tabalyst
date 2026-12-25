@@ -1,6 +1,6 @@
 ---
 title: Stratified balanced sample
-description: Create a CSV sample with up to N random rows of each value of one or several fields using tabalyst sample --sample-method stratified-balanced --per-value, so that rare values are all kept.
+description: "Create a CSV sample with up to N random rows of each value of one or several fields, so that every rare value is kept."
 ---
 
 `stratified-balanced` keeps up to a quota of random rows of each value of a

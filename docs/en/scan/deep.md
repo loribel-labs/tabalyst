@@ -1,6 +1,6 @@
 ---
 title: Add histograms and exact medians with a second pass
-description: What tabalyst scan --deep adds to a scan by reading the source again, when it asks before starting, which analyses it runs, where it writes its document and how stored results are reused.
+description: "What tabalyst scan --deep adds by reading the source again: its analyses, when it asks first, where it writes and how results are reused."
 ---
 
 `tabalyst scan --deep` reads a file a second time to add what the first pass of a

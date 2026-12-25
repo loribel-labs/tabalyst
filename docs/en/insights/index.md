@@ -1,6 +1,6 @@
 ---
 title: Tabalyst Insights
-description: What tabalyst insights writes for a CSV, JSON, JSONL or Excel file - a page with the table of every column and a page for each column - and how it relates to tabalyst report.
+description: "What tabalyst insights writes for a CSV, JSON, JSONL or Excel file: a page with every column, a page for each column, and its link with tabalyst report."
 ---
 
 Tabalyst Insights writes a set of web pages to explore the columns of a file one by

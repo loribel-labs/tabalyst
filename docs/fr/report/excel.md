@@ -1,6 +1,6 @@
 ---
 title: "Rapports de classeurs Excel"
-description: "Transformez un classeur Excel (.xlsx, .xlsm) en rapport HTML interactif et en profil JSON avec tabalyst report, un tableau par rapport, choisi automatiquement ou avec --collection."
+description: "Transformez un classeur Excel (.xlsx, .xlsm) en rapport HTML interactif et en profil JSON, un tableau par rapport, choisi pour vous ou par vous."
 ---
 
 `tabalyst report` lit les classeurs Excel aussi bien que les fichiers CSV et JSON :

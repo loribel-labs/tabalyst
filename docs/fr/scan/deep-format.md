@@ -1,6 +1,6 @@
 ---
 title: "Format de la seconde lecture"
-description: "Structure du document deep.json écrit par tabalyst scan --deep, avec son identité, son plan, son exécution, ses analyses et ses résultats, et le journal des révisions du format."
+description: "Structure du document deep.json de tabalyst scan --deep : identité, plan, exécution, analyses, résultats et journal des révisions."
 ---
 
 `tabalyst scan --deep` et `tabalyst report` écrivent un document JSON à côté du scan :

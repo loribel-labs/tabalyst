@@ -1,6 +1,6 @@
 ---
 title: "Rapports de fichiers CSV"
-description: "Créez des rapports HTML et des profils JSON à partir d’un ou de plusieurs fichiers CSV avec tabalyst report, choisissez les noms de sortie, utilisez les pages de colonne et comprenez les protections des lots."
+description: "Créez des rapports HTML et des profils JSON à partir d’un ou de plusieurs fichiers CSV : noms de sortie, pages de colonne et protections des lots."
 ---
 
 `tabalyst report` analyse un fichier CSV et écrit un rapport HTML et un profil JSON. La commande

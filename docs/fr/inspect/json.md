@@ -1,6 +1,6 @@
 ---
 title: "Inspecter des fichiers JSON et JSONL"
-description: "Laissez tabalyst inspect trouver la collection d’enregistrements d’un fichier JSON, JSONL ou NDJSON, puis modifiez le fichier Inspect pour choisir comment scan et report le lisent."
+description: "Laissez tabalyst inspect trouver la collection d’enregistrements d’un fichier JSON, JSONL ou NDJSON, puis choisissez comment il est lu."
 ---
 
 Utilisez `tabalyst inspect` pour voir comment Tabalyst comprend un fichier JSON ou JSONL avant

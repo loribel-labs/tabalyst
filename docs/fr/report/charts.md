@@ -1,6 +1,6 @@
 ---
 title: "Pages de graphiques d’un rapport"
-description: "Ce que montrent les pages de graphiques écrites par tabalyst report --details (graphique UpSet des valeurs manquantes et page complète des relations), comment les lire, et pourquoi elles chargent Apache ECharts depuis un CDN."
+description: "Ce que montrent les pages de graphiques de tabalyst report --details (valeurs manquantes et relations), et pourquoi elles chargent Apache ECharts."
 ---
 
 `--details` écrit, à côté du rapport, les pages de chaque colonne et les **pages de

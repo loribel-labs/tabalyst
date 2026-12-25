@@ -1,6 +1,6 @@
 ---
 title: "Python API: reports"
-description: The Python functions that write or build Tabalyst reports - analyze, generate_reports, analyze_csv, analyze_scan and render_report - with their parameters, return values and examples for CSV, JSON and Excel files.
+description: "The Python functions that write or build Tabalyst reports for CSV, JSON and Excel files: parameters, return values and examples."
 ---
 
 Reports are written by `tabalyst.analyze()` for one CSV file and by
@@ -43,6 +43,7 @@ tabalyst.generate_reports(
     deep=False,
     confirmed=False,
     confirm=None,
+    dedup_report=None,
     language=None,
 )
 ```
@@ -78,6 +79,11 @@ profile as a dictionary in `result`. A successful job also has `warnings`.
   planner adds the analyses that are useful and cheap, and `deep.mode` of the
   configuration can turn it `off` or `force` it. The profile holds what it did
   under `analyses`. With `from_scan` no source is read unless `deep` is true.
+- `dedup_report`: a [Dedup report](../../dedup/format.md) for one CSV source, or a
+  folder holding `<stem>.dedup.json` for each. When it matches the scan, it
+  proves which repeated identifiers come from copied rows. It replaces the
+  `report.dedup_report` setting. By default, a `<stem>.dedup.json` beside the
+  source is tried. A path that does not exist is an error.
 - `language`: language of the pages, `"en"` or `"fr"`; `None` reads the
   `report.language` [setting](../configuration.md#report-settings) (`en` by default). The
   profile is the same in every language. An unknown language raises
@@ -115,6 +121,7 @@ tabalyst.analyze(
     details=False,
     deep=False,
     confirmed=False,
+    dedup_report=None,
     language=None,
 )
 ```
@@ -126,7 +133,7 @@ tabalyst.analyze(
 - `config_path`, `force`: see the [conventions](index.md#conventions).
 - `details`: also write one HTML page per column and the [chart pages](../../report/charts.md).
   It forces the second pass, as `deep`, and is an error when `deep.mode` is `off`.
-- `deep`, `confirmed`, `language`: as for `generate_reports()`.
+- `deep`, `confirmed`, `dedup_report`, `language`: as for `generate_reports()`.
 
 Raises the error of the analysis, such as an existing output without `force`, or
 `tabalyst.ConfirmationRequired` for a costly forced second pass that `confirmed`
@@ -171,7 +178,7 @@ Renders the HTML of a report.
 
 ```python
 tabalyst.render_report(
-    profile, *, column_links=None, chart_links=None, language=None
+    profile, *, column_links=None, views=None, chart_links=None, language=None
 )
 ```
 
@@ -179,7 +186,8 @@ Returns the HTML as a string. `profile` is a `ReportProfile`, such as the one
 `analyze_csv()` returns. `column_links` maps `(dataset id, column id)` to the URL
 of a column page; `chart_links` maps a dataset id to the chart pages that have a
 section for it, as `(topic, title, URL)`, linked from the navigation and from the
-card of the topic. `language` is `"en"` or `"fr"`, English by default. The
+card of the topic. `views` avoids building the views of the profile twice when
+the caller already has them; leave it out otherwise. `language` is `"en"` or `"fr"`, English by default. The
 HTML loads nothing from outside.
 
 ```python

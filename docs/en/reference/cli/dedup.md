@@ -1,6 +1,6 @@
 ---
 title: "CLI: tabalyst dedup"
-description: Every option of tabalyst dedup, the summary it prints, the files it writes, its exit codes and examples for one file, a batch, an output folder, a forced run and a content check.
+description: "Every option of tabalyst dedup, the files it writes, its exit codes and examples for one file, a batch, an output folder and a content check."
 ---
 
 ```console

@@ -1,6 +1,6 @@
 ---
 title: "API Python : Inspect"
-description: "Les fonctions Python qui inspectent un fichier JSON, JSONL ou Excel - inspect et generate_inspections - avec leurs paramètres, leurs valeurs de retour et des exemples."
+description: "Les fonctions Python inspect et generate_inspections pour les fichiers JSON, JSONL et Excel : paramètres, valeurs de retour et exemples."
 ---
 
 `tabalyst.inspect()` inspecte une source et `tabalyst.generate_inspections()` plusieurs. Chacune

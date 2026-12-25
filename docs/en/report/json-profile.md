@@ -1,6 +1,6 @@
 ---
 title: JSON profile
-description: Structure of the JSON profile written by tabalyst report, a Scan document with a report block, with its fields, column projections, the findings it carries and format versioning.
+description: "Structure of the JSON profile written by tabalyst report: a scan document with a report block, its columns, its findings and format versions."
 ---
 
 Each `tabalyst report` run writes a JSON profile next to the HTML report, with
@@ -460,7 +460,7 @@ Deterministic mathematical deductions built for each dataset from
 `analyses.deep` (`category_crosstab` and `pearson_correlation`) and column
 exposure settings (`mask`/`hide`). It holds codes, column identifiers, counts,
 ratios and pre-structured contingency matrices, never natural-language prose or
-causal claims. The HTML `12 / Relationships` section reads this block directly
+causal claims. The HTML **Relationships** section reads this block directly
 without recomputing scores or groupings.
 
 ```json
@@ -520,7 +520,7 @@ Deterministic salience scores, global ranking, and featured card selection built
 for each dataset from `analyses.deep` and column exposure settings
 (`mask`/`hide`). It holds closed codes, identifiers, counts, and normalized
 salience scores in `[0.0, 1.0]`, never natural-language prose. The HTML
-`13 / Insights` section reads this block directly without recomputing salience
+**Insights** section reads this block directly without recomputing salience
 or re-ranking cards.
 
 ```json

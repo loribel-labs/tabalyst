@@ -1,6 +1,6 @@
 ---
 title: "Lire les résultats exacts, estimés et limités"
-description: "Explique comment Tabalyst qualifie chaque chiffre d’exact, d’estimé, d’échantillon, de limité ou de fondé sur une empreinte, et en quoi l’échantillon de valeurs distinctes, l’échantillon de lignes et l’échantillon intelligent diffèrent."
+description: "Comment Tabalyst qualifie chaque chiffre (exact, estimé, échantillon, limité, par empreinte) et en quoi ses trois échantillons diffèrent."
 ---
 
 Chaque chiffre d’un document Tabalyst dit comment il a été obtenu. Lisez ce mot avant d’utiliser

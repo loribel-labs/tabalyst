@@ -1,6 +1,6 @@
 ---
 title: "Formes reconnues"
-description: "Catalogue de tous les détecteurs intégrés de Tabalyst et des détecteurs de formes personnalisées, et définition des formes, des familles et des nœuds découverts dans les valeurs de texte."
+description: "Tous les détecteurs intégrés de Tabalyst, les détecteurs personnalisés, et les formes, familles et nœuds découverts dans les textes."
 ---
 
 **Tabalyst Scan** applique des détecteurs aux valeurs éligibles d’un champ et consigne le nombre

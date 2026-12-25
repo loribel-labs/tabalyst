@@ -1,6 +1,6 @@
 ---
 title: "Format du scan"
-description: "Structure du document JSON écrit par tabalyst scan, avec son premier niveau, ses jeux de données, ses champs, ses enveloppes de mesure, ses détecteurs et ses diagnostics."
+description: "Structure du document JSON écrit par tabalyst scan : premier niveau, jeux de données, champs, mesures, détecteurs et diagnostics."
 ---
 
 `tabalyst scan data.csv` écrit par défaut un `scan.json` réutilisable ; `-o` et `-d` exportent
@@ -197,7 +197,7 @@ des valeurs manquantes, les enregistrements vides, les enregistrements en double
 }
 ```
 
-- Les valeurs d’un enregistrement sont ses chaînes, ses nombres, ses booléens et ses nulls :
+- Les valeurs d’un enregistrement sont ses chaînes, ses nombres, ses booléens et ses nuls :
   toutes les cellules d’une ligne CSV. Un champ JSON absent d’un enregistrement n’en est pas une
   valeur.
 - `with_missing` : les enregistrements avec au moins une valeur manquante, selon le réglage

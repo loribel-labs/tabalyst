@@ -1,6 +1,6 @@
 ---
 title: Tabalyst Report
-description: Overview of Tabalyst Report, the tool that turns a CSV, JSON, JSONL or Excel file into an interactive HTML report and a JSON profile, with commands, outputs and options.
+description: "Overview of Tabalyst Report, which turns a CSV, JSON, JSONL or Excel file into an interactive HTML report and a JSON profile."
 ---
 
 **Tabalyst Report** analyzes a CSV, JSON, JSONL or Excel file and produces an

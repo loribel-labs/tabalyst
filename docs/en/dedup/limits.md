@@ -1,6 +1,6 @@
 ---
 title: Exactness, memory and limits
-description: Why a complete Dedup result is exact, how the memory budget and the disk fallback work, the limit of 10,000,000 records, the space the temporary files and the outputs take, and measured times.
+description: "Why a complete Dedup result is exact, the memory budget and disk fallback, the limit of 10,000,000 records, the disk space needed and measured times."
 ---
 
 A Dedup result with `Status: COMPLETE` is exact: the counts and the CSV files

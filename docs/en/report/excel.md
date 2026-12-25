@@ -1,6 +1,6 @@
 ---
 title: Report Excel workbooks
-description: Turn an Excel workbook (.xlsx, .xlsm) into an interactive HTML report and a JSON profile with tabalyst report, one table per report, chosen automatically or with --collection.
+description: "Turn an Excel workbook (.xlsx, .xlsm) into an interactive HTML report and a JSON profile, one table per report, chosen automatically or by you."
 ---
 
 `tabalyst report` reads Excel workbooks as well as CSV and JSON files:

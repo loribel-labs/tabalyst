@@ -117,9 +117,11 @@ a tenth of the time of a scan.
   recognized, with its formats, and the normalization variant groups of each
   column. The evidence examples and details of each detector are only in
   `tabalyst scan` documents.
-- **Ambiguous dates stay ambiguous.** Values such as `02/03/2025` are never
-  resolved from other values of the column; set
-  `scan.detectors.date.ambiguous_order` to read them one way.
+- **Ambiguous dates stay ambiguous in a scan.** It never resolves values such as
+  `02/03/2025` from other values of the column; set
+  `scan.detectors.date.ambiguous_order` to read them one way. The second pass
+  reads them in the order that the other dates of the column prove, when they all
+  agree ([`deep.datetime.infer_order`](../reference/configuration.md)).
 - **Syntax only.** Detectors check the form of values, never whether an
   address, number or code exists.
 - **Rare late values on large columns.** On a column with more than

@@ -1,6 +1,6 @@
 ---
 title: "Documentation de Tabalyst"
-description: "Documentation de Tabalyst 0.8.7, la boîte à outils open source pour créer des rapports, des pages Insights, des scans, des échantillons, une déduplication exacte et des jeux de données CSV synthétiques."
+description: "Documentation de Tabalyst 0.8.7, la boîte à outils open source pour les rapports, Insights, les scans, les échantillons, Dedup et les données synthétiques."
 ---
 
 Tabalyst est une boîte à outils open source, locale d’abord, pour comprendre des données
@@ -60,7 +60,7 @@ documentation décrit la dernière version publiée sur PyPI.
 ## Sections
 
 - **Vue d’ensemble** : cette page.
-- **[Pour commencer](get-started/index.md)** : l’[installation](get-started/install.md), le
+- **[Bien commencer](get-started/index.md)** : l’[installation](get-started/install.md), le
   [premier rapport](get-started/first-report.md) et les
   [exemples et démos](get-started/examples.md).
 - **Tabalyst Report** : la [vue d’ensemble](report/index.md), les guides [CSV](report/csv.md),

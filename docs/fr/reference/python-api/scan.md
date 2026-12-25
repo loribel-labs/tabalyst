@@ -1,6 +1,6 @@
 ---
 title: "API Python : scans"
-description: "Les fonctions Python qui scannent une source CSV, JSON, JSONL ou Excel - scan et generate_scans - avec leurs paramètres, leurs valeurs de retour et des exemples."
+description: "Les fonctions Python scan et generate_scans pour les fichiers CSV, JSON, JSONL et Excel : paramètres, valeurs de retour et exemples."
 ---
 
 `tabalyst.scan()` scanne une source en mémoire et n’écrit rien. `tabalyst.generate_scans()`

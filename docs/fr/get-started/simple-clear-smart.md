@@ -1,6 +1,6 @@
 ---
 title: "Simple, clair et intelligent"
-description: "Parcourez les trois étapes de Tabalyst Scan sur un même fichier d’exemple, d’un scan rapide à un rapport lisible puis à un échantillon intelligent, avec les fichiers écrits à chaque étape."
+description: "Les trois étapes de Tabalyst Scan sur un même fichier d’exemple : un scan rapide, un rapport lisible, puis un échantillon intelligent."
 ---
 
 Tabalyst travaille en trois étapes, et chacune est utile seule.

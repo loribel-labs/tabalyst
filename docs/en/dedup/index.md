@@ -1,6 +1,6 @@
 ---
 title: Tabalyst Dedup
-description: Find the exact duplicate rows of CSV files and write the unique rows, the repeated rows and every occurrence of them to new CSV files, with a JSON report, without changing the source.
+description: "Find the exact duplicate rows of CSV files and write the unique and repeated rows to new CSV files, with a JSON report. The source never changes."
 ---
 
 Use `tabalyst dedup` to find the rows that occur more than once in a CSV file

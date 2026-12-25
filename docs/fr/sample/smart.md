@@ -1,6 +1,6 @@
 ---
 title: "Échantillon intelligent"
-description: "Créez un échantillon CSV qui couvre toutes les valeurs des petites colonnes, les extrêmes et les cas étranges d’un fichier avec tabalyst sample --smart, et lisez ce qu’il couvre."
+description: "Créez un échantillon CSV qui couvre les valeurs des petites colonnes, les extrêmes et les cas étranges avec tabalyst sample --smart."
 ---
 
 `--smart` (forme courte de `--sample-method smart`) est la méthode recommandée. Elle garde la

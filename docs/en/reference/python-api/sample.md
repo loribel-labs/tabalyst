@@ -1,6 +1,6 @@
 ---
 title: "Python API: sampling"
-description: The Python functions that write a smaller CSV file - sample_csv, generate_samples and the two steps of a smart sample - with their parameters, return values and examples.
+description: "The Python functions that write a smaller CSV file, smart samples included: parameters, return values and examples."
 ---
 
 `tabalyst.sample_csv()` samples one CSV file and `tabalyst.generate_samples()`

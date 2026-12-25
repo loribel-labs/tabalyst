@@ -1,6 +1,6 @@
 ---
 title: Insurance rare events
-description: How the rare_events profile of the insurance example injects a few exact, very rare cases (one reused key, five future birth dates, 500 foreign agencies), refuses a file that is too short, and tells how likely a sample is to miss each case.
+description: "How the rare_events profile of the insurance example injects a few exact, very rare cases, and how likely a sample is to miss each one."
 ---
 
 The `rare_events` profile of the insurance example injects defects that are

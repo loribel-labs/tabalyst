@@ -1,6 +1,6 @@
 ---
 title: "Tabalyst Sample"
-description: "Créez avec Tabalyst des échantillons CSV plus petits (début, fin, mixte, aléatoire, stratifié, stratifié équilibré ou intelligent) et choisissez la méthode qui convient."
+description: "Créez des échantillons CSV plus petits (début, fin, mixte, aléatoire, stratifié, équilibré ou intelligent) et choisissez la bonne méthode."
 ---
 
 Utilisez `tabalyst sample` pour créer un CSV plus petit sans changer le fichier source.

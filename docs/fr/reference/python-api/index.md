@@ -1,6 +1,6 @@
 ---
 title: "API Python"
-description: "Les fonctions Python publiques de Tabalyst pour les rapports, Insights, les scans, Inspect, l’échantillonnage et la déduplication, avec leurs conventions communes - résultats de lot, erreurs, fichiers de configuration et fonctions de progression."
+description: "Les fonctions Python publiques de Tabalyst et leurs conventions : résultats de lot, erreurs, fichiers de configuration et suivi de la progression."
 ---
 
 Tout ce que fait la ligne de commande est disponible depuis Python. Importez `tabalyst` et

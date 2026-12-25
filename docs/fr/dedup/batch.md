@@ -1,6 +1,6 @@
 ---
 title: "Lots et fichiers déjà traités"
-description: "Comment tabalyst dedup traite plusieurs fichiers CSV, quels fichiers il saute, quand un fichier compte comme déjà traité, et quand il refuse de remplacer un fichier existant."
+description: "Comment tabalyst dedup traite plusieurs fichiers CSV, lesquels il saute, et quand il refuse de remplacer un fichier existant."
 ---
 
 `tabalyst dedup` accepte un ou plusieurs fichiers CSV ou motifs non récursifs avec caractères

@@ -1,6 +1,6 @@
 ---
 title: Format of the Dedup reports
-description: The JSON report written for each source by tabalyst dedup and the batch report dedup.summary.json - members, statuses, counts that always add up, failure reasons, and the JSON Schemas.
+description: "The JSON report that tabalyst dedup writes for each source and the batch report dedup.summary.json: members, statuses, counts and JSON Schemas."
 ---
 
 `tabalyst dedup` writes two kinds of JSON documents. The report of a source,

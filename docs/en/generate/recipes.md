@@ -14,6 +14,10 @@ Two options choose where the files go, and the recipes use both:
 - `-o FILE.csv` writes one main CSV with the name you give it.
 - `-d DIR` writes into a folder and lets Tabalyst name the files.
 
+Several recipes use the same names. Tabalyst never replaces a file by itself: to
+run them one after the other in the same folder, change the name or add
+[`--force`](#rerun-and-control-the-extra-files).
+
 ## Create your first file
 
 One CSV of 20,000 sales contacts:

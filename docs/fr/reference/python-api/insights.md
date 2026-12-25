@@ -1,6 +1,6 @@
 ---
 title: "API Python : Insights"
-description: "La fonction Python generate_insights, qui écrit les pages de Tabalyst Insights pour des fichiers CSV, JSON, JSONL ou Excel, avec ses paramètres, la confirmation de la seconde lecture et un exemple."
+description: "La fonction Python generate_insights, qui écrit les pages de Tabalyst Insights : paramètres, confirmation de la seconde lecture et exemple."
 ---
 
 `tabalyst.generate_insights()` écrit les pages de [Tabalyst Insights](../../insights/index.md)

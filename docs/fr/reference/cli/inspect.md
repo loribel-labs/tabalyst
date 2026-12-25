@@ -1,6 +1,6 @@
 ---
 title: "CLI : tabalyst inspect"
-description: "Toutes les options de tabalyst inspect et des exemples pour les fichiers JSON, JSONL et Excel, y compris les commandes report prêtes à lancer qu’il affiche quand plusieurs collections ou tableaux sont possibles."
+description: "Toutes les options de tabalyst inspect, avec des exemples JSON, JSONL et Excel et les commandes report prêtes à lancer qu’il affiche."
 ---
 
 ```console

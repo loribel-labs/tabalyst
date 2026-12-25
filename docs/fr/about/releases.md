@@ -158,7 +158,7 @@ format JSON ne change.
 
 Report distingue les répétitions d’une colonne d’identifiant qu’expliquent des copies exactes de
 lignes entières de celles entre des enregistrements distincts (`identifier_uniqueness`,
-`report --dedup-report`), avec une lecture « quasi unique » sans engagement. La seconde lecture
+`report --dedup-report`), avec une lecture « presque unique » sans engagement. La seconde lecture
 peut compter les copies de lignes et les valeurs distinctes après normalisation (`scan --deep`).
 Report passe à la révision de format 5 et la seconde lecture à la révision 4, donc les documents
 plus anciens doivent être refaits.

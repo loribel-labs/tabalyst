@@ -1,13 +1,13 @@
 ---
 title: "Référence"
-description: "Pages de référence de Tabalyst - ligne de commande, API Python, fichier de configuration, historique des exécutions et glossaire, avec les références des formats JSON de chaque outil."
+description: "Pages de référence de Tabalyst : ligne de commande, API Python, configuration, historique des exécutions, glossaire et formats JSON."
 ---
 
 Les pages de référence décrivent exactement ce que Tabalyst accepte et produit.
 
 - [Ligne de commande (CLI)](cli/index.md) : les conventions communes et une page par commande
-  ([report](cli/report.md), [scan](cli/scan.md), [inspect](cli/inspect.md),
-  [sample](cli/sample.md), [dedup](cli/dedup.md), [cache](cli/cache.md)) avec toutes les
+  ([report](cli/report.md), [insights](cli/insights.md), [scan](cli/scan.md), [inspect](cli/inspect.md),
+  [sample](cli/sample.md), [dedup](cli/dedup.md), [generate](cli/generate.md), [cache](cli/cache.md)) avec toutes les
   options, des exemples et les codes de sortie.
 - [API Python](python-api/index.md) : les fonctions publiques et leurs arguments.
 - [Configuration](configuration.md) : le fichier de configuration JSON, les

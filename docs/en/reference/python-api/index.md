@@ -1,6 +1,6 @@
 ---
 title: Python API
-description: The public Python functions of Tabalyst for reports, Insights, scans, Inspect, sampling and deduplication, with the conventions they share - batch results, errors, configuration files and progress callbacks.
+description: "The public Python functions of Tabalyst and the conventions they share: batch results, errors, configuration files and progress callbacks."
 ---
 
 Everything the command line does is available from Python. Import `tabalyst`

@@ -1,6 +1,6 @@
 ---
 title: Second pass format
-description: Structure of the deep.json document written by tabalyst scan --deep, with its identity, plan, run, analyses and results, and the changelog of its format revisions.
+description: "Structure of the deep.json document written by tabalyst scan --deep: identity, plan, run, analyses, results and changelog of the format."
 ---
 
 `tabalyst scan --deep` and `tabalyst report` write a JSON document beside the scan: `deep.json` next

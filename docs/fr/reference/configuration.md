@@ -137,14 +137,13 @@ montre trois exemples par longueur dans l’infobulle de son Analyse des textes.
   aussi `20`.
 - `long_text_truncate_at` et `truncation_suffix` : limite d’affichage des valeurs de texte long
   gardées, dans le JSON comme dans le rapport.
-- `inline_display_size` : nombre de valeurs montrées directement dans la cellule `Examples`
-  (« Exemples »). Ce sont toujours les valeurs gardées les plus fréquentes.
+- `inline_display_size` : nombre de valeurs montrées directement dans la cellule « Exemples ». Ce sont toujours les valeurs gardées les plus fréquentes.
 
-La cellule `Examples` montre `+N` pour une distribution complète. Pour un profil échantillonné,
-elle montre `++` ; l’infobulle montre alors par exemple `20 / 2,992`, soit les valeurs gardées
+La cellule « Exemples » montre `+N` pour une distribution complète. Pour un profil échantillonné,
+elle montre `++` ; l’infobulle montre alors par exemple `20 / 2 992`, soit les valeurs gardées
 sur le nombre réel de valeurs distinctes. Les valeurs de l’infobulle sont triées par nombre
-d’occurrences décroissant. Pour une colonne sensible, la cellule montre plutôt `masked` ou
-`hidden`, et l’infobulle liste des valeurs masquées.
+d’occurrences décroissant. Pour une colonne sensible, la cellule montre plutôt
+« masqué » ou « caché », et l’infobulle liste des valeurs masquées.
 
 ### Comment le rapport utilise les réglages du scan
 
@@ -163,10 +162,11 @@ d’occurrences décroissant. Pour une colonne sensible, la cellule montre plut�
 
 - **Dates.** Une colonne dont les valeurs présentes sont des dates est `date`, même avec
   plusieurs formats ou des valeurs ambiguës. Les valeurs ambiguës comme `02/03/2025` ne sont
-  jamais résolues d’après les autres valeurs de la colonne : le rapport les compte comme
+  jamais résolues par le scan d’après les autres valeurs de la colonne : le rapport les compte comme
   ambiguës, montre combien de valeurs sans ambiguïté utilisent chaque ordre et, quand un seul
   ordre apparaît, suggère de régler `scan.detectors.date.ambiguous_order`. Le point à vérifier
-  `ambiguous_dates` les compte.
+  `ambiguous_dates` les compte. La seconde lecture peut les lire dans l’ordre que prouvent les
+  autres dates de la colonne : voir `deep.datetime.infer_order`.
 - **Types des colonnes.** La classification du champ du scan : un détecteur qui reconnaît au
   moins `scan.detection.minimum_share` des valeurs présentes (comme `email`, `phone` ou
   `postal_code`), le type technique, la longueur d’un texte, et le nom de la colonne pour un

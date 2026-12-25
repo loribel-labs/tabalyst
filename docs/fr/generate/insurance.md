@@ -1,6 +1,6 @@
 ---
 title: "Générer des clients d’assurance"
-description: "Comment créer des fichiers synthétiques de clients d’assurance pour trois succursales et un fichier combiné, quelles règles relient leurs colonnes, et quels défauts injectent les profils dirty_realistic, dirty_stress et rule_breaks."
+description: "Créez des fichiers synthétiques de clients d’assurance pour trois succursales et un fichier combiné, avec leurs règles et des erreurs au choix."
 ---
 
 L’exemple de l’assurance crée les fichiers de clients d’un assureur fictif : un CSV pour chacune

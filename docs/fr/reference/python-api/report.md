@@ -1,6 +1,6 @@
 ---
 title: "API Python : rapports"
-description: "Les fonctions Python qui écrivent ou construisent les rapports de Tabalyst - analyze, generate_reports, analyze_csv, analyze_scan et render_report - avec leurs paramètres, leurs valeurs de retour et des exemples pour les fichiers CSV, JSON et Excel."
+description: "Les fonctions Python qui écrivent ou construisent les rapports de fichiers CSV, JSON et Excel : paramètres, valeurs de retour et exemples."
 ---
 
 Les rapports sont écrits par `tabalyst.analyze()` pour un fichier CSV et par
@@ -42,6 +42,7 @@ tabalyst.generate_reports(
     deep=False,
     confirmed=False,
     confirm=None,
+    dedup_report=None,
     language=None,
 )
 ```
@@ -76,6 +77,11 @@ sous forme de dictionnaire dans `result`. Une tâche réussie a aussi des `warni
   les analyses utiles et peu coûteuses, et `deep.mode` de la configuration peut la désactiver
   (`off`) ou la forcer (`force`). Le profil contient ce qu’elle a fait sous `analyses`. Avec
   `from_scan`, aucune source n’est lue sauf si `deep` est vrai.
+- `dedup_report` : un [compte rendu de Dedup](../../dedup/format.md) pour une seule source CSV,
+  ou un dossier qui contient un `<stem>.dedup.json` pour chacune. Quand il correspond au scan, il
+  prouve quels identifiants répétés viennent de lignes copiées. Il remplace le réglage
+  `report.dedup_report`. Par défaut, un `<stem>.dedup.json` à côté de la source est essayé. Un
+  chemin qui n’existe pas est une erreur.
 - `language` : langue des pages, `"en"` ou `"fr"` ; `None` lit le
   [réglage](../configuration.md#réglages-du-rapport) `report.language` (`en` par défaut). Le profil
   est le même dans toutes les langues. Une langue inconnue lève `ConfigurationError` avant la
@@ -113,6 +119,7 @@ tabalyst.analyze(
     details=False,
     deep=False,
     confirmed=False,
+    dedup_report=None,
     language=None,
 )
 ```
@@ -125,7 +132,7 @@ tabalyst.analyze(
 - `details` : écrire aussi une page HTML par colonne et les
   [pages de graphiques](../../report/charts.md). Force la seconde lecture, comme `deep`, et est
   une erreur quand `deep.mode` vaut `off`.
-- `deep`, `confirmed`, `language` : comme pour `generate_reports()`.
+- `deep`, `confirmed`, `dedup_report`, `language` : comme pour `generate_reports()`.
 
 Lève l’erreur de l’analyse, comme une sortie qui existe déjà sans `force`, ou
 `tabalyst.ConfirmationRequired` pour une seconde lecture forcée et coûteuse que `confirmed` n’a
@@ -169,7 +176,7 @@ Construit le HTML d’un rapport.
 
 ```python
 tabalyst.render_report(
-    profile, *, column_links=None, chart_links=None, language=None
+    profile, *, column_links=None, views=None, chart_links=None, language=None
 )
 ```
 

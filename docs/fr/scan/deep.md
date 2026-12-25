@@ -1,6 +1,6 @@
 ---
 title: "Ajouter des histogrammes et des médianes exactes"
-description: "Ce que tabalyst scan --deep ajoute à un scan en relisant la source, quand la commande demande une confirmation avant de commencer, quelles analyses elle exécute, où elle écrit son document et comment les résultats conservés sont réutilisés."
+description: "Ce que tabalyst scan --deep ajoute en relisant la source : ses analyses, ses demandes de confirmation, son document et la réutilisation des résultats."
 ---
 
 `tabalyst scan --deep` lit un fichier une seconde fois pour ajouter ce que la première lecture
@@ -1341,7 +1341,7 @@ Un scan cesse de compter les valeurs distinctes d’un champ après 100 000 (la
 exactement, sur les valeurs d’origine du fichier : avant tout nettoyage, donc `00123`, `123` et
 `123 ` sont trois valeurs, et `Ab` et `AB` deux. Une chaîne JSON `"123"` et l’entier JSON `123`
 sont aussi deux valeurs. Les cellules vides, les cellules d’espaces, les marqueurs de valeur
-nulle et les nulls JSON ne sont pas des valeurs. Un champ dont l’exposition masque ou cache les
+nulle et les nuls JSON ne sont pas des valeurs. Un champ dont l’exposition masque ou cache les
 valeurs est compté aussi une fois `deep.sensitive.enabled` réglé (désactivé par défaut) : son
 résultat se réduit à ces nombres, sans aucune valeur (voir
 [Colonnes sensibles sans aucune valeur](#colonnes-sensibles-sans-aucune-valeur)).

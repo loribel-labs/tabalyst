@@ -1,6 +1,6 @@
 ---
 title: "Planifier les analyses"
-description: "Ce que montre tabalyst scan --plan, comment le planificateur choisit les analyses sous des limites de mémoire, de cellules et de processeur, quand une exécution demanderait une confirmation, les décisions et les raisons d’un plan, les conseils d’échantillonnage stratifié et le plan d’un échantillon intelligent, et les fonctions Python qui le renvoient."
+description: "Ce que montre tabalyst scan --plan : les analyses choisies selon la mémoire et le processeur, les raisons et le plan de l’échantillon intelligent."
 ---
 
 `tabalyst scan --plan` montre quelles autres analyses seraient utiles et possibles pour un

@@ -1,6 +1,6 @@
 ---
 title: "Python API: Dedup"
-description: The Python functions that find exact duplicate rows in CSV files - dedup_csv and generate_dedups - with their parameters, the results they return, the errors they raise and examples.
+description: "The Python functions dedup_csv and generate_dedups, which find exact duplicate rows in CSV files: parameters, results, errors and examples."
 ---
 
 `tabalyst.dedup_csv()` deduplicates one CSV file and `tabalyst.generate_dedups()`

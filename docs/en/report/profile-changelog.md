@@ -257,7 +257,7 @@ the deterministic mathematical deductions built from `analyses.deep` (`category_
 
 Any analysis involving a column with `exposure` set to `mask` or `hide` is omitted from
 `equivalence_classes`, `categorical`, and `correlations` and counted in `summary.withheld_count`.
-The HTML `12 / Relationships` section reads `report.datasets[].relations` directly without
+The HTML **Relationships** section reads `report.datasets[].relations` directly without
 recomputing scores or groupings, and omits the section when rendering profiles from revision `7`
 or earlier.
 
@@ -288,7 +288,7 @@ Exposure rules (`mask`/`hide`) match `dataset_insights`: withheld columns set
 `withheld_exposure = true` (counted in `summary.withheld_count`), raw values and digests are
 never emitted, `forms` (`sensitive_forms`) is omitted and counted in `withheld_count` when
 `exposure == "hide"` or validated when `exposure == "mask"`, and `missing` items
-omit withheld `missing_patterns` / `missing_matrix` members. The HTML `13 / Insights` section
+omit withheld `missing_patterns` / `missing_matrix` members. The HTML **Insights** section
 reads `report.datasets[].insights_summary` directly without recomputing salience or ranking,
 and omits the section when rendering profiles from revision `8` or earlier.
 

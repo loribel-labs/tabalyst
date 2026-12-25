@@ -1,6 +1,6 @@
 ---
 title: "Concepts"
-description: "Comment fonctionne Tabalyst - la boîte à outils et ses outils, le parcours d’un fichier à un rapport, le traitement local, le masquage des valeurs sensibles, les formats JSON expérimentaux et le statut bêta."
+description: "Comment fonctionne Tabalyst : ses outils, le parcours d’un fichier à un rapport, le traitement local, les valeurs sensibles, les formats et la bêta."
 ---
 
 ## La boîte à outils et ses outils
@@ -11,10 +11,12 @@ structurées inconnues. Vous installez Tabalyst, jamais un outil seul, et il vou
 | Outil | Commande | Rôle |
 | --- | --- | --- |
 | [Tabalyst Report](../report/index.md) | `tabalyst report` | Rapport HTML et profil JSON |
+| [Tabalyst Insights](../insights/index.md) | `tabalyst insights` | Une page avec toutes les colonnes et une page par colonne |
 | [Tabalyst Scan](../scan/index.md) | `tabalyst scan` | Description JSON complète de chaque champ |
 | [Tabalyst Inspect](../inspect/json.md) | `tabalyst inspect` | Trouve comment lire un fichier JSON, JSONL ou Excel |
 | [Tabalyst Sample](../sample/index.md) | `tabalyst sample` | Fichiers CSV plus petits |
 | [Tabalyst Dedup](../dedup/index.md) | `tabalyst dedup` | Lignes en double exactes des fichiers CSV, dans de nouveaux fichiers CSV |
+| [Tabalyst Generate](../generate/index.md) | `tabalyst generate` | Jeux de données CSV synthétiques |
 
 ## Le parcours des données
 
@@ -38,6 +40,8 @@ CSV, JSON, JSONL ou Excel
 - **Dedup** est indépendant lui aussi : il lit un fichier CSV par lui-même, ne lance jamais de
   scan, et écrit les lignes uniques, les lignes répétées et toutes les copies d’une ligne
   répétée dans de nouveaux fichiers CSV.
+- **Insights** part du même scan que Report, et lance toujours la seconde lecture.
+- **Generate** ne lit aucun fichier de données : il en crée de synthétiques.
 
 Un scan est réutilisé quand le contenu de la source, la configuration effective et la version de
 Tabalyst n’ont pas changé ; sinon il est remplacé.

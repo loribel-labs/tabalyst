@@ -1,6 +1,6 @@
 ---
 title: Generate computer offers
-description: How to create synthetic computer offers in English and French, choose their columns, catalog, market and units, write one CSV with errors, and which defects the four anomaly profiles inject.
+description: "Create synthetic computer offers in English and French: choose the columns, catalog, market and units, and add errors on purpose."
 ---
 
 The Computer example creates offers of computers for sale: laptops, desktops,

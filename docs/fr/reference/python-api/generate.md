@@ -1,6 +1,6 @@
 ---
 title: "API Python : Generate"
-description: "Générez des jeux de données synthétiques, construisez des populations de référence reproductibles et listez les profils d’anomalies disponibles avec l’API Python de Tabalyst Generate."
+description: "Générez des jeux de données synthétiques reproductibles et listez les profils d’anomalies avec l’API Python de Tabalyst Generate."
 ---
 
 `tabalyst.build_generate_plan()` et `tabalyst.generate_datasets()` planifient et produisent des
@@ -42,7 +42,16 @@ plan = tabalyst.build_generate_plan(
     end_date=None,
     anomaly_profile="format_vs_business",
     force=False,
+    request=None,
+    package_path=None,
+    generation_profile=None,
     output_profile="default",
+    market=None,
+    locales="en",
+    unit_style=None,
+    unit_columns=None,
+    validate_only=False,
+    workers=None,
     relational=False,
     row_order="default",
     english=False,
@@ -64,10 +73,18 @@ plan = tabalyst.build_generate_plan(
 | `end_date` | `str \| None` | `None` | Dernier jour de la période, compris, pas avant `start_date`. Demande `start_date`. |
 | `anomaly_profile` | `str \| tuple[str, ...] \| None` | `None` | Nom de profil ou liste de profils séparés par des virgules à injecter. |
 | `force` | `bool` | `False` | Écraser les fichiers qui existent déjà. |
+| `request` | `str \| Path \| None` | `None` | Computer : un fichier JSON qui contient les options. Un argument l’emporte sur le fichier. |
+| `package_path` | `str \| Path \| None` | `None` | Autre nom de `definition_path` ; donnez l’un ou l’autre. |
+| `generation_profile` | `str \| None` | `None` | Computer : les produits que choisit le catalogue, comme `"balanced"` (par défaut), `"gaming"` ou `"business"`. |
 | `output_profile` | `str \| None` | `None` | Profil des colonnes de sortie. Computer : `"compact"`, `"standard"`, `"extended"`. Insurance : `"default"` (34 colonnes), `"extended"` (44 colonnes), `"complete"` (51 colonnes), ou les profils aplatis (`"flattened"`, `"flattened-extended"`, `"flattened-complete"`). |
-| `relational` | `bool` | `False` | Insurance : générer 4 tables relationnelles (`clients`, `contrats`, `reclamations`, `paiements`) avec leur vérité de référence. |
+| `market` | `str \| None` | `None` | Computer : marché des offres, `"ca"` (par défaut) ou `"us"`. |
+| `locales` | `str \| None` | `None` | `"en"`, `"fr"` ou `"en,fr"`. Computer : par défaut les deux avec `output_dir`, l’anglais avec `output`. Insurance : par défaut le français, alors que la ligne de commande écrit en anglais ; donnez `"en"` pour l’anglais. |
+| `unit_style` | `str \| None` | `None` | Computer : `"numeric"` (par défaut) ou `"localized"`, des valeurs avec leurs unités. |
+| `unit_columns` | `str \| None` | `None` | Computer : colonnes de mesures à écrire avec leurs unités, séparées par des virgules. |
+| `workers` | `int \| None` | `None` | Computer : processus qui génèrent les lignes, `1` pour un seul. Par défaut, 5 000 lignes ou plus en utilisent un par processeur libre, 6 au plus. |
+| `relational` | `bool` | `False` | Insurance : générer 4 tables relationnelles avec leur vérité de référence (`customers`, `contracts`, `claims` et `payments` en anglais ; `clients`, `contrats`, `reclamations` et `paiements` en français). |
 | `row_order` | `str` | `"default"` | Ordre des lignes d’Insurance : `"default"`, `"branch"`, `"chronological"`, `"agency"`, `"shuffled"`. |
-| `english` | `bool` | `False` | Insurance : traduire les noms de colonnes en anglais et adapter les valeurs de catégories. |
+| `english` | `bool` | `False` | Insurance : ancien équivalent de `locales="en"` : noms de colonnes et valeurs en anglais. |
 | `validate_only` | `bool` | `False` | Valider la configuration sans créer de fichier. |
 | `metadata` | `bool \| None` | `None` | `None` n’écrit les métadonnées de génération que pour un jeu de données qui a de toute façon un dossier d’autres fichiers ; `True` toujours ; `False` jamais. Demande 0.8.4 ou une version ultérieure. |
 
@@ -129,6 +146,9 @@ for p in profiles["insurance"]:
 # List profiles across all built-in examples
 all_profiles = tabalyst.list_available_anomaly_profiles()
 ```
+
+`source` est le chemin d’un paquet à vous, et `example` le nom d’un exemple fourni. Donnez l’un
+des deux, ou aucun pour tous les exemples fournis.
 
 Renvoie un dictionnaire qui associe les identifiants des paquets à des listes de descriptions de
 profils.

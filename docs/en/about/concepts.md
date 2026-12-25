@@ -1,6 +1,6 @@
 ---
 title: Concepts
-description: How Tabalyst works - the toolkit and its tools, the workflow from a file to a report, local-first processing, masking of sensitive values, experimental JSON formats and beta status.
+description: "How Tabalyst works: its tools, the path from a file to a report, local-first processing, sensitive values, experimental JSON formats and beta status."
 ---
 
 ## The toolkit and its tools
@@ -12,10 +12,12 @@ provides:
 | Tool | Command | Role |
 | --- | --- | --- |
 | [Tabalyst Report](../report/index.md) | `tabalyst report` | HTML report and JSON profile |
+| [Tabalyst Insights](../insights/index.md) | `tabalyst insights` | A page with every column and a page for each column |
 | [Tabalyst Scan](../scan/index.md) | `tabalyst scan` | Complete JSON description of every field |
 | [Tabalyst Inspect](../inspect/json.md) | `tabalyst inspect` | Finds how to read a JSON, JSONL or Excel file |
 | [Tabalyst Sample](../sample/index.md) | `tabalyst sample` | Smaller CSV files |
 | [Tabalyst Dedup](../dedup/index.md) | `tabalyst dedup` | Exact duplicate rows of CSV files, as new CSV files |
+| [Tabalyst Generate](../generate/index.md) | `tabalyst generate` | Synthetic CSV datasets |
 
 ## The workflow
 
@@ -40,6 +42,9 @@ CSV, JSON, JSONL or Excel
 - **Dedup** is independent too: it reads a CSV file with its own pass, never
   starts a Scan, and writes the unique rows, the repeated rows and every copy
   of a repeated row to new CSV files.
+- **Insights** starts from the same scan as Report, and always runs the second
+  pass.
+- **Generate** reads no data file: it creates synthetic ones.
 
 A scan is reused when the source content, the effective configuration and the
 Tabalyst version are unchanged; otherwise it is replaced.

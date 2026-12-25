@@ -1,6 +1,6 @@
 ---
 title: "Catalogue des constats"
-description: "Tous les constats d’erreur, de point à vérifier et d’information que Tabalyst Report donne sur une colonne, avec leur code, ce qu’ils comptent, quand ils s’appliquent, leur détail et leurs limites, tels que le profil JSON les contient."
+description: "Tous les constats de Tabalyst Report sur une colonne (erreur, point à vérifier, information) : code, ce qu’ils comptent, conditions et limites."
 ---
 
 Un **constat** est ce qu’une règle a trouvé dans une colonne : un nombre d’une seule unité, dans

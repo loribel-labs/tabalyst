@@ -3,8 +3,10 @@ title: "Ligne de commande (CLI)"
 description: "Les commandes tabalyst (report, insights, scan, inspect, sample, dedup, generate, cache) et leurs conventions communes."
 ---
 
-La commande `tabalyst` a huit sous-commandes. `python -m tabalyst` accepte les mêmes. Chacune a
-sa page, avec toutes ses options et des exemples.
+`python -m tabalyst` accepte les mêmes sous-commandes que `tabalyst`. Chacune de celles
+ci-dessous a sa page, avec toutes ses options et des exemples. `tabalyst --help` liste aussi
+`tabalyst compare`, qui compte les lignes supprimées et les valeurs modifiées entre deux
+fichiers CSV : elle n’est pas encore documentée ici.
 
 | Commande | Rôle | Options et exemples |
 | --- | --- | --- |

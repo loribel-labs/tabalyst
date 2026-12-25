@@ -1,6 +1,6 @@
 ---
 title: "Format des comptes rendus de Dedup"
-description: "Le compte rendu JSON écrit pour chaque source par tabalyst dedup et le compte rendu de lot dedup.summary.json - membres, statuts, nombres qui concordent toujours, raisons d’échec et schémas JSON."
+description: "Le compte rendu JSON de tabalyst dedup pour chaque source et celui du lot, dedup.summary.json : membres, statuts, nombres et schémas JSON."
 ---
 
 `tabalyst dedup` écrit deux sortes de documents JSON. Le compte rendu d’une source,

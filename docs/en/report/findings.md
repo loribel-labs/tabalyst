@@ -1,6 +1,6 @@
 ---
 title: Findings catalog
-description: Every Error, Issue and Information finding that Tabalyst Report states about a column, with its code, what it counts, when it applies, its detail and its limits, as the JSON profile carries them.
+description: "Every Error, Issue and Information finding that Tabalyst Report states about a column: its code, what it counts, when it applies and its limits."
 ---
 
 A **finding** is what a rule found in a column: a count in one unit, out of a

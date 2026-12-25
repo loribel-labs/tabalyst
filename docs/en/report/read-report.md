@@ -115,7 +115,7 @@ two cards:
 ## Data highlights
 
 **Purpose:** a few facts worth knowing before reading the columns. Up to sixteen
-cards: eight are shown and **Show more highlights** opens the others. They
+cards: eight are shown and **Show N more highlights** opens the others. They
 always come in the same order, chosen by fixed rules from the counts of the
 scan and the second pass, never by a score:
 
@@ -143,7 +143,7 @@ section is left out when no rule applies. The facts come from the
 
 **Purpose:** see how the values of a few main columns spread, without opening
 each column. Up to twelve charts, drawn without any script; the first six are
-shown and **Show more charts** opens the others. The first charts are:
+shown and **Show N more charts** opens the others. The first charts are:
 
 - **Categories** (up to two): the five most frequent values of a category of 3
   to 50 values, then the other values together (a single value left is shown as
@@ -697,7 +697,7 @@ reads `report.datasets[].insights_summary`, appears when the second pass
 computed at least one report-eligible insight, and sits before the Second pass
 section.
 
-The main report keeps `13 / Insights` bounded so large datasets remain easy to
+The main report keeps its **Insights** section bounded so large datasets remain easy to
 scan:
 
 - **Summary strip**: counts of total `Insights` (dataset and column cards),

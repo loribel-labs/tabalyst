@@ -1,6 +1,6 @@
 ---
 title: "Premières lignes, lignes aléatoires et dernières lignes ensemble"
-description: "Gardez les premières lignes, quelques lignes aléatoires et les dernières lignes d’un fichier CSV dans un seul échantillon avec tabalyst sample --sample-method mixed, sans garder deux fois une même ligne."
+description: "Gardez les premières lignes, des lignes aléatoires et les dernières lignes d’un fichier CSV dans un seul échantillon, sans doublon."
 ---
 
 `mixed` garde le début du fichier, sa fin et un tirage aléatoire des lignes entre les deux, dans

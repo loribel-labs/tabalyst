@@ -1,6 +1,6 @@
 ---
 title: "Fichiers de vérité de référence de l’assurance"
-description: "Contenu des fichiers truth.csv, rules.json, metrics.json et manifest.json d’un profil à scénarios de l’assurance, et comment déclarer les scénarios et les règles qui les produisent."
+description: "Contenu des fichiers truth.csv, rules.json, metrics.json et manifest.json d’un scénario d’assurance, et comment déclarer scénarios et règles."
 ---
 
 Un **profil à scénarios** de l’exemple de l’assurance injecte des défauts qui appartiennent

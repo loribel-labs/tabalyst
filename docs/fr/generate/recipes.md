@@ -1,6 +1,6 @@
 ---
 title: "Recettes de Generate"
-description: "Commandes tabalyst generate à copier et coller pour les tâches courantes (premiers fichiers, taille, période, erreurs, langues, colonnes, paquets), chacune avec ses options expliquées."
+description: "Commandes tabalyst generate à copier et coller : premiers fichiers, taille, période, erreurs, langues, colonnes et paquets, avec leurs options."
 ---
 
 Chaque recette est une commande que vous pouvez copier et lancer telle quelle, suivie du rôle de
@@ -13,6 +13,10 @@ Deux options choisissent où vont les fichiers, et les recettes utilisent les de
 
 - `-o FILE.csv` écrit un CSV principal sous le nom que vous lui donnez.
 - `-d DIR` écrit dans un dossier et laisse Tabalyst nommer les fichiers.
+
+Plusieurs recettes utilisent les mêmes noms. Tabalyst ne remplace jamais un fichier de lui-même :
+pour les lancer l’une après l’autre dans le même dossier, changez le nom ou ajoutez
+[`--force`](#relancer-et-maîtriser-les-fichiers-annexes).
 
 ## Créer votre premier fichier
 

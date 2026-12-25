@@ -1,6 +1,6 @@
 ---
 title: "Tabalyst Scan"
-description: "Vue d’ensemble de Tabalyst Scan, le moteur d’analyse qui décrit chaque champ d’un fichier CSV, JSON, JSONL ou Excel dans un seul document JSON, avec ses commandes et ses pages."
+description: "Vue d’ensemble de Tabalyst Scan, le moteur qui décrit chaque champ d’un fichier CSV, JSON, JSONL ou Excel dans un seul document JSON."
 ---
 
 **Tabalyst Scan** est le moteur d’analyse de Tabalyst. Il lit une fois un fichier CSV, JSON,

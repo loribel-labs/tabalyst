@@ -1,6 +1,6 @@
 ---
 title: "Exactitude, mémoire et limites"
-description: "Pourquoi un résultat complet de Dedup est exact, comment fonctionnent le budget de mémoire et le passage sur disque, la limite de 10 000 000 d’enregistrements, la place des fichiers temporaires et des sorties, et les durées mesurées."
+description: "Pourquoi un résultat complet de Dedup est exact, le budget de mémoire, le passage sur disque, la limite de 10 000 000 d’enregistrements et les durées."
 ---
 
 Un résultat de Dedup avec `Status: COMPLETE` est exact : les nombres et les fichiers CSV sont

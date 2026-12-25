@@ -44,7 +44,16 @@ plan = tabalyst.build_generate_plan(
     end_date=None,
     anomaly_profile="format_vs_business",
     force=False,
+    request=None,
+    package_path=None,
+    generation_profile=None,
     output_profile="default",
+    market=None,
+    locales="en",
+    unit_style=None,
+    unit_columns=None,
+    validate_only=False,
+    workers=None,
     relational=False,
     row_order="default",
     english=False,
@@ -66,10 +75,18 @@ plan = tabalyst.build_generate_plan(
 | `end_date` | `str \| None` | `None` | Last day of the period, included, not before `start_date`. Needs `start_date`. |
 | `anomaly_profile` | `str \| tuple[str, ...] \| None` | `None` | Profile name or comma-separated list of profiles to inject. |
 | `force` | `bool` | `False` | Overwrite existing files. |
+| `request` | `str \| Path \| None` | `None` | Computer: a JSON file holding the options. An argument wins over the file. |
+| `package_path` | `str \| Path \| None` | `None` | Another name for `definition_path`; give one or the other. |
+| `generation_profile` | `str \| None` | `None` | Computer: which products the catalog selects, such as `"balanced"` (the default), `"gaming"` or `"business"`. |
 | `output_profile` | `str \| None` | `None` | Output column profile. Computer: `"compact"`, `"standard"`, `"extended"`. Insurance: `"default"` (34 cols), `"extended"` (44 cols), `"complete"` (51 cols), or flattened profiles (`"flattened"`, `"flattened-extended"`, `"flattened-complete"`). |
-| `relational` | `bool` | `False` | Insurance: generate 4 relational tables (`clients`, `contrats`, `reclamations`, `paiements`) with ground truth. |
+| `market` | `str \| None` | `None` | Computer: market of the offers, `"ca"` (the default) or `"us"`. |
+| `locales` | `str \| None` | `None` | `"en"`, `"fr"` or `"en,fr"`. Computer: by default both with `output_dir`, English with `output`. Insurance: by default French, unlike the command line, which writes English; pass `"en"` for English. |
+| `unit_style` | `str \| None` | `None` | Computer: `"numeric"` (the default) or `"localized"`, values with their units. |
+| `unit_columns` | `str \| None` | `None` | Computer: comma-separated measured columns to write with units. |
+| `workers` | `int \| None` | `None` | Computer: processes that generate the rows, `1` for one. By default, 5,000 rows or more use one per spare processor, at most 6. |
+| `relational` | `bool` | `False` | Insurance: generate 4 relational tables with ground truth (`customers`, `contracts`, `claims` and `payments` in English; `clients`, `contrats`, `reclamations` and `paiements` in French). |
 | `row_order` | `str` | `"default"` | Insurance row ordering: `"default"`, `"branch"`, `"chronological"`, `"agency"`, `"shuffled"`. |
-| `english` | `bool` | `False` | Insurance: translate column names to English and localize categorical values. |
+| `english` | `bool` | `False` | Insurance: an older alias for `locales="en"`: English column names and values. |
 | `validate_only` | `bool` | `False` | Validate configuration without creating artifacts. |
 | `metadata` | `bool \| None` | `None` | `None` writes the generation metadata only for a dataset that has a folder of other files anyway; `True` always; `False` never. Needs 0.8.4 or later. |
 
@@ -126,6 +143,9 @@ for p in profiles["insurance"]:
 # List profiles across all built-in examples
 all_profiles = tabalyst.list_available_anomaly_profiles()
 ```
+
+`source` is the path of a package of your own, and `example` the name of a
+packaged example. Give one of them, or neither for every packaged example.
 
 Returns a dictionary mapping package identifiers to lists of profile descriptors.
 

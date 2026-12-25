@@ -1,6 +1,6 @@
 ---
 title: Chart pages of a report
-description: What the chart pages that tabalyst report --details writes show (missing-value UpSet plot and full Relationships page), how to read them, and why they load Apache ECharts from a CDN.
+description: "What the chart pages of tabalyst report --details show (missing values and relationships), how to read them, and why they load Apache ECharts."
 ---
 
 `--details` writes, beside the report, the pages of each column and the **chart

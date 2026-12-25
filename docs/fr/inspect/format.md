@@ -1,6 +1,6 @@
 ---
 title: "Format d’Inspect"
-description: "Structure du fichier Inspect écrit par tabalyst inspect, avec ses zones, la détection, les avertissements, le config que vous pouvez modifier et la façon dont Tabalyst le lit."
+description: "Structure du fichier Inspect écrit par tabalyst inspect : zones, détection, avertissements, config que vous pouvez modifier et façon dont il est lu."
 ---
 
 `tabalyst inspect data.json` écrit `data.json-inspect.json` à côté de la source : un document

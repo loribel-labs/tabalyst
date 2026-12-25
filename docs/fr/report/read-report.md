@@ -114,7 +114,7 @@ d’ensemble (ancre `#composition`) compte des colonnes, pas des cellules, dans 
 ## Faits marquants
 
 **Rôle :** quelques faits utiles à connaître avant de lire les colonnes. Seize cartes au plus :
-huit sont affichées, et un bouton ouvre les autres. Elles viennent toujours dans le même ordre,
+huit sont affichées, et **Afficher N autres faits marquants** ouvre les autres. Elles viennent toujours dans le même ordre,
 choisies par des règles fixes à partir des nombres du scan et de la seconde lecture, jamais par
 une note :
 
@@ -142,7 +142,7 @@ est laissée de côté quand aucune règle ne s’applique. Les faits viennent d
 
 **Rôle :** voir comment se répartissent les valeurs de quelques colonnes principales, sans
 ouvrir chaque colonne. Douze graphiques au plus, dessinés sans aucun script ; les six premiers
-sont affichés, et un bouton ouvre les autres. Les premiers graphiques sont :
+sont affichés, et **Afficher N autres graphiques** ouvre les autres. Les premiers graphiques sont :
 
 - **Catégories** (deux au plus) : les cinq valeurs les plus fréquentes d’une catégorie de 3 à 50
   valeurs, puis les autres valeurs ensemble (s’il n’en reste qu’une, elle est montrée telle

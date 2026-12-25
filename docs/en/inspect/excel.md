@@ -1,6 +1,6 @@
 ---
 title: Inspect Excel workbooks
-description: Let tabalyst inspect find which sheet or table of an Excel workbook (.xlsx, .xlsm) holds the data, then edit the Inspect file to choose the table and the header row that scan and report use.
+description: "Let tabalyst inspect find which sheet or table of an Excel workbook holds the data, then choose the table and header row that scan and report use."
 ---
 
 A workbook can hold several sheets and several tables. Use `tabalyst inspect`

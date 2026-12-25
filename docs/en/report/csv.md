@@ -1,6 +1,6 @@
 ---
 title: Report CSV files
-description: Create HTML reports and JSON profiles from one or many CSV files with tabalyst report, choose output names, use column pages and understand the batch safety rules.
+description: "Create HTML reports and JSON profiles from one or many CSV files with tabalyst report: output names, column pages and batch safety rules."
 ---
 
 `tabalyst report` analyzes a CSV file and writes an HTML report and a JSON

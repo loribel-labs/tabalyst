@@ -1,6 +1,6 @@
 ---
 title: "Échantillon stratifié équilibré"
-description: "Créez un échantillon CSV avec jusqu’à N lignes aléatoires de chaque valeur d’un ou de plusieurs champs avec tabalyst sample --sample-method stratified-balanced --per-value, pour garder toutes les valeurs rares."
+description: "Créez un échantillon CSV avec jusqu’à N lignes aléatoires de chaque valeur d’un ou de plusieurs champs, pour garder toutes les valeurs rares."
 ---
 
 `stratified-balanced` garde des lignes aléatoires de chaque valeur d’un champ, jusqu’à un quota.

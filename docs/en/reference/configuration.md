@@ -169,10 +169,11 @@ the tooltip lists masked values.
 
 - **Dates.** A column whose present values are dates is `date`, even with
   several formats or ambiguous values. Ambiguous values such as `02/03/2025`
-  are never resolved from other values of the column: the report counts them
+  are never resolved from other values of the column by the scan: the report counts them
   as ambiguous, shows how many unambiguous values use each order and, when only
   one order appears, suggests setting `scan.detectors.date.ambiguous_order`.
-  The `ambiguous_dates` issue counts them.
+  The `ambiguous_dates` issue counts them. The second pass can read them in the
+  order that the other dates of the column prove: see `deep.datetime.infer_order`.
 - **Column types.** The classification of the scan field: a detector matching at
   least `scan.detection.minimum_share` of the present values (such as `email`,
   `phone` or `postal_code`), the technical type, the length of a text, and the name

@@ -1,6 +1,6 @@
 ---
 title: "Fichiers et dossiers de sortie de Generate"
-description: "Où tabalyst generate place les fichiers CSV principaux, le dossier de fichiers complémentaires à côté de chacun, et les métadonnées de génération que règlent --metadata et --no-metadata."
+description: "Où tabalyst generate place les fichiers CSV principaux, le dossier des autres fichiers de chacun et les métadonnées de génération facultatives."
 ---
 
 Depuis Tabalyst 0.8.4, `tabalyst generate` place les données que vous utilisez au premier niveau

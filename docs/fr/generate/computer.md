@@ -1,6 +1,6 @@
 ---
 title: "Générer des offres d’ordinateurs"
-description: "Comment créer des offres d’ordinateurs synthétiques en anglais et en français, choisir leurs colonnes, leur catalogue, leur marché et leurs unités, écrire un CSV avec erreurs, et quels défauts ses profils d’anomalies injectent."
+description: "Créez des offres d’ordinateurs synthétiques en anglais et en français : colonnes, catalogue, marché, unités et erreurs ajoutées exprès."
 ---
 
 L’exemple Computer crée des offres d’ordinateurs à vendre : portables, ordinateurs de bureau,

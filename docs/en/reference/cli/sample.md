@@ -1,6 +1,6 @@
 ---
 title: "CLI: tabalyst sample"
-description: Every option of tabalyst sample and examples of first, last, random, stratified, stratified-balanced and smart CSV samples, with fixed sizes, percentages and seeds.
+description: "Every option of tabalyst sample, with examples of first, last, random, stratified, balanced and smart samples, sizes, percentages and seeds."
 ---
 
 ```console

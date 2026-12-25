@@ -1,6 +1,6 @@
 ---
 title: "Échantillon stratifié"
-description: "Créez un échantillon CSV d’une taille donnée qui garde les proportions d’un ou de plusieurs champs, avec au moins une ligne de chaque valeur, avec tabalyst sample --sample-method stratified, et gérez la limite du nombre de strates."
+description: "Créez un échantillon CSV d’une taille donnée qui garde les proportions d’un ou de plusieurs champs, avec au moins une ligne par valeur."
 ---
 
 `stratified` conserve à peu près la distribution d’un champ par un échantillonnage

@@ -1,6 +1,6 @@
 ---
 title: "Profil JSON"
-description: "Structure du profil JSON écrit par tabalyst report, un document de scan avec un bloc report, avec ses champs, ses projections de colonnes, les constats qu’il contient et les versions du format."
+description: "Structure du profil JSON écrit par tabalyst report : un document de scan avec un bloc report, ses colonnes, ses constats et ses versions."
 ---
 
 Chaque exécution de `tabalyst report` écrit un profil JSON à côté du rapport HTML, sous le même
@@ -274,7 +274,7 @@ scan.
 | `guide` | objet ou `null` | La lecture en mots simples des données : résumé, rôle de chaque colonne, ordre des constats, indices et une conclusion par section (voir [`guide`](#guide)) ; `null` seulement dans les profils de la révision `11` ou d’une révision antérieure |
 
 Dans un jeu de données JSON, une colonne est un champ qui contient des chaînes, des nombres, des
-booléens ou des nulls, nommé par son chemin : `email`, `address.city`, `orders[].total`. Les
+booléens ou des nuls, nommé par son chemin : `email`, `address.city`, `orders[].total`. Les
 objets et les tableaux eux-mêmes ne sont pas des colonnes, sauf ceux qui sont gardés entiers à
 la limite `scan.json.flatten.max_depth`, qui sont des colonnes de type `complex`. Une ligne est
 un enregistrement du jeu de données.
@@ -460,7 +460,7 @@ Des déductions mathématiques déterministes construites pour chaque jeu de don
 `analyses.deep` (`category_crosstab` et `pearson_correlation`) et des réglages d’exposition des
 colonnes (`mask`/`hide`). Ce bloc contient des codes, des identifiants de colonnes, des nombres,
 des rapports et des matrices de contingence préparées, jamais de texte en langage naturel ni
-d’affirmation de cause. La section HTML `12 / Relationships` lit directement ce bloc sans
+d’affirmation de cause. La section HTML **Relations** lit directement ce bloc sans
 recalculer les notes ni les groupes.
 
 ```json
@@ -519,7 +519,7 @@ Des notes d’intérêt déterministes, un classement global et le choix des car
 construits pour chaque jeu de données à partir de `analyses.deep` et des réglages d’exposition
 des colonnes (`mask`/`hide`). Ce bloc contient des codes fermés, des identifiants, des nombres
 et des notes d’intérêt normalisées dans `[0.0, 1.0]`, jamais de texte en langage naturel. La
-section HTML `13 / Insights` lit directement ce bloc sans recalculer l’intérêt ni reclasser les
+section HTML **Analyses** lit directement ce bloc sans recalculer l’intérêt ni reclasser les
 cartes.
 
 ```json

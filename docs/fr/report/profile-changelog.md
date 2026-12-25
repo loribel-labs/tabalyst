@@ -283,7 +283,7 @@ colonnes (`mask`/`hide`) quand `build_profile` / `attach_summaries` s’exécute
 
 Toute analyse qui concerne une colonne dont `exposure` vaut `mask` ou `hide` est omise de
 `equivalence_classes`, `categorical` et `correlations` et comptée dans `summary.withheld_count`.
-La section HTML `12 / Relationships` lit directement `report.datasets[].relations` sans
+La section HTML **Relations** lit directement `report.datasets[].relations` sans
 recalculer les notes ni les groupes, et n’apparaît pas pour les profils de la révision `7` ou
 d’une révision antérieure.
 
@@ -316,7 +316,7 @@ retenues règlent `withheld_exposure = true` (comptées dans `summary.withheld_c
 valeurs brutes et les empreintes ne sont jamais écrites, `forms` (`sensitive_forms`) est omis et
 compté dans `withheld_count` quand `exposure == "hide"` (décision O61) ou validé quand
 `exposure == "mask"`, et les éléments `missing` omettent les membres retenus de
-`missing_patterns` / `missing_matrix`. La section HTML `13 / Insights` lit directement
+`missing_patterns` / `missing_matrix`. La section HTML **Analyses** lit directement
 `report.datasets[].insights_summary` sans recalculer l’intérêt ni le classement, et n’apparaît
 pas pour les profils de la révision `8` ou d’une révision antérieure.
 

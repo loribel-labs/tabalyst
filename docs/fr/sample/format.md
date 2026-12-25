@@ -1,6 +1,6 @@
 ---
 title: "Format du compte rendu d’un échantillon intelligent"
-description: "Ce que contient le compte rendu JSON écrit à côté d’un échantillon intelligent - le plan, les lignes choisies, la couverture par famille et pondérée, les cibles manquées et pourquoi - et comment le lire sans le prendre pour une garantie."
+description: "Le compte rendu JSON d’un échantillon intelligent (plan, lignes, couverture, cibles manquées) et comment le lire sans y voir une garantie."
 ---
 
 `tabalyst sample --smart` écrit `<stem>.sample.json` à côté de l’échantillon. C’est le compte

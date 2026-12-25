@@ -1,6 +1,6 @@
 ---
 title: Smart sample
-description: Create a CSV sample that covers every value of the small columns, the extremes and the odd cases of a file with tabalyst sample --smart, and read what it covers.
+description: "Create a CSV sample that covers every value of the small columns, the extremes and the odd cases with tabalyst sample --smart, and read its report."
 ---
 
 `--smart` (short for `--sample-method smart`) is the recommended method. It

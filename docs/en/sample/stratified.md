@@ -1,6 +1,6 @@
 ---
 title: Stratified sample
-description: Create a CSV sample of a given size that keeps the proportions of one or several fields, with at least one row of each value, using tabalyst sample --sample-method stratified, and handle the limit on strata.
+description: "Create a CSV sample of a given size that keeps the proportions of one or several fields, with at least one row of each value."
 ---
 
 `stratified` approximately preserves the distribution of a field with

@@ -1,6 +1,6 @@
 ---
 title: "API Python : Dedup"
-description: "Les fonctions Python qui trouvent les lignes exactement identiques de fichiers CSV - dedup_csv et generate_dedups - avec leurs paramètres, les résultats qu’elles renvoient, les erreurs qu’elles lèvent et des exemples."
+description: "Les fonctions Python dedup_csv et generate_dedups, qui trouvent les lignes identiques de fichiers CSV : paramètres, résultats, erreurs et exemples."
 ---
 
 `tabalyst.dedup_csv()` déduplique un fichier CSV et `tabalyst.generate_dedups()` plusieurs.

@@ -1,6 +1,6 @@
 ---
 title: "Tabalyst Inspect"
-description: "Vue d’ensemble de Tabalyst Inspect, l’outil qui trouve quel tableau d’un fichier JSON, JSONL ou NDJSON, ou quelle feuille ou quel tableau d’un classeur Excel, contient les enregistrements, et qui écrit un fichier Inspect modifiable."
+description: "Vue d’ensemble de Tabalyst Inspect, qui trouve les enregistrements d’un fichier JSON, JSONL ou Excel et écrit un fichier Inspect modifiable."
 ---
 
 Un fichier JSON peut contenir plusieurs tableaux, et un classeur Excel plusieurs feuilles.

@@ -1,6 +1,6 @@
 ---
 title: "Inspecter des classeurs Excel"
-description: "Laissez tabalyst inspect trouver quelle feuille ou quel tableau d’un classeur Excel (.xlsx, .xlsm) contient les données, puis modifiez le fichier Inspect pour choisir le tableau et la ligne d’en-tête qu’utilisent scan et report."
+description: "Laissez tabalyst inspect trouver la feuille ou le tableau d’un classeur Excel qui contient les données, puis choisissez le tableau et l’en-tête."
 ---
 
 Un classeur peut contenir plusieurs feuilles et plusieurs tableaux. Utilisez `tabalyst inspect`

@@ -1,6 +1,6 @@
 ---
 title: "Tabalyst Insights"
-description: "Ce que tabalyst insights écrit pour un fichier CSV, JSON, JSONL ou Excel - une page avec le tableau de toutes les colonnes et une page par colonne - et son lien avec tabalyst report."
+description: "Ce que tabalyst insights écrit pour un fichier CSV, JSON, JSONL ou Excel : une page avec toutes les colonnes et une page par colonne."
 ---
 
 Tabalyst Insights écrit un ensemble de pages web pour explorer les colonnes d’un fichier une par

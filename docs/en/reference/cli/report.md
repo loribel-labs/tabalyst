@@ -1,6 +1,6 @@
 ---
 title: "CLI: tabalyst report"
-description: Every option of tabalyst report and examples for CSV, JSON and Excel files, including the second pass it adds by itself, --deep and --yes, how to choose a table with --collection and report every table with --all-collections.
+description: "Every option of tabalyst report, with examples for CSV, JSON and Excel files, the second pass and the choice of a table or of every table."
 ---
 
 ```console

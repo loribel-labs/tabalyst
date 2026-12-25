@@ -1,6 +1,6 @@
 ---
 title: Format of the report of a smart sample
-description: What the JSON report written beside a smart sample contains - the plan, the rows chosen, the coverage by family and weighted, the targets missed and why - and how to read it without mistaking it for a guarantee.
+description: "What the JSON report of a smart sample contains (plan, chosen rows, coverage, missed targets) and how to read it without taking it for a guarantee."
 ---
 
 `tabalyst sample --smart` writes `<stem>.sample.json` beside the

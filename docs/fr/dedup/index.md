@@ -1,6 +1,6 @@
 ---
 title: "Tabalyst Dedup"
-description: "Trouvez les lignes exactement identiques de fichiers CSV et écrivez les lignes uniques, les lignes répétées et toutes leurs occurrences dans de nouveaux fichiers CSV, avec un compte rendu JSON, sans modifier la source."
+description: "Trouvez les lignes exactement identiques de fichiers CSV et écrivez les lignes uniques et répétées dans de nouveaux fichiers, sans modifier la source."
 ---
 
 Utilisez `tabalyst dedup` pour trouver les lignes présentes plusieurs fois dans un fichier CSV
