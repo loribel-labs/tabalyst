@@ -192,7 +192,9 @@ msgstr ""
 #: insights_identifiers.py
 #, python-brace-format
 msgid "{count} sources"
-msgstr ""
+msgid_plural "{count} sources"
+msgstr[0] ""
+msgstr[1] ""
 
 #: insights_identifiers.py report_uniqueness.py
 msgid "Distinct IDs"
@@ -423,7 +425,9 @@ msgstr ""
 #: insights_text.py
 #, python-brace-format
 msgid "(other {count} patterns)"
-msgstr ""
+msgid_plural "(other {count} patterns)"
+msgstr[0] ""
+msgstr[1] ""
 
 #: insights_text.py
 msgid "(outside patterns)"
@@ -624,7 +628,9 @@ msgstr ""
 #: insights_text.py
 #, python-brace-format
 msgid "{share} ({count} patterns)"
-msgstr ""
+msgid_plural "{share} ({count} patterns)"
+msgstr[0] ""
+msgstr[1] ""
 
 #: insights_text.py
 msgid "Distinct characters"

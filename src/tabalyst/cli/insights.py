@@ -144,8 +144,6 @@ def insights_command(
         typer.Option(
             "--language",
             help="Language of the pages: en (default) or fr. The JSON does not change.",
-            # Shown with the documentation of the languages (docs/dev/report/i18n.md 2).
-            hidden=True,
         ),
     ] = None,
     yes: Annotated[

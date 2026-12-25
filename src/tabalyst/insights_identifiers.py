@@ -15,7 +15,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from dataclasses import dataclass, field, replace
 
-from tabalyst.i18n import N_, gettext, num, word
+from tabalyst.i18n import N_, gettext, ngettext, num, word
 from tabalyst.identifier_uniqueness.models import IdentifierUniqueness
 from tabalyst.insights_text import (
     CrosstabView,
@@ -196,7 +196,10 @@ def _build_uniqueness_section(
         (
             gettext("Source records"),
             _fmt_int(total),
-            gettext("{count} sources").format(count=num(len(view.evidence))),
+            # One text in English (a count of 1 reads "1 sources" there); French has two forms.
+            ngettext("{count} sources", "{count} sources", len(view.evidence)).format(
+                count=num(len(view.evidence))
+            ),
             False,
         ),
         (gettext("Distinct IDs"), _fmt_int(raw.id_distinct), distinct_sub, False),

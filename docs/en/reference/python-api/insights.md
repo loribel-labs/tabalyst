@@ -38,6 +38,7 @@ tabalyst.generate_insights(
     confirmed=False,
     confirm=None,
     dedup_report=None,
+    language=None,
 )
 ```
 
@@ -45,6 +46,10 @@ The parameters mean what they mean for
 [`generate_reports()`](report.md#tabalystgenerate_reports). Returns the same
 [batch result](index.md#batch-functions): each success holds the profile as a
 dictionary in `result`, the profile that `generate_reports(deep=True)` writes.
+
+`language` is the language of the pages, `"en"` or `"fr"`; `None` reads the
+`report.language` [setting](../configuration.md#report-settings). The profile is the
+same in every language.
 
 The second pass always runs. When it is costly, nothing is started before it is
 confirmed, once for the whole batch: `confirmed=True` says it is, `confirm` is called

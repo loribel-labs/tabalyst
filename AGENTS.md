@@ -51,6 +51,9 @@ support is not yet required. Record format changes in the relevant changelogs.
 ## Language
 
 - Use English for source code, public documentation, report labels and user-facing project content.
+- English is the source of the pages of a report; its translations (French first) live in
+  `src/tabalyst/locales/`, never in the code or the templates. A text of a page goes through the
+  catalogue (`docs/dev/report/i18n.md`); run `python scripts/i18n_catalog.py all` after adding one.
 - Conversation language may follow the user's preference.
 - Keep technical names and JSON field names stable once documented.
 

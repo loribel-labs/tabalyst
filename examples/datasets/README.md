@@ -20,7 +20,7 @@ Who uses each file (generated from the manifests by `tools/make_index.py`):
 | --- | --- |
 | `basic.csv` | `showcase/basic/` |
 | `insurance-customers-100k.json` | `showcase/insurance-customers/`, `showcase/insurance-customers.scan/` |
-| `insurance-customers.csv` | `showcase/insurance-insights/` |
+| `insurance-customers.csv` | `showcase/insurance-customers-fr/`, `showcase/insurance-insights/` |
 | `orders.json` | `showcase/orders/` |
 | `sales.xlsx` | `showcase/sales/` |
 | `web-events.jsonl` | `showcase/web-events/` |

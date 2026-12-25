@@ -56,6 +56,21 @@ dates stay ambiguous: the report shows the evidence without applying it. The
 HTML works without a network connection or a CDN; only the [chart pages](charts.md)
 of `--details` load a charting library from one.
 
+## Language of the pages
+
+The pages are written in English by default. `--language fr` writes the report, its
+`--details` pages and the [Insights](../insights/index.md) pages in French:
+
+```console
+tabalyst report customers.csv --language fr
+```
+
+Only the words of the pages change. Values, column names, codes and the JSON profile
+stay as they are, so the same file gives the same profile in every language. The
+setting `report.language` (see [Report settings](../reference/configuration.md#report-settings))
+sets it for every run, and the option wins over it. See
+[`tabalyst report`](../reference/cli/report.md#options-for-every-format).
+
 ## Pages
 
 - [Read the report](read-report.md): interpret every HTML section, its

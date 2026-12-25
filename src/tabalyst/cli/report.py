@@ -275,8 +275,6 @@ def report_command(
         typer.Option(
             "--language",
             help="Language of the pages: en (default) or fr. The JSON does not change.",
-            # Shown once the main page is translated (docs/dev/report/i18n.md 2).
-            hidden=True,
         ),
     ] = None,
     yes: Annotated[

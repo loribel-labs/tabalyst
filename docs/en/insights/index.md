@@ -18,6 +18,9 @@ Insights: D:\work\customers.insights.html
 Second pass (forced): 160 analyses, 160 computed, 0 reused.
 ```
 
+`--language fr` writes the pages in French. See
+[`tabalyst insights`](../reference/cli/insights.md#options).
+
 This writes, beside the source:
 
 ```text

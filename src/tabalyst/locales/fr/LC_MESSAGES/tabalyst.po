@@ -187,7 +187,9 @@ msgstr "+ {count} sans identifiant"
 #: insights_identifiers.py
 #, python-brace-format
 msgid "{count} sources"
-msgstr "{count} sources"
+msgid_plural "{count} sources"
+msgstr[0] "{count} source"
+msgstr[1] "{count} sources"
 
 #: insights_identifiers.py
 msgid "Explained by row copies"
@@ -417,7 +419,9 @@ msgstr "0 % (aucune)"
 #: insights_text.py
 #, python-brace-format
 msgid "(other {count} patterns)"
-msgstr "({count} autres formes)"
+msgid_plural "(other {count} patterns)"
+msgstr[0] "({count} autre forme)"
+msgstr[1] "({count} autres formes)"
 
 #: insights_text.py
 msgid "(outside patterns)"
@@ -592,7 +596,9 @@ msgstr "Couverture des formes"
 #: insights_text.py
 #, python-brace-format
 msgid "{share} ({count} patterns)"
-msgstr "{share} ({count} formes)"
+msgid_plural "{share} ({count} patterns)"
+msgstr[0] "{share} ({count} forme)"
+msgstr[1] "{share} ({count} formes)"
 
 #: insights_text.py
 msgid "Distinct characters"

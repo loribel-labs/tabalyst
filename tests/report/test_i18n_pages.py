@@ -305,8 +305,8 @@ def test_an_unknown_language_stops_before_any_file_is_written(source, tmp_path):
     assert not (tmp_path / "other.html").exists()
 
 
-def test_the_option_is_hidden_until_the_page_is_translated():
-    assert "--language" not in CliRunner().invoke(app, ["report", "--help"]).output
+def test_the_option_is_shown_in_the_help():
+    assert "--language" in CliRunner().invoke(app, ["report", "--help"]).output
 
 
 def test_analyze_takes_the_language(source, tmp_path):

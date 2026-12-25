@@ -14,7 +14,7 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 
-from tabalyst.i18n import N_, gettext, num, word
+from tabalyst.i18n import N_, gettext, ngettext, num, word
 from tabalyst.insights_numeric import MAX_DIMENSIONS, number
 from tabalyst.models import ReportProfile
 from tabalyst.report_codes import code_text
@@ -362,7 +362,12 @@ def build_patterns_view(
             rest_dist = sum(item[3] for item in flat[MAX_BAR_ITEMS:])
             chart_items.append(
                 {
-                    "label": gettext("(other {count} patterns)").format(count=num(len(flat) - MAX_BAR_ITEMS)),
+                    # One text in English ("1 patterns"); French has two forms.
+                    "label": ngettext(
+                        "(other {count} patterns)",
+                        "(other {count} patterns)",
+                        len(flat) - MAX_BAR_ITEMS,
+                    ).format(count=num(len(flat) - MAX_BAR_ITEMS)),
                     "family": "",
                     "occ": rest_occ,
                     "dist": rest_dist,
@@ -1493,7 +1498,11 @@ def text_dashboard(
         chips.append(
             (
                 gettext("Pattern coverage"),
-                gettext("{share} ({count} patterns)").format(
+                ngettext(
+                    "{share} ({count} patterns)",
+                    "{share} ({count} patterns)",
+                    len(patterns_view.rows),
+                ).format(
                     share=_share(patterns_view.matched, patterns_view.total_values),
                     count=num(len(patterns_view.rows)),
                 ),

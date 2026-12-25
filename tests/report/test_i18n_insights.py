@@ -241,5 +241,5 @@ def test_an_unknown_language_stops_before_any_insights_file_is_written(source, t
     assert not (tmp_path / "small.insights.html").exists()
 
 
-def test_the_insights_option_is_hidden_until_the_documentation_shows_it():
-    assert "--language" not in CliRunner().invoke(app, ["insights", "--help"]).output
+def test_the_insights_option_is_shown_in_the_help():
+    assert "--language" in CliRunner().invoke(app, ["insights", "--help"]).output

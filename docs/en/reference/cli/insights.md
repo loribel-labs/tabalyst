@@ -45,6 +45,7 @@ non-recursive glob patterns.
 | `--workers N` | Worker processes that analyze values: `1` for one process. Files of 16 MiB or more use one per spare processor by default. Not with `--scan` |
 | `-y`, `--yes` | Start a costly second pass without asking. Outside a terminal, a costly second pass needs it |
 | `--dedup-report PATH` | A [Dedup](../../dedup/index.md) report, or the folder holding the one of each source, that proves the copies of rows behind the uniqueness of identifier columns. CSV sources only. As for [`tabalyst report`](report.md) |
+| `--language TEXT` | Language of the pages: `en` (default) or `fr`. It replaces the `report.language` [setting](../configuration.md#report-settings). The JSON profile, the file names and the messages of the command do not change. As for [`tabalyst report`](report.md) |
 | `--delimiter TEXT` | CSV: one-character delimiter, instead of the detected one |
 | `--encoding TEXT` | CSV: text encoding, instead of the detected one |
 | `--collection TEXT` | JSON or Excel: the part of the file to analyze. See [Choosing a collection or a table](index.md#choosing-a-collection-or-a-table). Not with `--scan` or `--all-collections` |

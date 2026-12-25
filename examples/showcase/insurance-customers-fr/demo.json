@@ -1,0 +1,10 @@
+{
+  "id": "insurance-customers-fr",
+  "title": "Insurance customers report in French",
+  "tool": "report",
+  "datasets": ["insurance-customers.csv"],
+  "steps": [
+    {"command": "tabalyst report examples/datasets/insurance-customers.csv -o examples/showcase/insurance-customers-fr/report.html --config examples/config.json --language fr --force"}
+  ],
+  "publish": {"site": false, "docs": ["report/index.md"]}
+}

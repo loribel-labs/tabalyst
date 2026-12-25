@@ -43,6 +43,7 @@ tabalyst.generate_reports(
     deep=False,
     confirmed=False,
     confirm=None,
+    language=None,
 )
 ```
 
@@ -77,6 +78,10 @@ profile as a dictionary in `result`. A successful job also has `warnings`.
   planner adds the analyses that are useful and cheap, and `deep.mode` of the
   configuration can turn it `off` or `force` it. The profile holds what it did
   under `analyses`. With `from_scan` no source is read unless `deep` is true.
+- `language`: language of the pages, `"en"` or `"fr"`; `None` reads the
+  `report.language` [setting](../configuration.md#report-settings) (`en` by default). The
+  profile is the same in every language. An unknown language raises
+  `ConfigurationError` before any file is read.
 - `confirmed`, `confirm`: a forced second pass that may take two minutes or that
   goes beyond what the planner chooses by itself is not started without a
   confirmation, asked once for the whole batch. `confirmed=True` says it was
@@ -110,6 +115,7 @@ tabalyst.analyze(
     details=False,
     deep=False,
     confirmed=False,
+    language=None,
 )
 ```
 
@@ -120,7 +126,7 @@ tabalyst.analyze(
 - `config_path`, `force`: see the [conventions](index.md#conventions).
 - `details`: also write one HTML page per column and the [chart pages](../../report/charts.md).
   It forces the second pass, as `deep`, and is an error when `deep.mode` is `off`.
-- `deep`, `confirmed`: as for `generate_reports()`.
+- `deep`, `confirmed`, `language`: as for `generate_reports()`.
 
 Raises the error of the analysis, such as an existing output without `force`, or
 `tabalyst.ConfirmationRequired` for a costly forced second pass that `confirmed`
@@ -164,14 +170,17 @@ the others are listed as skipped. No source is read.
 Renders the HTML of a report.
 
 ```python
-tabalyst.render_report(profile, *, column_links=None, chart_links=None)
+tabalyst.render_report(
+    profile, *, column_links=None, chart_links=None, language=None
+)
 ```
 
 Returns the HTML as a string. `profile` is a `ReportProfile`, such as the one
 `analyze_csv()` returns. `column_links` maps `(dataset id, column id)` to the URL
 of a column page; `chart_links` maps a dataset id to the chart pages that have a
 section for it, as `(topic, title, URL)`, linked from the navigation and from the
-card of the topic. The HTML loads nothing from outside.
+card of the topic. `language` is `"en"` or `"fr"`, English by default. The
+HTML loads nothing from outside.
 
 ```python
 profile = tabalyst.analyze_csv("customers.csv")
