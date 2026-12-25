@@ -15,6 +15,7 @@ import pytest
 from generate_outputs import produced
 
 from tabalyst.errors import ConfigurationError
+from tabalyst.generate_insurance import CATEGORICAL_TRANSLATIONS_EN, COLUMN_CANONICAL
 from tabalyst.generate_population import (
     RELATIONAL_CLIENTS_FIELDS,
     RELATIONAL_CONTRATS_FIELDS,
@@ -262,3 +263,73 @@ def test_relational_atomic_publication_and_determinism(tmp_path: Path) -> None:
         bytes1 = produced(out1, name).read_bytes()
         bytes2 = produced(out2, name).read_bytes()
         assert bytes1 == bytes2
+
+
+def test_english_relational_tables_hold_no_french_category(tmp_path: Path) -> None:
+    """Every category of the English tables is translated, the claim payments and channels included."""
+    plan = build_generate_plan(
+        PACKAGE, relational=True, rows=2000, seed=42, output_dir=tmp_path / "en", locales="en")
+    generate_datasets(plan)
+    french = {word for words in CATEGORICAL_TRANSLATIONS_EN.values()
+              for word, english in words.items() if word != english}
+    tables = {name: _read_csv_rows(produced(tmp_path / "en", f"{name}.csv"))
+              for name in ("customers", "contracts", "claims", "payments")}
+    left = {(name, column, value) for name, rows in tables.items()
+            for row in rows for column, value in row.items()
+            if COLUMN_CANONICAL.get(column) in CATEGORICAL_TRANSLATIONS_EN and value in french}
+
+    assert left == set()
+    assert {row["payment_status"] for row in tables["payments"]} == {"completed"}
+    assert {row["acquisition_channel"] for row in tables["contracts"]} == {
+        "direct", "broker", "online", "partner"}
+
+
+def test_french_relational_tables_keep_their_categories(tmp_path: Path) -> None:
+    plan = build_generate_plan(
+        PACKAGE, relational=True, rows=2000, seed=42, output_dir=tmp_path / "fr", locales="fr")
+    generate_datasets(plan)
+
+    assert {row["statut_paiement"] for row in _read_csv_rows(produced(tmp_path / "fr", "paiements.csv"))} == {
+        "effectué"}
+    assert {row["canal_acquisition"] for row in _read_csv_rows(produced(tmp_path / "fr", "contrats.csv"))} == {
+        "direct", "courtier", "en_ligne", "partenaire"}
+
+
+@pytest.mark.parametrize("locales", ["en,fr", "fr,en"])
+@pytest.mark.parametrize(("relational", "output_profile", "anomaly_profile"), [
+    (True, "default", None),
+    (True, "default", "dirty_realistic"),
+    (False, "default", None),
+    (False, "default", "dirty_realistic"),
+    (False, "complete", None),
+    (False, "flattened", None),
+])
+def test_two_locales_write_the_data_each_locale_writes_alone(
+        tmp_path: Path, locales: str, relational: bool, output_profile: str,
+        anomaly_profile: str | None) -> None:
+    def tables(run_locales: str) -> dict[tuple[str, str, str | None, str | None], bytes]:
+        plan = build_generate_plan(
+            PACKAGE, relational=relational, output_profile=output_profile, anomaly_profile=anomaly_profile,
+            rows=300, seed=42, output_dir=tmp_path / run_locales, locales=run_locales)
+        generate_datasets(plan)
+        return {(artifact.dataset_id, artifact.kind, artifact.profile, artifact.locale):
+                artifact.path.read_bytes()
+                for artifact in plan.artifacts if artifact.path.suffix == ".csv"}
+
+    both = tables(locales)
+    alone = tables("en") | tables("fr")
+
+    assert set(both) == set(alone)
+    assert [key for key in both if both[key] != alone[key]] == []
+    assert all(len(content.splitlines()) > 1 for key, content in both.items() if key[1] == "clean")
+
+
+def test_relational_row_counts_name_the_tables_of_each_locale(tmp_path: Path) -> None:
+    plan = build_generate_plan(
+        PACKAGE, relational=True, rows=300, seed=42, output_dir=tmp_path / "both", locales="en,fr")
+    result = generate_datasets(plan)
+
+    assert set(result.row_counts) == {"customers", "contracts", "claims", "payments",
+                                      "clients", "contrats", "reclamations", "paiements"}
+    for name, count in result.row_counts.items():
+        assert count == len(_read_csv_rows(produced(tmp_path / "both", f"{name}.csv")))

@@ -58,7 +58,7 @@ MANIFEST_FORMAT: Final = "tabalyst.generate.manifest"
 MANIFEST_REVISION: Final = 2
 # Raised whenever the bytes of a V2 output change for the same inputs; the reason goes to
 # docs/dev/generate/insurance-v2-changelog.md (contract 5.5).
-GENERATION_VERSION: Final = 2
+GENERATION_VERSION: Final = 3
 TRUTH_COLUMNS: Final = (
     "truth_id", "kind", "scenario_id", "rule_id", "category", "severity", "rarity_level",
     "root_cause_id", "group_id", "event_id", "row_number", "column", "canonical_value",

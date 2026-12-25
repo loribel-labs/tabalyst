@@ -13,6 +13,12 @@ page. Nothing is removed: the technical figures stay. The JSON profile holds
 this reading in [`guide`](../report/json-profile.md#guide) (Report revision
 12).
 
+[Tabalyst Generate](../generate/insurance.md) fixes the Insurance files written
+with `--locales en,fr`: the French files were empty or incomplete, and now hold
+the same data as with `--locales fr`. The English tables of `--relational` no
+longer keep three values in French: they read `completed`, `online` and
+`partner`.
+
 ## 0.8.6
 
 [Tabalyst Report](../report/index.md) opens on understanding the data. The

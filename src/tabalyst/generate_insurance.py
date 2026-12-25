@@ -552,12 +552,17 @@ CATEGORICAL_TRANSLATIONS_EN: dict[str, dict[str, str]] = {
         "partiel": "partial",
         "en_retard": "late",
         "impayé": "unpaid",
+        # The status of a claim payment (relational tables)
+        "effectué": "completed",
     },
     "canal_acquisition": {
         "web": "web",
         "courtier": "broker",
         "agence": "agency",
         "téléphone": "phone",
+        # Channels of the relational contracts
+        "en_ligne": "online",
+        "partenaire": "partner",
     },
     "segment_client": {
         "particulier": "individual",

@@ -359,3 +359,17 @@ Only `manifest.json` changes; `rules.json`, `metrics.json` and the CSV files kee
   name (`package_version`, `tabalyst_version`, `definition_id`) are not repeated in it.
 - `files` lists the files of the manifest's set only: for a multi-locale run, the other locale's
   files are no longer listed.
+
+## generation_version 3, manifest format revision 2 (locales of the outputs, 2026-12-24, release 0.8.7)
+
+The same inputs give other bytes in two cases, hence the new generation version. No structure
+changes, so the format revisions stay as they are.
+
+- A run in several locales writes in each one the bytes of a run of that locale alone. The provider,
+  the combined rows and the relational population were built once, for the first locale or for
+  English: the French relational tables held their header only, and the French branch and combined
+  files had missing values or data drawn for English.
+- The English relational tables translate three more values: `effectué` to `completed`
+  (`payment_status` of `payments.csv`), `en_ligne` to `online` and `partenaire` to `partner`
+  (`acquisition_channel` of `contracts.csv`).
+- The other runs keep their data; their manifest holds `generation_version` 3.

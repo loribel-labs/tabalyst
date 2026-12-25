@@ -1575,33 +1575,47 @@ def _generate_relational(
     plan: GeneratePlan,
     report: Callable[[str, int, int], None],
 ) -> GenerateResult:
-    """Generate the four relational tables and their ground truth files from PopulationModel."""
+    """Generate the four relational tables and their ground truth files from PopulationModel.
+
+    Each locale has a population of its own, the one a run of that locale alone builds: the
+    names and addresses follow the language, so two locales are not two spellings of one
+    population. The row counts carry the canonical table names, or the names of the files
+    when several locales are written.
+    """
     references = CommonReferences()
     total_contracts = plan.rows.get("contrats", plan.rows.get("contracts", 275000))
     m22_count = 1 if (plan.anomaly_profile or plan.anomaly_profiles) else 0
     assert plan.package is not None
     period_bounds, _ = _period_rows_arguments(plan)
-    model = PopulationModel(
-        common=references,
-        package=plan.package,
-        seed=plan.seed,
-        total_contracts=total_contracts,
-        as_of_date=plan.as_of_date,
-        m22_cases=m22_count,
-        row_order=plan.row_order,
-        locale=plan.locales[0] if plan.locales else "en",
-        period=period_bounds,
-        calendar=_regime_calendar(plan),
-    )
+    package = plan.package
+    row_counts: dict[str, int] = {}
 
-    actual_counts = {
-        "clients": len(model._customers_list),
-        "contrats": len(model.contracts),
-        "reclamations": len(model.all_claims),
-        "paiements": len(model.all_payments),
-    }
-
-    def write_relational(stages: dict[Path, Path]) -> None:
+    def write_locale(stages: dict[Path, Path], locale: str) -> None:
+        model = PopulationModel(
+            common=references,
+            package=package,
+            seed=plan.seed,
+            total_contracts=total_contracts,
+            as_of_date=plan.as_of_date,
+            m22_cases=m22_count,
+            row_order=plan.row_order,
+            locale=locale,
+            period=period_bounds,
+            calendar=_regime_calendar(plan),
+        )
+        actual_counts = {
+            "clients": len(model._customers_list),
+            "contrats": len(model.contracts),
+            "reclamations": len(model.all_claims),
+            "paiements": len(model.all_payments),
+        }
+        artifacts = [artifact for artifact in plan.artifacts
+                     if (artifact.locale or plan.locales[0]) == locale]
+        if len(plan.locales) == 1:
+            row_counts.update(actual_counts)
+        else:
+            row_counts.update({name: actual_counts[RELATIONAL_TABLE_CANONICAL.get(name, name)]
+                               for name in INSURANCE_RELATIONAL_TABLES[locale]})
         table_generators = {
             "clients": (RELATIONAL_CLIENTS_FIELDS, (model.to_client_row(c) for c in model._customers_list), len(model._customers_list)),
             "contrats": (RELATIONAL_CONTRATS_FIELDS, (model.to_relational_contract_row(ctr) for ctr in model.contracts), len(model.contracts)),
@@ -1610,14 +1624,13 @@ def _generate_relational(
         }
 
         # 1. Clean CSV tables
-        for artifact in plan.artifacts:
+        for artifact in artifacts:
             if artifact.kind == "clean":
                 tbl = artifact.dataset_id
                 canon_tbl = RELATIONAL_TABLE_CANONICAL.get(tbl, tbl)
                 headers, row_iter, total = table_generators[canon_tbl]
                 stage = stages[artifact.path]
-                loc = artifact.locale or (plan.locales[0] if plan.locales else "en")
-                if loc == "en":
+                if locale == "en":
                     headers = tuple(localize_insurance_headers(headers, english=True))
                     row_iter = (localize_insurance_row(r, english=True) for r in row_iter)
                 write_csv(
@@ -1627,7 +1640,7 @@ def _generate_relational(
 
         # 2. Ground truth per table
         catalogue = _run_catalogue(plan)
-        for artifact in plan.artifacts:
+        for artifact in artifacts:
             if artifact.kind not in TRUTH_KINDS:
                 continue
             tbl = artifact.dataset_id
@@ -1701,7 +1714,7 @@ def _generate_relational(
                 tbl_files = [
                     file_entry(other.kind, other.path.name, stages[other.path],
                                relative_reference(other.path, artifact.path))
-                    for other in plan.artifacts
+                    for other in artifacts
                     if other.group == artifact.group and other.dataset_id == tbl
                     and other.kind != "manifest"
                     and (other.profile is None or other.profile == artifact.profile)
@@ -1724,8 +1737,13 @@ def _generate_relational(
                 stage.write_text(document_text(_with_metadata(manifest_doc, plan, artifact)),
                                  encoding="utf-8", newline="\n")
 
+    def write_relational(stages: dict[Path, Path]) -> None:
+        # One population at a time: the default one holds 275,000 contracts in memory.
+        for locale in plan.locales:
+            write_locale(stages, locale)
+
     published = _publish_artifacts(plan, lambda _a, _s: None, batch_writer=write_relational)
-    return replace(published, row_counts=actual_counts)
+    return replace(published, row_counts=row_counts)
 
 
 def generate_datasets(plan: GeneratePlan | ComputerPlan,
@@ -1872,9 +1890,10 @@ def _generate(plan: GeneratePlan | ComputerPlan,
     is_insurance = plan.package is not None and plan.package.id == "insurance"
     period_bounds, period_days = _period_rows_arguments(plan)
     regimes = _regime_calendar(plan)
-    insurance = (InsuranceProvider(references, plan.package, locale=plan.locales[0] if is_insurance else "en",
-                                   period=period_bounds)
-                 if needs_insurance and references is not None and plan.package is not None else None)
+    # One provider per locale: the names and addresses it draws follow the language.
+    insurance = ({locale: InsuranceProvider(references, plan.package, locale=locale, period=period_bounds)
+                  for locale in (plan.locales if is_insurance else ("en",))}
+                 if needs_insurance and references is not None and plan.package is not None else {})
     anomaly_period = _anomaly_period(plan)
     pools = {
         entity["id"]: list(generate_rows(
@@ -1896,7 +1915,7 @@ def _generate(plan: GeneratePlan | ComputerPlan,
     profiles = {profile["id"]: profile for profile in plan.definition.anomaly_profiles}
     delimiter = plan.definition.csv.get("delimiter", ",")
 
-    def combined_rows(dataset: dict, target_headers: list[str] | None = None):
+    def combined_rows(dataset: dict, english: bool, target_headers: list[str] | None = None):
         with ExitStack() as stack:
             for input_id in dataset["combine"]["inputs"]:
                 stream = stack.enter_context(staged_clean[input_id].open(
@@ -1907,7 +1926,7 @@ def _generate(plan: GeneratePlan | ComputerPlan,
                     if dataset["combine"].get("source_column"):
                         scol = dataset["combine"]["source_column"]
                         val = datasets[input_id].get("source", input_id)
-                        if is_insurance and plan.english:
+                        if english:
                             scol = COLUMN_TRANSLATIONS_EN.get(scol, scol)
                             val = {"principal": "main", "quebec": "quebec", "ontario": "ontario"}.get(val, val)
                         row[scol] = val
@@ -1982,6 +2001,9 @@ def _generate(plan: GeneratePlan | ComputerPlan,
         is_flattened_insurance = is_insurance and plan.output_profile.startswith("flattened")
         is_extended_insurance = is_insurance and plan.output_profile in {"extended", "complete"}
         is_complete_insurance = is_insurance and plan.output_profile == "complete"
+        loc = (artifact.locale or plan.locales[0]) if is_insurance else "en"
+        # The language of this file, not of the run, which can write several.
+        english = is_insurance and loc == "en"
 
         if is_flattened_insurance:
             sub_profile = "default" if plan.output_profile == "flattened" else plan.output_profile.split("-", 1)[1]
@@ -1998,7 +2020,6 @@ def _generate(plan: GeneratePlan | ComputerPlan,
 
             assert references is not None
             assert plan.package is not None
-            loc = artifact.locale or (plan.locales[0] if is_insurance else "en")
             pop_model = PopulationModel(
                 common=references,
                 package=plan.package,
@@ -2042,9 +2063,9 @@ def _generate(plan: GeneratePlan | ComputerPlan,
                     if cname not in seen_headers:
                         headers.append(cname)
                         seen_headers.add(cname)
-            if is_insurance and plan.english:
+            if english:
                 headers = localize_insurance_headers(headers, english=True)
-            rows = combined_rows(dataset, headers)
+            rows = combined_rows(dataset, english, headers)
         else:
             columns = dataset.get("columns") or plan.definition.schemas[dataset["schema"]]["columns"]
             headers = [column["name"] for column in columns]
@@ -2053,7 +2074,7 @@ def _generate(plan: GeneratePlan | ComputerPlan,
                 plan.seed, plan.as_of_date, pools, references,
                 cohorts=plan.definition.cohorts, fixed_cohort=dataset.get("cohort"),
                 source=dataset.get("source"),
-                insurance_provider=insurance,
+                insurance_provider=insurance.get(loc),
                 period=period_bounds, period_days=period_days,
             )
             if is_extended_insurance:
@@ -2092,8 +2113,7 @@ def _generate(plan: GeneratePlan | ComputerPlan,
                     rows = ext_rows
             else:
                 rows = base_rows
-        loc = artifact.locale or (plan.locales[0] if is_insurance else "en")
-        if is_insurance and loc == "en":
+        if english:
             headers = localize_insurance_headers(headers, english=True)
             rows = (localize_insurance_row(row, english=True) for row in rows)
         total = plan.rows[artifact.dataset_id]

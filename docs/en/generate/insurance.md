@@ -156,6 +156,8 @@ When writing both locales, file stems receive `-en` and `-fr` suffixes so both s
 
 In relational mode (`--relational --locales en,fr`), both English tables (`customers.csv`, `contracts.csv`, `claims.csv`, `payments.csv`) and French tables (`clients.csv`, `contrats.csv`, `reclamations.csv`, `paiements.csv`) are written side-by-side, and the ground truth of each language goes to its own folder, `insurance-relational-en/` and `insurance-relational-fr/`.
 
+In every mode, the files of a language hold the same data as a run of that language alone with the same options and seed. Names and addresses follow the language, so the two sets are two populations, not a translation of the same customers.
+
 ### Column mapping between locales
 
 The tables in [What the files hold](#what-the-files-hold) list the native French column identifiers. When generating in English (the default), headers are translated as follows:

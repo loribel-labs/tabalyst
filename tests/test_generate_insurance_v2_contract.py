@@ -799,7 +799,7 @@ def test_manifest_lists_the_sha256_of_every_other_artifact(truth_run: Path) -> N
     assert {key: manifest[key] for key in ("seed", "rows", "as_of_date", "profile",
                                            "output_profile", "generation_version")} == {
         "seed": 42, "rows": TRUTH_ROWS, "as_of_date": "2026-09-16", "profile": TRUTH_PROFILE,
-        "output_profile": "default", "generation_version": 2}
+        "output_profile": "default", "generation_version": 3}
     scenarios = cast(list[dict[str, object]], manifest["scenarios"])
     assert [(s["id"], s["description"], s["operations"], s["expected_cases"])
             for s in scenarios] == [
@@ -1170,7 +1170,7 @@ def test_rare_events_keeps_the_default_34_columns(rare_run: Path) -> None:
         header = produced(rare_run, name).read_text(encoding="utf-8").splitlines()[0]
         assert header.split(",") == [*FIELDS, "filiale", *EXTENDED_FIELDS]
     manifest = _csv_free_json(_rare(rare_run, "manifest.json"))
-    assert manifest["output_profile"] == "extended" and manifest["generation_version"] == 2
+    assert manifest["output_profile"] == "extended" and manifest["generation_version"] == 3
 
 
 # --- Lot 4: extended column profile (contract 7) ---------------------------------------
