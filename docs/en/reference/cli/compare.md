@@ -1,0 +1,98 @@
+---
+title: "CLI: tabalyst compare"
+description: "Every option of tabalyst compare, the files it writes, its exit codes and examples by row order, by key column and for large files."
+---
+
+```console
+tabalyst compare REFERENCE COMPARED [OPTIONS]
+```
+
+The simplest use:
+
+```console
+tabalyst compare products.csv products-new.csv
+```
+
+Counts the rows deleted, modified and added between two CSV files with the same
+columns in the same order. Prints a summary and writes, beside the compared
+file, `<stem>.compare.json` and the web page `<stem>.compare.html`. See
+[Tabalyst Compare](../../compare/index.md) for the meaning of the counts.
+
+This command is a first version: its options may change in the next releases.
+
+## Options
+
+| Option | Description |
+| --- | --- |
+| `REFERENCE` | The reference CSV file, the original (required) |
+| `COMPARED` | The CSV file to compare with the reference (required) |
+| `-o`, `--output PATH` | Path of the JSON document. The web page goes beside it, with the extension `.html`. Default: `<stem>.compare.json` beside the compared file |
+| `-k`, `--key COLUMN` | Match the rows by this column, whose values are unique in each file, instead of their order |
+| `--max-examples N` | Rows kept as examples for each kind of difference (default 100, at least 0) |
+| `--method auto\|memory\|stream` | `memory` reads both files whole, `stream` reads them row by row. `auto`, the default, chooses from the memory budget |
+| `--memory-budget-mb N` | Memory in MiB that chooses the method and sizes `stream` (default 1024, at least 1) |
+| `--window N` | Reference rows that `stream` keeps ahead when it matches by order (at least 1). Default: sized from the memory budget. An error with `--key` or `--method memory` |
+| `-y`, `--yes` | Start without asking when `--method memory` exceeds the budget |
+| `--no-html` | Write the JSON document only |
+| `--delimiter TEXT` | One-character CSV delimiter, for both files (default `,`) |
+| `--encoding TEXT` | CSV text encoding, for both files. Default: detected for each file |
+| `--force` | Replace a file at an output path that Compare did not write |
+| `--help` | Show the options and exit |
+
+An earlier result of Compare at the same path is replaced without `--force`. Any
+other file is refused:
+
+```text
+Error: products-new.compare.json exists and is not a Compare document. Use --force to replace it.
+```
+
+With `--force`, `-o` replaces any file, including one of the two CSV files:
+never give the path of a source.
+
+The command takes two file names, not patterns. It has no `-d`, `--config` or
+`--language` option.
+
+## Examples
+
+Rows in another order, matched by a column of unique values:
+
+```console
+tabalyst compare products.csv products-new.csv --key id
+```
+
+Another delimiter, and a name for the result:
+
+```console
+tabalyst compare a.csv b.csv --delimiter ";" -o changes.json
+```
+
+The JSON document only, with more examples:
+
+```console
+tabalyst compare a.csv b.csv --no-html --max-examples 1000
+```
+
+Large files, with a larger memory budget:
+
+```console
+tabalyst compare a.csv b.csv --key id --memory-budget-mb 4096
+```
+
+## Exit codes
+
+| Code | When |
+| --- | --- |
+| `0` | The comparison is done, whether the files differ or not |
+| `1` | An output cannot be written, or the temporary storage of the key index failed |
+| `2` | Invalid option, such as a delimiter of two characters |
+| `3` | `--method memory` needs more than the memory budget and was not confirmed: nothing was started |
+| `4` | Input error: a missing or invalid file, different columns, a key column that is missing or repeats a value, `--window` with `--key`, or an output to replace without `--force` |
+
+```text
+Error: The two files do not have the same structure (missing from the compared file: stock).
+```
+
+```text
+Reading both files in memory needs about 49 MiB, beyond the memory budget of 1 MiB.
+Nothing was started. Outside a terminal this needs --yes to run.
+```

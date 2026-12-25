@@ -1,12 +1,10 @@
 ---
 title: Command line (CLI)
-description: The tabalyst commands (report, insights, scan, inspect, sample, dedup, generate, cache) and their shared conventions.
+description: The tabalyst commands (report, insights, scan, inspect, sample, dedup, compare, generate, cache) and their shared conventions.
 ---
 
-`python -m tabalyst` accepts the same subcommands as `tabalyst`. Each one below
-has its own page with every option and examples. `tabalyst --help` also lists
-`tabalyst compare`, which counts the rows deleted and the values modified between
-two CSV files: it is not documented here yet.
+`python -m tabalyst` accepts the same subcommands as `tabalyst`. Each one
+has its own page with every option and examples.
 
 | Command | Purpose | Options and examples |
 | --- | --- | --- |
@@ -16,6 +14,7 @@ two CSV files: it is not documented here yet.
 | `tabalyst inspect` | Find how to read a JSON, JSONL or Excel file | [tabalyst inspect](inspect.md) |
 | `tabalyst sample` | Smaller CSV file from a larger one | [tabalyst sample](sample.md) |
 | `tabalyst dedup` | Exact duplicate rows of CSV files, as new CSV files | [tabalyst dedup](dedup.md) |
+| `tabalyst compare` | Rows and values that differ between two CSV files (first version) | [tabalyst compare](compare.md) |
 | `tabalyst cache` | Inspect and clean disposable query caches | [tabalyst cache](cache.md) |
 | `tabalyst generate` | Synthetic CSV datasets from YAML | [tabalyst generate](generate.md) |
 
@@ -31,6 +30,9 @@ tabalyst report --help
   non-recursive glob patterns, such as `*.csv`. Tabalyst expands wildcards
   itself, so they behave the same in PowerShell, `cmd` and POSIX shells. It
   does not search subfolders.
+- **Compare inputs.** `compare` takes exactly two CSV files, without patterns. It
+  has no `-d`, `--config` or `--quiet`, and its `--force` does not protect the two
+  sources; see its [command reference](compare.md).
 - **Generate inputs.** `generate` takes one YAML definition or `--example`.
   It requires `-o` or `-d`; see its [command reference](generate.md).
 - **Outputs.** `-o` names one output file and accepts a single input. `-d`
@@ -96,7 +98,7 @@ made and how to keep it in an Inspect file.
 | `0` | Success |
 | `1` | Analysis or output failure |
 | `2` | Invalid configuration or command, or a JSON or Excel source whose collection or table must be chosen (see [Inspect](../../inspect/json.md) and [Inspect Excel workbooks](../../inspect/excel.md)) |
-| `3` | A confirmation was needed and not given, so nothing was started (`tabalyst scan --deep`, `tabalyst insights`). `tabalyst dedup` never asks and never returns it |
+| `3` | A confirmation was needed and not given, so nothing was started (`tabalyst scan --deep`, `tabalyst insights`, `tabalyst compare --method memory`). `tabalyst dedup` never asks and never returns it |
 | `4` | Input error: missing, unreadable or invalid source |
 
 When a batch has several kinds of failure, `1` wins over `2`, which wins over

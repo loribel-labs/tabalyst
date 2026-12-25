@@ -8,6 +8,7 @@ Reference pages describe exactly what Tabalyst accepts and produces.
 - [Command line (CLI)](cli/index.md): the shared conventions and one page per
   command ([report](cli/report.md), [insights](cli/insights.md), [scan](cli/scan.md),
   [inspect](cli/inspect.md), [sample](cli/sample.md), [dedup](cli/dedup.md),
+  [compare](cli/compare.md),
   [generate](cli/generate.md), [cache](cli/cache.md))
   with every option, examples and exit codes.
 - [Python API](python-api/index.md): the public functions and their
@@ -31,3 +32,4 @@ Reference pages describe exactly what Tabalyst accepts and produces.
   [changelog](../inspect/format-changelog.md), for `tabalyst inspect`.
 - [Dedup reports](../dedup/format.md) and their
   [changelog](../dedup/format-changelog.md), for `tabalyst dedup`.
+- [Compare document](../compare/index.md#the-json-document), for `tabalyst compare`.

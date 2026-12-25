@@ -3,9 +3,10 @@ title: "API Python"
 description: "Les fonctions Python publiques de Tabalyst et leurs conventions : résultats de lot, erreurs, fichiers de configuration et suivi de la progression."
 ---
 
-Tout ce que fait la ligne de commande est disponible depuis Python. Importez `tabalyst` et
-appelez les fonctions décrites dans les pages ci-dessous. Les noms qui ne sont pas documentés
-ici sont internes et peuvent changer sans préavis pendant la bêta.
+Tout ce que fait la ligne de commande est disponible depuis Python, sauf
+[`tabalyst compare`](../cli/compare.md), qui n’a pas encore de fonction publique. Importez
+`tabalyst` et appelez les fonctions décrites dans les pages ci-dessous. Les noms qui ne sont pas
+documentés ici sont internes et peuvent changer sans préavis pendant la bêta.
 
 ```python
 import tabalyst

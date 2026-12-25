@@ -16,6 +16,7 @@ structurées inconnues. Vous installez Tabalyst, jamais un outil seul, et il vou
 | [Tabalyst Inspect](../inspect/json.md) | `tabalyst inspect` | Trouve comment lire un fichier JSON, JSONL ou Excel |
 | [Tabalyst Sample](../sample/index.md) | `tabalyst sample` | Fichiers CSV plus petits |
 | [Tabalyst Dedup](../dedup/index.md) | `tabalyst dedup` | Lignes en double exactes des fichiers CSV, dans de nouveaux fichiers CSV |
+| [Tabalyst Compare](../compare/index.md) | `tabalyst compare` | Lignes et valeurs qui diffèrent entre deux fichiers CSV (première version) |
 | [Tabalyst Generate](../generate/index.md) | `tabalyst generate` | Jeux de données CSV synthétiques |
 
 ## Le parcours des données
@@ -40,6 +41,8 @@ CSV, JSON, JSONL ou Excel
 - **Dedup** est indépendant lui aussi : il lit un fichier CSV par lui-même, ne lance jamais de
   scan, et écrit les lignes uniques, les lignes répétées et toutes les copies d’une ligne
   répétée dans de nouveaux fichiers CSV.
+- **Compare** est indépendant aussi : il lit deux fichiers CSV qui ont les mêmes colonnes et
+  écrit ce qui diffère, sans scan.
 - **Insights** part du même scan que Report, et lance toujours la seconde lecture.
 - **Generate** ne lit aucun fichier de données : il en crée de synthétiques.
 

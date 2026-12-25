@@ -3,7 +3,8 @@ title: Python API
 description: "The public Python functions of Tabalyst and the conventions they share: batch results, errors, configuration files and progress callbacks."
 ---
 
-Everything the command line does is available from Python. Import `tabalyst`
+Everything the command line does is available from Python, except
+[`tabalyst compare`](../cli/compare.md), which has no public function yet. Import `tabalyst`
 and call the functions described in the pages below. Names not documented here
 are internal and may change without notice during beta.
 

@@ -43,6 +43,11 @@ un avertissement.
 
 ## 0.8.5
 
+Ajoute une première version de [Tabalyst Compare](../compare/index.md) : `tabalyst compare`
+compte les lignes supprimées, modifiées et ajoutées entre deux fichiers CSV qui ont les mêmes
+colonnes, selon l’ordre des lignes ou par une colonne de clé (`--key`), et écrit une page web et
+un document JSON.
+
 L’encodage d’un fichier CSV est détecté par défaut (`csv.encoding: auto`) : chaque fichier est
 lu en UTF-8 (avec ou sans indicateur d’ordre des octets), en UTF-16 après son indicateur d’ordre
 des octets, sinon en Windows-1252, d’après ses 4 premiers Mio. Un fichier UTF-8 avec quelques

@@ -47,6 +47,11 @@ Scan written before is reused with a warning.
 
 ## 0.8.5
 
+Adds a first version of [Tabalyst Compare](../compare/index.md): `tabalyst compare`
+counts the rows deleted, modified and added between two CSV files with the same
+columns, by the order of the rows or by a key column (`--key`), and writes a web
+page and a JSON document.
+
 The encoding of a CSV file is detected by default (`csv.encoding: auto`): each
 file is read as UTF-8 (with or without a byte order mark), as UTF-16 after its
 byte order mark, else as Windows-1252, from its first 4 MiB. A UTF-8 file with

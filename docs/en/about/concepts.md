@@ -17,6 +17,7 @@ provides:
 | [Tabalyst Inspect](../inspect/json.md) | `tabalyst inspect` | Finds how to read a JSON, JSONL or Excel file |
 | [Tabalyst Sample](../sample/index.md) | `tabalyst sample` | Smaller CSV files |
 | [Tabalyst Dedup](../dedup/index.md) | `tabalyst dedup` | Exact duplicate rows of CSV files, as new CSV files |
+| [Tabalyst Compare](../compare/index.md) | `tabalyst compare` | Rows and values that differ between two CSV files (first version) |
 | [Tabalyst Generate](../generate/index.md) | `tabalyst generate` | Synthetic CSV datasets |
 
 ## The workflow
@@ -42,6 +43,8 @@ CSV, JSON, JSONL or Excel
 - **Dedup** is independent too: it reads a CSV file with its own pass, never
   starts a Scan, and writes the unique rows, the repeated rows and every copy
   of a repeated row to new CSV files.
+- **Compare** is independent as well: it reads two CSV files with the same columns
+  and writes what differs, without a Scan.
 - **Insights** starts from the same scan as Report, and always runs the second
   pass.
 - **Generate** reads no data file: it creates synthetic ones.

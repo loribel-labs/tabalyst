@@ -1,12 +1,10 @@
 ---
 title: "Ligne de commande (CLI)"
-description: "Les commandes tabalyst (report, insights, scan, inspect, sample, dedup, generate, cache) et leurs conventions communes."
+description: "Les commandes tabalyst (report, insights, scan, inspect, sample, dedup, compare, generate, cache) et leurs conventions communes."
 ---
 
-`python -m tabalyst` accepte les mêmes sous-commandes que `tabalyst`. Chacune de celles
-ci-dessous a sa page, avec toutes ses options et des exemples. `tabalyst --help` liste aussi
-`tabalyst compare`, qui compte les lignes supprimées et les valeurs modifiées entre deux
-fichiers CSV : elle n’est pas encore documentée ici.
+`python -m tabalyst` accepte les mêmes sous-commandes que `tabalyst`. Chacune a
+sa page, avec toutes ses options et des exemples.
 
 | Commande | Rôle | Options et exemples |
 | --- | --- | --- |
@@ -16,6 +14,7 @@ fichiers CSV : elle n’est pas encore documentée ici.
 | `tabalyst inspect` | Trouver comment lire un fichier JSON, JSONL ou Excel | [tabalyst inspect](inspect.md) |
 | `tabalyst sample` | Un fichier CSV plus petit tiré d’un plus grand | [tabalyst sample](sample.md) |
 | `tabalyst dedup` | Les lignes exactement identiques de fichiers CSV, dans de nouveaux fichiers CSV | [tabalyst dedup](dedup.md) |
+| `tabalyst compare` | Lignes et valeurs qui diffèrent entre deux fichiers CSV (première version) | [tabalyst compare](compare.md) |
 | `tabalyst cache` | Examiner et nettoyer les caches de requêtes jetables | [tabalyst cache](cache.md) |
 | `tabalyst generate` | Jeux de données CSV synthétiques à partir de YAML | [tabalyst generate](generate.md) |
 
@@ -33,6 +32,9 @@ Les options, les messages et l’aide de la commande sont en anglais.
   plusieurs fichiers ou motifs non récursifs, comme `*.csv`. Tabalyst développe lui-même les
   caractères génériques, donc ils se comportent de la même façon dans PowerShell, `cmd` et les
   shells POSIX. Il ne cherche pas dans les sous-dossiers.
+- **Entrées de Compare.** `compare` prend exactement deux fichiers CSV, sans motif. La commande n’a
+  ni `-d`, ni `--config`, ni `--quiet`, et son `--force` ne protège pas les deux sources ; voir
+  sa [référence](compare.md).
 - **Entrées de Generate.** `generate` accepte une définition YAML ou `--example`. La commande
   demande `-o` ou `-d` ; voir sa [référence](generate.md).
 - **Sorties.** `-o` nomme un seul fichier de sortie et accepte une seule entrée. `-d` nomme un
@@ -97,7 +99,7 @@ comment le garder dans un fichier Inspect.
 | `0` | Réussite |
 | `1` | Échec de l’analyse ou de l’écriture |
 | `2` | Configuration ou commande invalide, ou source JSON ou Excel dont la collection ou le tableau doit être choisi (voir [Inspect](../../inspect/json.md) et [Inspecter des classeurs Excel](../../inspect/excel.md)) |
-| `3` | Une confirmation était nécessaire et n’a pas été donnée, donc rien n’a commencé (`tabalyst scan --deep`, `tabalyst insights`). `tabalyst dedup` ne demande jamais rien et ne renvoie jamais ce code |
+| `3` | Une confirmation était nécessaire et n’a pas été donnée, donc rien n’a commencé (`tabalyst scan --deep`, `tabalyst insights`, `tabalyst compare --method memory`). `tabalyst dedup` ne demande jamais rien et ne renvoie jamais ce code |
 | `4` | Erreur d’entrée : source absente, illisible ou invalide |
 
 Quand un lot a plusieurs sortes d’échecs, `1` l’emporte sur `2`, qui l’emporte sur `4`. Le code

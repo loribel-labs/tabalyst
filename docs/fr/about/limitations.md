@@ -97,6 +97,10 @@ lève.
   continue sur le disque, ce qui prend environ deux fois plus de temps. Il ne vérifie pas
   l’espace disponible pour ses sorties avant de commencer et ne les verrouille pas : ne lancez
   pas deux commandes à la fois sur les mêmes sorties.
+- **Compare est une première version.** [`tabalyst compare`](../compare/index.md) lit deux
+  fichiers CSV qui ont les mêmes colonnes dans le même ordre, apparie les lignes selon leur ordre
+  ou par une colonne de valeurs uniques, et compare les valeurs comme du texte. Sa page et ses
+  messages sont en anglais seulement, et il n’a pas encore de fonction Python.
 - **Fichiers dérivés dans les motifs de noms.** `tabalyst dedup` ignore les fichiers qu’il a
   écrits quand un motif les trouve, mais `report`, `scan` et `sample` ne le font pas encore : un
   motif comme `*.csv` lit aussi `customers.unique.csv`. Nommez les sources, ou écrivez les

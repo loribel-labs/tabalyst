@@ -98,6 +98,11 @@ a tenth of the time of a scan.
   continues on disk, which takes about twice as long. It does not check the
   space for its outputs before it starts, and it does not lock them: do not
   run two commands on the same outputs at once.
+- **Compare is a first version.** [`tabalyst compare`](../compare/index.md) reads
+  two CSV files that have the same columns in the same order, matches the rows by
+  their order or by one column of unique values, and compares the values as text.
+  Its page and its messages are in English only, and it has no Python function
+  yet.
 - **Derived files in patterns.** `tabalyst dedup` skips the files it wrote when
   a pattern finds them, but `report`, `scan` and `sample` do not yet: a pattern
   such as `*.csv` also reads `customers.unique.csv`. Name the sources, or write

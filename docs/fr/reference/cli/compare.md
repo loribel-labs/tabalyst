@@ -1,0 +1,99 @@
+---
+title: "CLI : tabalyst compare"
+description: "Toutes les options de tabalyst compare, les fichiers écrits, les codes de sortie et des exemples par ordre, par clé et pour de grands fichiers."
+---
+
+```console
+tabalyst compare REFERENCE COMPARED [OPTIONS]
+```
+
+L’usage le plus simple :
+
+```console
+tabalyst compare products.csv products-new.csv
+```
+
+Compte les lignes supprimées, modifiées et ajoutées entre deux fichiers CSV qui ont les mêmes
+colonnes dans le même ordre. Affiche un résumé et écrit, à côté du fichier comparé,
+`<stem>.compare.json` et la page web `<stem>.compare.html`. Voir
+[Tabalyst Compare](../../compare/index.md) pour le sens des nombres.
+
+Cette commande est une première version : ses options peuvent changer dans les prochaines
+versions.
+
+## Options
+
+| Option | Description |
+| --- | --- |
+| `REFERENCE` | Le fichier CSV de référence, l’original (obligatoire) |
+| `COMPARED` | Le fichier CSV à comparer à la référence (obligatoire) |
+| `-o`, `--output PATH` | Chemin du document JSON. La page web va à côté, avec l’extension `.html`. Par défaut : `<stem>.compare.json` à côté du fichier comparé |
+| `-k`, `--key COLUMN` | Apparier les lignes par cette colonne, dont les valeurs sont uniques dans chaque fichier, au lieu de leur ordre |
+| `--max-examples N` | Lignes gardées en exemple pour chaque sorte de différence (100 par défaut, au moins 0) |
+| `--method auto\|memory\|stream` | `memory` lit les deux fichiers en entier, `stream` les lit ligne par ligne. `auto`, la valeur par défaut, choisit d’après le budget de mémoire |
+| `--memory-budget-mb N` | Mémoire en Mio qui décide de la méthode et dimensionne `stream` (1024 par défaut, au moins 1) |
+| `--window N` | Lignes de la référence que `stream` garde en avance quand il apparie par ordre (au moins 1). Par défaut : d’après le budget de mémoire. Une erreur avec `--key` ou `--method memory` |
+| `-y`, `--yes` | Commencer sans poser de question quand `--method memory` dépasse le budget |
+| `--no-html` | N’écrire que le document JSON |
+| `--delimiter TEXT` | Séparateur CSV d’un caractère, pour les deux fichiers (`,` par défaut) |
+| `--encoding TEXT` | Encodage du texte CSV, pour les deux fichiers. Par défaut : détecté pour chaque fichier |
+| `--force` | Remplacer un fichier que Compare n’a pas écrit, au chemin d’une sortie |
+| `--help` | Afficher les options et quitter |
+
+Un résultat précédent de Compare au même chemin est remplacé sans `--force`. Tout autre fichier
+est refusé :
+
+```text
+Error: products-new.compare.json exists and is not a Compare document. Use --force to replace it.
+```
+
+Avec `--force`, `-o` remplace n’importe quel fichier, y compris l’un des deux fichiers CSV : ne
+donnez jamais le chemin d’une source.
+
+La commande prend deux noms de fichiers, pas des motifs. Elle n’a pas d’option `-d`, `--config`
+ni `--language`.
+
+## Exemples
+
+Des lignes dans un autre ordre, appariées par une colonne de valeurs uniques :
+
+```console
+tabalyst compare products.csv products-new.csv --key id
+```
+
+Un autre séparateur, et un nom pour le résultat :
+
+```console
+tabalyst compare a.csv b.csv --delimiter ";" -o changes.json
+```
+
+Le document JSON seulement, avec plus d’exemples :
+
+```console
+tabalyst compare a.csv b.csv --no-html --max-examples 1000
+```
+
+De grands fichiers, avec un budget de mémoire plus grand :
+
+```console
+tabalyst compare a.csv b.csv --key id --memory-budget-mb 4096
+```
+
+## Codes de sortie
+
+| Code | Quand |
+| --- | --- |
+| `0` | La comparaison est faite, que les fichiers diffèrent ou non |
+| `1` | Une sortie ne peut pas être écrite, ou le stockage temporaire de l’index des clés a échoué |
+| `2` | Option invalide, comme un séparateur de deux caractères |
+| `3` | `--method memory` demande plus que le budget de mémoire et n’a pas été confirmé : rien n’a commencé |
+| `4` | Erreur d’entrée : fichier absent ou invalide, colonnes différentes, colonne de clé absente ou avec une valeur répétée, `--window` avec `--key`, ou sortie à remplacer sans `--force` |
+
+```text
+Error: The two files do not have the same structure (missing from the compared file: stock).
+```
+
+```text
+Reading both files in memory needs about 49 MiB, beyond the memory budget of 1 MiB.
+Nothing was started. Outside a terminal this needs --yes to run.
+```

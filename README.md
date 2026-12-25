@@ -44,6 +44,7 @@ Update before each new test.
 | [**Tabalyst Inspect**](https://docs.tabalyst.com/inspect/) | Discover and configure JSON collections and Excel tables |
 | [**Tabalyst Sample**](https://docs.tabalyst.com/sample/) | Create random, stratified and smart CSV samples |
 | [**Tabalyst Dedup**](https://docs.tabalyst.com/dedup/) | Find the exact duplicate rows of CSV files and write the unique and repeated rows |
+| [**Tabalyst Compare**](https://docs.tabalyst.com/compare/) | Count the rows and values that changed between two CSV files (first version) |
 | [**Tabalyst Generate**](https://docs.tabalyst.com/generate/) | Generate synthetic CSV datasets for testing and demos |
 
 ## Tabalyst Report
@@ -269,6 +270,27 @@ Details: [Tabalyst Dedup](https://docs.tabalyst.com/dedup/),
 [batches and already processed files](https://docs.tabalyst.com/dedup/batch/),
 [exactness, memory and limits](https://docs.tabalyst.com/dedup/limits/) and the
 [`dedup` command reference](https://docs.tabalyst.com/reference/cli/dedup/).
+
+## Tabalyst Compare
+
+See what changed between two versions of a CSV file, without modifying them:
+
+```console
+tabalyst compare products.csv products-new.csv
+tabalyst compare products.csv products-new.csv --key id
+```
+
+Compare counts the rows deleted, modified and added and the values that differ
+in each column. It prints a summary and writes `products-new.compare.html`, a
+page with each value before and after, and `products-new.compare.json` beside the
+compared file. Rows are matched by their order, or by a column of unique values
+with `--key`.
+
+This is a first version: both files must be CSV files with the same columns in
+the same order, values are compared as text, and there is no Python function yet.
+
+Details: [Tabalyst Compare](https://docs.tabalyst.com/compare/) and the
+[`compare` command reference](https://docs.tabalyst.com/reference/cli/compare/).
 
 ## Tabalyst Generate
 

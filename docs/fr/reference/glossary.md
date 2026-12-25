@@ -12,7 +12,8 @@ français.
 Gardez-les exactement tels quels dans toutes les langues :
 
 - les noms de produits `Tabalyst`, `Tabalyst Report`, `Tabalyst CSV Report`, `Tabalyst Scan`,
-  `Tabalyst Inspect`, `Tabalyst Dedup` et `Tabalyst Generate` ;
+  `Tabalyst Inspect`, `Tabalyst Dedup`, `Tabalyst Compare` et
+  `Tabalyst Generate` ;
 - les commandes et les options, comme `tabalyst report`, `-o`, `--output-dir` ou `--config` ;
 - les clés et les valeurs JSON, comme `format_version`, `with_issues` ou `mixed` ;
 - les noms de fichiers et les chemins, comme `report.json` ou `executions.json` ;

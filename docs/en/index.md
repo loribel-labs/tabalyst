@@ -1,6 +1,6 @@
 ---
 title: Tabalyst documentation
-description: Documentation of Tabalyst 0.8.7, the open-source toolkit for reports, Insights, scans, samples, exact deduplication and synthetic CSV generation.
+description: Documentation of Tabalyst 0.8.7, the open-source toolkit for reports, Insights, scans, samples, exact deduplication, CSV comparison and synthetic CSV generation.
 ---
 
 Tabalyst is an open-source, local-first toolkit for understanding unfamiliar
@@ -16,6 +16,8 @@ from Python:
 - **[Tabalyst Sample](sample/index.md)** samples CSV files to create smaller datasets.
 - **[Tabalyst Dedup](dedup/index.md)** finds the exact duplicate rows of CSV files and writes
   the unique rows, the repeated rows and every copy to new CSV files.
+- **[Tabalyst Compare](compare/index.md)** counts what changed between two versions of a CSV
+  file (first version).
 - **[Tabalyst Generate](generate/index.md)** creates synthetic CSV datasets.
 
 ```console
@@ -47,6 +49,7 @@ documentation describes the latest release published on PyPI.
 | Describe every field of a file as JSON | [Scan CSV and JSON files](scan/files.md) |
 | Cut a large CSV down | [Sample CSV files](sample/index.md) |
 | Remove or list the exact duplicate rows of a CSV file | [Tabalyst Dedup](dedup/index.md) |
+| See what changed between two versions of a CSV file | [Tabalyst Compare](compare/index.md) |
 | Create synthetic CSV data | [Tabalyst Generate](generate/index.md) |
 | Change delimiter, encoding or detection | [Configuration](reference/configuration.md) |
 | Find a command or an option | [Command line (CLI)](reference/cli/index.md) |
@@ -76,6 +79,8 @@ documentation describes the latest release published on PyPI.
 - **Tabalyst Dedup**: [overview](dedup/index.md), [batches and already processed
   files](dedup/batch.md), [exactness, memory and limits](dedup/limits.md), the
   [report format](dedup/format.md) and its [changelog](dedup/format-changelog.md).
+- **Tabalyst Compare**: [overview](compare/index.md) and
+  [CLI options](reference/cli/compare.md).
 - **Tabalyst Generate**: [overview and examples](generate/index.md) and
   [CLI options](reference/cli/generate.md).
 - **[Reference](reference/index.md)**: [command line](reference/cli/index.md),
