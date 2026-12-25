@@ -13,6 +13,10 @@ page. Nothing is removed: the technical figures stay. The JSON profile holds
 this reading in [`guide`](../report/json-profile.md#guide) (Report revision
 12).
 
+The report and the [Insights](../insights/index.md) pages can be written in
+French: add `--language fr`, or set `report.language`. English stays the
+default, and the JSON profile is the same in both languages.
+
 [Tabalyst Generate](../generate/insurance.md) fixes the Insurance files written
 with `--locales en,fr`: the French files were empty or incomplete, and now hold
 the same data as with `--locales fr`. The English tables of `--relational` no

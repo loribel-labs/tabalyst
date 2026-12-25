@@ -9,6 +9,10 @@
 *.js   text eol=lf
 *.yml  text eol=lf
 *.yaml text eol=lf
+# The catalogue check compares bytes: the same files on every machine.
+*.po   text eol=lf
+*.pot  text eol=lf
+*.mo   binary
 
 *.bat  text eol=crlf
 *.cmd  text eol=crlf

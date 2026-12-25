@@ -115,6 +115,8 @@ Detailed analysis and Technical reference.
   dataset, what each column can be used for, the findings in the order to look
   at them with advice, unusual facts raised as questions, one conclusion per
   section and a glossary. The technical figures all stay.
+- The report and the Insights pages in English (default) or French
+  (`--language fr`); the JSON profile is the same in both.
 - Dataset dimensions, missing cells, duplicates, and quality observations.
 - A family and a type for each column (identifier, text, date, boolean...),
   with the evidence behind them, and the technical type with its error rates.
