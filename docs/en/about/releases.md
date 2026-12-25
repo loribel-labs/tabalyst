@@ -19,6 +19,12 @@ the same data as with `--locales fr`. The English tables of `--relational` no
 longer keep three values in French: they read `completed`, `online` and
 `partner`.
 
+The [e-commerce example](../generate/ecommerce.md) no longer piles 5% of its
+orders in the last four days: only the orders of the last five days are still
+`Shipped`, about 0.4% of the default file. The same seed gives another file than
+0.8.6. The duration shown by Report and Insights no longer counts the reading
+of the source twice.
+
 ## 0.8.6
 
 [Tabalyst Report](../report/index.md) opens on understanding the data. The
