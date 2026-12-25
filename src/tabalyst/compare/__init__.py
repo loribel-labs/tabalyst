@@ -4,6 +4,11 @@
 
 """Tabalyst Compare: count the differences between two CSV files of the same structure."""
 
+from tabalyst.compare.details import (
+    detail_links,
+    details_directory,
+    render_detail_pages,
+)
 from tabalyst.compare.document import (
     CompareDocument,
     build_document,
@@ -29,9 +34,12 @@ __all__ = [
     "compare_page_path",
     "compare_schema",
     "compare_schema_text",
+    "detail_links",
+    "details_directory",
     "document_text",
     "load_document",
     "render_compare_page",
+    "render_detail_pages",
     "render_text",
     "repeated_keys_warning",
 ]

@@ -285,7 +285,8 @@ in each column, and names the nature of each difference (spaces, case, same numb
 other date...). It prints a summary and writes `products-new.compare.html`, a
 page with each value before and after, and `products-new.compare.json` beside the
 compared file. Rows are matched by their order, or by a key column
-with `--key`.
+with `--key`. `--details` adds pages with charts (they load Apache ECharts from a
+CDN), one for each modified column, and the rows.
 
 This is a first version: both files must be CSV files with the same columns in
 the same order, values are compared as text, and there is no Python function yet.

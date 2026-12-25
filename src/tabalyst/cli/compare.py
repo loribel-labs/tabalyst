@@ -10,6 +10,7 @@ import sys
 from enum import StrEnum
 from pathlib import Path
 from typing import Annotated
+from urllib.parse import quote
 
 import typer
 from pydantic import ValidationError
@@ -21,16 +22,21 @@ from tabalyst.compare import (
     build_document,
     compare_csv,
     compare_page_path,
+    detail_links,
+    details_directory,
     document_text,
     render_compare_page,
+    render_detail_pages,
     render_text,
     repeated_keys_warning,
 )
 from tabalyst.compare.budget import DEFAULT_MEMORY_BUDGET_MB, MIB, MethodPlan
+from tabalyst.compare.details import is_detail_page, possible_pages, retire_pages
 from tabalyst.compare.document import FORMAT
 from tabalyst.compare.engine import DEFAULT_MAX_EXAMPLES, plan_method
 from tabalyst.compare.page import GENERATOR_META
 from tabalyst.config import CsvConfig
+from tabalyst.csv_records import open_records
 from tabalyst.errors import ConfigurationError, InputError, TabalystError
 
 DOCUMENT_SUFFIX = ".compare.json"
@@ -99,6 +105,35 @@ def _check_outputs(
         if path.exists() and not owned(path):
             raise InputError(
                 f"{path} exists and is not {what}. Use --force to replace it."
+            )
+
+
+def _check_details(
+    directory: Path, names: list[str], *, inputs: tuple[Path, Path], force: bool
+) -> None:
+    """Refuse a folder that cannot hold the detail pages, a page that would replace a
+    compared file, always, and unless forced any file that is not a detail page."""
+    if directory.exists() and not directory.is_dir():
+        raise InputError(
+            f"The detail pages need the folder {directory}, but a file has this name. "
+            "Choose another path with --output."
+        )
+    if not directory.exists():
+        return
+    for path in (directory / name for name in names):
+        if not path.exists():
+            continue
+        if any(is_same_file(path, source) for source in inputs):
+            raise InputError(
+                f"{path} is one of the two compared files: Compare never replaces "
+                "them, even with --force. Choose another path with --output."
+            )
+        if not path.is_file():
+            raise InputError(f"{path} is not a file: Compare cannot replace it.")
+        if not force and not is_detail_page(path):
+            raise InputError(
+                f"{path} exists and is not a detail page of Compare. "
+                "Use --force to replace it."
             )
 
 
@@ -227,6 +262,17 @@ def compare_command(
         bool,
         typer.Option("--no-html", help="Write the JSON document only, no web page."),
     ] = False,
+    details: Annotated[
+        bool,
+        typer.Option(
+            "--details/--no-details",
+            help=(
+                "Also write the detail pages in a folder beside the web page: the "
+                "charts, which load Apache ECharts from a CDN, a page for each "
+                "modified column (at most 100) and the rows."
+            ),
+        ),
+    ] = False,
     delimiter: Annotated[
         str | None,
         typer.Option("--delimiter", help="One-character CSV delimiter."),
@@ -249,16 +295,34 @@ def compare_command(
     """Count the rows deleted and the values modified between two CSV files.
 
     Both files must have the same columns in the same order. Writes a JSON document
-    and a web page beside the compared file and prints a summary.
+    and a web page beside the compared file and prints a summary. ``--details`` adds a
+    folder of detail pages with charts.
     """
     document_path = output or default_document_path(compared)
     page_path = None if no_html else compare_page_path(document_path)
+    details_path = details_directory(document_path)
     written = [document_path] if page_path is None else [document_path, page_path]
+    detail_names: list[str] = []
     try:
+        if details and no_html:
+            raise ConfigurationError("--details writes web pages: remove --no-html.")
         config = _csv_config(delimiter, encoding)
         _check_outputs(
             document_path, page_path, inputs=(reference, compared), force=force
         )
+        if details:
+            if details_path == document_path:
+                raise InputError(
+                    f"--details needs a document path with an extension, such as "
+                    f"{document_path}.json: its folder is named without it."
+                )
+            # The names of the pages come from the columns: reading the header now
+            # refuses a foreign file before the comparison, not after it.
+            with open_records(reference, config) as records:
+                names = possible_pages(records.header)
+            _check_details(
+                details_path, names, inputs=(reference, compared), force=force
+            )
         plan = plan_method(
             reference,
             compared,
@@ -283,7 +347,16 @@ def compare_command(
         document = build_document(result)
         write_text_atomic(document_path, document_text(document))
         if page_path is not None:
-            write_text_atomic(page_path, render_compare_page(document))
+            links = None
+            if details:
+                for name, html in render_detail_pages(
+                    document, f"../{quote(page_path.name)}"
+                ):
+                    write_text_atomic(details_path / name, html)
+                    detail_names.append(name)
+                links = detail_links(document, quote(details_path.name))
+            write_text_atomic(page_path, render_compare_page(document, links))
+            retire_pages(details_path, keep=detail_names)
     except TabalystError as exc:
         typer.echo(f"Error: {exc}", err=True)
         raise typer.Exit(error_exit_code(exc)) from exc
@@ -296,3 +369,7 @@ def compare_command(
         typer.echo(f"Warning: {warning}", err=True)
     for path in written:
         typer.echo(f"Written {path}", err=True)
+    if detail_names:
+        typer.echo(
+            f"Written {details_path} ({len(detail_names):,} detail pages)", err=True
+        )

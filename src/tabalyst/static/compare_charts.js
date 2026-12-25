@@ -1,0 +1,147 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+/* Draws the charts of the detail pages of a comparison with ECharts, from the JSON the
+   page inlines. It computes nothing the tables do not hold. Its words come from the page. */
+(() => {
+  'use strict';
+  const source = document.getElementById('charts-data');
+  // Without the library (offline, a blocked CDN, a failed hash) the messages stay and
+  // the tables carry the figures.
+  if (!source || !window.echarts) return;
+  const data = JSON.parse(source.textContent);
+  const T = JSON.parse(document.getElementById('charts-text').textContent);
+  const root = document.documentElement;
+  const css = (name) => getComputedStyle(root).getPropertyValue(name).trim();
+  const count = (n) => n.toLocaleString('en-US');
+  const percent = (share) => (100 * share).toFixed(2) + '%';
+  const fill = (text, values) => text.replace(/%\((\w+)\)s/g, (_, name) => values[name]);
+  // A tooltip is HTML and the values are those of the files.
+  const esc = (s) => String(s).replace(/[&<>"']/g, (ch) => '&#' + ch.charCodeAt(0) + ';');
+
+  const palette = () => ({
+    bar: css('--cp-bar'), deleted: css('--cp-deleted'), modified: css('--cp-bar'), added: css('--cp-added'),
+    scale: [1, 2, 3, 4, 5].map((n) => css('--cp-seq-' + n)),
+    text: css('--text'), text2: css('--text-2'), faint: css('--text-3'), line: css('--line'),
+    panel: css('--s1'), font: css('--f-body'), mono: css('--f-mono'),
+    light: root.dataset.theme === 'light',
+  });
+  const base = (c) => ({
+    animation: false,
+    textStyle: { fontFamily: c.font },
+    tooltip: { trigger: 'item', confine: true, backgroundColor: c.panel, borderColor: c.line, textStyle: { color: c.text, fontSize: 12 }, extraCssText: 'white-space:pre-wrap;overflow-wrap:anywhere;max-width:320px' },
+  });
+  const small = (c) => ({ color: c.faint, fontFamily: c.mono, fontSize: 10 });
+  const valueAxis = (c) => ({ type: 'value', minInterval: 1, splitNumber: 3, axisLabel: { ...small(c), formatter: count, hideOverlap: true }, splitLine: { lineStyle: { color: c.line } } });
+  const names = (c, width) => ({ color: c.text2, fontFamily: c.font, fontSize: 12, width: Math.min(260, Math.round(width * 0.36)), overflow: 'truncate' });
+
+  const build = {
+    bars: (d, c, width) => ({
+      height: d.labels.length * 30 + 40,
+      option: {
+        ...base(c),
+        grid: { left: 8, right: 72, top: 8, bottom: 8, containLabel: true },
+        xAxis: valueAxis(c),
+        yAxis: { type: 'category', inverse: true, data: d.labels.map((_, i) => i), axisTick: { show: false }, axisLine: { lineStyle: { color: c.line } }, axisLabel: { ...names(c, width), interval: 0, formatter: (i) => d.labels[i].replace(/\s+/g, ' ') } },
+        series: [{
+          type: 'bar', barMaxWidth: 18, itemStyle: { color: c.bar, borderRadius: [0, 4, 4, 0] }, data: d.counts,
+          label: { show: true, position: 'right', color: c.text2, fontFamily: c.mono, fontSize: 11, formatter: (e) => count(e.value) },
+          tooltip: { formatter: (e) => esc(d.labels[e.dataIndex]) + '<br>' + esc(fill(T[d.unit], { count: count(e.value) })) },
+        }],
+      },
+    }),
+    slices: (d, c) => {
+      const counts = new Array(d.slices).fill(0);
+      const ends = new Map();
+      for (const [first, last, n] of d.points) { counts[(first - 1) / d.width] = n; ends.set((first - 1) / d.width, last); }
+      return {
+        height: 130,
+        option: {
+          ...base(c),
+          grid: { left: 60, right: 16, top: 12, bottom: 28 },
+          xAxis: { type: 'category', data: counts.map((_, i) => i), axisTick: { show: false }, axisLine: { lineStyle: { color: c.line } }, axisLabel: { ...small(c), hideOverlap: true, formatter: (i) => count(i * d.width + 1) } },
+          yAxis: valueAxis(c),
+          series: [{
+            type: 'bar', barCategoryGap: '10%', barMaxWidth: 18, barMinHeight: 2, itemStyle: { color: c[d.series] },
+            // A slice without a change is no mark, not a bar of the least height.
+            data: counts.map((n) => n || null),
+            tooltip: { formatter: (e) => esc(fill(T.records, { first: count(e.dataIndex * d.width + 1), last: count(ends.get(e.dataIndex)) })) + '<br>' + esc(fill(T[d.series], { count: count(e.value) })) },
+          }],
+        },
+      };
+    },
+    histogram: (d, c) => {
+      const most = d.points[d.points.length - 1][0];
+      const rows = new Array(most).fill(null);
+      for (const [different, n] of d.points) rows[different - 1] = n;
+      return {
+        height: 240,
+        option: {
+          ...base(c),
+          grid: { left: 60, right: 16, top: 24, bottom: 44 },
+          xAxis: { type: 'category', data: rows.map((_, i) => i + 1), name: T.perRow, nameLocation: 'middle', nameGap: 28, nameTextStyle: { color: c.faint, fontSize: 11 }, axisTick: { show: false }, axisLine: { lineStyle: { color: c.line } }, axisLabel: { ...small(c), hideOverlap: true } },
+          yAxis: valueAxis(c),
+          series: [{
+            type: 'bar', barMaxWidth: 36, barMinHeight: 2, itemStyle: { color: c.bar, borderRadius: [4, 4, 0, 0] }, data: rows,
+            label: { show: most <= 12, position: 'top', color: c.text2, fontFamily: c.mono, fontSize: 11, formatter: (e) => count(e.value) },
+            tooltip: { formatter: (e) => esc(fill(T.changes, { different: count(e.dataIndex + 1), count: count(e.value) })) },
+          }],
+        },
+      };
+    },
+    map: (d, c, width, state) => {
+      const share = state.measure !== 'count';
+      const most = share ? 1 : Math.max(...d.cells.map((cell) => cell[2]));
+      const label = Math.min(260, Math.round(width * 0.36));
+      const cell = (width - label - 24) / d.natures.length;
+      const show = cell >= 52;
+      const ink = (level) => (c.light ? (level < 0.65 ? '#1A1F36' : '#FFFFFF') : (level < 0.45 ? '#EEF0F7' : '#00051A'));
+      return {
+        height: d.columns.length * 28 + 170,
+        option: {
+          ...base(c),
+          grid: { left: label + 12, right: 12, top: 104, bottom: 56 },
+          xAxis: { type: 'category', position: 'top', data: d.natures, axisTick: { show: false }, axisLine: { show: false }, axisLabel: { color: c.text2, fontSize: 11, interval: 0, rotate: 50 }, splitArea: { show: false } },
+          yAxis: { type: 'category', inverse: true, data: d.columns.map((_, i) => i), axisTick: { show: false }, axisLine: { show: false }, axisLabel: { ...names(c, width), fontFamily: c.mono, fontSize: 11, interval: 0, formatter: (i) => d.columns[i] }, splitLine: { show: true, lineStyle: { color: c.line } } },
+          visualMap: { type: 'continuous', dimension: 2, min: 0, max: most, calculable: false, orient: 'horizontal', left: 'center', bottom: 4, itemWidth: 12, itemHeight: 140, inRange: { color: c.scale }, text: [share ? '100%' : count(most), '0'], textStyle: { color: c.faint, fontFamily: c.mono, fontSize: 10 } },
+          series: [{
+            type: 'heatmap', itemStyle: { borderColor: c.panel, borderWidth: 1 },
+            data: d.cells.map(([x, y, n, part]) => {
+              const value = share ? part : n;
+              return { value: [x, y, value], n, part, label: { show, color: ink(value / most), fontFamily: c.mono, fontSize: 10, formatter: () => (share ? (part < 0.01 ? '<1%' : Math.floor(100 * part) + '%') : count(n)) } };
+            }),
+            tooltip: { formatter: (e) => esc(d.columns[e.value[1]]) + '<br>' + esc(d.natures[e.value[0]]) + '<br>' + esc(fill(T.cell, { count: count(e.data.n), share: percent(e.data.part) })) },
+          }],
+        },
+      };
+    },
+  };
+
+  const charts = [...document.querySelectorAll('[data-chart]')].map((el) => {
+    const d = data[el.dataset.chart];
+    const state = {};
+    const figure = el.closest('figure');
+    figure.querySelector('[data-msg]').hidden = true;
+    let chart = null;
+    let last = 0;
+    const draw = () => {
+      last = el.clientWidth;
+      const built = build[d.kind](d, palette(), last, state);
+      el.style.height = built.height + 'px';
+      if (chart) chart.dispose();
+      chart = window.echarts.init(el, null, { renderer: 'svg' });
+      chart.setOption(built.option);
+    };
+    const tools = document.querySelector('[data-tools-of="' + el.dataset.chart + '"]');
+    if (tools) {
+      tools.hidden = false;
+      tools.querySelector('select').addEventListener('change', (e) => { state.measure = e.target.value; draw(); });
+    }
+    draw();
+    if (window.ResizeObserver) new ResizeObserver(() => { if (el.clientWidth !== last) draw(); }).observe(el);
+    return draw;
+  });
+  // The colours come from the CSS of the theme.
+  new MutationObserver(() => charts.forEach((draw) => draw())).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+})();

@@ -365,6 +365,14 @@ def _column_insights(
     return [*cards, derived] if derived is not None else list(cards)
 
 
+def column_page_name(number: int, column: str) -> str:
+    """The file name of the page of a column, ``number`` being its position from 1. The
+    number keeps apart two names that give the same ASCII text."""
+    plain = unicodedata.normalize("NFKD", column).encode("ascii", "ignore").decode()
+    slug = re.sub(r"[^a-z0-9]+", "-", plain.lower()).strip("-")[:48].rstrip("-")
+    return f"col-{number:02d}-{slug or 'unnamed'}.html"
+
+
 def column_pages(
     profile: ReportProfile,
     report_path: Path,
@@ -377,10 +385,7 @@ def column_pages(
     for dataset in views if views is not None else dataset_views(profile):
         for column in dataset.columns:
             number += 1
-            plain = unicodedata.normalize("NFKD", column.name).encode("ascii", "ignore").decode()
-            slug = re.sub(r"[^a-z0-9]+", "-", plain.lower()).strip("-")[:48].rstrip("-")
-            slug = slug or "unnamed"
-            path = report_path.with_suffix("") / f"col-{number:02d}-{slug}.html"
+            path = report_path.with_suffix("") / column_page_name(number, column.name)
             pages.append((path, dataset, column))
     return pages
 

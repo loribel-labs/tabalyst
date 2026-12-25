@@ -87,7 +87,10 @@ It writes two files beside the compared file:
 | `products-new.compare.html` | A web page with the counts, the nature of the differences, a table of the columns that changed to sort and filter, with the repeated changes and examples of each, the modified rows with each value before and after, and the deleted and added rows. It works offline. `--no-html` skips it |
 | `products-new.compare.json` | The same result as a JSON document, for a script |
 
-Both files contain values of your data: share them accordingly.
+With `--details`, it also writes a folder of [detail pages](#charts-and-detail-pages)
+with charts.
+
+These files contain values of your data: share them accordingly.
 
 ## What counts as a difference
 
@@ -207,6 +210,44 @@ differ. Rows without a key share the empty key: the first one is compared, and t
 number is given. Many conflicts are often the sign that the column is not a key. To
 find the repeated rows of one file, use [Tabalyst Dedup](../dedup/index.md).
 
+## Charts and detail pages
+
+After version 0.8.7, `--details` also writes pages in a folder beside the web page,
+which links to them:
+
+```console
+tabalyst compare products.csv products-new.csv --details
+```
+
+```text
+products-new.compare.html
+products-new.compare/charts-overview.html
+products-new.compare/rows.html
+products-new.compare/col-04-price.html
+products-new.compare/col-05-stock.html
+```
+
+| Page | Content |
+| --- | --- |
+| `charts-overview.html` | The differences by nature; a heat map of the modified columns by nature, in share or in number; where the deleted, modified and added rows are in the files; how many values differ in each modified row |
+| `rows.html` | The modified, deleted and added rows and the repeated keys, with a filter by text and by kind. It has the rows kept as examples, up to `--max-examples` of each kind |
+| `col-<position>-<name>.html` | One page for each column with a difference: its natures, its repeated changes and examples before and after |
+
+- **Every chart has a table** with the same figures.
+- **The charts need a network connection.** The pages with charts load Apache ECharts
+  from a CDN, pinned to one version and checked by its hash. No data of the page is
+  sent. Without a connection, a message replaces each chart and the tables remain.
+  The main page and `rows.html` load nothing from outside.
+- **At most 100 columns have a page**, those with the most differences, because each
+  page weighs about 300 KB. The heat map draws the 50 columns with the most
+  differences. The tables of the main page and of the overview have every modified
+  column.
+- **Positions** are counted in at most 200 slices of consecutive records. Changes that
+  are close to each other in the file show as a group of bars.
+- **Running the command again** replaces these pages and deletes those no longer
+  written, also without `--details`. It never deletes a file that Compare did not
+  write. With `--no-html`, no page is written or deleted.
+
 ## Large files
 
 Compare chooses how to read the files from their size and a memory budget, 1,024
@@ -256,6 +297,8 @@ An entry of `compared` holds:
 | `values` | `reference`, `compared` and `different`, with its share |
 | `natures` | The `count`, the `share` and the number of `columns` of each nature found |
 | `columns` | Every column: its differences, their natures with up to 3 examples of each, and its repeated changes (`transformations`) |
+| `positions` | Where the changed rows are: `reference` has the `deleted` and `modified` rows by slice, `compared` the `added` rows |
+| `modified_rows_by_changes` | How many modified `rows` have 1, 2, 3... `different` values, with their share |
 | `examples` | `deleted`, `modified` and `added` rows, with the `total` of each |
 
 With `--key`, `keys` holds `distinct`, `repeated_keys`, `repeated_rows`,
@@ -264,6 +307,10 @@ share goes from 0 to 1, and is `null` when there is nothing to divide by. The co
 of the notices are `reference_keys_repeated`, `compared_keys_repeated`,
 `reference_keys_empty`, `compared_keys_empty`, `alignment_approximate` and
 `rows_added`.
+
+In `positions`, a file is cut into `slices` slices of `rows_per_slice` records, at most
+200. `listed` has only those with a change, with their `first_record` and
+`last_record`. The rows left out because their key is repeated are not counted there.
 
 For example, the column `price` above:
 
@@ -323,7 +370,7 @@ number. The counts always cover the whole files.
 | Revision | Version | Change |
 | --- | --- | --- |
 | 1 | 0.8.5 to 0.8.7 | First format: one compared file, `by_column` with the count of each column |
-| 2 | After 0.8.7 | `compared` is a list and holds the results of each file; natures, repeated changes, repeated keys, shares and notices are added; `by_column` becomes `columns`, and the method moves from `settings` to `reading` |
+| 2 | After 0.8.7 | `compared` is a list and holds the results of each file; natures, repeated changes, repeated keys, positions, shares and notices are added; `by_column` becomes `columns`, and the method moves from `settings` to `reading` |
 
 A document of revision 1 does not follow the schema of revision 2: run the
 comparison again.

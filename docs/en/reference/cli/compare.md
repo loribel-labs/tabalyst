@@ -34,6 +34,7 @@ This command is a first version: its options may change in the next releases.
 | `--memory-budget-mb N` | Memory in MiB that chooses the method and sizes `stream` (default 1024, at least 1) |
 | `--window N` | Reference rows that `stream` keeps ahead when it matches by order (at least 1). Default: sized from the memory budget. An error with `--key` or `--method memory` |
 | `-y`, `--yes` | Start without asking when `--method memory` exceeds the budget |
+| `--details`, `--no-details` | After version 0.8.7: also write the [detail pages](../../compare/index.md#charts-and-detail-pages) in the folder `<stem>.compare/`, with charts, one page for each modified column (at most 100) and the rows. Off by default. An error with `--no-html` |
 | `--no-html` | Write the JSON document only |
 | `--delimiter TEXT` | One-character CSV delimiter, for both files (default `,`) |
 | `--encoding TEXT` | CSV text encoding, for both files. Default: detected for each file |
@@ -60,6 +61,10 @@ link:
 Error: products.csv is one of the two compared files: Compare never replaces them, even with --force. Choose another path with --output.
 ```
 
+With `--details`, the folder of the pages has the path of the JSON document without its
+extension: `-o changes.json` gives `changes/`. The same rules protect its files, and they
+are checked before the comparison starts.
+
 The command takes two file names, not patterns. It has no `-d`, `--config` or
 `--language` option.
 
@@ -75,6 +80,12 @@ Another delimiter, and a name for the result:
 
 ```console
 tabalyst compare a.csv b.csv --delimiter ";" -o changes.json
+```
+
+The charts and a page for each modified column:
+
+```console
+tabalyst compare a.csv b.csv --key id --details
 ```
 
 The JSON document only, with more examples:
@@ -95,7 +106,7 @@ tabalyst compare a.csv b.csv --key id --memory-budget-mb 4096
 | --- | --- |
 | `0` | The comparison is done, whether the files differ or not |
 | `1` | An output cannot be written, or the temporary storage on disk failed |
-| `2` | Invalid option, such as a delimiter of two characters |
+| `2` | Invalid option, such as a delimiter of two characters, or `--details` with `--no-html` |
 | `3` | `--method memory` needs more than the memory budget and was not confirmed: nothing was started |
 | `4` | Input error: a missing or invalid file, different columns, a missing key column (up to version 0.8.7, also one that repeats a value), `--window` with `--key`, an output to replace without `--force`, or, after version 0.8.7, an output path that leads to one of the two CSV files |
 

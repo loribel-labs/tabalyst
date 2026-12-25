@@ -85,7 +85,10 @@ Elle écrit deux fichiers à côté du fichier comparé :
 | `products-new.compare.html` | Une page web avec les nombres, la nature des différences, un tableau des colonnes qui ont changé, à trier et à filtrer, avec les changements répétés et des exemples de chacune, les lignes modifiées avec chaque valeur avant et après, et les lignes supprimées et ajoutées. Elle fonctionne hors ligne. `--no-html` évite de l’écrire |
 | `products-new.compare.json` | Le même résultat en document JSON, pour un script |
 
-Les deux fichiers contiennent des valeurs de vos données : partagez-les en conséquence.
+Avec `--details`, elle écrit aussi un dossier de [pages de
+détails](#graphiques-et-pages-de-détails) avec des graphiques.
+
+Ces fichiers contiennent des valeurs de vos données : partagez-les en conséquence.
 
 ## Ce qui compte comme une différence
 
@@ -206,6 +209,44 @@ Les lignes sans clé partagent la clé vide : la première est comparée, et le
 Beaucoup de conflits sont souvent le signe que la colonne n’est pas une clé. Pour trouver les
 lignes répétées d’un seul fichier, utilisez [Tabalyst Dedup](../dedup/index.md).
 
+## Graphiques et pages de détails
+
+Après la version 0.8.7, `--details` écrit aussi des pages dans un dossier à côté de la page web,
+qui y mène par des liens :
+
+```console
+tabalyst compare products.csv products-new.csv --details
+```
+
+```text
+products-new.compare.html
+products-new.compare/charts-overview.html
+products-new.compare/rows.html
+products-new.compare/col-04-price.html
+products-new.compare/col-05-stock.html
+```
+
+| Page | Contenu |
+| --- | --- |
+| `charts-overview.html` | Les différences par nature ; une carte de chaleur des colonnes modifiées par nature, en part ou en nombre ; la place des lignes supprimées, modifiées et ajoutées dans les fichiers ; combien de valeurs diffèrent dans chaque ligne modifiée |
+| `rows.html` | Les lignes modifiées, supprimées et ajoutées et les clés répétées, avec un filtre par texte et par sorte. Elle contient les lignes gardées en exemple, jusqu’à `--max-examples` de chaque sorte |
+| `col-<position>-<name>.html` | Une page par colonne qui a une différence : ses natures, ses changements répétés et des exemples avant et après |
+
+- **Chaque graphique a un tableau** avec les mêmes chiffres.
+- **Les graphiques demandent une connexion réseau.** Les pages qui en ont chargent Apache ECharts
+  depuis un CDN, dans une version précise vérifiée par son empreinte. Aucune donnée de la page
+  n’est envoyée. Sans connexion, un message remplace chaque graphique et les tableaux restent. La
+  page principale et `rows.html` ne chargent rien de l’extérieur.
+- **Au plus 100 colonnes ont une page**, celles qui ont le plus de différences, car chaque page
+  pèse environ 300 Ko. La carte de chaleur dessine les 50 colonnes qui ont le plus de différences.
+  Les tableaux de la page principale et de la vue d’ensemble contiennent toutes les colonnes
+  modifiées.
+- **Les positions** sont comptées dans au plus 200 tranches d’enregistrements qui se suivent. Des
+  changements proches les uns des autres dans le fichier forment un groupe de barres.
+- **Relancer la commande** remplace ces pages et supprime celles qui ne sont plus écrites, même
+  sans `--details`. Elle ne supprime jamais un fichier que Compare n’a pas écrit. Avec
+  `--no-html`, aucune page n’est écrite ni supprimée.
+
 ## Grands fichiers
 
 Compare choisit comment lire les fichiers d’après leur taille et un budget de mémoire, 1 024 Mio
@@ -255,6 +296,8 @@ Une entrée de `compared` contient :
 | `values` | `reference`, `compared` et `different`, avec sa part |
 | `natures` | Le nombre (`count`), la part (`share`) et le nombre de colonnes (`columns`) de chaque nature trouvée |
 | `columns` | Toutes les colonnes : leurs différences, leurs natures avec jusqu’à 3 exemples de chacune, et leurs changements répétés (`transformations`) |
+| `positions` | Où sont les lignes changées : `reference` donne les lignes `deleted` et `modified` par tranche, `compared` les lignes `added` |
+| `modified_rows_by_changes` | Combien de lignes modifiées (`rows`) ont 1, 2, 3... valeurs différentes (`different`), avec leur part |
 | `examples` | Des lignes `deleted`, `modified` et `added`, avec le `total` de chacune |
 
 Avec `--key`, `keys` contient `distinct`, `repeated_keys`, `repeated_rows`, `exact_copies`,
@@ -262,6 +305,11 @@ Avec `--key`, `keys` contient `distinct`, `repeated_keys`, `repeated_rows`, `exa
 `null` quand il n’y a rien à diviser. Les codes des avis sont `reference_keys_repeated`,
 `compared_keys_repeated`, `reference_keys_empty`, `compared_keys_empty`,
 `alignment_approximate` et `rows_added`.
+
+Dans `positions`, un fichier est découpé en `slices` tranches de `rows_per_slice`
+enregistrements, au plus 200. `listed` contient seulement celles qui ont un changement, avec leur
+`first_record` et leur `last_record`. Les lignes laissées de côté parce que leur clé est répétée
+n’y sont pas comptées.
 
 Par exemple, la colonne `price` ci-dessus :
 
@@ -321,7 +369,7 @@ Les nombres portent toujours sur les fichiers entiers.
 | Révision | Version | Changement |
 | --- | --- | --- |
 | 1 | 0.8.5 à 0.8.7 | Premier format : un seul fichier comparé, `by_column` avec le nombre de chaque colonne |
-| 2 | Après 0.8.7 | `compared` est une liste et contient les résultats de chaque fichier ; les natures, les changements répétés, les clés répétées, les parts et les avis s’ajoutent ; `by_column` devient `columns`, et la méthode passe de `settings` à `reading` |
+| 2 | Après 0.8.7 | `compared` est une liste et contient les résultats de chaque fichier ; les natures, les changements répétés, les clés répétées, les positions, les parts et les avis s’ajoutent ; `by_column` devient `columns`, et la méthode passe de `settings` à `reading` |
 
 Un document de révision 1 ne suit pas le schéma de la révision 2 : relancez la comparaison.
 

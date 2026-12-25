@@ -276,7 +276,7 @@
     },
     "ComparedFile": {
       "additionalProperties": false,
-      "description": "A compared file and what differs from the reference.\n\n``natures`` go from the most frequent to the least; ``columns`` holds every column,\nin the order of the files.",
+      "description": "A compared file and what differs from the reference.\n\n``natures`` go from the most frequent to the least; ``columns`` holds every column,\nin the order of the files. ``modified_rows_by_changes`` goes from the fewest\ndifferent values in a row to the most.",
       "properties": {
         "file": {
           "$ref": "#/$defs/FileFacts"
@@ -311,6 +311,16 @@
           "title": "Columns",
           "type": "array"
         },
+        "positions": {
+          "$ref": "#/$defs/PositionFacts"
+        },
+        "modified_rows_by_changes": {
+          "items": {
+            "$ref": "#/$defs/RowsByChanges"
+          },
+          "title": "Modified Rows By Changes",
+          "type": "array"
+        },
         "examples": {
           "$ref": "#/$defs/Examples"
         }
@@ -323,9 +333,69 @@
         "values",
         "natures",
         "columns",
+        "positions",
+        "modified_rows_by_changes",
         "examples"
       ],
       "title": "ComparedFile",
+      "type": "object"
+    },
+    "ComparedSlice": {
+      "additionalProperties": false,
+      "description": "Consecutive records of the compared file with at least one added row.",
+      "properties": {
+        "first_record": {
+          "minimum": 1,
+          "title": "First Record",
+          "type": "integer"
+        },
+        "last_record": {
+          "minimum": 1,
+          "title": "Last Record",
+          "type": "integer"
+        },
+        "added": {
+          "minimum": 0,
+          "title": "Added",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "first_record",
+        "last_record",
+        "added"
+      ],
+      "title": "ComparedSlice",
+      "type": "object"
+    },
+    "ComparedSlices": {
+      "additionalProperties": false,
+      "description": "The compared file cut as the reference is in ``ReferenceSlices``.",
+      "properties": {
+        "rows_per_slice": {
+          "minimum": 1,
+          "title": "Rows Per Slice",
+          "type": "integer"
+        },
+        "slices": {
+          "minimum": 0,
+          "title": "Slices",
+          "type": "integer"
+        },
+        "listed": {
+          "items": {
+            "$ref": "#/$defs/ComparedSlice"
+          },
+          "title": "Listed",
+          "type": "array"
+        }
+      },
+      "required": [
+        "rows_per_slice",
+        "slices",
+        "listed"
+      ],
+      "title": "ComparedSlices",
       "type": "object"
     },
     "Examples": {
@@ -608,6 +678,24 @@
       "title": "Notice",
       "type": "object"
     },
+    "PositionFacts": {
+      "additionalProperties": false,
+      "description": "Where the changed rows are, in at most 200 slices of each file: the deleted and\nthe modified rows in the reference, the added rows in the compared file. The rows\nleft out because their key is repeated are not in it.",
+      "properties": {
+        "reference": {
+          "$ref": "#/$defs/ReferenceSlices"
+        },
+        "compared": {
+          "$ref": "#/$defs/ComparedSlices"
+        }
+      },
+      "required": [
+        "reference",
+        "compared"
+      ],
+      "title": "PositionFacts",
+      "type": "object"
+    },
     "ReadingFacts": {
       "additionalProperties": false,
       "description": "How the reference and a compared file were read.\n\n``method`` is ``memory`` when both files were read whole, ``stream`` when they\nwere read row by row. By order, ``stream`` holds ``window`` reference rows ahead;\nby key, it indexes the reference rows by key, and ``key_index`` says where the\nindex was held: ``memory``, or ``disk`` when it passed the memory budget and moved\nto a temporary database. ``window`` is ``null`` except under ``stream`` by order,\n``key_index`` except under ``stream`` by key. ``memory_estimate_bytes`` is what\n``memory`` was estimated to need. ``alignment`` is ``approximate`` when a count may\nbe off: under ``memory`` a large gap aligned greedily, under ``stream`` rows\nadded, which may be a block of deletions longer than the window.",
@@ -669,6 +757,70 @@
         "alignment"
       ],
       "title": "ReadingFacts",
+      "type": "object"
+    },
+    "ReferenceSlice": {
+      "additionalProperties": false,
+      "description": "Consecutive records of the reference with at least one deleted or modified row.",
+      "properties": {
+        "first_record": {
+          "minimum": 1,
+          "title": "First Record",
+          "type": "integer"
+        },
+        "last_record": {
+          "minimum": 1,
+          "title": "Last Record",
+          "type": "integer"
+        },
+        "deleted": {
+          "minimum": 0,
+          "title": "Deleted",
+          "type": "integer"
+        },
+        "modified": {
+          "minimum": 0,
+          "title": "Modified",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "first_record",
+        "last_record",
+        "deleted",
+        "modified"
+      ],
+      "title": "ReferenceSlice",
+      "type": "object"
+    },
+    "ReferenceSlices": {
+      "additionalProperties": false,
+      "description": "The reference cut into ``slices`` slices of ``rows_per_slice`` rows, the last one\npossibly shorter; only the slices with a change are ``listed``, in file order.",
+      "properties": {
+        "rows_per_slice": {
+          "minimum": 1,
+          "title": "Rows Per Slice",
+          "type": "integer"
+        },
+        "slices": {
+          "minimum": 0,
+          "title": "Slices",
+          "type": "integer"
+        },
+        "listed": {
+          "items": {
+            "$ref": "#/$defs/ReferenceSlice"
+          },
+          "title": "Listed",
+          "type": "array"
+        }
+      },
+      "required": [
+        "rows_per_slice",
+        "slices",
+        "listed"
+      ],
+      "title": "ReferenceSlices",
       "type": "object"
     },
     "RepeatedEntry": {
@@ -943,6 +1095,42 @@
         "added_share"
       ],
       "title": "Rows",
+      "type": "object"
+    },
+    "RowsByChanges": {
+      "additionalProperties": false,
+      "description": "The modified rows with exactly ``different`` different values, and their share\nof the modified rows.",
+      "properties": {
+        "different": {
+          "minimum": 1,
+          "title": "Different",
+          "type": "integer"
+        },
+        "rows": {
+          "minimum": 1,
+          "title": "Rows",
+          "type": "integer"
+        },
+        "share": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Share"
+        }
+      },
+      "required": [
+        "different",
+        "rows",
+        "share"
+      ],
+      "title": "RowsByChanges",
       "type": "object"
     },
     "Settings": {

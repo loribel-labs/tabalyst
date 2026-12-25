@@ -35,6 +35,7 @@ versions.
 | `--memory-budget-mb N` | Mémoire en Mio qui décide de la méthode et dimensionne `stream` (1024 par défaut, au moins 1) |
 | `--window N` | Lignes de la référence que `stream` garde en avance quand il apparie par ordre (au moins 1). Par défaut : d’après le budget de mémoire. Une erreur avec `--key` ou `--method memory` |
 | `-y`, `--yes` | Commencer sans poser de question quand `--method memory` dépasse le budget |
+| `--details`, `--no-details` | Après la version 0.8.7 : écrire aussi les [pages de détails](../../compare/index.md#graphiques-et-pages-de-détails) dans le dossier `<stem>.compare/`, avec des graphiques, une page par colonne modifiée (au plus 100) et les lignes. Désactivé par défaut. Une erreur avec `--no-html` |
 | `--no-html` | N’écrire que le document JSON |
 | `--delimiter TEXT` | Séparateur CSV d’un caractère, pour les deux fichiers (`,` par défaut) |
 | `--encoding TEXT` | Encodage du texte CSV, pour les deux fichiers. Par défaut : détecté pour chaque fichier |
@@ -60,6 +61,10 @@ comparaison, même quand le chemin est écrit autrement ou passe par un lien :
 Error: products.csv is one of the two compared files: Compare never replaces them, even with --force. Choose another path with --output.
 ```
 
+Avec `--details`, le dossier des pages a le chemin du document JSON sans son extension :
+`-o changes.json` donne `changes/`. Les mêmes règles protègent ses fichiers, et elles sont vérifiées
+avant le début de la comparaison.
+
 La commande prend deux noms de fichiers, pas des motifs. Elle n’a pas d’option `-d`, `--config`
 ni `--language`.
 
@@ -75,6 +80,12 @@ Un autre séparateur, et un nom pour le résultat :
 
 ```console
 tabalyst compare a.csv b.csv --delimiter ";" -o changes.json
+```
+
+Les graphiques et une page par colonne modifiée :
+
+```console
+tabalyst compare a.csv b.csv --key id --details
 ```
 
 Le document JSON seulement, avec plus d’exemples :
@@ -95,7 +106,7 @@ tabalyst compare a.csv b.csv --key id --memory-budget-mb 4096
 | --- | --- |
 | `0` | La comparaison est faite, que les fichiers diffèrent ou non |
 | `1` | Une sortie ne peut pas être écrite, ou le stockage temporaire sur le disque a échoué |
-| `2` | Option invalide, comme un séparateur de deux caractères |
+| `2` | Option invalide, comme un séparateur de deux caractères, ou `--details` avec `--no-html` |
 | `3` | `--method memory` demande plus que le budget de mémoire et n’a pas été confirmé : rien n’a commencé |
 | `4` | Erreur d’entrée : fichier absent ou invalide, colonnes différentes, colonne de clé absente (jusqu’à la version 0.8.7, aussi celle qui répète une valeur), `--window` avec `--key`, sortie à remplacer sans `--force` ou, après la version 0.8.7, chemin de sortie qui mène à l’un des deux fichiers CSV |
 

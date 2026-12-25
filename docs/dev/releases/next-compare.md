@@ -20,6 +20,14 @@ tagged, published or deployed.
   chosen so that every nature has some.
 - **Page.** A table of the columns to sort and filter, with the detail of each.
 
+- **`--details`.** Detail pages in the folder `<stem>.compare/`: `charts-overview.html` (natures,
+  columns by nature, positions, different values by row), `rows.html` with a filter, and a page for
+  each modified column, at most 100. The pages with charts load Apache ECharts from a CDN, pinned and
+  checked by its hash; every chart has a table. The main page still loads nothing.
+- **Positions and rows by number of changes** in the document, with or without `--details`:
+  `positions` (at most 200 slices of each file) and `modified_rows_by_changes`. They are part of
+  revision 2, which no version has published yet.
+
 ## Changed
 
 - **`tabalyst.compare` 0.2.0 revision 2** (breaking): `compared` is a list of files, each with its

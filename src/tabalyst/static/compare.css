@@ -1,0 +1,59 @@
+/*
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ */
+
+/* The pages of Tabalyst Compare, after theme.css. */
+.cp{padding:32px 0 56px}
+.cp .panel{margin-top:20px}
+.cp h1{font:600 24px/1.25 var(--f-display);margin:0 0 6px;color:var(--text);overflow-wrap:anywhere}
+.cp .lead{margin:0;color:var(--text-3);font-size:13px;max-width:80ch}
+.cp .dtable th,.cp .dtable td{padding:8px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+.cp .dtable thead th{position:static;padding:10px 12px}
+.cp .dtable td.num,.cp .dtable th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cp .dtable td.val{font:12px/1.45 var(--f-mono);max-width:36ch;overflow-wrap:anywhere;white-space:pre-wrap;min-width:12ch}
+.cp .dtable td.before{color:var(--text-3);text-decoration:line-through;text-decoration-color:var(--line)}
+.cp .dtable td.after{color:var(--text)}
+.cp .empty{color:var(--text-3);font-style:italic}
+.cp .files{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--joint);margin:20px 0 0}
+.cp .file{border:1px solid var(--line);border-radius:var(--r-md);padding:12px 16px;background:var(--g-card);font-size:13px;color:var(--text-2)}
+.cp .file dt{font:500 11px/1 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--text-3);margin-bottom:8px}
+.cp .file dd{margin:0;overflow-wrap:anywhere}
+.cp .file code{font-size:12px}
+.cp .guard{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.cp .guard li{border:1px solid var(--line);border-radius:var(--r-md);padding:10px 14px;font-size:13px;color:var(--text-2);background:var(--g-card)}
+.cp .cdetail td{height:auto;padding:0 12px 10px;white-space:normal}
+.cp .cdetail details{color:var(--text-2)}
+.cp .cdetail summary{cursor:pointer;color:var(--text-3);font-size:12px}
+.cp .cdetail h4{font:600 13px/1.3 var(--f-body);margin:14px 0 6px;color:var(--text)}
+.cp .cdetail p{margin:6px 0;font-size:12px;color:var(--text-3)}
+.cp tbody.col>tr:first-child>th,.cp tbody.col>tr:first-child>td{border-bottom:0}
+.cp .tools{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:0 0 12px}
+.cp .tools[hidden]{display:none}
+.cp .tools label{display:grid;gap:4px;font-size:12px;color:var(--text-3)}
+.cp .tools input,.cp .tools select{min-height:34px;padding:0 10px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--s1);color:var(--text);font:13px var(--f-body)}
+.cp .tools output{font-size:12px;color:var(--text-3);padding-bottom:9px}
+.cp .sorter{all:unset;cursor:pointer}
+.cp .sorter:focus-visible{outline:2px solid var(--attn);outline-offset:3px}
+.cp th[aria-sort=ascending] .sorter::after{content:" \2191"}
+.cp th[aria-sort=descending] .sorter::after{content:" \2193"}
+.cp .edge{background:var(--attn);opacity:.45;border-radius:2px}
+.cp .bar{height:6px;border-radius:2px;background:var(--line);min-width:90px}
+.cp .bar span{display:block;height:100%;border-radius:2px;background:var(--attn)}
+@media (max-width:720px){.cp .wrap{width:calc(100% - 32px)}.cp .metrics,.cp .files{grid-template-columns:minmax(0,1fr)}}
+
+/* The detail pages. Colours of the charts: the --tb-viz-* values of tabalyst-studio
+   shared/brand/tokens.css that theme.css does not have; change them there first. */
+:root{--cp-bar:#72A9D8;--cp-deleted:#D1B16F;--cp-added:#41B0A5;--cp-seq-1:#28435A;--cp-seq-2:#326681;--cp-seq-3:#438DAF;--cp-seq-4:#6FAFD2;--cp-seq-5:#AEDAEA}
+:root[data-theme="light"]{--cp-bar:#377BAD;--cp-deleted:#96712B;--cp-added:#137D74;--cp-seq-1:#E9F3FA;--cp-seq-2:#C8E1F1;--cp-seq-3:#91C2DE;--cp-seq-4:#4E94C2;--cp-seq-5:#266889}
+.cp .links{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0}
+.cp .links .btn{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.cp a.to{text-decoration:underline;text-decoration-color:var(--line-strong);text-underline-offset:3px}
+.cp a.to:hover{text-decoration-color:currentColor}
+.cp .chart-title{font:600 13px/1.4 var(--f-body);margin:18px 0 0;color:var(--text)}
+.cp .chart-title small{font:400 12px/1.4 var(--f-body);color:var(--text-3);margin-left:6px}
+.cp .tall{max-height:520px;overflow:auto}
+.cp .tall .dtable thead th{position:sticky}
+.cp .subh{margin-top:20px}
+.cp [data-row][hidden],.cp .panel[hidden]{display:none}

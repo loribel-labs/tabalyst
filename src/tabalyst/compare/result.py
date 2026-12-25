@@ -38,6 +38,10 @@ MAX_COLUMN_EXAMPLES = 3
 """Distinct changes kept as examples for each nature of each column."""
 
 
+MAX_SLICES = 200
+"""Most slices a file is cut into to say where its changes are."""
+
+
 class StructureMismatchError(InputError):
     """The two files do not have the same columns in the same order."""
 
@@ -185,6 +189,25 @@ class Reading:
 
 
 @dataclass(frozen=True)
+class SliceCounts:
+    """How many rows of a kind each slice of a file holds, in file order. A slice has
+    ``rows_per_slice`` rows, a power of 2, but the last one, which may be shorter."""
+
+    rows_per_slice: int = 1
+    counts: tuple[int, ...] = ()
+
+
+@dataclass(frozen=True)
+class Positions:
+    """Where the changes are: the deleted and the modified rows by slice of the
+    reference, the added rows by slice of the compared file."""
+
+    deleted: SliceCounts = field(default_factory=SliceCounts)
+    modified: SliceCounts = field(default_factory=SliceCounts)
+    added: SliceCounts = field(default_factory=SliceCounts)
+
+
+@dataclass(frozen=True)
 class CompareResult:
     """The counts of a comparison between a reference file and a compared file.
 
@@ -193,6 +216,8 @@ class CompareResult:
     it should be 0 under that expectation. ``alignment`` is ``approximate`` when a
     count may be off: a gap too large to be aligned exactly by ``memory``, or rows
     added under ``stream``, which may be a block of deletions longer than its window.
+    ``rows_by_changes`` gives, for each number of different values that a modified row
+    has, the modified rows that have as many.
     """
 
     reference: SourceFile
@@ -213,6 +238,8 @@ class CompareResult:
     compared_keys: KeyFacts | None = None
     max_examples: int = DEFAULT_MAX_EXAMPLES
     examples: Examples = field(default_factory=Examples)
+    positions: Positions = field(default_factory=Positions)
+    rows_by_changes: tuple[tuple[int, int], ...] = ()
 
     @property
     def changes_by_column(self) -> dict[str, int]:
@@ -330,6 +357,37 @@ class KeyTally:
         )
 
 
+class SliceCounter:
+    """Counts rows by slice of a file whose length is not known yet, in at most
+    ``MAX_SLICES`` counts: the slices double each time the file passes them, so the
+    result does not depend on the order of the calls."""
+
+    __slots__ = ("_counts", "_width")
+
+    def __init__(self) -> None:
+        self._width = 1
+        self._counts: list[int] = [0] * MAX_SLICES
+
+    def add(self, at: int) -> None:
+        """Count the row at ``at``, from 0."""
+        while at >= self._width * MAX_SLICES:
+            self._double()
+        self._counts[at // self._width] += 1
+
+    def _double(self) -> None:
+        old = self._counts
+        merged = [old[n] + old[n + 1] for n in range(0, MAX_SLICES, 2)]
+        self._counts = merged + [0] * (MAX_SLICES - len(merged))
+        self._width *= 2
+
+    def slices(self, rows: int) -> SliceCounts:
+        """The counts once every row was fed, for a file of ``rows`` rows."""
+        while rows > self._width * MAX_SLICES:
+            self._double()
+        used = -(-rows // self._width)
+        return SliceCounts(self._width, tuple(self._counts[:used]))
+
+
 class _FirstChanges:
     """The distinct changes of a nature in a column that come first in the reference.
 
@@ -393,6 +451,11 @@ class Tally:
         self.deleted = self.added = 0
         self.deleted_examples: list[RowExample] = []
         self.added_examples: list[RowExample] = []
+        self._deleted_at = SliceCounter()
+        self._modified_at = SliceCounter()
+        self._added_at = SliceCounter()
+        # One count for each number of different values: at most one per column.
+        self._rows_by_changes = [0] * (len(columns) + 1)
         self._changes = changes
         self._natures: list[dict[Nature, _FirstChanges]] = [{} for _ in columns]
         # For each nature, the modified rows of the lowest reference records, as a heap
@@ -405,6 +468,7 @@ class Tally:
             self.unchanged += 1
             return
         self.modified += 1
+        self._modified_at.add(reference_at)
         key = None if self.key_index is None else old[self.key_index]
         found: list[tuple[int, Nature]] = []
         for index, (before, after) in enumerate(zip(old, new, strict=True)):
@@ -419,6 +483,7 @@ class Tally:
                 changes = natures[nature] = _FirstChanges()
             changes.add(reference_at, compared_at, key, (before, after))
         self.changed_values += len(found)
+        self._rows_by_changes[len(found)] += 1
 
         example: ModifiedExample | None = None
         for nature in {nature for _, nature in found}:
@@ -444,12 +509,14 @@ class Tally:
     def delete(self, reference_at: int, row: Row) -> None:
         """A reference row with no match in the compared file."""
         self.deleted += 1
+        self._deleted_at.add(reference_at)
         if len(self.deleted_examples) < self.max_examples:
             self.deleted_examples.append(RowExample(reference_at + 1, row))
 
     def add(self, compared_at: int, row: Row) -> None:
         """A compared row that matches no reference row."""
         self.added += 1
+        self._added_at.add(compared_at)
         if len(self.added_examples) < self.max_examples:
             self.added_examples.append(RowExample(compared_at + 1, row))
 
@@ -526,6 +593,16 @@ class Tally:
                 deleted=tuple(self.deleted_examples),
                 modified=self._modified_examples(),
                 added=tuple(self.added_examples),
+            ),
+            positions=Positions(
+                deleted=self._deleted_at.slices(reference.rows),
+                modified=self._modified_at.slices(reference.rows),
+                added=self._added_at.slices(compared.rows),
+            ),
+            rows_by_changes=tuple(
+                (changes, rows)
+                for changes, rows in enumerate(self._rows_by_changes)
+                if rows
             ),
             reading=reading,
         )

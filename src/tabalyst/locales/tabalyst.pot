@@ -1630,7 +1630,7 @@ msgstr ""
 msgid "{extra} extra copies of whole rows in {records}, {distinct} distinct"
 msgstr ""
 
-#: report_deep.py report_guide_labels.py report_labels.py
+#: report_deep.py report_guide_labels.py report_labels.py templates/compare_details.html
 msgid "record"
 msgid_plural "records"
 msgstr[0] ""
@@ -1655,7 +1655,7 @@ msgstr ""
 msgid "{column}: {copies} extra copies among {rows} without a value"
 msgstr ""
 
-#: report_deep.py templates/compare.html
+#: report_deep.py templates/compare.html templates/compare_details.html
 msgid "row"
 msgid_plural "rows"
 msgstr[0] ""
@@ -10000,6 +10000,12 @@ msgstr ""
 #: templates/column_parts.html templates/insights_identifiers.html templates/report.html
 msgid "Identifier uniqueness"
 msgstr ""
+
+#: templates/compare_details.html
+msgid "difference"
+msgid_plural "differences"
+msgstr[0] ""
+msgstr[1] ""
 
 #: templates/insights.html
 msgid "Open the chart page"

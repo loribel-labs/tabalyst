@@ -247,6 +247,58 @@ class ColumnFacts(_Model):
     transformations: ColumnTransformations
 
 
+class ReferenceSlice(_Model):
+    """Consecutive records of the reference with at least one deleted or modified row."""
+
+    first_record: Record
+    last_record: Record
+    deleted: Count
+    modified: Count
+
+
+class ReferenceSlices(_Model):
+    """The reference cut into ``slices`` slices of ``rows_per_slice`` rows, the last one
+    possibly shorter; only the slices with a change are ``listed``, in file order."""
+
+    rows_per_slice: Record
+    slices: Count
+    listed: list[ReferenceSlice]
+
+
+class ComparedSlice(_Model):
+    """Consecutive records of the compared file with at least one added row."""
+
+    first_record: Record
+    last_record: Record
+    added: Count
+
+
+class ComparedSlices(_Model):
+    """The compared file cut as the reference is in ``ReferenceSlices``."""
+
+    rows_per_slice: Record
+    slices: Count
+    listed: list[ComparedSlice]
+
+
+class PositionFacts(_Model):
+    """Where the changed rows are, in at most 200 slices of each file: the deleted and
+    the modified rows in the reference, the added rows in the compared file. The rows
+    left out because their key is repeated are not in it."""
+
+    reference: ReferenceSlices
+    compared: ComparedSlices
+
+
+class RowsByChanges(_Model):
+    """The modified rows with exactly ``different`` different values, and their share
+    of the modified rows."""
+
+    different: Record
+    rows: Record
+    share: Share
+
+
 class RowEntry(_Model):
     """A deleted or added row: its data record number in its file and its values."""
 
@@ -319,7 +371,8 @@ class ComparedFile(_Model):
     """A compared file and what differs from the reference.
 
     ``natures`` go from the most frequent to the least; ``columns`` holds every column,
-    in the order of the files.
+    in the order of the files. ``modified_rows_by_changes`` goes from the fewest
+    different values in a row to the most.
     """
 
     file: FileFacts
@@ -329,6 +382,8 @@ class ComparedFile(_Model):
     values: Values
     natures: list[NatureFacts]
     columns: list[ColumnFacts]
+    positions: PositionFacts
+    modified_rows_by_changes: list[RowsByChanges]
     examples: Examples
 
 
@@ -477,6 +532,48 @@ def _rows(total: int, rows: tuple[RowExample, ...]) -> RowExamples:
     )
 
 
+def _positions(result: CompareResult) -> PositionFacts:
+    deleted, modified = result.positions.deleted, result.positions.modified
+    added = result.positions.added
+
+    def records(at: int, width: int, rows: int) -> tuple[int, int]:
+        return at * width + 1, min((at + 1) * width, rows)
+
+    in_reference = []
+    for at, (gone, changed) in enumerate(
+        zip(deleted.counts, modified.counts, strict=True)
+    ):
+        if gone or changed:
+            first, last = records(at, deleted.rows_per_slice, result.reference_rows)
+            in_reference.append(
+                ReferenceSlice(
+                    first_record=first,
+                    last_record=last,
+                    deleted=gone,
+                    modified=changed,
+                )
+            )
+    in_compared = []
+    for at, count in enumerate(added.counts):
+        if count:
+            first, last = records(at, added.rows_per_slice, result.compared_rows)
+            in_compared.append(
+                ComparedSlice(first_record=first, last_record=last, added=count)
+            )
+    return PositionFacts(
+        reference=ReferenceSlices(
+            rows_per_slice=deleted.rows_per_slice,
+            slices=len(deleted.counts),
+            listed=in_reference,
+        ),
+        compared=ComparedSlices(
+            rows_per_slice=added.rows_per_slice,
+            slices=len(added.counts),
+            listed=in_compared,
+        ),
+    )
+
+
 def _compared(result: CompareResult) -> ComparedFile:
     examples, reading = result.examples, result.reading
     matched, different = result.matched_rows, result.changed_values
@@ -515,6 +612,13 @@ def _compared(result: CompareResult) -> ComparedFile:
         natures=_natures(result.column_differences, different),
         columns=[
             _column(column, matched, different) for column in result.column_differences
+        ],
+        positions=_positions(result),
+        modified_rows_by_changes=[
+            RowsByChanges(
+                different=changes, rows=rows, share=_share(rows, result.modified_rows)
+            )
+            for changes, rows in result.rows_by_changes
         ],
         examples=Examples(
             deleted=_rows(result.deleted_rows, examples.deleted),
