@@ -1,5 +1,6 @@
 {%- macro pct(share) -%}{% if share is not none %}{{ share | num('.2%') }}{% else %}–{% endif %}{%- endmacro -%}
 {%- macro nature(code) -%}<span title="{{ nature_labels[code][1] }}">{{ nature_labels[code][0] }}</span>{%- endmacro -%}
+{%- macro date_order_note() -%}{% if doc.settings.date_order == 'dmy' %} {{ _('The dates that read in two ways are read day first (<code>--date-order dmy</code>).') }}{% elif doc.settings.date_order == 'mdy' %} {{ _('The dates that read in two ways are read month first (<code>--date-order mdy</code>).') }}{% endif %}{%- endmacro -%}
 {%- macro status(code) -%}<span title="{{ status_labels[code][1] }}">{{ status_labels[code][0] }}</span>{%- endmacro -%}
 {%- macro value(text) -%}
 {%- if not text %}<span class="empty">{{ _('empty') }}</span>{% else %}{% set core = text.strip() %}{% if core == text %}{{ text }}{% else %}{% set start = text.index(core) if core else text | length %}{% if start %}<span class="edge" title="{{ _('Space at the start') }}">{{ text[:start] }}</span>{% endif %}{{ core }}{% if start + core | length < text | length %}<span class="edge" title="{{ _('Space at the end') }}">{{ text[start + core | length:] }}</span>{% endif %}{% endif %}{% endif -%}
@@ -27,6 +28,7 @@
 {%- elif entry.code == 'reference_keys_repeated' %}{{ ngettext('%(num)s row of the reference left out: the key came earlier in the file. Only the first row of each key is compared, see <a href="#%(id)s">Repeated keys</a>.', '%(num)s rows of the reference left out: the key came earlier in the file. Only the first row of each key is compared, see <a href="#%(id)s">Repeated keys</a>.', rows, num=num, id=keys_id) }}
 {%- elif entry.code == 'compared_keys_repeated' %}{{ ngettext('%(num)s row of the compared file left out: the key came earlier in the file. Only the first row of each key is compared, see <a href="#%(id)s">Repeated keys</a>.', '%(num)s rows of the compared file left out: the key came earlier in the file. Only the first row of each key is compared, see <a href="#%(id)s">Repeated keys</a>.', rows, num=num, id=keys_id) }}
 {%- elif entry.code == 'reference_keys_empty' %}{{ ngettext('%(num)s row of the reference without a value in the key column. Rows without a key share the empty one, so only the first of them is compared.', '%(num)s rows of the reference without a value in the key column. Rows without a key share the empty one, so only the first of them is compared.', rows, num=num) }}
+{%- elif entry.code == 'dates_ambiguous' %}{{ ngettext('%(num)s different value is a date that reads in two ways, such as <code>03/04/2026</code>: it may be the same date or another. The option <code>--date-order dmy</code> (day first) or <code>--date-order mdy</code> (month first) settles it.', '%(num)s different values are dates that read in two ways, such as <code>03/04/2026</code>: they may be the same date or another. The option <code>--date-order dmy</code> (day first) or <code>--date-order mdy</code> (month first) settles them.', entry['values'], num=entry['values'] | count) }}
 {%- else %}{{ ngettext('%(num)s row of the compared file without a value in the key column. Rows without a key share the empty one, so only the first of them is compared.', '%(num)s rows of the compared file without a value in the key column. Rows without a key share the empty one, so only the first of them is compared.', rows, num=num) }}
 {%- endif %}</li>
 {%- endmacro -%}
@@ -39,7 +41,7 @@
 <div class="phead"><div><p class="eyebrow">{% if at %}{{ item.label }}{% else %}{{ number }}{% endif %} / {{ _('Modified rows') }}</p><h2 id="modified{{ suffix }}-h">{{ _('Values before and after') }}<span class="n">({{ item.examples.modified.total | count }})</span></h2><p>{{ _('Each modified row with the values that differ. When not every row is shown, the rows are chosen so that each nature has some. Record numbers count the data rows of each file, 1 being the first row after the header.') }}</p></div></div>
 <div class="pbody">
 {% if item.examples.modified.rows %}<div class="tscroll" tabindex="0" role="region" aria-label="{{ _('Modified rows') }}"><table class="dtable"><thead><tr>{% if doc.settings.matching == 'key' %}<th scope="col">{{ doc.settings.key }}</th>{% endif %}<th scope="col" class="num">{{ _('Reference record') }}</th><th scope="col" class="num">{{ _('Compared record') }}</th><th scope="col">{{ _('Column') }}</th><th scope="col">{{ _('Nature') }}</th><th scope="col">{{ _('Before') }}</th>{% if doc.start %}<th scope="col">{{ pgettext('file', 'Start') }}</th>{% endif %}<th scope="col">{{ _('After') }}</th>{% if doc.start %}<th scope="col">{{ _('Since the start') }}</th>{% endif %}</tr></thead>
-{% for m in item.examples.modified.rows %}<tbody data-row>{% for ch in m.changes %}<tr>{% if loop.first %}{% if doc.settings.matching == 'key' %}<th scope="row" rowspan="{{ m.changes | length }}"><code>{{ m.key }}</code></th>{% endif %}<td class="num" rowspan="{{ m.changes | length }}">{{ m.reference_record | count }}</td><td class="num" rowspan="{{ m.changes | length }}">{{ m.compared_record | count }}</td>{% endif %}<td>{{ ch.column | breakable }}</td><td>{{ nature(ch.nature) }}</td><td class="val before">{{ value(ch.before) }}</td>{% if doc.start %}<td class="val">{% if ch.start is not none %}{{ value(ch.start) }}{% else %}–{% endif %}</td>{% endif %}<td class="val after">{{ value(ch.after) }}</td>{% if doc.start %}<td>{% if ch.status %}{{ status(ch.status) }}{% else %}{{ _('Row missing at the start') }}{% endif %}</td>{% endif %}</tr>{% endfor %}</tbody>
+{% for m in item.examples.modified.rows %}<tbody data-row{% if doc.start %} data-statuses="{{ m.changes | map(attribute='status') | select | unique | join(' ') }}"{% endif %}>{% for ch in m.changes %}<tr>{% if loop.first %}{% if doc.settings.matching == 'key' %}<th scope="row" rowspan="{{ m.changes | length }}"><code>{{ m.key }}</code></th>{% endif %}<td class="num" rowspan="{{ m.changes | length }}">{{ m.reference_record | count }}</td><td class="num" rowspan="{{ m.changes | length }}">{{ m.compared_record | count }}</td>{% endif %}<td>{{ ch.column | breakable }}</td><td>{{ nature(ch.nature) }}</td><td class="val before">{{ value(ch.before) }}</td>{% if doc.start %}<td class="val">{% if ch.start is not none %}{{ value(ch.start) }}{% else %}–{% endif %}</td>{% endif %}<td class="val after">{{ value(ch.after) }}</td>{% if doc.start %}<td>{% if ch.status %}{{ status(ch.status) }}{% else %}{{ _('Row missing at the start') }}{% endif %}</td>{% endif %}</tr>{% endfor %}</tbody>
 {% endfor %}</table></div>
 {{ shown(item.examples.modified, 'modified') }}
 {% else %}<p class="empty">{{ _('No row is modified.') }}</p>{% endif %}
@@ -93,7 +95,7 @@
 </section>
 {%- endmacro -%}
 {#- A count of one file among several, with its share under it. -#}
-{%- macro side(count, share=none) -%}<td class="num by-file">{{ count | count }}{% if share is not none %}<small>{{ pct(share) }}</small>{% endif %}</td>{%- endmacro -%}
+{%- macro side(count, share=none, measure=none) -%}<td class="num by-file"{% if measure %} data-measure="{{ measure }}"{% endif %}>{{ count | count }}{% if share is not none %}<small>{{ pct(share) }}</small>{% endif %}</td>{%- endmacro -%}
 {%- macro file_heads(files, link=none) -%}
 {% for f in files %}<th scope="col" class="num file-h{% if f.label | length > 20 %} long{% endif %}">{% if link %}<a class="to" href="{{ link }}{{ loop.index }}">{{ f.label }}</a>{% else %}{{ f.label }}{% endif %}</th>{% endfor %}
 {%- endmacro -%}
@@ -106,25 +108,32 @@
 {%- macro repair_files(files) -%}
 <thead><tr><th scope="col">{{ _('Count') }}</th>{{ file_heads(files, '#file-' if files | length > 1 else none) }}</tr></thead>
 {%- endmacro -%}
-{%- macro repaired(entry) -%}<td class="num by-file">{% if entry.different_at_start %}{{ _('%(count)s of %(total)s', count=entry.repaired | count, total=entry.different_at_start | count) }}<small>{{ pct(entry.repaired_share) }}</small>{% else %}–{% endif %}</td>{%- endmacro -%}
+{%- macro repaired(entry) -%}<td class="num by-file" data-measure="repaired">{% if entry.different_at_start %}{{ _('%(count)s of %(total)s', count=entry.repaired | count, total=entry.different_at_start | count) }}<small>{{ pct(entry.repaired_share) }}</small>{% else %}–{% endif %}</td>{%- endmacro -%}
 {%- macro status_rows(blocks, wholes=true) -%}
 {% if wholes %}<tr><th scope="row">{{ _('Different at the start') }}</th>{% for b in blocks %}{{ side(b.different_at_start) }}{% endfor %}</tr>
 {% endif %}{% for code in ('repaired', 'untouched', 'still_different') %}<tr><th scope="row">&nbsp;&nbsp;{{ status(code) }}</th>{% for b in blocks %}{{ side(b[code], b[code ~ '_share']) }}{% endfor %}</tr>
 {% endfor %}
 {%- endmacro -%}
-{%- macro nature_statuses(natures) -%}
+{#- The duplicates of the starting file, beside the natures: a row, not a value. -#}
+{%- macro removed(rows) -%}<td class="num by-file">{% if rows.duplicates_at_start %}{{ _('%(count)s of %(total)s', count=rows.duplicates_removed | count, total=rows.duplicates_at_start | count) }}<small>{{ pct(rows.duplicates_removed_share) }}</small>{% else %}–{% endif %}</td>{%- endmacro -%}
+{%- macro duplicates_label() -%}<span title="{{ _('Rows that repeat a key more often than the reference does. They are rows, counted apart from the values.') }}">{{ _('Duplicates, removed') }}</span>{%- endmacro -%}
+{%- macro nature_statuses(natures, rows=none) -%}
 <table class="dtable"><thead><tr><th scope="col">{{ _('Nature at the start') }}</th><th scope="col" class="num">{{ _('Different at the start') }}</th>{% for code in ('repaired', 'untouched', 'still_different') %}<th scope="col" class="num">{{ status_labels[code][0] }}</th>{% endfor %}</tr></thead><tbody>
 {% for n in natures %}<tr><th scope="row">{{ nature(n.nature) }}</th>{{ side(n.different_at_start) }}{% for code in ('repaired', 'untouched', 'still_different') %}{{ side(n[code], n[code ~ '_share']) }}{% endfor %}</tr>
-{% endfor %}</tbody></table>
+{% endfor %}{% if rows and rows.duplicates_at_start %}<tr><th scope="row">{{ duplicates_label() }}</th>{{ side(rows.duplicates_at_start) }}{{ side(rows.duplicates_removed, rows.duplicates_removed_share) }}{{ side(rows.duplicates_kept) }}<td class="num">–</td></tr>
+{% endif %}</tbody></table>
 {%- endmacro -%}
 {%- macro new_natures(natures) -%}
 <table class="dtable"><thead><tr><th scope="col">{{ _('Nature of the new differences') }}</th><th scope="col" class="num">{{ _('Count') }}</th><th scope="col" class="num">{{ _('Share') }}</th></tr></thead><tbody>
 {% for n in natures %}<tr><th scope="row">{{ nature(n.nature) }}</th><td class="num">{{ n.count | count }}</td><td class="num">{{ pct(n.share) }}</td></tr>
 {% endfor %}</tbody></table>
 {%- endmacro -%}
+{%- macro status_filter(blocks) -%}
+<label>{{ _('Since the start') }}<select data-status-filter><option value="">{{ pgettext('statuses', 'All') }}</option>{% for code in status_labels %}{% if blocks | map(attribute=code) | select | list %}<option value="{{ code }}">{{ status_labels[code][0] }}</option>{% endif %}{% endfor %}</select></label>
+{%- endmacro -%}
 {%- macro repair_examples(c) -%}
 <table class="dtable"><thead><tr><th scope="col">{{ _('Since the start') }}</th><th scope="col">{{ _('Nature') }}</th><th scope="col">{{ doc.settings.key }}</th><th scope="col" class="num">{{ _('Reference record') }}</th><th scope="col">{{ _('Reference') }}</th><th scope="col">{{ pgettext('file', 'Start') }}</th><th scope="col">{{ pgettext('file', 'Compared') }}</th></tr></thead><tbody>
-{% for e in c.examples %}<tr><td>{{ status(e.status) }}</td><td>{% if e.status == 'still_different' and e.compared_nature != e.start_nature %}{{ _('%(first)s, then %(second)s', first=nature(e.start_nature), second=nature(e.compared_nature)) }}{% elif e.start_nature %}{{ nature(e.start_nature) }}{% elif e.status == 'new' %}{{ nature(e.compared_nature) }}{% endif %}</td><td><code>{{ e.key }}</code></td><td class="num">{{ e.reference_record | count }}</td><td class="val">{{ value(e.reference) }}</td><td class="val">{{ value(e.start) }}</td><td class="val after">{{ value(e.compared) }}</td></tr>
+{% for e in c.examples %}<tr data-status="{{ e.status }}"><td>{{ status(e.status) }}</td><td>{% if e.status == 'still_different' and e.compared_nature != e.start_nature %}{{ _('%(first)s, then %(second)s', first=nature(e.start_nature), second=nature(e.compared_nature)) }}{% elif e.start_nature %}{{ nature(e.start_nature) }}{% elif e.compared_nature %}{{ nature(e.compared_nature) }}{% endif %}</td><td><code>{{ e.key }}</code></td><td class="num">{{ e.reference_record | count }}</td><td class="val">{{ value(e.reference) }}</td><td class="val">{{ value(e.start) }}</td><td class="val after">{{ value(e.compared) }}</td></tr>
 {% endfor %}</tbody></table>
 {%- endmacro -%}
 {%- macro repair_section(files, number, details) -%}
@@ -132,18 +141,29 @@
 <section class="panel" id="repairs" aria-labelledby="repairs-h">
 <div class="phead"><div><p class="eyebrow">{{ number }} / {{ _('Since the start') }}</p><h2 id="repairs-h">{{ _('What became of the starting file') }}</h2><p>{{ _('<code>%(file)s</code> is the file before the changes. A value is repaired when it is exactly the one of the reference. The shares count, they do not judge: no score, no ranking.', file=doc.start.file.name) }}</p></div></div>
 <div class="pbody">
-<h3 class="subh" style="margin-top:0">{{ _('Values') }}</h3>
+{% if files | length == 1 %}{% set now = blocks[0]['values'] %}{% set lines = blocks[0].rows %}<dl class="metrics">
+<div class="metric"><dt>{{ _('Repaired values') }}</dt><dd><span class="v">{{ now.repaired | count }}</span><span class="s">{{ _('%(share)s of %(total)s different at the start', share=pct(now.repaired_share), total=now.different_at_start | count) }}</span></dd></div>
+<div class="metric"><dt>{{ _('Duplicates removed') }}</dt><dd><span class="v">{{ lines.duplicates_removed | count }}</span><span class="s">{% if lines.duplicates_at_start %}{{ _('%(share)s of %(total)s at the start', share=pct(lines.duplicates_removed_share), total=lines.duplicates_at_start | count) }}{% else %}{{ _('None at the start') }}{% endif %}</span></dd></div>
+<div class="metric{% if now.new %} attn{% endif %}"><dt>{{ _('New differences') }}</dt><dd><span class="v">{{ now.new | count }}</span><span class="s">{{ _('%(share)s of %(total)s correct at the start', share=pct(now.new_share), total=now.correct_at_start | count) }}</span></dd></div>
+<div class="metric"><dt>{{ _('Reformatted dates') }}</dt><dd><span class="v">{{ now.reformatted | count }}</span><span class="s">{{ _('Same date, not in the new differences') }}</span></dd></div>
+</dl>
+{% endif %}<h3 class="subh"{% if files | length > 1 %} style="margin-top:0"{% endif %}>{{ _('Values') }}</h3>
 <p class="muted">{{ _('In the rows that the three files have only. A missing row is counted with the rows below, never as altered values.') }}</p>
 <div class="tscroll" tabindex="0" role="region" aria-label="{{ _('Values since the start') }}"><table class="dtable">{{ repair_files(files) }}<tbody>
 <tr><th scope="row">{{ _('Values checked') }}</th>{% for b in blocks %}{{ side(b['values'].checked) }}{% endfor %}</tr>
 {{ status_rows(blocks | map(attribute='values') | list) }}
 <tr><th scope="row">{{ _('Correct at the start') }}</th>{% for b in blocks %}{{ side(b['values'].correct_at_start) }}{% endfor %}</tr>
 <tr><th scope="row">&nbsp;&nbsp;{{ status('new') }}</th>{% for b in blocks %}{{ side(b['values'].new, b['values'].new_share) }}{% endfor %}</tr>
+<tr><th scope="row">&nbsp;&nbsp;{{ status('reformatted') }}</th>{% for b in blocks %}{{ side(b['values'].reformatted, b['values'].reformatted_share) }}{% endfor %}</tr>
 <tr><th scope="row">{{ _('Different now') }}</th>{% for b in blocks %}{{ side(b['values'].different_now) }}{% endfor %}</tr>
 {% if blocks | map(attribute='values') | selectattr('different_in_restored_rows') | list %}<tr><th scope="row">{{ _('Different in restored rows, apart') }}</th>{% for b in blocks %}{{ side(b['values'].different_in_restored_rows) }}{% endfor %}</tr>
-{% endif %}</tbody></table></div>
+{% endif %}<tr><th scope="row">{{ _('Emptied since the start') }}</th>{% for b in blocks %}{{ side(b['values'].emptied) }}{% endfor %}</tr>
+<tr><th scope="row">&nbsp;&nbsp;{{ _('Correct at the start') }}</th>{% for b in blocks %}{{ side(b['values'].new_emptied) }}{% endfor %}</tr>
+<tr><th scope="row">&nbsp;&nbsp;{{ _('Already different at the start') }}</th>{% for b in blocks %}{{ side(b['values'].still_different_emptied) }}{% endfor %}</tr>
+</tbody></table></div>
+<p class="muted sub">{{ _('The emptied values are already counted above, among the new differences or the values changed but still different.') }}{{ date_order_note() }}</p>
 <h3 class="subh">{{ _('Rows') }}</h3>
-<p class="muted">{{ _('Lost rows are a share of the rows matched at the start, restored rows of those missing at the start, removed rows of those added at the start.') }}</p>
+<p class="muted">{{ _('Lost rows are a share of the rows matched at the start, restored rows of those missing at the start, removed rows of those added at the start.') }} {{ _('A duplicate is a row that repeats a key more often than the reference does.') }}</p>
 <div class="tscroll" tabindex="0" role="region" aria-label="{{ _('Rows since the start') }}"><table class="dtable">{{ repair_files(files) }}<tbody>
 {% for inner, label, name, share in (
   (false, _('Matched at the start'), 'matched_at_start', none),
@@ -156,24 +176,31 @@
   (true, _('Removed since'), 'added_removed', 'added_removed_share'),
   (true, _('Still there'), 'added_kept', none),
   (false, _('Added since'), 'added_new', none),
+  (false, _('Duplicates at the start'), 'duplicates_at_start', none),
+  (true, _('Duplicates removed'), 'duplicates_removed', 'duplicates_removed_share'),
+  (true, _('Duplicates still there'), 'duplicates_kept', none),
+  (false, _('New duplicates'), 'duplicates_new', none),
   (false, _('Repeated keys at the start'), 'start_repeated', none),
   (false, _('Repeated keys now'), 'compared_repeated', none)) %}<tr><th scope="row">{% if inner %}&nbsp;&nbsp;{% endif %}{{ label }}</th>{% for b in blocks %}{{ side(b.rows[name], b.rows[share] if share else none) }}{% endfor %}</tr>
 {% endfor %}</tbody></table></div>
-{% if doc.start.natures %}<h3 class="subh">{{ _('By nature of the difference at the start') }}</h3>
-{% if files | length == 1 %}<div class="tscroll" tabindex="0" role="region" aria-label="{{ _('Repairs by nature') }}">{{ nature_statuses(blocks[0].natures) }}</div>
+{% if doc.start.natures or blocks | map(attribute='rows') | selectattr('duplicates_at_start') | list %}<h3 class="subh">{{ _('By nature of the difference at the start') }}</h3>
+{% if files | length == 1 %}<div class="tscroll" tabindex="0" role="region" aria-label="{{ _('Repairs by nature') }}">{{ nature_statuses(blocks[0].natures, blocks[0].rows) }}</div>
 {% else %}<p class="muted">{{ _('Repaired values, of those that differ at the start in the rows the file still has.') }}</p>
 <div class="tscroll" tabindex="0" role="region" aria-label="{{ _('Repairs by nature') }}"><table class="dtable"><thead><tr><th scope="col">{{ _('Nature at the start') }}</th>{{ file_heads(files) }}</tr></thead><tbody>
 {% for n in doc.start.natures %}{% set at = loop.index0 %}<tr><th scope="row">{{ nature(n.nature) }}</th>{% for b in blocks %}{{ repaired(b.natures[at]) }}{% endfor %}</tr>
-{% endfor %}</tbody></table></div>{% endif %}{% endif %}
+{% endfor %}{% if blocks | map(attribute='rows') | selectattr('duplicates_at_start') | list %}<tr><th scope="row">{{ duplicates_label() }}</th>{% for b in blocks %}{{ removed(b.rows) }}{% endfor %}</tr>
+{% endif %}</tbody></table></div>{% endif %}{% endif %}
 {% for b in blocks %}{% if b.new_natures %}{% if files | length > 1 %}<h3 class="subh">{{ _('New differences of %(file)s', file=files[loop.index0].label) }}</h3>{% else %}<h3 class="subh">{{ _('New differences') }}</h3>{% endif %}
 <div class="tscroll" tabindex="0" role="region" aria-label="{{ _('New differences by nature') }}">{{ new_natures(b.new_natures) }}</div>{% endif %}{% endfor %}
-{% if repair_columns %}<h3 class="subh">{{ _('By column') }}<span class="n">({{ _('%(count)s of %(total)s', count=repair_columns | length | count, total=doc.columns | length | count) }})</span></h3>
-<p class="muted">{{ _('Repaired values, of those that differ at the start, then the new differences.') }}</p>
-<div class="tscroll" tabindex="0" role="region" aria-label="{{ _('Repairs by column') }}"><table class="dtable"><thead><tr><th scope="col">{{ _('Column') }}</th>{% for f in files %}{% if files | length > 1 %}<th scope="col" class="num file-h{% if f.label | length > 20 %} long{% endif %}">{{ _('%(file)s, repaired', file=f.label) }}</th><th scope="col" class="num file-h{% if f.label | length > 20 %} long{% endif %}">{{ _('%(file)s, new', file=f.label) }}</th>{% else %}<th scope="col" class="num">{{ _('Repaired') }}</th><th scope="col" class="num">{{ _('New differences') }}</th>{% endif %}{% endfor %}</tr></thead>
-{% for position in repair_columns %}{% set link = details.columns.get(position) if details else none %}<tbody class="col"><tr><th scope="row">{% if link %}<a class="to" href="{{ link }}">{{ doc.columns[position - 1] | breakable }}</a>{% else %}{{ doc.columns[position - 1] | breakable }}{% endif %}</th>{% for b in blocks %}{% set c = b.columns[position - 1] %}{{ repaired(c) }}{{ side(c.new, c.new_share if c.new else none) }}{% endfor %}</tr>
-<tr class="cdetail"><td colspan="{{ files | length * 2 + 1 }}"><details><summary>{{ _('Examples with the three values') }}</summary>
-{% for b in blocks %}{% set c = b.columns[position - 1] %}{% if c.examples %}{% if files | length > 1 %}<h4>{{ files[loop.index0].label }}</h4>{% endif %}
-{{ repair_examples(c) }}{% endif %}{% endfor %}
+{% if repair_columns %}<h3 class="subh" id="repairs-columns-h">{{ _('By column') }}<span class="n">({{ _('%(count)s of %(total)s', count=repair_columns | length | count, total=doc.columns | length | count) }})</span></h3>
+<p class="muted">{{ _('Repaired values, of those that differ at the start, then what the file changed since. The emptied values are also counted among the new differences or the values still different.') }}</p>
+{% set several = files | length > 1 %}{% set measures = [('repaired', _('Repaired')), ('new', _('New differences')), ('reformatted', _('Reformatted dates')), ('emptied', _('Emptied values'))] %}
+<div class="tools" data-table="repairs-table" data-shown="{{ script_texts.columns }}" hidden><label>{{ _('Column name') }}<input type="search" data-filter="name" autocomplete="off"></label><label>{{ _('Nature') }}<select data-filter="natures"><option value="">{{ pgettext('natures', 'All') }}</option>{% for code in repair_natures %}<option value="{{ code }}">{{ nature_labels[code][0] }}</option>{% endfor %}</select></label><label>{{ _('Since the start') }}<select data-filter="statuses" data-status-filter><option value="">{{ pgettext('statuses', 'All') }}</option>{% for code in status_labels %}{% if blocks | map(attribute='values') | map(attribute=code) | select | list %}<option value="{{ code }}">{{ status_labels[code][0] }}</option>{% endif %}{% endfor %}</select></label>{% if several %}<label>{{ _('Count shown') }}<select data-measure-filter><option value="">{{ pgettext('counts', 'All') }}</option>{% for code, name in measures %}<option value="{{ code }}">{{ name }}</option>{% endfor %}</select></label>{% endif %}<output data-shown-count></output></div>
+<div class="tscroll" tabindex="0" role="region" aria-label="{{ _('Repairs by column') }}"><table class="dtable" id="repairs-table"><thead><tr><th scope="col" data-sort="name">{{ _('Column') }}</th>{% if not several %}<th scope="col" class="num" data-sort="start1">{{ _('Different at the start') }}</th>{% endif %}{% for code, name in measures %}{% for f in files %}<th scope="col" class="num{% if several %} file-h{% if f.label | length > 20 %} long{% endif %}{% endif %}" data-measure="{{ code }}" data-sort="{{ code }}{{ loop.index }}"{% if code == 'repaired' %} title="{{ _('Sorted by the share repaired') }}"{% endif %}>{% if several %}{% if code == 'repaired' %}{{ _('%(file)s, repaired', file=f.label) }}{% elif code == 'new' %}{{ _('%(file)s, new', file=f.label) }}{% elif code == 'reformatted' %}{{ _('%(file)s, reformatted dates', file=f.label) }}{% else %}{{ _('%(file)s, emptied', file=f.label) }}{% endif %}{% else %}{{ name }}{% endif %}</th>{% endfor %}{% endfor %}</tr></thead>
+{% for position in repair_columns %}{% set link = details.columns.get(position) if details else none %}{% set own = blocks | map(attribute='columns') | map(attribute=position - 1) | list %}{% set found = own | map(attribute='examples') | sum(start=[]) %}<tbody class="col" data-position="{{ loop.index }}" data-name="{{ doc.columns[position - 1] }}" data-natures="{{ (found | map(attribute='start_nature') | select | list + found | map(attribute='compared_nature') | select | list) | unique | join(' ') }}" data-statuses="{{ found | map(attribute='status') | unique | join(' ') }}"{% for c in own %} data-start{{ loop.index }}="{{ c.different_at_start }}" data-repaired{{ loop.index }}="{{ -1 if c.repaired_share is none else c.repaired_share }}" data-new{{ loop.index }}="{{ c.new }}" data-reformatted{{ loop.index }}="{{ c.reformatted }}" data-emptied{{ loop.index }}="{{ c.emptied }}"{% endfor %}><tr><th scope="row">{% if link %}<a class="to" href="{{ link }}">{{ doc.columns[position - 1] | breakable }}</a>{% else %}{{ doc.columns[position - 1] | breakable }}{% endif %}</th>{% if not several %}{{ side(own[0].different_at_start) }}{% endif %}{% for c in own %}{{ repaired(c) }}{% endfor %}{% for c in own %}{{ side(c.new, c.new_share if c.new else none, 'new') }}{% endfor %}{% for c in own %}{{ side(c.reformatted, c.reformatted_share if c.reformatted else none, 'reformatted') }}{% endfor %}{% for c in own %}{{ side(c.emptied, none, 'emptied') }}{% endfor %}</tr>
+<tr class="cdetail"><td colspan="{{ files | length * 4 + (1 if several else 2) }}"><details><summary>{{ _('Examples with the three values') }}</summary>
+{% for c in own %}{% if c.examples %}<div data-examples>{% if several %}<h4>{{ files[loop.index0].label }}</h4>{% endif %}
+{{ repair_examples(c) }}</div>{% endif %}{% endfor %}
 </details></td></tr></tbody>
 {% endfor %}</table></div>{% else %}<p class="empty">{{ _('No value differs from the reference, at the start or now.') }}</p>{% endif %}
 </div>
@@ -190,9 +217,9 @@
 <div class="tscroll" tabindex="0" role="region" aria-label="{{ _('What became of the differences at the start') }}" style="margin-top:12px"><table class="dtable"><thead><tr><th scope="col">{{ _('Count') }}</th>{{ file_heads(files) }}</tr></thead><tbody>
 {{ status_rows(blocks | map(attribute='values') | list) }}</tbody></table></div>
 <h3 class="subh">{{ _('By nature at the start') }}</h3>
-{% if 'repairs' in charts %}{{ repair_measure('repairs') }}{{ chart('repairs', _('Heat map of the repaired values by nature and by file.')) }}
+{% if 'repairs' in charts %}{{ repair_measure('repairs') }}{{ chart('repairs', _('Heat map of the repaired values by nature and by file, with the duplicates removed.')) }}
 {% endif %}{% for f in files %}{% if files | length > 1 %}<h3 class="subh">{{ f.label }}</h3>
-{% endif %}<div class="tscroll" tabindex="0" role="region" aria-label="{{ _('Repairs by nature') }}">{{ nature_statuses(f.repair.natures) }}</div>
+{% endif %}<div class="tscroll" tabindex="0" role="region" aria-label="{{ _('Repairs by nature') }}">{{ nature_statuses(f.repair.natures, f.repair.rows) }}</div>
 {% endfor %}
 <h3 class="subh">{{ _('By column') }}</h3>
 {% if 'repairs-columns' in charts %}{{ repair_measure('repairs-columns') }}{% if repair_columns | length > map_columns %}<p class="muted">{{ _('The chart draws the %(count)s columns with the most differences at the start; the table has them all.', count=map_columns) }}</p>{% endif %}
@@ -201,6 +228,22 @@
 {% for position in repair_columns %}{% set link = column_hrefs.get(position) %}<tr><th scope="row">{% if link %}<a class="to" href="{{ link }}">{{ doc.columns[position - 1] | breakable }}</a>{% else %}{{ doc.columns[position - 1] | breakable }}{% endif %}</th>{% for b in blocks %}{{ repaired(b.columns[position - 1]) }}{% endfor %}{% if files | length == 1 %}{% for n in blocks[0].natures %}{% set found = blocks[0].columns[position - 1].natures | selectattr('nature', 'equalto', n.nature) | list %}{% if found %}{{ repaired(found[0]) }}{% else %}<td></td>{% endif %}{% endfor %}{% endif %}</tr>
 {% endfor %}</tbody></table></div>
 {% else %}<p class="empty">{{ _('No value differs at the start in the rows that the three files have.') }}</p>{% endif %}
+</div>
+</section>
+
+<section class="panel" id="new" aria-labelledby="new-h">
+<div class="phead"><div><p class="eyebrow">{{ number + 1 }} / {{ _('New differences') }}</p><h2 id="new-h">{{ _('What differs since the start') }}</h2><p>{{ _('The values that were those of the reference at the start and no longer are. A date only written in another format is counted apart. The shares of the natures are of the new differences.') }}{{ date_order_note() }}</p></div></div>
+<div class="pbody">
+{% if 'new' in charts %}{{ chart('new', _('Stacked bars of the new differences and of the reformatted dates.')) }}
+<div class="tscroll" tabindex="0" role="region" aria-label="{{ _('New differences and reformatted dates') }}" style="margin-top:12px"><table class="dtable"><thead><tr><th scope="col">{{ _('Count') }}</th>{{ file_heads(files) }}</tr></thead><tbody>
+{% for code in ('new', 'reformatted') %}<tr><th scope="row">{{ status(code) }}</th>{% for b in blocks %}{{ side(b['values'][code], b['values'][code ~ '_share']) }}{% endfor %}</tr>
+{% endfor %}</tbody></table></div>
+{% if 'new-natures' in charts %}<h3 class="subh">{{ _('By nature of the new differences') }}</h3>
+{% if files | length > 1 %}<div class="tools" data-tools-of="new-natures" hidden><label>{{ _('Color') }}<select><option value="share">{{ _('Share of the file') }}</option><option value="count">{{ _('Number of differences') }}</option></select></label></div>{% endif %}{{ chart('new-natures', _('New differences by nature.')) }}
+<div class="tscroll" tabindex="0" role="region" aria-label="{{ _('New differences by nature') }}"><table class="dtable"><thead><tr><th scope="col">{{ _('Nature') }}</th>{{ file_heads(files) }}</tr></thead><tbody>
+{% for code in new_nature_codes %}<tr><th scope="row">{{ nature(code) }}</th>{% for b in blocks %}{% set found = b.new_natures | selectattr('nature', 'equalto', code) | list %}{% if found %}{{ side(found[0].count, found[0].share) }}{% else %}{{ side(0) }}{% endif %}{% endfor %}</tr>
+{% endfor %}</tbody></table></div>{% endif %}
+{% else %}<p class="empty">{{ _('No value that was correct at the start differs now.') }}</p>{% endif %}
 </div>
 </section>
 {%- endmacro -%}
@@ -212,11 +255,15 @@
 {% if 'statuses' in charts %}{{ chart('statuses', _('Stacked bars of what became of the differences at the start.')) }}{% endif %}
 <div class="tscroll" tabindex="0" role="region" aria-label="{{ _('What became of the differences at the start') }}" style="margin-top:12px"><table class="dtable"><thead><tr><th scope="col">{{ _('Count') }}</th>{{ file_heads(files) }}</tr></thead><tbody>
 {{ status_rows(blocks) }}<tr><th scope="row">{{ status('new') }}</th>{% for c in blocks %}{{ side(c.new, c.new_share) }}{% endfor %}</tr>
+<tr><th scope="row">{{ status('reformatted') }}</th>{% for c in blocks %}{{ side(c.reformatted, c.reformatted_share) }}{% endfor %}</tr>
+<tr><th scope="row">{{ _('Emptied since the start') }}</th>{% for c in blocks %}{{ side(c.emptied) }}{% endfor %}</tr>
 </tbody></table></div>
+{% if files | length > 1 %}<div class="tools" data-examples-tools style="margin-top:16px" hidden>{{ status_filter(blocks) }}</div>{% endif %}
 {% for c in blocks %}{% if c.examples %}{% if files | length > 1 %}<h3 class="subh">{{ files[loop.index0].label }}</h3>{% endif %}
 {% if c.natures %}<div class="tscroll" tabindex="0" role="region" aria-label="{{ _('Repairs by nature') }}" style="margin-top:12px">{{ nature_statuses(c.natures) }}</div>{% endif %}
 {% if c.new_natures %}<div class="tscroll" tabindex="0" role="region" aria-label="{{ _('New differences by nature') }}" style="margin-top:12px">{{ new_natures(c.new_natures) }}</div>{% endif %}
-<div class="tscroll" tabindex="0" role="region" aria-label="{{ _('Examples with the three values') }}" style="margin-top:12px">{{ repair_examples(c) }}</div>{% endif %}{% endfor %}
+{% if files | length == 1 %}<div class="tools" data-examples-tools style="margin-top:16px" hidden>{{ status_filter(blocks) }}</div>{% endif %}
+<div class="tscroll" data-examples tabindex="0" role="region" aria-label="{{ _('Examples with the three values') }}" style="margin-top:12px">{{ repair_examples(c) }}</div>{% endif %}{% endfor %}
 </div>
 </section>
 {%- endmacro -%}

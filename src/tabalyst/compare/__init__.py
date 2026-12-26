@@ -35,13 +35,18 @@ from tabalyst.compare.engine import (
     compare_files,
 )
 from tabalyst.compare.page import compare_page_path, render_compare_page
-from tabalyst.compare.text_report import render_text, repeated_keys_warning
+from tabalyst.compare.text_report import (
+    ambiguous_dates_note,
+    render_text,
+    repeated_keys_warning,
+)
 
 __all__ = [
     "ColumnsDocument",
     "CompareDocument",
     "CompareResult",
     "StructureMismatchError",
+    "ambiguous_dates_note",
     "build_document",
     "columns_document_text",
     "columns_schema",

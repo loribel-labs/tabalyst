@@ -17,6 +17,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from tabalyst.compare.budget import MethodPlan, changes_budget
+from tabalyst.compare.natures import DateOrder
 from tabalyst.compare.repair import RepairTally
 from tabalyst.compare.result import (
     MIN_SIMILARITY,
@@ -56,6 +57,7 @@ def compare_in_memory(
     max_examples: int,
     plan: MethodPlan,
     start: Path | None = None,
+    date_order: DateOrder | None = None,
     temp_dir: Path | None = None,
 ) -> list[CompareResult]:
     """Compare each file with the reference, both read whole into memory. The reference
@@ -73,13 +75,14 @@ def compare_in_memory(
     columns = tuple(header)
     key_index: int | None = None
     keyed: dict[str, int] = {}
+    repeats: dict[str, int] = {}
     facts: KeyFacts | None = None
     if key is not None:
         if key not in columns:
             raise InputError(f"Key column {key!r} is not in the header.")
         key_index = columns.index(key)
-        keyed, facts = _by_key(rows, key_index, columns, max_examples)
-    loaded = _Reference(columns, rows, source, key, key_index, keyed, facts)
+        keyed, repeats, facts = _by_key(rows, key_index, columns, max_examples)
+    loaded = _Reference(columns, rows, source, key, key_index, keyed, repeats, facts)
 
     def compare(path: Path, begun: _Start | None) -> tuple[CompareResult, _Loaded]:
         return _compare_one(
@@ -89,6 +92,7 @@ def compare_in_memory(
             config=config,
             max_examples=max_examples,
             plan=plan,
+            date_order=date_order,
             temp_dir=temp_dir,
         )
 
@@ -98,7 +102,8 @@ def compare_in_memory(
 
 @dataclass(frozen=True)
 class _Reference:
-    """The reference in memory, with the first row of each key when there is one."""
+    """The reference in memory, with the first row of each key when there is one and how
+    many rows repeat it."""
 
     columns: tuple[str, ...]
     rows: list[Row]
@@ -106,15 +111,18 @@ class _Reference:
     key: str | None
     key_index: int | None
     keyed: dict[str, int]
+    repeats: dict[str, int]
     keys: KeyFacts | None
 
 
 @dataclass(frozen=True)
 class _Loaded:
-    """The rows of a compared file, with the first row of each key when there is one."""
+    """The rows of a compared file, with the first row of each key when there is one and
+    how many rows repeat it."""
 
     rows: list[Row]
     keyed: dict[str, int]
+    repeats: dict[str, int]
 
 
 @dataclass(frozen=True)
@@ -137,6 +145,7 @@ def _compare_one(
     config: CsvConfig,
     max_examples: int,
     plan: MethodPlan,
+    date_order: DateOrder | None,
     temp_dir: Path | None,
 ) -> tuple[CompareResult, _Loaded]:
     columns, reference_rows = reference.columns, reference.rows
@@ -145,26 +154,36 @@ def _compare_one(
     check_structure(list(columns), compared_header)
     compared_keys: KeyFacts | None = None
     new: dict[str, int] = {}
+    repeats: dict[str, int] = {}
     repairs: RepairTally | None = None
     if key_index is None:
         matched = _match_by_order(reference_rows, compared_rows)
     else:
-        new, compared_keys = _by_key(compared_rows, key_index, columns, max_examples)
+        new, repeats, compared_keys = _by_key(
+            compared_rows, key_index, columns, max_examples, reference.repeats
+        )
         matched = _match_by_key(reference.keyed, new)
         if start is not None:
-            repairs = RepairTally(columns, key_index)
+            repairs = RepairTally(columns, key_index, date_order)
+            for value, times in repeats.items():
+                expected = reference.repeats.get(value, 0)
+                in_start = start.loaded.repeats.get(value, 0)
+                for nth in range(1, times + 1):
+                    repairs.repeat(nth, expected, in_start)
 
     def begun(row: Row) -> StartRow | None:
         if start is None or key_index is None:
             return None
         return start.row(row[key_index])
 
-    def in_start(row: Row) -> bool | None:
+    def started(row: Row) -> bool | None:
         return None if start is None else begun(row) is not None
 
-    changes = ChangeCounter(changes_budget(plan.memory_budget_bytes), temp_dir)
+    changes = ChangeCounter(
+        changes_budget(plan.memory_budget_bytes), temp_dir, date_order
+    )
     try:
-        tally = Tally(columns, key_index, max_examples, changes)
+        tally = Tally(columns, key_index, max_examples, changes, date_order)
         for a, b in matched.pairs:
             old, now = reference_rows[a], compared_rows[b]
             first = begun(old)
@@ -172,9 +191,9 @@ def _compare_one(
             if repairs is not None:
                 repairs.pair(a, b, old, now, first)
         for a in matched.deleted:
-            tally.delete(a, reference_rows[a], in_start(reference_rows[a]))
+            tally.delete(a, reference_rows[a], started(reference_rows[a]))
         for b in matched.added:
-            kept = in_start(compared_rows[b])
+            kept = started(compared_rows[b])
             tally.add(b, compared_rows[b], kept)
             if kept and repairs is not None:
                 repairs.keep_added()
@@ -195,7 +214,7 @@ def _compare_one(
             if repairs is None or start is None
             else repairs.result(start.result),
         )
-        return result, _Loaded(compared_rows, new)
+        return result, _Loaded(compared_rows, new, repeats)
     finally:
         changes.close()
 
@@ -326,17 +345,30 @@ def _match_by_key(old: dict[str, int], new: dict[str, int]) -> _Matched:
 
 
 def _by_key(
-    rows: list[Row], index: int, columns: tuple[str, ...], max_examples: int
-) -> tuple[dict[str, int], KeyFacts]:
-    """The first row of each key, and what the other rows of the key are."""
+    rows: list[Row],
+    index: int,
+    columns: tuple[str, ...],
+    max_examples: int,
+    expected: dict[str, int] | None = None,
+) -> tuple[dict[str, int], dict[str, int], KeyFacts]:
+    """The first row of each key, how many other rows the repeated keys have, and what
+    these are. ``expected`` has the repeats of the reference, ``None`` for itself."""
     keyed: dict[str, int] = {}
-    repeated: set[str] = set()
+    repeats: dict[str, int] = {}
     tally = KeyTally(columns, max_examples)
     for at, row in enumerate(rows):
         value = row[index]
         tally.row(value)
         first = keyed.setdefault(value, at)
         if first != at:
-            tally.repeat(at, value, row, first, rows[first], again=value in repeated)
-            repeated.add(value)
-    return keyed, tally.facts()
+            nth = repeats[value] = repeats.get(value, 0) + 1
+            tally.repeat(
+                at,
+                value,
+                row,
+                first,
+                rows[first],
+                nth=nth,
+                expected=nth if expected is None else expected.get(value, 0),
+            )
+    return keyed, repeats, tally.facts()

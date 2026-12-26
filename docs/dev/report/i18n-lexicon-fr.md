@@ -188,12 +188,15 @@ Added with the translation of the pages of Compare (2026-12-25), to be reviewed 
 | Spaces, Letter case, Accents, Punctuation | Espaces, Casse, Accents, Ponctuation | |
 | Same number, Same date | Même nombre, Même date | |
 | Other number, Other date, Other text | Autre nombre, Autre date, Autre texte | |
-| Ambiguous (a difference) | Ambiguë | |
+| Ambiguous number, Ambiguous date | Nombre ambigu, Date ambiguë | |
 | Leading zeros, Type changed | Zéros au début, Type changé | |
 | At the start, since the start | Au départ, depuis le départ | |
 | Repaired, Not touched | Réparée, Non touchée | |
 | Changed, still different | Changée, toujours différente | |
 | New difference | Nouvelle différence | |
+| Reformatted date | Date reformatée | La même date, dans un autre format. |
+| Emptied since the start | Vidées depuis le départ | |
+| Duplicate, duplicates removed | Doublon, doublons supprimés | Une ligne qui répète une clé plus souvent que la référence. |
 | Lost, restored, still missing rows | Lignes perdues, rétablies, toujours absentes | |
 | Slice (of a file) | Tranche | |
 | Heat map | Carte de chaleur | |

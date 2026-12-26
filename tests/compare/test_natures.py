@@ -55,10 +55,10 @@ from tabalyst.compare.transformations import (
         ("2026-04-13", "2026-04-13 00:00", "same_date"),
         ("2026-04-13", "13 April 2026", "same_date"),
         ("2026-04-13T10:00Z", "2026-04-13T12:00+02:00", "same_date"),
-        ("03/04/2026", "2026-04-03", "ambiguous"),
-        ("03/04/2026", "04/03/2026", "ambiguous"),
-        ("1,234", "1234", "ambiguous"),
-        ("1.234", "1234", "ambiguous"),
+        ("03/04/2026", "2026-04-03", "ambiguous_date"),
+        ("03/04/2026", "04/03/2026", "ambiguous_date"),
+        ("1,234", "1234", "ambiguous_number"),
+        ("1.234", "1234", "ambiguous_number"),
         ("007", "7", "leading_zeros"),
         ("007", "07", "leading_zeros"),
         ("0012AB", "12AB", "leading_zeros"),
@@ -84,6 +84,26 @@ def test_a_difference_has_the_first_nature_that_fits(
     before: str, after: str, nature: Nature
 ) -> None:
     assert nature_of(before, after) == nature
+
+
+@pytest.mark.parametrize(
+    ("before", "after", "day_first", "month_first"),
+    [
+        ("2026-04-03", "03/04/2026", "same_date", "other_date"),
+        ("2026-04-03", "04/03/2026", "other_date", "same_date"),
+        ("03/04/2026", "3 April 2026", "same_date", "other_date"),
+        # A date that reads in one way keeps its reading, whatever the order.
+        ("2026-12-25", "12/25/2026", "same_date", "same_date"),
+        ("2026-12-25", "25/12/2026", "same_date", "same_date"),
+        # The order says nothing of the numbers.
+        ("1,234", "1234", "ambiguous_number", "ambiguous_number"),
+    ],
+)
+def test_the_order_settles_the_dates_that_read_in_two_ways_and_only_them(
+    before: str, after: str, day_first: Nature, month_first: Nature
+) -> None:
+    assert nature_of(before, after, "dmy") == day_first
+    assert nature_of(before, after, "mdy") == month_first
 
 
 @pytest.mark.parametrize(

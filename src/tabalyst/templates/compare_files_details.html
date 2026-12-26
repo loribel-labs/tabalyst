@@ -107,7 +107,8 @@
 <section class="tools" id="rows-tools" style="margin:20px 0 0" data-shown="{{ script_texts.rows }}" hidden>
 <label>{{ _('Text in the row') }}<input type="search" id="rows-text" autocomplete="off"></label>
 <label>{{ _('File') }}<select id="rows-file"><option value="">{{ pgettext('files', 'All') }}</option>{% for f in files %}<option value="{{ loop.index }}">{{ f.label }}</option>{% endfor %}</select></label>
-<label>{{ _('Rows') }}<select id="rows-kind"><option value="">{{ pgettext('rows', 'All') }}</option><option value="modified">{{ pgettext('rows', 'Modified') }}</option><option value="deleted">{{ pgettext('rows', 'Deleted') }}</option><option value="added">{{ pgettext('rows', 'Added') }}</option><option value="keys">{{ _('Repeated keys') }}</option></select></label>
+<label>{{ _('Rows') }}<select id="rows-kind"><option value="">{{ pgettext('rows', 'All') }}</option><option value="modified">{{ pgettext('rows', 'Modified') }}</option><option value="deleted">{{ pgettext('rows', 'Deleted') }}</option><option value="added">{{ pgettext('rows', 'Added') }}</option><option value="keys">{{ _('Repeated keys') }}</option></select></label>{% if doc.start %}
+<label>{{ _('Since the start') }}<select id="rows-status"><option value="">{{ pgettext('statuses', 'All') }}</option>{% for code in ('untouched', 'still_different', 'new', 'reformatted') %}<option value="{{ code }}">{{ status_labels[code][0] }}</option>{% endfor %}</select></label>{% endif %}
 <output id="rows-shown" for="rows-text rows-file rows-kind"></output>
 </section>
 <p class="muted">{{ _('The filter looks in the rows of this page only: at most %(count)s of each kind for each file (<code>--max-examples</code>).', count=doc.settings.max_examples | count) }}</p>

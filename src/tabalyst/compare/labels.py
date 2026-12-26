@@ -33,9 +33,15 @@ NATURE_LABELS: Final[dict[Nature, tuple[str, str]]] = {
         NC_("nature", "Same date"),
         N_("The same date or time in another format."),
     ),
-    "ambiguous": (
-        NC_("nature", "Ambiguous"),
-        N_("A number or a date that reads in two ways: it may be the same or another."),
+    "ambiguous_number": (
+        NC_("nature", "Ambiguous number"),
+        N_("A number that reads in two ways: it may be the same or another."),
+    ),
+    "ambiguous_date": (
+        NC_("nature", "Ambiguous date"),
+        N_(
+            "A date whose day and month read in two ways: it may be the same or another."
+        ),
     ),
     "leading_zeros": (
         NC_("nature", "Leading zeros"),
@@ -78,6 +84,12 @@ STATUS_LABELS: Final[dict[RepairStatus, tuple[str, str]]] = {
     "new": (
         NC_("status", "New difference"),
         N_("The value of the reference at the start, now another one."),
+    ),
+    "reformatted": (
+        NC_("status", "Reformatted date"),
+        N_(
+            "The date of the reference at the start, now the same date written otherwise."
+        ),
     ),
 }
 """The label of what became of a value and what it means, in English."""
@@ -123,6 +135,11 @@ def script_texts() -> dict[str, str | dict[str, str]]:
             "added": gettext("%(count)s added rows"),
             "statusPart": gettext(
                 "%(name)s: %(count)s values, %(share)s of the differences at the start"
+            ),
+            "newValues": gettext("%(name)s: %(count)s values"),
+            "cellRemoved": gettext("%(count)s of %(of)s duplicates removed, %(share)s"),
+            "cellNew": gettext(
+                "%(count)s new differences, %(share)s of those of the file"
             ),
             "cellRepaired": gettext("%(count)s of %(of)s repaired, %(share)s"),
             "perRow": gettext("Different values in the row"),

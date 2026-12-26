@@ -19,6 +19,7 @@ from jinja2 import DictLoader, Environment
 
 from tabalyst.compare.document import CompareDocument
 from tabalyst.compare.labels import nature_words, script_texts, status_words
+from tabalyst.compare.natures import NATURES, Nature
 from tabalyst.i18n import DEFAULT_LANGUAGE, use_language
 from tabalyst.reporting import _environment
 
@@ -72,8 +73,39 @@ def repair_columns(document: CompareDocument) -> list[int]:
     return [
         position
         for position, same in enumerate(zip(*repairs, strict=True), start=1)
-        if any(entry.different_at_start or entry.new for entry in same)
+        if any(e.different_at_start or e.new or e.reformatted for e in same)
     ]
+
+
+def _known(found: set[Nature | None]) -> list[Nature]:
+    return [nature for nature in NATURES if nature in found]
+
+
+def repair_natures(document: CompareDocument) -> list[Nature]:
+    """The natures found since the start: at the start, or among the new differences."""
+    found: set[Nature | None] = set(new_nature_codes(document))
+    for item in document.compared:
+        if item.repair:
+            found.update(
+                entry.nature
+                for entry in item.repair.natures
+                if entry.different_at_start
+            )
+            if item.repair.values.reformatted:
+                found.add("same_date")
+    return _known(found)
+
+
+def new_nature_codes(document: CompareDocument) -> list[Nature]:
+    """The natures of the new differences of any compared file."""
+    return _known(
+        {
+            entry.nature
+            for item in document.compared
+            if item.repair
+            for entry in item.repair.new_natures
+        }
+    )
 
 
 # The values are what the templates read, of any type.
@@ -92,6 +124,8 @@ def view(document: CompareDocument) -> dict[str, Any]:
         "status_labels": status_words(),
         "script_texts": script_texts(),
         "repair_columns": repair_columns(document),
+        "repair_natures": repair_natures(document),
+        "new_nature_codes": new_nature_codes(document),
         "theme_css": static("theme.css"),
         "compare_css": static("compare.css"),
         "nav_script": static("compare_nav.js"),
@@ -124,7 +158,7 @@ def _main_view(
             if page.position in links
         ],
         "position": None,
-        "script": static("compare.js"),
+        "script": static("compare.js") + static("compare_examples.js"),
     }
 
 
@@ -178,6 +212,13 @@ def _render_several(document: CompareDocument, details: DetailLinks | None) -> s
                 notice
                 for notice in document.compared[0].notices
                 if notice.code in ("reference_keys_repeated", "reference_keys_empty")
+            ],
+            # Told beside the natures: the option that settles them is for every file.
+            date_notices=[
+                (item, notice)
+                for item in document.compared
+                for notice in item.notices
+                if notice.code == "dates_ambiguous"
             ],
         )
     )

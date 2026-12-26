@@ -18,14 +18,14 @@ from typing import Final, NamedTuple
 from tabalyst.compare.result import IndexStorage, Row, StartRow
 from tabalyst.compare.tempdb import MIB, TemporaryDatabase, storage_failure
 
-ENTRY_BYTES: Final = 208
+ENTRY_BYTES: Final = 224
 """Memory an entry takes besides its key and its row: its slot in the dictionary, its
 tuple and its numbers."""
 
 START_BYTES: Final = 96
 """Memory the row of the starting file takes besides its values: its tuple and number."""
 
-DISK_ENTRY_BYTES: Final = 56
+DISK_ENTRY_BYTES: Final = 58
 """Bytes of the database per entry beyond its text: the numbers, the cell headers of
 the table and of the unique index on the key, the JSON brackets."""
 
@@ -40,8 +40,6 @@ _LOAD_BATCH: Final = 50_000
 
 _NO_FILE: Final = 0
 """The file of a key that no compared file took yet; the first compared file is 1."""
-_REFERENCE_REPEATS: Final = 1
-_COMPARED_REPEATS: Final = 2
 
 
 class Paired(NamedTuple):
@@ -62,12 +60,16 @@ class AddedAtStart(NamedTuple):
 class Repeated(NamedTuple):
     """The first row of the same file that has the key of a later one.
 
-    ``again`` tells whether an earlier row already repeated the key in this file.
+    ``nth`` counts the rows that repeat the key in this file so far, this one included.
+    ``in_reference`` and ``in_start`` are how many rows repeat it in the reference and in
+    the starting file, both read whole before a compared file.
     """
 
     record: int
     row: Row
-    again: bool
+    nth: int
+    in_reference: int
+    in_start: int
 
 
 class _Start(NamedTuple):
@@ -82,17 +84,21 @@ class _Entry(NamedTuple):
     """What the index holds for a key.
 
     ``record`` is the reference record, or a negative number for a key it lacks: even
-    from the starting file, odd from a compared one, so that they never meet. ``file`` is the last compared file that took the key and
-    ``taken`` its record there: a key taken by an earlier file is free for the next one,
-    without rewriting the index between two files. ``row`` is the reference row, and
+    from the starting file, odd from a compared one, so that they never meet. ``file``
+    is the last compared file that took the key and ``taken`` its record there: a key
+    taken by an earlier file is free for the next one, without rewriting the index
+    between two files. ``row`` is the reference row, and
     ``other`` the first row of ``file`` when it differs, which a later row with the key
     is compared with, whole and never by a digest. ``start`` stays from one compared file
-    to the next.
+    to the next. ``reference_repeats``, ``start_repeats`` and ``repeats`` count the later
+    rows with the key in the reference, the starting file and ``file``.
     """
 
     record: int
     file: int
     taken: int
+    reference_repeats: int
+    start_repeats: int
     repeats: int
     row: Row
     other: Row | None = None
@@ -165,20 +171,20 @@ class KeyIndex:
             if self._accounted > self._budget:
                 self._spill()
 
-    def _repeat(
-        self, key: str, found: _Entry, record: int, row: Row, side: int
+    def _repeated(
+        self, key: str, found: _Entry, counted: _Entry, first: tuple[int, Row], nth: int
     ) -> Repeated:
-        again = bool(found.repeats & side)
-        if not again:
-            self._replace(key, found, found._replace(repeats=found.repeats | side))
-        return Repeated(record, row, again)
+        self._replace(key, found, counted)
+        return Repeated(*first, nth, counted.reference_repeats, counted.start_repeats)
 
     def add(self, key: str, record: int, row: Row) -> Repeated | None:
         """Index a reference row, or return the first row that has its key."""
         found = self._find(key)
         if found is not None:
-            return self._repeat(key, found, found.record, found.row, _REFERENCE_REPEATS)
-        self._insert(key, _Entry(record, _NO_FILE, 0, 0, row))
+            nth = found.reference_repeats + 1
+            counted = found._replace(reference_repeats=nth)
+            return self._repeated(key, found, counted, (found.record, found.row), nth)
+        self._insert(key, _Entry(record, _NO_FILE, 0, 0, 0, 0, row))
         return None
 
     def next_file(self, *, starting: bool = False) -> None:
@@ -212,15 +218,22 @@ class KeyIndex:
             start = _Start(compared_at, None) if self._starting else None
             record = -2 * compared_at - (2 if self._starting else 1)
             self._insert(
-                key, _Entry(record, self._file, compared_at, 0, row, None, start)
+                key,
+                _Entry(record, self._file, compared_at, 0, 0, 0, row, None, start),
             )
             return None
         if found.file == self._file:
             kept = found.other
             if self._starting and found.start is not None:
                 kept = found.start.row
-            first = found.row if kept is None else kept
-            return self._repeat(key, found, found.taken, first, _COMPARED_REPEATS)
+            first = (found.taken, found.row if kept is None else kept)
+            if self._starting:
+                nth = found.start_repeats + 1
+                counted = found._replace(start_repeats=nth)
+            else:
+                nth = found.repeats + 1
+                counted = found._replace(repeats=nth)
+            return self._repeated(key, found, counted, first, nth)
         differing = None if found.row == row else row
         self._replace(
             key,
@@ -228,7 +241,7 @@ class KeyIndex:
             found._replace(
                 file=self._file,
                 taken=compared_at,
-                repeats=found.repeats & _REFERENCE_REPEATS,
+                repeats=0,
                 other=None if self._starting else differing,
                 start=_Start(compared_at, differing) if self._starting else found.start,
             ),
@@ -303,7 +316,8 @@ class _SqliteIndex:
             self._conn.execute(
                 "CREATE TABLE entries (record INTEGER PRIMARY KEY, "
                 "key TEXT NOT NULL UNIQUE, file INTEGER NOT NULL, "
-                "taken INTEGER NOT NULL, repeats INTEGER NOT NULL, "
+                "taken INTEGER NOT NULL, reference_repeats INTEGER NOT NULL, "
+                "start_repeats INTEGER NOT NULL, repeats INTEGER NOT NULL, "
                 "row TEXT NOT NULL, other TEXT, start_at INTEGER, start TEXT)"
             )
         except sqlite3.Error as exc:
@@ -336,7 +350,8 @@ class _SqliteIndex:
     def find(self, key: str) -> _Entry | None:
         try:
             found = self._conn.execute(
-                "SELECT record, file, taken, repeats, row, other, start_at, start "
+                "SELECT record, file, taken, reference_repeats, start_repeats, repeats, "
+                "row, other, start_at, start "
                 "FROM entries WHERE key = ?",
                 (key,),
             ).fetchone()
@@ -344,11 +359,14 @@ class _SqliteIndex:
             raise storage_failure(exc) from exc
         if found is None:
             return None
-        record, file, taken, repeats, row, other, start_at, start = found
+        record, file, taken, in_reference, in_start, repeats = found[:6]
+        row, other, start_at, start = found[6:]
         return _Entry(
             record,
             file,
             taken,
+            in_reference,
+            in_start,
             repeats,
             _unpack(row),
             None if other is None else _unpack(other),
@@ -383,9 +401,16 @@ class _SqliteIndex:
                 )
             elif new.other is old.other:
                 self._conn.execute(
-                    "UPDATE entries SET file = ?, taken = ?, repeats = ? "
-                    "WHERE record = ?",
-                    (new.file, new.taken, new.repeats, old.record),
+                    "UPDATE entries SET file = ?, taken = ?, reference_repeats = ?, "
+                    "start_repeats = ?, repeats = ? WHERE record = ?",
+                    (
+                        new.file,
+                        new.taken,
+                        new.reference_repeats,
+                        new.start_repeats,
+                        new.repeats,
+                        old.record,
+                    ),
                 )
             else:
                 other = None if new.other is None else _pack(new.other)
@@ -441,12 +466,14 @@ class _SqliteIndex:
         self._database.close()
 
 
-_Columns = tuple[int, str, int, int, int, str, str | None, int | None, str | None]
+_Columns = tuple[
+    int, str, int, int, int, int, int, str, str | None, int | None, str | None
+]
 
 _INSERT: Final = (
     "INSERT INTO entries "
-    "(record, key, file, taken, repeats, row, other, start_at, start) "
-    "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)"
+    "(record, key, file, taken, reference_repeats, start_repeats, repeats, row, "
+    "other, start_at, start) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
 )
 
 
@@ -456,6 +483,8 @@ def _columns(key: str, entry: _Entry) -> _Columns:
         key,
         entry.file,
         entry.taken,
+        entry.reference_repeats,
+        entry.start_repeats,
         entry.repeats,
         _pack(entry.row),
         None if entry.other is None else _pack(entry.other),

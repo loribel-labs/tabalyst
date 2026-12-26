@@ -13,7 +13,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Literal, NamedTuple
 
-from tabalyst.compare.natures import NATURES, Nature, nature_of
+from tabalyst.compare.natures import NATURES, DateOrder, Nature, nature_of
 from tabalyst.compare.transformations import ChangeCounter, Transformations
 from tabalyst.errors import InputError
 
@@ -38,15 +38,32 @@ MAX_COLUMN_EXAMPLES = 3
 """Distinct changes kept as examples for each nature of each column."""
 
 
-RepairStatus = Literal["repaired", "untouched", "still_different", "new"]
+RepairStatus = Literal["repaired", "untouched", "still_different", "new", "reformatted"]
 REPAIR_STATUSES: tuple[RepairStatus, ...] = (
     "repaired",
     "untouched",
     "still_different",
     "new",
+    "reformatted",
 )
 """What became of a value that differs from the reference in the starting file or in the
-compared one. The first three are the differences of the starting file."""
+compared one. The first three are the differences of the starting file; ``reformatted``
+is a date that was right at the start and is now written in another format."""
+
+
+def status_of(
+    reference: str, start: str, compared: str, nature: Nature | None
+) -> RepairStatus | None:
+    """What became of a value, ``None`` when the three files agree on it. ``nature`` is
+    the one of the change from ``reference`` to ``compared``, ``None`` when they agree."""
+    if start == reference:
+        if compared == reference:
+            return None
+        return "reformatted" if nature == "same_date" else "new"
+    if compared == reference:
+        return "repaired"
+    return "untouched" if compared == start else "still_different"
+
 
 MAX_SLICES = 200
 """Most slices a file is cut into to say where its changes are."""
@@ -169,7 +186,8 @@ class RepeatedRow:
 @dataclass(frozen=True)
 class KeyFacts:
     """The keys of one file. Only the first row of each key is compared: the
-    ``repeated_rows`` are ``exact_copies`` of it or ``conflicts``."""
+    ``repeated_rows`` are ``exact_copies`` of it or ``conflicts``. ``extra_rows`` are the
+    repeated rows beyond those the reference has for the same key."""
 
     distinct: int
     repeated_keys: int
@@ -178,6 +196,7 @@ class KeyFacts:
     empty_rows: int
     copy_examples: tuple[RepeatedRow, ...] = ()
     conflict_examples: tuple[RepeatedRow, ...] = ()
+    extra_rows: int = 0
 
     @property
     def repeated_rows(self) -> int:
@@ -262,6 +281,7 @@ class CompareResult:
     positions: Positions = field(default_factory=Positions)
     rows_by_changes: tuple[tuple[int, int], ...] = ()
     repair: RepairResult | None = None
+    date_order: DateOrder | None = None
 
     @property
     def changes_by_column(self) -> dict[str, int]:
@@ -329,6 +349,8 @@ class ColumnRepairs:
 
     column: str
     counts: tuple[RepairCount, ...]
+    still_different_emptied: int
+    """The values still different that held a text at the start and no longer do."""
 
 
 @dataclass(frozen=True)
@@ -339,7 +361,8 @@ class RepairResult:
     row missing from a file is counted as a row, never as altered values.
     ``restored_rows`` are the matched rows the starting file lacks, with
     ``restored_differences`` different values, and ``added_kept`` the added rows it also
-    has. ``start`` is the comparison of the starting file with the reference.
+    has. ``duplicates_kept`` are the rows repeated beyond the reference that the starting
+    file already repeats as many times. ``start`` is the comparison of the starting file with the reference.
     """
 
     start: CompareResult
@@ -347,6 +370,7 @@ class RepairResult:
     restored_rows: int
     restored_differences: int
     added_kept: int
+    duplicates_kept: int
     columns: tuple[ColumnRepairs, ...]
 
 
@@ -383,7 +407,7 @@ class KeyTally:
         self._columns = columns
         self._max_examples = max_examples
         self._rows = self._empty = self._repeated_keys = 0
-        self._copies = self._conflicts = 0
+        self._copies = self._conflicts = self._extra = 0
         self._copy_examples: list[RepeatedRow] = []
         self._conflict_examples: list[RepeatedRow] = []
 
@@ -394,12 +418,23 @@ class KeyTally:
             self._empty += 1
 
     def repeat(
-        self, at: int, key: str, row: Row, first_at: int, first: Row, *, again: bool
+        self,
+        at: int,
+        key: str,
+        row: Row,
+        first_at: int,
+        first: Row,
+        *,
+        nth: int,
+        expected: int,
     ) -> None:
-        """A row whose key the row ``first`` already has; ``again`` when it is not
-        the first one to repeat it. Record numbers are given from 0."""
-        if not again:
+        """A row whose key the row ``first`` already has, the ``nth`` one to repeat it,
+        from 1; the reference repeats this key ``expected`` times. Record numbers are
+        given from 0."""
+        if nth == 1:
             self._repeated_keys += 1
+        if nth > expected:
+            self._extra += 1
         if row == first:
             self._copies += 1
             kept = self._copy_examples
@@ -432,6 +467,7 @@ class KeyTally:
             empty_rows=self._empty,
             copy_examples=tuple(self._copy_examples),
             conflict_examples=tuple(self._conflict_examples),
+            extra_rows=self._extra,
         )
 
 
@@ -506,6 +542,9 @@ class _FirstChanges:
         )
 
 
+_Kind = tuple[Nature, RepairStatus | None]
+
+
 class Tally:
     """The counts and the examples of a comparison, fed one row at a time.
 
@@ -521,7 +560,9 @@ class Tally:
         key_index: int | None,
         max_examples: int,
         changes: ChangeCounter,
+        date_order: DateOrder | None = None,
     ) -> None:
+        self.date_order = date_order
         self.columns = columns
         self.key_index = key_index
         self.max_examples = max_examples
@@ -536,9 +577,10 @@ class Tally:
         self._rows_by_changes = [0] * (len(columns) + 1)
         self._changes = changes
         self._natures: list[dict[Nature, _FirstChanges]] = [{} for _ in columns]
-        # For each nature, the modified rows of the lowest reference records, as a heap
-        # whose top is the highest of them: a lower one replaces it in logarithmic time.
-        self._lowest: dict[Nature, list[tuple[int, ModifiedExample]]] = {}
+        # For each nature, and with a starting file each status of it, the modified rows
+        # of the lowest reference records, as a heap whose top is the highest of them: a
+        # lower one replaces it in logarithmic time.
+        self._lowest: dict[_Kind, list[tuple[int, ModifiedExample]]] = {}
 
     def pair(
         self,
@@ -560,7 +602,7 @@ class Tally:
         for index, (before, after) in enumerate(zip(old, new, strict=True)):
             if before == after:
                 continue
-            nature = nature_of(before, after)
+            nature = nature_of(before, after, self.date_order)
             found.append((index, nature))
             self._changes.add(index, before, after)
             natures = self._natures[index]
@@ -572,8 +614,17 @@ class Tally:
         self._rows_by_changes[len(found)] += 1
 
         example: ModifiedExample | None = None
-        for nature in {nature for _, nature in found}:
-            lowest = self._lowest.setdefault(nature, [])
+        kinds: set[_Kind] = {
+            (
+                nature,
+                None
+                if start is None
+                else status_of(old[index], start[index], new[index], nature),
+            )
+            for index, nature in found
+        }
+        for of in kinds:
+            lowest = self._lowest.setdefault(of, [])
             full = len(lowest) >= self.max_examples
             if full and (not lowest or -lowest[0][0] <= reference_at):
                 continue
@@ -614,11 +665,14 @@ class Tally:
 
     def _modified_examples(self) -> tuple[ModifiedExample, ...]:
         """At most ``max_examples`` modified rows in the order of the reference: each
-        nature gives its first row, then its second, until the rows are enough."""
+        nature, and with a starting file each status of it, gives its first row, then its
+        second, until the rows are enough."""
+        statuses: tuple[RepairStatus | None, ...] = (None, *REPAIR_STATUSES)
         queues = [
-            deque(sorted(self._lowest[nature], key=lambda kept: -kept[0]))
+            deque(sorted(self._lowest[nature, status], key=lambda kept: -kept[0]))
+            for status in statuses
             for nature in NATURES
-            if nature in self._lowest
+            if (nature, status) in self._lowest
         ]
         taken: dict[int, ModifiedExample] = {}
         while queues and len(taken) < self.max_examples:
@@ -699,4 +753,5 @@ class Tally:
             ),
             reading=reading,
             repair=repair,
+            date_order=self.date_order,
         )

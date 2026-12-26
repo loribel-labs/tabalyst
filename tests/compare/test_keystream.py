@@ -299,17 +299,17 @@ def test_index_moves_to_disk_when_its_accounted_bytes_pass_the_budget(
             storages.append(index.storage)
         assert storages[0] == "memory"
         assert storages[-1] == "disk"
-        assert index.add(rows[3][0], 99, rows[3]) == Repeated(3, rows[3], False)
-        assert index.add(rows[3][0], 100, rows[5]) == Repeated(3, rows[3], True)
+        assert index.add(rows[3][0], 99, rows[3]) == Repeated(3, rows[3], 1, 1, 0)
+        assert index.add(rows[3][0], 100, rows[5]) == Repeated(3, rows[3], 2, 2, 0)
 
         index.next_file()
         changed = ("5", "changed", "", "")
         assert index.claim("5", 0, changed) == Paired(4, rows[4])
-        assert index.claim("5", 1, rows[4]) == Repeated(0, changed, False)
-        assert index.claim("5", 2, rows[4]) == Repeated(0, changed, True)
+        assert index.claim("5", 1, rows[4]) == Repeated(0, changed, 1, 0, 0)
+        assert index.claim("5", 2, rows[4]) == Repeated(0, changed, 2, 0, 0)
         added = ("zz", "", "", "")
         assert index.claim("zz", 3, added) is None
-        assert index.claim("zz", 4, added) == Repeated(3, added, False)
+        assert index.claim("zz", 4, added) == Repeated(3, added, 1, 0, 0)
         unclaimed = list(index.unclaimed())
         assert [record for record, _, _ in unclaimed] == [
             n for n in range(40) if n != 4
@@ -320,7 +320,7 @@ def test_index_moves_to_disk_when_its_accounted_bytes_pass_the_budget(
         index.next_file()
         assert index.claim("zz", 0, added) is None
         assert index.claim("5", 1, rows[4]) == Paired(4, rows[4])
-        assert index.claim("5", 2, changed) == Repeated(1, rows[4], False)
+        assert index.claim("5", 2, changed) == Repeated(1, rows[4], 1, 0, 0)
         assert len(list(index.unclaimed())) == 39
     finally:
         index.close()

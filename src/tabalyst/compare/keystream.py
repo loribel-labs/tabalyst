@@ -13,6 +13,7 @@ from pathlib import Path
 
 from tabalyst.compare.budget import MethodPlan, changes_budget, rows_budget
 from tabalyst.compare.keyindex import AddedAtStart, KeyIndex, Repeated
+from tabalyst.compare.natures import DateOrder
 from tabalyst.compare.repair import RepairTally
 from tabalyst.compare.result import (
     CompareResult,
@@ -48,6 +49,7 @@ def compare_by_key_as_stream(
     max_examples: int,
     plan: MethodPlan,
     start: Path | None = None,
+    date_order: DateOrder | None = None,
     temp_dir: Path | None = None,
     on_progress: Progress | None = None,
 ) -> list[CompareResult]:
@@ -78,8 +80,15 @@ def compare_by_key_as_stream(
                 keys.row(value)
                 first = index.add(value, a, row)
                 if first is not None:
+                    # The reference sets how often a key is expected.
                     keys.repeat(
-                        a, value, row, first.record, first.row, again=first.again
+                        a,
+                        value,
+                        row,
+                        first.record,
+                        first.row,
+                        nth=first.nth,
+                        expected=first.nth,
                     )
                 a += 1
             digest = records.content_digest()
@@ -107,6 +116,7 @@ def compare_by_key_as_stream(
                 plan=plan,
                 starting=position == START_POSITION,
                 started=started,
+                date_order=date_order,
                 temp_dir=temp_dir,
                 on_rows=None if on_progress is None else partial(on_progress, position),
             )
@@ -132,15 +142,18 @@ def _compare_with_index(
     plan: MethodPlan,
     starting: bool,
     started: CompareResult | None,
+    date_order: DateOrder | None,
     temp_dir: Path | None,
     on_rows: Callable[[int], None] | None,
 ) -> CompareResult:
     at = columns.index(key)
     index.next_file(starting=starting)
-    repairs = None if started is None else RepairTally(columns, at)
-    changes = ChangeCounter(changes_budget(plan.memory_budget_bytes), temp_dir)
+    repairs = None if started is None else RepairTally(columns, at, date_order)
+    changes = ChangeCounter(
+        changes_budget(plan.memory_budget_bytes), temp_dir, date_order
+    )
     try:
-        tally = Tally(columns, at, max_examples, changes)
+        tally = Tally(columns, at, max_examples, changes, date_order)
         keys = KeyTally(columns, max_examples)
         with open_records(compared, config, hash_content=True) as records:
             check_structure(list(columns), records.header)
@@ -158,8 +171,16 @@ def _compare_with_index(
                         repairs.keep_added()
                 elif isinstance(found, Repeated):
                     keys.repeat(
-                        b, value, row, found.record, found.row, again=found.again
+                        b,
+                        value,
+                        row,
+                        found.record,
+                        found.row,
+                        nth=found.nth,
+                        expected=found.in_reference,
                     )
+                    if repairs is not None:
+                        repairs.repeat(found.nth, found.in_reference, found.in_start)
                 else:
                     begun = found.start
                     tally.pair(

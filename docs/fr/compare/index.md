@@ -119,7 +119,8 @@ diffèrent. Les natures sont essayées dans cet ordre et la première qui convie
 | `accents` | Accents (`Accents`) | `Montréal` devient `Montreal` |
 | `same_number` | Même nombre (`Same number`) | `3,50` devient `3.5` |
 | `same_date` | Même date (`Same date`) | `2026-04-13` devient `13/04/2026` |
-| `ambiguous` | Ambiguë (`Ambiguous`) | `03/04/2026` devient `2026-04-03`, ou `1,234` devient `1234` |
+| `ambiguous_number` | Nombre ambigu (`Ambiguous number`) | `1,234` devient `1234` |
+| `ambiguous_date` | Date ambiguë (`Ambiguous date`) | `03/04/2026` devient `2026-04-03` |
 | `leading_zeros` | Zéros au début (`Leading zeros`) | `007` devient `7` |
 | `other_number` | Autre nombre (`Other number`) | `149` devient `159`, ou `3.50` devient `350` |
 | `other_date` | Autre date (`Other date`) | `2026-04-13` devient `2026-04-14` |
@@ -129,15 +130,36 @@ diffèrent. Les natures sont essayées dans cet ordre et la première qui convie
 
 - `case`, `accents` et `punctuation` couvrent aussi les différences plus légères : `MONTRÉAL`
   changé en `Montreal` est `accents`.
-- `ambiguous` veut dire qu’un nombre ou une date se lit de deux façons et que la réponse dépend de
-  la lecture : `03/04/2026` est le 3 avril ou le 4 mars. Compare lit chaque valeur seule ; il
-  n’utilise pas le reste de la colonne pour décider.
+- `ambiguous_number` et `ambiguous_date` veulent dire qu’une valeur se lit de deux façons et que la
+  réponse dépend de la lecture : `03/04/2026` est le 3 avril ou le 4 mars. Compare lit chaque valeur
+  seule ; il n’utilise pas le reste de la colonne pour décider. Pour les dates, vous pouvez
+  [donner l’ordre](#dates-qui-se-lisent-de-deux-façons).
 - Un décimal simple est lu avec son point : `39.900` et `39.9` sont le même nombre.
 - Seule une valeur vide, ou faite d’espaces, est vide : `N/A` et `NULL` sont du texte.
 
 Un changement trouvé au moins deux fois dans une colonne, avec la même valeur avant et la même
 après, est un **changement répété**. Leurs nombres sont exacts ; la page et le document JSON
 donnent les 20 plus fréquents de chaque colonne.
+
+### Dates qui se lisent de deux façons
+
+`--date-order` dit comment lire une date comme `03/04/2026` : `dmy` pour le jour en premier, `mdy`
+pour le mois en premier. La différence devient alors `same_date` ou `other_date` :
+
+```console
+tabalyst compare orders.csv orders-clean.csv --key id --date-order dmy
+```
+
+- **Sans cette option, ces dates restent ambiguës.** La commande les compte et nomme l’option :
+
+  ```text
+  Note: 2 different values are dates that read in two ways, such as 03/04/2026. Use --date-order dmy or --date-order mdy to settle them.
+  ```
+
+- **Un seul ordre pour tous les fichiers**, la référence et le fichier de départ compris. Quand vos
+  fichiers n’écrivent pas leurs dates dans le même ordre, n’utilisez pas l’option.
+- **Elle ne tranche que les dates qui se lisent de deux façons.** `25/04/2026` n’a qu’une lecture et
+  la garde, quel que soit l’ordre. Les nombres ne changent pas.
 
 ## Apparier les lignes par ordre ou par clé
 
@@ -308,6 +330,8 @@ Rows
     Restored                             1
   Added at the start                     0
     Removed                              0
+  Duplicates at the start                0
+    Duplicates removed                   0
 Values of the rows in the three files
   Different at the start                 4
     Repaired                             2
@@ -319,6 +343,9 @@ Values of the rows in the three files
   Correct at the start                  16
     New difference                       1
       Share                          6.25%
+    Reformatted date                     0
+      Share                          0.00%
+  Emptied since the start                0
 ```
 
 Chaque valeur qui diffère de la référence, au départ ou maintenant, a un seul statut :
@@ -329,18 +356,28 @@ Chaque valeur qui diffère de la référence, au départ ou maintenant, a un seu
 | `untouched` | Non touchée (`Not touched`) | `149.00` | `149` | `149` |
 | `still_different` | Changée, toujours différente (`Changed, still different`) | `3.50` | vide | `0` |
 | `new` | Nouvelle différence (`New difference`) | `12` | `12` | `13` |
+| `reformatted` | Date reformatée (`Reformatted date`) | `2026-04-25` | `2026-04-25` | `25/04/2026` |
 
 - **Les lignes et les valeurs sont comptées à part.** Une valeur n’a un statut que dans les lignes
   présentes dans les trois fichiers. Une ligne absente d’un fichier compte comme une ligne, jamais
   comme une ligne de valeurs altérées : ici, le produit 105 est perdu et le produit 106 est
   rétabli.
 - **Chaque part vient avec ses nombres.** Les trois premiers statuts sont une part des valeurs
-  différentes au départ, et les nouvelles différences une part des valeurs correctes au départ.
+  différentes au départ, les deux derniers une part des valeurs correctes au départ.
   Dans l’exemple, 2 sur 4 font 50 % et 1 sur 16 fait 6,25 %.
 - **Lisez aussi les lignes perdues.** Un fichier qui a perdu des lignes a moins de différences à
   réparer : ses parts ne portent que sur les lignes qu’il a encore.
 - **Une valeur est réparée quand elle est exactement celle de la référence.** `3.5` au lieu de
   `3.50` reste une différence.
+- **Une date reformatée n’est pas une nouvelle différence.** La valeur était correcte au départ et
+  reste la même date, écrite autrement. Une date ambiguë reste une nouvelle différence tant que
+  [`--date-order`](#dates-qui-se-lisent-de-deux-façons) ne la tranche pas.
+- **Les valeurs vidées sont montrées à part** : celles qui avaient un texte au départ et n’en ont
+  plus, alors que la référence en a un. Elles sont déjà comptées dans les statuts, parmi les
+  nouvelles différences ou les valeurs changées, toujours différentes.
+- **Un doublon est une ligne qui répète une clé plus souvent que la référence.** Les doublons
+  supprimés sont une part des doublons au départ. Ils sont comptés par clé : peu importe laquelle
+  des lignes a été supprimée.
 - **`--key` est obligatoire**, même avec un seul fichier comparé.
 - **Avec plusieurs fichiers**, chacun est lu face au même fichier de départ, côte à côte, dans
   l’ordre où vous les donnez. Compare donne des nombres et des parts, jamais une note ni un
@@ -348,12 +385,51 @@ Chaque valeur qui diffère de la référence, au départ ou maintenant, a un seu
 - **Le fichier de départ est seulement lu**, comme les autres. Il ne peut être ni la référence ni
   l’un des fichiers comparés.
 
-La page a une section **Depuis le départ** : les valeurs, les lignes, les
-réparations par nature de la différence au départ et par colonne, avec des exemples des trois
-valeurs. Les tableaux de lignes disent si le fichier de départ a la ligne, et les lignes modifiées
-montrent sa valeur. Avec `--details`, `charts-overview.html` dessine les statuts, et les
-réparations par nature et par colonne ; chaque colonne qui diffère au départ ou maintenant a une
-page.
+Par exemple, `orders-import.csv` est une copie de `orders.csv` avec un client en minuscules, sur
+deux lignes identiques. Le nettoyage l’a réparé, mais a écrit chaque date avec le jour en premier :
+
+```console
+tabalyst compare orders.csv orders-clean.csv --start orders-import.csv --key id --date-order dmy
+```
+
+```text
+Since the starting file orders-import.csv
+Rows
+  In the three files                     3
+  Lost since the start                   0
+  Missing at the start                   0
+    Restored                             0
+  Added at the start                     0
+    Removed                              0
+  Duplicates at the start                1
+    Duplicates removed                   1
+      Share                        100.00%
+Values of the rows in the three files
+  Different at the start                 1
+    Repaired                             1
+      Share                        100.00%
+    Not touched                          0
+      Share                          0.00%
+    Changed, still different             0
+      Share                          0.00%
+  Correct at the start                   8
+    New difference                       0
+      Share                          0.00%
+    Reformatted date                     3
+      Share                         37.50%
+  Emptied since the start                0
+```
+
+Sans `--date-order`, deux de ces trois dates comptent comme de nouvelles différences, parce que
+`03/04/2026` et `06/05/2026` se lisent de deux façons.
+
+La page a une section **Depuis le départ** : les valeurs, les lignes, les réparations par nature de
+la différence au départ, avec les doublons, et par colonne. Le tableau des colonnes se trie par
+chaque nombre et se filtre par nom, par nature et par statut ; le filtre par statut s’applique aussi
+à ses exemples des trois valeurs. Les tableaux de lignes disent si le fichier de départ a la ligne,
+et les lignes modifiées montrent sa valeur. Avec `--details`, `charts-overview.html` dessine les
+statuts, les réparations par nature et par colonne, et les nouvelles différences à côté des dates
+reformatées, puis par nature ; chaque colonne qui diffère au départ ou maintenant a une page.
 
 ## Graphiques et pages de détails
 
@@ -375,7 +451,7 @@ products-new.compare/col-05-stock.html
 | Page | Contenu |
 | --- | --- |
 | `charts-overview.html` | Les différences par nature ; une carte de chaleur des colonnes modifiées par nature, en part ou en nombre ; la place des lignes supprimées, modifiées et ajoutées dans les fichiers ; combien de valeurs diffèrent dans chaque ligne modifiée |
-| `rows.html` | Les lignes modifiées, supprimées et ajoutées et les clés répétées, avec un filtre par texte et par sorte. Elle contient les lignes gardées en exemple, jusqu’à `--max-examples` de chaque sorte |
+| `rows.html` | Les lignes modifiées, supprimées et ajoutées et les clés répétées, avec un filtre par texte, par sorte et, avec `--start`, par statut. Elle contient les lignes gardées en exemple, jusqu’à `--max-examples` de chaque sorte |
 | `col-<position>-<name>.html` | Une page par colonne qui a une différence : ses natures, ses changements répétés et des exemples avant et après |
 
 - **Une barre latérale**, sur chaque page, liste ses sections, la page principale, les pages de
@@ -517,11 +593,11 @@ budget, la commande pose la question avant de commencer ; hors d’un terminal,
 ## Le document JSON
 
 `<name>.compare.json` a pour `format` `tabalyst.compare`, pour `format_version` `0.2.0` et pour
-`format_revision` 2. Le format est expérimental. Il contient :
+`format_revision` 3. Le format est expérimental. Il contient :
 
 | Membre | Contenu |
 | --- | --- |
-| `settings` | Appariement, clé, budget de mémoire et limites des exemples |
+| `settings` | Appariement, clé, `date_order` (`dmy`, `mdy` ou `null`), budget de mémoire et limites des exemples |
 | `columns` | Les colonnes, dans l’ordre |
 | `reference` | Nom, taille, SHA-256, encodage, lignes et `keys` de la référence |
 | `start` | Le fichier de départ comparé à la référence, avec les membres d’une entrée de `compared` ; `null` sans `--start` |
@@ -535,7 +611,7 @@ Une entrée de `compared` contient :
 | `label` | Le nom du fichier dans les pages : celui donné avec `--label`, ou son nom de fichier |
 | `file` | Les mêmes informations que `reference`, pour le fichier comparé |
 | `reading` | Méthode, estimation de mémoire, fenêtre, index des clés et `alignment` : `exact`, ou `approximate` quand les nombres peuvent être une estimation |
-| `notices` | Ce qu’il faut savoir avant de lire les nombres : un `code` et le nombre de lignes concernées (`rows`) |
+| `notices` | Ce qu’il faut savoir avant de lire les nombres : un `code` et le nombre de lignes (`rows`) ou de valeurs (`values`) concernées, l’autre étant `null` |
 | `rows` | `reference`, `compared`, `deleted`, `matched`, `unchanged`, `modified`, `added`, `reference_repeated` et `compared_repeated`, avec des parts |
 | `values` | `reference`, `compared` et `different`, avec sa part |
 | `natures` | Le nombre (`count`), la part (`share`) et le nombre de colonnes (`columns`) de chaque nature trouvée |
@@ -549,7 +625,7 @@ Avec `--key`, `keys` contient `distinct`, `repeated_keys`, `repeated_rows`, `exa
 `conflicts`, `empty_rows` et `examples` ; sinon, il vaut `null`. Une part va de 0 à 1, et vaut
 `null` quand il n’y a rien à diviser. Les codes des avis sont `reference_keys_repeated`,
 `compared_keys_repeated`, `reference_keys_empty`, `compared_keys_empty`,
-`alignment_approximate` et `rows_added`.
+`alignment_approximate`, `rows_added` et `dates_ambiguous`.
 
 Dans `positions`, un fichier est découpé en `slices` tranches de `rows_per_slice`
 enregistrements, au plus 200. `listed` contient seulement celles qui ont un changement, avec leur
@@ -580,10 +656,15 @@ l’exemple avec un fichier de départ, `values` est :
   "repaired_share": 0.5,
   "untouched_share": 0.25,
   "still_different_share": 0.25,
-  "checked": 20,
-  "correct_at_start": 16,
   "new": 1,
   "new_share": 0.0625,
+  "reformatted": 0,
+  "reformatted_share": 0.0,
+  "emptied": 0,
+  "new_emptied": 0,
+  "still_different_emptied": 0,
+  "checked": 20,
+  "correct_at_start": 16,
   "different_now": 3,
   "different_in_restored_rows": 0,
   "different_in_lost_rows": 0
@@ -592,11 +673,18 @@ l’exemple avec un fichier de départ, `values` est :
 
 - `different_at_start` est la somme des trois premiers statuts, et `checked` celle de
   `different_at_start` et de `correct_at_start`.
+- `different_now` réunit `untouched`, `still_different`, `new` et `reformatted`.
+- `emptied` vaut `new_emptied` plus `still_different_emptied`, le premier compté dans `new`, le second
+  dans `still_different`.
 - `different_now` plus `different_in_restored_rows` donne `values.different` du fichier comparé ;
   `different_at_start` plus `different_in_lost_rows` donne celui de `start`.
 - Dans `rows`, `matched_at_start` vaut `in_all` plus `lost`, `missing_at_start` vaut `restored`
   plus `still_missing`, et `added_at_start` vaut `added_kept` plus `added_removed` ; `added_new`
   compte les lignes ajoutées que le fichier de départ n’a pas.
+- Dans `rows` aussi, `duplicates_at_start` vaut `duplicates_removed` plus `duplicates_kept`, et
+  `duplicates_new` compte ceux que le fichier de départ n’a pas. `start_repeated` et
+  `compared_repeated` comptent toutes les lignes écartées, même quand la référence répète la clé
+  autant de fois.
 - `natures` donne les statuts pour chaque nature du fichier de départ, `new_natures` les natures
   des nouvelles différences, et `columns` la même chose pour chaque colonne, avec des `examples`
   des trois valeurs.
@@ -680,9 +768,10 @@ qui n’est pas listée dans un fichier dont la liste n’est pas complète.
 | Révision | Version | Changement |
 | --- | --- | --- |
 | 1 | 0.8.5 à 0.8.7 | Premier format : un seul fichier comparé, `by_column` avec le nombre de chaque colonne |
-| 2 | Depuis 0.8.8 | `compared` est une liste et contient les résultats de chaque fichier ; `across_files`, les natures, les changements répétés, les clés répétées, les positions, les parts, les avis et le fichier de départ (`start`, `repair`) s’ajoutent ; `by_column` devient `columns`, et la méthode passe de `settings` à `reading` |
+| 2 | 0.8.8 | `compared` est une liste et contient les résultats de chaque fichier ; `across_files`, les natures, les changements répétés, les clés répétées, les positions, les parts, les avis et le fichier de départ (`start`, `repair`) s’ajoutent ; `by_column` devient `columns`, et la méthode passe de `settings` à `reading` |
+| 3 | Depuis 0.8.9 | La nature `ambiguous` devient `ambiguous_number` et `ambiguous_date`. Dans `repair`, le statut `reformatted` n’est plus compté dans `new` ; les valeurs vidées et les doublons s’ajoutent. `settings` a `date_order`, et chaque avis a `values` |
 
-Un document de révision 1 ne suit pas le schéma de la révision 2 : relancez la comparaison.
+Un document d’une révision antérieure ne suit pas le schéma de la révision 3 : relancez la comparaison.
 
 ## Limites
 

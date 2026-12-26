@@ -24,6 +24,7 @@ from tabalyst.compare.budget import (
     row_cost,
     window_for,
 )
+from tabalyst.compare.natures import DateOrder
 from tabalyst.compare.result import (
     MIN_SIMILARITY,
     CompareResult,
@@ -138,6 +139,7 @@ def compare_as_stream(
     max_examples: int,
     plan: MethodPlan,
     window: int | None = None,
+    date_order: DateOrder | None = None,
     temp_dir: Path | None = None,
     on_progress: Callable[[int], None] | None = None,
 ) -> CompareResult:
@@ -151,7 +153,9 @@ def compare_as_stream(
     """
     with (
         closing(
-            ChangeCounter(changes_budget(plan.memory_budget_bytes), temp_dir)
+            ChangeCounter(
+                changes_budget(plan.memory_budget_bytes), temp_dir, date_order
+            )
         ) as changes,
         open_records(reference, config, hash_content=True) as old_records,
         open_records(compared, config, hash_content=True) as new_records,
@@ -162,7 +166,7 @@ def compare_as_stream(
         sample = list(islice(old_rows, WINDOW_SAMPLE_ROWS))
         size = window or window_for(plan.memory_budget_bytes, row_cost(sample))
         ahead = _Window(chain(sample, old_rows), size)
-        tally = Tally(columns, None, max_examples, changes)
+        tally = Tally(columns, None, max_examples, changes, date_order)
 
         new_rows = (tuple(row) for row in new_records)
         b = 0

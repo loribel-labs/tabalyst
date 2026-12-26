@@ -25,7 +25,8 @@ Nature = Literal[
     "accents",
     "same_number",
     "same_date",
-    "ambiguous",
+    "ambiguous_number",
+    "ambiguous_date",
     "leading_zeros",
     "other_number",
     "other_date",
@@ -37,6 +38,11 @@ Nature = Literal[
 NATURES: Final[tuple[Nature, ...]] = get_args(Nature)
 """Every nature, in the order they are tried: a difference has the first that fits."""
 
+DateOrder = Literal["dmy", "mdy"]
+"""The order of the day and the month in a date that reads in two ways."""
+
+DATE_ORDERS: Final[tuple[DateOrder, ...]] = get_args(DateOrder)
+
 _CACHED_PAIRS: Final = 4096
 """Pairs whose nature is remembered: a repeated change is read once."""
 
@@ -44,9 +50,10 @@ _NUMBER = NumberDetector({})
 _NUMBER_CONVENTIONS = tuple(
     NumberDetector({"conventions": (name,)}) for name in ("dot", "comma")
 )
-_DATE_ORDERS = tuple(
-    DateDetector({"orders": ("YMD", order)}) for order in ("MDY", "DMY")
-)
+_DATE_DETECTORS: Final[dict[DateOrder, DateDetector]] = {
+    "mdy": DateDetector({"orders": ("YMD", "MDY")}),
+    "dmy": DateDetector({"orders": ("YMD", "DMY")}),
+}
 
 # The combining diacritical marks. Other scripts write vowels with combining marks:
 # removing those would make different words equal.
@@ -56,13 +63,15 @@ _Instant = tuple[str, datetime | time]
 
 
 @lru_cache(maxsize=_CACHED_PAIRS)
-def nature_of(before: str, after: str) -> Nature:
+def nature_of(before: str, after: str, date_order: DateOrder | None = None) -> Nature:
     """The nature of the change from ``before`` to ``after``, two different texts.
 
     Numbers and dates are read as Scan reads them, without the evidence of the other
     values of the column: a change whose reading depends on a convention (``1,234``) or
-    on the order of a date (``03/04/2026``) is ``ambiguous``. Numbers and dates are
-    tried before punctuation, or ``3.50`` changed to ``350`` would pass for a comma.
+    on the order of a date (``03/04/2026``) is ambiguous. ``date_order`` settles the
+    dates that read in two ways, and only them: ``25/12/2026`` keeps its one reading.
+    Numbers and dates are tried before punctuation, or ``3.50`` changed to ``350`` would
+    pass for a comma.
     """
     old, new = " ".join(before.split()), " ".join(after.split())
     if old == new:
@@ -78,8 +87,8 @@ def nature_of(before: str, after: str) -> Nature:
         return "accents"
 
     old_numbers, new_numbers = _numbers(old), _numbers(new)
-    old_dates = frozenset() if old_numbers else _dates(old)
-    new_dates = frozenset() if new_numbers else _dates(new)
+    old_dates = frozenset() if old_numbers else _dates(old, date_order)
+    new_dates = frozenset() if new_numbers else _dates(new, date_order)
     if old_numbers and new_numbers:
         if not old_numbers & new_numbers:
             return "other_number"
@@ -88,11 +97,12 @@ def nature_of(before: str, after: str) -> Nature:
         # A plain decimal such as 39.900 is read with its point, as Scan does.
         usual = _usual_number(old)
         same = usual is not None and usual == _usual_number(new)
-        return "same_number" if same else "ambiguous"
+        return "same_number" if same else "ambiguous_number"
     if old_dates and new_dates:
         if not old_dates & new_dates:
             return "other_date"
-        return "same_date" if len(old_dates) == len(new_dates) == 1 else "ambiguous"
+        settled = len(old_dates) == len(new_dates) == 1
+        return "same_date" if settled else "ambiguous_date"
     if old.lstrip("0") == new.lstrip("0"):
         return "leading_zeros"
     if old_numbers or new_numbers or old_dates or new_dates:
@@ -134,20 +144,23 @@ def _usual_number(text: str) -> Decimal | None:
     return None if reading is None else _decimal(reading.value)
 
 
-def _dates(text: str) -> frozenset[_Instant]:
-    """The dates or times ``text`` may be, one per order of day and month.
+def _dates(text: str, date_order: DateOrder | None) -> frozenset[_Instant]:
+    """The dates or times ``text`` may be, one per order of day and month, or the one
+    of ``date_order`` when it is given and the text reads in both.
 
     A date is its midnight, so that adding ``00:00`` is a change of format; a date
     and time with an offset never equals one without.
     """
-    instants: set[_Instant] = set()
-    for detector in _DATE_ORDERS:
+    instants: dict[DateOrder, _Instant] = {}
+    for order, detector in _DATE_DETECTORS.items():
         reading = detector.classify(text)
         value = None if reading is None else reading.value
         if isinstance(value, datetime):
-            instants.add(("local" if value.tzinfo is None else "zoned", value))
+            instants[order] = ("local" if value.tzinfo is None else "zoned", value)
         elif isinstance(value, date):
-            instants.add(("local", datetime.combine(value, time())))
+            instants[order] = ("local", datetime.combine(value, time()))
         elif isinstance(value, time):
-            instants.add(("time", value))
-    return frozenset(instants)
+            instants[order] = ("time", value)
+    if date_order is not None and date_order in instants:
+        return frozenset({instants[date_order]})
+    return frozenset(instants.values())

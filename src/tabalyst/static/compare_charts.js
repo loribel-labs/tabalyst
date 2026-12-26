@@ -61,12 +61,12 @@
         ...base(c),
         legend: { top: 0, left: 0, itemWidth: 12, itemHeight: 12, selectedMode: false, textStyle: { color: c.text2, fontSize: 12 } },
         grid: { left: 8, right: 24, top: width < 480 ? 56 : 32, bottom: 8, containLabel: true },
-        xAxis: { ...valueAxis(c, 1), minInterval: 0, interval: 0.25, axisLabel: { ...small(c), formatter: (v) => Math.round(100 * v) + sign } },
+        xAxis: d.series[0].shares ? { ...valueAxis(c, 1), minInterval: 0, interval: 0.25, axisLabel: { ...small(c), formatter: (v) => Math.round(100 * v) + sign } } : valueAxis(c),
         yAxis: { type: 'category', inverse: true, data: d.rows.map((_, i) => i), axisTick: { show: false }, axisLine: { lineStyle: { color: c.line } }, axisLabel: { ...names(c, width), interval: 0, formatter: (i) => d.rows[i] } },
-        // Shares, so that files with fewer rows left read on the same scale.
+        // Shares, when given, so that files with fewer rows left read on the same scale.
         series: d.series.map((s) => ({
-          type: 'bar', stack: 'all', name: s.name, barMaxWidth: 20, itemStyle: { color: c[s.color], borderColor: c.panel, borderWidth: 1 }, data: s.shares,
-          tooltip: { formatter: (e) => esc(d.rows[e.dataIndex]) + '<br>' + esc(fill(T.statusPart, { name: s.name, count: count(s.counts[e.dataIndex]), share: percent(s.shares[e.dataIndex]) })) },
+          type: 'bar', stack: 'all', name: s.name, barMaxWidth: 20, itemStyle: { color: c[s.color], borderColor: c.panel, borderWidth: 1 }, data: s.shares || s.counts,
+          tooltip: { formatter: (e) => esc(d.rows[e.dataIndex]) + '<br>' + esc(s.shares ? fill(T.statusPart, { name: s.name, count: count(s.counts[e.dataIndex]), share: percent(s.shares[e.dataIndex]) }) : fill(T.newValues, { name: s.name, count: count(s.counts[e.dataIndex]) })) },
         })),
       },
     }),
@@ -130,7 +130,7 @@
               const value = share ? part : n;
               return { value: [x, y, value], n, part, of: of || 0, label: { show, color: ink(value / most), fontFamily: c.mono, fontSize: 10, formatter: () => (share ? (part > 0 && part < 0.01 ? '<1' + sign : Math.floor(100 * part) + sign) : count(n)) } };
             }),
-            tooltip: { formatter: (e) => esc(d.rows[e.value[1]]) + '<br>' + esc(d.columns[e.value[0]]) + '<br>' + esc(fill(T[d.text], { count: count(e.data.n), of: count(e.data.of), share: percent(e.data.part) })) },
+            tooltip: { formatter: (e) => esc(d.rows[e.value[1]]) + '<br>' + esc(d.columns[e.value[0]]) + '<br>' + esc(fill(T[(d.texts || {})[e.value[0]] || d.text], { count: count(e.data.n), of: count(e.data.of), share: percent(e.data.part) })) },
           }],
         },
       };

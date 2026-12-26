@@ -14,7 +14,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Final
 
-from tabalyst.compare.natures import Nature, nature_of
+from tabalyst.compare.natures import DateOrder, Nature, nature_of
 from tabalyst.compare.tempdb import MIB, TemporaryDatabase, storage_failure
 
 MAX_TRANSFORMATIONS: Final = 20
@@ -58,10 +58,17 @@ class ChangeCounter:
 
     Beyond the budget the counts are added to a temporary database and the memory
     starts again from nothing, so the result never depends on the order of the
-    changes. Raises ``TemporaryStorageError`` when that storage fails.
+    changes. ``date_order`` is the one the natures of the listed changes are read with.
+    Raises ``TemporaryStorageError`` when that storage fails.
     """
 
-    def __init__(self, budget_bytes: int, temp_dir: Path | None = None) -> None:
+    def __init__(
+        self,
+        budget_bytes: int,
+        temp_dir: Path | None = None,
+        date_order: DateOrder | None = None,
+    ) -> None:
+        self._date_order = date_order
         self._budget = budget_bytes
         self._directory = temp_dir
         self._counts: dict[_Pair, int] = {}
@@ -140,7 +147,7 @@ class ChangeCounter:
                 several,
                 covered,
                 tuple(
-                    _transformation(before, after, -count)
+                    self._transformation(before, after, -count)
                     for count, before, after in heapq.nsmallest(
                         MAX_TRANSFORMATIONS, repeated.get(column, ())
                     )
@@ -149,8 +156,7 @@ class ChangeCounter:
             for column, (distinct, several, covered) in totals.items()
         }
 
-    @staticmethod
-    def _from_disk(connection: sqlite3.Connection) -> dict[int, Transformations]:
+    def _from_disk(self, connection: sqlite3.Connection) -> dict[int, Transformations]:
         totals = connection.execute(
             "SELECT column, COUNT(*), SUM(count > 1), "
             "SUM(CASE WHEN count > 1 THEN count ELSE 0 END) "
@@ -163,7 +169,7 @@ class ChangeCounter:
                 several,
                 covered,
                 tuple(
-                    _transformation(*found)
+                    self._transformation(*found)
                     for found in connection.execute(
                         "SELECT before, after, count FROM changes "
                         "WHERE column = ? AND count > 1 "
@@ -175,12 +181,12 @@ class ChangeCounter:
             for column, distinct, several, covered in totals
         }
 
+    def _transformation(self, before: str, after: str, count: int) -> Transformation:
+        nature = nature_of(before, after, self._date_order)
+        return Transformation(before, after, nature, count)
+
     def close(self) -> None:
         """Release the memory and delete the temporary database."""
         self._counts.clear()
         if self._database is not None:
             self._database.close()
-
-
-def _transformation(before: str, after: str, count: int) -> Transformation:
-    return Transformation(before, after, nature_of(before, after), count)

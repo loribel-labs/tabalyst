@@ -28,7 +28,7 @@ from tabalyst.compare import (
 )
 from tabalyst.compare.engine import StructureMismatchError, plan_method
 from tabalyst.compare.natures import nature_of
-from tabalyst.compare.repair import status_of
+from tabalyst.compare.result import status_of
 from tabalyst.errors import InputError
 
 HEADER = ["id", "city", "amount", "note"]
@@ -81,6 +81,12 @@ def _first_rows(path: Path) -> dict[str, list[str]]:
     return rows
 
 
+def _repeats(path: Path) -> Counter[str]:
+    """How many later rows repeat each key."""
+    keys = Counter(line.split(",")[0] for line in path.read_text("utf-8").split()[1:])
+    return Counter({key: count - 1 for key, count in keys.items() if count > 1})
+
+
 def _document(folder: Path, **options: Any) -> CompareDocument:
     reference, start, files = _scenario(folder)
     return build_document(
@@ -126,13 +132,17 @@ def _small(folder: Path) -> tuple[Path, Path, Path]:
         ("Laval", "LAVAL", "LAVAL", "untouched"),
         ("Laval", "LAVAL", "Lval", "still_different"),
         ("Laval", "Laval", "Lavall", "new"),
+        ("2026-04-13", "2026-04-13", "13/04/2026", "reformatted"),
+        ("2026-04-03", "2026-04-03", "03/04/2026", "new"),
+        ("2026-04-13", "", "13/04/2026", "still_different"),
         ("Laval", "Laval", "Laval", None),
     ],
 )
 def test_a_value_has_the_status_its_three_values_give(
     reference: str, start: str, compared: str, status: str | None
 ) -> None:
-    assert status_of(reference, start, compared) == status
+    nature = None if compared == reference else nature_of(reference, compared)
+    assert status_of(reference, start, compared, nature) == status
 
 
 @pytest.mark.parametrize("storage", ["whole", "memory", "disk"])
@@ -164,7 +174,10 @@ def test_the_counts_are_those_of_a_plain_count_of_the_three_files(
         found: Counter[tuple[str, str, str]] = Counter()
         for key in old.keys() & begun.keys() & new.keys():
             for name, *three in zip(HEADER, old[key], begun[key], new[key]):
-                status = status_of(*three)
+                changed = (
+                    None if three[2] == three[0] else nature_of(three[0], three[2])
+                )
+                status = status_of(*three, changed)
                 if status:
                     other = three[2] if status == "new" else three[1]
                     found[name, status, nature_of(three[0], other)] += 1
@@ -182,6 +195,27 @@ def test_the_counts_are_those_of_a_plain_count_of_the_three_files(
         assert counted == found
         assert values.repaired == sum(n for k, n in found.items() if k[1] == "repaired")
         assert values.new == sum(n for k, n in found.items() if k[1] == "new")
+
+        emptied = [
+            begun[key][at] == old[key][at]
+            for key in old.keys() & begun.keys() & new.keys()
+            for at in range(len(HEADER))
+            if old[key][at] and begun[key][at] and not new[key][at]
+        ]
+        assert (values.new_emptied, values.still_different_emptied) == (
+            sum(emptied),
+            len(emptied) - sum(emptied),
+        )
+        assert values.emptied == len(emptied) > 0
+
+        repeated = [_repeats(tmp_path / name) for name in ("ref.csv", "start.csv")]
+        now = _repeats(tmp_path / item.file.name)
+        extra = repeated[1] - repeated[0]
+        kept = extra & (now - repeated[0])
+        assert rows.duplicates_at_start == extra.total()
+        assert rows.duplicates_kept == kept.total()
+        assert rows.duplicates_removed == (extra - kept).total()
+        assert rows.duplicates_new == (now - repeated[0] - kept).total()
 
 
 def test_every_method_gives_the_same_document(
@@ -218,7 +252,10 @@ def test_every_share_is_given_with_the_counts_that_prove_it(tmp_path: Path) -> N
         assert values.checked == values.different_at_start + values.correct_at_start
         assert (
             values.different_now
-            == values.untouched + values.still_different + values.new
+            == values.untouched
+            + values.still_different
+            + values.new
+            + values.reformatted
         )
         assert (
             item.values.different
@@ -235,6 +272,103 @@ def test_every_share_is_given_with_the_counts_that_prove_it(tmp_path: Path) -> N
         for parts in (item.repair.natures, item.repair.columns):
             assert sum(p.repaired for p in parts) == values.repaired
             assert sum(p.different_at_start for p in parts) == values.different_at_start
+
+
+@pytest.mark.parametrize("method", ["memory", "stream"])
+def test_duplicates_are_those_the_reference_does_not_have(
+    tmp_path: Path, method: Any
+) -> None:
+    def rows(keys: str) -> Rows:
+        return [[key, "Laval", "1", "ok"] for key in keys]
+
+    reference = _write(tmp_path / "ref.csv", rows("aabcd"))
+    start = _write(tmp_path / "start.csv", rows("aaabbbccd"))
+    compared = _write(tmp_path / "new.csv", rows("aabbcddd"))
+
+    (result,) = compare_files(
+        reference, [compared], key="id", start=start, method=method
+    )
+    repair = build_document(result).compared[0].repair
+
+    # At the start: one a, two b, one c too many. Now: one b, and two d that are new.
+    assert repair is not None
+    assert repair.rows.duplicates_at_start == 4
+    assert repair.rows.duplicates_removed == 3
+    assert repair.rows.duplicates_kept == 1
+    assert repair.rows.duplicates_new == 2
+    assert repair.rows.duplicates_removed_share == 0.75
+    assert (repair.rows.start_repeated, repair.rows.compared_repeated) == (5, 4)
+
+
+def _dates(folder: Path) -> tuple[Path, Path, Path]:
+    """Twelve right dates, written day first by the compared file, and one it breaks."""
+    days = [f"2026-04-{n:02d}" for n in range(7, 19)]
+    good = [[str(n), "Laval", day, "ok"] for n, day in enumerate(days)]
+    now = [[a, b, "/".join(reversed(day.split("-"))), d] for a, b, day, d in good]
+    now[-1][2] = "01/01/1999"
+    return (
+        _write(folder / "ref.csv", good),
+        _write(folder / "start.csv", good),
+        _write(folder / "new.csv", now),
+    )
+
+
+@pytest.mark.parametrize("method", ["memory", "stream"])
+def test_reformatted_dates_are_apart_from_the_new_differences(
+    tmp_path: Path, method: Any
+) -> None:
+    reference, start, compared = _dates(tmp_path)
+
+    def values(date_order: Any) -> tuple[int, int, int, list[tuple[str, int]]]:
+        (result,) = compare_files(
+            reference,
+            [compared],
+            key="id",
+            start=start,
+            method=method,
+            date_order=date_order,
+        )
+        document = build_document(result)
+        assert document.settings.date_order == date_order
+        item = document.compared[0]
+        assert item.repair is not None
+        found = item.repair.values
+        notices = [(n.code, n.values or 0) for n in item.notices]
+        assert found.different_now == item.values.different == 12
+        return found.new, found.reformatted, found.different_at_start, notices
+
+    # 7 to 12 April read in two ways, 7 April included; 13 to 17 April in one.
+    assert values(None) == (7, 5, 0, [("dates_ambiguous", 6)])
+    assert values("dmy") == (1, 11, 0, [])
+    assert values("mdy") == (7, 5, 0, [])
+
+
+def test_an_unknown_date_order_is_refused(tmp_path: Path) -> None:
+    reference, start, compared = _dates(tmp_path)
+    order: Any = "ymd"
+
+    with pytest.raises(InputError, match="Unknown date order"):
+        compare_files(reference, [compared], key="id", start=start, date_order=order)
+
+
+def test_the_modified_rows_have_examples_of_every_status(tmp_path: Path) -> None:
+    good = [[str(n), "Laval", "1", "ok"] for n in range(100)]
+    reference = _write(tmp_path / "ref.csv", good)
+    start = [
+        [*row[:1], "Lval", *row[2:]] if n < 90 else row for n, row in enumerate(good)
+    ]
+    now = [[*row[:1], "Lval", *row[2:]] for row in good]
+
+    (result,) = compare_files(
+        reference,
+        [_write(tmp_path / "new.csv", now)],
+        key="id",
+        start=_write(tmp_path / "start.csv", start),
+        max_examples=4,
+    )
+
+    rows = build_document(result).compared[0].examples.modified.rows
+    assert [row.changes[0].status for row in rows] == ["untouched"] * 2 + ["new"] * 2
 
 
 def test_a_missing_row_is_never_counted_as_altered_values(tmp_path: Path) -> None:
@@ -352,7 +486,8 @@ def test_the_pages_show_the_repairs_and_link_to_pages_that_exist(
     results = compare_files(
         reference, files if several else files[:1], key="id", start=start
     )
-    pages = dict(render_detail_pages(build_document(*results), "../main.html"))
+    document = build_document(*results)
+    pages = dict(render_detail_pages(document, "../main.html"))
 
     for page in (render_compare_page(build_document(*results)), *pages.values()):
         ids = re.findall(r'\bid="([^"]+)"', page)
@@ -365,7 +500,26 @@ def test_the_pages_show_the_repairs_and_link_to_pages_that_exist(
     assert data is not None
     charts = json.loads(data[1])
     drawn = set(re.findall(r'data-chart="([^"]+)"', overview))
-    assert drawn == set(charts) >= {"statuses", "repairs-columns"}
+    assert (
+        drawn
+        == set(charts)
+        >= {
+            "statuses",
+            "repairs",
+            "repairs-columns",
+            "new",
+            "new-natures",
+        }
+    )
+    assert charts["repairs"]["columns"][-1] == "Duplicates"
+    assert charts["repairs"]["texts"] == {
+        str(len(charts["repairs"]["columns"]) - 1): "cellRemoved"
+    }
+    values = [item.repair.values for item in document.compared if item.repair]
+    assert [one["counts"] for one in charts["new"]["series"]] == [
+        [one.new for one in values],
+        [one.reformatted for one in values],
+    ]
 
 
 def test_a_column_repaired_everywhere_keeps_its_page(tmp_path: Path) -> None:
@@ -408,6 +562,34 @@ def test_command_prints_the_repairs_with_their_shares(tmp_path: Path) -> None:
     assert "Since the starting file start.csv" in text
     assert "Different at the start 3\n Repaired 1\n Share 33.33%" in text
     assert "Lost since the start 1" in text
+
+
+def test_command_reads_the_dates_in_the_order_asked_for(tmp_path: Path) -> None:
+    reference, start, compared = _dates(tmp_path)
+    arguments = (reference, compared, "--start", start, "--key", "id")
+
+    asked = _run(*arguments)
+    assert asked.exit_code == 0, asked.output
+    assert "Note: 6 different values are dates that read in two ways" in asked.output
+    assert "--date-order dmy" in (tmp_path / "new.compare.html").read_text("utf-8")
+
+    told = _run(*arguments, "--date-order", "DMY")
+    assert told.exit_code == 0, told.output
+    assert "read in two ways" not in told.output
+    assert re.search(r"Reformatted date +11\n +Share +22.92%", told.output)
+    assert _run(*arguments, "--date-order", "ymd").exit_code == 2
+
+
+def test_command_prints_the_duplicates_removed_with_their_share(tmp_path: Path) -> None:
+    good = [[str(n), "Laval", "1", "ok"] for n in range(5)]
+    reference = _write(tmp_path / "ref.csv", good)
+    start = _write(tmp_path / "start.csv", [*good, *good[:4]])
+    compared = _write(tmp_path / "new.csv", [*good, good[0]])
+
+    result = _run(reference, compared, "--start", start, "--key", "id")
+
+    text = re.sub(r" +", " ", result.output)
+    assert "Duplicates at the start 4\n Duplicates removed 3\n Share 75.00%" in text
 
 
 def test_command_never_replaces_the_starting_file_even_with_force(

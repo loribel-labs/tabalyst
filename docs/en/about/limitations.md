@@ -103,7 +103,8 @@ a tenth of the time of a scan.
   against one reference, with an optional starting file), matches the rows by
   their order or by one key column, of which it compares the first row of each value,
   and compares the values as text. It names the nature of each difference, value by
-  value, without the rest of the column: some dates and numbers stay ambiguous. With `--columns`,
+  value, without the rest of the column: some numbers stay ambiguous, and so do some dates unless `--date-order`
+  gives their order. With `--columns`,
   it compares the measures of each column instead, without charts of the distributions. Its summary and its messages are in
   English only, and it has no Python function yet.
 - **Derived files in patterns.** `tabalyst dedup` skips the files it wrote when

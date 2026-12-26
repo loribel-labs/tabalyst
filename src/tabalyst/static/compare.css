@@ -23,6 +23,8 @@
 .cp .file code{font-size:12px}
 .cp .guard{margin:0;padding:0;list-style:none;display:grid;gap:8px}
 .cp .guard li{border:1px solid var(--line);border-radius:var(--r-md);padding:10px 14px;font-size:13px;color:var(--text-2);background:var(--g-card)}
+.cp .guard .plain{margin:4px 0 0;padding:0;list-style:none}
+.cp .guard .plain li{border:0;padding:0;background:none}
 .cp .cdetail td{height:auto;padding:0 12px 10px;white-space:normal}
 .cp .cdetail details{color:var(--text-2)}
 .cp .cdetail summary{cursor:pointer;color:var(--text-3);font-size:12px}
@@ -79,7 +81,8 @@
 .cp .tall{max-height:520px;overflow:auto}
 .cp .tall .dtable thead th{position:sticky}
 .cp .subh{margin-top:20px}
-.cp [data-row][hidden],.cp .panel[hidden]{display:none}
+.cp .subh+.tscroll,.cp .tscroll+.sub{margin-top:10px}
+.cp [data-row][hidden],.cp .panel[hidden],.cp [data-examples][hidden],.cp tr[hidden],.cp [data-measure][hidden]{display:none}
 
 /* The sidebar of every page: the one of the report, where only the list scrolls since it may hold a
    hundred columns. The page has no orange bar: that is the mark of the section read. */

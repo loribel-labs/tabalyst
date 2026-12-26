@@ -39,9 +39,11 @@
 
 {% if doc.start %}{{ parts.repair_section(files, 2, details) }}
 {% endif %}<section class="panel" id="natures" aria-labelledby="natures-h">
-<div class="phead"><div><p class="eyebrow">{{ 3 if doc.start else 2 }} / {{ _('Natures') }}</p><h2 id="natures-h">{{ _('Nature of the differences') }}</h2><p>{{ _('What the two values prove, never why they differ. Each difference has one nature. The share is of the differences of the file.') }}</p></div></div>
+<div class="phead"><div><p class="eyebrow">{{ 3 if doc.start else 2 }} / {{ _('Natures') }}</p><h2 id="natures-h">{{ _('Nature of the differences') }}</h2><p>{{ _('What the two values prove, never why they differ. Each difference has one nature. The share is of the differences of the file.') }}{{ parts.date_order_note() }}</p></div></div>
 <div class="pbody">
-{% if doc.across_files.natures %}{{ parts.natures_by_file(files) }}{% else %}<p class="empty">{{ _('No value differs.') }}</p>{% endif %}
+{% if doc.across_files.natures %}{{ parts.natures_by_file(files) }}{% if date_notices %}<ul class="guard" style="margin-top:16px">
+{% for f, notice in date_notices %}<li><strong>{{ f.label }}</strong><ul class="plain">{{ parts.notice(f, notice, 'keys') }}</ul></li>{% endfor %}
+</ul>{% endif %}{% else %}<p class="empty">{{ _('No value differs.') }}</p>{% endif %}
 </div>
 </section>
 
@@ -49,7 +51,7 @@
 <div class="phead"><div><p class="eyebrow">{{ 4 if doc.start else 3 }} / {{ _('Columns') }}</p><h2 id="columns-h">{{ _('Different values by column') }}<span class="n">({{ _('%(count)s of %(total)s', count=pages | length | count, total=doc.columns | length | count) }})</span></h2><p>{{ _('The share is of the matched rows of the file. Values are compared as text: <code>1.0</code> differs from <code>1</code>.') }}</p></div></div>
 <div class="pbody">
 {% if pages %}
-<div class="tools" id="columns-tools" data-shown="{{ script_texts.columns }}" hidden><label>{{ _('Column name') }}<input type="search" id="columns-name" autocomplete="off"></label><label>{{ _('Nature') }}<select id="columns-nature"><option value="">{{ pgettext('natures', 'All') }}</option>{% for n in doc.across_files.natures %}<option value="{{ n.nature }}">{{ nature_labels[n.nature][0] }}</option>{% endfor %}</select></label><output id="columns-shown" for="columns-name columns-nature"></output></div>
+<div class="tools" id="columns-tools" data-table="columns-table" data-shown="{{ script_texts.columns }}" hidden><label>{{ _('Column name') }}<input type="search" id="columns-name" data-filter="name" autocomplete="off"></label><label>{{ _('Nature') }}<select id="columns-nature" data-filter="natures"><option value="">{{ pgettext('natures', 'All') }}</option>{% for n in doc.across_files.natures %}<option value="{{ n.nature }}">{{ nature_labels[n.nature][0] }}</option>{% endfor %}</select></label><output id="columns-shown" data-shown-count for="columns-name columns-nature"></output></div>
 <div class="tscroll" tabindex="0" role="region" aria-label="{{ _('Different values by column') }}"><table class="dtable" id="columns-table"><thead><tr><th scope="col" data-sort="name">{{ _('Column') }}</th>{% for f in files %}<th scope="col" class="num file-h{% if f.label | length > 20 %} long{% endif %}" data-sort="f{{ loop.index }}">{{ f.label }}</th>{% endfor %}<th scope="col" class="num" data-sort="files">{{ _('Files with a difference') }}</th></tr></thead>
 {% for c in pages %}<tbody class="col" data-position="{{ loop.index }}" data-name="{{ c.column }}" data-files="{{ c.files }}"{% for one in c.by_file %} data-f{{ loop.index }}="{{ one.different }}"{% endfor %} data-natures="{{ c.natures | join(' ') }}">
 <tr><th scope="row">{% if details and details.columns.get(c.position) %}<a class="to" href="{{ details.columns.get(c.position) }}">{{ c.column | breakable }}</a>{% else %}{{ c.column | breakable }}{% endif %}</th>{% for one in c.by_file %}{{ parts.side(one.different, one.matched_share if one.different else none) }}{% endfor %}<td class="num">{{ c.files | count }}</td></tr>
@@ -69,7 +71,7 @@
 <h2 class="files-h" id="files">{{ _('Rows of each file') }}</h2>
 {% for f in files %}{% set at = loop.index %}
 <details class="filebox" id="file-{{ at }}"><summary><strong>{{ f.label }}</strong> <span>{{ _('%(modified)s modified, %(deleted)s deleted, %(added)s added', modified=f.rows.modified | count, deleted=f.rows.deleted | count, added=f.rows.added | count) }}</span></summary>
-{% set own = f.notices | rejectattr('code', 'in', ['reference_keys_repeated', 'reference_keys_empty']) | list %}{% if own %}<ul class="guard" style="margin-top:16px">
+{% set own = f.notices | rejectattr('code', 'in', ['reference_keys_repeated', 'reference_keys_empty', 'dates_ambiguous']) | list %}{% if own %}<ul class="guard" style="margin-top:16px">
 {% for notice in own %}{{ parts.notice(f, notice, 'keys-' ~ at) }}{% endfor %}
 </ul>{% endif %}
 {{ parts.row_sections(f, 0, at) }}

@@ -20,6 +20,7 @@ from tabalyst.batch import is_same_file, write_text_atomic
 from tabalyst.cli.confirm import EXIT_CONFIRMATION_REQUIRED, is_interactive
 from tabalyst.cli.terminal import ProgressPrinter, error_exit_code
 from tabalyst.compare import (
+    ambiguous_dates_note,
     build_document,
     columns_document_text,
     compare_columns,
@@ -55,6 +56,7 @@ COLUMNS_SUFFIX = ".columns.json"
 ROW_OPTIONS = {
     "key": "--key",
     "start": "--start",
+    "date_order": "--date-order",
     "max_examples": "--max-examples",
     "method": "--method",
     "memory_budget_mb": "--memory-budget-mb",
@@ -70,6 +72,11 @@ class CompareMethod(StrEnum):
     AUTO = "auto"
     MEMORY = "memory"
     STREAM = "stream"
+
+
+class DateOrderChoice(StrEnum):
+    DMY = "dmy"
+    MDY = "mdy"
 
 
 def default_document_path(reference: Path, compared: Sequence[Path]) -> Path:
@@ -363,6 +370,18 @@ def compare_command(
             ),
         ),
     ] = None,
+    date_order: Annotated[
+        DateOrderChoice | None,
+        typer.Option(
+            "--date-order",
+            case_sensitive=False,
+            help=(
+                "How to read the dates that read in two ways, such as 03/04/2026, in "
+                "every file: dmy, day first, or mdy, month first. Default: they stay "
+                "ambiguous. A date that reads in one way does not change."
+            ),
+        ),
+    ] = None,
     label: Annotated[
         list[str] | None,
         typer.Option(
@@ -527,6 +546,7 @@ def compare_command(
             config=config,
             key=key,
             start=start,
+            date_order=None if date_order is None else date_order.value,
             max_examples=max_examples,
             method=method.value,
             memory_budget_mb=memory_budget_mb,
@@ -563,6 +583,9 @@ def compare_command(
     warning = repeated_keys_warning(results, labels)
     if warning is not None:
         typer.echo(f"Warning: {warning}", err=True)
+    note = ambiguous_dates_note(results)
+    if note is not None:
+        typer.echo(f"Note: {note}", err=True)
     _same_name_note(compared, label)
     for path in written:
         typer.echo(f"Written {path}", err=True)

@@ -19,8 +19,7 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 from tabalyst import __version__
 from tabalyst.compare.budget import MIB
-from tabalyst.compare.natures import NATURES, Nature
-from tabalyst.compare.repair import status_of
+from tabalyst.compare.natures import NATURES, DateOrder, Nature
 from tabalyst.compare.result import (
     MAX_COLUMN_EXAMPLES,
     MIN_SIMILARITY,
@@ -33,13 +32,14 @@ from tabalyst.compare.result import (
     RepeatedRow,
     RowExample,
     SourceFile,
+    status_of,
 )
 from tabalyst.compare.transformations import MAX_TRANSFORMATIONS
 from tabalyst.models import ReportGenerator
 
 FORMAT: Final = "tabalyst.compare"
 FORMAT_VERSION: Final = "0.2.0"
-FORMAT_REVISION: Final = 2
+FORMAT_REVISION: Final = 3
 SCHEMA_FILE: Final = "tabalyst.compare.schema.json"
 
 Count = Annotated[int, Field(ge=0)]
@@ -113,6 +113,8 @@ class Settings(_Model):
     ``key`` is ``null`` when rows are matched by order. ``max_examples`` bounds the
     rows of each kind of difference, ``max_column_examples`` the changes of each nature
     of a column and ``max_transformations`` the repeated changes listed for a column.
+    ``date_order`` is how the dates that read in two ways were read, ``null`` when they
+    were left ambiguous.
     """
 
     matching: Literal["order", "key"]
@@ -123,6 +125,7 @@ class Settings(_Model):
     max_examples: Count
     max_column_examples: Count
     max_transformations: Count
+    date_order: DateOrder | None
 
 
 class ReadingFacts(_Model):
@@ -366,15 +369,18 @@ NoticeCode = Literal[
     "compared_keys_empty",
     "alignment_approximate",
     "rows_added",
+    "dates_ambiguous",
 ]
 
 
 class Notice(_Model):
     """Something to know before reading the counts: a stable code and the number of
-    rows concerned, ``null`` when it is not known."""
+    rows concerned, ``null`` when it is not known or when the notice is about ``values``.
+    ``dates_ambiguous`` counts the different values of the nature ``ambiguous_date``."""
 
     code: NoticeCode
     rows: Count | None
+    values: Count | None
 
 
 class RepairRows(_Model):
@@ -388,6 +394,12 @@ class RepairRows(_Model):
     ``added_new`` (in the compared file only), and ``added_at_start = added_kept +
     added_removed``. ``lost_share`` is of the rows matched at the start, ``restored_share``
     of those missing at the start, ``added_removed_share`` of those added at the start.
+
+    A duplicate is a row that repeats a key more often than the reference does:
+    ``duplicates_at_start = duplicates_removed + duplicates_kept``, and the compared file
+    has ``duplicates_kept + duplicates_new``. ``duplicates_removed_share`` is of
+    ``duplicates_at_start``. They are counted by key: a duplicate is removed too when the
+    compared file lost every row of its key.
     """
 
     in_all: Count
@@ -405,6 +417,31 @@ class RepairRows(_Model):
     lost_share: Share
     restored_share: Share
     added_removed_share: Share
+    duplicates_at_start: Count
+    duplicates_removed: Count
+    duplicates_kept: Count
+    duplicates_new: Count
+    duplicates_removed_share: Share
+
+
+class ChangesSinceStart(_Model):
+    """The values that the compared file made different, or emptied, since the start.
+
+    ``new`` values were those of the reference at the start and no longer are, dates in
+    another format apart: these are ``reformatted``, the same date written in another way.
+    Both shares are of the values that were those of the reference at the start.
+    ``emptied`` values held a text at the start and are empty now, while the reference has
+    one: ``emptied = new_emptied + still_different_emptied``, the first a part of ``new``,
+    the second of ``still_different``.
+    """
+
+    new: Count
+    new_share: Share
+    reformatted: Count
+    reformatted_share: Share
+    emptied: Count
+    new_emptied: Count
+    still_different_emptied: Count
 
 
 class RepairCounts(_Model):
@@ -425,12 +462,11 @@ class RepairCounts(_Model):
     still_different_share: Share
 
 
-class RepairValues(RepairCounts):
+class RepairValues(ChangesSinceStart, RepairCounts):
     """The values of the rows that the three files have.
 
-    ``checked = different_at_start + correct_at_start``. ``new`` values were those of the
-    reference at the start and no longer are; ``new_share`` is of ``correct_at_start``.
-    ``different_now = untouched + still_different + new``. The rows that one file lacks
+    ``checked = different_at_start + correct_at_start`` and ``different_now = untouched +
+    still_different + new + reformatted``. The rows that one file lacks
     have no status: with ``different_in_restored_rows``, ``different_now`` gives the
     differences of the compared file, and with ``different_in_lost_rows``,
     ``different_at_start`` gives those of the starting file.
@@ -438,8 +474,6 @@ class RepairValues(RepairCounts):
 
     checked: Count
     correct_at_start: Count
-    new: Count
-    new_share: Share
     different_now: Count
     different_in_restored_rows: Count
     different_in_lost_rows: Count
@@ -452,7 +486,8 @@ class NatureRepairs(RepairCounts):
 
 
 class NewNature(_Model):
-    """The new differences of one nature and their share of all the new ones."""
+    """The new differences of one nature and their share of all the new ones. The
+    reformatted dates are not among them."""
 
     nature: Nature
     count: Record
@@ -478,14 +513,11 @@ class RepairEntry(_Model):
     compared: str
 
 
-class ColumnRepairFacts(RepairCounts):
+class ColumnRepairFacts(ChangesSinceStart, RepairCounts):
     """The same counts for one column, the natures found in it, and the first distinct
-    values of each status and nature. ``new_share`` is of the values of the column that
-    were those of the reference at the start."""
+    values of each status and nature."""
 
     column: str
-    new: Count
-    new_share: Share
     natures: list[NatureRepairs]
     new_natures: list[NewNature]
     examples: list[RepairEntry]
@@ -568,7 +600,7 @@ class CompareDocument(_Model):
 
     format: Literal["tabalyst.compare"] = FORMAT
     format_version: Literal["0.2.0"] = FORMAT_VERSION
-    format_revision: Literal[2] = FORMAT_REVISION
+    format_revision: Literal[3] = FORMAT_REVISION
     generator: ReportGenerator
     settings: Settings
     columns: list[str]
@@ -636,7 +668,18 @@ def _notices(result: CompareResult) -> list[Notice]:
     if result.alignment == "approximate":
         found.append(("alignment_approximate", None))
     found.append(("rows_added", result.added_rows))
-    return [Notice(code=code, rows=rows) for code, rows in found if rows != 0]
+    notices = [
+        Notice(code=code, rows=rows, values=None) for code, rows in found if rows != 0
+    ]
+    dates = sum(
+        entry.count
+        for column in result.column_differences
+        for entry in column.natures
+        if entry.nature == "ambiguous_date"
+    )
+    if dates:
+        notices.append(Notice(code="dates_ambiguous", rows=None, values=dates))
+    return notices
 
 
 def _natures(columns: tuple[ColumnDifferences, ...], total: int) -> list[NatureFacts]:
@@ -821,7 +864,10 @@ def _compared(result: CompareResult, label: str) -> ComparedFile:
                                 status=None
                                 if change.start is None
                                 else status_of(
-                                    change.before, change.start, change.after
+                                    change.before,
+                                    change.start,
+                                    change.after,
+                                    change.nature,
                                 ),
                             )
                             for change in row.changes
@@ -864,6 +910,21 @@ def _repair_counts(counts: _Counts, nature: Nature | None = None) -> dict[str, A
     }
 
 
+def _since_start(counts: _Counts, still_emptied: int, correct: int) -> dict[str, Any]:
+    """The fields of ``ChangesSinceStart``; ``correct`` values were right at the start."""
+    new, reformatted = _sum(counts, "new"), _sum(counts, "reformatted")
+    emptied = _sum(counts, "new", "emptied")
+    return {
+        "new": new,
+        "new_share": _share(new, correct),
+        "reformatted": reformatted,
+        "reformatted_share": _share(reformatted, correct),
+        "emptied": emptied + still_emptied,
+        "new_emptied": emptied,
+        "still_different_emptied": still_emptied,
+    }
+
+
 def _new_natures(counts: _Counts) -> list[NewNature]:
     total = _sum(counts, "new")
     found = [
@@ -876,8 +937,8 @@ def _new_natures(counts: _Counts) -> list[NewNature]:
 
 def _column_repair(column: ColumnRepairs, rows: int) -> ColumnRepairFacts:
     counts: _Counts = {(c.status, c.nature): c.count for c in column.counts}
-    new = _sum(counts, "new")
     totals = _repair_counts(counts)
+    correct = rows - totals["different_at_start"]
     natures = [
         NatureRepairs(nature=nature, **found)
         for nature in NATURES
@@ -886,8 +947,7 @@ def _column_repair(column: ColumnRepairs, rows: int) -> ColumnRepairFacts:
     return ColumnRepairFacts(
         column=column.column,
         **totals,
-        new=new,
-        new_share=_share(new, rows - totals["different_at_start"]),
+        **_since_start(counts, column.still_different_emptied, correct),
         natures=sorted(natures, key=lambda entry: -entry.different_at_start),
         new_natures=_new_natures(counts),
         examples=[
@@ -917,11 +977,19 @@ def _repair(result: CompareResult, repair: RepairResult) -> RepairFacts:
             at = entry.status, entry.nature
             counts[at] = counts.get(at, 0) + entry.count
     totals = _repair_counts(counts)
-    different, new = totals["different_at_start"], _sum(counts, "new")
+    different = totals["different_at_start"]
     checked = in_all * len(result.columns)
+    since = _since_start(
+        counts,
+        sum(column.still_different_emptied for column in repair.columns),
+        checked - different,
+    )
     lost = start.matched_rows - in_all
     removed = start.added_rows - repair.added_kept
     old_keys, new_keys = start.compared_keys, result.compared_keys
+    duplicates = 0 if old_keys is None else old_keys.extra_rows
+    duplicates_now = 0 if new_keys is None else new_keys.extra_rows
+    duplicates_removed = duplicates - repair.duplicates_kept
     return RepairFacts(
         rows=RepairRows(
             in_all=in_all,
@@ -939,14 +1007,21 @@ def _repair(result: CompareResult, repair: RepairResult) -> RepairFacts:
             lost_share=_share(lost, start.matched_rows),
             restored_share=_share(repair.restored_rows, start.deleted_rows),
             added_removed_share=_share(removed, start.added_rows),
+            duplicates_at_start=duplicates,
+            duplicates_removed=duplicates_removed,
+            duplicates_kept=repair.duplicates_kept,
+            duplicates_new=duplicates_now - repair.duplicates_kept,
+            duplicates_removed_share=_share(duplicates_removed, duplicates),
         ),
         values=RepairValues(
             **totals,
+            **since,
             checked=checked,
             correct_at_start=checked - different,
-            new=new,
-            new_share=_share(new, checked - different),
-            different_now=totals["untouched"] + totals["still_different"] + new,
+            different_now=totals["untouched"]
+            + totals["still_different"]
+            + since["new"]
+            + since["reformatted"],
             different_in_restored_rows=repair.restored_differences,
             different_in_lost_rows=start.changed_values - different,
         ),
@@ -1020,6 +1095,7 @@ def build_document(
             max_examples=result.max_examples,
             max_column_examples=MAX_COLUMN_EXAMPLES,
             max_transformations=MAX_TRANSFORMATIONS,
+            date_order=result.date_order,
         ),
         columns=list(result.columns),
         reference=_file(result.reference, result.reference_keys),

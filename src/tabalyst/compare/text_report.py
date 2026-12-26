@@ -14,6 +14,7 @@ from tabalyst.compare.result import (
     REPAIR_STATUSES,
     CompareResult,
     KeyFacts,
+    RepairResult,
     RepairStatus,
 )
 
@@ -107,6 +108,29 @@ def _statuses(result: CompareResult) -> dict[RepairStatus, int]:
     return counts
 
 
+def _emptied(repair: RepairResult) -> int:
+    return sum(
+        column.still_different_emptied
+        + sum(
+            entry.count
+            for entry in column.counts
+            if (entry.status, entry.nature) == ("new", "emptied")
+        )
+        for column in repair.columns
+    )
+
+
+def ambiguous_dates_note(results: Sequence[CompareResult]) -> str | None:
+    """One sentence when a difference depends on the order of a date, else ``None``."""
+    count = sum(_natures(result)["ambiguous_date"] for result in results)
+    if not count:
+        return None
+    return (
+        f"{count:,} different values are dates that read in two ways, such as "
+        "03/04/2026. Use --date-order dmy or --date-order mdy to settle them."
+    )
+
+
 def _repairs(results: Sequence[CompareResult], numbers: Sequence[str]) -> list[str]:
     """What became of the starting file: rows and values apart, one column by file."""
     repairs = [result.repair for result in results]
@@ -133,6 +157,13 @@ def _repairs(results: Sequence[CompareResult], numbers: Sequence[str]) -> list[s
     def line(name: str, values: Sequence[int]) -> str:
         return _cells(name, [f"{value:,}" for value in values])
 
+    duplicates = [
+        0 if r.start.compared_keys is None else r.start.compared_keys.extra_rows
+        for r in found
+    ]
+    removed = [
+        extra - r.duplicates_kept for extra, r in zip(duplicates, found, strict=True)
+    ]
     lines = ["", f"Since the starting file {found[0].start.compared.name}"]
     if len(results) > 1:
         lines.append(_cells("", numbers))
@@ -147,6 +178,9 @@ def _repairs(results: Sequence[CompareResult], numbers: Sequence[str]) -> list[s
         line("  Restored", [r.restored_rows for r in found]),
         line("Added at the start", [r.start.added_rows for r in found]),
         line("  Removed", [r.start.added_rows - r.added_kept for r in found]),
+        line("Duplicates at the start", duplicates),
+        line("  Duplicates removed", removed),
+        *([shares(removed, duplicates)] if any(duplicates) else []),
         "Values of the rows in the three files",
         line("Different at the start", before),
     ]
@@ -154,12 +188,13 @@ def _repairs(results: Sequence[CompareResult], numbers: Sequence[str]) -> list[s
         values = [c[status] for c in counts]
         lines += [line(f"  {STATUS_LABELS[status][0]}", values), shares(values, before)]
     lines.append(line("Correct at the start", correct))
-    values = [c["new"] for c in counts]
-    return [
-        *lines,
-        line(f"  {STATUS_LABELS['new'][0]}", values),
-        shares(values, correct),
-    ]
+    for status in REPAIR_STATUSES[3:]:
+        values = [c[status] for c in counts]
+        lines += [
+            line(f"  {STATUS_LABELS[status][0]}", values),
+            shares(values, correct),
+        ]
+    return [*lines, line("Emptied since the start", [_emptied(r) for r in found])]
 
 
 def render_text(results: Sequence[CompareResult], labels: Sequence[str]) -> str:

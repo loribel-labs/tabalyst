@@ -96,6 +96,10 @@ msgstr ""
 msgid "Modified rows"
 msgstr ""
 
+#: compare/details.py templates/compare_parts.html
+msgid "New differences"
+msgstr ""
+
 #: compare/details.py templates/compare_files_details.html
 msgid "Files"
 msgstr ""
@@ -111,7 +115,8 @@ msgstr ""
 msgid "Examples"
 msgstr ""
 
-#: compare/details.py templates/compare_parts.html
+#: compare/details.py templates/compare_details.html templates/compare_files_details.html
+#: templates/compare_parts.html
 msgid "Since the start"
 msgstr ""
 
@@ -128,6 +133,10 @@ msgstr ""
 #: compare/details.py templates/compare.html templates/compare_details.html
 #: templates/compare_files.html templates/compare_files_details.html templates/compare_parts.html
 msgid "Added rows"
+msgstr ""
+
+#: compare/details.py templates/insights_column.html templates/insights_identifiers.html
+msgid "Duplicates"
 msgstr ""
 
 #: compare/labels.py
@@ -195,11 +204,20 @@ msgstr ""
 
 #: compare/labels.py
 msgctxt "nature"
-msgid "Ambiguous"
+msgid "Ambiguous number"
 msgstr ""
 
 #: compare/labels.py
-msgid "A number or a date that reads in two ways: it may be the same or another."
+msgid "A number that reads in two ways: it may be the same or another."
+msgstr ""
+
+#: compare/labels.py
+msgctxt "nature"
+msgid "Ambiguous date"
+msgstr ""
+
+#: compare/labels.py
+msgid "A date whose day and month read in two ways: it may be the same or another."
 msgstr ""
 
 #: compare/labels.py
@@ -293,6 +311,15 @@ msgid "The value of the reference at the start, now another one."
 msgstr ""
 
 #: compare/labels.py
+msgctxt "status"
+msgid "Reformatted date"
+msgstr ""
+
+#: compare/labels.py
+msgid "The date of the reference at the start, now the same date written otherwise."
+msgstr ""
+
+#: compare/labels.py
 #, python-format
 msgid "%(count)s of %(total)s rows"
 msgstr ""
@@ -330,6 +357,21 @@ msgstr ""
 #: compare/labels.py
 #, python-format
 msgid "%(name)s: %(count)s values, %(share)s of the differences at the start"
+msgstr ""
+
+#: compare/labels.py
+#, python-format
+msgid "%(name)s: %(count)s values"
+msgstr ""
+
+#: compare/labels.py
+#, python-format
+msgid "%(count)s of %(of)s duplicates removed, %(share)s"
+msgstr ""
+
+#: compare/labels.py
+#, python-format
+msgid "%(count)s new differences, %(share)s of those of the file"
 msgstr ""
 
 #: compare/labels.py
@@ -10596,10 +10638,11 @@ msgid "Meaning"
 msgstr ""
 
 #: templates/compare.html templates/compare_columns.html templates/compare_files.html
+#: templates/compare_parts.html
 msgid "Column name"
 msgstr ""
 
-#: templates/compare.html templates/compare_files.html
+#: templates/compare.html templates/compare_files.html templates/compare_parts.html
 msgctxt "natures"
 msgid "All"
 msgstr ""
@@ -10968,12 +11011,12 @@ msgstr ""
 msgid "Columns by nature"
 msgstr ""
 
-#: templates/compare_details.html templates/compare_files_details.html
-msgid "Number of differences"
+#: templates/compare_details.html templates/compare_files_details.html templates/compare_parts.html
+msgid "Color"
 msgstr ""
 
 #: templates/compare_details.html templates/compare_files_details.html templates/compare_parts.html
-msgid "Color"
+msgid "Number of differences"
 msgstr ""
 
 #: templates/compare_details.html templates/compare_files_details.html
@@ -11127,6 +11170,11 @@ msgctxt "rows"
 msgid "All"
 msgstr ""
 
+#: templates/compare_details.html templates/compare_files_details.html templates/compare_parts.html
+msgctxt "statuses"
+msgid "All"
+msgstr ""
+
 #: templates/compare_details.html
 #, python-format
 msgid ""
@@ -11262,11 +11310,11 @@ msgid "What the two values prove, never why they differ. The share is of the dif
 msgstr ""
 
 #: templates/compare_files_details.html
-msgid "Share of the file"
+msgid "Heat map of the files by nature of their differences."
 msgstr ""
 
-#: templates/compare_files_details.html
-msgid "Heat map of the files by nature of their differences."
+#: templates/compare_files_details.html templates/compare_parts.html
+msgid "Share of the file"
 msgstr ""
 
 #: templates/compare_files_details.html
@@ -11424,6 +11472,14 @@ msgid ""
 msgstr ""
 
 #: templates/compare_parts.html
+msgid "The dates that read in two ways are read day first (<code>--date-order dmy</code>)."
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "The dates that read in two ways are read month first (<code>--date-order mdy</code>)."
+msgstr ""
+
+#: templates/compare_parts.html
 msgid "Space at the start"
 msgstr ""
 
@@ -11544,6 +11600,19 @@ msgid ""
 msgid_plural ""
 "%(num)s rows of the reference without a value in the key column. Rows without a key share the "
 "empty one, so only the first of them is compared."
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/compare_parts.html
+#, python-format
+msgid ""
+"%(num)s different value is a date that reads in two ways, such as <code>03/04/2026</code>: it may"
+" be the same date or another. The option <code>--date-order dmy</code> (day first) or <code"
+">--date-order mdy</code> (month first) settles it."
+msgid_plural ""
+"%(num)s different values are dates that read in two ways, such as <code>03/04/2026</code>: they "
+"may be the same date or another. The option <code>--date-order dmy</code> (day first) or <code"
+">--date-order mdy</code> (month first) settles them."
 msgstr[0] ""
 msgstr[1] ""
 
@@ -11684,6 +11753,16 @@ msgid "Different at the start"
 msgstr ""
 
 #: templates/compare_parts.html
+msgid ""
+"Rows that repeat a key more often than the reference does. They are rows, counted apart from the "
+"values."
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Duplicates, removed"
+msgstr ""
+
+#: templates/compare_parts.html
 msgid "Nature at the start"
 msgstr ""
 
@@ -11705,6 +11784,41 @@ msgstr ""
 
 #: templates/compare_parts.html
 msgid "What became of the starting file"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Repaired values"
+msgstr ""
+
+#: templates/compare_parts.html
+#, python-format
+msgid "%(share)s of %(total)s different at the start"
+msgstr ""
+
+#: templates/compare_parts.html
+#, python-format
+msgid "%(share)s of %(total)s at the start"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "None at the start"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Duplicates removed"
+msgstr ""
+
+#: templates/compare_parts.html
+#, python-format
+msgid "%(share)s of %(total)s correct at the start"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Same date, not in the new differences"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Reformatted dates"
 msgstr ""
 
 #: templates/compare_parts.html
@@ -11730,9 +11844,27 @@ msgid "Different in restored rows, apart"
 msgstr ""
 
 #: templates/compare_parts.html
+msgid "Emptied since the start"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Already different at the start"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid ""
+"The emptied values are already counted above, among the new differences or the values changed but"
+" still different."
+msgstr ""
+
+#: templates/compare_parts.html
 msgid ""
 "Lost rows are a share of the rows matched at the start, restored rows of those missing at the "
 "start, removed rows of those added at the start."
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "A duplicate is a row that repeats a key more often than the reference does."
 msgstr ""
 
 #: templates/compare_parts.html
@@ -11780,6 +11912,18 @@ msgid "Added since"
 msgstr ""
 
 #: templates/compare_parts.html
+msgid "Duplicates at the start"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Duplicates still there"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "New duplicates"
+msgstr ""
+
+#: templates/compare_parts.html
 msgid "Repeated keys at the start"
 msgstr ""
 
@@ -11805,10 +11949,6 @@ msgid "New differences of %(file)s"
 msgstr ""
 
 #: templates/compare_parts.html
-msgid "New differences"
-msgstr ""
-
-#: templates/compare_parts.html
 msgid "New differences by nature"
 msgstr ""
 
@@ -11817,7 +11957,30 @@ msgid "By column"
 msgstr ""
 
 #: templates/compare_parts.html
-msgid "Repaired values, of those that differ at the start, then the new differences."
+msgid ""
+"Repaired values, of those that differ at the start, then what the file changed since. The emptied"
+" values are also counted among the new differences or the values still different."
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Repaired"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Emptied values"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Count shown"
+msgstr ""
+
+#: templates/compare_parts.html
+msgctxt "counts"
+msgid "All"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Sorted by the share repaired"
 msgstr ""
 
 #: templates/compare_parts.html
@@ -11831,7 +11994,13 @@ msgid "%(file)s, new"
 msgstr ""
 
 #: templates/compare_parts.html
-msgid "Repaired"
+#, python-format
+msgid "%(file)s, reformatted dates"
+msgstr ""
+
+#: templates/compare_parts.html
+#, python-format
+msgid "%(file)s, emptied"
 msgstr ""
 
 #: templates/compare_parts.html
@@ -11875,7 +12044,7 @@ msgid "By nature at the start"
 msgstr ""
 
 #: templates/compare_parts.html
-msgid "Heat map of the repaired values by nature and by file."
+msgid "Heat map of the repaired values by nature and by file, with the duplicates removed."
 msgstr ""
 
 #: templates/compare_parts.html
@@ -11895,6 +12064,36 @@ msgstr ""
 
 #: templates/compare_parts.html
 msgid "No value differs at the start in the rows that the three files have."
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "What differs since the start"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid ""
+"The values that were those of the reference at the start and no longer are. A date only written "
+"in another format is counted apart. The shares of the natures are of the new differences."
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Stacked bars of the new differences and of the reformatted dates."
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "New differences and reformatted dates"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "By nature of the new differences"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "New differences by nature."
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "No value that was correct at the start differs now."
 msgstr ""
 
 #: templates/compare_parts.html
@@ -12052,10 +12251,6 @@ msgstr ""
 
 #: templates/insights_column.html templates/insights_identifiers.html
 msgid "Uniqueness"
-msgstr ""
-
-#: templates/insights_column.html templates/insights_identifiers.html
-msgid "Duplicates"
 msgstr ""
 
 #: templates/insights_column.html templates/insights_identifiers.html

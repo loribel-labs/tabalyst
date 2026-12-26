@@ -20,6 +20,7 @@ from tabalyst.compare.budget import (
 )
 from tabalyst.compare.keystream import Progress, compare_by_key_as_stream
 from tabalyst.compare.memory import compare_in_memory
+from tabalyst.compare.natures import DATE_ORDERS, DateOrder
 from tabalyst.compare.result import (
     DEFAULT_MAX_EXAMPLES,
     MIN_SIMILARITY,
@@ -77,6 +78,7 @@ def compare_csv(
     config: CsvConfig | None = None,
     key: str | None = None,
     start: Path | None = None,
+    date_order: DateOrder | None = None,
     max_examples: int = DEFAULT_MAX_EXAMPLES,
     method: MethodChoice = "auto",
     memory_budget_mb: int = DEFAULT_MEMORY_BUDGET_MB,
@@ -96,6 +98,7 @@ def compare_csv(
         config=config,
         key=key,
         start=start,
+        date_order=date_order,
         max_examples=max_examples,
         method=method,
         memory_budget_mb=memory_budget_mb,
@@ -113,6 +116,7 @@ def compare_files(
     config: CsvConfig | None = None,
     key: str | None = None,
     start: Path | None = None,
+    date_order: DateOrder | None = None,
     max_examples: int = DEFAULT_MAX_EXAMPLES,
     method: MethodChoice = "auto",
     memory_budget_mb: int = DEFAULT_MEMORY_BUDGET_MB,
@@ -141,6 +145,9 @@ def compare_files(
     ``start`` is the file the compared ones come from, before they were repaired. It needs
     a ``key`` too. Each result then has a ``repair``: what became of the differences the
     starting file has with the reference, and the new ones.
+
+    ``date_order`` settles the dates that read in two ways (``03/04/2026``), in every file;
+    without it, a difference that depends on it is of the nature ``ambiguous_date``.
 
     Raises ``ConfirmationRequired`` when ``memory`` is asked for beyond the budget
     without ``confirmed``, ``StructureMismatchError`` when the headers differ,
@@ -172,6 +179,8 @@ def compare_files(
         raise InputError("The window applies to the stream method only.")
     if window is not None and key is not None:
         raise InputError("The window applies to matching by order only.")
+    if date_order is not None and date_order not in DATE_ORDERS:
+        raise InputError(f"Unknown date order {date_order!r}: use dmy or mdy.")
     config = config or CsvConfig()
     plan = plan_method(
         reference,
@@ -192,6 +201,7 @@ def compare_files(
             max_examples=max_examples,
             plan=plan,
             start=start,
+            date_order=date_order,
             temp_dir=temp_dir,
         )
     if key is not None:
@@ -203,6 +213,7 @@ def compare_files(
             max_examples=max_examples,
             plan=plan,
             start=start,
+            date_order=date_order,
             temp_dir=temp_dir,
             on_progress=on_progress,
         )
@@ -214,6 +225,7 @@ def compare_files(
             max_examples=max_examples,
             plan=plan,
             window=window,
+            date_order=date_order,
             temp_dir=temp_dir,
             on_progress=None
             if on_progress is None

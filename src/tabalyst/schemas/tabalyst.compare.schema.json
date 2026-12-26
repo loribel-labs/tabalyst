@@ -51,7 +51,8 @@
             "accents",
             "same_number",
             "same_date",
-            "ambiguous",
+            "ambiguous_number",
+            "ambiguous_date",
             "leading_zeros",
             "other_number",
             "other_date",
@@ -80,7 +81,8 @@
                 "repaired",
                 "untouched",
                 "still_different",
-                "new"
+                "new",
+                "reformatted"
               ],
               "type": "string"
             },
@@ -223,7 +225,8 @@
                 "accents",
                 "same_number",
                 "same_date",
-                "ambiguous",
+                "ambiguous_number",
+                "ambiguous_date",
                 "leading_zeros",
                 "other_number",
                 "other_date",
@@ -275,7 +278,8 @@
             "accents",
             "same_number",
             "same_date",
-            "ambiguous",
+            "ambiguous_number",
+            "ambiguous_date",
             "leading_zeros",
             "other_number",
             "other_date",
@@ -323,7 +327,7 @@
     },
     "ColumnRepairFacts": {
       "additionalProperties": false,
-      "description": "The same counts for one column, the natures found in it, and the first distinct\nvalues of each status and nature. ``new_share`` is of the values of the column that\nwere those of the reference at the start.",
+      "description": "The same counts for one column, the natures found in it, and the first distinct\nvalues of each status and nature.",
       "properties": {
         "different_at_start": {
           "minimum": 0,
@@ -384,10 +388,6 @@
           ],
           "title": "Still Different Share"
         },
-        "column": {
-          "title": "Column",
-          "type": "string"
-        },
         "new": {
           "minimum": 0,
           "title": "New",
@@ -405,6 +405,43 @@
             }
           ],
           "title": "New Share"
+        },
+        "reformatted": {
+          "minimum": 0,
+          "title": "Reformatted",
+          "type": "integer"
+        },
+        "reformatted_share": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Reformatted Share"
+        },
+        "emptied": {
+          "minimum": 0,
+          "title": "Emptied",
+          "type": "integer"
+        },
+        "new_emptied": {
+          "minimum": 0,
+          "title": "New Emptied",
+          "type": "integer"
+        },
+        "still_different_emptied": {
+          "minimum": 0,
+          "title": "Still Different Emptied",
+          "type": "integer"
+        },
+        "column": {
+          "title": "Column",
+          "type": "string"
         },
         "natures": {
           "items": {
@@ -436,9 +473,14 @@
         "repaired_share",
         "untouched_share",
         "still_different_share",
-        "column",
         "new",
         "new_share",
+        "reformatted",
+        "reformatted_share",
+        "emptied",
+        "new_emptied",
+        "still_different_emptied",
+        "column",
         "natures",
         "new_natures",
         "examples"
@@ -823,7 +865,8 @@
             "accents",
             "same_number",
             "same_date",
-            "ambiguous",
+            "ambiguous_number",
+            "ambiguous_date",
             "leading_zeros",
             "other_number",
             "other_date",
@@ -866,7 +909,8 @@
             "accents",
             "same_number",
             "same_date",
-            "ambiguous",
+            "ambiguous_number",
+            "ambiguous_date",
             "leading_zeros",
             "other_number",
             "other_date",
@@ -982,7 +1026,8 @@
             "accents",
             "same_number",
             "same_date",
-            "ambiguous",
+            "ambiguous_number",
+            "ambiguous_date",
             "leading_zeros",
             "other_number",
             "other_date",
@@ -1009,7 +1054,7 @@
     },
     "NewNature": {
       "additionalProperties": false,
-      "description": "The new differences of one nature and their share of all the new ones.",
+      "description": "The new differences of one nature and their share of all the new ones. The\nreformatted dates are not among them.",
       "properties": {
         "nature": {
           "enum": [
@@ -1020,7 +1065,8 @@
             "accents",
             "same_number",
             "same_date",
-            "ambiguous",
+            "ambiguous_number",
+            "ambiguous_date",
             "leading_zeros",
             "other_number",
             "other_date",
@@ -1060,7 +1106,7 @@
     },
     "Notice": {
       "additionalProperties": false,
-      "description": "Something to know before reading the counts: a stable code and the number of\nrows concerned, ``null`` when it is not known.",
+      "description": "Something to know before reading the counts: a stable code and the number of\nrows concerned, ``null`` when it is not known or when the notice is about ``values``.\n``dates_ambiguous`` counts the different values of the nature ``ambiguous_date``.",
       "properties": {
         "code": {
           "enum": [
@@ -1069,7 +1115,8 @@
             "reference_keys_empty",
             "compared_keys_empty",
             "alignment_approximate",
-            "rows_added"
+            "rows_added",
+            "dates_ambiguous"
           ],
           "title": "Code",
           "type": "string"
@@ -1085,11 +1132,24 @@
             }
           ],
           "title": "Rows"
+        },
+        "values": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Values"
         }
       },
       "required": [
         "code",
-        "rows"
+        "rows",
+        "values"
       ],
       "title": "Notice",
       "type": "object"
@@ -1248,7 +1308,8 @@
             "repaired",
             "untouched",
             "still_different",
-            "new"
+            "new",
+            "reformatted"
           ],
           "title": "Status",
           "type": "string"
@@ -1264,7 +1325,8 @@
                 "accents",
                 "same_number",
                 "same_date",
-                "ambiguous",
+                "ambiguous_number",
+                "ambiguous_date",
                 "leading_zeros",
                 "other_number",
                 "other_date",
@@ -1291,7 +1353,8 @@
                 "accents",
                 "same_number",
                 "same_date",
-                "ambiguous",
+                "ambiguous_number",
+                "ambiguous_date",
                 "leading_zeros",
                 "other_number",
                 "other_date",
@@ -1398,7 +1461,7 @@
     },
     "RepairRows": {
       "additionalProperties": false,
-      "description": "The rows of the three files, by key; the later rows of a repeated key are apart.\n\nA row of the reference is in one of four cases: ``in_all`` three files, ``lost``\n(the starting file has it, the compared file does not), ``restored`` (the reverse) or\n``still_missing`` from both. So ``matched_at_start = in_all + lost`` and\n``missing_at_start = restored + still_missing``. A row the reference lacks is\n``added_kept`` (in both files), ``added_removed`` (in the starting file only) or\n``added_new`` (in the compared file only), and ``added_at_start = added_kept +\nadded_removed``. ``lost_share`` is of the rows matched at the start, ``restored_share``\nof those missing at the start, ``added_removed_share`` of those added at the start.",
+      "description": "The rows of the three files, by key; the later rows of a repeated key are apart.\n\nA row of the reference is in one of four cases: ``in_all`` three files, ``lost``\n(the starting file has it, the compared file does not), ``restored`` (the reverse) or\n``still_missing`` from both. So ``matched_at_start = in_all + lost`` and\n``missing_at_start = restored + still_missing``. A row the reference lacks is\n``added_kept`` (in both files), ``added_removed`` (in the starting file only) or\n``added_new`` (in the compared file only), and ``added_at_start = added_kept +\nadded_removed``. ``lost_share`` is of the rows matched at the start, ``restored_share``\nof those missing at the start, ``added_removed_share`` of those added at the start.\n\nA duplicate is a row that repeats a key more often than the reference does:\n``duplicates_at_start = duplicates_removed + duplicates_kept``, and the compared file\nhas ``duplicates_kept + duplicates_new``. ``duplicates_removed_share`` is of\n``duplicates_at_start``. They are counted by key: a duplicate is removed too when the\ncompared file lost every row of its key.",
       "properties": {
         "in_all": {
           "minimum": 0,
@@ -1498,6 +1561,39 @@
             }
           ],
           "title": "Added Removed Share"
+        },
+        "duplicates_at_start": {
+          "minimum": 0,
+          "title": "Duplicates At Start",
+          "type": "integer"
+        },
+        "duplicates_removed": {
+          "minimum": 0,
+          "title": "Duplicates Removed",
+          "type": "integer"
+        },
+        "duplicates_kept": {
+          "minimum": 0,
+          "title": "Duplicates Kept",
+          "type": "integer"
+        },
+        "duplicates_new": {
+          "minimum": 0,
+          "title": "Duplicates New",
+          "type": "integer"
+        },
+        "duplicates_removed_share": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Duplicates Removed Share"
         }
       },
       "required": [
@@ -1515,14 +1611,19 @@
         "compared_repeated",
         "lost_share",
         "restored_share",
-        "added_removed_share"
+        "added_removed_share",
+        "duplicates_at_start",
+        "duplicates_removed",
+        "duplicates_kept",
+        "duplicates_new",
+        "duplicates_removed_share"
       ],
       "title": "RepairRows",
       "type": "object"
     },
     "RepairValues": {
       "additionalProperties": false,
-      "description": "The values of the rows that the three files have.\n\n``checked = different_at_start + correct_at_start``. ``new`` values were those of the\nreference at the start and no longer are; ``new_share`` is of ``correct_at_start``.\n``different_now = untouched + still_different + new``. The rows that one file lacks\nhave no status: with ``different_in_restored_rows``, ``different_now`` gives the\ndifferences of the compared file, and with ``different_in_lost_rows``,\n``different_at_start`` gives those of the starting file.",
+      "description": "The values of the rows that the three files have.\n\n``checked = different_at_start + correct_at_start`` and ``different_now = untouched +\nstill_different + new + reformatted``. The rows that one file lacks\nhave no status: with ``different_in_restored_rows``, ``different_now`` gives the\ndifferences of the compared file, and with ``different_in_lost_rows``,\n``different_at_start`` gives those of the starting file.",
       "properties": {
         "different_at_start": {
           "minimum": 0,
@@ -1583,16 +1684,6 @@
           ],
           "title": "Still Different Share"
         },
-        "checked": {
-          "minimum": 0,
-          "title": "Checked",
-          "type": "integer"
-        },
-        "correct_at_start": {
-          "minimum": 0,
-          "title": "Correct At Start",
-          "type": "integer"
-        },
         "new": {
           "minimum": 0,
           "title": "New",
@@ -1610,6 +1701,49 @@
             }
           ],
           "title": "New Share"
+        },
+        "reformatted": {
+          "minimum": 0,
+          "title": "Reformatted",
+          "type": "integer"
+        },
+        "reformatted_share": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Reformatted Share"
+        },
+        "emptied": {
+          "minimum": 0,
+          "title": "Emptied",
+          "type": "integer"
+        },
+        "new_emptied": {
+          "minimum": 0,
+          "title": "New Emptied",
+          "type": "integer"
+        },
+        "still_different_emptied": {
+          "minimum": 0,
+          "title": "Still Different Emptied",
+          "type": "integer"
+        },
+        "checked": {
+          "minimum": 0,
+          "title": "Checked",
+          "type": "integer"
+        },
+        "correct_at_start": {
+          "minimum": 0,
+          "title": "Correct At Start",
+          "type": "integer"
         },
         "different_now": {
           "minimum": 0,
@@ -1635,10 +1769,15 @@
         "repaired_share",
         "untouched_share",
         "still_different_share",
-        "checked",
-        "correct_at_start",
         "new",
         "new_share",
+        "reformatted",
+        "reformatted_share",
+        "emptied",
+        "new_emptied",
+        "still_different_emptied",
+        "checked",
+        "correct_at_start",
         "different_now",
         "different_in_restored_rows",
         "different_in_lost_rows"
@@ -1970,7 +2109,7 @@
     },
     "Settings": {
       "additionalProperties": false,
-      "description": "What was asked for, the same for every compared file.\n\n``key`` is ``null`` when rows are matched by order. ``max_examples`` bounds the\nrows of each kind of difference, ``max_column_examples`` the changes of each nature\nof a column and ``max_transformations`` the repeated changes listed for a column.",
+      "description": "What was asked for, the same for every compared file.\n\n``key`` is ``null`` when rows are matched by order. ``max_examples`` bounds the\nrows of each kind of difference, ``max_column_examples`` the changes of each nature\nof a column and ``max_transformations`` the repeated changes listed for a column.\n``date_order`` is how the dates that read in two ways were read, ``null`` when they\nwere left ambiguous.",
       "properties": {
         "matching": {
           "enum": [
@@ -2020,6 +2159,21 @@
           "minimum": 0,
           "title": "Max Transformations",
           "type": "integer"
+        },
+        "date_order": {
+          "anyOf": [
+            {
+              "enum": [
+                "dmy",
+                "mdy"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Date Order"
         }
       },
       "required": [
@@ -2030,7 +2184,8 @@
         "memory_budget_mb",
         "max_examples",
         "max_column_examples",
-        "max_transformations"
+        "max_transformations",
+        "date_order"
       ],
       "title": "Settings",
       "type": "object"
@@ -2056,7 +2211,8 @@
             "accents",
             "same_number",
             "same_date",
-            "ambiguous",
+            "ambiguous_number",
+            "ambiguous_date",
             "leading_zeros",
             "other_number",
             "other_date",
@@ -2140,7 +2296,7 @@
     }
   },
   "additionalProperties": false,
-  "description": "Document tabalyst.compare, format 0.2.0 revision 2: the rows deleted, modified and added between a reference CSV file and compared ones of the same structure, the nature of each difference and examples; with a starting file, what became of its differences.",
+  "description": "Document tabalyst.compare, format 0.2.0 revision 3: the rows deleted, modified and added between a reference CSV file and compared ones of the same structure, the nature of each difference and examples; with a starting file, what became of its differences.",
   "properties": {
     "format": {
       "const": "tabalyst.compare",
@@ -2155,7 +2311,7 @@
       "type": "string"
     },
     "format_revision": {
-      "const": 2
+      "const": 3
     },
     "generator": {
       "$ref": "#/$defs/ReportGenerator"

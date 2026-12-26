@@ -162,7 +162,8 @@ support is not yet required. Record format changes in the relevant changelogs.
   `--details`, drawn by `static/compare_charts.js`, with the sidebar of `static/compare_nav.js`; `compare_parts.html` has the macros all the pages share (ADR
   `2026-12-25-compare-detail-pages`). Several files compared with one reference (`engine.compare_files`) have the templates
   `compare_files.html` and `compare_files_details.html` (ADR `2026-12-25-compare-several-files`). `repair.py` reads the
-  reference, the starting file (`--start`) and a compared file together (ADR `2026-12-25-compare-starting-file`).
+  reference, the starting file (`--start`) and a compared file together (ADR `2026-12-25-compare-starting-file`,
+  then `2026-12-26-compare-date-order-and-duplicates`).
   `columns.py` is `--columns`: each file is scanned with `scanner.api.scan` and set against the previous one, without any
   measure of its own; `columns_document.py` holds its document `tabalyst.compare.columns`, `columns_page.py` and
   `templates/compare_columns.html` print it (ADR `2026-12-26-compare-columns`).

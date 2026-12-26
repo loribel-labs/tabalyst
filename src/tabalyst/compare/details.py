@@ -25,8 +25,14 @@ from tabalyst.compare.document import (
 )
 from tabalyst.compare.labels import nature_words, status_words
 from tabalyst.compare.natures import Nature
-from tabalyst.compare.page import environment, repair_columns, static, view
-from tabalyst.compare.result import REPAIR_STATUSES
+from tabalyst.compare.page import (
+    environment,
+    new_nature_codes,
+    repair_columns,
+    static,
+    view,
+)
+from tabalyst.compare.result import REPAIR_STATUSES, RepairStatus
 from tabalyst.i18n import DEFAULT_LANGUAGE, gettext, use_language
 from tabalyst.report_charts import ECHARTS
 from tabalyst.reporting import column_page_name
@@ -196,7 +202,7 @@ def _pages(document: CompareDocument, main_href: str) -> Iterator[tuple[str, str
         "charts": {},
         "column_entries": [entry for entry in every if entry.page],
     }
-    charts_script = static("compare_charts.js")
+    charts_script = static("compare_charts.js") + static("compare_examples.js")
 
     yield (
         OVERVIEW_PAGE,
@@ -294,6 +300,7 @@ def _overview_sections(
             "changes", gettext("Modified rows"), one.rows.modified if one else None
         ),
         *_repair_section(document),
+        *([Section("new", gettext("New differences"))] if document.start else []),
     ]
 
 
@@ -433,7 +440,10 @@ def _repair_charts(document: CompareDocument) -> Json:
     start is left out, unlike one where nothing is repaired."""
     repairs = [item.repair for item in document.compared if item.repair]
     charts = _statuses(document, [repair.values for repair in repairs])
-    if not charts:
+    if not repairs:
+        return charts
+    charts |= _new_charts(document)
+    if "statuses" not in charts:
         return charts
     several = len(repairs) > 1
     natures = [
@@ -457,18 +467,30 @@ def _repair_charts(document: CompareDocument) -> Json:
     ]
     most = sorted((item for item in started if item[1]), key=lambda item: -item[1])
     drawn = [position for position, _ in most[:MAX_MAP_COLUMNS]]
-    if several:
-        charts["repairs"] = _map(
-            _labels(document),
-            labels,
-            [
-                _repaired_cell(natures.index(entry.nature), row, entry)
-                for row, repair in enumerate(repairs)
-                for entry in repair.natures
-                if entry.different_at_start
-            ],
-            "cellRepaired",
-        )
+    cells = [
+        _repaired_cell(natures.index(entry.nature), row, entry)
+        for row, repair in enumerate(repairs)
+        for entry in repair.natures
+        if entry.different_at_start
+    ]
+    # The duplicates are rows: a column of their own, beside the natures of the values.
+    duplicates = [
+        [
+            len(labels),
+            row,
+            repair.rows.duplicates_removed,
+            repair.rows.duplicates_removed_share,
+            repair.rows.duplicates_at_start,
+        ]
+        for row, repair in enumerate(repairs)
+        if repair.rows.duplicates_at_start
+    ]
+    charts["repairs"] = _map(
+        _labels(document),
+        [*labels, gettext("Duplicates")] if duplicates else labels,
+        cells + duplicates,
+        "cellRepaired",
+    ) | {"texts": {len(labels): "cellRemoved"} if duplicates else {}}
     charts["repairs-columns"] = _map(
         [document.columns[position] for position in drawn],
         _labels(document) if several else labels,
@@ -486,6 +508,49 @@ def _repair_charts(document: CompareDocument) -> Json:
         ],
         "cellRepaired",
     )
+    return charts
+
+
+def _new_charts(document: CompareDocument) -> Json:
+    """What differs since the start: the new differences beside the reformatted dates, on
+    one scale, then the natures of the new differences."""
+    repairs = [item.repair for item in document.compared if item.repair]
+    if not any(r.values.new or r.values.reformatted for r in repairs):
+        return {}
+    words = status_words()
+    shown: list[tuple[RepairStatus, str]] = [("new", "deleted"), ("reformatted", "bar")]
+    charts: Json = {
+        "new": {
+            "kind": "stack",
+            "rows": _labels(document),
+            "series": [
+                {
+                    "name": words[status][0],
+                    "color": color,
+                    "counts": [getattr(repair.values, status) for repair in repairs],
+                }
+                for status, color in shown
+            ],
+        }
+    }
+    natures = new_nature_codes(document)
+    names = [nature_words()[nature][0] for nature in natures]
+    if natures and len(repairs) == 1:
+        found = {entry.nature: entry.count for entry in repairs[0].new_natures}
+        charts["new-natures"] = _bars(
+            names, [found[nature] for nature in natures], "differences"
+        )
+    elif natures:
+        charts["new-natures"] = _map(
+            _labels(document),
+            names,
+            [
+                [natures.index(entry.nature), row, entry.count, entry.share]
+                for row, repair in enumerate(repairs)
+                for entry in repair.new_natures
+            ],
+            "cellNew",
+        )
     return charts
 
 
