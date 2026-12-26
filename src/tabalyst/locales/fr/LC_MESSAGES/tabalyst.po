@@ -12218,6 +12218,10 @@ msgstr "Pages de la comparaison"
 msgid "On this page"
 msgstr "Sur cette page"
 
+#: templates/compare_parts.html templates/report.html
+msgid "Explore the report"
+msgstr "Explorer le rapport"
+
 #: templates/insights.html
 msgid "Open the chart page"
 msgstr "Ouvrir la page des graphiques"
@@ -13751,10 +13755,6 @@ msgstr "Aller au rapport"
 #: templates/report.html
 msgid "Report navigation"
 msgstr "Navigation du rapport"
-
-#: templates/report.html
-msgid "Explore the report"
-msgstr "Explorer le rapport"
 
 #: templates/report.html
 msgid "Report sections"

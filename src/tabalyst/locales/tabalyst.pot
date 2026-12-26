@@ -11625,6 +11625,10 @@ msgstr ""
 msgid "Comparison navigation"
 msgstr ""
 
+#: templates/compare_parts.html templates/report.html
+msgid "Explore the report"
+msgstr ""
+
 #: templates/compare_parts.html
 msgid "Pages of the comparison"
 msgstr ""
@@ -13099,10 +13103,6 @@ msgstr ""
 
 #: templates/report.html
 msgid "Report navigation"
-msgstr ""
-
-#: templates/report.html
-msgid "Explore the report"
 msgstr ""
 
 #: templates/report.html

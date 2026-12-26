@@ -54,6 +54,8 @@ def environment() -> Environment:
                 "compare.html",
                 "compare_files.html",
                 "compare_parts.html",
+                # The logo, so that every report has the same one.
+                "report_parts.html",
                 "compare_details.html",
                 "compare_files_details.html",
             )

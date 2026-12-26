@@ -11,6 +11,7 @@ import json
 import os
 import random
 import re
+from importlib.resources import files
 from pathlib import Path
 from typing import Any
 
@@ -466,3 +467,15 @@ def test_the_sidebar_of_the_main_page_links_to_what_exists_and_loads_nothing(
     assert bool(pages) == details
     assert ('aria-current="page"' in side) == details
     assert not re.search(r"<script[^>]* src=|<link[^>]* href=\"http", html)
+
+
+def test_every_page_has_the_logo_of_the_report(tmp_path: Path) -> None:
+    parts = files("tabalyst").joinpath("templates/report_parts.html")
+    logo = parts.read_text(encoding="utf-8").split("macro logo() -%}")[1]
+    logo = logo.split("{%-")[0].strip()
+    old, new = _scenario(tmp_path)
+
+    assert _run(old, new, "--details").exit_code == 0
+
+    for page in tmp_path.rglob("*.html"):
+        assert logo in _sidebar(page.read_text(encoding="utf-8")), page.name
