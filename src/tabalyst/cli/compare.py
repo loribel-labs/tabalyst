@@ -3,10 +3,11 @@
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 """CLI adapter for Compare: options, the JSON document and the web page beside the
-compared file, the text summary in the terminal, exit codes."""
+compared file or the reference, the text summary in the terminal, exit codes."""
 
 import json
 import sys
+from collections.abc import Sequence
 from enum import StrEnum
 from pathlib import Path
 from typing import Annotated
@@ -20,8 +21,9 @@ from tabalyst.cli.confirm import EXIT_CONFIRMATION_REQUIRED, is_interactive
 from tabalyst.cli.terminal import error_exit_code
 from tabalyst.compare import (
     build_document,
-    compare_csv,
+    compare_files,
     compare_page_path,
+    default_labels,
     detail_links,
     details_directory,
     document_text,
@@ -50,9 +52,28 @@ class CompareMethod(StrEnum):
     STREAM = "stream"
 
 
-def default_document_path(compared: Path) -> Path:
-    """``<stem>.compare.json`` beside the compared file."""
-    return compared.with_name(compared.stem + DOCUMENT_SUFFIX)
+def default_document_path(reference: Path, compared: Sequence[Path]) -> Path:
+    """``<stem>.compare.json`` beside the compared file, or beside the reference and
+    named after it when several files are compared with it."""
+    source = compared[0] if len(compared) == 1 else reference
+    return source.with_name(source.stem + DOCUMENT_SUFFIX)
+
+
+def _labels(asked: list[str] | None, compared: Sequence[Path]) -> list[str]:
+    """The label of each compared file; refuses labels that do not name them all apart."""
+    if not asked:
+        return default_labels([path.name for path in compared])
+    labels = [label.strip() for label in asked]
+    if len(labels) != len(compared):
+        raise ConfigurationError(
+            f"--label is given {len(labels)} times for {len(compared)} compared "
+            "file(s): give it once for each file, in the same order."
+        )
+    if not all(labels):
+        raise ConfigurationError("A --label cannot be empty.")
+    if len(set(labels)) != len(labels):
+        raise ConfigurationError("Each --label must be different.")
+    return labels
 
 
 def _csv_config(delimiter: str | None, encoding: str | None) -> CsvConfig:
@@ -86,14 +107,14 @@ def _is_compare_page(path: Path) -> bool:
 
 
 def _check_outputs(
-    document: Path, page: Path | None, *, inputs: tuple[Path, Path], force: bool
+    document: Path, page: Path | None, *, inputs: Sequence[Path], force: bool
 ) -> None:
     """Refuse to replace a compared file, always, and unless forced any other file
     that is not an earlier Compare output."""
     for path in (document, page):
         if path is not None and any(is_same_file(path, source) for source in inputs):
             raise InputError(
-                f"{path} is one of the two compared files: Compare never replaces "
+                f"{path} is one of the files to compare: Compare never replaces "
                 "them, even with --force. Choose another path with --output."
             )
     if force:
@@ -109,7 +130,7 @@ def _check_outputs(
 
 
 def _check_details(
-    directory: Path, names: list[str], *, inputs: tuple[Path, Path], force: bool
+    directory: Path, names: list[str], *, inputs: Sequence[Path], force: bool
 ) -> None:
     """Refuse a folder that cannot hold the detail pages, a page that would replace a
     compared file, always, and unless forced any file that is not a detail page."""
@@ -125,7 +146,7 @@ def _check_details(
             continue
         if any(is_same_file(path, source) for source in inputs):
             raise InputError(
-                f"{path} is one of the two compared files: Compare never replaces "
+                f"{path} is one of the files to compare: Compare never replaces "
                 "them, even with --force. Choose another path with --output."
             )
         if not path.is_file():
@@ -146,7 +167,7 @@ def _confirm(plan: MethodPlan, *, assume_yes: bool) -> bool:
     if not plan.requires_confirmation or assume_yes:
         return True
     typer.echo(
-        f"Reading both files in memory needs about "
+        f"Reading the files in memory needs about "
         f"{plan.memory_estimate_bytes / MIB:,.0f} MiB, beyond the memory budget of "
         f"{plan.memory_budget_bytes / MIB:,.0f} MiB.",
         err=True,
@@ -164,19 +185,24 @@ def _confirm(plan: MethodPlan, *, assume_yes: bool) -> bool:
 
 
 class _Progress:
-    """The compared rows read, on one rewritten line of a terminal's standard error."""
+    """The compared rows read, on one rewritten line of a terminal's standard error for
+    each compared file."""
 
-    def __init__(self) -> None:
-        self._shown = False
+    def __init__(self, labels: Sequence[str]) -> None:
+        self._labels = labels
+        self._shown: int | None = None
 
-    def show(self, rows: int) -> None:
+    def show(self, position: int, rows: int) -> None:
         if not sys.stderr.isatty():
             return
-        typer.echo(f"\rCompared {rows:,} rows", err=True, nl=False)
-        self._shown = True
+        if self._shown not in (None, position):
+            typer.echo("", err=True)
+        name = f"{self._labels[position]}: " if len(self._labels) > 1 else ""
+        typer.echo(f"\r{name}Compared {rows:,} rows", err=True, nl=False)
+        self._shown = position
 
     def done(self) -> None:
-        if self._shown:
+        if self._shown is not None:
             typer.echo("", err=True)
 
 
@@ -185,7 +211,13 @@ def compare_command(
         Path, typer.Argument(help="The reference CSV file (the original).")
     ],
     compared: Annotated[
-        Path, typer.Argument(help="The CSV file to compare with the reference.")
+        list[Path],
+        typer.Argument(
+            help=(
+                "The CSV file to compare with the reference, or several of them (at "
+                "most 20) to see side by side; several files need --key."
+            )
+        ),
     ],
     output: Annotated[
         Path | None,
@@ -194,7 +226,8 @@ def compare_command(
             "-o",
             help=(
                 "JSON document path (default: <compared stem>.compare.json beside "
-                "it); the web page goes beside it with the extension .html."
+                "it, or <reference stem>.compare.json beside the reference with "
+                "several files); the web page goes beside it with the extension .html."
             ),
         ),
     ] = None,
@@ -211,12 +244,23 @@ def compare_command(
             ),
         ),
     ] = None,
+    label: Annotated[
+        list[str] | None,
+        typer.Option(
+            "--label",
+            "-l",
+            help=(
+                "Name of a compared file in the results, instead of its file name. "
+                "Repeat it once for each file, in the same order."
+            ),
+        ),
+    ] = None,
     max_examples: Annotated[
         int,
         typer.Option(
             "--max-examples",
             min=0,
-            help="Rows kept as examples for each kind of difference.",
+            help="Rows kept as examples for each kind of difference and each file.",
         ),
     ] = DEFAULT_MAX_EXAMPLES,
     method: Annotated[
@@ -224,7 +268,7 @@ def compare_command(
         typer.Option(
             "--method",
             help=(
-                "memory reads both files whole and pairs rows most faithfully; stream "
+                "memory reads the files whole and pairs rows most faithfully; stream "
                 "reads them row by row in bounded memory. auto: memory within the "
                 "memory budget, stream beyond it."
             ),
@@ -286,19 +330,21 @@ def compare_command(
         typer.Option(
             "--force",
             help=(
-                "Replace existing files at the output paths, never one of the two "
-                "compared files."
+                "Replace existing files at the output paths, never one of the files to "
+                "compare."
             ),
         ),
     ] = False,
 ) -> None:
-    """Count the rows deleted and the values modified between two CSV files.
+    """Count the rows deleted and the values modified between CSV files.
 
-    Both files must have the same columns in the same order. Writes a JSON document
-    and a web page beside the compared file and prints a summary. ``--details`` adds a
+    The files must have the same columns in the same order. Writes a JSON document
+    and a web page beside the compared file and prints a summary. Several files are each
+    compared with the reference and shown side by side. ``--details`` adds a
     folder of detail pages with charts.
     """
-    document_path = output or default_document_path(compared)
+    document_path = output or default_document_path(reference, compared)
+    inputs = (reference, *compared)
     page_path = None if no_html else compare_page_path(document_path)
     details_path = details_directory(document_path)
     written = [document_path] if page_path is None else [document_path, page_path]
@@ -306,10 +352,9 @@ def compare_command(
     try:
         if details and no_html:
             raise ConfigurationError("--details writes web pages: remove --no-html.")
+        labels = _labels(label, compared)
         config = _csv_config(delimiter, encoding)
-        _check_outputs(
-            document_path, page_path, inputs=(reference, compared), force=force
-        )
+        _check_outputs(document_path, page_path, inputs=inputs, force=force)
         if details:
             if details_path == document_path:
                 raise InputError(
@@ -320,9 +365,7 @@ def compare_command(
             # refuses a foreign file before the comparison, not after it.
             with open_records(reference, config) as records:
                 names = possible_pages(records.header)
-            _check_details(
-                details_path, names, inputs=(reference, compared), force=force
-            )
+            _check_details(details_path, names, inputs=inputs, force=force)
         plan = plan_method(
             reference,
             compared,
@@ -330,8 +373,8 @@ def compare_command(
             memory_budget_mb=memory_budget_mb,
         )
         confirmed = _confirm(plan, assume_yes=yes)
-        progress = _Progress()
-        result = compare_csv(
+        progress = _Progress(labels)
+        results = compare_files(
             reference,
             compared,
             config=config,
@@ -344,7 +387,7 @@ def compare_command(
             on_progress=progress.show,
         )
         progress.done()
-        document = build_document(result)
+        document = build_document(*results, labels=labels)
         write_text_atomic(document_path, document_text(document))
         if page_path is not None:
             links = None
@@ -363,10 +406,16 @@ def compare_command(
     except OSError as exc:
         typer.echo(f"Error: cannot write the report: {exc}", err=True)
         raise typer.Exit(1) from exc
-    typer.echo(render_text(result), nl=False)
-    warning = repeated_keys_warning(result)
+    typer.echo(render_text(results, labels), nl=False)
+    warning = repeated_keys_warning(results, labels)
     if warning is not None:
         typer.echo(f"Warning: {warning}", err=True)
+    if not label and len({path.name for path in compared}) < len(compared):
+        typer.echo(
+            "Note: several compared files have the same name. Use --label once for each "
+            "file to name them in the results.",
+            err=True,
+        )
     for path in written:
         typer.echo(f"Written {path}", err=True)
     if detail_names:

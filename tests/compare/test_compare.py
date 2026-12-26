@@ -168,7 +168,7 @@ def test_text_report_shows_the_counts(tmp_path: Path) -> None:
     compared[0][2] = "moved"
     old, new = _pair(tmp_path, reference, compared)
 
-    text = render_text(compare_csv(old, new))
+    text = render_text([compare_csv(old, new)], ["new.csv"])
 
     assert text.startswith("Tabalyst Compare\n")
     assert "Deleted rows" in text and "(10.00% of 10)" in text
@@ -399,7 +399,7 @@ def _assert_inputs_are_kept(old: Path, new: Path, *options: str) -> None:
     result = CliRunner().invoke(app, ["compare", str(old), str(new), *options])
 
     assert result.exit_code == 4, result.output
-    assert "one of the two compared files" in result.stderr
+    assert "one of the files to compare" in result.stderr
     assert (old.read_bytes(), new.read_bytes()) == before
     assert sorted(old.parent.iterdir()) == folder
 

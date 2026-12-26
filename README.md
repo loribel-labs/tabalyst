@@ -278,6 +278,7 @@ See what changed between two versions of a CSV file, without modifying them:
 ```console
 tabalyst compare products.csv products-new.csv
 tabalyst compare products.csv products-new.csv --key id
+tabalyst compare products.csv a.csv b.csv c.csv --key id
 ```
 
 Compare counts the rows deleted, modified and added and the values that differ
@@ -286,9 +287,10 @@ other date...). It prints a summary and writes `products-new.compare.html`, a
 page with each value before and after, and `products-new.compare.json` beside the
 compared file. Rows are matched by their order, or by a key column
 with `--key`. `--details` adds pages with charts (they load Apache ECharts from a
-CDN), one for each modified column, and the rows.
+CDN), one for each modified column, and the rows. Several files compared with the
+same reference are shown side by side, in one page and one document.
 
-This is a first version: both files must be CSV files with the same columns in
+This is a first version: the files must be CSV files with the same columns in
 the same order, values are compared as text, and there is no Python function yet.
 
 Details: [Tabalyst Compare](https://docs.tabalyst.com/compare/) and the

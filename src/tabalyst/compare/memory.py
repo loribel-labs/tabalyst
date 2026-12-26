@@ -2,7 +2,8 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-"""The ``memory`` method: both files read whole, then the most faithful pairing.
+"""The ``memory`` method: the reference and a compared file read whole, then the most
+faithful pairing.
 
 By order, identical blocks are found first and the gaps between them are aligned
 by highest total similarity; by key, rows are paired by the value of a column.
@@ -11,6 +12,7 @@ by highest total similarity; by key, rows are paired by the value of a column.
 from __future__ import annotations
 
 import difflib
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -45,15 +47,16 @@ GREEDY_WINDOW = 50
 
 def compare_in_memory(
     reference: Path,
-    compared: Path,
+    compared: Sequence[Path],
     *,
     config: CsvConfig,
     key: str | None,
     max_examples: int,
     plan: MethodPlan,
     temp_dir: Path | None = None,
-) -> CompareResult:
-    """Compare two files read whole into memory.
+) -> list[CompareResult]:
+    """Compare each file with the reference, both read whole into memory. The reference
+    is read once and one compared file is held at a time.
 
     Of the rows of a file that share a key, only the first is compared. Only the count
     of the repeated changes may move to a temporary database under ``temp_dir``.
@@ -62,23 +65,62 @@ def compare_in_memory(
     key column is missing, ``TemporaryStorageError`` when the temporary storage fails;
     the reading errors are ``CsvRecordError``.
     """
-    reference_header, reference_rows, reference_file = _read(reference, config)
-    compared_header, compared_rows, compared_file = _read(compared, config)
-    check_structure(reference_header, compared_header)
-    columns = tuple(reference_header)
-
-    reference_keys: KeyFacts | None = None
-    compared_keys: KeyFacts | None = None
-    if key is None:
-        matched = _match_by_order(reference_rows, compared_rows)
-        key_index = None
-    else:
+    header, rows, source = _read(reference, config)
+    columns = tuple(header)
+    key_index: int | None = None
+    keyed: dict[str, int] = {}
+    facts: KeyFacts | None = None
+    if key is not None:
         if key not in columns:
             raise InputError(f"Key column {key!r} is not in the header.")
         key_index = columns.index(key)
-        old, reference_keys = _by_key(reference_rows, key_index, columns, max_examples)
+        keyed, facts = _by_key(rows, key_index, columns, max_examples)
+    loaded = _Reference(columns, rows, source, key, key_index, keyed, facts)
+    return [
+        _compare_one(
+            loaded,
+            path,
+            config=config,
+            max_examples=max_examples,
+            plan=plan,
+            temp_dir=temp_dir,
+        )
+        for path in compared
+    ]
+
+
+@dataclass(frozen=True)
+class _Reference:
+    """The reference in memory, with the first row of each key when there is one."""
+
+    columns: tuple[str, ...]
+    rows: list[Row]
+    source: SourceFile
+    key: str | None
+    key_index: int | None
+    keyed: dict[str, int]
+    keys: KeyFacts | None
+
+
+def _compare_one(
+    reference: _Reference,
+    compared: Path,
+    *,
+    config: CsvConfig,
+    max_examples: int,
+    plan: MethodPlan,
+    temp_dir: Path | None,
+) -> CompareResult:
+    columns, reference_rows = reference.columns, reference.rows
+    key_index = reference.key_index
+    compared_header, compared_rows, compared_file = _read(compared, config)
+    check_structure(list(columns), compared_header)
+    compared_keys: KeyFacts | None = None
+    if key_index is None:
+        matched = _match_by_order(reference_rows, compared_rows)
+    else:
         new, compared_keys = _by_key(compared_rows, key_index, columns, max_examples)
-        matched = _match_by_key(old, new)
+        matched = _match_by_key(reference.keyed, new)
 
     changes = ChangeCounter(changes_budget(plan.memory_budget_bytes), temp_dir)
     try:
@@ -90,17 +132,17 @@ def compare_in_memory(
         for b in matched.added:
             tally.add(b, compared_rows[b])
         return tally.result(
-            reference=reference_file,
+            reference=reference.source,
             compared=compared_file,
             delimiter=config.delimiter,
-            key=key,
+            key=reference.key,
             alignment="approximate" if matched.approximate else "exact",
             reading=Reading(
                 method="memory",
                 memory_budget_bytes=plan.memory_budget_bytes,
                 memory_estimate_bytes=plan.memory_estimate_bytes,
             ),
-            reference_keys=reference_keys,
+            reference_keys=reference.keys,
             compared_keys=compared_keys,
         )
     finally:

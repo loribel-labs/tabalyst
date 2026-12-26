@@ -16,9 +16,20 @@
 {% for n in c.natures %}{% for e in n.examples %}<tr>{% if loop.first %}<th scope="row" rowspan="{{ n.examples | length }}">{{ nature(n.nature) }}</th><td class="num" rowspan="{{ n.examples | length }}">{{ n.count | count }}</td><td class="num" rowspan="{{ n.examples | length }}">{{ pct(n.share) }}</td>{% endif %}{% if doc.settings.matching == 'key' %}<td><code>{{ e.key }}</code></td>{% endif %}<td class="num">{{ e.reference_record | count }}</td><td class="val before">{{ value(e.before) }}</td><td class="val after">{{ value(e.after) }}</td></tr>
 {% endfor %}{% endfor %}</tbody></table>
 {%- endmacro -%}
-{%- macro row_sections(number) -%}
-<section class="panel" id="modified" aria-labelledby="modified-h">
-<div class="phead"><div><p class="eyebrow">{{ number }} / Modified rows</p><h2 id="modified-h">Values before and after<span class="n">({{ item.examples.modified.total | count }})</span></h2><p>Each modified row with the values that differ. When not every row is shown, the rows are chosen so that each nature has some. Record numbers count the data rows of each file, 1 being the first row after the header.</p></div></div>
+{%- macro notice(item, entry, keys_id) -%}
+{% set rows = entry.rows %}{% if entry.code == 'alignment_approximate' %}{% if item.reading.method == 'stream' %}<li>Rows were added while the files were read row by row: some may be a block of deleted rows longer than the window of {{ item.reading.window | count }} rows, which also miscounts the rows after it. The counts are then an estimate; a larger window (<code>--window</code>) or a larger memory budget gives exact counts.</li>{% else %}<li>Some stretches of changed rows were too long to be aligned exactly: they were aligned greedily, looking a little ahead in the reference. The counts are then an estimate; matching by a key column (<code>--key</code>) gives exact counts.</li>{% endif %}
+{% elif entry.code == 'rows_added' %}<li>Added rows match no reference row. If the compared file should hold only deleted or modified rows, they are {% if doc.settings.matching == 'order' %}rows rewritten beyond recognition{% else %}new rows, or rows whose key changed{% endif %}{% if doc.settings.matching == 'order' %}, or rows whose order changed: try matching by a key column{% endif %}.</li>
+{% elif entry.code in ('reference_keys_repeated', 'compared_keys_repeated') %}<li>{{ plural(rows, 'row', 'rows') }} of the {{ 'reference' if entry.code == 'reference_keys_repeated' else 'compared file' }} left out: the key came earlier in the file. Only the first row of each key is compared, see <a href="#{{ keys_id }}">Repeated keys</a>.</li>
+{% else %}<li>{{ plural(rows, 'row', 'rows') }} of the {{ 'reference' if entry.code == 'reference_keys_empty' else 'compared file' }} without a value in the key column. Rows without a key share the empty one, so only the first of them is compared.</li>
+{% endif %}
+{%- endmacro -%}
+{#- The rows of one compared file. With ``at``, its position among several files, the ids end with it and the
+    repeated keys of the reference, the same for every file, are left to ``key_section``. -#}
+{%- macro row_sections(item, number, at=none) -%}
+{%- set rows = item.rows -%}
+{%- set suffix = '' if at is none else '-' ~ at -%}
+<section class="panel" id="modified{{ suffix }}" data-kind="modified" data-file="{{ at or 1 }}" aria-labelledby="modified{{ suffix }}-h">
+<div class="phead"><div><p class="eyebrow">{% if at %}{{ item.label }}{% else %}{{ number }}{% endif %} / Modified rows</p><h2 id="modified{{ suffix }}-h">Values before and after<span class="n">({{ item.examples.modified.total | count }})</span></h2><p>Each modified row with the values that differ. When not every row is shown, the rows are chosen so that each nature has some. Record numbers count the data rows of each file, 1 being the first row after the header.</p></div></div>
 <div class="pbody">
 {% if item.examples.modified.rows %}<div class="tscroll" tabindex="0" role="region" aria-label="Modified rows"><table class="dtable"><thead><tr>{% if doc.settings.matching == 'key' %}<th scope="col">{{ doc.settings.key }}</th>{% endif %}<th scope="col" class="num">Reference record</th><th scope="col" class="num">Compared record</th><th scope="col">Column</th><th scope="col">Nature</th><th scope="col">Before</th><th scope="col">After</th></tr></thead>
 {% for m in item.examples.modified.rows %}<tbody data-row>{% for ch in m.changes %}<tr>{% if loop.first %}{% if doc.settings.matching == 'key' %}<th scope="row" rowspan="{{ m.changes | length }}"><code>{{ m.key }}</code></th>{% endif %}<td class="num" rowspan="{{ m.changes | length }}">{{ m.reference_record | count }}</td><td class="num" rowspan="{{ m.changes | length }}">{{ m.compared_record | count }}</td>{% endif %}<td>{{ ch.column | breakable }}</td><td>{{ nature(ch.nature) }}</td><td class="val before">{{ value(ch.before) }}</td><td class="val after">{{ value(ch.after) }}</td></tr>{% endfor %}</tbody>
@@ -30,8 +41,8 @@
 
 {% for kind, block, where in (('deleted', item.examples.deleted, 'reference'), ('added', item.examples.added, 'compared')) %}
 {% if kind == 'deleted' or block.total %}
-<section class="panel" id="{{ kind }}" aria-labelledby="{{ kind }}-h">
-<div class="phead"><div><p class="eyebrow">{{ loop.index + number }} / {{ kind | capitalize }} rows</p><h2 id="{{ kind }}-h">{% if kind == 'deleted' %}Rows of the reference missing from the compared file{% else %}Rows of the compared file that match no reference row{% endif %}<span class="n">({{ block.total | count }})</span></h2><p>Record numbers count the data rows of the {{ where }} file.</p></div></div>
+<section class="panel" id="{{ kind }}{{ suffix }}" data-kind="{{ kind }}" data-file="{{ at or 1 }}" aria-labelledby="{{ kind }}{{ suffix }}-h">
+<div class="phead"><div><p class="eyebrow">{% if at %}{{ item.label }}{% else %}{{ loop.index + number }}{% endif %} / {{ kind | capitalize }} rows</p><h2 id="{{ kind }}{{ suffix }}-h">{% if kind == 'deleted' %}Rows of the reference missing from the compared file{% else %}Rows of the compared file that match no reference row{% endif %}<span class="n">({{ block.total | count }})</span></h2><p>Record numbers count the data rows of the {{ where }} file.</p></div></div>
 <div class="pbody">
 {% if block.rows %}<div class="tscroll" tabindex="0" role="region" aria-label="{{ kind | capitalize }} rows"><table class="dtable"><thead><tr><th scope="col" class="num">Record</th>{% for name in doc.columns %}<th scope="col">{{ name | breakable }}</th>{% endfor %}</tr></thead><tbody>
 {% for r in block.rows %}<tr data-row><th scope="row" class="num">{{ r.record | count }}</th>{% for value in r.values %}<td class="val">{{ value }}</td>{% endfor %}</tr>
@@ -43,14 +54,21 @@
 {% endif %}
 {% endfor %}
 
-{% if rows.reference_repeated or rows.compared_repeated %}
-<section class="panel" id="keys" aria-labelledby="keys-h">
-<div class="phead"><div><p class="eyebrow">Repeated keys</p><h2 id="keys-h">Rows left out because their key came earlier</h2><p>The first row of each key is compared. A later row with the same key is an exact copy of that first row, or a conflict when a value differs.</p></div></div>
+{% if at is none and (rows.reference_repeated or rows.compared_repeated) %}
+{{ key_section([('Reference', doc.reference), ('Compared file', item.file)]) }}
+{% elif at and rows.compared_repeated %}
+{{ key_section([(item.label, item.file)], at) }}
+{% endif %}
+{%- endmacro -%}
+{%- macro key_section(sources, at=none) -%}
+{%- set suffix = '' if at is none else '-' ~ at -%}
+<section class="panel" id="keys{{ suffix }}" data-kind="keys" data-file="{{ '' if at is none else at }}" aria-labelledby="keys{{ suffix }}-h">
+<div class="phead"><div><p class="eyebrow">{% if at %}{{ sources[0][0] }} / {% endif %}Repeated keys</p><h2 id="keys{{ suffix }}-h">Rows left out because their key came earlier</h2><p>The first row of each key is compared. A later row with the same key is an exact copy of that first row, or a conflict when a value differs.</p></div></div>
 <div class="pbody">
 <div class="tscroll" tabindex="0" role="region" aria-label="Keys of each file"><table class="dtable"><thead><tr><th scope="col">File</th><th scope="col" class="num">Distinct keys</th><th scope="col" class="num">Repeated keys</th><th scope="col" class="num">Exact copies</th><th scope="col" class="num">Conflicts</th><th scope="col" class="num">Rows without a key</th></tr></thead><tbody>
-{% for f in (doc.reference, item.file) %}<tr><th scope="row">{{ f.name }}</th><td class="num">{{ f.keys.distinct | count }}</td><td class="num">{{ f.keys.repeated_keys | count }}</td><td class="num">{{ f.keys.exact_copies | count }}</td><td class="num">{{ f.keys.conflicts | count }}</td><td class="num">{{ f.keys.empty_rows | count }}</td></tr>
+{% for _, f in sources %}<tr><th scope="row">{{ f.name }}</th><td class="num">{{ f.keys.distinct | count }}</td><td class="num">{{ f.keys.repeated_keys | count }}</td><td class="num">{{ f.keys.exact_copies | count }}</td><td class="num">{{ f.keys.conflicts | count }}</td><td class="num">{{ f.keys.empty_rows | count }}</td></tr>
 {% endfor %}</tbody></table></div>
-{% for label, f in (('Reference', doc.reference), ('Compared file', item.file)) %}{% set k = f.keys %}
+{% for label, f in sources %}{% set k = f.keys %}
 {% if k.examples.conflicts %}<h3 class="subh">{{ label }}: conflicts</h3>
 <div class="tscroll" tabindex="0" role="region" aria-label="{{ label }}: conflicts"><table class="dtable"><thead><tr><th scope="col">{{ doc.settings.key }}</th><th scope="col" class="num">First record</th><th scope="col" class="num">Record</th><th scope="col">Column</th><th scope="col">First row</th><th scope="col">This row</th></tr></thead>
 {% for r in k.examples.conflicts %}<tbody data-row>{% for d in r.differences %}<tr>{% if loop.first %}<th scope="row" rowspan="{{ r.differences | length }}"><code>{{ value(r.key) }}</code></th><td class="num" rowspan="{{ r.differences | length }}">{{ r.first_record | count }}</td><td class="num" rowspan="{{ r.differences | length }}">{{ r.record | count }}</td>{% endif %}<td>{{ d.column | breakable }}</td><td class="val">{{ value(d.first) }}</td><td class="val">{{ value(d.repeated) }}</td></tr>{% endfor %}</tbody>
@@ -64,5 +82,44 @@
 {% endfor %}
 </div>
 </section>
-{% endif %}
+{%- endmacro -%}
+{#- A count of one file among several, with its share under it. -#}
+{%- macro side(count, share=none) -%}<td class="num by-file">{{ count | count }}{% if share is not none %}<small>{{ pct(share) }}</small>{% endif %}</td>{%- endmacro -%}
+{%- macro file_heads(files, link=none) -%}
+{% for f in files %}<th scope="col" class="num file-h{% if f.label | length > 20 %} long{% endif %}">{% if link %}<a class="to" href="{{ link }}{{ loop.index }}">{{ f.label }}</a>{% else %}{{ f.label }}{% endif %}</th>{% endfor %}
+{%- endmacro -%}
+{%- macro natures_by_file(files) -%}
+<div class="tscroll" tabindex="0" role="region" aria-label="Natures by file"><table class="dtable"><thead><tr><th scope="col">Nature</th>{{ file_heads(files) }}<th scope="col">Meaning</th></tr></thead><tbody>
+{% for n in doc.across_files.natures %}<tr><th scope="row">{{ nature_labels[n.nature][0] }}</th>{% for f in files %}{% set found = f.natures | selectattr('nature', 'equalto', n.nature) | list %}{% if found %}{{ side(found[0].count, found[0].share) }}{% else %}{{ side(0) }}{% endif %}{% endfor %}<td>{{ nature_labels[n.nature][1] }}</td></tr>
+{% endfor %}</tbody></table></div>
+{%- endmacro -%}
+{%- macro page_head(title, description=none) -%}
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="{{ generator_meta }} {{ doc.generator.version }}">
+<meta name="referrer" content="no-referrer">
+<title>{{ title }} | Tabalyst Compare</title>
+{% if description %}<meta name="description" content="{{ description }}">
+{% endif %}<meta name="theme-color" content="#00051A">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='14'%20fill='%2300051a'/%3E%3Cpath%20d='M14%2015h36v10H37v25H27V25H14z'%20fill='%23f98510'/%3E%3C/svg%3E">
+<script>(()=>{let m="auto";try{const s=localStorage.getItem("tabalyst-theme");if(s==="light"||s==="dark")m=s}catch(e){}const r=document.documentElement;r.dataset.themeMode=m;r.dataset.theme=m==="auto"?(window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"):m})();</script>
+<style>{{ theme_css | safe }}
+{{ compare_css | safe }}</style>
+</head>
+{%- endmacro -%}
+{%- macro chart(name, label) -%}
+<figure class="chart-fig"><div class="chart" data-chart="{{ name }}" role="img" aria-label="{{ label }} The table holds the same figures."></div>
+<p class="chart-msg" data-msg role="status">This chart needs JavaScript and a network connection to load {{ library.name }}. The table holds the same figures.</p></figure>
+{%- endmacro -%}
+{%- macro chart_scripts() -%}
+{% if charts %}<script type="application/json" id="charts-data">{{ charts | tojson }}</script>
+<script type="application/json" id="charts-text">{{ {
+  'differences': '%(count)s differences', 'times': '%(count)s times', 'records': 'Records %(first)s to %(last)s',
+  'deleted': '%(count)s deleted rows', 'modified': '%(count)s modified rows', 'added': '%(count)s added rows',
+  'perRow': 'Different values in the row', 'changes': '%(count)s rows with %(different)s different values',
+  'cell': '%(count)s differences, %(share)s of the column', 'cellFile': '%(count)s differences, %(share)s of the file',
+  'cellRows': '%(count)s differences, %(share)s of the matched rows'} | tojson }}</script>
+<script src="{{ library.url }}" integrity="{{ library.integrity }}" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+{% endif %}<script>{{ script | safe }}</script>
 {%- endmacro -%}

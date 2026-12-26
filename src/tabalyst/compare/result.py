@@ -48,7 +48,7 @@ class StructureMismatchError(InputError):
 
 @dataclass(frozen=True)
 class SourceFile:
-    """One of the two compared files, as it was read."""
+    """The reference or a compared file, as it was read."""
 
     path: Path
     rows: int

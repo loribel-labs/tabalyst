@@ -97,8 +97,9 @@ lève.
   continue sur le disque, ce qui prend environ deux fois plus de temps. Il ne vérifie pas
   l’espace disponible pour ses sorties avant de commencer et ne les verrouille pas : ne lancez
   pas deux commandes à la fois sur les mêmes sorties.
-- **Compare est une première version.** [`tabalyst compare`](../compare/index.md) lit deux
-  fichiers CSV qui ont les mêmes colonnes dans le même ordre, apparie les lignes selon leur ordre
+- **Compare est une première version.** [`tabalyst compare`](../compare/index.md) lit des
+  fichiers CSV qui ont les mêmes colonnes dans le même ordre (deux fichiers jusqu’à la version
+  0.8.7, puis jusqu’à 20 fichiers face à une référence), apparie les lignes selon leur ordre
   ou par une colonne de clé, dont il compare la première ligne de chaque valeur, et compare les
   valeurs comme du texte. Il donne la nature de chaque différence, valeur par valeur, sans le reste
   de la colonne : des dates et des nombres restent ambigus. Sa page et ses

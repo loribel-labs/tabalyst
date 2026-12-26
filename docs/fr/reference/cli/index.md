@@ -32,7 +32,8 @@ Les options, les messages et l’aide de la commande sont en anglais.
   plusieurs fichiers ou motifs non récursifs, comme `*.csv`. Tabalyst développe lui-même les
   caractères génériques, donc ils se comportent de la même façon dans PowerShell, `cmd` et les
   shells POSIX. Il ne cherche pas dans les sous-dossiers.
-- **Entrées de Compare.** `compare` prend exactement deux fichiers CSV, sans motif. La commande n’a
+- **Entrées de Compare.** `compare` prend une référence et un fichier CSV, ou plusieurs après
+  la version 0.8.7, sans motif. La commande n’a
   ni `-d`, ni `--config`, ni `--quiet`, et jusqu’à la version 0.8.7 son `--force` ne protège pas
   les deux sources ; voir sa [référence](compare.md).
 - **Entrées de Generate.** `generate` accepte une définition YAML ou `--example`. La commande

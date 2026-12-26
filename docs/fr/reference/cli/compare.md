@@ -4,7 +4,7 @@ description: "Toutes les options de tabalyst compare, les fichiers écrits, les 
 ---
 
 ```console
-tabalyst compare REFERENCE COMPARED [OPTIONS]
+tabalyst compare REFERENCE COMPARED... [OPTIONS]
 ```
 
 L’usage le plus simple :
@@ -19,6 +19,9 @@ colonnes dans le même ordre. Affiche un résumé et écrit, à côté du fichie
 [Tabalyst Compare](../../compare/index.md) pour le sens des nombres et de
 la nature de chaque différence.
 
+Après la version 0.8.7, plusieurs fichiers peuvent être comparés à la même référence et montrés
+[côte à côte](../../compare/index.md#plusieurs-fichiers-face-à-une-référence).
+
 Cette commande est une première version : ses options peuvent changer dans les prochaines
 versions.
 
@@ -27,19 +30,20 @@ versions.
 | Option | Description |
 | --- | --- |
 | `REFERENCE` | Le fichier CSV de référence, l’original (obligatoire) |
-| `COMPARED` | Le fichier CSV à comparer à la référence (obligatoire) |
-| `-o`, `--output PATH` | Chemin du document JSON. La page web va à côté, avec l’extension `.html`. Par défaut : `<stem>.compare.json` à côté du fichier comparé |
+| `COMPARED` | Le fichier CSV à comparer à la référence (obligatoire). Après la version 0.8.7 : ou plusieurs fichiers, au plus 20, qui demandent `--key` |
+| `-o`, `--output PATH` | Chemin du document JSON. La page web va à côté, avec l’extension `.html`. Par défaut : `<stem>.compare.json` à côté du fichier comparé ; avec plusieurs fichiers, `<reference stem>.compare.json` à côté de la référence |
 | `-k`, `--key COLUMN` | Apparier les lignes par cette colonne au lieu de leur ordre. Quand un fichier répète une valeur, seule sa première ligne est comparée et un avertissement compte les autres. Jusqu’à la version 0.8.7, une valeur répétée est une erreur |
-| `--max-examples N` | Lignes gardées en exemple pour chaque sorte de différence (100 par défaut, au moins 0). Les lignes modifiées sont choisies pour que chaque nature en ait |
-| `--method auto\|memory\|stream` | `memory` lit les deux fichiers en entier, `stream` les lit ligne par ligne. `auto`, la valeur par défaut, choisit d’après le budget de mémoire |
+| `-l`, `--label TEXT` | Après la version 0.8.7 : nom d’un fichier comparé dans les résultats. À donner une fois par fichier comparé, dans le même ordre. Par défaut : le nom du fichier |
+| `--max-examples N` | Lignes gardées en exemple pour chaque sorte de différence, dans chaque fichier comparé (100 par défaut, au moins 0). Les lignes modifiées sont choisies pour que chaque nature en ait |
+| `--method auto\|memory\|stream` | `memory` lit les fichiers en entier, `stream` les lit ligne par ligne. `auto`, la valeur par défaut, choisit d’après le budget de mémoire |
 | `--memory-budget-mb N` | Mémoire en Mio qui décide de la méthode et dimensionne `stream` (1024 par défaut, au moins 1) |
 | `--window N` | Lignes de la référence que `stream` garde en avance quand il apparie par ordre (au moins 1). Par défaut : d’après le budget de mémoire. Une erreur avec `--key` ou `--method memory` |
 | `-y`, `--yes` | Commencer sans poser de question quand `--method memory` dépasse le budget |
 | `--details`, `--no-details` | Après la version 0.8.7 : écrire aussi les [pages de détails](../../compare/index.md#graphiques-et-pages-de-détails) dans le dossier `<stem>.compare/`, avec des graphiques, une page par colonne modifiée (au plus 100) et les lignes. Désactivé par défaut. Une erreur avec `--no-html` |
 | `--no-html` | N’écrire que le document JSON |
-| `--delimiter TEXT` | Séparateur CSV d’un caractère, pour les deux fichiers (`,` par défaut) |
-| `--encoding TEXT` | Encodage du texte CSV, pour les deux fichiers. Par défaut : détecté pour chaque fichier |
-| `--force` | Remplacer un fichier que Compare n’a pas écrit, au chemin d’une sortie. Après la version 0.8.7, jamais l’un des deux fichiers CSV |
+| `--delimiter TEXT` | Séparateur CSV d’un caractère, pour tous les fichiers (`,` par défaut) |
+| `--encoding TEXT` | Encodage du texte CSV, pour tous les fichiers. Par défaut : détecté pour chaque fichier |
+| `--force` | Remplacer un fichier que Compare n’a pas écrit, au chemin d’une sortie. Après la version 0.8.7, jamais l’un des fichiers à comparer |
 | `--help` | Afficher les options et quitter |
 
 Un résultat précédent de Compare au même chemin est remplacé sans `--force`. Tout autre fichier
@@ -53,19 +57,19 @@ Error: products-new.compare.json exists and is not a Compare document. Use --for
 qui mène à l’un d’eux le remplace. Avec ces versions, ne donnez jamais le chemin d’une source à
 `-o`. `tabalyst --version` affiche la vôtre.
 
-**Après la version 0.8.7**, Compare ne remplace jamais l’un des deux fichiers CSV, même avec
+**Après la version 0.8.7**, Compare ne remplace jamais la référence ni un fichier comparé, même avec
 `--force`. Le document JSON et la page web sont tous deux vérifiés avant le début de la
 comparaison, même quand le chemin est écrit autrement ou passe par un lien :
 
 ```text
-Error: products.csv is one of the two compared files: Compare never replaces them, even with --force. Choose another path with --output.
+Error: products.csv is one of the files to compare: Compare never replaces them, even with --force. Choose another path with --output.
 ```
 
 Avec `--details`, le dossier des pages a le chemin du document JSON sans son extension :
 `-o changes.json` donne `changes/`. Les mêmes règles protègent ses fichiers, et elles sont vérifiées
 avant le début de la comparaison.
 
-La commande prend deux noms de fichiers, pas des motifs. Elle n’a pas d’option `-d`, `--config`
+La commande prend des noms de fichiers, pas des motifs. Elle n’a pas d’option `-d`, `--config`
 ni `--language`.
 
 ## Exemples
@@ -74,6 +78,12 @@ Des lignes dans un autre ordre, appariées par une colonne qui les identifie :
 
 ```console
 tabalyst compare products.csv products-new.csv --key id
+```
+
+Plusieurs fichiers face à la même référence, chacun avec un nom :
+
+```console
+tabalyst compare products.csv products-new.csv products-shop.csv --key id --label Site --label Shop
 ```
 
 Un autre séparateur, et un nom pour le résultat :
@@ -106,15 +116,15 @@ tabalyst compare a.csv b.csv --key id --memory-budget-mb 4096
 | --- | --- |
 | `0` | La comparaison est faite, que les fichiers diffèrent ou non |
 | `1` | Une sortie ne peut pas être écrite, ou le stockage temporaire sur le disque a échoué |
-| `2` | Option invalide, comme un séparateur de deux caractères, ou `--details` avec `--no-html` |
+| `2` | Option invalide, comme un séparateur de deux caractères, `--details` avec `--no-html`, ou un nombre de `--label` différent du nombre de fichiers comparés |
 | `3` | `--method memory` demande plus que le budget de mémoire et n’a pas été confirmé : rien n’a commencé |
-| `4` | Erreur d’entrée : fichier absent ou invalide, colonnes différentes, colonne de clé absente (jusqu’à la version 0.8.7, aussi celle qui répète une valeur), `--window` avec `--key`, sortie à remplacer sans `--force` ou, après la version 0.8.7, chemin de sortie qui mène à l’un des deux fichiers CSV |
+| `4` | Erreur d’entrée : fichier absent ou invalide, colonnes différentes, colonne de clé absente (jusqu’à la version 0.8.7, aussi celle qui répète une valeur), `--window` avec `--key`, plusieurs fichiers sans `--key`, plus de 20 fichiers ou un fichier donné deux fois, sortie à remplacer sans `--force` ou, après la version 0.8.7, chemin de sortie qui mène à la référence ou à un fichier comparé |
 
 ```text
 Error: The two files do not have the same structure (missing from the compared file: stock).
 ```
 
 ```text
-Reading both files in memory needs about 49 MiB, beyond the memory budget of 1 MiB.
+Reading the files in memory needs about 49 MiB, beyond the memory budget of 1 MiB.
 Nothing was started. Outside a terminal this needs --yes to run.
 ```

@@ -4,7 +4,7 @@
 
 """The web page of a comparison, rendered from its ``tabalyst.compare`` document alone.
 
-It reads neither of the two CSV files and loads nothing from outside. ``details.py`` has
+It reads none of the CSV files and loads nothing from outside. ``details.py`` has
 the detail pages, which load a chart library.
 """
 
@@ -48,7 +48,13 @@ def environment() -> Environment:
             name: files("tabalyst")
             .joinpath(f"templates/{name}")
             .read_text(encoding="utf-8")
-            for name in ("compare.html", "compare_parts.html", "compare_details.html")
+            for name in (
+                "compare.html",
+                "compare_files.html",
+                "compare_parts.html",
+                "compare_details.html",
+                "compare_files_details.html",
+            )
         }
     )
     return environment
@@ -56,11 +62,12 @@ def environment() -> Environment:
 
 # The values are what the templates read, of any type.
 def view(document: CompareDocument) -> dict[str, Any]:
-    """What every page of a comparison reads. The pages show the first compared file,
-    the only one a comparison has for now."""
+    """What every page of a comparison reads. ``item``, ``rows`` and ``values`` are for
+    the pages of one compared file, ``files`` for those of several."""
     compared = document.compared[0]
     return {
         "doc": document,
+        "files": document.compared,
         "item": compared,
         "rows": compared.rows,
         "values": compared.values,
@@ -75,6 +82,8 @@ def render_compare_page(
 ) -> str:
     """The page of a comparison, as one self-contained HTML text. ``details`` links it
     to its detail pages, when they are written."""
+    if len(document.compared) > 1:
+        return _render_several(document, details)
     compared = document.compared[0]
     return (
         environment()
@@ -86,6 +95,34 @@ def render_compare_page(
             changed_columns=[entry for entry in compared.columns if entry.different],
             same_columns=[
                 entry.column for entry in compared.columns if not entry.different
+            ],
+            script=static("compare.js"),
+        )
+    )
+
+
+def _render_several(document: CompareDocument, details: DetailLinks | None) -> str:
+    # details.py imports this module for its templates.
+    from tabalyst.compare.details import column_pages
+
+    return (
+        environment()
+        .get_template("compare_files.html")
+        .render(
+            **view(document),
+            details=details,
+            generator_meta=GENERATOR_META,
+            pages=column_pages(document),
+            same_columns=[
+                entry.column
+                for entry in document.across_files.columns
+                if not entry.different
+            ],
+            # The keys of the reference are the same whatever the compared file.
+            reference_notices=[
+                notice
+                for notice in document.compared[0].notices
+                if notice.code in ("reference_keys_repeated", "reference_keys_empty")
             ],
             script=static("compare.js"),
         )

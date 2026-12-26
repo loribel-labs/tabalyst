@@ -302,6 +302,7 @@ def test_index_moves_to_disk_when_its_accounted_bytes_pass_the_budget(
         assert index.add(rows[3][0], 99, rows[3]) == Repeated(3, rows[3], False)
         assert index.add(rows[3][0], 100, rows[5]) == Repeated(3, rows[3], True)
 
+        index.next_file()
         changed = ("5", "changed", "", "")
         assert index.claim("5", 0, changed) == Paired(4, rows[4])
         assert index.claim("5", 1, rows[4]) == Repeated(0, changed, False)
@@ -312,6 +313,13 @@ def test_index_moves_to_disk_when_its_accounted_bytes_pass_the_budget(
         unclaimed = list(index.unclaimed())
         assert [record for record, _ in unclaimed] == [n for n in range(40) if n != 4]
         assert unclaimed[0][1] == rows[0]
+
+        # The next file finds the reference as it was, not what the first one left.
+        index.next_file()
+        assert index.claim("zz", 0, added) is None
+        assert index.claim("5", 1, rows[4]) == Paired(4, rows[4])
+        assert index.claim("5", 2, changed) == Repeated(1, rows[4], False)
+        assert len(list(index.unclaimed())) == 39
     finally:
         index.close()
     assert list(tmp_path.iterdir()) == []

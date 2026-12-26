@@ -30,8 +30,8 @@ tabalyst report --help
   non-recursive glob patterns, such as `*.csv`. Tabalyst expands wildcards
   itself, so they behave the same in PowerShell, `cmd` and POSIX shells. It
   does not search subfolders.
-- **Compare inputs.** `compare` takes exactly two CSV files, without patterns. It
-  has no `-d`, `--config` or `--quiet`, and up to version 0.8.7 its `--force`
+- **Compare inputs.** `compare` takes a reference and one CSV file, or several after
+  version 0.8.7, without patterns. It has no `-d`, `--config` or `--quiet`, and up to version 0.8.7 its `--force`
   does not protect the two sources; see its [command reference](compare.md).
 - **Generate inputs.** `generate` takes one YAML definition or `--example`.
   It requires `-o` or `-d`; see its [command reference](generate.md).

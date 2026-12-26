@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+{%- import "compare_parts.html" as parts with context -%}
+{% set title = {'overview': 'Charts', 'rows': 'Rows'}.get(kind) or column.column or '(unnamed)' -%}
+{% set several = files | length | count ~ ' files' %}
+{{ parts.page_head(title ~ ' | ' ~ several ~ ' vs ' ~ doc.reference.name) }}
+<body>
+{%- macro column_link(entry) -%}{% if entry.page %}<a class="to" href="{{ entry.page }}">{{ entry.column | breakable }}</a>{% else %}{{ entry.column | breakable }}{% endif %}{%- endmacro -%}
+{%- macro measure(name, share) -%}<div class="tools" data-tools-of="{{ name }}" hidden><label>Color<select><option value="share">{{ share }}</option><option value="count">Number of differences</option></select></label></div>{%- endmacro -%}
+<main class="cp"><div class="wrap">
+<header>
+<p class="eyebrow">Tabalyst Compare / {% if kind == 'column' %}Column{% else %}Details{% endif %}</p>
+<h1>{{ title }}</h1>
+<p class="lead">{{ several }} compared with the reference <code>{{ doc.reference.name }}</code>, in the order they were given, which is not a ranking.{% if charts %} The charts load {{ library.name }} {{ library.version }} from a CDN; no data of this page leaves it. The tables hold every figure and read without it.{% endif %}</p>
+<nav class="links" aria-label="Pages of the comparison"><a class="btn" href="{{ main_href }}">Report</a>{% if kind != 'overview' %}<a class="btn" href="{{ overview_href }}">Charts</a>{% endif %}{% if kind != 'rows' %}<a class="btn" href="{{ rows_href }}">Rows</a>{% endif %}{% if previous %}<a class="btn" rel="prev" href="{{ previous.page }}">← {{ previous.column }}</a>{% endif %}{% if following %}<a class="btn" rel="next" href="{{ following.page }}">{{ following.column }} →</a>{% endif %}</nav>
+</header>
+
+{% if kind == 'overview' %}
+<section class="panel" id="natures" aria-labelledby="natures-h">
+<div class="phead"><div><p class="eyebrow">1 / Natures</p><h2 id="natures-h">Differences by nature and by file</h2><p>What the two values prove, never why they differ. The share is of the differences of the file.</p></div></div>
+<div class="pbody">
+{% if 'natures' in charts %}{{ measure('natures', 'Share of the file') }}{{ parts.chart('natures', 'Heat map of the files by nature of their differences.') }}
+{{ parts.natures_by_file(files) }}
+{% else %}<p class="empty">No value differs.</p>{% endif %}
+</div>
+</section>
+
+<section class="panel" id="map" aria-labelledby="map-h">
+<div class="phead"><div><p class="eyebrow">2 / Columns</p><h2 id="map-h">Differences by column and by file<span class="n">({{ pages | length | count }} of {{ doc.columns | length | count }})</span></h2><p>The share is of the matched rows of the file. An empty cell has no difference.</p></div></div>
+<div class="pbody">
+{% if pages %}{{ measure('map', 'Share of the matched rows') }}
+{% if pages | length > map_columns %}<p class="muted">The chart draws the {{ map_columns }} columns with the most differences in all the files; the table has the {{ pages | length | count }}.</p>{% endif %}
+{{ parts.chart('map', 'Heat map of the modified columns by file.') }}
+{% if without_page %}<p class="muted">{{ without_page | count }} {% if without_page == 1 %}column has{% else %}columns have{% endif %} no page: only the {{ (pages | length - without_page) | count }} columns with the most differences have one. The <a class="to" href="{{ main_href }}#columns">report</a> has the detail of every column.</p>{% endif %}
+<div class="tscroll tall" tabindex="0" role="region" aria-label="Differences by column and by file"><table class="dtable"><thead><tr><th scope="col">Column</th>{{ parts.file_heads(files) }}</tr></thead><tbody>
+{% for entry in pages %}<tr><th scope="row">{{ column_link(entry) }}</th>{% for one in entry.by_file %}{{ parts.side(one.different, one.matched_share if one.different else none) }}{% endfor %}</tr>
+{% endfor %}</tbody></table></div>
+{% else %}<p class="empty">No value differs.</p>{% endif %}
+</div>
+</section>
+
+<section class="panel" id="positions" aria-labelledby="positions-h">
+<div class="phead"><div><p class="eyebrow">3 / Positions</p><h2 id="positions-h">Where the changed rows are</h2><p>The reference is cut into the same slices of consecutive records for every file, and the charts of a kind share one scale: a stretch changed in several files shows at the same place. Record 1 is the first row after the header. The rows left out because their key is repeated are not counted.</p></div></div>
+<div class="pbody">
+{% for name, label in (('deleted', 'Deleted rows'), ('modified', 'Modified rows'), ('added', 'Added rows')) %}{% for f in files %}{% set id = name ~ '-' ~ loop.index %}{% if id in charts %}{% set slices = f.positions.compared if name == 'added' else f.positions.reference %}<p class="chart-title">{{ label }}, {{ f.label }}<small>{{ f.rows[name] | count }}, by first record of {{ 'the file' if name == 'added' else 'the reference' }}, {{ plural(slices.rows_per_slice, 'record', 'records') }} a bar</small></p>
+{{ parts.chart(id, label ~ ' of ' ~ f.label ~ ' by position.') }}
+{% endif %}{% endfor %}{% endfor %}
+{% if slices_by_file %}<h3 class="subh">Slices of the reference<span class="n">({{ slices_by_file | length | count }} of {{ files[0].positions.reference.slices | count }})</span></h3>
+<div class="tscroll tall" tabindex="0" role="region" aria-label="Slices of the reference"><table class="dtable"><thead><tr><th scope="col">Records</th>{% for f in files %}<th scope="col" class="num file-h{% if f.label | length > 20 %} long{% endif %}">{{ f.label }}, deleted</th><th scope="col" class="num file-h{% if f.label | length > 20 %} long{% endif %}">{{ f.label }}, modified</th>{% endfor %}</tr></thead><tbody>
+{% for s in slices_by_file %}<tr><th scope="row">{{ s.first | count }} to {{ s.last | count }}</th>{% for one in s.by_file %}<td class="num">{{ (one.deleted if one else 0) | count }}</td><td class="num">{{ (one.modified if one else 0) | count }}</td>{% endfor %}</tr>
+{% endfor %}</tbody></table></div>{% endif %}
+{% for f in files %}{% set new = f.positions.compared %}{% if new.listed %}<h3 class="subh">Added rows of {{ f.label }}<span class="n">({{ new.listed | length | count }} of {{ new.slices | count }})</span></h3>
+<div class="tscroll tall" tabindex="0" role="region" aria-label="Added rows of {{ f.label }}"><table class="dtable"><thead><tr><th scope="col">Records of the file</th><th scope="col" class="num">Added rows</th></tr></thead><tbody>
+{% for s in new.listed %}<tr><th scope="row">{{ s.first_record | count }} to {{ s.last_record | count }}</th><td class="num">{{ s.added | count }}</td></tr>
+{% endfor %}</tbody></table></div>{% endif %}{% endfor %}
+</div>
+</section>
+
+<section class="panel" id="changes" aria-labelledby="changes-h">
+<div class="phead"><div><p class="eyebrow">4 / Modified rows</p><h2 id="changes-h">Different values in a modified row</h2><p>How many values differ in each modified row. The charts share one scale; the share is of the modified rows of the file.</p></div></div>
+<div class="pbody">
+{% if changes_by_file %}{% for f in files %}{% set id = 'changes-' ~ loop.index %}{% if id in charts %}<p class="chart-title">{{ f.label }}<small>{{ plural(f.rows.modified, 'modified row', 'modified rows') }}</small></p>
+{{ parts.chart(id, 'Bars of the modified rows of ' ~ f.label ~ ' by number of different values.') }}
+{% endif %}{% endfor %}
+<div class="tscroll tall" tabindex="0" role="region" aria-label="Modified rows by number of different values"><table class="dtable"><thead><tr><th scope="col">Different values</th>{{ parts.file_heads(files) }}</tr></thead><tbody>
+{% for different, by_file in changes_by_file %}<tr><th scope="row">{{ different | count }}</th>{% for one in by_file %}{% if one %}{{ parts.side(one.rows, one.share) }}{% else %}{{ parts.side(0) }}{% endif %}{% endfor %}</tr>
+{% endfor %}</tbody></table></div>
+{% else %}<p class="empty">No row is modified.</p>{% endif %}
+</div>
+</section>
+
+{% elif kind == 'column' %}
+<section class="panel" id="natures" aria-labelledby="natures-h">
+<div class="phead"><div><p class="eyebrow">1 / Files</p><h2 id="natures-h">The column in each file</h2><p>Different values are a share of the matched rows of the file, the natures of the differences of the column in the file.</p></div></div>
+<div class="pbody">
+{{ measure('natures', 'Share of the column') }}{{ parts.chart('natures', 'Heat map of the files by nature of the differences of the column.') }}
+<div class="tscroll" tabindex="0" role="region" aria-label="The column in each file"><table class="dtable"><thead><tr><th scope="col">Count</th>{{ parts.file_heads(files) }}</tr></thead><tbody>
+<tr><th scope="row">Different values</th>{% for one in column.by_file %}{{ parts.side(one.different, one.matched_share) }}{% endfor %}</tr>
+<tr><th scope="row">Distinct changes</th>{% for one in column.by_file %}{{ parts.side(one.transformations.distinct) }}{% endfor %}</tr>
+<tr><th scope="row">Repeated changes</th>{% for one in column.by_file %}{{ parts.side(one.transformations.repeated) }}{% endfor %}</tr>
+{% for code in column.natures %}<tr><th scope="row">{{ parts.nature(code) }}</th>{% for one in column.by_file %}{% set found = one.natures | selectattr('nature', 'equalto', code) | list %}{% if found %}{{ parts.side(found[0].count, found[0].share) }}{% else %}{{ parts.side(0) }}{% endif %}{% endfor %}</tr>
+{% endfor %}</tbody></table></div>
+</div>
+</section>
+{% for one in column.by_file %}{% set f = files[loop.index0] %}{% set t = one.transformations %}{% set at = loop.index %}
+<section class="panel" id="file-{{ at }}" aria-labelledby="file-{{ at }}-h">
+<div class="phead"><div><p class="eyebrow">{{ at + 1 }} / {{ f.label }}</p><h2 id="file-{{ at }}-h">Repeated changes and examples<span class="n">({{ plural(one.different, 'difference', 'differences') }})</span></h2></div></div>
+<div class="pbody">
+{% if one.different %}{% if t.listed %}<h3 class="subh" style="margin-top:0">Repeated changes<span class="n">({{ t.repeated | count }})</span></h3>
+<p class="muted">The same value before and the same value after, found at least twice.{% if t.repeated > t.listed | length %} The {{ t.listed | length }} most frequent are listed.{% endif %}</p>
+{{ parts.chart('repeated-' ~ at, 'Bars of the most frequent repeated changes.') }}
+<div class="tscroll" tabindex="0" role="region" aria-label="Repeated changes in {{ f.label }}">{{ parts.repeated_table(t) }}</div>{% endif %}
+<h3 class="subh">Examples</h3>
+<p class="muted">At most {{ doc.settings.max_column_examples }} distinct changes for each nature, the first in the reference.</p>
+<div class="tscroll" tabindex="0" role="region" aria-label="Examples in {{ f.label }}">{{ parts.examples_table(one) }}</div>
+{% else %}<p class="empty">No value differs.</p>{% endif %}
+</div>
+</section>
+{% endfor %}
+
+{% else %}
+<section class="tools" id="rows-tools" style="margin:20px 0 0" data-shown="%(count)s of %(total)s rows" hidden>
+<label>Text in the row<input type="search" id="rows-text" autocomplete="off"></label>
+<label>File<select id="rows-file"><option value="">All</option>{% for f in files %}<option value="{{ loop.index }}">{{ f.label }}</option>{% endfor %}</select></label>
+<label>Rows<select id="rows-kind"><option value="">All</option><option value="modified">Modified</option><option value="deleted">Deleted</option><option value="added">Added</option><option value="keys">Repeated keys</option></select></label>
+<output id="rows-shown" for="rows-text rows-file rows-kind"></output>
+</section>
+<p class="muted">The filter looks in the rows of this page only: at most {{ doc.settings.max_examples | count }} of each kind for each file (<code>--max-examples</code>).</p>
+{% for f in files %}{{ parts.row_sections(f, 0, loop.index) }}{% endfor %}
+{% if doc.reference.keys.repeated_rows %}{{ parts.key_section([('Reference', doc.reference)]) }}{% endif %}
+{% endif %}
+<p class="types-note" style="margin-top:20px">Comparison document {{ doc.format }} {{ doc.format_version }} revision {{ doc.format_revision }}, Tabalyst {{ doc.generator.version }}.</p>
+</div></main>
+{{ parts.chart_scripts() }}
+</body>
+</html>

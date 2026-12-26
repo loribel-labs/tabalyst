@@ -43,8 +43,8 @@ CSV, JSON, JSONL or Excel
 - **Dedup** is independent too: it reads a CSV file with its own pass, never
   starts a Scan, and writes the unique rows, the repeated rows and every copy
   of a repeated row to new CSV files.
-- **Compare** is independent as well: it reads two CSV files with the same columns
-  and writes what differs, without a Scan.
+- **Compare** is independent as well: it reads a reference and one or more CSV
+  files with the same columns and writes what differs, without a Scan.
 - **Insights** starts from the same scan as Report, and always runs the second
   pass.
 - **Generate** reads no data file: it creates synthetic ones.

@@ -12,13 +12,15 @@ import re
 from collections.abc import Collection, Iterator, Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Final
+from typing import Any, Final
 
 from tabalyst.compare.document import (
     ColumnFacts,
     ColumnNature,
     ComparedFile,
     CompareDocument,
+    ReferenceSlice,
+    RowsByChanges,
 )
 from tabalyst.compare.labels import NATURE_LABELS
 from tabalyst.compare.natures import Nature
@@ -42,15 +44,26 @@ page does, so that neither is taken for the other."""
 _PAGE_HEAD_BYTES: Final = 2048
 _COLUMN_PAGE: Final = re.compile(r"col-\d{2,}-[a-z0-9-]+\.html")
 
-Json = dict[str, object]
+# The data of a chart is free-form JSON, read by the script alone.
+Json = dict[str, Any]
 
 
 @dataclass(frozen=True)
 class ColumnPage:
-    """A modified column and its page, ``None`` beyond ``MAX_COLUMN_PAGES``."""
+    """A column modified in at least one file and its page, ``None`` beyond
+    ``MAX_COLUMN_PAGES``. ``by_file`` follows the compared files."""
 
-    facts: ColumnFacts
+    column: str
+    different: int
+    files: int
+    natures: tuple[Nature, ...]
+    by_file: tuple[ColumnFacts, ...]
     page: str | None
+
+    @property
+    def facts(self) -> ColumnFacts:
+        """The column in the first compared file, the only one of most comparisons."""
+        return self.by_file[0]
 
     @property
     def by_nature(self) -> dict[Nature, ColumnNature]:
@@ -81,26 +94,40 @@ def possible_pages(columns: Sequence[str]) -> list[str]:
     ]
 
 
-def column_pages(compared: ComparedFile) -> list[ColumnPage]:
-    """The modified columns in the order of the files, with the page of each."""
+def column_pages(document: CompareDocument) -> list[ColumnPage]:
+    """The modified columns in the order of the files, with the page of each: one page
+    for all the compared files, so that their number does not multiply the pages."""
     changed = [
         (number, entry)
-        for number, entry in enumerate(compared.columns, start=1)
+        for number, entry in enumerate(document.across_files.columns, start=1)
         if entry.different
     ]
     most = sorted(changed, key=lambda item: (-item[1].different, item[0]))
     kept = {number for number, _ in most[:MAX_COLUMN_PAGES]}
-    return [
-        ColumnPage(
-            entry, column_page_name(number, entry.column) if number in kept else None
+    pages = []
+    for number, entry in changed:
+        by_file = tuple(item.columns[number - 1] for item in document.compared)
+        found = {nature.nature for facts in by_file for nature in facts.natures}
+        pages.append(
+            ColumnPage(
+                column=entry.column,
+                different=entry.different,
+                files=entry.files,
+                natures=tuple(
+                    nature.nature
+                    for nature in document.across_files.natures
+                    if nature.nature in found
+                ),
+                by_file=by_file,
+                page=column_page_name(number, entry.column) if number in kept else None,
+            )
         )
-        for number, entry in changed
-    ]
+    return pages
 
 
 def detail_links(document: CompareDocument, folder: str) -> DetailLinks:
     """The links from the main page to its detail pages in ``folder``, already quoted."""
-    pages = column_pages(document.compared[0])
+    pages = column_pages(document)
     return DetailLinks(
         overview=f"{folder}/{OVERVIEW_PAGE}",
         rows=f"{folder}/{ROWS_PAGE}",
@@ -115,9 +142,11 @@ def render_detail_pages(
 ) -> Iterator[tuple[str, str]]:
     """The file name and the HTML of each detail page, one at a time: together they may
     weigh tens of megabytes. ``main_href`` leads back to the main page."""
-    compared = document.compared[0]
-    pages = column_pages(compared)
-    template = environment().get_template("compare_details.html")
+    several = len(document.compared) > 1
+    pages = column_pages(document)
+    template = environment().get_template(
+        "compare_files_details.html" if several else "compare_details.html"
+    )
     shared = {
         **view(document),
         "generator_meta": GENERATOR_META,
@@ -139,8 +168,12 @@ def render_detail_pages(
             **shared
             | {
                 "kind": "overview",
-                "charts": _overview_charts(compared),
+                "charts": _files_charts(document, pages)
+                if several
+                else _overview_charts(document.compared[0]),
                 "script": charts_script,
+                "slices_by_file": _slices_by_file(document) if several else [],
+                "changes_by_file": _changes_by_file(document) if several else [],
                 "without_page": sum(entry.page is None for entry in pages),
                 "map_columns": MAX_MAP_COLUMNS,
             }
@@ -160,10 +193,12 @@ def render_detail_pages(
                 **shared
                 | {
                     "kind": "column",
-                    "column": entry.facts,
+                    "column": entry if several else entry.facts,
                     "previous": written[at - 1] if at else None,
                     "following": written[at + 1] if at + 1 < len(written) else None,
-                    "charts": _column_charts(entry.facts),
+                    "charts": _column_files_charts(document, entry)
+                    if several
+                    else _column_charts(entry.facts),
                     "script": charts_script,
                 }
             ),
@@ -224,21 +259,135 @@ def _slices(series: str, points: list[list[int]], width: int, slices: int) -> Js
     }
 
 
+def _map(
+    rows: list[str], columns: list[str], cells: list[list[Any]], text: str
+) -> Json:
+    """A heat map; a cell is its column, its row, its count and its share."""
+    # The shares of the matched rows are often tiny: the scale goes to the highest one.
+    most = 1 if text != "cellRows" else max(cell[3] for cell in cells)
+    return {
+        "kind": "map",
+        "rows": rows,
+        "columns": columns,
+        "cells": cells,
+        "text": text,
+        "most": most,
+    }
+
+
+def _labels(document: CompareDocument) -> list[str]:
+    return [item.label for item in document.compared]
+
+
+def _files_charts(document: CompareDocument, pages: Sequence[ColumnPage]) -> Json:
+    """What the overview of several files draws. The charts of a kind have the same
+    ``most``, the top of their scale, so that the files can be read against each other."""
+    charts: Json = {}
+    natures = [entry.nature for entry in document.across_files.natures]
+    if natures:
+        charts["natures"] = _map(
+            _labels(document),
+            [NATURE_LABELS[nature][0] for nature in natures],
+            [
+                [natures.index(entry.nature), row, entry.count, entry.share]
+                for row, item in enumerate(document.compared)
+                for entry in item.natures
+            ],
+            "cellFile",
+        )
+        drawn = sorted(pages, key=lambda page: -page.different)[:MAX_MAP_COLUMNS]
+        charts["map"] = _map(
+            [page.column for page in drawn],
+            _labels(document),
+            [
+                [at, row, facts.different, facts.matched_share]
+                for row, page in enumerate(drawn)
+                for at, facts in enumerate(page.by_file)
+                if facts.different
+            ],
+            "cellRows",
+        )
+    for kind in ("deleted", "modified", "added", "changes"):
+        found = {
+            at: chart
+            for at, item in enumerate(document.compared, start=1)
+            if isinstance(chart := _overview_charts(item).get(kind), dict)
+        }
+        tops = [point[-1] for chart in found.values() for point in chart["points"]]
+        widest = [chart["points"][-1][0] for chart in found.values()]
+        for at, chart in found.items():
+            charts[f"{kind}-{at}"] = chart | {"most": max(tops), "widest": max(widest)}
+    return charts
+
+
+@dataclass(frozen=True)
+class _FilesSlice:
+    """The changes of each file in one slice of the reference, ``None`` without one."""
+
+    first: int
+    last: int
+    by_file: tuple[ReferenceSlice | None, ...]
+
+
+def _slices_by_file(document: CompareDocument) -> list[_FilesSlice]:
+    # The slices depend on the length of the reference only: every file has the same.
+    listed = [
+        {entry.first_record: entry for entry in item.positions.reference.listed}
+        for item in document.compared
+    ]
+    ends = {first: entry.last_record for one in listed for first, entry in one.items()}
+    return [
+        _FilesSlice(first, ends[first], tuple(one.get(first) for one in listed))
+        for first in sorted(ends)
+    ]
+
+
+def _changes_by_file(
+    document: CompareDocument,
+) -> list[tuple[int, tuple[RowsByChanges | None, ...]]]:
+    listed = [
+        {entry.different: entry for entry in item.modified_rows_by_changes}
+        for item in document.compared
+    ]
+    return [
+        (different, tuple(one.get(different) for one in listed))
+        for different in sorted({different for one in listed for different in one})
+    ]
+
+
+def _column_files_charts(document: CompareDocument, column: ColumnPage) -> Json:
+    charts: Json = {
+        "natures": _map(
+            _labels(document),
+            [NATURE_LABELS[nature][0] for nature in column.natures],
+            [
+                [column.natures.index(entry.nature), row, entry.count, entry.share]
+                for row, facts in enumerate(column.by_file)
+                for entry in facts.natures
+            ],
+            "cell",
+        )
+    }
+    for at, facts in enumerate(column.by_file, start=1):
+        if facts.transformations.listed:
+            charts[f"repeated-{at}"] = _repeated_bars(facts)
+    return charts
+
+
 def _heat_map(compared: ComparedFile) -> Json:
     columns = [entry for entry in compared.columns if entry.different]
     columns.sort(key=lambda entry: -entry.different)
     natures = [entry.nature for entry in compared.natures]
-    return {
-        "kind": "map",
-        "columns": [entry.column for entry in columns[:MAX_MAP_COLUMNS]],
-        "natures": [NATURE_LABELS[nature][0] for nature in natures],
-        # Nature, column, differences, share of the differences of the column.
-        "cells": [
+    return _map(
+        [entry.column for entry in columns[:MAX_MAP_COLUMNS]],
+        [NATURE_LABELS[nature][0] for nature in natures],
+        [
             [natures.index(found.nature), row, found.count, found.share]
             for row, entry in enumerate(columns[:MAX_MAP_COLUMNS])
             for found in entry.natures
         ],
-    }
+        "cell",
+    )
 
 
 def _column_charts(column: ColumnFacts) -> Json:
@@ -249,17 +398,21 @@ def _column_charts(column: ColumnFacts) -> Json:
             "differences",
         )
     }
-    repeated = column.transformations.listed
-    if repeated:
-        charts["repeated"] = _bars(
-            [
-                f"{change.before or '(empty)'} → {change.after or '(empty)'}"
-                for change in repeated
-            ],
-            [change.count for change in repeated],
-            "times",
-        )
+    if column.transformations.listed:
+        charts["repeated"] = _repeated_bars(column)
     return charts
+
+
+def _repeated_bars(column: ColumnFacts) -> Json:
+    repeated = column.transformations.listed
+    return _bars(
+        [
+            f"{change.before or '(empty)'} → {change.after or '(empty)'}"
+            for change in repeated
+        ],
+        [change.count for change in repeated],
+        "times",
+    )
 
 
 def is_detail_page(path: Path) -> bool:

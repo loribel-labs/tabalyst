@@ -2,17 +2,22 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-"""The plain-text report of a comparison, read from a ``CompareResult`` alone."""
+"""The plain-text report of a comparison, read from its results alone."""
 
 from __future__ import annotations
 
+from collections.abc import Sequence
+
 from tabalyst.compare.labels import NATURE_LABELS
-from tabalyst.compare.natures import NATURES
+from tabalyst.compare.natures import NATURES, Nature
 from tabalyst.compare.result import CompareResult, KeyFacts
 
 RULE = "-" * 63
 LABEL_WIDTH = 28
 NUMBER_WIDTH = 12
+FILES_BY_TABLE = 5
+"""Compared files side by side in a table of the terminal; the next ones follow in
+another table."""
 
 
 def _percent(part: int, whole: int) -> str:
@@ -35,6 +40,14 @@ def _method(result: CompareResult) -> str:
     return "memory"
 
 
+def _natures(result: CompareResult) -> dict[Nature, int]:
+    counts = dict.fromkeys(NATURES, 0)
+    for column in result.column_differences:
+        for entry in column.natures:
+            counts[entry.nature] += entry.count
+    return counts
+
+
 def _repeats(keys: KeyFacts) -> str:
     return f"  (exact copies {keys.exact_copies:,}, conflicts {keys.conflicts:,})"
 
@@ -46,28 +59,35 @@ def _keys(name: str, keys: KeyFacts) -> list[str]:
     return lines
 
 
-def repeated_keys_warning(result: CompareResult) -> str | None:
+def repeated_keys_warning(
+    results: Sequence[CompareResult], labels: Sequence[str]
+) -> str | None:
     """One sentence when a file repeats a key, ``None`` otherwise."""
-    if result.reference_keys is None or result.compared_keys is None:
-        return None
+    result = results[0]
+    counted = [(result.reference.name, result.reference_keys)] + [
+        (label, entry.compared_keys)
+        for entry, label in zip(results, labels, strict=True)
+    ]
     parts = [
-        f"{keys.repeated_rows:,} in {source.name}{_repeats(keys)[1:]}"
-        for source, keys in (
-            (result.reference, result.reference_keys),
-            (result.compared, result.compared_keys),
-        )
-        if keys.repeated_rows
+        f"{keys.repeated_rows:,} in {name}{_repeats(keys)[1:]}"
+        for name, keys in counted
+        if keys is not None and keys.repeated_rows
     ]
     if not parts:
         return None
+    listed = parts[0] if len(parts) == 1 else f"{', '.join(parts[:-1])} and {parts[-1]}"
     return (
         f"key column {result.key!r} repeats values. Only the first row of each key is "
-        f"compared; rows left out: {' and '.join(parts)}."
+        f"compared; rows left out: {listed}."
     )
 
 
-def render_text(result: CompareResult) -> str:
-    """The report as lines of text, ending with a newline."""
+def render_text(results: Sequence[CompareResult], labels: Sequence[str]) -> str:
+    """The report as lines of text, ending with a newline: the detail of the only
+    compared file, or the counts of several ones side by side."""
+    if len(results) > 1:
+        return _render_several(results, labels)
+    result = results[0]
     matching = (
         "row order" if result.matching == "order" else f"key column {result.key!r}"
     )
@@ -117,10 +137,7 @@ def render_text(result: CompareResult) -> str:
             _percent(result.changed_values, result.compared_values),
         ),
     ]
-    counts = dict.fromkeys(NATURES, 0)
-    for column in result.column_differences:
-        for entry in column.natures:
-            counts[entry.nature] += entry.count
+    counts = _natures(result)
     if result.changed_values:
         lines += ["", "Different values by nature"]
         lines += [
@@ -148,5 +165,72 @@ def render_text(result: CompareResult) -> str:
             lines += [
                 "Some may be a block of deleted rows longer than the window:",
                 "the counts are then an estimate (see --window).",
+            ]
+    return "\n".join(lines) + "\n"
+
+
+def _cells(label: str, values: Sequence[str]) -> str:
+    return f"  {label:<{LABEL_WIDTH}}" + "".join(
+        f"{value:>{NUMBER_WIDTH}}" for value in values
+    )
+
+
+def _render_several(results: Sequence[CompareResult], labels: Sequence[str]) -> str:
+    first = results[0]
+    lines = [
+        "Tabalyst Compare",
+        RULE,
+        f"Reference    {first.reference.name} ({first.reference_rows:,} rows)",
+        *(
+            f"{'Compared' if at == 1 else '':<13}[{at}] {label}"
+            for at, label in enumerate(labels, start=1)
+        ),
+        f"Columns      {len(first.columns):,} (same structure)",
+        f"Matching     by key column {first.key!r}",
+        f"Method       {_method(results[-1])}",
+    ]
+    counts = [_natures(result) for result in results]
+    for start in range(0, len(results), FILES_BY_TABLE):
+        part = results[start : start + FILES_BY_TABLE]
+        numbers = [f"[{at}]" for at in range(start + 1, start + len(part) + 1)]
+        rows: list[tuple[str, list[int]]] = [
+            ("Compared rows", [r.compared_rows for r in part]),
+            ("Deleted rows", [r.deleted_rows for r in part]),
+            ("Matched rows", [r.matched_rows for r in part]),
+            ("  Unchanged", [r.unchanged_rows for r in part]),
+            ("  Modified", [r.modified_rows for r in part]),
+            ("Added rows", [r.added_rows for r in part]),
+        ]
+        repeated = [
+            0 if r.compared_keys is None else r.compared_keys.repeated_rows
+            for r in part
+        ]
+        if any(repeated):
+            rows.append(("Rows left out, repeated key", repeated))
+        rows.append(("Compared values", [r.compared_values for r in part]))
+        rows.append(("Different values", [r.changed_values for r in part]))
+        lines += ["", _cells("", numbers)]
+        lines += [_cells(name, [f"{n:,}" for n in found]) for name, found in rows]
+        lines.append(
+            _cells(
+                "  Of the compared values",
+                [
+                    f"{r.changed_values / r.compared_values:.2%}"
+                    if r.compared_values
+                    else "-"
+                    for r in part
+                ],
+            )
+        )
+        found_here = counts[start : start + FILES_BY_TABLE]
+        natures = [nature for nature in NATURES if any(c[nature] for c in found_here)]
+        if natures:
+            lines += ["", "Different values by nature"]
+            lines += [
+                _cells(
+                    NATURE_LABELS[nature][0],
+                    [f"{c[nature]:,}" for c in found_here],
+                )
+                for nature in natures
             ]
     return "\n".join(lines) + "\n"

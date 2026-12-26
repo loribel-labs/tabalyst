@@ -1,21 +1,21 @@
 ---
 title: Tabalyst Compare
-description: "Compare two CSV files with the same columns: count the deleted, modified and added rows, and see each changed value before and after."
+description: "Compare two CSV files with the same columns, or several files with one reference: count the deleted, modified and added rows, and see each changed value before and after."
 ---
 
 Use `tabalyst compare` to find what changed between two versions of a CSV
 file. It counts the rows deleted, modified and added, counts the values that
-differ in each column, and shows them before and after. The two files are only
+differ in each column, and shows them before and after. The files are only
 read.
 
-**This is a first version.** It compares two CSV files that have the same columns
+**This is a first version.** It compares CSV files that have the same columns
 in the same order. The options, the page and the JSON document may change in the
 next releases. The page, the summary and the messages are in English only: there
 is no `--language` option.
 
 **This page describes the versions after 0.8.7.** Version 0.8.7 counts the same
-differences, but it stops on a repeated key, does not tell the nature of a
-difference and writes revision 1 of the JSON document. `tabalyst --version` shows
+differences, but it compares two files only, stops on a repeated key, does not tell
+the nature of a difference and writes revision 1 of the JSON document. `tabalyst --version` shows
 yours.
 
 ```console
@@ -176,7 +176,7 @@ Matching     by key column 'id'
 By order, the same two files give 5 deleted rows and 5 added rows. Many deleted
 and added rows at once are often the sign that a key is needed.
 
-The key is one column, present in both files.
+The key is one column, present in every file.
 
 ### Repeated keys
 
@@ -209,6 +209,64 @@ The page and the JSON document show these rows and, for a conflict, the values t
 differ. Rows without a key share the empty key: the first one is compared, and their
 number is given. Many conflicts are often the sign that the column is not a key. To
 find the repeated rows of one file, use [Tabalyst Dedup](../dedup/index.md).
+
+## Several files against one reference
+
+After version 0.8.7, give several files after the reference to see them side by side,
+for example the same file cleaned in several ways. Here `products-shop.csv` is another
+version of `products.csv`:
+
+```console
+tabalyst compare products.csv products-new.csv products-shop.csv --key id --label Site --label Shop
+```
+
+```text
+Tabalyst Compare
+---------------------------------------------------------------
+Reference    products.csv (6 rows)
+Compared     [1] Site
+             [2] Shop
+Columns      5 (same structure)
+Matching     by key column 'id'
+Method       memory
+
+                                       [1]         [2]
+  Compared rows                          5           7
+  Deleted rows                           1           0
+  Matched rows                           5           6
+    Unchanged                            2           3
+    Modified                             3           3
+  Added rows                             0           1
+  Compared values                       25          30
+  Different values                       3           3
+    Of the compared values          12.00%      10.00%
+
+Different values by nature
+  Emptied                                0           1
+  Letter case                            0           2
+  Same number                            1           0
+  Other number                           2           0
+```
+
+- **Each file is compared with the reference alone**, never with the other files. Its
+  counts are the same as in a comparison of its own.
+- **`--key` is required.** A match by order is not safe enough to set files side by side.
+- **The order is yours.** Files are shown in the order you give them. Compare gives counts
+  and shares, never a score or a ranking.
+- **`--label` names a file** in the results. Give it once for each file, in the same order.
+  Without it, a file has its own name, followed by its position when several files have the
+  same name: `products.csv (2)`.
+- **At most 20 files.** A file given twice, or the reference given again among the files to
+  compare, is an error.
+- **Different values are counted on the matched rows of each file.** A file that lost many
+  rows has fewer values to check: read its deleted rows too.
+
+There is one document and one page for all the files, named after the reference and
+written beside it: `products.compare.json` and `products.compare.html`. The page has the
+counts, the natures and the columns with one column for each file, then the rows of each
+file. With `--details`, the pages are shared as well: `charts-overview.html` compares the
+files on the same scales, each modified column has one page for all the files, and
+`rows.html` can be filtered by file.
 
 ## Charts and detail pages
 
@@ -255,7 +313,7 @@ MiB by default (`--memory-budget-mb`). The `Method` line says what was used.
 
 | Method | When | How |
 | --- | --- | --- |
-| `memory` | Ten times the size of the two files fits in the budget: about 100 MiB of CSV in all by default | Reads both files whole |
+| `memory` | Ten times the size of the reference and the largest compared file fits in the budget: about 100 MiB of CSV in all by default | Reads the files whole |
 | `stream`, with `--key` | Beyond the budget | Indexes the reference rows by key, in memory and then in a temporary database on disk, deleted at the end. The counts are the same as with `memory` |
 | `stream`, by order | Beyond the budget | Reads both files row by row and keeps a window of reference rows ahead |
 
@@ -265,6 +323,10 @@ the summary says when the counts may be an estimate. Use `--key` when the file
 has one, or a larger budget or `--window`. With `memory`, a very long stretch of
 changed rows is also matched approximately; the page and `reading.alignment` of
 the JSON document say so.
+
+With several compared files, the reference is read once and the others one after the
+other: the memory does not grow with their number. The largest one chooses the method for
+all.
 
 The repeated changes are counted exactly with every method. When they are too many
 for the memory budget, their count moves to a temporary database on disk, deleted at
@@ -284,12 +346,14 @@ and `format_revision` 2. The format is experimental. It holds:
 | `settings` | Matching, key, memory budget and the limits of the examples |
 | `columns` | The columns, in order |
 | `reference` | Name, size, SHA-256, encoding, rows and `keys` of the reference |
-| `compared` | A list with one entry for each compared file: always one for now |
+| `compared` | A list with one entry for each compared file, in the order they were given |
+| `across_files` | The files taken together: the natures and the columns, with the number of `files` that have a difference |
 
 An entry of `compared` holds:
 
 | Member | Content |
 | --- | --- |
+| `label` | The name of the file in the pages: the one given with `--label`, or its file name |
 | `file` | The same facts as `reference`, for the compared file |
 | `reading` | Method, memory estimate, window, key index and `alignment`: `exact`, or `approximate` when the counts may be an estimate |
 | `notices` | What to know before reading the counts: a `code` and the number of `rows` concerned |
@@ -312,7 +376,19 @@ In `positions`, a file is cut into `slices` slices of `rows_per_slice` records, 
 200. `listed` has only those with a change, with their `first_record` and
 `last_record`. The rows left out because their key is repeated are not counted there.
 
-For example, the column `price` above:
+In `across_files`, `natures` has the `count` of each nature in all the files, and
+`columns` the `different` values of every column. A difference found in two files counts
+twice. In the example with two files:
+
+```json
+{
+  "column": "stock",
+  "files": 2,
+  "different": 2
+}
+```
+
+In `compared`, the column `price` of the first example is:
 
 ```json
 {
@@ -370,14 +446,14 @@ number. The counts always cover the whole files.
 | Revision | Version | Change |
 | --- | --- | --- |
 | 1 | 0.8.5 to 0.8.7 | First format: one compared file, `by_column` with the count of each column |
-| 2 | After 0.8.7 | `compared` is a list and holds the results of each file; natures, repeated changes, repeated keys, positions, shares and notices are added; `by_column` becomes `columns`, and the method moves from `settings` to `reading` |
+| 2 | After 0.8.7 | `compared` is a list and holds the results of each file; `across_files`, natures, repeated changes, repeated keys, positions, shares and notices are added; `by_column` becomes `columns`, and the method moves from `settings` to `reading` |
 
 A document of revision 1 does not follow the schema of revision 2: run the
 comparison again.
 
 ## Limits of this first version
 
-- CSV files only, two at a time: no Excel, JSON, folder or pattern.
+- CSV files only: no Excel, JSON, folder or pattern.
 - The same columns in the same order. A column added, removed, renamed or moved
   stops the command with an error.
 - One key column. Only the first row of a repeated key is compared.

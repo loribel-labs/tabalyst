@@ -2,13 +2,15 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-"""Comparison of two CSV files of the same structure: the method chosen, then run."""
+"""Comparison of CSV files with a reference of the same structure: the method chosen,
+then run."""
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from pathlib import Path
 
+from tabalyst.batch import is_same_file
 from tabalyst.compare.budget import (
     DEFAULT_MEMORY_BUDGET_MB,
     MIB,
@@ -16,7 +18,7 @@ from tabalyst.compare.budget import (
     MethodPlan,
     plan_method,
 )
-from tabalyst.compare.keystream import compare_by_key_as_stream
+from tabalyst.compare.keystream import Progress, compare_by_key_as_stream
 from tabalyst.compare.memory import compare_in_memory
 from tabalyst.compare.result import (
     DEFAULT_MAX_EXAMPLES,
@@ -24,15 +26,18 @@ from tabalyst.compare.result import (
     CompareResult,
     SourceFile,
     StructureMismatchError,
+    check_structure,
 )
 from tabalyst.compare.stream import compare_as_stream
 from tabalyst.compare.tempdb import TemporaryStorageError
 from tabalyst.config import CsvConfig
+from tabalyst.csv_records import open_records
 from tabalyst.errors import InputError, TabalystError
 
 __all__ = [
     "DEFAULT_MAX_EXAMPLES",
     "DEFAULT_MEMORY_BUDGET_MB",
+    "MAX_COMPARED_FILES",
     "MIN_SIMILARITY",
     "CompareResult",
     "ConfirmationRequired",
@@ -40,8 +45,14 @@ __all__ = [
     "StructureMismatchError",
     "TemporaryStorageError",
     "compare_csv",
+    "compare_files",
     "plan_method",
 ]
+
+
+MAX_COMPARED_FILES = 20
+"""Most files compared with one reference at once: each one adds its examples to the
+document and its columns to the pages."""
 
 
 class ConfirmationRequired(TabalystError):
@@ -52,7 +63,7 @@ class ConfirmationRequired(TabalystError):
 
     def __init__(self, plan: MethodPlan) -> None:
         super().__init__(
-            "Reading both files in memory needs about "
+            "Reading the files in memory needs about "
             f"{plan.memory_estimate_bytes / MIB:,.0f} MiB, beyond the memory budget of "
             f"{plan.memory_budget_bytes / MIB:,.0f} MiB. Nothing was started."
         )
@@ -75,16 +86,54 @@ def compare_csv(
 ) -> CompareResult:
     """Compare ``compared`` against ``reference`` and count the differences.
 
+    ``on_progress`` receives the compared rows read so far, under ``stream`` only. The
+    rest is as in ``compare_files``.
+    """
+    return compare_files(
+        reference,
+        [compared],
+        config=config,
+        key=key,
+        max_examples=max_examples,
+        method=method,
+        memory_budget_mb=memory_budget_mb,
+        window=window,
+        confirmed=confirmed,
+        temp_dir=temp_dir,
+        on_progress=None if on_progress is None else lambda _, rows: on_progress(rows),
+    )[0]
+
+
+def compare_files(
+    reference: Path,
+    compared: Sequence[Path],
+    *,
+    config: CsvConfig | None = None,
+    key: str | None = None,
+    max_examples: int = DEFAULT_MAX_EXAMPLES,
+    method: MethodChoice = "auto",
+    memory_budget_mb: int = DEFAULT_MEMORY_BUDGET_MB,
+    window: int | None = None,
+    confirmed: bool = False,
+    temp_dir: Path | None = None,
+    on_progress: Progress | None = None,
+) -> list[CompareResult]:
+    """Compare each file with ``reference``, independently, and count the differences:
+    one result for each file, in the order given. The reference is read once.
+
+    Several files need a ``key``: a match by order is not safe enough to set results
+    side by side. The headers of all the files are checked before the comparison starts.
+
     Rows are matched by the values of the ``key`` column when it is given, otherwise
-    by their order. ``auto`` reads both files whole (``memory``) when they fit in the
-    memory budget, else as a stream (``stream``). By order, ``stream`` holds
+    by their order. ``auto`` reads the files whole (``memory``), one compared file at a
+    time, when they fit in the memory budget, else as a stream (``stream``). By order, ``stream`` holds
     ``window`` reference rows ahead, sized from the budget by default; by key, it
     indexes the reference rows by key, in memory within the budget and in a temporary
     database under ``temp_dir`` beyond it, deleted on return. The count of the repeated
     changes does the same, whatever the method. Of the rows of a file that share a key,
     only the first is compared; ``reference_keys`` and ``compared_keys`` count the
-    others. ``on_progress`` receives the compared rows read so far, under ``stream``
-    only.
+    others. ``on_progress`` receives the position of the compared file, from 0, and its
+    rows read so far, under ``stream`` only.
 
     Raises ``ConfirmationRequired`` when ``memory`` is asked for beyond the budget
     without ``confirmed``, ``StructureMismatchError`` when the headers differ,
@@ -92,6 +141,18 @@ def compare_csv(
     ``TemporaryStorageError`` when the temporary storage fails; the CSV reading errors
     are ``CsvRecordError``.
     """
+    if not compared:
+        raise InputError("At least one file to compare is required.")
+    if len(compared) > MAX_COMPARED_FILES:
+        raise InputError(
+            f"At most {MAX_COMPARED_FILES} files can be compared at once: "
+            f"{len(compared)} were given."
+        )
+    if len(compared) > 1 and key is None:
+        raise InputError(
+            "Comparing several files needs a key column to match their rows (--key)."
+        )
+    _check_distinct(reference, compared)
     if max_examples < 0:
         raise InputError("The number of examples cannot be negative.")
     if window is not None and window < 1:
@@ -106,6 +167,7 @@ def compare_csv(
     )
     if plan.requires_confirmation and not confirmed:
         raise ConfirmationRequired(plan)
+    _check_headers(reference, compared, config)
     if plan.method == "memory":
         return compare_in_memory(
             reference,
@@ -127,13 +189,47 @@ def compare_csv(
             temp_dir=temp_dir,
             on_progress=on_progress,
         )
-    return compare_as_stream(
-        reference,
-        compared,
-        config=config,
-        max_examples=max_examples,
-        plan=plan,
-        window=window,
-        temp_dir=temp_dir,
-        on_progress=on_progress,
-    )
+    return [
+        compare_as_stream(
+            reference,
+            compared[0],
+            config=config,
+            max_examples=max_examples,
+            plan=plan,
+            window=window,
+            temp_dir=temp_dir,
+            on_progress=None
+            if on_progress is None
+            else lambda rows: on_progress(0, rows),
+        )
+    ]
+
+
+def _check_distinct(reference: Path, compared: Sequence[Path]) -> None:
+    """Refuse a file given twice among several, which a pattern of the shell easily
+    does with the reference."""
+    if len(compared) == 1:
+        return
+    for position, path in enumerate(compared):
+        if is_same_file(reference, path):
+            raise InputError(
+                f"{path} is both the reference and a file to compare with it."
+            )
+        if any(is_same_file(path, other) for other in compared[:position]):
+            raise InputError(f"{path} is given twice among the files to compare.")
+
+
+def _check_headers(
+    reference: Path, compared: Sequence[Path], config: CsvConfig
+) -> None:
+    """Refuse a file of another structure before any long reading."""
+    with open_records(reference, config) as records:
+        header = records.header
+    for path in compared:
+        with open_records(path, config) as records:
+            try:
+                check_structure(header, records.header)
+            except StructureMismatchError as exc:
+                if len(compared) == 1:
+                    raise
+                raise StructureMismatchError(f"{path}: {exc}") from exc

@@ -2,18 +2,20 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-"""The ``stream`` method by key: the reference indexed by key, then the compared file
-read row by row against the index. Exact whatever the order of the rows."""
+"""The ``stream`` method by key: the reference indexed by key once, then each compared
+file read row by row against the index. Exact whatever the order of the rows."""
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
+from functools import partial
 from pathlib import Path
 
 from tabalyst.compare.budget import MethodPlan, changes_budget, rows_budget
 from tabalyst.compare.keyindex import KeyIndex, Repeated
 from tabalyst.compare.result import (
     CompareResult,
+    KeyFacts,
     KeyTally,
     Reading,
     SourceFile,
@@ -28,97 +30,133 @@ from tabalyst.errors import InputError
 PROGRESS_ROWS = 100_000
 """Compared rows between two calls of the progress callback."""
 
+Progress = Callable[[int, int], None]
+"""Receives the position of the compared file, from 0, and its rows read so far."""
+
 
 def compare_by_key_as_stream(
     reference: Path,
-    compared: Path,
+    compared: Sequence[Path],
     *,
     config: CsvConfig,
     key: str,
     max_examples: int,
     plan: MethodPlan,
     temp_dir: Path | None = None,
-    on_progress: Callable[[int], None] | None = None,
-) -> CompareResult:
-    """Compare two files row by row, matching the rows by the value of ``key``.
+    on_progress: Progress | None = None,
+) -> list[CompareResult]:
+    """Compare each file with the reference, matching the rows by the value of ``key``.
 
-    The reference is read whole into an index, kept in memory within the budget of
+    The reference is read once into an index, kept in memory within the budget of
     ``plan`` and moved to a temporary SQLite database under ``temp_dir`` beyond it;
-    the database is deleted on return, whether the comparison succeeded or not.
-    ``on_progress`` receives the compared rows read so far. Of the rows of a file that
-    share a key, only the first is compared; the others are counted apart.
+    the database is deleted on return, whether the comparison succeeded or not. Of the
+    rows of a file that share a key, only the first is compared; the others are counted
+    apart.
 
     Raises ``StructureMismatchError`` when the headers differ, ``InputError`` when the
     key column is missing, ``TemporaryStorageError`` when the temporary storage fails;
     the reading errors are ``CsvRecordError``.
     """
     index = KeyIndex(rows_budget(plan.memory_budget_bytes), temp_dir)
-    changes = ChangeCounter(changes_budget(plan.memory_budget_bytes), temp_dir)
     try:
-        with (
-            open_records(reference, config, hash_content=True) as old_records,
-            open_records(compared, config, hash_content=True) as new_records,
-        ):
-            check_structure(old_records.header, new_records.header)
-            columns = tuple(old_records.header)
+        with open_records(reference, config, hash_content=True) as records:
+            columns = tuple(records.header)
             if key not in columns:
                 raise InputError(f"Key column {key!r} is not in the header.")
             at = columns.index(key)
-
             a = 0
-            old_keys = KeyTally(columns, max_examples)
-            for values in old_records:
+            keys = KeyTally(columns, max_examples)
+            for values in records:
                 row = tuple(values)
                 value = row[at]
-                old_keys.row(value)
+                keys.row(value)
                 first = index.add(value, a, row)
                 if first is not None:
-                    old_keys.repeat(
+                    keys.repeat(
                         a, value, row, first.record, first.row, again=first.again
                     )
                 a += 1
-            old_digest = old_records.content_digest()
-            reference_file = SourceFile(
+            digest = records.content_digest()
+            source = SourceFile(
                 path=reference,
                 rows=a,
-                size_bytes=old_records.bytes_read,
-                sha256=old_digest,
-                encoding=old_records.encoding,
+                size_bytes=records.bytes_read,
+                sha256=digest,
+                encoding=records.encoding,
             )
+        facts = keys.facts()
+        return [
+            _compare_with_index(
+                index,
+                source,
+                facts,
+                path,
+                columns=columns,
+                config=config,
+                key=key,
+                max_examples=max_examples,
+                plan=plan,
+                temp_dir=temp_dir,
+                on_rows=None if on_progress is None else partial(on_progress, position),
+            )
+            for position, path in enumerate(compared)
+        ]
+    finally:
+        index.close()
 
-            tally = Tally(columns, at, max_examples, changes)
-            new_keys = KeyTally(columns, max_examples)
+
+def _compare_with_index(
+    index: KeyIndex,
+    reference: SourceFile,
+    reference_keys: KeyFacts,
+    compared: Path,
+    *,
+    columns: tuple[str, ...],
+    config: CsvConfig,
+    key: str,
+    max_examples: int,
+    plan: MethodPlan,
+    temp_dir: Path | None,
+    on_rows: Callable[[int], None] | None,
+) -> CompareResult:
+    at = columns.index(key)
+    index.next_file()
+    changes = ChangeCounter(changes_budget(plan.memory_budget_bytes), temp_dir)
+    try:
+        tally = Tally(columns, at, max_examples, changes)
+        keys = KeyTally(columns, max_examples)
+        with open_records(compared, config, hash_content=True) as records:
+            check_structure(list(columns), records.header)
             b = 0
-            for values in new_records:
+            for values in records:
                 row = tuple(values)
                 value = row[at]
-                new_keys.row(value)
+                keys.row(value)
                 found = index.claim(value, b, row)
                 if found is None:
                     tally.add(b, row)
                 elif isinstance(found, Repeated):
-                    new_keys.repeat(
+                    keys.repeat(
                         b, value, row, found.record, found.row, again=found.again
                     )
                 else:
                     tally.pair(found.record, b, found.row, row)
                 b += 1
-                if on_progress is not None and b % PROGRESS_ROWS == 0:
-                    on_progress(b)
-            new_digest = new_records.content_digest()
-            compared_file = SourceFile(
+                if on_rows is not None and b % PROGRESS_ROWS == 0:
+                    on_rows(b)
+            digest = records.content_digest()
+            source = SourceFile(
                 path=compared,
                 rows=b,
-                size_bytes=new_records.bytes_read,
-                sha256=new_digest,
-                encoding=new_records.encoding,
+                size_bytes=records.bytes_read,
+                sha256=digest,
+                encoding=records.encoding,
             )
-
         for record, old in index.unclaimed():
             tally.delete(record, old)
         return tally.result(
-            reference=reference_file,
-            compared=compared_file,
+            reference=reference,
+            compared=source,
             delimiter=config.delimiter,
             key=key,
             alignment="exact",
@@ -128,9 +166,8 @@ def compare_by_key_as_stream(
                 memory_estimate_bytes=plan.memory_estimate_bytes,
                 key_index=index.storage,
             ),
-            reference_keys=old_keys.facts(),
-            compared_keys=new_keys.facts(),
+            reference_keys=reference_keys,
+            compared_keys=keys.facts(),
         )
     finally:
-        index.close()
         changes.close()

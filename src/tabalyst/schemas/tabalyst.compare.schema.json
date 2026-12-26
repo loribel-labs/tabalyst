@@ -1,5 +1,31 @@
 {
   "$defs": {
+    "AcrossFiles": {
+      "additionalProperties": false,
+      "description": "The compared files taken together. A difference found in two files counts twice.\n\n``natures`` go from the most frequent to the least; ``columns`` holds every column,\nin the order of the files.",
+      "properties": {
+        "natures": {
+          "items": {
+            "$ref": "#/$defs/NatureAcross"
+          },
+          "title": "Natures",
+          "type": "array"
+        },
+        "columns": {
+          "items": {
+            "$ref": "#/$defs/ColumnAcross"
+          },
+          "title": "Columns",
+          "type": "array"
+        }
+      },
+      "required": [
+        "natures",
+        "columns"
+      ],
+      "title": "AcrossFiles",
+      "type": "object"
+    },
     "ChangeEntry": {
       "additionalProperties": false,
       "description": "A value that differs, before (reference) and after (compared), and the nature\nof the change.",
@@ -44,6 +70,33 @@
         "nature"
       ],
       "title": "ChangeEntry",
+      "type": "object"
+    },
+    "ColumnAcross": {
+      "additionalProperties": false,
+      "description": "A column with a difference in ``files`` compared files, ``different`` differences\nin all of them.",
+      "properties": {
+        "column": {
+          "title": "Column",
+          "type": "string"
+        },
+        "files": {
+          "minimum": 0,
+          "title": "Files",
+          "type": "integer"
+        },
+        "different": {
+          "minimum": 0,
+          "title": "Different",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "column",
+        "files",
+        "different"
+      ],
+      "title": "ColumnAcross",
       "type": "object"
     },
     "ColumnExample": {
@@ -276,8 +329,13 @@
     },
     "ComparedFile": {
       "additionalProperties": false,
-      "description": "A compared file and what differs from the reference.\n\n``natures`` go from the most frequent to the least; ``columns`` holds every column,\nin the order of the files. ``modified_rows_by_changes`` goes from the fewest\ndifferent values in a row to the most.",
+      "description": "A compared file and what differs from the reference.\n\n``label`` names the file in the pages, unlike any other one: the one asked for, or\nthe name of the file, followed by its position when several files have this name.\n``natures`` go from the most frequent to the least; ``columns`` holds every column,\nin the order of the files. ``modified_rows_by_changes`` goes from the fewest\ndifferent values in a row to the most.",
       "properties": {
+        "label": {
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        },
         "file": {
           "$ref": "#/$defs/FileFacts"
         },
@@ -326,6 +384,7 @@
         }
       },
       "required": [
+        "label",
         "file",
         "reading",
         "notices",
@@ -583,6 +642,49 @@
         "rows"
       ],
       "title": "ModifiedExamples",
+      "type": "object"
+    },
+    "NatureAcross": {
+      "additionalProperties": false,
+      "description": "A nature found in ``files`` compared files, ``count`` times in all of them.",
+      "properties": {
+        "nature": {
+          "enum": [
+            "emptied",
+            "filled",
+            "whitespace",
+            "case",
+            "accents",
+            "same_number",
+            "same_date",
+            "ambiguous",
+            "leading_zeros",
+            "other_number",
+            "other_date",
+            "type_changed",
+            "punctuation",
+            "other_text"
+          ],
+          "title": "Nature",
+          "type": "string"
+        },
+        "files": {
+          "minimum": 1,
+          "title": "Files",
+          "type": "integer"
+        },
+        "count": {
+          "minimum": 1,
+          "title": "Count",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "nature",
+        "files",
+        "count"
+      ],
+      "title": "NatureAcross",
       "type": "object"
     },
     "NatureFacts": {
@@ -1345,6 +1447,9 @@
       "minItems": 1,
       "title": "Compared",
       "type": "array"
+    },
+    "across_files": {
+      "$ref": "#/$defs/AcrossFiles"
     }
   },
   "required": [
@@ -1353,6 +1458,7 @@
     "columns",
     "reference",
     "compared",
+    "across_files",
     "format",
     "format_version",
     "format_revision"

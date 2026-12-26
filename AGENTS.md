@@ -160,7 +160,8 @@ support is not yet required. Record format changes in the relevant changelogs.
   every figure of `tabalyst.compare`; `page.py` and `templates/compare.html` print it (ADR
   `2026-12-25-compare-natures-and-repeated-keys`). `details.py` and `templates/compare_details.html` are the pages of
   `--details`, drawn by `static/compare_charts.js`; `compare_parts.html` has the macros all the pages share (ADR
-  `2026-12-25-compare-detail-pages`).
+  `2026-12-25-compare-detail-pages`). Several files compared with one reference (`engine.compare_files`) have the templates
+  `compare_files.html` and `compare_files_details.html` (ADR `2026-12-25-compare-several-files`).
 - `src/tabalyst/config.py`: validated configuration and defaults.
 - `src/tabalyst/service.py`: reusable analysis boundary for the CLI and future API adapters.
 - `src/tabalyst/batch.py`: glob resolution, output planning, collision

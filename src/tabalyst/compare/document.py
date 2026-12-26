@@ -12,6 +12,7 @@ reading of the comparison: its page computes nothing.
 from __future__ import annotations
 
 import json
+from collections.abc import Sequence
 from typing import Annotated, Any, Final, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
@@ -370,11 +371,14 @@ class Notice(_Model):
 class ComparedFile(_Model):
     """A compared file and what differs from the reference.
 
+    ``label`` names the file in the pages, unlike any other one: the one asked for, or
+    the name of the file, followed by its position when several files have this name.
     ``natures`` go from the most frequent to the least; ``columns`` holds every column,
     in the order of the files. ``modified_rows_by_changes`` goes from the fewest
     different values in a row to the most.
     """
 
+    label: Annotated[str, Field(min_length=1)]
     file: FileFacts
     reading: ReadingFacts
     notices: list[Notice]
@@ -387,8 +391,40 @@ class ComparedFile(_Model):
     examples: Examples
 
 
+class NatureAcross(_Model):
+    """A nature found in ``files`` compared files, ``count`` times in all of them."""
+
+    nature: Nature
+    files: Record
+    count: Record
+
+
+class ColumnAcross(_Model):
+    """A column with a difference in ``files`` compared files, ``different`` differences
+    in all of them."""
+
+    column: str
+    files: Count
+    different: Count
+
+
+class AcrossFiles(_Model):
+    """The compared files taken together. A difference found in two files counts twice.
+
+    ``natures`` go from the most frequent to the least; ``columns`` holds every column,
+    in the order of the files.
+    """
+
+    natures: list[NatureAcross]
+    columns: list[ColumnAcross]
+
+
 class CompareDocument(_Model):
-    """The report of a comparison between a reference CSV file and compared ones."""
+    """The report of a comparison between a reference CSV file and compared ones.
+
+    ``compared`` keeps the order the files were given in: it is not a ranking. Each file
+    is compared with the reference alone, never with another compared file.
+    """
 
     format: Literal["tabalyst.compare"] = FORMAT
     format_version: Literal["0.2.0"] = FORMAT_VERSION
@@ -398,6 +434,7 @@ class CompareDocument(_Model):
     columns: list[str]
     reference: FileFacts
     compared: Annotated[list[ComparedFile], Field(min_length=1)]
+    across_files: AcrossFiles
 
 
 def _share(part: int, whole: int) -> float | None:
@@ -574,11 +611,12 @@ def _positions(result: CompareResult) -> PositionFacts:
     )
 
 
-def _compared(result: CompareResult) -> ComparedFile:
+def _compared(result: CompareResult, label: str) -> ComparedFile:
     examples, reading = result.examples, result.reading
     matched, different = result.matched_rows, result.changed_values
     old, new = result.reference_keys, result.compared_keys
     return ComparedFile(
+        label=label,
         file=_file(result.compared, new),
         reading=ReadingFacts(
             method=reading.method,
@@ -647,8 +685,55 @@ def _compared(result: CompareResult) -> ComparedFile:
     )
 
 
-def build_document(result: CompareResult) -> CompareDocument:
-    """The document of ``result``, as it is written beside the compared file."""
+def _across(compared: Sequence[ComparedFile]) -> AcrossFiles:
+    counts = dict.fromkeys(NATURES, 0)
+    files = dict.fromkeys(NATURES, 0)
+    for item in compared:
+        for entry in item.natures:
+            counts[entry.nature] += entry.count
+            files[entry.nature] += 1
+    return AcrossFiles(
+        natures=[
+            NatureAcross(nature=nature, files=files[nature], count=counts[nature])
+            for nature in sorted(NATURES, key=lambda nature: -counts[nature])
+            if counts[nature]
+        ],
+        columns=[
+            ColumnAcross(
+                column=same[0].column,
+                files=sum(entry.different > 0 for entry in same),
+                different=sum(entry.different for entry in same),
+            )
+            for same in zip(*(item.columns for item in compared), strict=True)
+        ],
+    )
+
+
+def default_labels(names: Sequence[str]) -> list[str]:
+    """The name of each compared file, followed by its position when another one has the
+    same name: ``orders.csv (1)`` and ``orders.csv (3)``. The folders stay unsaid."""
+    return [
+        f"{name} ({position})" if names.count(name) > 1 else name
+        for position, name in enumerate(names, start=1)
+    ]
+
+
+def build_document(
+    *results: CompareResult, labels: Sequence[str] | None = None
+) -> CompareDocument:
+    """The document of the results of one reference, as it is written on disk.
+
+    ``labels`` names the compared files in the order of the results. Raises
+    ``ValueError`` without a result or with another number of labels.
+    """
+    if not results:
+        raise ValueError("At least one result is required.")
+    result = results[0]
+    if labels is None:
+        labels = default_labels([entry.compared.name for entry in results])
+    compared = [
+        _compared(entry, label) for entry, label in zip(results, labels, strict=True)
+    ]
     return CompareDocument(
         generator=ReportGenerator(version=__version__),
         settings=Settings(
@@ -663,7 +748,8 @@ def build_document(result: CompareResult) -> CompareDocument:
         ),
         columns=list(result.columns),
         reference=_file(result.reference, result.reference_keys),
-        compared=[_compared(result)],
+        compared=compared,
+        across_files=_across(compared),
     )
 
 

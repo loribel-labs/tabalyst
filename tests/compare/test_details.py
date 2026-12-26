@@ -192,7 +192,7 @@ def test_the_charts_draw_the_figures_of_the_document(tmp_path: Path) -> None:
 
     assert set(charts) == {"natures", "map", "deleted", "modified", "added", "changes"}
     assert charts["natures"]["counts"] == [n["count"] for n in entry["natures"]]
-    assert charts["map"]["columns"] == ["city", "amount"]
+    assert charts["map"]["rows"] == ["city", "amount"]
     assert sum(cell[2] for cell in charts["map"]["cells"]) == 5
     assert sum(point[2] for point in charts["deleted"]["points"]) == 40
     assert charts["changes"]["points"] == [[1, 3], [2, 1]]
@@ -246,7 +246,7 @@ def test_a_wide_file_has_pages_for_its_most_different_columns_only(
     assert columns[0] == "col-06-c5.html"
     overview = pages["charts-overview.html"]
     assert "5 columns have no page" in overview
-    assert len(_charts(overview)["map"]["columns"]) == MAX_MAP_COLUMNS
+    assert len(_charts(overview)["map"]["rows"]) == MAX_MAP_COLUMNS
 
 
 def test_columns_of_the_same_name_have_their_own_pages(tmp_path: Path) -> None:

@@ -1,20 +1,20 @@
 ---
 title: "Tabalyst Compare"
-description: "Comparer deux fichiers CSV aux mêmes colonnes : compter les lignes supprimées, modifiées et ajoutées, et voir chaque valeur avant et après."
+description: "Comparer deux fichiers CSV aux mêmes colonnes, ou plusieurs fichiers à une même référence : compter les lignes supprimées, modifiées et ajoutées, et voir chaque valeur avant et après."
 ---
 
 Utilisez `tabalyst compare` pour trouver ce qui a changé entre deux versions d’un fichier CSV. La
 commande compte les lignes supprimées, modifiées et ajoutées, compte les valeurs qui diffèrent
-dans chaque colonne, et les montre avant et après. Les deux fichiers sont seulement lus.
+dans chaque colonne, et les montre avant et après. Les fichiers sont seulement lus.
 
-**C’est une première version.** Elle compare deux fichiers CSV qui ont les mêmes colonnes dans le
+**C’est une première version.** Elle compare des fichiers CSV qui ont les mêmes colonnes dans le
 même ordre. Les options, la page et le document JSON peuvent changer dans les prochaines
 versions. La page, le résumé et les messages sont en anglais seulement : il n’y a pas d’option
 `--language`.
 
 **Cette page décrit les versions après la 0.8.7.** La version 0.8.7 compte les mêmes
-différences, mais elle s’arrête sur une clé répétée, ne dit pas la nature d’une différence et
-écrit la révision 1 du document JSON. `tabalyst --version` affiche la vôtre.
+différences, mais elle ne compare que deux fichiers, s’arrête sur une clé répétée, ne dit pas la
+nature d’une différence et écrit la révision 1 du document JSON. `tabalyst --version` affiche la vôtre.
 
 ```console
 tabalyst compare products.csv products-new.csv
@@ -174,7 +174,7 @@ Matching     by key column 'id'
 Par ordre, les deux mêmes fichiers donnent 5 lignes supprimées et 5 lignes ajoutées. Beaucoup de
 lignes supprimées et ajoutées à la fois sont souvent le signe qu’il faut une clé.
 
-La clé est une seule colonne, présente dans les deux fichiers.
+La clé est une seule colonne, présente dans tous les fichiers.
 
 ### Clés répétées
 
@@ -208,6 +208,65 @@ La page et le document JSON montrent ces lignes et, pour un conflit, les valeurs
 Les lignes sans clé partagent la clé vide : la première est comparée, et leur nombre est donné.
 Beaucoup de conflits sont souvent le signe que la colonne n’est pas une clé. Pour trouver les
 lignes répétées d’un seul fichier, utilisez [Tabalyst Dedup](../dedup/index.md).
+
+## Plusieurs fichiers face à une référence
+
+Après la version 0.8.7, donnez plusieurs fichiers après la référence pour les voir côte à côte,
+par exemple le même fichier nettoyé de plusieurs façons. Ici, `products-shop.csv` est une autre
+version de `products.csv` :
+
+```console
+tabalyst compare products.csv products-new.csv products-shop.csv --key id --label Site --label Shop
+```
+
+```text
+Tabalyst Compare
+---------------------------------------------------------------
+Reference    products.csv (6 rows)
+Compared     [1] Site
+             [2] Shop
+Columns      5 (same structure)
+Matching     by key column 'id'
+Method       memory
+
+                                       [1]         [2]
+  Compared rows                          5           7
+  Deleted rows                           1           0
+  Matched rows                           5           6
+    Unchanged                            2           3
+    Modified                             3           3
+  Added rows                             0           1
+  Compared values                       25          30
+  Different values                       3           3
+    Of the compared values          12.00%      10.00%
+
+Different values by nature
+  Emptied                                0           1
+  Letter case                            0           2
+  Same number                            1           0
+  Other number                           2           0
+```
+
+- **Chaque fichier est comparé à la référence seule**, jamais aux autres fichiers. Ses nombres
+  sont les mêmes que dans une comparaison à part.
+- **`--key` est obligatoire.** Un appariement par ordre n’est pas assez sûr pour mettre des
+  fichiers côte à côte.
+- **L’ordre est le vôtre.** Les fichiers sont montrés dans l’ordre où vous les donnez. Compare
+  donne des nombres et des parts, jamais une note ni un classement.
+- **`--label` nomme un fichier** dans les résultats. Donnez-la une fois par fichier, dans le même
+  ordre. Sans elle, un fichier porte son propre nom, suivi de sa position quand plusieurs fichiers
+  ont le même nom : `products.csv (2)`.
+- **Au plus 20 fichiers.** Un fichier donné deux fois, ou la référence donnée de nouveau parmi les
+  fichiers à comparer, est une erreur.
+- **Les valeurs différentes sont comptées sur les lignes appariées de chaque fichier.** Un fichier
+  qui a perdu beaucoup de lignes a moins de valeurs à vérifier : lisez aussi ses lignes supprimées.
+
+Il y a un seul document et une seule page pour tous les fichiers, nommés d’après la référence et
+écrits à côté d’elle : `products.compare.json` et `products.compare.html`. La page donne les
+nombres, les natures et les colonnes avec une colonne par fichier, puis les lignes de chaque
+fichier. Avec `--details`, les pages sont communes aussi : `charts-overview.html` compare les
+fichiers sur les mêmes échelles, chaque colonne modifiée a une page pour tous les fichiers, et
+`rows.html` se filtre par fichier.
 
 ## Graphiques et pages de détails
 
@@ -254,7 +313,7 @@ par défaut (`--memory-budget-mb`). La ligne `Method` dit ce qui a été utilis�
 
 | Méthode | Quand | Comment |
 | --- | --- | --- |
-| `memory` | Dix fois la taille des deux fichiers tient dans le budget : environ 100 Mio de CSV en tout par défaut | Lit les deux fichiers en entier |
+| `memory` | Dix fois la taille de la référence et du plus grand fichier comparé tient dans le budget : environ 100 Mio de CSV en tout par défaut | Lit les fichiers en entier |
 | `stream`, avec `--key` | Au-delà du budget | Indexe les lignes de la référence par clé, en mémoire puis dans une base temporaire sur le disque, supprimée à la fin. Les nombres sont les mêmes qu’avec `memory` |
 | `stream`, par ordre | Au-delà du budget | Lit les deux fichiers ligne par ligne et garde en avance une fenêtre de lignes de la référence |
 
@@ -264,6 +323,9 @@ résumé dit quand les nombres peuvent être une estimation. Utilisez `--key` qu
 clé, sinon un budget plus grand ou `--window`. Avec `memory`, une très longue suite de lignes
 changées est aussi appariée de façon approximative ; la page et `reading.alignment` dans le
 document JSON le disent.
+
+Avec plusieurs fichiers comparés, la référence est lue une fois et les autres l’un après l’autre :
+la mémoire n’augmente pas avec leur nombre. Le plus grand décide de la méthode pour tous.
 
 Les changements répétés sont comptés exactement avec toutes les méthodes. Quand ils sont trop
 nombreux pour le budget de mémoire, leur compte passe dans une base temporaire sur le disque,
@@ -283,12 +345,14 @@ budget, la commande pose la question avant de commencer ; hors d’un terminal,
 | `settings` | Appariement, clé, budget de mémoire et limites des exemples |
 | `columns` | Les colonnes, dans l’ordre |
 | `reference` | Nom, taille, SHA-256, encodage, lignes et `keys` de la référence |
-| `compared` | Une liste avec une entrée par fichier comparé : toujours une seule pour l’instant |
+| `compared` | Une liste avec une entrée par fichier comparé, dans l’ordre où ils ont été donnés |
+| `across_files` | Les fichiers pris ensemble : les natures et les colonnes, avec le nombre de fichiers (`files`) qui ont une différence |
 
 Une entrée de `compared` contient :
 
 | Membre | Contenu |
 | --- | --- |
+| `label` | Le nom du fichier dans les pages : celui donné avec `--label`, ou son nom de fichier |
 | `file` | Les mêmes informations que `reference`, pour le fichier comparé |
 | `reading` | Méthode, estimation de mémoire, fenêtre, index des clés et `alignment` : `exact`, ou `approximate` quand les nombres peuvent être une estimation |
 | `notices` | Ce qu’il faut savoir avant de lire les nombres : un `code` et le nombre de lignes concernées (`rows`) |
@@ -311,7 +375,19 @@ enregistrements, au plus 200. `listed` contient seulement celles qui ont un chan
 `first_record` et leur `last_record`. Les lignes laissées de côté parce que leur clé est répétée
 n’y sont pas comptées.
 
-Par exemple, la colonne `price` ci-dessus :
+Dans `across_files`, `natures` donne le nombre (`count`) de chaque nature dans tous les fichiers, et
+`columns` les valeurs différentes (`different`) de chaque colonne. Une différence trouvée dans deux
+fichiers compte deux fois. Dans l’exemple à deux fichiers :
+
+```json
+{
+  "column": "stock",
+  "files": 2,
+  "different": 2
+}
+```
+
+Dans `compared`, la colonne `price` du premier exemple est :
 
 ```json
 {
@@ -369,13 +445,13 @@ Les nombres portent toujours sur les fichiers entiers.
 | Révision | Version | Changement |
 | --- | --- | --- |
 | 1 | 0.8.5 à 0.8.7 | Premier format : un seul fichier comparé, `by_column` avec le nombre de chaque colonne |
-| 2 | Après 0.8.7 | `compared` est une liste et contient les résultats de chaque fichier ; les natures, les changements répétés, les clés répétées, les positions, les parts et les avis s’ajoutent ; `by_column` devient `columns`, et la méthode passe de `settings` à `reading` |
+| 2 | Après 0.8.7 | `compared` est une liste et contient les résultats de chaque fichier ; `across_files`, les natures, les changements répétés, les clés répétées, les positions, les parts et les avis s’ajoutent ; `by_column` devient `columns`, et la méthode passe de `settings` à `reading` |
 
 Un document de révision 1 ne suit pas le schéma de la révision 2 : relancez la comparaison.
 
 ## Limites de cette première version
 
-- Fichiers CSV seulement, deux à la fois : ni Excel, ni JSON, ni dossier, ni motif.
+- Fichiers CSV seulement : ni Excel, ni JSON, ni dossier, ni motif.
 - Les mêmes colonnes dans le même ordre. Une colonne ajoutée, retirée, renommée ou déplacée
   arrête la commande avec une erreur.
 - Une seule colonne de clé. Seule la première ligne d’une clé répétée est comparée.

@@ -2,8 +2,9 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-"""The index of the reference rows by key: in memory, then a temporary SQLite table
-once its accounted bytes pass the budget, on the model of the Dedup row store."""
+"""The index of the reference rows by key, kept from one compared file to the next: in
+memory, then a temporary SQLite table once its accounted bytes pass the budget, on the
+model of the Dedup row store."""
 
 from __future__ import annotations
 
@@ -34,7 +35,8 @@ MIGRATION_CACHE_BYTES: Final = 16 * MIB
 
 _LOAD_BATCH: Final = 50_000
 
-_UNTAKEN: Final = -1
+_NO_FILE: Final = 0
+"""The file of a key that no compared file took yet; the first compared file is 1."""
 _REFERENCE_REPEATS: Final = 1
 _COMPARED_REPEATS: Final = 2
 
@@ -61,15 +63,19 @@ class _Entry(NamedTuple):
     """What the index holds for a key.
 
     ``record`` is the reference record, or ``-compared - 1`` for a key only the
-    compared file has. ``taken`` is the compared record that took the key, or
-    ``_UNTAKEN``; ``row`` is then the first compared row, which a later row with the
-    key is compared with, whole and never by a digest.
+    compared file has. ``file`` is the last compared file that took the key and
+    ``taken`` its record there: a key taken by an earlier file is free for the next one,
+    without rewriting the index between two files. ``row`` is the reference row, and
+    ``other`` the first row of ``file`` when it differs, which a later row with the key
+    is compared with, whole and never by a digest.
     """
 
     record: int
+    file: int
     taken: int
     repeats: int
     row: Row
+    other: Row | None = None
 
 
 def row_bytes(row: Row) -> int:
@@ -83,6 +89,9 @@ def row_bytes(row: Row) -> int:
 
 class KeyIndex:
     """Each reference row by the value of its key column, with its record number.
+
+    Every reference row is added, then the rows of each compared file are claimed, with
+    ``next_file()`` before each file.
 
     A dictionary until its accounted bytes pass ``budget_bytes``, then a SQLite table
     in a private folder created under ``temp_dir`` (the system temporary folder by
@@ -98,6 +107,7 @@ class KeyIndex:
         self._directory = temp_dir
         self._memory: dict[str, _Entry] | None = {}
         self._accounted = 0
+        self._file = _NO_FILE
         self._disk: _SqliteIndex | None = None
 
     @property
@@ -127,58 +137,86 @@ class KeyIndex:
             self._disk.replace(old, new)
             return
         self._memory[key] = new
-        if new.row is not old.row:
-            self._accounted += row_bytes(new.row) - row_bytes(old.row)
+        if new.other is not old.other:
+            self._accounted += _other_bytes(new) - _other_bytes(old)
             if self._accounted > self._budget:
                 self._spill()
 
-    def _repeat(self, key: str, found: _Entry, record: int, side: int) -> Repeated:
+    def _repeat(
+        self, key: str, found: _Entry, record: int, row: Row, side: int
+    ) -> Repeated:
         again = bool(found.repeats & side)
         if not again:
             self._replace(key, found, found._replace(repeats=found.repeats | side))
-        return Repeated(record, found.row, again)
+        return Repeated(record, row, again)
 
     def add(self, key: str, record: int, row: Row) -> Repeated | None:
         """Index a reference row, or return the first row that has its key."""
         found = self._find(key)
         if found is not None:
-            return self._repeat(key, found, found.record, _REFERENCE_REPEATS)
-        self._insert(key, _Entry(record, _UNTAKEN, 0, row))
+            return self._repeat(key, found, found.record, found.row, _REFERENCE_REPEATS)
+        self._insert(key, _Entry(record, _NO_FILE, 0, 0, row))
         return None
 
-    def claim(self, key: str, compared_at: int, row: Row) -> Paired | Repeated | None:
-        """The reference row of ``key`` for a compared row, ``None`` when no reference
-        row has the key, or the first compared row that already took it.
+    def next_file(self) -> None:
+        """Free every key for another compared file, once the reference is indexed."""
+        self._file += 1
+        if self._memory is None:
+            assert self._disk is not None
+            self._disk.forget_added()
+            return
+        # The keys only the previous file has were inserted after the reference rows.
+        while self._memory:
+            key, entry = self._memory.popitem()
+            if entry.record >= 0:
+                self._memory[key] = entry
+                break
+            self._accounted -= (
+                ENTRY_BYTES + sys.getsizeof(key) + row_bytes(entry.row)
+            ) + _other_bytes(entry)
 
-        To be called once every reference row is indexed.
+    def claim(self, key: str, compared_at: int, row: Row) -> Paired | Repeated | None:
+        """The reference row of ``key`` for a row of the current file, ``None`` when no
+        reference row has the key, or the first row of the file that already took it.
+
+        To be called after ``next_file()``.
         """
         found = self._find(key)
         if found is None:
-            self._insert(key, _Entry(-compared_at - 1, compared_at, 0, row))
+            self._insert(key, _Entry(-compared_at - 1, self._file, compared_at, 0, row))
             return None
-        if found.taken != _UNTAKEN:
-            return self._repeat(key, found, found.taken, _COMPARED_REPEATS)
-        # The row of an unchanged pair is kept as it is: one text for both files.
-        kept = found.row if found.row == row else row
-        self._replace(key, found, found._replace(taken=compared_at, row=kept))
+        if found.file == self._file:
+            first = found.row if found.other is None else found.other
+            return self._repeat(key, found, found.taken, first, _COMPARED_REPEATS)
+        self._replace(
+            key,
+            found,
+            found._replace(
+                file=self._file,
+                taken=compared_at,
+                repeats=found.repeats & _REFERENCE_REPEATS,
+                other=None if found.row == row else row,
+            ),
+        )
         return Paired(found.record, found.row)
 
     def unclaimed(self) -> Iterator[tuple[int, Row]]:
-        """The reference rows no compared row took, in the order of the file."""
+        """The reference rows the current file did not take, in the order of the
+        reference."""
         if self._memory is not None:
             # A dictionary keeps the order of insertion, that of the file.
             for entry in self._memory.values():
-                if entry.taken == _UNTAKEN:
+                if entry.record >= 0 and entry.file != self._file:
                     yield entry.record, entry.row
             return
         assert self._disk is not None
-        yield from self._disk.unclaimed()
+        yield from self._disk.unclaimed(self._file)
 
     def _spill(self) -> None:
         memory = self._memory
         assert memory is not None
         text = sum(
-            len(key) + sum(map(len, entry.row)) + len(entry.row) * 3
+            len(key) + sum(len(row) * 3 + sum(map(len, row)) for row in _rows(entry))
             for key, entry in memory.items()
         )
         disk = _SqliteIndex(
@@ -221,8 +259,9 @@ class _SqliteIndex:
         try:
             self._conn.execute(
                 "CREATE TABLE entries (record INTEGER PRIMARY KEY, "
-                "key TEXT NOT NULL UNIQUE, taken INTEGER NOT NULL, "
-                "repeats INTEGER NOT NULL, row TEXT NOT NULL)"
+                "key TEXT NOT NULL UNIQUE, file INTEGER NOT NULL, "
+                "taken INTEGER NOT NULL, repeats INTEGER NOT NULL, "
+                "row TEXT NOT NULL, other TEXT)"
             )
         except sqlite3.Error as exc:
             self.close()
@@ -232,7 +271,7 @@ class _SqliteIndex:
         self._database.set_cache_bytes(cache_bytes)
 
     def load(self, entries: Iterable[tuple[str, _Entry]]) -> None:
-        batch: list[tuple[int, str, int, int, str]] = []
+        batch: list[_Columns] = []
         try:
             for key, entry in entries:
                 batch.append(_columns(key, entry))
@@ -244,7 +283,7 @@ class _SqliteIndex:
         except (sqlite3.Error, OSError) as exc:
             raise storage_failure(exc) from exc
 
-    def _load(self, batch: list[tuple[int, str, int, int, str]]) -> None:
+    def _load(self, batch: list[_Columns]) -> None:
         if not batch:
             return
         self._begin()
@@ -254,14 +293,23 @@ class _SqliteIndex:
     def find(self, key: str) -> _Entry | None:
         try:
             found = self._conn.execute(
-                "SELECT record, taken, repeats, row FROM entries WHERE key = ?", (key,)
+                "SELECT record, file, taken, repeats, row, other "
+                "FROM entries WHERE key = ?",
+                (key,),
             ).fetchone()
         except (sqlite3.Error, OSError) as exc:
             raise storage_failure(exc) from exc
         if found is None:
             return None
-        record, taken, repeats, packed = found
-        return _Entry(record, taken, repeats, _unpack(packed))
+        record, file, taken, repeats, row, other = found
+        return _Entry(
+            record,
+            file,
+            taken,
+            repeats,
+            _unpack(row),
+            None if other is None else _unpack(other),
+        )
 
     def insert(self, key: str, entry: _Entry) -> None:
         try:
@@ -274,28 +322,39 @@ class _SqliteIndex:
     def replace(self, old: _Entry, new: _Entry) -> None:
         try:
             self._begin()
-            if new.row is old.row:
+            if new.other is old.other:
                 self._conn.execute(
-                    "UPDATE entries SET taken = ?, repeats = ? WHERE record = ?",
-                    (new.taken, new.repeats, old.record),
+                    "UPDATE entries SET file = ?, taken = ?, repeats = ? "
+                    "WHERE record = ?",
+                    (new.file, new.taken, new.repeats, old.record),
                 )
             else:
+                other = None if new.other is None else _pack(new.other)
                 self._conn.execute(
-                    "UPDATE entries SET taken = ?, repeats = ?, row = ? "
+                    "UPDATE entries SET file = ?, taken = ?, repeats = ?, other = ? "
                     "WHERE record = ?",
-                    (new.taken, new.repeats, _pack(new.row), old.record),
+                    (new.file, new.taken, new.repeats, other, old.record),
                 )
             self._step()
         except (sqlite3.Error, OSError) as exc:
             raise storage_failure(exc) from exc
 
-    def unclaimed(self) -> Iterator[tuple[int, Row]]:
+    def forget_added(self) -> None:
+        try:
+            self._begin()
+            self._conn.execute("DELETE FROM entries WHERE record < 0")
+            self._step()
+        except (sqlite3.Error, OSError) as exc:
+            raise storage_failure(exc) from exc
+
+    def unclaimed(self, file: int) -> Iterator[tuple[int, Row]]:
         try:
             if self._pending:
                 self._commit()
             cursor = self._conn.execute(
                 "SELECT record, row FROM entries "
-                f"WHERE record >= 0 AND taken = {_UNTAKEN} ORDER BY record"
+                "WHERE record >= 0 AND file != ? ORDER BY record",
+                (file,),
             )
             for record, packed in cursor:
                 yield record, _unpack(packed)
@@ -321,13 +380,32 @@ class _SqliteIndex:
         self._database.close()
 
 
+_Columns = tuple[int, str, int, int, int, str, str | None]
+
 _INSERT: Final = (
-    "INSERT INTO entries (record, key, taken, repeats, row) VALUES (?, ?, ?, ?, ?)"
+    "INSERT INTO entries (record, key, file, taken, repeats, row, other) "
+    "VALUES (?, ?, ?, ?, ?, ?, ?)"
 )
 
 
-def _columns(key: str, entry: _Entry) -> tuple[int, str, int, int, str]:
-    return entry.record, key, entry.taken, entry.repeats, _pack(entry.row)
+def _columns(key: str, entry: _Entry) -> _Columns:
+    return (
+        entry.record,
+        key,
+        entry.file,
+        entry.taken,
+        entry.repeats,
+        _pack(entry.row),
+        None if entry.other is None else _pack(entry.other),
+    )
+
+
+def _rows(entry: _Entry) -> tuple[Row, ...]:
+    return (entry.row,) if entry.other is None else (entry.row, entry.other)
+
+
+def _other_bytes(entry: _Entry) -> int:
+    return 0 if entry.other is None else row_bytes(entry.other)
 
 
 def _pack(row: Row) -> str:

@@ -41,6 +41,14 @@
 .cp .edge{background:var(--attn);opacity:.45;border-radius:2px}
 .cp .bar{height:6px;border-radius:2px;background:var(--line);min-width:90px}
 .cp .bar span{display:block;height:100%;border-radius:2px;background:var(--attn)}
+.cp .files.many{grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr))}
+.cp .dtable td.by-file small{display:block;font-size:11px;color:var(--text-3)}
+.cp .dtable thead th.file-h{white-space:normal;overflow-wrap:anywhere;min-width:110px;max-width:220px;line-height:1.35;text-transform:none;letter-spacing:0}
+.cp .dtable thead th.file-h.long{min-width:180px}
+.cp .files-h{font:600 17px/1.3 var(--f-body);margin:32px 0 12px;color:var(--text)}
+.cp .filebox{margin-top:12px}
+.cp .filebox>summary{cursor:pointer;border:1px solid var(--line);border-radius:var(--r-md);padding:14px 16px;background:var(--g-card);font-size:13px;color:var(--text-2);overflow-wrap:anywhere}
+.cp .filebox>summary strong{color:var(--text);margin-right:8px}
 @media (max-width:720px){.cp .wrap{width:calc(100% - 32px)}.cp .metrics,.cp .files{grid-template-columns:minmax(0,1fr)}}
 
 /* The detail pages. Colours of the charts: the --tb-viz-* values of tabalyst-studio

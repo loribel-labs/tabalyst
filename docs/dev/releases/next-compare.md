@@ -28,6 +28,13 @@ tagged, published or deployed.
   `positions` (at most 200 slices of each file) and `modified_rows_by_changes`. They are part of
   revision 2, which no version has published yet.
 
+- **Several files.** `tabalyst compare REFERENCE A B C --key id` compares up to 20 files with one
+  reference and shows them side by side, in one document and one page named after the reference.
+  `--label` names each file. The reference is read once; each result is the one of the file alone.
+  With `--details`, the pages are shared by the files: their number does not depend on it.
+- **`compared[].label` and `across_files`** in the document, also with one compared file. They are part
+  of revision 2.
+
 ## Changed
 
 - **`tabalyst.compare` 0.2.0 revision 2** (breaking): `compared` is a list of files, each with its
@@ -37,11 +44,14 @@ tagged, published or deployed.
   all of it, to leave room for the count of the repeated changes.
 - `KeyIndexError` becomes `TemporaryStorageError` (`tabalyst.compare.engine`, not a public API).
 
+- The message of `--method memory` beyond the budget says "Reading the files in memory" instead of
+  "Reading both files in memory".
+
 ## Fixed
 
 - **`--force` never replaces a compared file.** Up to 0.8.7, `tabalyst compare a.csv b.csv -o a.csv
   --force` replaced the reference with the JSON document. Compare now refuses, before it reads
-  anything, an output that leads to one of its two input files, with or without `--force` (exit
+  anything, an output that leads to one of its input files, however many, with or without `--force` (exit
   code `4`). Both outputs are checked, the JSON document and the web page, at their default paths
   too. A relative path, another case where the file system ignores it, a symbolic link and a hard
   link are recognized.

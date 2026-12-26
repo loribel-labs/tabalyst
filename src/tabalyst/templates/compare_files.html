@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+{%- import "compare_parts.html" as parts with context -%}
+{% set several = doc.compared | length | count ~ ' files' %}
+{{ parts.page_head(several ~ ' vs ' ~ doc.reference.name, 'Tabalyst Compare: ' ~ several ~ ' compared with ' ~ doc.reference.name ~ ', side by side') }}
+<body>
+<main class="cp"><div class="wrap">
+<header>
+<p class="eyebrow">Tabalyst Compare</p>
+<h1>{{ several }} compared with {{ doc.reference.name }}</h1>
+<p class="lead">Each file is compared with the reference alone, rows matched by the key column <code>{{ doc.settings.key }}</code>. All the files have the same {{ doc.columns | length | count }} columns in the same order. The files are shown in the order they were given, which is not a ranking. This page reads the comparison document alone; it needs none of the CSV files.</p>
+<dl class="files many">
+<div class="file"><dt>Reference</dt><dd><strong>{{ doc.reference.name }}</strong></dd><dd>{{ doc.reference.rows | count }} rows, {{ doc.reference.size_bytes | size }}, {{ doc.reference.encoding }}</dd><dd><code title="SHA-256">{{ doc.reference.sha256[:16] }}…</code></dd></div>
+{% for f in files %}<div class="file"><dt>Compared {{ loop.index }}</dt><dd><a class="to" href="#file-{{ loop.index }}"><strong>{{ f.label }}</strong></a></dd>{% if f.label != f.file.name %}<dd>{{ f.file.name }}</dd>{% endif %}<dd>{{ f.file.rows | count }} rows, {{ f.file.size_bytes | size }}, {{ f.file.encoding }}</dd><dd><code title="SHA-256">{{ f.file.sha256[:16] }}…</code></dd></div>
+{% endfor %}</dl>
+{% if details %}<nav class="links" aria-label="Detail pages"><a class="btn" href="{{ details.overview }}">Charts</a><a class="btn" href="{{ details.rows }}">Rows</a></nav>{% endif %}
+</header>
+
+<section class="panel" id="summary" aria-labelledby="summary-h">
+<div class="phead"><div><p class="eyebrow">1 / Summary</p><h2 id="summary-h">The files side by side</h2><p>Deleted rows are a share of the reference rows, added rows of the rows of the file, unchanged and modified rows of its matched rows. Values are checked on the matched rows only, which may not be the same in every file.</p></div></div>
+<div class="pbody">
+<div class="tscroll" tabindex="0" role="region" aria-label="The files side by side"><table class="dtable"><thead><tr><th scope="col">Count</th>{{ parts.file_heads(files, '#file-') }}</tr></thead><tbody>
+{% for label, block, name, share in (
+  ('Rows of the file', 'rows', 'compared', none), ('Deleted rows', 'rows', 'deleted', 'deleted_share'),
+  ('Matched rows', 'rows', 'matched', none), ('Unchanged rows', 'rows', 'unchanged', 'unchanged_share'),
+  ('Modified rows', 'rows', 'modified', 'modified_share'), ('Added rows', 'rows', 'added', 'added_share'),
+  ('Rows left out, repeated key', 'rows', 'compared_repeated', none),
+  ('Values checked', 'values', 'compared', none), ('Different values', 'values', 'different', 'different_share')) %}<tr><th scope="row">{{ label }}</th>{% for f in files %}{{ parts.side(f[block][name], f[block][share] if share else none) }}{% endfor %}</tr>
+{% endfor %}</tbody></table></div>
+{% if reference_notices %}<ul class="guard" style="margin-top:16px">
+{% for notice in reference_notices %}{{ parts.notice(files[0], notice, 'keys') }}{% endfor %}
+</ul>{% endif %}
+</div>
+</section>
+
+<section class="panel" id="natures" aria-labelledby="natures-h">
+<div class="phead"><div><p class="eyebrow">2 / Natures</p><h2 id="natures-h">Nature of the differences</h2><p>What the two values prove, never why they differ. Each difference has one nature. The share is of the differences of the file.</p></div></div>
+<div class="pbody">
+{% if doc.across_files.natures %}{{ parts.natures_by_file(files) }}{% else %}<p class="empty">No value differs.</p>{% endif %}
+</div>
+</section>
+
+<section class="panel" id="columns" aria-labelledby="columns-h">
+<div class="phead"><div><p class="eyebrow">3 / Columns</p><h2 id="columns-h">Different values by column<span class="n">({{ pages | length | count }} of {{ doc.columns | length | count }})</span></h2><p>The share is of the matched rows of the file. Values are compared as text: <code>1.0</code> differs from <code>1</code>.</p></div></div>
+<div class="pbody">
+{% if pages %}
+<div class="tools" id="columns-tools" hidden><label>Column name<input type="search" id="columns-name" autocomplete="off"></label><label>Nature<select id="columns-nature"><option value="">All</option>{% for n in doc.across_files.natures %}<option value="{{ n.nature }}">{{ nature_labels[n.nature][0] }}</option>{% endfor %}</select></label><output id="columns-shown" for="columns-name columns-nature"></output></div>
+<div class="tscroll" tabindex="0" role="region" aria-label="Different values by column"><table class="dtable" id="columns-table"><thead><tr><th scope="col" data-sort="name">Column</th>{% for f in files %}<th scope="col" class="num file-h{% if f.label | length > 20 %} long{% endif %}" data-sort="f{{ loop.index }}">{{ f.label }}</th>{% endfor %}<th scope="col" class="num" data-sort="files">Files with a difference</th></tr></thead>
+{% for c in pages %}<tbody class="col" data-position="{{ loop.index }}" data-name="{{ c.column }}" data-files="{{ c.files }}"{% for one in c.by_file %} data-f{{ loop.index }}="{{ one.different }}"{% endfor %} data-natures="{{ c.natures | join(' ') }}">
+<tr><th scope="row">{% if details and details.columns[loop.index0] %}<a class="to" href="{{ details.columns[loop.index0] }}">{{ c.column | breakable }}</a>{% else %}{{ c.column | breakable }}{% endif %}</th>{% for one in c.by_file %}{{ parts.side(one.different, one.matched_share if one.different else none) }}{% endfor %}<td class="num">{{ c.files | count }}</td></tr>
+<tr class="cdetail"><td colspan="{{ files | length + 2 }}"><details><summary>Repeated changes and examples by file</summary>
+{% for one in c.by_file %}{% if one.different %}<h4>{{ files[loop.index0].label }}</h4>
+{% if one.transformations.listed %}<p>{{ one.transformations.repeated | count }} of the {{ one.transformations.distinct | count }} distinct changes are found at least twice; they cover {{ one.transformations.covered | count }} differences.{% if one.transformations.repeated > one.transformations.listed | length %} The {{ one.transformations.listed | length }} most frequent are listed.{% endif %}</p>
+{{ parts.repeated_table(one.transformations) }}{% endif %}
+<p>Natures and examples</p>
+{{ parts.examples_table(one) }}{% endif %}{% endfor %}
+</details></td></tr></tbody>
+{% endfor %}</table></div>
+{% if same_columns %}<p class="muted">No difference in {{ plural(same_columns | length, 'column', 'columns') }}: {% for name in same_columns %}<code>{{ name }}</code>{% if not loop.last %}, {% endif %}{% endfor %}.</p>{% endif %}
+{% else %}<p class="empty">No value differs.</p>{% endif %}
+</div>
+</section>
+
+<h2 class="files-h" id="files">Rows of each file</h2>
+{% for f in files %}{% set at = loop.index %}
+<details class="filebox" id="file-{{ at }}"><summary><strong>{{ f.label }}</strong> <span>{{ f.rows.modified | count }} modified, {{ f.rows.deleted | count }} deleted, {{ f.rows.added | count }} added</span></summary>
+{% set own = f.notices | rejectattr('code', 'in', ['reference_keys_repeated', 'reference_keys_empty']) | list %}{% if own %}<ul class="guard" style="margin-top:16px">
+{% for notice in own %}{{ parts.notice(f, notice, 'keys-' ~ at) }}{% endfor %}
+</ul>{% endif %}
+{{ parts.row_sections(f, 0, at) }}
+</details>
+{% endfor %}
+{% if doc.reference.keys.repeated_rows %}{{ parts.key_section([('Reference', doc.reference)]) }}{% endif %}
+<p class="types-note" style="margin-top:20px">Comparison document {{ doc.format }} {{ doc.format_version }} revision {{ doc.format_revision }}, Tabalyst {{ doc.generator.version }}. {% for f in files %}{{ f.label }}: method {{ f.reading.method }}{% if f.reading.key_index %} (key index {{ 'on disk' if f.reading.key_index == 'disk' else 'in memory' }}){% endif %}. {% endfor %}Memory estimate {{ files[0].reading.memory_estimate_bytes | size }} for a budget of {{ doc.settings.memory_budget_mb | count }} MiB. Delimiter <code>{{ doc.settings.delimiter }}</code>, at most {{ doc.settings.max_examples | count }} examples of each kind for each file.</p>
+</div></main>
+<script>{{ script | safe }}</script>
+</body>
+</html>

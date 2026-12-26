@@ -2,7 +2,7 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-"""The choice between reading both files in memory and reading them as a stream.
+"""The choice between reading the files in memory and reading them as a stream.
 
 The choice depends on the size of the files and a memory budget only, never on the
 machine or a measured time: the same files give the same method everywhere.
@@ -11,6 +11,7 @@ machine or a measured time: the same files give the same method everywhere.
 from __future__ import annotations
 
 import sys
+from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal
@@ -72,7 +73,7 @@ class MethodPlan:
 
     @property
     def over_budget(self) -> bool:
-        """Whether reading both files in memory would exceed the budget."""
+        """Whether reading the files in memory would exceed the budget."""
         return self.memory_estimate_bytes > self.memory_budget_bytes
 
     @property
@@ -81,13 +82,15 @@ class MethodPlan:
         return self.method == "memory" and self.over_budget
 
 
-def memory_estimate(reference: Path, compared: Path) -> int:
-    """The memory ``memory`` needs for both files, from their size on disk.
+def memory_estimate(reference: Path, compared: Sequence[Path]) -> int:
+    """The memory ``memory`` needs for the reference and the largest compared file, from
+    their size on disk: the compared files are held one at a time.
 
     Raises ``InputError`` when a file cannot be found.
     """
     try:
-        size = reference.stat().st_size + compared.stat().st_size
+        largest = max(path.stat().st_size for path in compared)
+        size = reference.stat().st_size + largest
     except OSError as exc:
         raise InputError(f"Cannot read {exc.filename}: {exc.strerror}.") from exc
     return size * MEMORY_FACTOR
@@ -95,13 +98,13 @@ def memory_estimate(reference: Path, compared: Path) -> int:
 
 def plan_method(
     reference: Path,
-    compared: Path,
+    compared: Sequence[Path],
     *,
     method: MethodChoice = "auto",
     memory_budget_mb: int = DEFAULT_MEMORY_BUDGET_MB,
 ) -> MethodPlan:
-    """Choose the method: ``memory`` within the budget, ``stream`` beyond it,
-    unless one is asked for. Raises ``InputError`` for a budget below 1 MiB."""
+    """Choose the method, one for all the compared files: ``memory`` within the budget,
+    ``stream`` beyond it, unless one is asked for. Raises ``InputError`` for a budget below 1 MiB."""
     if memory_budget_mb < 1:
         raise InputError("The memory budget must be at least 1 MiB.")
     budget = memory_budget_mb * MIB

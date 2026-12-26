@@ -17,7 +17,7 @@
 <main class="cp"><div class="wrap">
 <header>
 <p class="eyebrow">Tabalyst Compare</p>
-<h1>{{ item.file.name }}</h1>
+<h1>{{ item.label }}</h1>
 <p class="lead">Compared with the reference <code>{{ doc.reference.name }}</code>, rows matched {% if doc.settings.matching == 'key' %}by the key column <code>{{ doc.settings.key }}</code>{% else %}by their order{% endif %}. Both files have the same {{ doc.columns | length | count }} columns in the same order. {% if item.reading.method == 'stream' and item.reading.key_index %}They were read row by row, the reference rows indexed by key {% if item.reading.key_index == 'disk' %}in a temporary database on disk, since the index passed the memory budget{% else %}in memory{% endif %}; the counts are exact whatever the order of the rows.{% elif item.reading.method == 'stream' %}They were read row by row, holding {{ item.reading.window | count }} reference rows ahead, because reading them whole would exceed the memory budget.{% else %}Both were read whole into memory.{% endif %} This page reads the comparison document alone; it needs neither CSV file.</p>
 <dl class="files">
 {% for label, f in (('Reference', doc.reference), ('Compared', item.file)) %}<div class="file"><dt>{{ label }}</dt><dd><strong>{{ f.name }}</strong></dd><dd>{{ f.rows | count }} rows, {{ f.size_bytes | size }}, {{ f.encoding }}</dd><dd><code title="SHA-256">{{ f.sha256[:16] }}…</code></dd></div>
@@ -46,11 +46,7 @@
 {% endif %}{% endfor %}<tr><th scope="row">Added</th><td class="num">{{ rows.added | count }}</td><td class="num">{{ parts.pct(rows.added_share) }}</td><td>compared rows</td></tr>
 </tbody></table></div>
 {% if item.notices %}<ul class="guard" style="margin-top:16px">
-{% for notice in item.notices %}{% if notice.code == 'alignment_approximate' %}{% if item.reading.method == 'stream' %}<li>Rows were added while the files were read row by row: some may be a block of deleted rows longer than the window of {{ item.reading.window | count }} rows, which also miscounts the rows after it. The counts are then an estimate; a larger window (<code>--window</code>) or a larger memory budget gives exact counts.</li>{% else %}<li>Some stretches of changed rows were too long to be aligned exactly: they were aligned greedily, looking a little ahead in the reference. The counts are then an estimate; matching by a key column (<code>--key</code>) gives exact counts.</li>{% endif %}
-{% elif notice.code == 'rows_added' %}<li>Added rows match no reference row. If the compared file should hold only deleted or modified rows, they are {% if doc.settings.matching == 'order' %}rows rewritten beyond recognition{% else %}new rows, or rows whose key changed{% endif %}{% if doc.settings.matching == 'order' %}, or rows whose order changed: try matching by a key column{% endif %}.</li>
-{% elif notice.code in ('reference_keys_repeated', 'compared_keys_repeated') %}<li>{{ plural(notice.rows, 'row', 'rows') }} of the {{ 'reference' if notice.code == 'reference_keys_repeated' else 'compared file' }} left out: the key came earlier in the file. Only the first row of each key is compared, see <a href="#keys">Repeated keys</a>.</li>
-{% else %}<li>{{ plural(notice.rows, 'row', 'rows') }} of the {{ 'reference' if notice.code == 'reference_keys_empty' else 'compared file' }} without a value in the key column. Rows without a key share the empty one, so only the first of them is compared.</li>
-{% endif %}{% endfor %}
+{% for notice in item.notices %}{{ parts.notice(item, notice, 'keys') }}{% endfor %}
 </ul>{% endif %}
 </div>
 </section>
@@ -82,7 +78,7 @@
 </div>
 </section>
 
-{{ parts.row_sections(3) }}
+{{ parts.row_sections(item, 3) }}
 <p class="types-note" style="margin-top:20px">Comparison document {{ doc.format }} {{ doc.format_version }} revision {{ doc.format_revision }}, Tabalyst {{ doc.generator.version }}. Method {{ item.reading.method }}{% if item.reading.window %} (window {{ item.reading.window | count }} rows){% endif %}{% if item.reading.key_index %} (key index {{ 'on disk' if item.reading.key_index == 'disk' else 'in memory' }}){% endif %}, memory estimate {{ item.reading.memory_estimate_bytes | size }} for a budget of {{ doc.settings.memory_budget_mb | count }} MiB. Delimiter <code>{{ doc.settings.delimiter }}</code>, alignment {{ item.reading.alignment }}, at most {{ doc.settings.max_examples | count }} examples of each kind.</p>
 </div></main>
 <script>{{ script | safe }}</script>
