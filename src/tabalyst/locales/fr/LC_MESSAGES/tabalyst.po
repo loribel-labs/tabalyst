@@ -342,6 +342,11 @@ msgstr "La date de la référence au départ, maintenant la même date écrite a
 
 #: compare/labels.py
 #, python-format
+msgid "Columns shown: %(visible)s of %(total)s"
+msgstr "Colonnes affichées : %(visible)s sur %(total)s"
+
+#: compare/labels.py
+#, python-format
 msgid "%(count)s of %(total)s rows"
 msgstr "Lignes affichées : %(count)s sur %(total)s"
 
@@ -435,11 +440,6 @@ msgstr "Thème : clair. Cliquez pour changer."
 #: compare/labels.py report_script.py
 msgid "Theme: dark. Click to change."
 msgstr "Thème : sombre. Cliquez pour changer."
-
-#: compare/labels.py report_script.py templates/report.html templates/report_parts.html
-#, python-format
-msgid "%(visible)s of %(total)s columns"
-msgstr "%(visible)s colonnes sur %(total)s"
 
 #: insights_dates.py
 msgid "Date and number present"
@@ -8452,6 +8452,11 @@ msgstr "principale"
 
 #: report_script.py templates/report.html templates/report_parts.html
 #, python-format
+msgid "%(visible)s of %(total)s columns"
+msgstr "%(visible)s colonnes sur %(total)s"
+
+#: report_script.py templates/report.html templates/report_parts.html
+#, python-format
 msgid "Collapse %(name)s"
 msgstr "Replier %(name)s"
 
@@ -11230,13 +11235,17 @@ msgstr[1] "%(num)s valeurs distinctes"
 
 #: templates/compare_columns.html
 #, python-format
-msgid "about %(count)s distinct values"
-msgstr "environ %(count)s valeurs distinctes"
+msgid "about %(num)s distinct value"
+msgid_plural "about %(num)s distinct values"
+msgstr[0] "environ %(num)s valeur distincte"
+msgstr[1] "environ %(num)s valeurs distinctes"
 
 #: templates/compare_columns.html
 #, python-format
-msgid "at least %(count)s distinct values"
-msgstr "au moins %(count)s valeurs distinctes"
+msgid "at least %(num)s distinct value"
+msgid_plural "at least %(num)s distinct values"
+msgstr[0] "au moins %(num)s valeur distincte"
+msgstr[1] "au moins %(num)s valeurs distinctes"
 
 #: templates/compare_columns.html
 #, python-format
@@ -11366,12 +11375,12 @@ msgstr "Fichier %(number)s"
 #: templates/compare_columns.html
 #, python-format
 msgid ""
-"Of %(total)s columns, %(changed)s are in every file and changed at least once, %(unchanged)s are "
-"in every file without a change found and %(some)s are not in every file."
+"Columns in all: %(total)s. In every file and changed at least once: %(changed)s. In every file "
+"without a change found: %(unchanged)s. Not in every file: %(some)s."
 msgstr ""
-"Sur %(total)s colonnes, %(changed)s sont dans tous les fichiers et ont changé au moins une fois, "
-"%(unchanged)s sont dans tous les fichiers sans changement trouvé et %(some)s ne sont pas dans "
-"tous les fichiers."
+"Colonnes en tout : %(total)s. Dans tous les fichiers et changées au moins une fois : %(changed)s."
+" Dans tous les fichiers sans changement trouvé : %(unchanged)s. Pas dans tous les fichiers : "
+"%(some)s."
 
 #: templates/compare_columns.html
 #, python-format
@@ -16283,4 +16292,22 @@ msgstr ""
 
 #~ msgid "%(count)s new differences, %(share)s of the file"
 #~ msgstr ""
+
+#~ msgid "about %(count)s distinct values"
+#~ msgstr "environ %(count)s valeurs distinctes"
+
+#~ msgid "at least %(count)s distinct values"
+#~ msgstr "au moins %(count)s valeurs distinctes"
+
+#~ msgid ""
+#~ "Of %(total)s columns, %(changed)s are in every file"
+#~ " and changed at least once, %(unchanged)s are in"
+#~ " every file without a change found and %(some)s"
+#~ " are not in every file."
+#~ msgstr ""
+#~ "Sur %(total)s colonnes, %(changed)s sont dans tous "
+#~ "les fichiers et ont changé au moins une fois,"
+#~ " %(unchanged)s sont dans tous les fichiers sans "
+#~ "changement trouvé et %(some)s ne sont pas dans "
+#~ "tous les fichiers."
 

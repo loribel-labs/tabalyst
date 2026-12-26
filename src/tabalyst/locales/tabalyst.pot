@@ -321,6 +321,11 @@ msgstr ""
 
 #: compare/labels.py
 #, python-format
+msgid "Columns shown: %(visible)s of %(total)s"
+msgstr ""
+
+#: compare/labels.py
+#, python-format
 msgid "%(count)s of %(total)s rows"
 msgstr ""
 
@@ -7639,7 +7644,7 @@ msgid_plural "{count} pairs of numeric columns were explored on {where} ({rows} 
 msgstr[0] ""
 msgstr[1] ""
 
-#: compare/labels.py report_script.py templates/report.html templates/report_parts.html
+#: report_script.py templates/report.html templates/report_parts.html
 #, python-format
 msgid "%(visible)s of %(total)s columns"
 msgstr ""
@@ -10765,13 +10770,17 @@ msgstr[1] ""
 
 #: templates/compare_columns.html
 #, python-format
-msgid "about %(count)s distinct values"
-msgstr ""
+msgid "about %(num)s distinct value"
+msgid_plural "about %(num)s distinct values"
+msgstr[0] ""
+msgstr[1] ""
 
 #: templates/compare_columns.html
 #, python-format
-msgid "at least %(count)s distinct values"
-msgstr ""
+msgid "at least %(num)s distinct value"
+msgid_plural "at least %(num)s distinct values"
+msgstr[0] ""
+msgstr[1] ""
 
 #: templates/compare_columns.html
 #, python-format
@@ -10898,8 +10907,8 @@ msgstr ""
 #: templates/compare_columns.html
 #, python-format
 msgid ""
-"Of %(total)s columns, %(changed)s are in every file and changed at least once, %(unchanged)s are "
-"in every file without a change found and %(some)s are not in every file."
+"Columns in all: %(total)s. In every file and changed at least once: %(changed)s. In every file "
+"without a change found: %(unchanged)s. Not in every file: %(some)s."
 msgstr ""
 
 #: templates/compare_columns.html templates/compare_files.html

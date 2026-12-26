@@ -124,7 +124,7 @@ def script_texts() -> dict[str, str | dict[str, str]]:
             "light": gettext("Theme: light. Click to change."),
             "dark": gettext("Theme: dark. Click to change."),
         },
-        "columns": gettext("%(visible)s of %(total)s columns"),
+        "columns": gettext("Columns shown: %(visible)s of %(total)s"),
         "rows": gettext("%(count)s of %(total)s rows"),
         "charts": {
             "differences": gettext("%(count)s differences"),

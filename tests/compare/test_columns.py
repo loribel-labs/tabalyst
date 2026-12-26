@@ -426,3 +426,18 @@ def test_without_the_option_a_different_structure_is_still_refused(
 
     assert result.exit_code == 4
     assert "do not have the same structure" in result.output
+
+
+def test_the_counted_texts_agree_with_a_count_of_one(tmp_path: Path) -> None:
+    paths = [
+        _write(tmp_path / "a.csv", ["id", "old"], [[1, "x"], [2, "x"]]),
+        _write(tmp_path / "b.csv", ["id"], [[1], [3]]),
+    ]
+    document = compare_columns(paths)
+    assert document.summary.in_some_files == 1
+    english = render_columns_page(document)
+    assert "Not in every file: 1." in english
+    assert "Columns shown: %(visible)s of %(total)s" in english
+    french = render_columns_page(document, language="fr").replace("\u00a0", " ")
+    assert "Pas dans tous les fichiers : 1." in french
+    assert "Colonnes affichées : %(visible)s sur %(total)s" in french
