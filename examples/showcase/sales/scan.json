@@ -3,7 +3,7 @@
   "format_version": "0.2.0",
   "format_revision": 4,
   "engine": {
-    "version": "0.8.8",
+    "version": "0.8.9",
     "normalization_version": 1,
     "detectors": {
       "number": 1,
@@ -27,23 +27,23 @@
   },
   "status": "complete",
   "run": {
-    "started_at": "2026-12-26T07:33:10.750069Z",
-    "duration_seconds": 0.019095,
+    "started_at": "2026-12-26T17:09:25.578167Z",
+    "duration_seconds": 0.022719,
     "timings": {
-      "reading": 0.003409,
-      "analysis": 0.001956,
-      "finalize": 0.009291,
-      "derived": 0.004046,
-      "other": 0.000393
+      "reading": 0.003947,
+      "analysis": 0.002527,
+      "finalize": 0.01131,
+      "derived": 0.004557,
+      "other": 0.000379
     },
     "workers": 1,
-    "peak_memory_bytes": 92839936
+    "peak_memory_bytes": 85299200
   },
   "source": {
     "format": "excel",
     "name": "sales.xlsx",
     "size_bytes": 17717,
-    "modified_at": "2026-12-23T16:48:25.995598Z",
+    "modified_at": "2026-12-26T16:03:04.923976Z",
     "sha256": "5241c490e48405f13486fea429fe6ca22c5aabd07187fb9225357df94483a671",
     "encoding": null,
     "shape": {
