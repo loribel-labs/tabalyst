@@ -98,7 +98,7 @@ a tenth of the time of a scan.
   continues on disk, which takes about twice as long. It does not check the
   space for its outputs before it starts, and it does not lock them: do not
   run two commands on the same outputs at once.
-- **Compare is a first version.** [`tabalyst compare`](../compare/index.md) reads
+- **Compare has a limited scope.** [`tabalyst compare`](../compare/index.md) reads
   CSV files that have the same columns in the same order (two files up to version
   0.8.7, then up to 20 files against one reference, with an optional starting file), matches the rows by
   their order or by one key column, of which it compares the first row of each value,

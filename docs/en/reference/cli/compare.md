@@ -22,7 +22,7 @@ nature of each difference.
 After version 0.8.7, several files can be compared with the same reference and shown
 [side by side](../../compare/index.md#several-files-against-one-reference).
 
-This command is a first version: its options may change in the next releases.
+The options of this command may change in the next releases.
 
 ## Options
 

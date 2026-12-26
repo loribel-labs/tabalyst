@@ -17,7 +17,7 @@ from Python:
 - **[Tabalyst Dedup](dedup/index.md)** finds the exact duplicate rows of CSV files and writes
   the unique rows, the repeated rows and every copy to new CSV files.
 - **[Tabalyst Compare](compare/index.md)** counts what changed between two versions of a CSV
-  file (first version).
+  file.
 - **[Tabalyst Generate](generate/index.md)** creates synthetic CSV datasets.
 
 ```console

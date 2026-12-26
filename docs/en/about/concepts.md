@@ -17,7 +17,7 @@ provides:
 | [Tabalyst Inspect](../inspect/json.md) | `tabalyst inspect` | Finds how to read a JSON, JSONL or Excel file |
 | [Tabalyst Sample](../sample/index.md) | `tabalyst sample` | Smaller CSV files |
 | [Tabalyst Dedup](../dedup/index.md) | `tabalyst dedup` | Exact duplicate rows of CSV files, as new CSV files |
-| [Tabalyst Compare](../compare/index.md) | `tabalyst compare` | Rows and values that differ between two CSV files (first version) |
+| [Tabalyst Compare](../compare/index.md) | `tabalyst compare` | Rows and values that differ between two CSV files |
 | [Tabalyst Generate](../generate/index.md) | `tabalyst generate` | Synthetic CSV datasets |
 
 ## The workflow

@@ -16,7 +16,7 @@ structurées inconnues. Vous installez Tabalyst, jamais un outil seul, et il vou
 | [Tabalyst Inspect](../inspect/json.md) | `tabalyst inspect` | Trouve comment lire un fichier JSON, JSONL ou Excel |
 | [Tabalyst Sample](../sample/index.md) | `tabalyst sample` | Fichiers CSV plus petits |
 | [Tabalyst Dedup](../dedup/index.md) | `tabalyst dedup` | Lignes en double exactes des fichiers CSV, dans de nouveaux fichiers CSV |
-| [Tabalyst Compare](../compare/index.md) | `tabalyst compare` | Lignes et valeurs qui diffèrent entre deux fichiers CSV (première version) |
+| [Tabalyst Compare](../compare/index.md) | `tabalyst compare` | Lignes et valeurs qui diffèrent entre deux fichiers CSV |
 | [Tabalyst Generate](../generate/index.md) | `tabalyst generate` | Jeux de données CSV synthétiques |
 
 ## Le parcours des données

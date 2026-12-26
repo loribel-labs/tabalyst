@@ -44,7 +44,7 @@ Update before each new test.
 | [**Tabalyst Inspect**](https://docs.tabalyst.com/inspect/) | Discover and configure JSON collections and Excel tables |
 | [**Tabalyst Sample**](https://docs.tabalyst.com/sample/) | Create random, stratified and smart CSV samples |
 | [**Tabalyst Dedup**](https://docs.tabalyst.com/dedup/) | Find the exact duplicate rows of CSV files and write the unique and repeated rows |
-| [**Tabalyst Compare**](https://docs.tabalyst.com/compare/) | Count the rows and values that changed between two CSV files (first version) |
+| [**Tabalyst Compare**](https://docs.tabalyst.com/compare/) | Count the rows and values that changed between two CSV files |
 | [**Tabalyst Generate**](https://docs.tabalyst.com/generate/) | Generate synthetic CSV datasets for testing and demos |
 
 ## Tabalyst Report
@@ -292,8 +292,8 @@ same reference are shown side by side, in one page and one document. `--start` a
 file they were made from, to count what was repaired and what is new. `--language fr`
 writes the pages in French.
 
-This is a first version: the files must be CSV files with the same columns in
-the same order, values are compared as text, and there is no Python function yet.
+The files must be CSV files with the same columns in the same order,
+values are compared as text, and there is no Python function yet.
 
 Details: [Tabalyst Compare](https://docs.tabalyst.com/compare/) and the
 [`compare` command reference](https://docs.tabalyst.com/reference/cli/compare/).

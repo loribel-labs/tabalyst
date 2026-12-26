@@ -58,6 +58,7 @@ tagged, published or deployed.
 - The message of `--method memory` beyond the budget says "Reading the files in memory" instead of
   "Reading both files in memory".
 
+- Compare is no longer presented as a first version, in the README and the documentation.
 - With a starting file, the page says "All were read whole into memory" instead of "Both". A count of
   one takes the singular ("1 row", "1 reference row").
 

@@ -19,7 +19,7 @@ depuis Python :
   écrit les lignes uniques, les lignes répétées et toutes leurs copies dans de nouveaux fichiers
   CSV.
 - **[Tabalyst Compare](compare/index.md)** compte ce qui a changé entre deux versions d’un fichier
-  CSV (première version).
+  CSV.
 - **[Tabalyst Generate](generate/index.md)** crée des jeux de données CSV synthétiques.
 
 ```console

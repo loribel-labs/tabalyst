@@ -14,7 +14,7 @@ has its own page with every option and examples.
 | `tabalyst inspect` | Find how to read a JSON, JSONL or Excel file | [tabalyst inspect](inspect.md) |
 | `tabalyst sample` | Smaller CSV file from a larger one | [tabalyst sample](sample.md) |
 | `tabalyst dedup` | Exact duplicate rows of CSV files, as new CSV files | [tabalyst dedup](dedup.md) |
-| `tabalyst compare` | Rows and values that differ between two CSV files (first version) | [tabalyst compare](compare.md) |
+| `tabalyst compare` | Rows and values that differ between two CSV files | [tabalyst compare](compare.md) |
 | `tabalyst cache` | Inspect and clean disposable query caches | [tabalyst cache](cache.md) |
 | `tabalyst generate` | Synthetic CSV datasets from YAML | [tabalyst generate](generate.md) |
 

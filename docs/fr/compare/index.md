@@ -7,9 +7,8 @@ Utilisez `tabalyst compare` pour trouver ce qui a changé entre deux versions d�
 commande compte les lignes supprimées, modifiées et ajoutées, compte les valeurs qui diffèrent
 dans chaque colonne, et les montre avant et après. Les fichiers sont seulement lus.
 
-**C’est une première version.** Elle compare des fichiers CSV qui ont les mêmes colonnes dans le
-même ordre. Les options, la page et le document JSON peuvent changer dans les prochaines
-versions.
+Elle compare des fichiers CSV qui ont les mêmes colonnes dans le même ordre. Les
+options, la page et le document JSON peuvent changer dans les prochaines versions.
 
 **Cette page décrit les versions après la 0.8.7.** La version 0.8.7 compte les mêmes
 différences, mais elle ne compare que deux fichiers, s’arrête sur une clé répétée, ne dit pas la
@@ -595,7 +594,7 @@ Les nombres portent toujours sur les fichiers entiers.
 
 Un document de révision 1 ne suit pas le schéma de la révision 2 : relancez la comparaison.
 
-## Limites de cette première version
+## Limites
 
 - Fichiers CSV seulement : ni Excel, ni JSON, ni dossier, ni motif.
 - Les mêmes colonnes dans le même ordre. Une colonne ajoutée, retirée, renommée ou déplacée

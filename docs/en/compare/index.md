@@ -8,9 +8,8 @@ file. It counts the rows deleted, modified and added, counts the values that
 differ in each column, and shows them before and after. The files are only
 read.
 
-**This is a first version.** It compares CSV files that have the same columns
-in the same order. The options, the page and the JSON document may change in the
-next releases.
+It compares CSV files that have the same columns in the same order. The options,
+the page and the JSON document may change in the next releases.
 
 **This page describes the versions after 0.8.7.** Version 0.8.7 counts the same
 differences, but it compares two files only, stops on a repeated key, does not tell
@@ -591,7 +590,7 @@ number. The counts always cover the whole files.
 A document of revision 1 does not follow the schema of revision 2: run the
 comparison again.
 
-## Limits of this first version
+## Limits
 
 - CSV files only: no Excel, JSON, folder or pattern.
 - The same columns in the same order. A column added, removed, renamed or moved

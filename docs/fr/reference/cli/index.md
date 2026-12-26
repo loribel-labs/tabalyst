@@ -14,7 +14,7 @@ sa page, avec toutes ses options et des exemples.
 | `tabalyst inspect` | Trouver comment lire un fichier JSON, JSONL ou Excel | [tabalyst inspect](inspect.md) |
 | `tabalyst sample` | Un fichier CSV plus petit tiré d’un plus grand | [tabalyst sample](sample.md) |
 | `tabalyst dedup` | Les lignes exactement identiques de fichiers CSV, dans de nouveaux fichiers CSV | [tabalyst dedup](dedup.md) |
-| `tabalyst compare` | Lignes et valeurs qui diffèrent entre deux fichiers CSV (première version) | [tabalyst compare](compare.md) |
+| `tabalyst compare` | Lignes et valeurs qui diffèrent entre deux fichiers CSV | [tabalyst compare](compare.md) |
 | `tabalyst cache` | Examiner et nettoyer les caches de requêtes jetables | [tabalyst cache](cache.md) |
 | `tabalyst generate` | Jeux de données CSV synthétiques à partir de YAML | [tabalyst generate](generate.md) |
 

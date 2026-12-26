@@ -22,8 +22,7 @@ la nature de chaque différence.
 Après la version 0.8.7, plusieurs fichiers peuvent être comparés à la même référence et montrés
 [côte à côte](../../compare/index.md#plusieurs-fichiers-face-à-une-référence).
 
-Cette commande est une première version : ses options peuvent changer dans les prochaines
-versions.
+Les options de cette commande peuvent changer dans les prochaines versions.
 
 ## Options
 
