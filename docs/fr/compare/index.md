@@ -9,12 +9,11 @@ dans chaque colonne, et les montre avant et après. Les fichiers sont seulement 
 
 **C’est une première version.** Elle compare des fichiers CSV qui ont les mêmes colonnes dans le
 même ordre. Les options, la page et le document JSON peuvent changer dans les prochaines
-versions. La page, le résumé et les messages sont en anglais seulement : il n’y a pas d’option
-`--language`.
+versions.
 
 **Cette page décrit les versions après la 0.8.7.** La version 0.8.7 compte les mêmes
 différences, mais elle ne compare que deux fichiers, s’arrête sur une clé répétée, ne dit pas la
-nature d’une différence et écrit la révision 1 du document JSON. `tabalyst --version` affiche la vôtre.
+nature d’une différence, écrit sa page en anglais seulement et écrit la révision 1 du document JSON. `tabalyst --version` affiche la vôtre.
 
 ```console
 tabalyst compare products.csv products-new.csv
@@ -114,22 +113,22 @@ Avec `--key`, les lignes écartées parce que leur clé est répétée s’ajout
 Chaque valeur différente a une seule nature : ce que ses deux textes prouvent, jamais pourquoi ils
 diffèrent. Les natures sont essayées dans cet ordre et la première qui convient l’emporte.
 
-| Nature | Libellé | Exemple |
+| Nature | Libellé (dans le résumé) | Exemple |
 | --- | --- | --- |
-| `emptied` | Emptied | `12` devient vide, ou seulement des espaces |
-| `filled` | Filled | Une valeur vide devient `12` |
-| `whitespace` | Spaces | `New  York` devient `New York` |
-| `case` | Letter case | `PARIS` devient `Paris` |
-| `accents` | Accents | `Montréal` devient `Montreal` |
-| `same_number` | Same number | `3,50` devient `3.5` |
-| `same_date` | Same date | `2026-04-13` devient `13/04/2026` |
-| `ambiguous` | Ambiguous | `03/04/2026` devient `2026-04-03`, ou `1,234` devient `1234` |
-| `leading_zeros` | Leading zeros | `007` devient `7` |
-| `other_number` | Other number | `149` devient `159`, ou `3.50` devient `350` |
-| `other_date` | Other date | `2026-04-13` devient `2026-04-14` |
-| `type_changed` | Type changed | `12` devient `N/A` : un nombre, une date et un texte sont trois types |
-| `punctuation` | Punctuation | `Saint-Jean` devient `Saint Jean` |
-| `other_text` | Other text | Tout le reste |
+| `emptied` | Valeur vidée (`Emptied`) | `12` devient vide, ou seulement des espaces |
+| `filled` | Valeur remplie (`Filled`) | Une valeur vide devient `12` |
+| `whitespace` | Espaces (`Spaces`) | `New  York` devient `New York` |
+| `case` | Casse (`Letter case`) | `PARIS` devient `Paris` |
+| `accents` | Accents (`Accents`) | `Montréal` devient `Montreal` |
+| `same_number` | Même nombre (`Same number`) | `3,50` devient `3.5` |
+| `same_date` | Même date (`Same date`) | `2026-04-13` devient `13/04/2026` |
+| `ambiguous` | Ambiguë (`Ambiguous`) | `03/04/2026` devient `2026-04-03`, ou `1,234` devient `1234` |
+| `leading_zeros` | Zéros au début (`Leading zeros`) | `007` devient `7` |
+| `other_number` | Autre nombre (`Other number`) | `149` devient `159`, ou `3.50` devient `350` |
+| `other_date` | Autre date (`Other date`) | `2026-04-13` devient `2026-04-14` |
+| `type_changed` | Type changé (`Type changed`) | `12` devient `N/A` : un nombre, une date et un texte sont trois types |
+| `punctuation` | Ponctuation (`Punctuation`) | `Saint-Jean` devient `Saint Jean` |
+| `other_text` | Autre texte (`Other text`) | Tout le reste |
 
 - `case`, `accents` et `punctuation` couvrent aussi les différences plus légères : `MONTRÉAL`
   changé en `Montreal` est `accents`.
@@ -327,12 +326,12 @@ Values of the rows in the three files
 
 Chaque valeur qui diffère de la référence, au départ ou maintenant, a un seul statut :
 
-| Statut | Libellé | Référence | Départ | Comparé |
+| Statut | Libellé (dans le résumé) | Référence | Départ | Comparé |
 | --- | --- | --- | --- | --- |
-| `repaired` | Repaired (réparée) | `Desk lamp` | `DESK LAMP` | `Desk lamp` |
-| `untouched` | Not touched (non touchée) | `149.00` | `149` | `149` |
-| `still_different` | Changed, still different (changée, toujours différente) | `3.50` | vide | `0` |
-| `new` | New difference (nouvelle différence) | `12` | `12` | `13` |
+| `repaired` | Réparée (`Repaired`) | `Desk lamp` | `DESK LAMP` | `Desk lamp` |
+| `untouched` | Non touchée (`Not touched`) | `149.00` | `149` | `149` |
+| `still_different` | Changée, toujours différente (`Changed, still different`) | `3.50` | vide | `0` |
+| `new` | Nouvelle différence (`New difference`) | `12` | `12` | `13` |
 
 - **Les lignes et les valeurs sont comptées à part.** Une valeur n’a un statut que dans les lignes
   présentes dans les trois fichiers. Une ligne absente d’un fichier compte comme une ligne, jamais
@@ -352,7 +351,7 @@ Chaque valeur qui diffère de la référence, au départ ou maintenant, a un seu
 - **Le fichier de départ est seulement lu**, comme les autres. Il ne peut être ni la référence ni
   l’un des fichiers comparés.
 
-La page a une section **Since the start** (depuis le départ) : les valeurs, les lignes, les
+La page a une section **Depuis le départ** : les valeurs, les lignes, les
 réparations par nature de la différence au départ et par colonne, avec des exemples des trois
 valeurs. Les tableaux de lignes disent si le fichier de départ a la ligne, et les lignes modifiées
 montrent sa valeur. Avec `--details`, `charts-overview.html` dessine les statuts, et les
@@ -396,6 +395,23 @@ products-new.compare/col-05-stock.html
 - **Relancer la commande** remplace ces pages et supprime celles qui ne sont plus écrites, même
   sans `--details`. Elle ne supprime jamais un fichier que Compare n’a pas écrit. Avec
   `--no-html`, aucune page n’est écrite ni supprimée.
+
+## Langue des pages
+
+Les pages sont écrites en anglais par défaut. Après la version 0.8.7, `--language fr` écrit en
+français la page web, les pages de détails et leurs graphiques :
+
+```console
+tabalyst compare products.csv products-new.csv --language fr
+```
+
+Seuls les mots des pages changent, avec la façon d’écrire les nombres (`1 234`, `12,50 %`). Les
+valeurs, les noms de colonnes, les noms donnés avec `--label`, les noms de fichiers et le document
+JSON restent tels quels. Le résumé et les messages de la commande sont en anglais. Un résultat a
+une seule langue : relancez la commande avec l’autre pour remplacer les pages, ou utilisez `-o`
+pour garder les deux. Compare ne lit aucun fichier de configuration ; le réglage
+`report.language` ne change donc pas ses pages. Cette documentation cite les libellés des pages en
+français.
 
 ## Grands fichiers
 

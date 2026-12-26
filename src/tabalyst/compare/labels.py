@@ -2,58 +2,127 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-"""The words of the natures and notices of a comparison, for its page and its summary."""
+"""The words of the natures and statuses of a comparison, for its pages and its summary,
+and the texts that the scripts of its pages write."""
 
 from __future__ import annotations
 
-from typing import Final
+from collections.abc import Mapping
+from typing import Final, TypeVar
 
 from tabalyst.compare.natures import Nature
 from tabalyst.compare.result import RepairStatus
+from tabalyst.i18n import N_, NC_, gettext, pgettext
+
+_K = TypeVar("_K")
 
 NATURE_LABELS: Final[dict[Nature, tuple[str, str]]] = {
-    "emptied": ("Emptied", "A value became empty."),
-    "filled": ("Filled", "An empty value received one."),
-    "whitespace": ("Spaces", "Only the spaces differ."),
-    "case": ("Letter case", "Only upper and lower case differ."),
-    "accents": ("Accents", "Only the accents differ, with or without the case."),
-    "same_number": ("Same number", "The same number written in another way."),
-    "same_date": ("Same date", "The same date or time in another format."),
-    "ambiguous": (
-        "Ambiguous",
-        "A number or a date that reads in two ways: it may be the same or another.",
+    "emptied": (NC_("nature", "Emptied"), N_("A value became empty.")),
+    "filled": (NC_("nature", "Filled"), N_("An empty value received one.")),
+    "whitespace": (NC_("nature", "Spaces"), N_("Only the spaces differ.")),
+    "case": (NC_("nature", "Letter case"), N_("Only upper and lower case differ.")),
+    "accents": (
+        NC_("nature", "Accents"),
+        N_("Only the accents differ, with or without the case."),
     ),
-    "leading_zeros": ("Leading zeros", "Only the zeros at the start differ."),
-    "other_number": ("Other number", "Another number."),
-    "other_date": ("Other date", "Another date or time."),
+    "same_number": (
+        NC_("nature", "Same number"),
+        N_("The same number written in another way."),
+    ),
+    "same_date": (
+        NC_("nature", "Same date"),
+        N_("The same date or time in another format."),
+    ),
+    "ambiguous": (
+        NC_("nature", "Ambiguous"),
+        N_("A number or a date that reads in two ways: it may be the same or another."),
+    ),
+    "leading_zeros": (
+        NC_("nature", "Leading zeros"),
+        N_("Only the zeros at the start differ."),
+    ),
+    "other_number": (NC_("nature", "Other number"), N_("Another number.")),
+    "other_date": (NC_("nature", "Other date"), N_("Another date or time.")),
     "type_changed": (
-        "Type changed",
-        "One value is a number, a date or a text, the other is not of the same type.",
+        NC_("nature", "Type changed"),
+        N_(
+            "One value is a number, a date or a text, the other is not of the same type."
+        ),
     ),
     "punctuation": (
-        "Punctuation",
-        "Only the punctuation differs, with or without the spaces, accents and case.",
+        NC_("nature", "Punctuation"),
+        N_(
+            "Only the punctuation differs, with or without the spaces, accents and case."
+        ),
     ),
-    "other_text": ("Other text", "Another text."),
+    "other_text": (NC_("nature", "Other text"), N_("Another text.")),
 }
-"""The label of each nature and what it means."""
+"""The label of each nature and what it means, in English: the summary of the terminal
+prints it, the pages read ``nature_words``."""
 
 STATUS_LABELS: Final[dict[RepairStatus, tuple[str, str]]] = {
     "repaired": (
-        "Repaired",
-        "Different at the start, now the value of the reference.",
+        NC_("status", "Repaired"),
+        N_("Different at the start, now the value of the reference."),
     ),
     "untouched": (
-        "Not touched",
-        "Different at the start, still the value of the starting file.",
+        NC_("status", "Not touched"),
+        N_("Different at the start, still the value of the starting file."),
     ),
     "still_different": (
-        "Changed, still different",
-        "Different at the start, now another value that is not the one of the reference.",
+        NC_("status", "Changed, still different"),
+        N_(
+            "Different at the start, now another value that is not the one of the reference."
+        ),
     ),
     "new": (
-        "New difference",
-        "The value of the reference at the start, now another one.",
+        NC_("status", "New difference"),
+        N_("The value of the reference at the start, now another one."),
     ),
 }
-"""The label of what became of a value and what it means."""
+"""The label of what became of a value and what it means, in English."""
+
+
+def _translated(
+    context: str, words: Mapping[_K, tuple[str, str]]
+) -> dict[_K, tuple[str, str]]:
+    return {
+        code: (pgettext(context, label), gettext(meaning))
+        for code, (label, meaning) in words.items()
+    }
+
+
+def nature_words() -> dict[Nature, tuple[str, str]]:
+    """``NATURE_LABELS`` in the active language."""
+    return _translated("nature", NATURE_LABELS)
+
+
+def status_words() -> dict[RepairStatus, tuple[str, str]]:
+    """``STATUS_LABELS`` in the active language."""
+    return _translated("status", STATUS_LABELS)
+
+
+def script_texts() -> dict[str, str | dict[str, str]]:
+    """The texts that the scripts of the pages fill and write, in the active language:
+    the counts under the filters and, in ``charts``, the words of the charts."""
+    return {
+        "columns": gettext("%(visible)s of %(total)s columns"),
+        "rows": gettext("%(count)s of %(total)s rows"),
+        "charts": {
+            "differences": gettext("%(count)s differences"),
+            "times": gettext("%(count)s times"),
+            "records": gettext("Records %(first)s to %(last)s"),
+            "deleted": gettext("%(count)s deleted rows"),
+            "modified": gettext("%(count)s modified rows"),
+            "added": gettext("%(count)s added rows"),
+            "statusPart": gettext(
+                "%(name)s: %(count)s values, %(share)s of the differences at the start"
+            ),
+            "cellRepaired": gettext("%(count)s of %(of)s repaired, %(share)s"),
+            "perRow": gettext("Different values in the row"),
+            "changes": gettext("%(count)s rows with %(different)s different values"),
+            "cell": gettext("%(count)s differences, %(share)s of the column"),
+            "cellFile": gettext("%(count)s differences, %(share)s of the file"),
+            "cellRows": gettext("%(count)s differences, %(share)s of the matched rows"),
+        },
+    }

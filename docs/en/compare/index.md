@@ -10,13 +10,12 @@ read.
 
 **This is a first version.** It compares CSV files that have the same columns
 in the same order. The options, the page and the JSON document may change in the
-next releases. The page, the summary and the messages are in English only: there
-is no `--language` option.
+next releases.
 
 **This page describes the versions after 0.8.7.** Version 0.8.7 counts the same
 differences, but it compares two files only, stops on a repeated key, does not tell
-the nature of a difference and writes revision 1 of the JSON document. `tabalyst --version` shows
-yours.
+the nature of a difference, writes its page in English only and writes revision 1 of the JSON
+document. `tabalyst --version` shows yours.
 
 ```console
 tabalyst compare products.csv products-new.csv
@@ -393,6 +392,21 @@ products-new.compare/col-05-stock.html
 - **Running the command again** replaces these pages and deletes those no longer
   written, also without `--details`. It never deletes a file that Compare did not
   write. With `--no-html`, no page is written or deleted.
+
+## Language of the pages
+
+The pages are written in English by default. After version 0.8.7, `--language fr` writes the web
+page, the detail pages and their charts in French:
+
+```console
+tabalyst compare products.csv products-new.csv --language fr
+```
+
+Only the words of the pages change, with the way they write figures (`1 234`, `12,50 %`). Values,
+column names, the names given with `--label`, file names and the JSON document stay as they are. The
+summary and the messages of the command are in English. A result has one language: run the command
+again with the other one to replace the pages, or use `-o` to keep both. Compare reads no
+configuration file, so the setting `report.language` does not change its pages.
 
 ## Large files
 

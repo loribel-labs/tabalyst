@@ -23,10 +23,11 @@ from tabalyst.compare.document import (
     RepairCounts,
     RowsByChanges,
 )
-from tabalyst.compare.labels import NATURE_LABELS, STATUS_LABELS
+from tabalyst.compare.labels import nature_words, status_words
 from tabalyst.compare.natures import Nature
 from tabalyst.compare.page import environment, repair_columns, static, view
 from tabalyst.compare.result import REPAIR_STATUSES
+from tabalyst.i18n import DEFAULT_LANGUAGE, gettext, use_language
 from tabalyst.report_charts import ECHARTS
 from tabalyst.reporting import column_page_name
 
@@ -146,10 +147,23 @@ def detail_links(document: CompareDocument, folder: str) -> DetailLinks:
 
 
 def render_detail_pages(
-    document: CompareDocument, main_href: str
+    document: CompareDocument, main_href: str, *, language: str = DEFAULT_LANGUAGE
 ) -> Iterator[tuple[str, str]]:
     """The file name and the HTML of each detail page, one at a time: together they may
-    weigh tens of megabytes. ``main_href`` leads back to the main page."""
+    weigh tens of megabytes. ``main_href`` leads back to the main page, ``language`` is
+    the one of the pages. Raises ``ConfigurationError`` for an unknown language."""
+    pages = _pages(document, main_href)
+    while True:
+        # The language is active only while a page is made: a generator that yields inside
+        # the block would leave its caller in that language.
+        with use_language(language):
+            page = next(pages, None)
+        if page is None:
+            return
+        yield page
+
+
+def _pages(document: CompareDocument, main_href: str) -> Iterator[tuple[str, str]]:
     several = len(document.compared) > 1
     every = column_pages(document)
     pages = [entry for entry in every if entry.different]
@@ -237,7 +251,7 @@ def _overview_charts(compared: ComparedFile) -> Json:
     charts: Json = {}
     if compared.natures:
         charts["natures"] = _bars(
-            [NATURE_LABELS[entry.nature][0] for entry in compared.natures],
+            [nature_words()[entry.nature][0] for entry in compared.natures],
             [entry.count for entry in compared.natures],
             "differences",
         )
@@ -275,13 +289,14 @@ def _statuses(document: CompareDocument, blocks: Sequence[RepairCounts]) -> Json
     """One stacked bar for each file: what became of the differences at the start."""
     if not any(block.different_at_start for block in blocks):
         return {}
+    words = status_words()
     return {
         "statuses": {
             "kind": "stack",
             "rows": _labels(document),
             "series": [
                 {
-                    "name": STATUS_LABELS[status][0],
+                    "name": words[status][0],
                     "color": color,
                     "counts": [getattr(block, status) for block in blocks],
                     "shares": [getattr(block, f"{status}_share") for block in blocks],
@@ -316,7 +331,8 @@ def _repair_charts(document: CompareDocument) -> Json:
             if entry.nature == nature.nature
         )
     ]
-    labels = [NATURE_LABELS[nature][0] for nature in natures]
+    words = nature_words()
+    labels = [words[nature][0] for nature in natures]
     started = [
         (
             position,
@@ -392,11 +408,12 @@ def _files_charts(document: CompareDocument, pages: Sequence[ColumnPage]) -> Jso
     """What the overview of several files draws. The charts of a kind have the same
     ``most``, the top of their scale, so that the files can be read against each other."""
     charts: Json = {}
+    words = nature_words()
     natures = [entry.nature for entry in document.across_files.natures]
     if natures:
         charts["natures"] = _map(
             _labels(document),
-            [NATURE_LABELS[nature][0] for nature in natures],
+            [words[nature][0] for nature in natures],
             [
                 [natures.index(entry.nature), row, entry.count, entry.share]
                 for row, item in enumerate(document.compared)
@@ -466,10 +483,11 @@ def _changes_by_file(
 
 def _column_files_charts(document: CompareDocument, column: ColumnPage) -> Json:
     charts: Json = {}
+    words = nature_words()
     if column.natures:
         charts["natures"] = _map(
             _labels(document),
-            [NATURE_LABELS[nature][0] for nature in column.natures],
+            [words[nature][0] for nature in column.natures],
             [
                 [column.natures.index(entry.nature), row, entry.count, entry.share]
                 for row, facts in enumerate(column.by_file)
@@ -487,9 +505,10 @@ def _heat_map(compared: ComparedFile) -> Json:
     columns = [entry for entry in compared.columns if entry.different]
     columns.sort(key=lambda entry: -entry.different)
     natures = [entry.nature for entry in compared.natures]
+    words = nature_words()
     return _map(
         [entry.column for entry in columns[:MAX_MAP_COLUMNS]],
-        [NATURE_LABELS[nature][0] for nature in natures],
+        [words[nature][0] for nature in natures],
         [
             [natures.index(found.nature), row, found.count, found.share]
             for row, entry in enumerate(columns[:MAX_MAP_COLUMNS])
@@ -503,7 +522,7 @@ def _column_charts(column: ColumnFacts) -> Json:
     charts: Json = {}
     if column.natures:
         charts["natures"] = _bars(
-            [NATURE_LABELS[entry.nature][0] for entry in column.natures],
+            [nature_words()[entry.nature][0] for entry in column.natures],
             [entry.count for entry in column.natures],
             "differences",
         )
@@ -514,11 +533,9 @@ def _column_charts(column: ColumnFacts) -> Json:
 
 def _repeated_bars(column: ColumnFacts) -> Json:
     repeated = column.transformations.listed
+    empty = gettext("(empty)")
     return _bars(
-        [
-            f"{change.before or '(empty)'} → {change.after or '(empty)'}"
-            for change in repeated
-        ],
+        [f"{change.before or empty} → {change.after or empty}" for change in repeated],
         [change.count for change in repeated],
         "times",
     )

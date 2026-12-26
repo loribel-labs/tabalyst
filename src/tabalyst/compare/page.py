@@ -17,7 +17,8 @@ from typing import TYPE_CHECKING, Any
 from jinja2 import DictLoader, Environment
 
 from tabalyst.compare.document import CompareDocument
-from tabalyst.compare.labels import NATURE_LABELS, STATUS_LABELS
+from tabalyst.compare.labels import nature_words, script_texts, status_words
+from tabalyst.i18n import DEFAULT_LANGUAGE, use_language
 from tabalyst.reporting import _environment
 
 if TYPE_CHECKING:
@@ -41,7 +42,7 @@ def static(name: str) -> str:
 
 def environment() -> Environment:
     """The template environment of the pages of Compare: the one of the report, with
-    the templates of Compare to load by name."""
+    the templates of Compare to load by name. It writes in the active language."""
     environment = _environment()
     environment.loader = DictLoader(
         {
@@ -74,7 +75,8 @@ def repair_columns(document: CompareDocument) -> list[int]:
 # The values are what the templates read, of any type.
 def view(document: CompareDocument) -> dict[str, Any]:
     """What every page of a comparison reads. ``item``, ``rows`` and ``values`` are for
-    the pages of one compared file, ``files`` for those of several."""
+    the pages of one compared file, ``files`` for those of several. Its words are those of
+    the active language."""
     compared = document.compared[0]
     return {
         "doc": document,
@@ -82,8 +84,9 @@ def view(document: CompareDocument) -> dict[str, Any]:
         "item": compared,
         "rows": compared.rows,
         "values": compared.values,
-        "nature_labels": NATURE_LABELS,
-        "status_labels": STATUS_LABELS,
+        "nature_labels": nature_words(),
+        "status_labels": status_words(),
+        "script_texts": script_texts(),
         "repair_columns": repair_columns(document),
         "theme_css": static("theme.css"),
         "compare_css": static("compare.css"),
@@ -91,10 +94,19 @@ def view(document: CompareDocument) -> dict[str, Any]:
 
 
 def render_compare_page(
-    document: CompareDocument, details: DetailLinks | None = None
+    document: CompareDocument,
+    details: DetailLinks | None = None,
+    *,
+    language: str = DEFAULT_LANGUAGE,
 ) -> str:
     """The page of a comparison, as one self-contained HTML text. ``details`` links it
-    to its detail pages, when they are written."""
+    to its detail pages, when they are written. ``language`` is the one of the page
+    alone: the document has none. Raises ``ConfigurationError`` for an unknown one."""
+    with use_language(language):
+        return _render(document, details)
+
+
+def _render(document: CompareDocument, details: DetailLinks | None) -> str:
     if len(document.compared) > 1:
         return _render_several(document, details)
     compared = document.compared[0]

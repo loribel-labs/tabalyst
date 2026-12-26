@@ -41,6 +41,7 @@ from tabalyst.compare.page import GENERATOR_META
 from tabalyst.config import CsvConfig
 from tabalyst.csv_records import open_records
 from tabalyst.errors import ConfigurationError, InputError, TabalystError
+from tabalyst.i18n import DEFAULT_LANGUAGE, check_language
 
 DOCUMENT_SUFFIX = ".compare.json"
 # The generator meta sits in the first lines of a page; reading this much is enough.
@@ -334,6 +335,14 @@ def compare_command(
             ),
         ),
     ] = False,
+    language: Annotated[
+        str,
+        typer.Option(
+            "--language",
+            help="Language of the pages: en (default) or fr. The JSON does not change.",
+            show_default=False,
+        ),
+    ] = DEFAULT_LANGUAGE,
     delimiter: Annotated[
         str | None,
         typer.Option("--delimiter", help="One-character CSV delimiter."),
@@ -359,7 +368,7 @@ def compare_command(
     and a web page beside the compared file and prints a summary. Several files are each
     compared with the reference and shown side by side. ``--start`` gives the file they
     were made from, to tell what is repaired and what is new. ``--details`` adds a
-    folder of detail pages with charts.
+    folder of detail pages with charts. ``--language fr`` writes the pages in French.
     """
     document_path = output or default_document_path(reference, compared)
     inputs = (reference, *compared) if start is None else (reference, start, *compared)
@@ -370,6 +379,8 @@ def compare_command(
     try:
         if details and no_html:
             raise ConfigurationError("--details writes web pages: remove --no-html.")
+        # An unknown language stops the command before any file is read.
+        page_language = check_language(language)
         labels = _labels(label, compared)
         config = _csv_config(delimiter, encoding)
         _check_outputs(document_path, page_path, inputs=inputs, force=force)
@@ -413,12 +424,17 @@ def compare_command(
             links = None
             if details:
                 for name, html in render_detail_pages(
-                    document, f"../{quote(page_path.name)}"
+                    document,
+                    f"../{quote(page_path.name)}",
+                    language=page_language,
                 ):
                     write_text_atomic(details_path / name, html)
                     detail_names.append(name)
                 links = detail_links(document, quote(details_path.name))
-            write_text_atomic(page_path, render_compare_page(document, links))
+            write_text_atomic(
+                page_path,
+                render_compare_page(document, links, language=page_language),
+            )
             retire_pages(details_path, keep=detail_names)
     except TabalystError as exc:
         typer.echo(f"Error: {exc}", err=True)

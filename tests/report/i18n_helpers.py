@@ -151,7 +151,7 @@ def profile_strings(profile: ReportProfile) -> set[str]:
 INVARIANT_WORDS = frozenset(
     {
         "tabalyst", "report", "csv", "json", "jsonl", "excel", "xlsx", "utc", "kb", "mb", "gb",
-        "utf", "sig", "sha", "github", "insights",
+        "utf", "sig", "sha", "github", "insights", "compare",
     }
 )
 
@@ -176,7 +176,7 @@ def _is_character_name(text: str) -> bool:
 def _only_names(outside: str, known: set[str]) -> bool:
     """What is left of a text once its marked parts are taken out is made of names of the profile
     (``date_a → date_b (⟦days⟧)``: two names around a translated unit)."""
-    tokens = [token for token in re.split(r"[\s,→()|/·]+", outside) if token]
+    tokens = [token for token in re.split(r"[\s,←→()|/·]+", outside) if token]
     return all(token in known or token.lower() in INVARIANT_WORDS for token in tokens)
 
 

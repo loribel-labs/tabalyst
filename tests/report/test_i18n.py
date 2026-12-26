@@ -238,6 +238,11 @@ def test_the_report_modules_write_no_figure_without_the_language():
         "insights",
         "charts",
         "charts_relationships",
+        "compare",
+        "compare_details",
+        "compare_files",
+        "compare_files_details",
+        "compare_parts",
     ],
 )
 def test_the_templates_write_no_figure_without_the_language(name):

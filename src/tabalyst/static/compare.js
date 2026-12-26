@@ -3,7 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 /* Sorts and filters the table of the columns of a comparison. It computes nothing:
-   every figure is in the page, and the page reads without it. Each column is a tbody,
+   every figure is in the page, and the page reads without it. Its words come from the page. Each column is a tbody,
    so that its detail follows it. */
 (() => {
   'use strict';
@@ -13,8 +13,11 @@
   const name = document.getElementById('columns-name');
   const nature = document.getElementById('columns-nature');
   const shown = document.getElementById('columns-shown');
+  const tools = document.getElementById('columns-tools');
   const heads = [...table.querySelectorAll('th[data-sort]')];
-  const text = new Intl.Collator('en', { numeric: true, sensitivity: 'base' });
+  const lang = document.documentElement.lang;
+  const locale = lang === 'fr' ? 'fr-FR' : 'en-US';
+  const text = new Intl.Collator(locale, { numeric: true, sensitivity: 'base' });
 
   const filter = () => {
     const wanted = name.value.trim().toLowerCase();
@@ -25,7 +28,8 @@
       body.hidden = !visible;
       if (visible) count += 1;
     }
-    shown.textContent = count + ' of ' + bodies.length + ' columns';
+    shown.textContent = tools.dataset.shown.replace('%(visible)s', count.toLocaleString(locale))
+      .replace('%(total)s', bodies.length.toLocaleString(locale));
   };
 
   const sort = head => {
@@ -55,6 +59,6 @@
   }
   name.addEventListener('input', filter);
   nature.addEventListener('change', filter);
-  document.getElementById('columns-tools').hidden = false;
+  tools.hidden = false;
   filter();
 })();

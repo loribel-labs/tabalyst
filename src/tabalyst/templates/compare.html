@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="{{ language }}" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="generator" content="{{ generator_meta }} {{ doc.generator.version }}">
-<title>{{ item.file.name }} vs {{ doc.reference.name }} | Tabalyst Compare</title>
-<meta name="description" content="Tabalyst Compare: rows deleted, modified and added between {{ doc.reference.name }} and {{ item.file.name }}">
+<title>{{ _('%(file)s vs %(reference)s', file=item.file.name, reference=doc.reference.name) }} | Tabalyst Compare</title>
+<meta name="description" content="{{ _('Tabalyst Compare: rows deleted, modified and added between %(reference)s and %(file)s', reference=doc.reference.name, file=item.file.name) }}">
 <meta name="theme-color" content="#00051A">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='14'%20fill='%2300051a'/%3E%3Cpath%20d='M14%2015h36v10H37v25H27V25H14z'%20fill='%23f98510'/%3E%3C/svg%3E">
 <script>(()=>{let m="auto";try{const s=localStorage.getItem("tabalyst-theme");if(s==="light"||s==="dark")m=s}catch(e){}const r=document.documentElement;r.dataset.themeMode=m;r.dataset.theme=m==="auto"?(window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"):m})();</script>
@@ -18,32 +18,32 @@
 <header>
 <p class="eyebrow">Tabalyst Compare</p>
 <h1>{{ item.label }}</h1>
-<p class="lead">Compared with the reference <code>{{ doc.reference.name }}</code>, rows matched {% if doc.settings.matching == 'key' %}by the key column <code>{{ doc.settings.key }}</code>{% else %}by their order{% endif %}. {% if doc.start %}All the files{% else %}Both files{% endif %} have the same {{ doc.columns | length | count }} columns in the same order. {% if item.reading.method == 'stream' and item.reading.key_index %}They were read row by row, the reference rows indexed by key {% if item.reading.key_index == 'disk' %}in a temporary database on disk, since the index passed the memory budget{% else %}in memory{% endif %}; the counts are exact whatever the order of the rows.{% elif item.reading.method == 'stream' %}They were read row by row, holding {{ item.reading.window | count }} reference rows ahead, because reading them whole would exceed the memory budget.{% else %}Both were read whole into memory.{% endif %} This page reads the comparison document alone; {% if doc.start %}it needs none of the CSV files{% else %}it needs neither CSV file{% endif %}.</p>
+<p class="lead">{% if doc.settings.matching == 'key' %}{{ _('Compared with the reference <code>%(reference)s</code>, rows matched by the key column <code>%(key)s</code>.', reference=doc.reference.name, key=doc.settings.key) }}{% else %}{{ _('Compared with the reference <code>%(reference)s</code>, rows matched by their order.', reference=doc.reference.name) }}{% endif %} {% set width = doc.columns | length %}{% if doc.start %}{{ ngettext('All the files have the same %(num)s column in the same order.', 'All the files have the same %(num)s columns in the same order.', width, num=width | count) }}{% else %}{{ ngettext('Both files have the same %(num)s column in the same order.', 'Both files have the same %(num)s columns in the same order.', width, num=width | count) }}{% endif %} {% if item.reading.method == 'stream' and item.reading.key_index == 'disk' %}{{ _('They were read row by row, the reference rows indexed by key in a temporary database on disk, since the index passed the memory budget; the counts are exact whatever the order of the rows.') }}{% elif item.reading.method == 'stream' and item.reading.key_index %}{{ _('They were read row by row, the reference rows indexed by key in memory; the counts are exact whatever the order of the rows.') }}{% elif item.reading.method == 'stream' %}{{ _('They were read row by row, holding %(window)s reference rows ahead, because reading them whole would exceed the memory budget.', window=item.reading.window | count) }}{% elif doc.start %}{{ _('All were read whole into memory.') }}{% else %}{{ _('Both were read whole into memory.') }}{% endif %} {% if doc.start %}{{ _('This page reads the comparison document alone; it needs none of the CSV files.') }}{% else %}{{ _('This page reads the comparison document alone; it needs neither CSV file.') }}{% endif %}</p>
 <dl class="files{% if doc.start %} many{% endif %}">
-{% for label, f in ([('Reference', doc.reference), ('Start', doc.start.file), ('Compared', item.file)] if doc.start else [('Reference', doc.reference), ('Compared', item.file)]) %}<div class="file"><dt>{{ label }}</dt><dd><strong>{{ f.name }}</strong></dd><dd>{{ f.rows | count }} rows, {{ f.size_bytes | size }}, {{ f.encoding }}</dd><dd><code title="SHA-256">{{ f.sha256[:16] }}…</code></dd></div>
+{% for label, f in ([(_('Reference'), doc.reference), (pgettext('file', 'Start'), doc.start.file), (pgettext('file', 'Compared'), item.file)] if doc.start else [(_('Reference'), doc.reference), (pgettext('file', 'Compared'), item.file)]) %}<div class="file"><dt>{{ label }}</dt><dd><strong>{{ f.name }}</strong></dd><dd>{{ parts.file_facts(f) }}</dd><dd><code title="SHA-256">{{ f.sha256[:16] }}…</code></dd></div>
 {% endfor %}</dl>
-{% if details %}<nav class="links" aria-label="Detail pages"><a class="btn" href="{{ details.overview }}">Charts</a><a class="btn" href="{{ details.rows }}">Rows</a></nav>{% endif %}
+{% if details %}<nav class="links" aria-label="{{ _('Detail pages') }}"><a class="btn" href="{{ details.overview }}">{{ _('Charts') }}</a><a class="btn" href="{{ details.rows }}">{{ _('Rows') }}</a></nav>{% endif %}
 </header>
 
 <section class="panel" id="summary" aria-labelledby="summary-h">
-<div class="phead"><div><p class="eyebrow">1 / Summary</p><h2 id="summary-h">What changed</h2><p>The compared file is expected to be the reference with rows deleted and values modified. A row is modified when at least {{ '%.0f' | format(doc.settings.min_similarity * 100) }}% of its values are unchanged; below that, it is counted as added.</p></div></div>
+<div class="phead"><div><p class="eyebrow">1 / {{ _('Summary') }}</p><h2 id="summary-h">{{ _('What changed') }}</h2><p>{{ _('The compared file is expected to be the reference with rows deleted and values modified. A row is modified when at least %(share)s of its values are unchanged; below that, it is counted as added.', share=doc.settings.min_similarity | num('.0%')) }}</p></div></div>
 <div class="pbody">
 <dl class="metrics">
-<div class="metric{% if rows.deleted %} attn{% endif %}"><dt>Deleted rows</dt><dd><span class="v">{{ rows.deleted | count }}</span><span class="s">{{ parts.pct(rows.deleted_share) }} of {{ rows.reference | count }} reference rows</span></dd></div>
-<div class="metric{% if rows.modified %} attn{% endif %}"><dt>Modified rows</dt><dd><span class="v">{{ rows.modified | count }}</span><span class="s">{{ parts.pct(rows.modified_share) }} of {{ rows.matched | count }} matched rows</span></dd></div>
-<div class="metric{% if values.different %} attn{% endif %}"><dt>Different values</dt><dd><span class="v">{{ values.different | count }}</span><span class="s">{{ parts.pct(values.different_share) }} of {{ values.compared | count }} values checked</span></dd></div>
-<div class="metric{% if rows.added %} attn{% endif %}"><dt>Added rows</dt><dd><span class="v">{{ rows.added | count }}</span><span class="s">{% if rows.added %}Match no reference row{% else %}None, as expected{% endif %}</span></dd></div>
+<div class="metric{% if rows.deleted %} attn{% endif %}"><dt>{{ _('Deleted rows') }}</dt><dd><span class="v">{{ rows.deleted | count }}</span><span class="s">{{ ngettext('%(share)s of %(num)s reference row', '%(share)s of %(num)s reference rows', rows.reference, share=parts.pct(rows.deleted_share), num=rows.reference | count) }}</span></dd></div>
+<div class="metric{% if rows.modified %} attn{% endif %}"><dt>{{ _('Modified rows') }}</dt><dd><span class="v">{{ rows.modified | count }}</span><span class="s">{{ ngettext('%(share)s of %(num)s matched row', '%(share)s of %(num)s matched rows', rows.matched, share=parts.pct(rows.modified_share), num=rows.matched | count) }}</span></dd></div>
+<div class="metric{% if values.different %} attn{% endif %}"><dt>{{ _('Different values') }}</dt><dd><span class="v">{{ values.different | count }}</span><span class="s">{{ ngettext('%(share)s of %(num)s value checked', '%(share)s of %(num)s values checked', values.compared, share=parts.pct(values.different_share), num=values.compared | count) }}</span></dd></div>
+<div class="metric{% if rows.added %} attn{% endif %}"><dt>{{ _('Added rows') }}</dt><dd><span class="v">{{ rows.added | count }}</span><span class="s">{{ _('Match no reference row') if rows.added else _('None, as expected') }}</span></dd></div>
 </dl>
-<h3 class="subh">Rows</h3>
-<div class="tscroll" tabindex="0" role="region" aria-label="Rows"><table class="dtable"><thead><tr><th scope="col">Rows</th><th scope="col" class="num">Count</th><th scope="col" class="num">Share</th><th scope="col">Of</th></tr></thead><tbody>
-<tr><th scope="row">Reference</th><td class="num">{{ rows.reference | count }}</td><td class="num"></td><td></td></tr>
-<tr><th scope="row">Compared</th><td class="num">{{ rows.compared | count }}</td><td class="num"></td><td></td></tr>
-<tr><th scope="row">Deleted</th><td class="num">{{ rows.deleted | count }}</td><td class="num">{{ parts.pct(rows.deleted_share) }}</td><td>reference rows</td></tr>
-<tr><th scope="row">Matched</th><td class="num">{{ rows.matched | count }}</td><td class="num"></td><td></td></tr>
-<tr><th scope="row">&nbsp;&nbsp;Unchanged</th><td class="num">{{ rows.unchanged | count }}</td><td class="num">{{ parts.pct(rows.unchanged_share) }}</td><td>matched rows</td></tr>
-<tr><th scope="row">&nbsp;&nbsp;Modified</th><td class="num">{{ rows.modified | count }}</td><td class="num">{{ parts.pct(rows.modified_share) }}</td><td>matched rows</td></tr>
-{% for label, count, of in (('Repeated in the reference', rows.reference_repeated, 'left out of the comparison'), ('Repeated in the compared file', rows.compared_repeated, 'left out of the comparison')) %}{% if count %}<tr><th scope="row">{{ label }}</th><td class="num">{{ count | count }}</td><td class="num"></td><td>{{ of }}</td></tr>
-{% endif %}{% endfor %}<tr><th scope="row">Added</th><td class="num">{{ rows.added | count }}</td><td class="num">{{ parts.pct(rows.added_share) }}</td><td>compared rows</td></tr>
+<h3 class="subh">{{ _('Rows') }}</h3>
+<div class="tscroll" tabindex="0" role="region" aria-label="{{ _('Rows') }}"><table class="dtable"><thead><tr><th scope="col">{{ _('Rows') }}</th><th scope="col" class="num">{{ _('Count') }}</th><th scope="col" class="num">{{ _('Share') }}</th><th scope="col">{{ pgettext('rows', 'Of') }}</th></tr></thead><tbody>
+<tr><th scope="row">{{ _('Reference') }}</th><td class="num">{{ rows.reference | count }}</td><td class="num"></td><td></td></tr>
+<tr><th scope="row">{{ pgettext('file', 'Compared') }}</th><td class="num">{{ rows.compared | count }}</td><td class="num"></td><td></td></tr>
+<tr><th scope="row">{{ pgettext('rows', 'Deleted') }}</th><td class="num">{{ rows.deleted | count }}</td><td class="num">{{ parts.pct(rows.deleted_share) }}</td><td>{{ _('reference rows') }}</td></tr>
+<tr><th scope="row">{{ pgettext('rows', 'Matched') }}</th><td class="num">{{ rows.matched | count }}</td><td class="num"></td><td></td></tr>
+<tr><th scope="row">&nbsp;&nbsp;{{ pgettext('rows', 'Unchanged') }}</th><td class="num">{{ rows.unchanged | count }}</td><td class="num">{{ parts.pct(rows.unchanged_share) }}</td><td>{{ _('matched rows') }}</td></tr>
+<tr><th scope="row">&nbsp;&nbsp;{{ pgettext('rows', 'Modified') }}</th><td class="num">{{ rows.modified | count }}</td><td class="num">{{ parts.pct(rows.modified_share) }}</td><td>{{ _('matched rows') }}</td></tr>
+{% for label, count, of in ((_('Repeated in the reference'), rows.reference_repeated, _('left out of the comparison')), (_('Repeated in the compared file'), rows.compared_repeated, _('left out of the comparison'))) %}{% if count %}<tr><th scope="row">{{ label }}</th><td class="num">{{ count | count }}</td><td class="num"></td><td>{{ of }}</td></tr>
+{% endif %}{% endfor %}<tr><th scope="row">{{ pgettext('rows', 'Added') }}</th><td class="num">{{ rows.added | count }}</td><td class="num">{{ parts.pct(rows.added_share) }}</td><td>{{ _('compared rows') }}</td></tr>
 </tbody></table></div>
 {% if item.notices %}<ul class="guard" style="margin-top:16px">
 {% for notice in item.notices %}{{ parts.notice(item, notice, 'keys') }}{% endfor %}
@@ -53,34 +53,35 @@
 
 {% if doc.start %}{{ parts.repair_section(files, 2, details) }}
 {% endif %}<section class="panel" id="columns" aria-labelledby="columns-h">
-<div class="phead"><div><p class="eyebrow">{{ 3 if doc.start else 2 }} / Columns</p><h2 id="columns-h">Different values by column<span class="n">({{ changed_columns | length | count }} of {{ doc.columns | length | count }})</span></h2><p>Counted on the matched rows only. Values are compared as text: <code>1.0</code> differs from <code>1</code>.</p></div></div>
+<div class="phead"><div><p class="eyebrow">{{ 3 if doc.start else 2 }} / {{ _('Columns') }}</p><h2 id="columns-h">{{ _('Different values by column') }}<span class="n">({{ _('%(count)s of %(total)s', count=changed_columns | length | count, total=doc.columns | length | count) }})</span></h2><p>{{ _('Counted on the matched rows only. Values are compared as text: <code>1.0</code> differs from <code>1</code>.') }}</p></div></div>
 <div class="pbody">
 {% if changed_columns %}
-<h3 class="subh" style="margin-top:0">Nature of the differences</h3>
-<p class="muted">What the two values prove, never why they differ. Each difference has one nature. A date or a number that reads in two ways is ambiguous.</p>
-<div class="tscroll" tabindex="0" role="region" aria-label="Nature of the differences"><table class="dtable"><thead><tr><th scope="col">Nature</th><th scope="col">Meaning</th><th scope="col" class="num">Differences</th><th scope="col" class="num">Share</th><th scope="col" class="num">Columns</th></tr></thead><tbody>
+<h3 class="subh" style="margin-top:0">{{ _('Nature of the differences') }}</h3>
+<p class="muted">{{ _('What the two values prove, never why they differ. Each difference has one nature. A date or a number that reads in two ways is ambiguous.') }}</p>
+<div class="tscroll" tabindex="0" role="region" aria-label="{{ _('Nature of the differences') }}"><table class="dtable"><thead><tr><th scope="col">{{ _('Nature') }}</th><th scope="col">{{ _('Meaning') }}</th><th scope="col" class="num">{{ _('Differences') }}</th><th scope="col" class="num">{{ _('Share') }}</th><th scope="col" class="num">{{ _('Columns') }}</th></tr></thead><tbody>
 {% for n in item.natures %}<tr><th scope="row">{{ nature_labels[n.nature][0] }}</th><td>{{ nature_labels[n.nature][1] }}</td><td class="num">{{ n.count | count }}</td><td class="num">{{ parts.pct(n.share) }}</td><td class="num">{{ n.columns | count }}</td></tr>
 {% endfor %}</tbody></table></div>
-<h3 class="subh">Columns</h3>
-<div class="tools" id="columns-tools" hidden><label>Column name<input type="search" id="columns-name" autocomplete="off"></label><label>Nature<select id="columns-nature"><option value="">All</option>{% for n in item.natures %}<option value="{{ n.nature }}">{{ nature_labels[n.nature][0] }}</option>{% endfor %}</select></label><output id="columns-shown" for="columns-name columns-nature"></output></div>
-<div class="tscroll" tabindex="0" role="region" aria-label="Different values by column"><table class="dtable" id="columns-table"><thead><tr><th scope="col" data-sort="name">Column</th><th scope="col" class="num" data-sort="different">Different values</th><th scope="col" class="num">Of matched rows</th><th scope="col" data-sort="main">Main nature</th><th scope="col" class="num" data-sort="repeated">Repeated changes</th><th scope="col">Share of the differences</th></tr></thead>
+<h3 class="subh">{{ _('Columns') }}</h3>
+<div class="tools" id="columns-tools" data-shown="{{ script_texts.columns }}" hidden><label>{{ _('Column name') }}<input type="search" id="columns-name" autocomplete="off"></label><label>{{ _('Nature') }}<select id="columns-nature"><option value="">{{ pgettext('natures', 'All') }}</option>{% for n in item.natures %}<option value="{{ n.nature }}">{{ nature_labels[n.nature][0] }}</option>{% endfor %}</select></label><output id="columns-shown" for="columns-name columns-nature"></output></div>
+<div class="tscroll" tabindex="0" role="region" aria-label="{{ _('Different values by column') }}"><table class="dtable" id="columns-table"><thead><tr><th scope="col" data-sort="name">{{ _('Column') }}</th><th scope="col" class="num" data-sort="different">{{ _('Different values') }}</th><th scope="col" class="num">{{ _('Of matched rows') }}</th><th scope="col" data-sort="main">{{ _('Main nature') }}</th><th scope="col" class="num" data-sort="repeated">{{ _('Repeated changes') }}</th><th scope="col">{{ _('Share of the differences') }}</th></tr></thead>
 {% for position, c in changed_columns %}{% set link = details.columns.get(position) if details else none %}<tbody class="col" data-position="{{ loop.index }}" data-name="{{ c.column }}" data-different="{{ c.different }}" data-main="{{ nature_labels[c.main_nature][0] }}" data-repeated="{{ c.transformations.repeated }}" data-natures="{{ c.natures | map(attribute='nature') | join(' ') }}">
 <tr><th scope="row">{% if link %}<a class="to" href="{{ link }}">{{ c.column | breakable }}</a>{% else %}{{ c.column | breakable }}{% endif %}</th><td class="num">{{ c.different | count }}</td><td class="num">{{ parts.pct(c.matched_share) }}</td><td>{{ parts.nature(c.main_nature) }}</td><td class="num">{{ c.transformations.repeated | count }}</td><td><div class="bar" title="{{ parts.pct(c.difference_share) }}"><span style="width:{{ c.difference_share | width }}%"></span></div></td></tr>
-<tr class="cdetail"><td colspan="6"><details><summary>Natures, repeated changes and examples</summary>
-{% if c.transformations.listed %}<h4>Repeated changes</h4>
-<p>{{ c.transformations.repeated | count }} of the {{ c.transformations.distinct | count }} distinct changes are found at least twice; they cover {{ c.transformations.covered | count }} differences.{% if c.transformations.repeated > c.transformations.listed | length %} The {{ c.transformations.listed | length }} most frequent are listed.{% endif %}</p>
+<tr class="cdetail"><td colspan="6"><details><summary>{{ _('Natures, repeated changes and examples') }}</summary>
+{% if c.transformations.listed %}<h4>{{ _('Repeated changes') }}</h4>
+<p>{{ parts.repeats(c.transformations) }}</p>
 {{ parts.repeated_table(c.transformations) }}{% endif %}
-<h4>Natures and examples</h4>
+<h4>{{ _('Natures and examples') }}</h4>
 {{ parts.examples_table(c) }}
 </details></td></tr></tbody>
 {% endfor %}</table></div>
-{% if same_columns %}<p class="muted">No difference in {{ plural(same_columns | length, 'column', 'columns') }}: {% for name in same_columns %}<code>{{ name }}</code>{% if not loop.last %}, {% endif %}{% endfor %}.</p>{% endif %}
-{% else %}<p class="empty">No value differs.</p>{% endif %}
+{% if same_columns %}{{ parts.same_columns_note(same_columns) }}{% endif %}
+{% else %}<p class="empty">{{ _('No value differs.') }}</p>{% endif %}
 </div>
 </section>
 
 {{ parts.row_sections(item, 4 if doc.start else 3) }}
-<p class="types-note" style="margin-top:20px">Comparison document {{ doc.format }} {{ doc.format_version }} revision {{ doc.format_revision }}, Tabalyst {{ doc.generator.version }}. Method {{ item.reading.method }}{% if item.reading.window %} (window {{ item.reading.window | count }} rows){% endif %}{% if item.reading.key_index %} (key index {{ 'on disk' if item.reading.key_index == 'disk' else 'in memory' }}){% endif %}, memory estimate {{ item.reading.memory_estimate_bytes | size }} for a budget of {{ doc.settings.memory_budget_mb | count }} MiB. Delimiter <code>{{ doc.settings.delimiter }}</code>, alignment {{ item.reading.alignment }}, at most {{ doc.settings.max_examples | count }} examples of each kind.</p>
+{% set reading = item.reading %}{% set estimate = reading.memory_estimate_bytes | size %}{% set budget = doc.settings.memory_budget_mb | count %}{% set limit = doc.settings.max_examples | count %}
+<p class="types-note" style="margin-top:20px">{{ parts.document_note() }} {% if reading.window %}{{ _('Method %(method)s (window %(window)s rows), memory estimate %(estimate)s for a budget of %(budget)s MiB.', method=reading.method, window=reading.window | count, estimate=estimate, budget=budget) }}{% elif reading.key_index == 'disk' %}{{ _('Method %(method)s (key index on disk), memory estimate %(estimate)s for a budget of %(budget)s MiB.', method=reading.method, estimate=estimate, budget=budget) }}{% elif reading.key_index %}{{ _('Method %(method)s (key index in memory), memory estimate %(estimate)s for a budget of %(budget)s MiB.', method=reading.method, estimate=estimate, budget=budget) }}{% else %}{{ _('Method %(method)s, memory estimate %(estimate)s for a budget of %(budget)s MiB.', method=reading.method, estimate=estimate, budget=budget) }}{% endif %} {% if reading.alignment == 'exact' %}{{ _('Delimiter <code>%(delimiter)s</code>, alignment exact, at most %(limit)s examples of each kind.', delimiter=doc.settings.delimiter, limit=limit) }}{% else %}{{ _('Delimiter <code>%(delimiter)s</code>, alignment approximate, at most %(limit)s examples of each kind.', delimiter=doc.settings.delimiter, limit=limit) }}{% endif %}</p>
 </div></main>
 <script>{{ script | safe }}</script>
 </body>

@@ -41,6 +41,11 @@ tagged, published or deployed.
   ranking. The summary, the page, the detail pages and the document show them: `start`,
   `compared[].repair`, `in_start`, and `start` and `status` of a changed value, all part of revision 2.
 
+- **`--language fr`.** The page, the detail pages and the charts of Compare in French, with figures
+  written the French way. English stays the default. The document, the file names, the summary and
+  the messages do not depend on it. In Python, `render_compare_page` and `render_detail_pages` take
+  `language=`.
+
 ## Changed
 
 - **`tabalyst.compare` 0.2.0 revision 2** (breaking): `compared` is a list of files, each with its
@@ -52,6 +57,9 @@ tagged, published or deployed.
 
 - The message of `--method memory` beyond the budget says "Reading the files in memory" instead of
   "Reading both files in memory".
+
+- With a starting file, the page says "All were read whole into memory" instead of "Both". A count of
+  one takes the singular ("1 row", "1 reference row").
 
 ## Fixed
 
@@ -69,4 +77,5 @@ is the published version. Once the fix is published, keep only the new behavior 
 `reference/cli/compare.md` (option `--force`, the two paragraphs after the options, exit code `4`)
 and `reference/cli/index.md` ("Compare inputs"), in English and in French. Do the same in
 `compare/index.md` (the paragraph on version 0.8.7, "After 0.8.7" in the format revisions) and in
-`reference/cli/compare.md` (option `--key`, exit code `4`).
+`reference/cli/compare.md` (options `--key` and `--language`, exit code `4`), and in
+`about/limitations.md` (Compare, languages of the pages).

@@ -14,6 +14,237 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.19.0\n"
 
+#: compare/labels.py
+msgctxt "nature"
+msgid "Emptied"
+msgstr ""
+
+#: compare/labels.py
+msgid "A value became empty."
+msgstr ""
+
+#: compare/labels.py
+msgctxt "nature"
+msgid "Filled"
+msgstr ""
+
+#: compare/labels.py
+msgid "An empty value received one."
+msgstr ""
+
+#: compare/labels.py
+msgctxt "nature"
+msgid "Spaces"
+msgstr ""
+
+#: compare/labels.py
+msgid "Only the spaces differ."
+msgstr ""
+
+#: compare/labels.py
+msgctxt "nature"
+msgid "Letter case"
+msgstr ""
+
+#: compare/labels.py
+msgid "Only upper and lower case differ."
+msgstr ""
+
+#: compare/labels.py
+msgctxt "nature"
+msgid "Accents"
+msgstr ""
+
+#: compare/labels.py
+msgid "Only the accents differ, with or without the case."
+msgstr ""
+
+#: compare/labels.py
+msgctxt "nature"
+msgid "Same number"
+msgstr ""
+
+#: compare/labels.py
+msgid "The same number written in another way."
+msgstr ""
+
+#: compare/labels.py
+msgctxt "nature"
+msgid "Same date"
+msgstr ""
+
+#: compare/labels.py
+msgid "The same date or time in another format."
+msgstr ""
+
+#: compare/labels.py
+msgctxt "nature"
+msgid "Ambiguous"
+msgstr ""
+
+#: compare/labels.py
+msgid "A number or a date that reads in two ways: it may be the same or another."
+msgstr ""
+
+#: compare/labels.py
+msgctxt "nature"
+msgid "Leading zeros"
+msgstr ""
+
+#: compare/labels.py
+msgid "Only the zeros at the start differ."
+msgstr ""
+
+#: compare/labels.py
+msgctxt "nature"
+msgid "Other number"
+msgstr ""
+
+#: compare/labels.py
+msgid "Another number."
+msgstr ""
+
+#: compare/labels.py
+msgctxt "nature"
+msgid "Other date"
+msgstr ""
+
+#: compare/labels.py
+msgid "Another date or time."
+msgstr ""
+
+#: compare/labels.py
+msgctxt "nature"
+msgid "Type changed"
+msgstr ""
+
+#: compare/labels.py
+msgid "One value is a number, a date or a text, the other is not of the same type."
+msgstr ""
+
+#: compare/labels.py
+msgctxt "nature"
+msgid "Punctuation"
+msgstr ""
+
+#: compare/labels.py
+msgid "Only the punctuation differs, with or without the spaces, accents and case."
+msgstr ""
+
+#: compare/labels.py
+msgctxt "nature"
+msgid "Other text"
+msgstr ""
+
+#: compare/labels.py
+msgid "Another text."
+msgstr ""
+
+#: compare/labels.py
+msgctxt "status"
+msgid "Repaired"
+msgstr ""
+
+#: compare/labels.py
+msgid "Different at the start, now the value of the reference."
+msgstr ""
+
+#: compare/labels.py
+msgctxt "status"
+msgid "Not touched"
+msgstr ""
+
+#: compare/labels.py
+msgid "Different at the start, still the value of the starting file."
+msgstr ""
+
+#: compare/labels.py
+msgctxt "status"
+msgid "Changed, still different"
+msgstr ""
+
+#: compare/labels.py
+msgid "Different at the start, now another value that is not the one of the reference."
+msgstr ""
+
+#: compare/labels.py
+msgctxt "status"
+msgid "New difference"
+msgstr ""
+
+#: compare/labels.py
+msgid "The value of the reference at the start, now another one."
+msgstr ""
+
+#: compare/labels.py
+#, python-format
+msgid "%(count)s of %(total)s rows"
+msgstr ""
+
+#: compare/labels.py
+#, python-format
+msgid "%(count)s differences"
+msgstr ""
+
+#: compare/labels.py
+#, python-format
+msgid "%(count)s times"
+msgstr ""
+
+#: compare/labels.py
+#, python-format
+msgid "Records %(first)s to %(last)s"
+msgstr ""
+
+#: compare/labels.py
+#, python-format
+msgid "%(count)s deleted rows"
+msgstr ""
+
+#: compare/labels.py
+#, python-format
+msgid "%(count)s modified rows"
+msgstr ""
+
+#: compare/labels.py
+#, python-format
+msgid "%(count)s added rows"
+msgstr ""
+
+#: compare/labels.py
+#, python-format
+msgid "%(name)s: %(count)s values, %(share)s of the differences at the start"
+msgstr ""
+
+#: compare/labels.py
+#, python-format
+msgid "%(count)s of %(of)s repaired, %(share)s"
+msgstr ""
+
+#: compare/labels.py
+msgid "Different values in the row"
+msgstr ""
+
+#: compare/labels.py
+#, python-format
+msgid "%(count)s rows with %(different)s different values"
+msgstr ""
+
+#: compare/labels.py
+#, python-format
+msgid "%(count)s differences, %(share)s of the column"
+msgstr ""
+
+#: compare/labels.py
+#, python-format
+msgid "%(count)s differences, %(share)s of the file"
+msgstr ""
+
+#: compare/labels.py
+#, python-format
+msgid "%(count)s differences, %(share)s of the matched rows"
+msgstr ""
+
 #: insights_dates.py
 msgid "Date and number present"
 msgstr ""
@@ -1630,8 +1861,7 @@ msgstr ""
 msgid "{extra} extra copies of whole rows in {records}, {distinct} distinct"
 msgstr ""
 
-#: report_deep.py report_guide_labels.py report_labels.py templates/compare_details.html
-#: templates/compare_files_details.html
+#: report_deep.py report_guide_labels.py report_labels.py
 msgid "record"
 msgid_plural "records"
 msgstr[0] ""
@@ -1656,7 +1886,7 @@ msgstr ""
 msgid "{column}: {copies} extra copies among {rows} without a value"
 msgstr ""
 
-#: report_deep.py templates/compare_details.html templates/compare_parts.html
+#: report_deep.py templates/compare_details.html
 msgid "row"
 msgid_plural "rows"
 msgstr[0] ""
@@ -2206,8 +2436,7 @@ msgid ""
 "right."
 msgstr ""
 
-#: report_guide_labels.py report_labels.py templates/compare.html templates/compare_files.html
-#: templates/report.html
+#: report_guide_labels.py report_labels.py templates/report.html
 msgid "column"
 msgid_plural "columns"
 msgstr[0] ""
@@ -3412,7 +3641,8 @@ msgid "Sum"
 msgstr ""
 
 #: report_insights.py report_labels.py report_script.py templates/column.html
-#: templates/insights_numeric.html templates/insights_text.html templates/report_parts.html
+#: templates/compare_parts.html templates/insights_numeric.html templates/insights_text.html
+#: templates/report_parts.html
 msgid "Values"
 msgstr ""
 
@@ -3721,7 +3951,8 @@ msgstr ""
 msgid "Most frequent values left out ({number})"
 msgstr ""
 
-#: report_insights.py templates/column.html templates/insights_text.html
+#: report_insights.py templates/column.html templates/compare_details.html templates/compare_parts.html
+#: templates/insights_text.html
 msgid "First record"
 msgstr ""
 
@@ -3832,8 +4063,10 @@ msgstr ""
 msgid "{count} values found more than once."
 msgstr ""
 
-#: report_insights.py templates/charts_relationships.html templates/insights_numeric.html
-#: templates/insights_text.html templates/insights_timeline.html templates/report.html
+#: report_insights.py templates/charts_relationships.html templates/compare.html
+#: templates/compare_details.html templates/compare_files.html templates/compare_files_details.html
+#: templates/compare_parts.html templates/insights_numeric.html templates/insights_text.html
+#: templates/insights_timeline.html templates/report.html
 msgid "Rows"
 msgstr ""
 
@@ -3883,8 +4116,8 @@ msgstr ""
 msgid "low counts: read it with care"
 msgstr ""
 
-#: report_insights.py report_script.py templates/charts.html templates/insights_dates.html
-#: templates/report.html
+#: report_insights.py report_script.py templates/charts.html templates/compare_files_details.html
+#: templates/insights_dates.html templates/report.html
 msgid "Records"
 msgstr ""
 
@@ -3920,7 +4153,8 @@ msgstr ""
 msgid "Position and value (Cramér's V, corrected)"
 msgstr ""
 
-#: report_insights.py report_script.py templates/insights_dates.html
+#: report_insights.py report_script.py templates/compare.html templates/compare_files.html
+#: templates/compare_files_details.html templates/compare_parts.html templates/insights_dates.html
 #: templates/insights_identifiers.html templates/insights_numeric.html templates/report.html
 msgid "Count"
 msgstr ""
@@ -3966,7 +4200,9 @@ msgstr ""
 msgid "Also without a value where {column} has none"
 msgstr ""
 
-#: report_insights.py templates/charts.html templates/report.html templates/report_parts.html
+#: report_insights.py templates/charts.html templates/compare.html templates/compare_details.html
+#: templates/compare_files.html templates/compare_files_details.html templates/compare_parts.html
+#: templates/report.html templates/report_parts.html
 msgid "Column"
 msgstr ""
 
@@ -4103,12 +4339,14 @@ msgstr ""
 msgid "Without a value in"
 msgstr ""
 
-#: report_insights.py templates/charts.html templates/insights_index.html templates/report.html
-#: templates/report_parts.html
+#: report_insights.py templates/charts.html templates/compare.html templates/compare_details.html
+#: templates/compare_files.html templates/compare_files_details.html templates/insights_index.html
+#: templates/report.html templates/report_parts.html
 msgid "Columns"
 msgstr ""
 
-#: report_insights.py templates/charts.html templates/column.html templates/insights_dates.html
+#: report_insights.py templates/charts.html templates/column.html templates/compare.html
+#: templates/compare_details.html templates/compare_parts.html templates/insights_dates.html
 #: templates/insights_numeric.html templates/insights_text.html templates/insights_timeline.html
 #: templates/patterns.html templates/report.html
 msgid "Share"
@@ -7237,7 +7475,7 @@ msgid_plural "{count} pairs of numeric columns were explored on {where} ({rows} 
 msgstr[0] ""
 msgstr[1] ""
 
-#: report_script.py templates/report.html templates/report_parts.html
+#: compare/labels.py report_script.py templates/report.html templates/report_parts.html
 #, python-format
 msgid "%(visible)s of %(total)s columns"
 msgstr ""
@@ -7396,7 +7634,7 @@ msgstr ""
 msgid "Select none"
 msgstr ""
 
-#: report_script.py
+#: compare/details.py report_script.py
 msgid "(empty)"
 msgstr ""
 
@@ -8055,7 +8293,8 @@ msgstr ""
 msgid "Analysis"
 msgstr ""
 
-#: reporting.py
+#: reporting.py templates/compare.html templates/compare_files.html
+#: templates/compare_files_details.html templates/compare_parts.html
 msgid "Reference"
 msgstr ""
 
@@ -8764,7 +9003,8 @@ msgid_plural "<b>%(count)s</b> datasets"
 msgstr[0] ""
 msgstr[1] ""
 
-#: templates/charts.html templates/charts_relationships.html
+#: templates/charts.html templates/charts_relationships.html templates/compare_details.html
+#: templates/compare_files_details.html
 msgid "Report"
 msgstr ""
 
@@ -9339,8 +9579,9 @@ msgid ""
 "validity."
 msgstr ""
 
-#: templates/column.html templates/column_parts.html templates/insights_column.html
-#: templates/report.html templates/report_parts.html
+#: templates/column.html templates/column_parts.html templates/compare_details.html
+#: templates/compare_files_details.html templates/insights_column.html templates/report.html
+#: templates/report_parts.html
 msgid "(unnamed)"
 msgstr ""
 
@@ -9406,7 +9647,8 @@ msgstr ""
 msgid "Understand data"
 msgstr ""
 
-#: templates/column.html templates/column_parts.html templates/insights_column.html
+#: templates/column.html templates/column_parts.html templates/compare.html
+#: templates/compare_files.html templates/insights_column.html
 msgid "Summary"
 msgstr ""
 
@@ -9619,12 +9861,12 @@ msgstr ""
 msgid "Row %(record)s"
 msgstr ""
 
-#: templates/column.html templates/report.html
-msgid "absent"
+#: templates/column.html templates/compare_parts.html templates/report.html
+msgid "empty"
 msgstr ""
 
 #: templates/column.html templates/report.html
-msgid "empty"
+msgid "absent"
 msgstr ""
 
 #: templates/column.html
@@ -9659,7 +9901,8 @@ msgstr ""
 msgid "Limit"
 msgstr ""
 
-#: templates/column.html templates/patterns.html templates/report.html templates/report_parts.html
+#: templates/column.html templates/compare_details.html templates/compare_files_details.html
+#: templates/patterns.html templates/report.html templates/report_parts.html
 msgid "Examples"
 msgstr ""
 
@@ -10003,17 +10246,1372 @@ msgstr ""
 msgid "Identifier uniqueness"
 msgstr ""
 
-#: templates/compare_details.html templates/compare_files_details.html
-msgid "difference"
-msgid_plural "differences"
+#: templates/compare.html templates/compare_details.html
+#, python-format
+msgid "%(file)s vs %(reference)s"
+msgstr ""
+
+#: templates/compare.html
+#, python-format
+msgid "Tabalyst Compare: rows deleted, modified and added between %(reference)s and %(file)s"
+msgstr ""
+
+#: templates/compare.html
+#, python-format
+msgid ""
+"Compared with the reference <code>%(reference)s</code>, rows matched by the key column "
+"<code>%(key)s</code>."
+msgstr ""
+
+#: templates/compare.html
+#, python-format
+msgid "Compared with the reference <code>%(reference)s</code>, rows matched by their order."
+msgstr ""
+
+#: templates/compare.html
+#, python-format
+msgid "Both files have the same %(num)s column in the same order."
+msgid_plural "Both files have the same %(num)s columns in the same order."
 msgstr[0] ""
 msgstr[1] ""
+
+#: templates/compare.html
+msgid ""
+"They were read row by row, the reference rows indexed by key in a temporary database on disk, "
+"since the index passed the memory budget; the counts are exact whatever the order of the rows."
+msgstr ""
+
+#: templates/compare.html
+msgid ""
+"They were read row by row, the reference rows indexed by key in memory; the counts are exact "
+"whatever the order of the rows."
+msgstr ""
+
+#: templates/compare.html
+#, python-format
+msgid ""
+"They were read row by row, holding %(window)s reference rows ahead, because reading them whole "
+"would exceed the memory budget."
+msgstr ""
+
+#: templates/compare.html
+msgid "All were read whole into memory."
+msgstr ""
+
+#: templates/compare.html
+msgid "Both were read whole into memory."
+msgstr ""
+
+#: templates/compare.html
+msgid "This page reads the comparison document alone; it needs neither CSV file."
+msgstr ""
+
+#: templates/compare.html templates/compare_files.html
+#, python-format
+msgid "All the files have the same %(num)s column in the same order."
+msgid_plural "All the files have the same %(num)s columns in the same order."
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/compare.html templates/compare_files.html
+msgid "This page reads the comparison document alone; it needs none of the CSV files."
+msgstr ""
+
+#: templates/compare.html templates/compare_parts.html
+msgctxt "file"
+msgid "Compared"
+msgstr ""
+
+#: templates/compare.html templates/compare_files.html templates/compare_parts.html
+msgctxt "file"
+msgid "Start"
+msgstr ""
+
+#: templates/compare.html templates/compare_details.html templates/compare_files.html
+#: templates/compare_files_details.html templates/report.html
+msgid "Charts"
+msgstr ""
+
+#: templates/compare.html templates/compare_files.html
+msgid "Detail pages"
+msgstr ""
+
+#: templates/compare.html
+msgid "What changed"
+msgstr ""
+
+#: templates/compare.html
+#, python-format
+msgid ""
+"The compared file is expected to be the reference with rows deleted and values modified. A row is"
+" modified when at least %(share)s of its values are unchanged; below that, it is counted as "
+"added."
+msgstr ""
+
+#: templates/compare.html
+#, python-format
+msgid "%(share)s of %(num)s reference row"
+msgid_plural "%(share)s of %(num)s reference rows"
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/compare.html templates/compare_details.html templates/compare_files.html
+#: templates/compare_parts.html
+msgid "Deleted rows"
+msgstr ""
+
+#: templates/compare.html templates/compare_details.html templates/compare_files.html
+#: templates/compare_files_details.html templates/compare_parts.html
+msgid "Modified rows"
+msgstr ""
+
+#: templates/compare.html templates/compare_details.html
+#, python-format
+msgid "%(share)s of %(num)s matched row"
+msgid_plural "%(share)s of %(num)s matched rows"
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/compare.html
+#, python-format
+msgid "%(share)s of %(num)s value checked"
+msgid_plural "%(share)s of %(num)s values checked"
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/compare.html templates/compare_details.html templates/compare_files.html
+#: templates/compare_files_details.html
+msgid "Different values"
+msgstr ""
+
+#: templates/compare.html
+msgid "Match no reference row"
+msgstr ""
+
+#: templates/compare.html
+msgid "None, as expected"
+msgstr ""
+
+#: templates/compare.html templates/compare_details.html templates/compare_files.html
+#: templates/compare_files_details.html templates/compare_parts.html
+msgid "Added rows"
+msgstr ""
+
+#: templates/compare.html
+msgctxt "rows"
+msgid "Of"
+msgstr ""
+
+#: templates/compare.html
+msgid "reference rows"
+msgstr ""
+
+#: templates/compare.html templates/compare_details.html templates/compare_files_details.html
+msgctxt "rows"
+msgid "Deleted"
+msgstr ""
+
+#: templates/compare.html
+msgctxt "rows"
+msgid "Matched"
+msgstr ""
+
+#: templates/compare.html
+msgctxt "rows"
+msgid "Unchanged"
+msgstr ""
+
+#: templates/compare.html
+msgid "matched rows"
+msgstr ""
+
+#: templates/compare.html templates/compare_details.html templates/compare_files_details.html
+msgctxt "rows"
+msgid "Modified"
+msgstr ""
+
+#: templates/compare.html
+msgid "Repeated in the reference"
+msgstr ""
+
+#: templates/compare.html
+msgid "left out of the comparison"
+msgstr ""
+
+#: templates/compare.html
+msgid "Repeated in the compared file"
+msgstr ""
+
+#: templates/compare.html
+msgid "compared rows"
+msgstr ""
+
+#: templates/compare.html templates/compare_details.html templates/compare_files_details.html
+msgctxt "rows"
+msgid "Added"
+msgstr ""
+
+#: templates/compare.html
+msgid ""
+"Counted on the matched rows only. Values are compared as text: <code>1.0</code> differs from "
+"<code>1</code>."
+msgstr ""
+
+#: templates/compare.html templates/compare_files.html
+msgid "Different values by column"
+msgstr ""
+
+#: templates/compare.html templates/compare_details.html templates/compare_files.html
+#: templates/compare_files_details.html templates/compare_parts.html templates/report.html
+#, python-format
+msgid "%(count)s of %(total)s"
+msgstr ""
+
+#: templates/compare.html templates/compare_files.html
+msgid "Nature of the differences"
+msgstr ""
+
+#: templates/compare.html
+msgid ""
+"What the two values prove, never why they differ. Each difference has one nature. A date or a "
+"number that reads in two ways is ambiguous."
+msgstr ""
+
+#: templates/compare.html templates/compare_details.html templates/compare_files.html
+#: templates/compare_parts.html
+msgid "Nature"
+msgstr ""
+
+#: templates/compare.html templates/compare_details.html templates/compare_parts.html
+msgid "Differences"
+msgstr ""
+
+#: templates/compare.html templates/compare_details.html templates/compare_parts.html
+msgid "Meaning"
+msgstr ""
+
+#: templates/compare.html templates/compare_files.html
+msgid "Column name"
+msgstr ""
+
+#: templates/compare.html templates/compare_files.html
+msgctxt "natures"
+msgid "All"
+msgstr ""
+
+#: templates/compare.html
+msgid "Of matched rows"
+msgstr ""
+
+#: templates/compare.html
+msgid "Main nature"
+msgstr ""
+
+#: templates/compare.html templates/compare_details.html templates/compare_files_details.html
+msgid "Repeated changes"
+msgstr ""
+
+#: templates/compare.html templates/compare_details.html
+msgid "Share of the differences"
+msgstr ""
+
+#: templates/compare.html
+msgid "Natures, repeated changes and examples"
+msgstr ""
+
+#: templates/compare.html templates/compare_files.html
+msgid "Natures and examples"
+msgstr ""
+
+#: templates/compare.html templates/compare_details.html templates/compare_files.html
+#: templates/compare_files_details.html
+msgid "No value differs."
+msgstr ""
+
+#: templates/compare.html
+#, python-format
+msgid ""
+"Method %(method)s (window %(window)s rows), memory estimate %(estimate)s for a budget of "
+"%(budget)s MiB."
+msgstr ""
+
+#: templates/compare.html
+#, python-format
+msgid ""
+"Method %(method)s (key index on disk), memory estimate %(estimate)s for a budget of %(budget)s "
+"MiB."
+msgstr ""
+
+#: templates/compare.html
+#, python-format
+msgid ""
+"Method %(method)s (key index in memory), memory estimate %(estimate)s for a budget of %(budget)s "
+"MiB."
+msgstr ""
+
+#: templates/compare.html
+#, python-format
+msgid "Method %(method)s, memory estimate %(estimate)s for a budget of %(budget)s MiB."
+msgstr ""
+
+#: templates/compare.html
+#, python-format
+msgid "Delimiter <code>%(delimiter)s</code>, alignment exact, at most %(limit)s examples of each kind."
+msgstr ""
+
+#: templates/compare.html
+#, python-format
+msgid ""
+"Delimiter <code>%(delimiter)s</code>, alignment approximate, at most %(limit)s examples of each "
+"kind."
+msgstr ""
+
+#: templates/compare_details.html templates/compare_files_details.html templates/report.html
+msgid "Details"
+msgstr ""
+
+#: templates/compare_details.html
+#, python-format
+msgid "<code>%(file)s</code> compared with the reference <code>%(reference)s</code>."
+msgstr ""
+
+#: templates/compare_details.html templates/compare_files_details.html
+msgid "Pages of the comparison"
+msgstr ""
+
+#: templates/compare_details.html
+msgid "What the two values prove, never why they differ. Each difference has one nature."
+msgstr ""
+
+#: templates/compare_details.html
+msgid "Differences by nature"
+msgstr ""
+
+#: templates/compare_details.html templates/compare_files.html templates/compare_files_details.html
+msgid "Natures"
+msgstr ""
+
+#: templates/compare_details.html
+msgid "Bars of the differences of each nature."
+msgstr ""
+
+#: templates/compare_details.html
+msgid "The share is of the differences of the column. An empty cell has no difference of this nature."
+msgstr ""
+
+#: templates/compare_details.html
+msgid "Columns by nature"
+msgstr ""
+
+#: templates/compare_details.html templates/compare_files_details.html
+msgid "Number of differences"
+msgstr ""
+
+#: templates/compare_details.html templates/compare_files_details.html templates/compare_parts.html
+msgid "Color"
+msgstr ""
+
+#: templates/compare_details.html templates/compare_files_details.html
+msgid "Share of the column"
+msgstr ""
+
+#: templates/compare_details.html
+#, python-format
+msgid "The chart draws the %(count)s columns with the most differences; the table has the %(total)s."
+msgstr ""
+
+#: templates/compare_details.html
+msgid "Heat map of the modified columns by nature of their differences."
+msgstr ""
+
+#: templates/compare_details.html
+msgid ""
+"Each file is cut into slices of consecutive records, in file order: changes close to each other "
+"show as a group of bars. Record 1 is the first row after the header."
+msgstr ""
+
+#: templates/compare_details.html
+msgid "The rows left out because their key is repeated are not counted."
+msgstr ""
+
+#: templates/compare_details.html templates/compare_files_details.html
+msgid "Positions"
+msgstr ""
+
+#: templates/compare_details.html templates/compare_files_details.html
+msgid "Where the changed rows are"
+msgstr ""
+
+#: templates/compare_details.html
+msgid "Deleted rows along the reference."
+msgstr ""
+
+#: templates/compare_details.html
+msgid "Modified rows along the reference."
+msgstr ""
+
+#: templates/compare_details.html
+msgid "Added rows along the compared file."
+msgstr ""
+
+#: templates/compare_details.html
+#, python-format
+msgid "%(count)s, by first record of the compared file, %(num)s record a bar"
+msgid_plural "%(count)s, by first record of the compared file, %(num)s records a bar"
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/compare_details.html templates/compare_files_details.html
+#, python-format
+msgid "%(count)s, by first record of the reference, %(num)s record a bar"
+msgid_plural "%(count)s, by first record of the reference, %(num)s records a bar"
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/compare_details.html templates/compare_files_details.html
+msgid "Slices of the reference"
+msgstr ""
+
+#: templates/compare_details.html
+msgid "Last record"
+msgstr ""
+
+#: templates/compare_details.html
+msgid "Slices of the compared file"
+msgstr ""
+
+#: templates/compare_details.html
+msgid "The slices without a change are left out of the tables."
+msgstr ""
+
+#: templates/compare_details.html
+msgid "No row is deleted, modified or added."
+msgstr ""
+
+#: templates/compare_details.html
+msgid "How many values differ in each modified row."
+msgstr ""
+
+#: templates/compare_details.html templates/compare_files_details.html
+msgid "Different values in a modified row"
+msgstr ""
+
+#: templates/compare_details.html
+msgid "Bars of the modified rows by number of different values."
+msgstr ""
+
+#: templates/compare_details.html templates/compare_files_details.html
+msgid "Modified rows by number of different values"
+msgstr ""
+
+#: templates/compare_details.html templates/compare_files_details.html templates/compare_parts.html
+msgid "No row is modified."
+msgstr ""
+
+#: templates/compare_details.html
+msgid "What the two values prove, never why they differ."
+msgstr ""
+
+#: templates/compare_details.html
+#, python-format
+msgid "of %(total)s in all the columns"
+msgstr ""
+
+#: templates/compare_details.html
+msgid "pairs of values before and after"
+msgstr ""
+
+#: templates/compare_details.html templates/compare_files_details.html
+msgid "Distinct changes"
+msgstr ""
+
+#: templates/compare_details.html
+#, python-format
+msgid "cover %(num)s difference"
+msgid_plural "cover %(num)s differences"
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/compare_details.html
+msgid "The same change, several times"
+msgstr ""
+
+#: templates/compare_details.html templates/compare_files_details.html
+msgid "The same value before and the same value after, found at least twice."
+msgstr ""
+
+#: templates/compare_details.html templates/compare_files_details.html
+msgid "Bars of the most frequent repeated changes."
+msgstr ""
+
+#: templates/compare_details.html
+msgid "No change is repeated."
+msgstr ""
+
+#: templates/compare_details.html templates/compare_files_details.html
+#, python-format
+msgid "At most %(count)s distinct changes for each nature, the first in the reference."
+msgstr ""
+
+#: templates/compare_details.html templates/compare_parts.html
+msgid "Values before and after"
+msgstr ""
+
+#: templates/compare_details.html templates/compare_files_details.html
+msgid "Text in the row"
+msgstr ""
+
+#: templates/compare_details.html templates/compare_files_details.html
+msgctxt "rows"
+msgid "All"
+msgstr ""
+
+#: templates/compare_details.html templates/compare_files_details.html templates/compare_parts.html
+msgid "Repeated keys"
+msgstr ""
+
+#: templates/compare_details.html
+#, python-format
+msgid ""
+"The filter looks in the rows of this page only: at most %(count)s of each kind (<code>--max-"
+"examples</code>)."
+msgstr ""
+
+#: templates/compare_files.html
+#, python-format
+msgid "Tabalyst Compare: %(count)s files compared with %(reference)s, side by side"
+msgstr ""
+
+#: templates/compare_files.html templates/compare_files_details.html
+#, python-format
+msgid "%(count)s files vs %(reference)s"
+msgstr ""
+
+#: templates/compare_files.html
+#, python-format
+msgid "%(count)s files compared with %(reference)s"
+msgstr ""
+
+#: templates/compare_files.html
+#, python-format
+msgid ""
+"Each file is compared with the reference alone, rows matched by the key column "
+"<code>%(key)s</code>."
+msgstr ""
+
+#: templates/compare_files.html
+msgid "The files are shown in the order they were given, which is not a ranking."
+msgstr ""
+
+#: templates/compare_files.html
+#, python-format
+msgid "Compared %(number)s"
+msgstr ""
+
+#: templates/compare_files.html
+msgid ""
+"Deleted rows are a share of the reference rows, added rows of the rows of the file, unchanged and"
+" modified rows of its matched rows. Values are checked on the matched rows only, which may not be"
+" the same in every file."
+msgstr ""
+
+#: templates/compare_files.html
+msgid "The files side by side"
+msgstr ""
+
+#: templates/compare_files.html
+msgid "Rows of the file"
+msgstr ""
+
+#: templates/compare_files.html
+msgid "Matched rows"
+msgstr ""
+
+#: templates/compare_files.html
+msgid "Unchanged rows"
+msgstr ""
+
+#: templates/compare_files.html
+msgid "Rows left out, repeated key"
+msgstr ""
+
+#: templates/compare_files.html templates/compare_parts.html
+msgid "Values checked"
+msgstr ""
+
+#: templates/compare_files.html
+msgid ""
+"What the two values prove, never why they differ. Each difference has one nature. The share is of"
+" the differences of the file."
+msgstr ""
+
+#: templates/compare_files.html
+msgid ""
+"The share is of the matched rows of the file. Values are compared as text: <code>1.0</code> "
+"differs from <code>1</code>."
+msgstr ""
+
+#: templates/compare_files.html
+msgid "Files with a difference"
+msgstr ""
+
+#: templates/compare_files.html
+msgid "Repeated changes and examples by file"
+msgstr ""
+
+#: templates/compare_files.html
+msgid "Rows of each file"
+msgstr ""
+
+#: templates/compare_files.html
+#, python-format
+msgid "%(modified)s modified, %(deleted)s deleted, %(added)s added"
+msgstr ""
+
+#: templates/compare_files.html
+#, python-format
+msgid "%(file)s: method %(method)s (key index on disk)."
+msgstr ""
+
+#: templates/compare_files.html
+#, python-format
+msgid "%(file)s: method %(method)s (key index in memory)."
+msgstr ""
+
+#: templates/compare_files.html
+#, python-format
+msgid "%(file)s: method %(method)s."
+msgstr ""
+
+#: templates/compare_files.html
+#, python-format
+msgid "Memory estimate %(estimate)s for a budget of %(budget)s MiB."
+msgstr ""
+
+#: templates/compare_files.html
+#, python-format
+msgid "Delimiter <code>%(delimiter)s</code>, at most %(limit)s examples of each kind for each file."
+msgstr ""
+
+#: templates/compare_files_details.html
+#, python-format
+msgid ""
+"%(count)s files compared with the reference <code>%(reference)s</code>, in the order they were "
+"given, which is not a ranking."
+msgstr ""
+
+#: templates/compare_files_details.html
+msgid "Differences by nature and by file"
+msgstr ""
+
+#: templates/compare_files_details.html
+msgid "What the two values prove, never why they differ. The share is of the differences of the file."
+msgstr ""
+
+#: templates/compare_files_details.html
+msgid "Share of the file"
+msgstr ""
+
+#: templates/compare_files_details.html
+msgid "Heat map of the files by nature of their differences."
+msgstr ""
+
+#: templates/compare_files_details.html
+msgid "The share is of the matched rows of the file. An empty cell has no difference."
+msgstr ""
+
+#: templates/compare_files_details.html
+msgid "Differences by column and by file"
+msgstr ""
+
+#: templates/compare_files_details.html
+msgid "Share of the matched rows"
+msgstr ""
+
+#: templates/compare_files_details.html
+#, python-format
+msgid ""
+"The chart draws the %(count)s columns with the most differences in all the files; the table has "
+"the %(total)s."
+msgstr ""
+
+#: templates/compare_files_details.html
+msgid "Heat map of the modified columns by file."
+msgstr ""
+
+#: templates/compare_files_details.html
+msgid ""
+"The reference is cut into the same slices of consecutive records for every file, and the charts "
+"of a kind share one scale: a stretch changed in several files shows at the same place. Record 1 "
+"is the first row after the header. The rows left out because their key is repeated are not "
+"counted."
+msgstr ""
+
+#: templates/compare_files_details.html
+#, python-format
+msgid "Deleted rows, %(file)s"
+msgstr ""
+
+#: templates/compare_files_details.html
+#, python-format
+msgid "Modified rows, %(file)s"
+msgstr ""
+
+#: templates/compare_files_details.html
+#, python-format
+msgid "Added rows, %(file)s"
+msgstr ""
+
+#: templates/compare_files_details.html
+#, python-format
+msgid "%(count)s, by first record of the file, %(num)s record a bar"
+msgid_plural "%(count)s, by first record of the file, %(num)s records a bar"
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/compare_files_details.html
+#, python-format
+msgid "Deleted rows of %(file)s by position."
+msgstr ""
+
+#: templates/compare_files_details.html
+#, python-format
+msgid "Modified rows of %(file)s by position."
+msgstr ""
+
+#: templates/compare_files_details.html
+#, python-format
+msgid "Added rows of %(file)s by position."
+msgstr ""
+
+#: templates/compare_files_details.html
+#, python-format
+msgid "%(file)s, deleted"
+msgstr ""
+
+#: templates/compare_files_details.html
+#, python-format
+msgid "%(file)s, modified"
+msgstr ""
+
+#: templates/compare_files_details.html
+#, python-format
+msgid "%(first)s to %(last)s"
+msgstr ""
+
+#: templates/compare_files_details.html
+#, python-format
+msgid "Added rows of %(file)s"
+msgstr ""
+
+#: templates/compare_files_details.html
+msgid "Records of the file"
+msgstr ""
+
+#: templates/compare_files_details.html
+msgid ""
+"How many values differ in each modified row. The charts share one scale; the share is of the "
+"modified rows of the file."
+msgstr ""
 
 #: templates/compare_files_details.html
 msgid "modified row"
 msgid_plural "modified rows"
 msgstr[0] ""
 msgstr[1] ""
+
+#: templates/compare_files_details.html
+#, python-format
+msgid "Bars of the modified rows of %(file)s by number of different values."
+msgstr ""
+
+#: templates/compare_files_details.html
+msgid "Files"
+msgstr ""
+
+#: templates/compare_files_details.html
+msgid ""
+"Different values are a share of the matched rows of the file, the natures of the differences of "
+"the column in the file."
+msgstr ""
+
+#: templates/compare_files_details.html
+msgid "The column in each file"
+msgstr ""
+
+#: templates/compare_files_details.html
+msgid "Heat map of the files by nature of the differences of the column."
+msgstr ""
+
+#: templates/compare_files_details.html
+msgid "Repeated changes and examples"
+msgstr ""
+
+#: templates/compare_files_details.html
+msgid "difference"
+msgid_plural "differences"
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/compare_files_details.html
+#, python-format
+msgid "Repeated changes in %(file)s"
+msgstr ""
+
+#: templates/compare_files_details.html
+#, python-format
+msgid "Examples in %(file)s"
+msgstr ""
+
+#: templates/compare_files_details.html
+msgctxt "files"
+msgid "All"
+msgstr ""
+
+#: templates/compare_files_details.html templates/compare_parts.html
+msgid "File"
+msgstr ""
+
+#: templates/compare_files_details.html
+#, python-format
+msgid ""
+"The filter looks in the rows of this page only: at most %(count)s of each kind for each file "
+"(<code>--max-examples</code>)."
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Space at the start"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Space at the end"
+msgstr ""
+
+#: templates/compare_parts.html
+#, python-format
+msgid ""
+"Showing %(shown)s of %(total)s modified rows; the limit is <code>settings.max_examples</code> "
+"(%(limit)s)."
+msgstr ""
+
+#: templates/compare_parts.html
+#, python-format
+msgid ""
+"Showing %(shown)s of %(total)s deleted rows; the limit is <code>settings.max_examples</code> "
+"(%(limit)s)."
+msgstr ""
+
+#: templates/compare_parts.html
+#, python-format
+msgid ""
+"Showing %(shown)s of %(total)s added rows; the limit is <code>settings.max_examples</code> "
+"(%(limit)s)."
+msgstr ""
+
+#: templates/compare_parts.html
+#, python-format
+msgid ""
+"%(repeated)s of the %(distinct)s distinct changes are found at least twice; they cover "
+"%(covered)s differences."
+msgstr ""
+
+#: templates/compare_parts.html
+#, python-format
+msgid "The %(count)s most frequent are listed."
+msgstr ""
+
+#: templates/compare_parts.html
+msgctxt "count"
+msgid "Times"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Of the column"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Before"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "After"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Reference record"
+msgstr ""
+
+#: templates/compare_parts.html
+#, python-format
+msgid ""
+"Rows were added while the files were read row by row: some may be a block of deleted rows longer "
+"than the window of %(window)s rows, which also miscounts the rows after it. The counts are then "
+"an estimate; a larger window (<code>--window</code>) or a larger memory budget gives exact "
+"counts."
+msgstr ""
+
+#: templates/compare_parts.html
+msgid ""
+"Some stretches of changed rows were too long to be aligned exactly: they were aligned greedily, "
+"looking a little ahead in the reference. The counts are then an estimate; matching by a key "
+"column (<code>--key</code>) gives exact counts."
+msgstr ""
+
+#: templates/compare_parts.html
+msgid ""
+"Added rows match no reference row. If the compared file should hold only deleted or modified "
+"rows, they are rows rewritten beyond recognition, or rows whose order changed: try matching by a "
+"key column."
+msgstr ""
+
+#: templates/compare_parts.html
+msgid ""
+"Added rows match no reference row. If the compared file should hold only deleted or modified "
+"rows, they are new rows, or rows whose key changed."
+msgstr ""
+
+#: templates/compare_parts.html
+#, python-format
+msgid ""
+"%(num)s row of the reference left out: the key came earlier in the file. Only the first row of "
+"each key is compared, see <a href=\"#%(id)s\">Repeated keys</a>."
+msgid_plural ""
+"%(num)s rows of the reference left out: the key came earlier in the file. Only the first row of "
+"each key is compared, see <a href=\"#%(id)s\">Repeated keys</a>."
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/compare_parts.html
+#, python-format
+msgid ""
+"%(num)s row of the compared file left out: the key came earlier in the file. Only the first row "
+"of each key is compared, see <a href=\"#%(id)s\">Repeated keys</a>."
+msgid_plural ""
+"%(num)s rows of the compared file left out: the key came earlier in the file. Only the first row "
+"of each key is compared, see <a href=\"#%(id)s\">Repeated keys</a>."
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/compare_parts.html
+#, python-format
+msgid ""
+"%(num)s row of the reference without a value in the key column. Rows without a key share the "
+"empty one, so only the first of them is compared."
+msgid_plural ""
+"%(num)s rows of the reference without a value in the key column. Rows without a key share the "
+"empty one, so only the first of them is compared."
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/compare_parts.html
+#, python-format
+msgid ""
+"%(num)s row of the compared file without a value in the key column. Rows without a key share the "
+"empty one, so only the first of them is compared."
+msgid_plural ""
+"%(num)s rows of the compared file without a value in the key column. Rows without a key share the"
+" empty one, so only the first of them is compared."
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/compare_parts.html
+msgid ""
+"Each modified row with the values that differ. When not every row is shown, the rows are chosen "
+"so that each nature has some. Record numbers count the data rows of each file, 1 being the first "
+"row after the header."
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Compared record"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Since the start"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Row missing at the start"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Rows of the reference missing from the compared file"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Record numbers count the data rows of the reference file."
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "No row is deleted."
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Rows of the compared file that match no reference row"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Record numbers count the data rows of the compared file."
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "No row is added."
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "In the starting file"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Record"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Yes"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "No"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Compared file"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Rows left out because their key came earlier"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid ""
+"The first row of each key is compared. A later row with the same key is an exact copy of that "
+"first row, or a conflict when a value differs."
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Keys of each file"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Distinct keys"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Exact copies"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Conflicts"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Rows without a key"
+msgstr ""
+
+#: templates/compare_parts.html
+#, python-format
+msgid "%(file)s: conflicts"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "First row"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "This row"
+msgstr ""
+
+#: templates/compare_parts.html
+#, python-format
+msgid "Showing %(shown)s of %(total)s conflicts."
+msgstr ""
+
+#: templates/compare_parts.html
+#, python-format
+msgid "%(file)s: exact copies"
+msgstr ""
+
+#: templates/compare_parts.html
+#, python-format
+msgid "Showing %(shown)s of %(total)s exact copies."
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Natures by file"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Different at the start"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Nature at the start"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Nature of the new differences"
+msgstr ""
+
+#: templates/compare_parts.html
+#, python-format
+msgid "%(first)s, then %(second)s"
+msgstr ""
+
+#: templates/compare_parts.html
+#, python-format
+msgid ""
+"<code>%(file)s</code> is the file before the changes. A value is repaired when it is exactly the "
+"one of the reference. The shares count, they do not judge: no score, no ranking."
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "What became of the starting file"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid ""
+"In the rows that the three files have only. A missing row is counted with the rows below, never "
+"as altered values."
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Values since the start"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Correct at the start"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Different now"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Different in restored rows, apart"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid ""
+"Lost rows are a share of the rows matched at the start, restored rows of those missing at the "
+"start, removed rows of those added at the start."
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Rows since the start"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Matched at the start"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "In the three files"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Lost since"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Missing at the start"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Restored"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Still missing"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Added at the start"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Removed since"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Still there"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Added since"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Repeated keys at the start"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Repeated keys now"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "By nature of the difference at the start"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Repairs by nature"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Repaired values, of those that differ at the start in the rows the file still has."
+msgstr ""
+
+#: templates/compare_parts.html
+#, python-format
+msgid "New differences of %(file)s"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "New differences"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "New differences by nature"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "By column"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Repaired values, of those that differ at the start, then the new differences."
+msgstr ""
+
+#: templates/compare_parts.html
+#, python-format
+msgid "%(file)s, repaired"
+msgstr ""
+
+#: templates/compare_parts.html
+#, python-format
+msgid "%(file)s, new"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Repaired"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Repairs by column"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Examples with the three values"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "No value differs from the reference, at the start or now."
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Share repaired"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Number repaired"
+msgstr ""
+
+#: templates/compare_parts.html
+#, python-format
+msgid ""
+"The values that differ from the reference in <code>%(file)s</code>, in the rows that the three "
+"files have. The <a class=\"to\" href=\"%(href)s#repairs\">report</a> has the rows and the new "
+"differences."
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Stacked bars of what became of the differences at the start."
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "What became of the differences at the start"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "By nature at the start"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Heat map of the repaired values by nature and by file."
+msgstr ""
+
+#: templates/compare_parts.html
+#, python-format
+msgid ""
+"The chart draws the %(count)s columns with the most differences at the start; the table has them "
+"all."
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Heat map of the repaired values by column."
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "All natures"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "No value differs at the start in the rows that the three files have."
+msgstr ""
+
+#: templates/compare_parts.html
+#, python-format
+msgid ""
+"The values of the column in <code>%(file)s</code>, in the rows that the three files have. At most"
+" %(count)s distinct examples for each status and nature."
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "The table holds the same figures."
+msgstr ""
+
+#: templates/compare_parts.html
+#, python-format
+msgid ""
+"This chart needs JavaScript and a network connection to load %(library)s. The table holds the "
+"same figures."
+msgstr ""
+
+#: templates/compare_parts.html
+#, python-format
+msgid ""
+"The charts load %(library)s %(version)s from a CDN; no data of this page leaves it. The tables "
+"hold every figure and read without it."
+msgstr ""
+
+#: templates/compare_parts.html
+#, python-format
+msgid "Comparison document %(format)s %(version)s revision %(revision)s, Tabalyst %(tabalyst)s."
+msgstr ""
+
+#: templates/compare_parts.html
+#, python-format
+msgid "%(num)s row, %(size)s, %(encoding)s"
+msgid_plural "%(num)s rows, %(size)s, %(encoding)s"
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/compare_parts.html
+#, python-format
+msgid "No difference in %(num)s column: %(names)s."
+msgid_plural "No difference in %(num)s columns: %(names)s."
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/compare_parts.html
+#, python-format
+msgid "%(num)s column has no page: only the %(kept)s columns with the most differences have one."
+msgid_plural "%(num)s columns have no page: only the %(kept)s columns with the most differences have one."
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/compare_parts.html
+#, python-format
+msgid "The <a class=\"to\" href=\"%(href)s#columns\">report</a> has the detail of every column."
+msgstr ""
 
 #: templates/insights.html
 msgid "Open the chart page"
@@ -11553,10 +13151,6 @@ msgid "Glossary"
 msgstr ""
 
 #: templates/report.html
-msgid "Charts"
-msgstr ""
-
-#: templates/report.html
 msgid "Dataset report"
 msgstr ""
 
@@ -11734,10 +13328,6 @@ msgstr ""
 
 #: templates/report.html
 msgid "Overview"
-msgstr ""
-
-#: templates/report.html
-msgid "Details"
 msgstr ""
 
 #: templates/report.html
@@ -11924,11 +13514,6 @@ msgid "%(count)s column was checked and the checks that ran found nothing to rep
 msgid_plural "%(count)s columns were checked and the checks that ran found nothing to report."
 msgstr[0] ""
 msgstr[1] ""
-
-#: templates/report.html
-#, python-format
-msgid "%(count)s of %(total)s"
-msgstr ""
 
 #: templates/report.html
 msgid "Errors and Issues"

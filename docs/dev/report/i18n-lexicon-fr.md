@@ -169,7 +169,37 @@ A term added later is proposed here and reviewed with the lot that needs it.
 | Cramér's V | V de Cramér | |
 | Salience | Intérêt | |
 
+## Compare
+
+Added with the translation of the pages of Compare (2026-12-25), to be reviewed by the maintainer.
+
+| English | French | |
+| --- | --- | --- |
+| Reference, compared file, starting file | Référence, fichier comparé, fichier de départ | |
+| Deleted, added, modified, unchanged rows | Lignes supprimées, ajoutées, modifiées, inchangées | |
+| Matched rows, alignment | Lignes appariées, appariement | |
+| Rows left out | Lignes écartées | |
+| Key column, repeated keys | Colonne clé, clés répétées | |
+| Exact copy, conflict | Copie exacte, conflit | |
+| Difference, different value | Différence, valeur différente | |
+| Nature of a difference | Nature d'une différence | |
+| Repeated change, distinct change | Changement répété, changement distinct | |
+| Emptied, Filled | Valeur vidée, Valeur remplie | |
+| Spaces, Letter case, Accents, Punctuation | Espaces, Casse, Accents, Ponctuation | |
+| Same number, Same date | Même nombre, Même date | |
+| Other number, Other date, Other text | Autre nombre, Autre date, Autre texte | |
+| Ambiguous (a difference) | Ambiguë | |
+| Leading zeros, Type changed | Zéros au début, Type changé | |
+| At the start, since the start | Au départ, depuis le départ | |
+| Repaired, Not touched | Réparée, Non touchée | |
+| Changed, still different | Changée, toujours différente | |
+| New difference | Nouvelle différence | |
+| Lost, restored, still missing rows | Lignes perdues, rétablies, toujours absentes | |
+| Slice (of a file) | Tranche | |
+| Heat map | Carte de chaleur | |
+| Side by side, ranking | Côte à côte, classement | |
+
 ## Not translated
 
-Tabalyst, Tabalyst Report, Scan, Insights, Dedup, JSON, CSV, UUID, URL, NFC, Tukey, Pearson,
+Tabalyst, Tabalyst Report, Scan, Insights, Dedup, Compare, JSON, CSV, UUID, URL, NFC, Tukey, Pearson,
 option names (`--details`), settings (`deep.mode`), file names and commands.

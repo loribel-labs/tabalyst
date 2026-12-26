@@ -14,8 +14,11 @@
   const T = JSON.parse(document.getElementById('charts-text').textContent);
   const root = document.documentElement;
   const css = (name) => getComputedStyle(root).getPropertyValue(name).trim();
-  const count = (n) => n.toLocaleString('en-US');
-  const percent = (share) => (100 * share).toFixed(2) + '%';
+  const french = root.lang === 'fr';
+  const count = (n) => n.toLocaleString(french ? 'fr-FR' : 'en-US');
+  // French writes a comma and a no-break space before the sign, as the tables do.
+  const sign = french ? '\u00a0%' : '%';
+  const percent = (share) => (french ? (100 * share).toFixed(2).replace('.', ',') : (100 * share).toFixed(2)) + sign;
   const fill = (text, values) => text.replace(/%\((\w+)\)s/g, (_, name) => values[name]);
   // A tooltip is HTML and the values are those of the files.
   const esc = (s) => String(s).replace(/[&<>"']/g, (ch) => '&#' + ch.charCodeAt(0) + ';');
@@ -58,7 +61,7 @@
         ...base(c),
         legend: { top: 0, left: 0, itemWidth: 12, itemHeight: 12, selectedMode: false, textStyle: { color: c.text2, fontSize: 12 } },
         grid: { left: 8, right: 24, top: width < 480 ? 56 : 32, bottom: 8, containLabel: true },
-        xAxis: { ...valueAxis(c, 1), minInterval: 0, interval: 0.25, axisLabel: { ...small(c), formatter: (v) => Math.round(100 * v) + '%' } },
+        xAxis: { ...valueAxis(c, 1), minInterval: 0, interval: 0.25, axisLabel: { ...small(c), formatter: (v) => Math.round(100 * v) + sign } },
         yAxis: { type: 'category', inverse: true, data: d.rows.map((_, i) => i), axisTick: { show: false }, axisLine: { lineStyle: { color: c.line } }, axisLabel: { ...names(c, width), interval: 0, formatter: (i) => d.rows[i] } },
         // Shares, so that files with fewer rows left read on the same scale.
         series: d.series.map((s) => ({
@@ -120,12 +123,12 @@
           grid: { left: label + 12, right: 12, top: 104, bottom: 56 },
           xAxis: { type: 'category', position: 'top', data: d.columns.map((_, i) => i), axisTick: { show: false }, axisLine: { show: false }, axisLabel: { color: c.text2, fontSize: 11, interval: 0, rotate: 50, width: 110, overflow: 'truncate', formatter: (i) => d.columns[i] }, splitArea: { show: false } },
           yAxis: { type: 'category', inverse: true, data: d.rows.map((_, i) => i), axisTick: { show: false }, axisLine: { show: false }, axisLabel: { ...names(c, width), fontFamily: c.mono, fontSize: 11, interval: 0, formatter: (i) => d.rows[i] }, splitLine: { show: true, lineStyle: { color: c.line } } },
-          visualMap: { type: 'continuous', dimension: 2, min: 0, max: most, calculable: false, orient: 'horizontal', left: 'center', bottom: 4, itemWidth: 12, itemHeight: 140, inRange: { color: c.scale }, text: [share ? (most === 1 ? '100%' : percent(most)) : count(most), '0'], textStyle: { color: c.faint, fontFamily: c.mono, fontSize: 10 } },
+          visualMap: { type: 'continuous', dimension: 2, min: 0, max: most, calculable: false, orient: 'horizontal', left: 'center', bottom: 4, itemWidth: 12, itemHeight: 140, inRange: { color: c.scale }, text: [share ? (most === 1 ? '100' + sign : percent(most)) : count(most), '0'], textStyle: { color: c.faint, fontFamily: c.mono, fontSize: 10 } },
           series: [{
             type: 'heatmap', itemStyle: { borderColor: c.panel, borderWidth: 1 },
             data: d.cells.map(([x, y, n, part, of]) => {
               const value = share ? part : n;
-              return { value: [x, y, value], n, part, of: of || 0, label: { show, color: ink(value / most), fontFamily: c.mono, fontSize: 10, formatter: () => (share ? (part > 0 && part < 0.01 ? '<1%' : Math.floor(100 * part) + '%') : count(n)) } };
+              return { value: [x, y, value], n, part, of: of || 0, label: { show, color: ink(value / most), fontFamily: c.mono, fontSize: 10, formatter: () => (share ? (part > 0 && part < 0.01 ? '<1' + sign : Math.floor(100 * part) + sign) : count(n)) } };
             }),
             tooltip: { formatter: (e) => esc(d.rows[e.value[1]]) + '<br>' + esc(d.columns[e.value[0]]) + '<br>' + esc(fill(T[d.text], { count: count(e.data.n), of: count(e.data.of), share: percent(e.data.part) })) },
           }],

@@ -40,6 +40,7 @@ This command is a first version: its options may change in the next releases.
 | `--window N` | Reference rows that `stream` keeps ahead when it matches by order (at least 1). Default: sized from the memory budget. An error with `--key` or `--method memory` |
 | `-y`, `--yes` | Start without asking when `--method memory` exceeds the budget |
 | `--details`, `--no-details` | After version 0.8.7: also write the [detail pages](../../compare/index.md#charts-and-detail-pages) in the folder `<stem>.compare/`, with charts, one page for each modified column (at most 100) and the rows. Off by default. An error with `--no-html` |
+| `--language TEXT` | After version 0.8.7: [language of the pages](../../compare/index.md#language-of-the-pages), `en` (default) or `fr`. The JSON document, the file names, the summary and the messages do not change |
 | `--no-html` | Write the JSON document only |
 | `--delimiter TEXT` | One-character CSV delimiter, for every file (default `,`) |
 | `--encoding TEXT` | CSV text encoding, for every file. Default: detected for each file |
@@ -70,8 +71,8 @@ With `--details`, the folder of the pages has the path of the JSON document with
 extension: `-o changes.json` gives `changes/`. The same rules protect its files, and they
 are checked before the comparison starts.
 
-The command takes file names, not patterns. It has no `-d`, `--config` or
-`--language` option.
+The command takes file names, not patterns. It has no `-d` or `--config`
+option.
 
 ## Examples
 
@@ -105,6 +106,12 @@ The charts and a page for each modified column:
 tabalyst compare a.csv b.csv --key id --details
 ```
 
+The pages in French:
+
+```console
+tabalyst compare a.csv b.csv --details --language fr
+```
+
 The JSON document only, with more examples:
 
 ```console
@@ -123,7 +130,7 @@ tabalyst compare a.csv b.csv --key id --memory-budget-mb 4096
 | --- | --- |
 | `0` | The comparison is done, whether the files differ or not |
 | `1` | An output cannot be written, or the temporary storage on disk failed |
-| `2` | Invalid option, such as a delimiter of two characters, `--details` with `--no-html`, or a number of `--label` other than the number of compared files |
+| `2` | Invalid option, such as a delimiter of two characters, `--details` with `--no-html`, an unknown `--language`, or a number of `--label` other than the number of compared files |
 | `3` | `--method memory` needs more than the memory budget and was not confirmed: nothing was started |
 | `4` | Input error: a missing or invalid file, different columns, a missing key column (up to version 0.8.7, also one that repeats a value), `--window` with `--key`, several files or `--start` without `--key`, more than 20 files or a file given twice, an output to replace without `--force`, or, after version 0.8.7, an output path that leads to the reference, the starting file or a compared file |
 

@@ -3,7 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 /* Filters the rows of the rows page of a comparison by file, by kind and by text. The page
-   reads without it. */
+   reads without it. Its words come from the page. */
 (() => {
   'use strict';
   const tools = document.getElementById('rows-tools');
@@ -16,6 +16,8 @@
   const panels = [...document.querySelectorAll('.panel[data-kind]')];
   const units = panels.map((panel) =>
     [...panel.querySelectorAll('[data-row]')].map((el) => ({ el, text: el.textContent.toLowerCase() })));
+
+  const locale = document.documentElement.lang === 'fr' ? 'fr-FR' : 'en-US';
 
   const filter = () => {
     const wanted = text.value.trim().toLowerCase();
@@ -32,7 +34,7 @@
         if (visible) count += 1;
       }
     });
-    shown.textContent = tools.dataset.shown.replace('%(count)s', count.toLocaleString('en-US')).replace('%(total)s', total.toLocaleString('en-US'));
+    shown.textContent = tools.dataset.shown.replace('%(count)s', count.toLocaleString(locale)).replace('%(total)s', total.toLocaleString(locale));
   };
   text.addEventListener('input', filter);
   kind.addEventListener('change', filter);

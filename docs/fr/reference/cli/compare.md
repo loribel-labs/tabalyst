@@ -41,6 +41,7 @@ versions.
 | `--window N` | Lignes de la référence que `stream` garde en avance quand il apparie par ordre (au moins 1). Par défaut : d’après le budget de mémoire. Une erreur avec `--key` ou `--method memory` |
 | `-y`, `--yes` | Commencer sans poser de question quand `--method memory` dépasse le budget |
 | `--details`, `--no-details` | Après la version 0.8.7 : écrire aussi les [pages de détails](../../compare/index.md#graphiques-et-pages-de-détails) dans le dossier `<stem>.compare/`, avec des graphiques, une page par colonne modifiée (au plus 100) et les lignes. Désactivé par défaut. Une erreur avec `--no-html` |
+| `--language TEXT` | Après la version 0.8.7 : [langue des pages](../../compare/index.md#langue-des-pages), `en` (par défaut) ou `fr`. Le document JSON, les noms de fichiers, le résumé et les messages ne changent pas |
 | `--no-html` | N’écrire que le document JSON |
 | `--delimiter TEXT` | Séparateur CSV d’un caractère, pour tous les fichiers (`,` par défaut) |
 | `--encoding TEXT` | Encodage du texte CSV, pour tous les fichiers. Par défaut : détecté pour chaque fichier |
@@ -70,8 +71,8 @@ Avec `--details`, le dossier des pages a le chemin du document JSON sans son ext
 `-o changes.json` donne `changes/`. Les mêmes règles protègent ses fichiers, et elles sont vérifiées
 avant le début de la comparaison.
 
-La commande prend des noms de fichiers, pas des motifs. Elle n’a pas d’option `-d`, `--config`
-ni `--language`.
+La commande prend des noms de fichiers, pas des motifs. Elle n’a pas d’option `-d` ni
+`--config`.
 
 ## Exemples
 
@@ -105,6 +106,12 @@ Les graphiques et une page par colonne modifiée :
 tabalyst compare a.csv b.csv --key id --details
 ```
 
+Les pages en français :
+
+```console
+tabalyst compare a.csv b.csv --details --language fr
+```
+
 Le document JSON seulement, avec plus d’exemples :
 
 ```console
@@ -123,7 +130,7 @@ tabalyst compare a.csv b.csv --key id --memory-budget-mb 4096
 | --- | --- |
 | `0` | La comparaison est faite, que les fichiers diffèrent ou non |
 | `1` | Une sortie ne peut pas être écrite, ou le stockage temporaire sur le disque a échoué |
-| `2` | Option invalide, comme un séparateur de deux caractères, `--details` avec `--no-html`, ou un nombre de `--label` différent du nombre de fichiers comparés |
+| `2` | Option invalide, comme un séparateur de deux caractères, `--details` avec `--no-html`, une langue inconnue pour `--language`, ou un nombre de `--label` différent du nombre de fichiers comparés |
 | `3` | `--method memory` demande plus que le budget de mémoire et n’a pas été confirmé : rien n’a commencé |
 | `4` | Erreur d’entrée : fichier absent ou invalide, colonnes différentes, colonne de clé absente (jusqu’à la version 0.8.7, aussi celle qui répète une valeur), `--window` avec `--key`, plusieurs fichiers ou `--start` sans `--key`, plus de 20 fichiers ou un fichier donné deux fois, sortie à remplacer sans `--force` ou, après la version 0.8.7, chemin de sortie qui mène à la référence, au fichier de départ ou à un fichier comparé |
 
