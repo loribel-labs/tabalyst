@@ -19,6 +19,7 @@ from pathlib import Path
 import duckdb
 
 from tabalyst.progress import ProgressCallback
+from tabalyst.projects._bulk import encode_columns, unnest_columns
 from tabalyst.projects._codec import (
     DatabaseCompatibilityError,
     DatabaseValidationError,
@@ -81,9 +82,7 @@ class StagedScan:
 class _Buffer:
     def __init__(self, connection, table: str, types: tuple[str, ...]):
         self.connection = connection
-        self.query = f"INSERT INTO {table} SELECT " + ",".join(
-            f"unnest(?::{kind}[])" for kind in types
-        )
+        self.query = f"INSERT INTO {table} SELECT " + unnest_columns(types)
         self.columns = [[] for _ in types]
         self.rows = self.bytes = 0
 
@@ -102,7 +101,7 @@ class _Buffer:
 
     def flush(self) -> None:
         if self.rows:
-            self.connection.execute(self.query, self.columns)
+            self.connection.execute(self.query, encode_columns(self.columns))
             self.columns = [[] for _ in self.columns]
             self.rows = self.bytes = 0
 

@@ -16,6 +16,7 @@ from dataclasses import dataclass, replace
 
 import duckdb
 
+from tabalyst.projects._bulk import encode_columns, unnest_columns
 from tabalyst.projects._query_budget import (
     QueryBudget,
     apply_spill_limit,
@@ -313,10 +314,11 @@ def _build_values(pinned, dataset, field, connection, budget, gate, storage):
         nonlocal columns, byte_count
         if columns[0]:
             connection.execute(
-                "INSERT INTO inputs SELECT unnest(?::VARCHAR[]),unnest(?::INTEGER[]),"
-                "unnest(?::VARCHAR[]),unnest(?::VARCHAR[]),unnest(?::VARCHAR[]),"
-                "unnest(?::VARCHAR[]),unnest(?::VARCHAR[]),unnest(?::BIGINT[])",
-                columns,
+                "INSERT INTO inputs SELECT "
+                + unnest_columns(
+                    ("VARCHAR", "INTEGER", *("VARCHAR",) * 5, "BIGINT")
+                ),
+                encode_columns(columns),
             )
             columns = [[] for _ in columns]
             byte_count = 0
