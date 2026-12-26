@@ -11,11 +11,6 @@ read.
 It compares CSV files that have the same columns in the same order. The options,
 the page and the JSON document may change in the next releases.
 
-**This page describes the versions after 0.8.7.** Version 0.8.7 counts the same
-differences, but it compares two files only, stops on a repeated key, does not tell
-the nature of a difference, writes its page in English only and writes revision 1 of the JSON
-document. `tabalyst --version` shows yours.
-
 ```console
 tabalyst compare products.csv products-new.csv
 ```
@@ -210,7 +205,7 @@ find the repeated rows of one file, use [Tabalyst Dedup](../dedup/index.md).
 
 ## Several files against one reference
 
-After version 0.8.7, give several files after the reference to see them side by side,
+Give several files after the reference to see them side by side,
 for example the same file cleaned in several ways. Here `products-shop.csv` is another
 version of `products.csv`:
 
@@ -268,7 +263,7 @@ files on the same scales, each modified column has one page for all the files, a
 
 ## What became of a starting file
 
-After version 0.8.7, `--start` adds a third file: the one the compared files were made
+`--start` adds a third file: the one the compared files were made
 from. The reference is the right version, the starting file has differences with it, and
 each compared file is the starting file after a cleaning. Compare then tells what was
 repaired, what was not, and what is new.
@@ -356,7 +351,7 @@ column; each column that differs at the start or now has a page.
 
 ## Charts and detail pages
 
-After version 0.8.7, `--details` also writes pages in a folder beside the web page,
+`--details` also writes pages in a folder beside the web page,
 which links to them:
 
 ```console
@@ -394,7 +389,7 @@ products-new.compare/col-05-stock.html
 
 ## Language of the pages
 
-The pages are written in English by default. After version 0.8.7, `--language fr` writes the web
+The pages are written in English by default. `--language fr` writes the web
 page, the detail pages and their charts in French:
 
 ```console
@@ -585,7 +580,7 @@ number. The counts always cover the whole files.
 | Revision | Version | Change |
 | --- | --- | --- |
 | 1 | 0.8.5 to 0.8.7 | First format: one compared file, `by_column` with the count of each column |
-| 2 | After 0.8.7 | `compared` is a list and holds the results of each file; `across_files`, natures, repeated changes, repeated keys, positions, shares, notices and the starting file (`start`, `repair`) are added; `by_column` becomes `columns`, and the method moves from `settings` to `reading` |
+| 2 | From 0.8.8 | `compared` is a list and holds the results of each file; `across_files`, natures, repeated changes, repeated keys, positions, shares, notices and the starting file (`start`, `repair`) are added; `by_column` becomes `columns`, and the method moves from `settings` to `reading` |
 
 A document of revision 1 does not follow the schema of revision 2: run the
 comparison again.

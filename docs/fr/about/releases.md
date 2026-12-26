@@ -1,7 +1,30 @@
 ---
 title: "Notes de version"
-description: "Un court résumé de ce qui a changé dans chaque version de Tabalyst, de 0.1.x à 0.8.7."
+description: "Un court résumé de ce qui a changé dans chaque version de Tabalyst, de 0.1.x à 0.8.8."
 ---
+
+## 0.8.8
+
+[Tabalyst Compare](../compare/index.md) explique maintenant les différences entre des fichiers
+CSV. La commande donne la
+[nature de chaque différence](../compare/index.md#la-nature-dune-différence) (espaces, casse,
+même nombre, autre date…) et regroupe les changements qui se répètent. Elle compare
+[plusieurs fichiers à une référence](../compare/index.md#plusieurs-fichiers-face-à-une-référence),
+côte à côte, et avec `--start` elle dit
+[ce que devient un fichier de départ](../compare/index.md#ce-que-devient-un-fichier-de-départ) :
+réparé, non touché, toujours différent ou nouveau. `--details` ajoute des
+[pages avec des graphiques](../compare/index.md#graphiques-et-pages-de-détails), et
+`--language fr` écrit les pages en français.
+
+Deux comportements changent. Une clé répétée dans un fichier n’arrête plus la commande : la
+première ligne de chaque clé est comparée et un avertissement compte les autres. Le document JSON
+passe à la [révision 2](../compare/index.md#révisions-du-format), qui ne se lit pas comme la
+révision 1 : les résultats sont dans la liste `compared`. Relancez les comparaisons précédentes.
+
+`--force` ne remplace plus jamais l’un des fichiers à comparer. Jusqu’à la version 0.8.7, un
+chemin de sortie qui menait à l’un d’eux le remplaçait.
+
+Cette documentation est maintenant disponible en français.
 
 ## 0.8.7
 

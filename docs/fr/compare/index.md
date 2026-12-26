@@ -10,10 +10,6 @@ dans chaque colonne, et les montre avant et après. Les fichiers sont seulement 
 Elle compare des fichiers CSV qui ont les mêmes colonnes dans le même ordre. Les
 options, la page et le document JSON peuvent changer dans les prochaines versions.
 
-**Cette page décrit les versions après la 0.8.7.** La version 0.8.7 compte les mêmes
-différences, mais elle ne compare que deux fichiers, s’arrête sur une clé répétée, ne dit pas la
-nature d’une différence, écrit sa page en anglais seulement et écrit la révision 1 du document JSON. `tabalyst --version` affiche la vôtre.
-
 ```console
 tabalyst compare products.csv products-new.csv
 ```
@@ -209,7 +205,7 @@ lignes répétées d’un seul fichier, utilisez [Tabalyst Dedup](../dedup/index
 
 ## Plusieurs fichiers face à une référence
 
-Après la version 0.8.7, donnez plusieurs fichiers après la référence pour les voir côte à côte,
+Donnez plusieurs fichiers après la référence pour les voir côte à côte,
 par exemple le même fichier nettoyé de plusieurs façons. Ici, `products-shop.csv` est une autre
 version de `products.csv` :
 
@@ -268,7 +264,7 @@ fichiers sur les mêmes échelles, chaque colonne modifiée a une page pour tous
 
 ## Ce que devient un fichier de départ
 
-Après la version 0.8.7, `--start` ajoute un troisième fichier : celui dont viennent les fichiers
+`--start` ajoute un troisième fichier : celui dont viennent les fichiers
 comparés. La référence est la bonne version, le fichier de départ a des différences avec elle, et
 chaque fichier comparé est le fichier de départ après un nettoyage. Compare dit alors ce qui a été
 réparé, ce qui ne l’a pas été et ce qui est nouveau.
@@ -359,7 +355,7 @@ page.
 
 ## Graphiques et pages de détails
 
-Après la version 0.8.7, `--details` écrit aussi des pages dans un dossier à côté de la page web,
+`--details` écrit aussi des pages dans un dossier à côté de la page web,
 qui y mène par des liens :
 
 ```console
@@ -397,7 +393,7 @@ products-new.compare/col-05-stock.html
 
 ## Langue des pages
 
-Les pages sont écrites en anglais par défaut. Après la version 0.8.7, `--language fr` écrit en
+Les pages sont écrites en anglais par défaut. `--language fr` écrit en
 français la page web, les pages de détails et leurs graphiques :
 
 ```console
@@ -590,7 +586,7 @@ Les nombres portent toujours sur les fichiers entiers.
 | Révision | Version | Changement |
 | --- | --- | --- |
 | 1 | 0.8.5 à 0.8.7 | Premier format : un seul fichier comparé, `by_column` avec le nombre de chaque colonne |
-| 2 | Après 0.8.7 | `compared` est une liste et contient les résultats de chaque fichier ; `across_files`, les natures, les changements répétés, les clés répétées, les positions, les parts, les avis et le fichier de départ (`start`, `repair`) s’ajoutent ; `by_column` devient `columns`, et la méthode passe de `settings` à `reading` |
+| 2 | Depuis 0.8.8 | `compared` est une liste et contient les résultats de chaque fichier ; `across_files`, les natures, les changements répétés, les clés répétées, les positions, les parts, les avis et le fichier de départ (`start`, `repair`) s’ajoutent ; `by_column` devient `columns`, et la méthode passe de `settings` à `reading` |
 
 Un document de révision 1 ne suit pas le schéma de la révision 2 : relancez la comparaison.
 

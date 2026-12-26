@@ -98,12 +98,12 @@ lève.
   l’espace disponible pour ses sorties avant de commencer et ne les verrouille pas : ne lancez
   pas deux commandes à la fois sur les mêmes sorties.
 - **La portée de Compare est limitée.** [`tabalyst compare`](../compare/index.md) lit des
-  fichiers CSV qui ont les mêmes colonnes dans le même ordre (deux fichiers jusqu’à la version
-  0.8.7, puis jusqu’à 20 fichiers face à une référence, avec un fichier de départ facultatif), apparie les lignes selon leur ordre
+  fichiers CSV qui ont les mêmes colonnes dans le même ordre (jusqu’à 20 fichiers
+  face à une référence, avec un fichier de départ facultatif), apparie les lignes selon leur ordre
   ou par une colonne de clé, dont il compare la première ligne de chaque valeur, et compare les
   valeurs comme du texte. Il donne la nature de chaque différence, valeur par valeur, sans le reste
   de la colonne : des dates et des nombres restent ambigus. Son résumé et
-  ses messages sont en anglais seulement, comme sa page jusqu’à la version 0.8.7, et il n’a pas
+  ses messages sont en anglais seulement, et il n’a pas
   encore de fonction Python.
 - **Fichiers dérivés dans les motifs de noms.** `tabalyst dedup` ignore les fichiers qu’il a
   écrits quand un motif les trouve, mais `report`, `scan` et `sample` ne le font pas encore : un
@@ -157,7 +157,7 @@ lève.
   incompatible tant que Tabalyst est en bêta. Mettez à jour souvent avec
   `pip install --upgrade tabalyst` : cette documentation décrit la dernière version.
 - **Langues des pages.** Le rapport HTML et les pages Insights existent en anglais et en
-  français (`--language fr`), comme les pages de Compare après la version 0.8.7. Les pages de Scan
+  français (`--language fr`), comme les pages de Compare. Les pages de Scan
   et de Sample n’existent qu’en anglais.
 - **Données brutes dans les sorties.** Le rapport, le profil JSON et les documents de scan
   contiennent des valeurs du fichier source, dont un échantillon de lignes dans les rapports.
