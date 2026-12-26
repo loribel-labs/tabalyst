@@ -11,6 +11,10 @@ from tabalyst.projects import LOCAL_WORKSPACE, StorageLocation, local_storage_ro
 from tabalyst.projects.identity import new_project_id
 
 
+def test_the_suite_never_uses_the_user_data_directory(tmp_path_factory):
+    assert local_storage_root().is_relative_to(tmp_path_factory.getbasetemp().resolve())
+
+
 def test_environment_variable_overrides_the_platform_directory(monkeypatch, tmp_path):
     monkeypatch.setenv("TABALYST_HOME", str(tmp_path / "home"))
 

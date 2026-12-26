@@ -10,6 +10,7 @@ they are set here, before any test module imports the CLI.
 """
 
 import os
+from collections.abc import Iterator
 
 for name in ("GITHUB_ACTIONS", "FORCE_COLOR"):
     os.environ.pop(name, None)
@@ -18,6 +19,19 @@ os.environ["TERMINAL_WIDTH"] = "200"
 
 
 import pytest
+
+
+@pytest.fixture(scope="session", autouse=True)
+def _storage_of_the_session(tmp_path_factory: pytest.TempPathFactory) -> Iterator[None]:
+    """Keep the project storage of the tests out of the user data directory.
+
+    A scan saved by a test must not land among the scans of the user, and two runs at
+    the same time must not share an index. The scope is the session because fixtures of
+    a module scan too; a test that needs a storage of its own still sets ``TABALYST_HOME``.
+    """
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setenv("TABALYST_HOME", str(tmp_path_factory.mktemp("tabalyst-home")))
+        yield
 
 
 def _set_sensitive_values_default(value: str) -> None:
