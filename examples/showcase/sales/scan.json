@@ -3,7 +3,7 @@
   "format_version": "0.2.0",
   "format_revision": 4,
   "engine": {
-    "version": "0.8.7",
+    "version": "0.8.8",
     "normalization_version": 1,
     "detectors": {
       "number": 1,
@@ -27,17 +27,17 @@
   },
   "status": "complete",
   "run": {
-    "started_at": "2026-12-25T06:22:12.900005Z",
-    "duration_seconds": 0.018609,
+    "started_at": "2026-12-26T07:33:10.750069Z",
+    "duration_seconds": 0.019095,
     "timings": {
-      "reading": 0.003875,
-      "analysis": 0.001931,
-      "finalize": 0.008427,
-      "derived": 0.003942,
-      "other": 0.000434
+      "reading": 0.003409,
+      "analysis": 0.001956,
+      "finalize": 0.009291,
+      "derived": 0.004046,
+      "other": 0.000393
     },
     "workers": 1,
-    "peak_memory_bytes": 92430336
+    "peak_memory_bytes": 92839936
   },
   "source": {
     "format": "excel",
