@@ -14,7 +14,7 @@ côte à côte, et avec `--start` elle dit
 [ce que devient un fichier de départ](../compare/index.md#ce-que-devient-un-fichier-de-départ) :
 réparé, non touché, toujours différent ou nouveau. `--details` ajoute des
 [pages avec des graphiques](../compare/index.md#graphiques-et-pages-de-détails), et
-`--language fr` écrit les pages en français.
+`--language fr` écrit les pages en français. Chaque page a une barre latérale, comme le rapport.
 
 Deux comportements changent. Une clé répétée dans un fichier n’arrête plus la commande : la
 première ligne de chaque clé est comparée et un avertissement compte les autres. Le document JSON

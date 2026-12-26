@@ -15,7 +15,8 @@ side by side, and with `--start` it tells
 [what became of a starting file](../compare/index.md#what-became-of-a-starting-file):
 repaired, not touched, still different or new. `--details` adds
 [pages with charts](../compare/index.md#charts-and-detail-pages), and
-`--language fr` writes the pages in French.
+`--language fr` writes the pages in French. Every page has a sidebar, as in the
+report.
 
 Two behaviors change. A key repeated in a file no longer stops the command: the
 first row of each key is compared and a warning counts the others. The JSON
