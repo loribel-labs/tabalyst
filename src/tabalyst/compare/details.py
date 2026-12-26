@@ -12,7 +12,7 @@ import re
 from collections.abc import Collection, Iterator, Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Final
+from typing import Any, Final, NamedTuple
 
 from tabalyst.compare.document import (
     ColumnFacts,
@@ -84,6 +84,16 @@ class DetailLinks:
     overview: str
     rows: str
     columns: dict[int, str]
+
+
+class Section(NamedTuple):
+    """A section of a detail page in its sidebar: the ``id`` of its panel, its name, what
+    it counts and, among several files, the one it is about."""
+
+    anchor: str
+    name: str
+    total: int | None = None
+    file: str | None = None
 
 
 def details_directory(document: Path) -> Path:
@@ -184,6 +194,8 @@ def _pages(document: CompareDocument, main_href: str) -> Iterator[tuple[str, str
         "previous": None,
         "following": None,
         "charts": {},
+        "column_entries": [entry for entry in every if entry.page],
+        "nav_script": static("compare_nav.js"),
     }
     charts_script = static("compare_charts.js")
 
@@ -193,6 +205,7 @@ def _pages(document: CompareDocument, main_href: str) -> Iterator[tuple[str, str
             **shared
             | {
                 "kind": "overview",
+                "sections": _overview_sections(document, pages),
                 "charts": _files_charts(document, pages) | _repair_charts(document)
                 if several
                 else _overview_charts(document.compared[0]) | _repair_charts(document),
@@ -207,7 +220,12 @@ def _pages(document: CompareDocument, main_href: str) -> Iterator[tuple[str, str
     yield (
         ROWS_PAGE,
         template.render(
-            **shared | {"kind": "rows", "script": static("compare_rows.js")}
+            **shared
+            | {
+                "kind": "rows",
+                "sections": _rows_sections(document),
+                "script": static("compare_rows.js"),
+            }
         ),
     )
     written = [entry for entry in every if entry.page is not None]
@@ -218,6 +236,7 @@ def _pages(document: CompareDocument, main_href: str) -> Iterator[tuple[str, str
                 **shared
                 | {
                     "kind": "column",
+                    "sections": _column_sections(document, entry),
                     "column": entry if several else entry.facts,
                     "position": entry.position,
                     "previous": written[at - 1] if at else None,
@@ -239,6 +258,82 @@ def _pages(document: CompareDocument, main_href: str) -> Iterator[tuple[str, str
                 }
             ),
         )
+
+
+def _overview_sections(
+    document: CompareDocument, pages: Sequence[ColumnPage]
+) -> list[Section]:
+    one = document.compared[0] if len(document.compared) == 1 else None
+    return [
+        Section("natures", gettext("Natures"), one.values.different if one else None),
+        Section("map", gettext("Columns"), len(pages)),
+        Section("positions", gettext("Positions")),
+        Section(
+            "changes", gettext("Modified rows"), one.rows.modified if one else None
+        ),
+        *_repair_section(document),
+    ]
+
+
+def _column_sections(document: CompareDocument, column: ColumnPage) -> list[Section]:
+    if len(document.compared) > 1:
+        return [
+            Section("natures", gettext("Files"), len(document.compared)),
+            *(
+                Section(f"file-{at}", item.label, facts.different)
+                for at, (item, facts) in enumerate(
+                    zip(document.compared, column.by_file, strict=True), start=1
+                )
+            ),
+            *_repair_section(document),
+        ]
+    return [
+        Section("natures", gettext("Natures"), column.different),
+        Section(
+            "repeated",
+            gettext("Repeated changes"),
+            column.facts.transformations.repeated,
+        ),
+        Section("examples", gettext("Examples")),
+        *_repair_section(document),
+    ]
+
+
+def _repair_section(document: CompareDocument) -> list[Section]:
+    return [Section("repairs", gettext("Since the start"))] if document.start else []
+
+
+def _rows_sections(document: CompareDocument) -> list[Section]:
+    several = len(document.compared) > 1
+    keys = gettext("Repeated keys")
+    sections = []
+    for at, item in enumerate(document.compared, start=1):
+        end, file = (f"-{at}", item.label) if several else ("", None)
+        examples = item.examples
+        found = [
+            ("modified", gettext("Modified rows"), examples.modified.total),
+            ("deleted", gettext("Deleted rows"), examples.deleted.total),
+        ]
+        if examples.added.total:
+            found.append(("added", gettext("Added rows"), examples.added.total))
+        # Several files share the repeated keys of the reference, told once at the end.
+        repeated = item.rows.compared_repeated
+        if not several:
+            repeated += item.rows.reference_repeated
+        if repeated:
+            found.append(("keys", keys, repeated))
+        sections += [Section(kind + end, name, n, file) for kind, name, n in found]
+    shared = document.reference.keys
+    if several and shared and shared.repeated_rows:
+        sections.append(
+            Section(
+                "keys",
+                keys,
+                shared.repeated_rows,
+                document.reference.name,
+            )
+        )
+    return sections
 
 
 def _bars(labels: list[str], counts: list[int], unit: str) -> Json:

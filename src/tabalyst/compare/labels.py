@@ -104,8 +104,14 @@ def status_words() -> dict[RepairStatus, tuple[str, str]]:
 
 def script_texts() -> dict[str, str | dict[str, str]]:
     """The texts that the scripts of the pages fill and write, in the active language:
-    the counts under the filters and, in ``charts``, the words of the charts."""
+    the counts under the filters, the button of the theme and, in ``charts``, the words of
+    the charts."""
     return {
+        "theme": {
+            "auto": gettext("Theme: auto (system). Click to change."),
+            "light": gettext("Theme: light. Click to change."),
+            "dark": gettext("Theme: dark. Click to change."),
+        },
         "columns": gettext("%(visible)s of %(total)s columns"),
         "rows": gettext("%(count)s of %(total)s rows"),
         "charts": {

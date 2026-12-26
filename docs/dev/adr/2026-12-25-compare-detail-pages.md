@@ -23,6 +23,10 @@ which columns share a nature. Report already loads Apache ECharts from a CDN in 
 5. **Ownership.** A detail page is recognized by its `generator`. The names are checked before the
    comparison, from the header. A later run deletes the pages of Compare it does not write, and nothing
    else.
+6. **A sidebar as in Report** (added on 2026-12-26). `compare_parts.html` has one `sidebar` for every
+   detail page; `details.py` gives its sections, which a test holds equal to the panels of the page.
+   `compare_nav.js` is apart from `report.js`, whose tables, menus and popups these pages do not have.
+   The main page has no sidebar.
 
 ## Consequences
 

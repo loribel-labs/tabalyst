@@ -14,6 +14,54 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.19.0\n"
 
+#: compare/details.py templates/compare_details.html templates/compare_files.html
+#: templates/compare_files_details.html
+msgid "Natures"
+msgstr ""
+
+#: compare/details.py templates/compare_details.html templates/compare_files_details.html
+msgid "Positions"
+msgstr ""
+
+#: compare/details.py templates/compare.html templates/compare_details.html
+#: templates/compare_files.html templates/compare_files_details.html templates/compare_parts.html
+msgid "Modified rows"
+msgstr ""
+
+#: compare/details.py templates/compare_files_details.html
+msgid "Files"
+msgstr ""
+
+#: compare/details.py templates/compare.html templates/compare_details.html
+#: templates/compare_files_details.html
+msgid "Repeated changes"
+msgstr ""
+
+#: compare/details.py templates/column.html templates/compare_details.html
+#: templates/compare_files_details.html templates/patterns.html templates/report.html
+#: templates/report_parts.html
+msgid "Examples"
+msgstr ""
+
+#: compare/details.py templates/compare_parts.html
+msgid "Since the start"
+msgstr ""
+
+#: compare/details.py templates/compare_details.html templates/compare_files_details.html
+#: templates/compare_parts.html
+msgid "Repeated keys"
+msgstr ""
+
+#: compare/details.py templates/compare.html templates/compare_details.html
+#: templates/compare_files.html templates/compare_parts.html
+msgid "Deleted rows"
+msgstr ""
+
+#: compare/details.py templates/compare.html templates/compare_details.html
+#: templates/compare_files.html templates/compare_files_details.html templates/compare_parts.html
+msgid "Added rows"
+msgstr ""
+
 #: compare/labels.py
 msgctxt "nature"
 msgid "Emptied"
@@ -4339,9 +4387,10 @@ msgstr ""
 msgid "Without a value in"
 msgstr ""
 
-#: report_insights.py templates/charts.html templates/compare.html templates/compare_details.html
-#: templates/compare_files.html templates/compare_files_details.html templates/insights_index.html
-#: templates/report.html templates/report_parts.html
+#: compare/details.py report_insights.py templates/charts.html templates/compare.html
+#: templates/compare_details.html templates/compare_files.html templates/compare_files_details.html
+#: templates/compare_parts.html templates/insights_index.html templates/report.html
+#: templates/report_parts.html
 msgid "Columns"
 msgstr ""
 
@@ -7535,15 +7584,15 @@ msgstr ""
 msgid "%(visible)s of %(total)s string columns"
 msgstr ""
 
-#: report_script.py
+#: compare/labels.py report_script.py
 msgid "Theme: auto (system). Click to change."
 msgstr ""
 
-#: report_script.py
+#: compare/labels.py report_script.py
 msgid "Theme: light. Click to change."
 msgstr ""
 
-#: report_script.py
+#: compare/labels.py report_script.py
 msgid "Theme: dark. Click to change."
 msgstr ""
 
@@ -8960,7 +9009,8 @@ msgid "Chart page navigation"
 msgstr ""
 
 #: templates/charts.html templates/charts_relationships.html templates/column.html
-#: templates/insights_column.html templates/insights_index.html templates/report.html
+#: templates/compare_parts.html templates/insights_column.html templates/insights_index.html
+#: templates/report.html
 msgid "Tabalyst official website"
 msgstr ""
 
@@ -8969,22 +9019,24 @@ msgid "Datasets"
 msgstr ""
 
 #: templates/charts.html templates/charts_relationships.html templates/column.html
-#: templates/insights_column.html
+#: templates/compare_parts.html templates/insights_column.html
 msgid "Navigation"
 msgstr ""
 
 #: templates/charts.html templates/charts_relationships.html templates/column.html
+#: templates/compare_parts.html
 msgid "Full report"
+msgstr ""
+
+#: templates/charts.html templates/charts_relationships.html templates/column.html
+#: templates/compare_parts.html templates/insights_column.html templates/insights_index.html
+#: templates/report.html
+msgid "Print / PDF"
 msgstr ""
 
 #: templates/charts.html templates/charts_relationships.html templates/column.html
 #: templates/insights_column.html templates/insights_index.html templates/report.html
 msgid "Theme: auto (system)"
-msgstr ""
-
-#: templates/charts.html templates/charts_relationships.html templates/column.html
-#: templates/insights_column.html templates/insights_index.html templates/report.html
-msgid "Print / PDF"
 msgstr ""
 
 #: templates/charts.html templates/charts_relationships.html
@@ -9003,8 +9055,7 @@ msgid_plural "<b>%(count)s</b> datasets"
 msgstr[0] ""
 msgstr[1] ""
 
-#: templates/charts.html templates/charts_relationships.html templates/compare_details.html
-#: templates/compare_files_details.html
+#: templates/charts.html templates/charts_relationships.html
 msgid "Report"
 msgstr ""
 
@@ -9580,8 +9631,8 @@ msgid ""
 msgstr ""
 
 #: templates/column.html templates/column_parts.html templates/compare_details.html
-#: templates/compare_files_details.html templates/insights_column.html templates/report.html
-#: templates/report_parts.html
+#: templates/compare_files_details.html templates/compare_parts.html templates/insights_column.html
+#: templates/report.html templates/report_parts.html
 msgid "(unnamed)"
 msgstr ""
 
@@ -9899,11 +9950,6 @@ msgstr ""
 
 #: templates/column.html templates/report.html
 msgid "Limit"
-msgstr ""
-
-#: templates/column.html templates/compare_details.html templates/compare_files_details.html
-#: templates/patterns.html templates/report.html templates/report_parts.html
-msgid "Examples"
 msgstr ""
 
 #: templates/column.html
@@ -10328,11 +10374,11 @@ msgid "Start"
 msgstr ""
 
 #: templates/compare.html templates/compare_details.html templates/compare_files.html
-#: templates/compare_files_details.html templates/report.html
+#: templates/compare_files_details.html templates/compare_parts.html templates/report.html
 msgid "Charts"
 msgstr ""
 
-#: templates/compare.html templates/compare_files.html
+#: templates/compare.html templates/compare_files.html templates/compare_parts.html
 msgid "Detail pages"
 msgstr ""
 
@@ -10354,16 +10400,6 @@ msgid "%(share)s of %(num)s reference row"
 msgid_plural "%(share)s of %(num)s reference rows"
 msgstr[0] ""
 msgstr[1] ""
-
-#: templates/compare.html templates/compare_details.html templates/compare_files.html
-#: templates/compare_parts.html
-msgid "Deleted rows"
-msgstr ""
-
-#: templates/compare.html templates/compare_details.html templates/compare_files.html
-#: templates/compare_files_details.html templates/compare_parts.html
-msgid "Modified rows"
-msgstr ""
 
 #: templates/compare.html templates/compare_details.html
 #, python-format
@@ -10390,11 +10426,6 @@ msgstr ""
 
 #: templates/compare.html
 msgid "None, as expected"
-msgstr ""
-
-#: templates/compare.html templates/compare_details.html templates/compare_files.html
-#: templates/compare_files_details.html templates/compare_parts.html
-msgid "Added rows"
 msgstr ""
 
 #: templates/compare.html
@@ -10507,10 +10538,6 @@ msgstr ""
 msgid "Main nature"
 msgstr ""
 
-#: templates/compare.html templates/compare_details.html templates/compare_files_details.html
-msgid "Repeated changes"
-msgstr ""
-
 #: templates/compare.html templates/compare_details.html
 msgid "Share of the differences"
 msgstr ""
@@ -10566,6 +10593,10 @@ msgid ""
 "kind."
 msgstr ""
 
+#: templates/compare_details.html templates/compare_files_details.html
+msgid "Skip to the content"
+msgstr ""
+
 #: templates/compare_details.html templates/compare_files_details.html templates/report.html
 msgid "Details"
 msgstr ""
@@ -10575,20 +10606,12 @@ msgstr ""
 msgid "<code>%(file)s</code> compared with the reference <code>%(reference)s</code>."
 msgstr ""
 
-#: templates/compare_details.html templates/compare_files_details.html
-msgid "Pages of the comparison"
-msgstr ""
-
 #: templates/compare_details.html
 msgid "What the two values prove, never why they differ. Each difference has one nature."
 msgstr ""
 
 #: templates/compare_details.html
 msgid "Differences by nature"
-msgstr ""
-
-#: templates/compare_details.html templates/compare_files.html templates/compare_files_details.html
-msgid "Natures"
 msgstr ""
 
 #: templates/compare_details.html
@@ -10632,10 +10655,6 @@ msgstr ""
 
 #: templates/compare_details.html
 msgid "The rows left out because their key is repeated are not counted."
-msgstr ""
-
-#: templates/compare_details.html templates/compare_files_details.html
-msgid "Positions"
 msgstr ""
 
 #: templates/compare_details.html templates/compare_files_details.html
@@ -10764,10 +10783,6 @@ msgstr ""
 #: templates/compare_details.html templates/compare_files_details.html
 msgctxt "rows"
 msgid "All"
-msgstr ""
-
-#: templates/compare_details.html templates/compare_files_details.html templates/compare_parts.html
-msgid "Repeated keys"
 msgstr ""
 
 #: templates/compare_details.html
@@ -11026,10 +11041,6 @@ msgid "Bars of the modified rows of %(file)s by number of different values."
 msgstr ""
 
 #: templates/compare_files_details.html
-msgid "Files"
-msgstr ""
-
-#: templates/compare_files_details.html
 msgid ""
 "Different values are a share of the matched rows of the file, the natures of the differences of "
 "the column in the file."
@@ -11223,10 +11234,6 @@ msgstr ""
 
 #: templates/compare_parts.html
 msgid "Compared record"
-msgstr ""
-
-#: templates/compare_parts.html
-msgid "Since the start"
 msgstr ""
 
 #: templates/compare_parts.html
@@ -11611,6 +11618,18 @@ msgstr[1] ""
 #: templates/compare_parts.html
 #, python-format
 msgid "The <a class=\"to\" href=\"%(href)s#columns\">report</a> has the detail of every column."
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Comparison navigation"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Pages of the comparison"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "On this page"
 msgstr ""
 
 #: templates/insights.html

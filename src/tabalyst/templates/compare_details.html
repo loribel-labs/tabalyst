@@ -16,12 +16,15 @@
 <body>
 {%- import "compare_parts.html" as parts with context -%}
 {%- macro column_link(entry) -%}{% if entry.page %}<a class="to" href="{{ entry.page }}">{{ entry.facts.column | breakable }}</a>{% else %}{{ entry.facts.column | breakable }}{% endif %}{%- endmacro -%}
-<main class="cp"><div class="wrap">
+<a class="skip" href="#content">{{ _('Skip to the content') }}</a>
+<div class="shell">
+{{ parts.sidebar(sections) }}
+<div class="main"><main class="cp" id="content" tabindex="-1"><div class="wrap">
 <header>
 <p class="eyebrow">Tabalyst Compare / {{ _('Column') if kind == 'column' else _('Details') }}</p>
 <h1>{{ title }}</h1>
 <p class="lead">{{ _('<code>%(file)s</code> compared with the reference <code>%(reference)s</code>.', file=item.label, reference=doc.reference.name) }}{{ parts.charts_note() }}</p>
-<nav class="links" aria-label="{{ _('Pages of the comparison') }}"><a class="btn" href="{{ main_href }}">{{ _('Report') }}</a>{% if kind != 'overview' %}<a class="btn" href="{{ overview_href }}">{{ _('Charts') }}</a>{% endif %}{% if kind != 'rows' %}<a class="btn" href="{{ rows_href }}">{{ _('Rows') }}</a>{% endif %}{% if previous %}<a class="btn" rel="prev" href="{{ previous.page }}">← {{ previous.facts.column }}</a>{% endif %}{% if following %}<a class="btn" rel="next" href="{{ following.page }}">{{ following.facts.column }} →</a>{% endif %}</nav>
+{{ parts.page_links() }}
 </header>
 
 {% if kind == 'overview' %}
@@ -124,7 +127,7 @@
 {{ parts.row_sections(item, 1) }}
 {% endif %}
 <p class="types-note" style="margin-top:20px">{{ parts.document_note() }}</p>
-</div></main>
+</div></main></div></div>
 {{ parts.chart_scripts() }}
 </body>
 </html>

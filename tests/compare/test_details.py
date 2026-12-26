@@ -157,7 +157,7 @@ def test_details_writes_the_charts_the_rows_and_a_page_for_each_modified_column(
     pages = {name: (folder / name).read_text(encoding="utf-8") for name in names}
     # Every relative link leads to a page that exists.
     for base, html in [(tmp_path, main), *((folder, html) for html in pages.values())]:
-        links = re.findall(r'<a [^>]*href="([^"#]+)', html)
+        links = re.findall(r'<a [^>]*href="(?!https:)([^"#]+)', html)
         assert all((base / link).resolve().is_file() for link in links), links
     for name in names:
         assert f'href="new.compare/{name}"' in main
@@ -382,3 +382,55 @@ def test_details_and_no_html_are_refused_together(tmp_path: Path) -> None:
 
     assert result.exit_code == 2
     assert not (tmp_path / "new.compare.json").exists()
+
+
+# The sidebar ----------------------------------------------------------------------
+
+
+def _sidebar(html: str) -> str:
+    return html[html.index("<aside") : html.index("</aside>")]
+
+
+@pytest.mark.parametrize("several", [False, True])
+@pytest.mark.parametrize("start", [False, True])
+def test_the_sidebar_of_each_detail_page_lists_its_sections_and_marks_the_page(
+    tmp_path: Path, several: bool, start: bool
+) -> None:
+    old, new = _scenario(tmp_path)
+    compared = [str(new)]
+    options = ["--key", "id", "--details", "-o", str(tmp_path / "all.compare.json")]
+    if several:
+        third = tmp_path / "third.csv"
+        third.write_bytes(new.read_bytes())
+        # The same key twice, in this file alone.
+        with third.open("a", encoding="utf-8", newline="") as handle:
+            handle.write(new.read_text(encoding="utf-8").splitlines()[1] + "\n")
+        compared.append(str(third))
+    if start:
+        first = tmp_path / "first.csv"
+        first.write_bytes(new.read_bytes())
+        options += ["--start", str(first)]
+
+    result = _run(old, new, *compared[1:], *options)
+
+    assert result.exit_code == 0, result.output
+    pages = sorted((tmp_path / "all.compare").iterdir())
+    assert {"charts-overview.html", "rows.html"} < {page.name for page in pages}
+    for page in pages:
+        html = page.read_text(encoding="utf-8")
+        side = _sidebar(html)
+        panels = re.findall(r'<section class="panel" id="([^"]+)"', html)
+        assert re.findall(r'href="#([^"]+)"', side) == panels, page.name
+        marked = re.findall(r'href="([^"]+)"[^>]*aria-current="page"', side)
+        assert marked == [page.name]
+        columns = {other.name for other in pages if other.name.startswith("col-")}
+        assert columns <= set(re.findall(r'href="([^"]+)"', side))
+
+
+def test_the_main_page_has_no_sidebar(tmp_path: Path) -> None:
+    old, new = _scenario(tmp_path)
+
+    assert _run(old, new, "--details").exit_code == 0
+
+    main = (tmp_path / "new.compare.html").read_text(encoding="utf-8")
+    assert "<aside" not in main
