@@ -35,7 +35,7 @@ The options of this command may change in the next releases.
 | `-k`, `--key COLUMN` | Match the rows by this column instead of their order. When a file repeats a value, only its first row is compared and a warning counts the others. |
 | `-s`, `--start PATH` | The [starting file](../../compare/index.md#what-became-of-a-starting-file) the compared files were made from, to count what is repaired, not touched, changed but still different, new, or only reformatted. Needs `--key` |
 | `-l`, `--label TEXT` | Name of a compared file in the results. Give it once for each compared file, in the same order; with `--columns`, the first file has one too. Default: the file name |
-| `--date-order dmy\|mdy` | How to read the [dates that read in two ways](../../compare/index.md#dates-that-read-in-two-ways), such as `03/04/2026`, in every file: `dmy` for the day first, `mdy` for the month first. Default: they stay ambiguous |
+| `--date-order dmy\|mdy` | How to read the [dates that read in two ways](../../compare/index.md#dates-that-read-in-two-ways), such as `03/04/2026`, in every file: `dmy` for the day first, `mdy` for the month first. Default: they stay ambiguous. Leave it out when a column or the files mix both orders: a warning says so |
 | `--max-examples N` | Rows kept as examples for each kind of difference, in each compared file (default 100, at least 0). The modified rows are chosen so that every nature has some and, with `--start`, every status |
 | `--method auto\|memory\|stream` | `memory` reads the files whole, `stream` reads them row by row. `auto`, the default, chooses from the memory budget |
 | `--memory-budget-mb N` | Memory in MiB that chooses the method and sizes `stream` (default 1024, at least 1) |

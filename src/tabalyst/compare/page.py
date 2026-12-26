@@ -214,7 +214,9 @@ def _render_several(document: CompareDocument, details: DetailLinks | None) -> s
                 if notice.code in ("reference_keys_repeated", "reference_keys_empty")
             ],
             # Told beside the natures: the option that settles them is for every file.
-            date_notices=[
+            date_notices=[]
+            if document.mixed_dates
+            else [
                 (item, notice)
                 for item in document.compared
                 for notice in item.notices

@@ -31,6 +31,7 @@
   (_('Rows left out, repeated key'), 'rows', 'compared_repeated', none),
   (_('Values checked'), 'values', 'compared', none), (_('Different values'), 'values', 'different', 'different_share')) %}<tr><th scope="row">{{ label }}</th>{% for f in files %}{{ parts.side(f[block][name], f[block][share] if share else none) }}{% endfor %}</tr>
 {% endfor %}</tbody></table></div>
+{{ parts.mixed_dates() }}
 {% if reference_notices %}<ul class="guard" style="margin-top:16px">
 {% for notice in reference_notices %}{{ parts.notice(files[0], notice, 'keys') }}{% endfor %}
 </ul>{% endif %}

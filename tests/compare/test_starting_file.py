@@ -22,7 +22,10 @@ from tabalyst.compare import (
     CompareDocument,
     budget,
     build_document,
+    compare_columns,
     compare_files,
+    mixed_dates_warning,
+    render_columns_page,
     render_compare_page,
     render_detail_pages,
 )
@@ -603,3 +606,138 @@ def test_command_never_replaces_the_starting_file_even_with_force(
     assert result.exit_code == 4
     assert "never replaces" in result.output
     assert start.read_bytes() == before
+
+
+DATED = ["id", "ordered"]
+
+
+def _mixed(folder: Path) -> tuple[Path, Path, Path]:
+    """A starting file that writes its dates in both orders, and a cleaning to ISO that
+    read every one with the day first."""
+    reference = [
+        ["1", "2026-04-25"],
+        ["2", "2026-04-26"],
+        ["3", "2026-04-03"],
+        ["4", "2026-04-05"],
+    ]
+    start = [
+        ["1", "25/04/2026"],
+        ["2", "04/26/2026"],
+        ["3", "03/04/2026"],
+        ["4", "04/05/2026"],
+    ]
+    cleaned = [*reference[:3], ["4", "2026-05-04"]]
+    return (
+        _write(folder / "ref.csv", reference, DATED),
+        _write(folder / "start.csv", start, DATED),
+        _write(folder / "new.csv", cleaned, DATED),
+    )
+
+
+@pytest.mark.parametrize("method", ["memory", "stream"])
+@pytest.mark.parametrize("order", [None, "dmy", "mdy"])
+def test_dates_in_both_orders_in_a_column_are_said(
+    tmp_path: Path, order: Any, method: Any
+) -> None:
+    reference, start, new = _mixed(tmp_path)
+    results = compare_files(
+        reference, [new], key="id", start=start, date_order=order, method=method
+    )
+    document = build_document(*results)
+
+    [mixed] = document.mixed_dates
+    assert mixed.column == "ordered"
+    assert [file.model_dump() for file in mixed.files] == [
+        {"role": "start", "label": "start.csv", "day_first": 1, "month_first": 1}
+    ]
+    warning = mixed_dates_warning(results)
+    assert warning is not None
+    assert "1 day first and 1 month first in start.csv" in warning
+    page = render_compare_page(document)
+    assert "Dates written in both orders" in page
+    assert ("some may be read wrong" in page) == (order is not None)
+
+
+def test_dates_in_another_order_in_each_file_are_said(tmp_path: Path) -> None:
+    reference = _write(tmp_path / "a.csv", [["1", "25/04/2026"]], DATED)
+    files = [
+        _write(tmp_path / "b.csv", [["1", "04/25/2026"]], DATED),
+        _write(tmp_path / "c.csv", [["1", "2026-04-25"]], DATED),
+    ]
+    document = build_document(*compare_files(reference, files, key="id"))
+
+    assert [
+        (file.role, file.label, file.day_first, file.month_first)
+        for file in document.mixed_dates[0].files
+    ] == [("reference", "a.csv", 1, 0), ("compared", "b.csv", 0, 1)]
+    assert "Dates écrites dans les deux ordres" in render_compare_page(
+        document, language="fr"
+    )
+
+
+def test_dates_in_one_order_give_no_warning(tmp_path: Path) -> None:
+    reference = _write(tmp_path / "a.csv", [["1", "2026-04-25"], ["2", "x"]], DATED)
+    new = _write(tmp_path / "b.csv", [["1", "25/04/2026"], ["2", "04/26/2026"]], DATED)
+    results = compare_files(reference, [new], key="id")
+
+    # The second value is a date that replaces a text: no date was compared with it.
+    assert build_document(*results).mixed_dates == []
+    assert mixed_dates_warning(results) is None
+
+
+def test_command_warns_of_dates_in_both_orders(tmp_path: Path) -> None:
+    reference, start, new = _mixed(tmp_path)
+
+    result = _run(
+        reference, new, "--key", "id", "--start", start, "--date-order", "dmy"
+    )
+
+    assert result.exit_code == 0
+    assert (
+        "Warning: dates are written in both orders (column 'ordered': " in result.stderr
+    )
+    assert "--date-order dmy reads every date" in result.stderr
+
+
+def _assert_tools_reach_their_table(page: str) -> int:
+    """Every table to sort has the toolbar that ``compare.js`` looks for, and each filter
+    and each sort reads an attribute that the columns have. Returns the tables seen."""
+    tables = {
+        name: body
+        for name, body in re.findall(
+            r'<table[^>]* id="([^"]+)"[^>]*>(.*?)</table>', page, re.DOTALL
+        )
+        if "data-sort=" in body
+    }
+    toolbars = re.findall(
+        r'<div class="tools"[^>]* data-table="([^"]+)"[^>]*>(.*?)</div>',
+        page,
+        re.DOTALL,
+    )
+    assert sorted(name for name, _ in toolbars) == sorted(tables)
+    for name, tools in toolbars:
+        assert 'data-filter="name"' in tools
+        assert "data-shown-count" in tools
+        assert tools.count("<select") == tools.count(
+            "<select data-filter="
+        ) + tools.count("<select data-measure-filter") + len(
+            re.findall(r'<select id="[^"]+" data-filter=', tools)
+        )
+        first = re.search(r"<tbody[^>]*>", tables[name])
+        assert first is not None
+        wanted = re.findall(r'data-filter="([^"]+)"', tools)
+        wanted += re.findall(r'data-sort="([^"]+)"', tables[name])
+        for attribute in wanted:
+            assert f'data-{attribute}="' in first[0]
+    return len(tables)
+
+
+def test_the_tables_to_sort_have_the_tools_of_the_script(tmp_path: Path) -> None:
+    reference, start, files = _scenario(tmp_path)
+    one = build_document(*compare_files(reference, files[:1], key="id", start=start))
+    several = build_document(*compare_files(reference, files, key="id", start=start))
+    columns = compare_columns([reference, *files])
+
+    assert _assert_tools_reach_their_table(render_compare_page(one)) == 2
+    assert _assert_tools_reach_their_table(render_compare_page(several)) == 2
+    assert _assert_tools_reach_their_table(render_columns_page(columns)) == 1

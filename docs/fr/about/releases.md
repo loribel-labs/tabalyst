@@ -14,7 +14,8 @@ manquantes, étendues et valeurs.
 Ce que devient un fichier de départ (`--start`) se lit plus facilement. Une date seulement écrite
 dans un autre format est comptée à part des nouvelles différences, et
 [`--date-order`](../compare/index.md#dates-qui-se-lisent-de-deux-façons) tranche les dates qui se
-lisent de deux façons, comme `03/04/2026`. Les doublons supprimés et les valeurs vidées ont leurs
+lisent de deux façons, comme `03/04/2026`. Un avertissement dit quand une colonne mélange les deux
+ordres. Les doublons supprimés et les valeurs vidées ont leurs
 propres nombres. Le tableau des colonnes se trie et se filtre, les exemples se filtrent par statut,
 et un graphique montre les nouvelles différences.
 

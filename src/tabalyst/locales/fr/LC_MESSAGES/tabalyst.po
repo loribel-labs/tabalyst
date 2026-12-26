@@ -12104,6 +12104,54 @@ msgid "Reference record"
 msgstr "Enregistrement de la référence"
 
 #: templates/compare_parts.html
+msgid ""
+"Dates written in both orders: in these columns, some dates read only with the day first and "
+"others only with the month first, in one file or from one file to another."
+msgstr ""
+"Dates écrites dans les deux ordres : dans ces colonnes, des dates ne se lisent qu’avec le jour en"
+" premier et d’autres qu’avec le mois en premier, dans un même fichier ou d’un fichier à l’autre."
+
+#: templates/compare_parts.html
+#, python-format
+msgid ""
+"The option <code>--date-order %(order)s</code> reads every date such as <code>03/04/2026</code> "
+"in one order: some may be read wrong and count as another date. Leave the option out to keep them"
+" apart, as ambiguous."
+msgstr ""
+"L’option <code>--date-order %(order)s</code> lit toutes les dates comme <code>03/04/2026</code> "
+"dans un seul ordre : certaines peuvent être mal lues et compter comme une autre date. Sans "
+"l’option, elles restent à part, comme ambiguës."
+
+#: templates/compare_parts.html
+msgid ""
+"The option <code>--date-order</code> would read some of the dates such as <code>03/04/2026</code>"
+" wrong: leave it out."
+msgstr ""
+"L’option <code>--date-order</code> lirait mal certaines dates comme <code>03/04/2026</code> : ne "
+"l’utilisez pas."
+
+#: templates/compare_parts.html
+msgid "Dates written in both orders"
+msgstr "Dates écrites dans les deux ordres"
+
+#: templates/compare_parts.html
+msgctxt "dates"
+msgid "File"
+msgstr "Fichier"
+
+#: templates/compare_parts.html
+msgid "Day first only"
+msgstr "Jour en premier seulement"
+
+#: templates/compare_parts.html
+msgid "Month first only"
+msgstr "Mois en premier seulement"
+
+#: templates/compare_parts.html
+msgid "Only the dates that differ between two files are counted."
+msgstr "Seules les dates qui diffèrent entre deux fichiers sont comptées."
+
+#: templates/compare_parts.html
 #, python-format
 msgid ""
 "Rows were added while the files were read row by row: some may be a block of deleted rows longer "

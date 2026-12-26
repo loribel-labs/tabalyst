@@ -30,6 +30,7 @@ from tabalyst.compare import (
     detail_links,
     details_directory,
     document_text,
+    mixed_dates_warning,
     render_columns_page,
     render_columns_text,
     render_compare_page,
@@ -583,8 +584,11 @@ def compare_command(
     warning = repeated_keys_warning(results, labels)
     if warning is not None:
         typer.echo(f"Warning: {warning}", err=True)
+    mixed = mixed_dates_warning(results, labels)
+    if mixed is not None:
+        typer.echo(f"Warning: {mixed}", err=True)
     note = ambiguous_dates_note(results)
-    if note is not None:
+    if note is not None and mixed is None:
         typer.echo(f"Note: {note}", err=True)
     _same_name_note(compared, label)
     for path in written:

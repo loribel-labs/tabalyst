@@ -23,6 +23,9 @@
 .cp .file code{font-size:12px}
 .cp .guard{margin:0;padding:0;list-style:none;display:grid;gap:8px}
 .cp .guard li{border:1px solid var(--line);border-radius:var(--r-md);padding:10px 14px;font-size:13px;color:var(--text-2);background:var(--g-card)}
+.cp .guard-note{margin-top:16px;border:1px solid var(--line-strong);border-left:3px solid var(--attn);border-radius:var(--r-md);padding:12px 14px;font-size:13px;color:var(--text-2);background:var(--g-card)}
+.cp .guard-note p{margin:0 0 10px}
+.cp .guard-note p.sub{margin:10px 0 0}
 .cp .guard .plain{margin:4px 0 0;padding:0;list-style:none}
 .cp .guard .plain li{border:0;padding:0;background:none}
 .cp .cdetail td{height:auto;padding:0 12px 10px;white-space:normal}

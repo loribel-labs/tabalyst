@@ -156,8 +156,20 @@ tabalyst compare orders.csv orders-clean.csv --key id --date-order dmy
   Note: 2 different values are dates that read in two ways, such as 03/04/2026. Use --date-order dmy or --date-order mdy to settle them.
   ```
 
-- **Un seul ordre pour tous les fichiers**, la référence et le fichier de départ compris. Quand vos
-  fichiers n’écrivent pas leurs dates dans le même ordre, n’utilisez pas l’option.
+- **Un seul ordre pour tous les fichiers**, la référence et le fichier de départ compris. N’utilisez
+  pas l’option quand une colonne mélange les deux ordres, ou quand un fichier écrit ses dates dans
+  un autre ordre que les autres : des dates seraient mal lues, et compteraient comme une autre date
+  ou comme une nouvelle différence qui n’en est pas une.
+- **Compare avertit quand il voit les deux ordres.** `25/04/2026` ne se lit qu’avec le jour en
+  premier et `04/26/2026` qu’avec le mois en premier. Quand une colonne a des dates des deux sortes,
+  dans un même fichier ou d’un fichier à l’autre, la commande affiche un avertissement avec leurs
+  nombres, avec ou sans l’option. La page et le document JSON le disent aussi. Seules les dates qui
+  diffèrent entre deux fichiers sont regardées.
+
+  ```text
+  Warning: dates are written in both orders (column 'ordered': 1 day first and 1 month first in orders-mixed.csv). --date-order would read some of the dates such as 03/04/2026 wrong: leave it out.
+  ```
+
 - **Elle ne tranche que les dates qui se lisent de deux façons.** `25/04/2026` n’a qu’une lecture et
   la garde, quel que soit l’ordre. Les nombres ne changent pas.
 
@@ -603,6 +615,7 @@ budget, la commande pose la question avant de commencer ; hors d’un terminal,
 | `start` | Le fichier de départ comparé à la référence, avec les membres d’une entrée de `compared` ; `null` sans `--start` |
 | `compared` | Une liste avec une entrée par fichier comparé, dans l’ordre où ils ont été donnés |
 | `across_files` | Les fichiers pris ensemble : les natures et les colonnes, avec le nombre de fichiers (`files`) qui ont une différence |
+| `mixed_dates` | Les colonnes dont les dates sont écrites dans les deux ordres de jour et de mois, avec les nombres `day_first` et `month_first` de chaque fichier ; vide quand il n’y en a pas |
 
 Une entrée de `compared` contient :
 
@@ -769,7 +782,7 @@ qui n’est pas listée dans un fichier dont la liste n’est pas complète.
 | --- | --- | --- |
 | 1 | 0.8.5 à 0.8.7 | Premier format : un seul fichier comparé, `by_column` avec le nombre de chaque colonne |
 | 2 | 0.8.8 | `compared` est une liste et contient les résultats de chaque fichier ; `across_files`, les natures, les changements répétés, les clés répétées, les positions, les parts, les avis et le fichier de départ (`start`, `repair`) s’ajoutent ; `by_column` devient `columns`, et la méthode passe de `settings` à `reading` |
-| 3 | Depuis 0.8.9 | La nature `ambiguous` devient `ambiguous_number` et `ambiguous_date`. Dans `repair`, le statut `reformatted` n’est plus compté dans `new` ; les valeurs vidées et les doublons s’ajoutent. `settings` a `date_order`, et chaque avis a `values` |
+| 3 | Depuis 0.8.9 | La nature `ambiguous` devient `ambiguous_number` et `ambiguous_date`. Dans `repair`, le statut `reformatted` n’est plus compté dans `new` ; les valeurs vidées et les doublons s’ajoutent. `settings` a `date_order`, chaque avis a `values`, et `mixed_dates` s’ajoute |
 
 Un document d’une révision antérieure ne suit pas le schéma de la révision 3 : relancez la comparaison.
 

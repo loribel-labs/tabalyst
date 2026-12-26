@@ -46,6 +46,9 @@ DATE_ORDERS: Final[tuple[DateOrder, ...]] = get_args(DateOrder)
 _CACHED_PAIRS: Final = 4096
 """Pairs whose nature is remembered: a repeated change is read once."""
 
+_CACHED_DATES: Final = 65_536
+"""Dates whose order is remembered: a century has fewer days."""
+
 _NUMBER = NumberDetector({})
 _NUMBER_CONVENTIONS = tuple(
     NumberDetector({"conventions": (name,)}) for name in ("dot", "comma")
@@ -151,6 +154,22 @@ def _dates(text: str, date_order: DateOrder | None) -> frozenset[_Instant]:
     A date is its midnight, so that adding ``00:00`` is a change of format; a date
     and time with an offset never equals one without.
     """
+    instants = _instants(text)
+    if date_order is not None and date_order in instants:
+        return frozenset({instants[date_order]})
+    return frozenset(instants.values())
+
+
+@lru_cache(maxsize=_CACHED_DATES)
+def only_order(text: str) -> DateOrder | None:
+    """The order that reads ``text`` as a date when the other one does not: ``dmy`` for
+    ``25/12/2026``. ``None`` when both orders read it or none does."""
+    orders = list(_instants(" ".join(text.split())))
+    return orders[0] if len(orders) == 1 else None
+
+
+def _instants(text: str) -> dict[DateOrder, _Instant]:
+    """The date or time that each order reads in ``text``, without those that do not."""
     instants: dict[DateOrder, _Instant] = {}
     for order, detector in _DATE_DETECTORS.items():
         reading = detector.classify(text)
@@ -161,6 +180,4 @@ def _dates(text: str, date_order: DateOrder | None) -> frozenset[_Instant]:
             instants[order] = ("local", datetime.combine(value, time()))
         elif isinstance(value, time):
             instants[order] = ("time", value)
-    if date_order is not None and date_order in instants:
-        return frozenset({instants[date_order]})
-    return frozenset(instants.values())
+    return instants

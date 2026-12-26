@@ -157,8 +157,20 @@ tabalyst compare orders.csv orders-clean.csv --key id --date-order dmy
   Note: 2 different values are dates that read in two ways, such as 03/04/2026. Use --date-order dmy or --date-order mdy to settle them.
   ```
 
-- **One order for all the files**, the reference and the starting file included. When your
-  files do not write their dates in the same order, leave the option out.
+- **One order for all the files**, the reference and the starting file included. Leave the
+  option out when a column mixes both orders, or when a file writes its dates in another order
+  than the others: some dates would be read wrong, and count as another date or as a new
+  difference that is not one.
+- **Compare warns you when it sees both orders.** `25/04/2026` reads only with the day first and
+  `04/26/2026` only with the month first. When a column has dates of both kinds, in one file or
+  from one file to another, the command prints a warning with their counts, with or without the
+  option. The page and the JSON document say it too. Only the dates that differ between two files
+  are looked at.
+
+  ```text
+  Warning: dates are written in both orders (column 'ordered': 1 day first and 1 month first in orders-mixed.csv). --date-order would read some of the dates such as 03/04/2026 wrong: leave it out.
+  ```
+
 - **It settles only the dates that read in two ways.** `25/04/2026` has one reading and keeps
   it, whatever the order. Numbers do not change.
 
@@ -594,6 +606,7 @@ and `format_revision` 3. The format is experimental. It holds:
 | `start` | The starting file compared with the reference, with the members of an entry of `compared`; `null` without `--start` |
 | `compared` | A list with one entry for each compared file, in the order they were given |
 | `across_files` | The files taken together: the natures and the columns, with the number of `files` that have a difference |
+| `mixed_dates` | The columns whose dates are written in both orders of day and month, with the counts `day_first` and `month_first` of each file; empty when there is none |
 
 An entry of `compared` holds:
 
@@ -759,7 +772,7 @@ in a file whose list is not complete.
 | --- | --- | --- |
 | 1 | 0.8.5 to 0.8.7 | First format: one compared file, `by_column` with the count of each column |
 | 2 | 0.8.8 | `compared` is a list and holds the results of each file; `across_files`, natures, repeated changes, repeated keys, positions, shares, notices and the starting file (`start`, `repair`) are added; `by_column` becomes `columns`, and the method moves from `settings` to `reading` |
-| 3 | From 0.8.9 | The nature `ambiguous` becomes `ambiguous_number` and `ambiguous_date`. In `repair`, the status `reformatted` is no longer counted in `new`; the emptied values and the duplicates are added. `settings` has `date_order`, and each notice has `values` |
+| 3 | From 0.8.9 | The nature `ambiguous` becomes `ambiguous_number` and `ambiguous_date`. In `repair`, the status `reformatted` is no longer counted in `new`; the emptied values and the duplicates are added. `settings` has `date_order`, each notice has `values`, and `mixed_dates` is added |
 
 A document of an earlier revision does not follow the schema of revision 3: run the
 comparison again.

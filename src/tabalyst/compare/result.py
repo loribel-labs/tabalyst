@@ -8,12 +8,18 @@ tally both methods feed as they pair, delete and add rows."""
 from __future__ import annotations
 
 import heapq
-from collections import deque
+from collections import Counter, deque
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Literal, NamedTuple
+from typing import Final, Literal, NamedTuple
 
-from tabalyst.compare.natures import NATURES, DateOrder, Nature, nature_of
+from tabalyst.compare.natures import (
+    NATURES,
+    DateOrder,
+    Nature,
+    nature_of,
+    only_order,
+)
 from tabalyst.compare.transformations import ChangeCounter, Transformations
 from tabalyst.errors import InputError
 
@@ -153,14 +159,29 @@ class NatureCount:
 
 
 @dataclass(frozen=True)
+class DateReadings:
+    """The dates of a column that read only with the day first (``25/12/2026``), and only
+    with the month first (``12/25/2026``)."""
+
+    day_first: int = 0
+    month_first: int = 0
+
+
+_DATE_NATURES: Final = frozenset({"same_date", "ambiguous_date", "other_date"})
+
+
+@dataclass(frozen=True)
 class ColumnDifferences:
     """The differences of a column: by nature, most frequent first, and the changes
-    repeated in it."""
+    repeated in it. ``reference_dates`` and ``compared_dates`` count, among the differences
+    between two dates, those of each file that read in one order only."""
 
     column: str
     different: int
     natures: tuple[NatureCount, ...]
     transformations: Transformations
+    reference_dates: DateReadings = DateReadings()
+    compared_dates: DateReadings = DateReadings()
 
 
 @dataclass(frozen=True)
@@ -577,6 +598,8 @@ class Tally:
         self._rows_by_changes = [0] * (len(columns) + 1)
         self._changes = changes
         self._natures: list[dict[Nature, _FirstChanges]] = [{} for _ in columns]
+        # The dates of each column with one reading, by file (0 is the reference).
+        self._dates: list[Counter[tuple[int, DateOrder]]] = [Counter() for _ in columns]
         # For each nature, and with a starting file each status of it, the modified rows
         # of the lowest reference records, as a heap whose top is the highest of them: a
         # lower one replaces it in logarithmic time.
@@ -605,6 +628,11 @@ class Tally:
             nature = nature_of(before, after, self.date_order)
             found.append((index, nature))
             self._changes.add(index, before, after)
+            if nature in _DATE_NATURES:
+                for side, text in enumerate((before, after)):
+                    order = only_order(text)
+                    if order is not None:
+                        self._dates[index][side, order] += 1
             natures = self._natures[index]
             changes = natures.get(nature)
             if changes is None:
@@ -695,12 +723,15 @@ class Tally:
                 if (changes := self._natures[index].get(nature)) is not None
             ]
             natures.sort(key=lambda entry: -entry.count)
+            dates = self._dates[index]
             columns.append(
                 ColumnDifferences(
                     column=name,
                     different=sum(entry.count for entry in natures),
                     natures=tuple(natures),
                     transformations=repeated.get(index, Transformations()),
+                    reference_dates=DateReadings(dates[0, "dmy"], dates[0, "mdy"]),
+                    compared_dates=DateReadings(dates[1, "dmy"], dates[1, "mdy"]),
                 )
             )
         return tuple(columns)

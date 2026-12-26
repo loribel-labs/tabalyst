@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 
+from tabalyst.compare.document import default_labels, mixed_dates
 from tabalyst.compare.labels import NATURE_LABELS, STATUS_LABELS
 from tabalyst.compare.natures import NATURES, Nature
 from tabalyst.compare.result import (
@@ -24,6 +25,8 @@ NUMBER_WIDTH = 12
 FILES_BY_TABLE = 5
 """Compared files side by side in a table of the terminal; the next ones follow in
 another table."""
+MAX_MIXED_COLUMNS = 5
+"""Columns with dates in both orders that the warning names."""
 
 
 def _percent(part: int, whole: int) -> str:
@@ -129,6 +132,37 @@ def ambiguous_dates_note(results: Sequence[CompareResult]) -> str | None:
         f"{count:,} different values are dates that read in two ways, such as "
         "03/04/2026. Use --date-order dmy or --date-order mdy to settle them."
     )
+
+
+def mixed_dates_warning(
+    results: Sequence[CompareResult], labels: Sequence[str] | None = None
+) -> str | None:
+    """What to know when a column has dates in both orders, else ``None``."""
+    if labels is None:
+        labels = default_labels([result.compared.name for result in results])
+    mixed = mixed_dates(results, labels)
+    if not mixed:
+        return None
+    columns = "; ".join(
+        f"column {entry.column!r}: "
+        + ", ".join(
+            f"{file.day_first:,} day first and {file.month_first:,} month first "
+            f"in {file.label}"
+            for file in entry.files
+        )
+        for entry in mixed[:MAX_MIXED_COLUMNS]
+    )
+    if len(mixed) > MAX_MIXED_COLUMNS:
+        columns += f"; and {len(mixed) - MAX_MIXED_COLUMNS:,} more"
+    order = results[0].date_order
+    advice = (
+        "--date-order would read some of the dates such as 03/04/2026 wrong: leave it out."
+        if order is None
+        else f"--date-order {order} reads every date such as 03/04/2026 in one order: some "
+        "may be read wrong and count as another date. Leave the option out to keep them "
+        "apart, as ambiguous."
+    )
+    return f"dates are written in both orders ({columns}). {advice}"
 
 
 def _repairs(results: Sequence[CompareResult], numbers: Sequence[str]) -> list[str]:

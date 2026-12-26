@@ -103,7 +103,8 @@ lève.
   ou par une colonne de clé, dont il compare la première ligne de chaque valeur, et compare les
   valeurs comme du texte. Il donne la nature de chaque différence, valeur par valeur, sans le reste
   de la colonne : des nombres restent ambigus, et des dates aussi, sauf si
-  `--date-order` donne leur ordre. Avec `--columns`,
+  `--date-order` donne leur ordre, un seul pour tous les fichiers : à ne pas utiliser quand une
+  colonne mélange les deux ordres. Avec `--columns`,
   il compare plutôt les mesures de chaque colonne, sans graphique des distributions. Son résumé et
   ses messages sont en anglais seulement, et il n’a pas
   encore de fonction Python.

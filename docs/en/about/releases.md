@@ -14,7 +14,7 @@ types, missing values, ranges and values.
 What became of a starting file (`--start`) is easier to read. A date only written in
 another format is counted apart from the new differences, and
 [`--date-order`](../compare/index.md#dates-that-read-in-two-ways) settles the dates that
-read in two ways, such as `03/04/2026`. The duplicates removed and the values emptied
+read in two ways, such as `03/04/2026`. A warning says when a column mixes both orders. The duplicates removed and the values emptied
 have their own counts. The table of the columns can be sorted and filtered, the examples
 can be filtered by status, and a chart shows the new differences.
 

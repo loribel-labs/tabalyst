@@ -26,6 +26,7 @@ from tabalyst.compare.result import (
     ColumnDifferences,
     ColumnRepairs,
     CompareResult,
+    DateReadings,
     KeyFacts,
     RepairResult,
     RepairStatus,
@@ -590,12 +591,41 @@ class AcrossFiles(_Model):
     columns: list[ColumnAcross]
 
 
+FileRole = Literal["reference", "start", "compared"]
+
+
+class FileDates(_Model):
+    """The dates of a column in one file that read only with the day first
+    (``25/12/2026``), and only with the month first (``12/25/2026``). ``label`` names the
+    file as the pages do."""
+
+    role: FileRole
+    label: str
+    day_first: Count
+    month_first: Count
+
+
+class MixedDates(_Model):
+    """A column whose dates are not all written in the same order of day and month, in one
+    file or from one file to another. One ``settings.date_order`` cannot read them all
+    right: a date with two readings, such as ``03/04/2026``, may be taken for another.
+
+    Only the dates that differ from the reference, or that a file has made different, are
+    counted: the others are not read. ``files`` holds those with such a date. The count of
+    the reference is the one of the comparison that read the most of them.
+    """
+
+    column: str
+    files: list[FileDates]
+
+
 class CompareDocument(_Model):
     """The report of a comparison between a reference CSV file and compared ones.
 
     ``compared`` keeps the order the files were given in: it is not a ranking. Each file
     is compared with the reference alone, never with another compared file. ``start`` is
     the starting file, compared with the reference in the same way; ``null`` without one.
+    ``mixed_dates`` holds the columns whose dates are written in both orders.
     """
 
     format: Literal["tabalyst.compare"] = FORMAT
@@ -608,6 +638,7 @@ class CompareDocument(_Model):
     start: ComparedFile | None
     compared: Annotated[list[ComparedFile], Field(min_length=1)]
     across_files: AcrossFiles
+    mixed_dates: list[MixedDates]
 
 
 def _share(part: int, whole: int) -> float | None:
@@ -1058,6 +1089,47 @@ def _across(compared: Sequence[ComparedFile]) -> AcrossFiles:
     )
 
 
+def mixed_dates(
+    results: Sequence[CompareResult], labels: Sequence[str]
+) -> list[MixedDates]:
+    """The columns whose dates are written in both orders, in the order of the files."""
+    start = None if results[0].repair is None else results[0].repair.start
+    named: list[tuple[CompareResult, FileRole, str]] = (
+        [] if start is None else [(start, "start", start.compared.name)]
+    )
+    named += [
+        (result, "compared", label)
+        for result, label in zip(results, labels, strict=True)
+    ]
+    found: list[MixedDates] = []
+    for position, column in enumerate(results[0].columns):
+        read = [result.column_differences[position] for result, _, _ in named]
+        most = max(
+            (entry.reference_dates for entry in read),
+            key=lambda dates: dates.day_first + dates.month_first,
+        )
+        sources: list[tuple[FileRole, str, DateReadings]] = [
+            ("reference", results[0].reference.name, most)
+        ]
+        sources += [
+            (role, label, entry.compared_dates)
+            for (_, role, label), entry in zip(named, read, strict=True)
+        ]
+        files = [
+            FileDates(
+                role=role,
+                label=label,
+                day_first=dates.day_first,
+                month_first=dates.month_first,
+            )
+            for role, label, dates in sources
+            if dates.day_first or dates.month_first
+        ]
+        if any(f.day_first for f in files) and any(f.month_first for f in files):
+            found.append(MixedDates(column=column, files=files))
+    return found
+
+
 def default_labels(names: Sequence[str]) -> list[str]:
     """The name of each compared file, followed by its position when another one has the
     same name: ``orders.csv (1)`` and ``orders.csv (3)``. The folders stay unsaid."""
@@ -1102,6 +1174,7 @@ def build_document(
         start=None if start is None else _compared(start, start.compared.name),
         compared=compared,
         across_files=_across(compared),
+        mixed_dates=mixed_dates(results, labels),
     )
 
 

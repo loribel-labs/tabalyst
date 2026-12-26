@@ -37,6 +37,7 @@ from tabalyst.compare.engine import (
 from tabalyst.compare.page import compare_page_path, render_compare_page
 from tabalyst.compare.text_report import (
     ambiguous_dates_note,
+    mixed_dates_warning,
     render_text,
     repeated_keys_warning,
 )
@@ -63,6 +64,7 @@ __all__ = [
     "document_text",
     "load_columns_document",
     "load_document",
+    "mixed_dates_warning",
     "render_columns_page",
     "render_columns_text",
     "render_compare_page",

@@ -687,6 +687,43 @@
       "title": "Examples",
       "type": "object"
     },
+    "FileDates": {
+      "additionalProperties": false,
+      "description": "The dates of a column in one file that read only with the day first\n(``25/12/2026``), and only with the month first (``12/25/2026``). ``label`` names the\nfile as the pages do.",
+      "properties": {
+        "role": {
+          "enum": [
+            "reference",
+            "start",
+            "compared"
+          ],
+          "title": "Role",
+          "type": "string"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "day_first": {
+          "minimum": 0,
+          "title": "Day First",
+          "type": "integer"
+        },
+        "month_first": {
+          "minimum": 0,
+          "title": "Month First",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "role",
+        "label",
+        "day_first",
+        "month_first"
+      ],
+      "title": "FileDates",
+      "type": "object"
+    },
     "FileFacts": {
       "additionalProperties": false,
       "description": "A file: its name, size, digest, the encoding it was read with, its data rows\n(the header excluded) and its keys, ``null`` when rows are matched by order.",
@@ -784,6 +821,29 @@
         "examples"
       ],
       "title": "Keys",
+      "type": "object"
+    },
+    "MixedDates": {
+      "additionalProperties": false,
+      "description": "A column whose dates are not all written in the same order of day and month, in one\nfile or from one file to another. One ``settings.date_order`` cannot read them all\nright: a date with two readings, such as ``03/04/2026``, may be taken for another.\n\nOnly the dates that differ from the reference, or that a file has made different, are\ncounted: the others are not read. ``files`` holds those with such a date. The count of\nthe reference is the one of the comparison that read the most of them.",
+      "properties": {
+        "column": {
+          "title": "Column",
+          "type": "string"
+        },
+        "files": {
+          "items": {
+            "$ref": "#/$defs/FileDates"
+          },
+          "title": "Files",
+          "type": "array"
+        }
+      },
+      "required": [
+        "column",
+        "files"
+      ],
+      "title": "MixedDates",
       "type": "object"
     },
     "ModifiedEntry": {
@@ -2349,6 +2409,13 @@
     },
     "across_files": {
       "$ref": "#/$defs/AcrossFiles"
+    },
+    "mixed_dates": {
+      "items": {
+        "$ref": "#/$defs/MixedDates"
+      },
+      "title": "Mixed Dates",
+      "type": "array"
     }
   },
   "required": [
@@ -2359,6 +2426,7 @@
     "start",
     "compared",
     "across_files",
+    "mixed_dates",
     "format",
     "format_version",
     "format_revision"

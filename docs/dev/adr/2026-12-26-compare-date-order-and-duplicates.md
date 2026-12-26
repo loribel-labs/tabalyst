@@ -19,6 +19,11 @@ counts of repeated keys, and the values it emptied only as one nature among othe
    notice counts these dates and names the option. The order holds for every file and settles only the dates
    with two readings. Compare does not infer it from the column: a wrong guess would turn a real change into
    a reformatted date without a trace.
+   Real files mix both orders in one column, and one order then turns thousands of correct dates into new
+   differences. So Compare warns, with or without the option, when a column has dates that read only with the
+   day first and others only with the month first, in one file or between files (`mixed_dates`). It reads for
+   that only the dates of the differences, already read for their nature: the whole columns would cost a second
+   reading of every value, and a date that no file changed cannot be misread.
 3. **`ambiguous` becomes `ambiguous_number` and `ambiguous_date`**, because the option settles only the
    second one.
 4. **A duplicate is a row that repeats a key more often than the reference does**, counted by key. Which row
@@ -35,5 +40,6 @@ counts of repeated keys, and the values it emptied only as one nature among othe
 
 - The examples of the modified rows are chosen for each nature and each status, so that the filters by status
   find some whenever the counts have some and the limit allows it.
-- Files that do not write their dates in the same order cannot be settled in one command.
+- Files that do not write their dates in the same order cannot be settled in one command. An order that
+  depends on another column is left for later.
 - The most frequent values, distinct values, empty values and types stay in `report` and `compare --columns`.
