@@ -24,9 +24,9 @@ which columns share a nature. Report already loads Apache ECharts from a CDN in 
    comparison, from the header. A later run deletes the pages of Compare it does not write, and nothing
    else.
 6. **A sidebar as in Report** (added on 2026-12-26). `compare_parts.html` has one `sidebar` for every
-   detail page; `details.py` gives its sections, which a test holds equal to the panels of the page.
+   page; `details.py` gives its sections, which a test holds equal to the panels of the page.
    `compare_nav.js` is apart from `report.js`, whose tables, menus and popups these pages do not have.
-   The main page has no sidebar.
+   The main page has it too, with its sections alone without `--details`, and still loads nothing.
 
 ## Consequences
 

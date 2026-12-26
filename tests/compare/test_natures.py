@@ -242,7 +242,7 @@ def test_the_page_offers_the_table_and_marks_the_spaces(tmp_path: Path) -> None:
     assert 'id="columns-table"' in page
     assert 'title="Space at the end"' in page
     assert "&lt;/script&gt;" in page
-    assert page.count("</script>") == 2
+    assert page.count("</script>") == 3
 
 
 def test_a_document_of_revision_1_is_refused(tmp_path: Path) -> None:

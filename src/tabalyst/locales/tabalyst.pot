@@ -14,6 +14,11 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.19.0\n"
 
+#: compare/details.py templates/column.html templates/column_parts.html templates/compare.html
+#: templates/compare_files.html templates/insights_column.html
+msgid "Summary"
+msgstr ""
+
 #: compare/details.py templates/compare_details.html templates/compare_files.html
 #: templates/compare_files_details.html
 msgid "Natures"
@@ -9698,11 +9703,6 @@ msgstr ""
 msgid "Understand data"
 msgstr ""
 
-#: templates/column.html templates/column_parts.html templates/compare.html
-#: templates/compare_files.html templates/insights_column.html
-msgid "Summary"
-msgstr ""
-
 #: templates/column.html
 msgid "Formats and patterns"
 msgstr ""
@@ -10302,6 +10302,11 @@ msgstr ""
 msgid "Tabalyst Compare: rows deleted, modified and added between %(reference)s and %(file)s"
 msgstr ""
 
+#: templates/compare.html templates/compare_details.html templates/compare_files.html
+#: templates/compare_files_details.html
+msgid "Skip to the content"
+msgstr ""
+
 #: templates/compare.html
 #, python-format
 msgid ""
@@ -10591,10 +10596,6 @@ msgstr ""
 msgid ""
 "Delimiter <code>%(delimiter)s</code>, alignment approximate, at most %(limit)s examples of each "
 "kind."
-msgstr ""
-
-#: templates/compare_details.html templates/compare_files_details.html
-msgid "Skip to the content"
 msgstr ""
 
 #: templates/compare_details.html templates/compare_files_details.html templates/report.html

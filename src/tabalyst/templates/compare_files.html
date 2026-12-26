@@ -4,7 +4,10 @@
 {% set several = doc.compared | length | count %}
 {{ parts.page_head(_('%(count)s files vs %(reference)s', count=several, reference=doc.reference.name), _('Tabalyst Compare: %(count)s files compared with %(reference)s, side by side', count=several, reference=doc.reference.name)) }}
 <body>
-<main class="cp"><div class="wrap">
+<a class="skip" href="#content">{{ _('Skip to the content') }}</a>
+<div class="shell">
+{{ parts.sidebar(sections) }}
+<div class="main"><main class="cp" id="content" tabindex="-1"><div class="wrap">
 <header>
 <p class="eyebrow">Tabalyst Compare</p>
 <h1>{{ _('%(count)s files compared with %(reference)s', count=several, reference=doc.reference.name) }}</h1>
@@ -74,7 +77,8 @@
 {% endfor %}
 {% if doc.reference.keys.repeated_rows %}{{ parts.key_section([(_('Reference'), doc.reference)]) }}{% endif %}
 <p class="types-note" style="margin-top:20px">{{ parts.document_note() }} {% for f in files %}{% if f.reading.key_index == 'disk' %}{{ _('%(file)s: method %(method)s (key index on disk).', file=f.label, method=f.reading.method) }}{% elif f.reading.key_index %}{{ _('%(file)s: method %(method)s (key index in memory).', file=f.label, method=f.reading.method) }}{% else %}{{ _('%(file)s: method %(method)s.', file=f.label, method=f.reading.method) }}{% endif %} {% endfor %}{{ _('Memory estimate %(estimate)s for a budget of %(budget)s MiB.', estimate=files[0].reading.memory_estimate_bytes | size, budget=doc.settings.memory_budget_mb | count) }} {{ _('Delimiter <code>%(delimiter)s</code>, at most %(limit)s examples of each kind for each file.', delimiter=doc.settings.delimiter, limit=doc.settings.max_examples | count) }}</p>
-</div></main>
+</div></main></div></div>
 <script>{{ script | safe }}</script>
+<script>{{ nav_script | safe }}</script>
 </body>
 </html>

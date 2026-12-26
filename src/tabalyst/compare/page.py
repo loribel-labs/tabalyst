@@ -10,6 +10,7 @@ the detail pages, which load a chart library.
 
 from __future__ import annotations
 
+from dataclasses import replace
 from importlib.resources import files
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
@@ -90,6 +91,37 @@ def view(document: CompareDocument) -> dict[str, Any]:
         "repair_columns": repair_columns(document),
         "theme_css": static("theme.css"),
         "compare_css": static("compare.css"),
+        "nav_script": static("compare_nav.js"),
+    }
+
+
+# The values are what the templates read, of any type.
+def _main_view(
+    document: CompareDocument, details: DetailLinks | None
+) -> dict[str, Any]:
+    """What the main page reads besides ``view``: its sidebar and the detail pages."""
+    # details.py imports this module for its templates.
+    from tabalyst.compare.details import column_pages, main_sections
+
+    pages = column_pages(document)
+    links = details.columns if details else {}
+    return {
+        **view(document),
+        "kind": "main",
+        "details": details,
+        "generator_meta": GENERATOR_META,
+        "sections": main_sections(document),
+        "pages": [page for page in pages if page.different],
+        "main_href": "#content",
+        "overview_href": details.overview if details else None,
+        "rows_href": details.rows if details else None,
+        "column_entries": [
+            replace(page, page=links[page.position])
+            for page in pages
+            if page.position in links
+        ],
+        "position": None,
+        "script": static("compare.js"),
     }
 
 
@@ -114,9 +146,7 @@ def _render(document: CompareDocument, details: DetailLinks | None) -> str:
         environment()
         .get_template("compare.html")
         .render(
-            **view(document),
-            details=details,
-            generator_meta=GENERATOR_META,
+            **_main_view(document, details),
             changed_columns=[
                 (position, entry)
                 for position, entry in enumerate(compared.columns, start=1)
@@ -125,23 +155,16 @@ def _render(document: CompareDocument, details: DetailLinks | None) -> str:
             same_columns=[
                 entry.column for entry in compared.columns if not entry.different
             ],
-            script=static("compare.js"),
         )
     )
 
 
 def _render_several(document: CompareDocument, details: DetailLinks | None) -> str:
-    # details.py imports this module for its templates.
-    from tabalyst.compare.details import column_pages
-
     return (
         environment()
         .get_template("compare_files.html")
         .render(
-            **view(document),
-            details=details,
-            generator_meta=GENERATOR_META,
-            pages=[page for page in column_pages(document) if page.different],
+            **_main_view(document, details),
             same_columns=[
                 entry.column
                 for entry in document.across_files.columns
@@ -153,6 +176,5 @@ def _render_several(document: CompareDocument, details: DetailLinks | None) -> s
                 for notice in document.compared[0].notices
                 if notice.code in ("reference_keys_repeated", "reference_keys_empty")
             ],
-            script=static("compare.js"),
         )
     )

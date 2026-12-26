@@ -376,9 +376,10 @@ products-new.compare/col-05-stock.html
 | `rows.html` | Les lignes modifiées, supprimées et ajoutées et les clés répétées, avec un filtre par texte et par sorte. Elle contient les lignes gardées en exemple, jusqu’à `--max-examples` de chaque sorte |
 | `col-<position>-<name>.html` | Une page par colonne qui a une différence : ses natures, ses changements répétés et des exemples avant et après |
 
-- **Une barre latérale**, sur chacune de ces pages, liste ses sections, la page principale, les
-  autres pages de détails et les colonnes qui en ont une. Elle change aussi le thème et imprime.
-  Sur un petit écran, elle devient une barre en haut de la page.
+- **Une barre latérale**, sur chaque page, liste ses sections, la page principale, les pages de
+  détails et les colonnes qui en ont une. Elle change aussi le thème et imprime. Sur un petit
+  écran, elle devient une barre en haut de la page. Sans `--details`, la page principale l’a
+  aussi, avec ses sections seulement.
 - **Chaque graphique a un tableau** avec les mêmes chiffres.
 - **Les graphiques demandent une connexion réseau.** Les pages qui en ont chargent Apache ECharts
   depuis un CDN, dans une version précise vérifiée par son empreinte. Aucune donnée de la page

@@ -263,7 +263,8 @@ def test_columns_of_the_same_name_have_their_own_pages(tmp_path: Path) -> None:
     main = (tmp_path / "new.compare.html").read_text(encoding="utf-8")
     for name in ("col-02-e.html", "col-03-e.html", "col-04-e.html"):
         assert (tmp_path / "new.compare" / name).is_file()
-        assert main.count(f'href="new.compare/{name}"') == 1
+        # Once in the sidebar, once in the table of the columns.
+        assert main.count(f'href="new.compare/{name}"') == 2
 
 
 # The files ------------------------------------------------------------------------
@@ -427,10 +428,41 @@ def test_the_sidebar_of_each_detail_page_lists_its_sections_and_marks_the_page(
         assert columns <= set(re.findall(r'href="([^"]+)"', side))
 
 
-def test_the_main_page_has_no_sidebar(tmp_path: Path) -> None:
+@pytest.mark.parametrize("several", [False, True])
+@pytest.mark.parametrize("details", [False, True])
+def test_the_sidebar_of_the_main_page_links_to_what_exists_and_loads_nothing(
+    tmp_path: Path, several: bool, details: bool
+) -> None:
     old, new = _scenario(tmp_path)
+    with old.open("a", encoding="utf-8", newline="") as handle:
+        handle.write(old.read_text(encoding="utf-8").splitlines()[1] + "\n")
+    first = tmp_path / "first.csv"
+    first.write_bytes(new.read_bytes())
+    options = ["--key", "id", "--start", str(first)]
+    options += ["-o", str(tmp_path / "all.compare.json")]
+    if several:
+        third = tmp_path / "third.csv"
+        third.write_bytes(new.read_bytes())
+        options.insert(0, str(third))
+    if details:
+        options.append("--details")
 
-    assert _run(old, new, "--details").exit_code == 0
+    result = _run(old, new, *options)
 
-    main = (tmp_path / "new.compare.html").read_text(encoding="utf-8")
-    assert "<aside" not in main
+    assert result.exit_code == 0, result.output
+    html = (tmp_path / "all.compare.html").read_text(encoding="utf-8")
+    side = _sidebar(html)
+    sections = re.findall(r'href="#([^"]+)"(?! aria-current)', side)
+    blocks = r'<(?:section class="panel"|details class="filebox") id="([^"]+)"'
+    # The rows of each of several files are in the block of the file.
+    inside = re.compile(r"(modified|deleted|added|keys)-\d")
+    assert sections == [
+        name for name in re.findall(blocks, html) if not inside.fullmatch(name)
+    ]
+    pages = set(re.findall(r'href="(all\.compare/[^"]+)"', side))
+    folder = tmp_path / "all.compare"
+    written = {f"all.compare/{path.name}" for path in folder.glob("*.html")}
+    assert pages == written
+    assert bool(pages) == details
+    assert ('aria-current="page"' in side) == details
+    assert not re.search(r"<script[^>]* src=|<link[^>]* href=\"http", html)

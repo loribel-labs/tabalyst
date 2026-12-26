@@ -14,7 +14,10 @@
 </head>
 <body>
 {%- import "compare_parts.html" as parts with context -%}
-<main class="cp"><div class="wrap">
+<a class="skip" href="#content">{{ _('Skip to the content') }}</a>
+<div class="shell">
+{{ parts.sidebar(sections) }}
+<div class="main"><main class="cp" id="content" tabindex="-1"><div class="wrap">
 <header>
 <p class="eyebrow">Tabalyst Compare</p>
 <h1>{{ item.label }}</h1>
@@ -82,7 +85,8 @@
 {{ parts.row_sections(item, 4 if doc.start else 3) }}
 {% set reading = item.reading %}{% set estimate = reading.memory_estimate_bytes | size %}{% set budget = doc.settings.memory_budget_mb | count %}{% set limit = doc.settings.max_examples | count %}
 <p class="types-note" style="margin-top:20px">{{ parts.document_note() }} {% if reading.window %}{{ _('Method %(method)s (window %(window)s rows), memory estimate %(estimate)s for a budget of %(budget)s MiB.', method=reading.method, window=reading.window | count, estimate=estimate, budget=budget) }}{% elif reading.key_index == 'disk' %}{{ _('Method %(method)s (key index on disk), memory estimate %(estimate)s for a budget of %(budget)s MiB.', method=reading.method, estimate=estimate, budget=budget) }}{% elif reading.key_index %}{{ _('Method %(method)s (key index in memory), memory estimate %(estimate)s for a budget of %(budget)s MiB.', method=reading.method, estimate=estimate, budget=budget) }}{% else %}{{ _('Method %(method)s, memory estimate %(estimate)s for a budget of %(budget)s MiB.', method=reading.method, estimate=estimate, budget=budget) }}{% endif %} {% if reading.alignment == 'exact' %}{{ _('Delimiter <code>%(delimiter)s</code>, alignment exact, at most %(limit)s examples of each kind.', delimiter=doc.settings.delimiter, limit=limit) }}{% else %}{{ _('Delimiter <code>%(delimiter)s</code>, alignment approximate, at most %(limit)s examples of each kind.', delimiter=doc.settings.delimiter, limit=limit) }}{% endif %}</p>
-</div></main>
+</div></main></div></div>
 <script>{{ script | safe }}</script>
+<script>{{ nav_script | safe }}</script>
 </body>
 </html>

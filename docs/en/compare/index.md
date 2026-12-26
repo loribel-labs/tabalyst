@@ -372,9 +372,9 @@ products-new.compare/col-05-stock.html
 | `rows.html` | The modified, deleted and added rows and the repeated keys, with a filter by text and by kind. It has the rows kept as examples, up to `--max-examples` of each kind |
 | `col-<position>-<name>.html` | One page for each column with a difference: its natures, its repeated changes and examples before and after |
 
-- **A sidebar** on each of these pages lists its sections, the main page, the other detail
-  pages and the columns that have one. It also changes the theme and prints. On a small
-  screen it becomes a bar at the top.
+- **A sidebar** on every page lists its sections, the main page, the detail pages and the
+  columns that have one. It also changes the theme and prints. On a small screen it becomes
+  a bar at the top. Without `--details`, the main page has it too, with its sections only.
 - **Every chart has a table** with the same figures.
 - **The charts need a network connection.** The pages with charts load Apache ECharts
   from a CDN, pinned to one version and checked by its hash. No data of the page is

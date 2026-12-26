@@ -87,7 +87,7 @@ class DetailLinks:
 
 
 class Section(NamedTuple):
-    """A section of a detail page in its sidebar: the ``id`` of its panel, its name, what
+    """A section of a page in its sidebar: the ``id`` of its panel, its name, what
     it counts and, among several files, the one it is about."""
 
     anchor: str
@@ -195,7 +195,6 @@ def _pages(document: CompareDocument, main_href: str) -> Iterator[tuple[str, str
         "following": None,
         "charts": {},
         "column_entries": [entry for entry in every if entry.page],
-        "nav_script": static("compare_nav.js"),
     }
     charts_script = static("compare_charts.js")
 
@@ -258,6 +257,29 @@ def _pages(document: CompareDocument, main_href: str) -> Iterator[tuple[str, str
                 }
             ),
         )
+
+
+def main_sections(document: CompareDocument) -> list[Section]:
+    """The sections of the main page, in its order and in the active language."""
+    columns = sum(1 for entry in document.across_files.columns if entry.different)
+    sections = [Section("summary", gettext("Summary")), *_repair_section(document)]
+    if len(document.compared) == 1:
+        return [
+            *sections,
+            Section("columns", gettext("Columns"), columns),
+            *_rows_sections(document),
+        ]
+    return [
+        *sections,
+        Section("natures", gettext("Natures")),
+        Section("columns", gettext("Columns"), columns),
+        # The rows of a file are in one block to unfold.
+        *(
+            Section(f"file-{at}", item.label)
+            for at, item in enumerate(document.compared, start=1)
+        ),
+        *_shared_keys_section(document),
+    ]
 
 
 def _overview_sections(
@@ -323,17 +345,15 @@ def _rows_sections(document: CompareDocument) -> list[Section]:
         if repeated:
             found.append(("keys", keys, repeated))
         sections += [Section(kind + end, name, n, file) for kind, name, n in found]
-    shared = document.reference.keys
-    if several and shared and shared.repeated_rows:
-        sections.append(
-            Section(
-                "keys",
-                keys,
-                shared.repeated_rows,
-                document.reference.name,
-            )
-        )
-    return sections
+    return sections + (_shared_keys_section(document) if several else [])
+
+
+def _shared_keys_section(document: CompareDocument) -> list[Section]:
+    reference = document.reference
+    repeated = reference.keys.repeated_rows if reference.keys else 0
+    if not repeated:
+        return []
+    return [Section("keys", gettext("Repeated keys"), repeated, reference.name)]
 
 
 def _bars(labels: list[str], counts: list[int], unit: str) -> Json:

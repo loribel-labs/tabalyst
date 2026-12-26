@@ -2,7 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-/* The sidebar of the detail pages of a comparison: the theme, the printing and the section
+/* The sidebar of the pages of a comparison: the theme, the printing and the section
    being read, as report.js does for the report. Its words come from the page. */
 (() => {
   'use strict';
@@ -34,7 +34,7 @@
   });
   document.querySelector('.cp-side [data-print]').addEventListener('click', () => window.print());
 
-  const links = [...nav.querySelectorAll('a[href^="#"]')];
+  const links = [...nav.querySelectorAll('a[href^="#"]:not([aria-current])')];
   const panels = links.map((link) => document.getElementById(link.getAttribute('href').slice(1)));
   const reveal = (link) => {
     const box = nav.getBoundingClientRect();
@@ -42,6 +42,8 @@
     if (at.left < box.left || at.right > box.right) nav.scrollLeft += at.left - box.left - 16;
     if (at.top < box.top || at.bottom > box.bottom) nav.scrollTop += at.top - box.top - box.height / 2;
   };
+  // The rows of a file, among several, are folded.
+  links.forEach((link, at) => link.addEventListener('click', () => { if (panels[at].matches('details')) panels[at].open = true; }));
   let current = null;
   const spy = () => {
     // The filter of the rows page hides panels, and their links with them.

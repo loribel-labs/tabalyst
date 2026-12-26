@@ -27,6 +27,11 @@ msgstr "Colonnes"
 msgid "(empty)"
 msgstr "(vide)"
 
+#: compare/details.py templates/column.html templates/column_parts.html templates/compare.html
+#: templates/compare_files.html templates/insights_column.html
+msgid "Summary"
+msgstr "Résumé"
+
 #: compare/details.py templates/column.html templates/compare_details.html
 #: templates/compare_files_details.html templates/patterns.html templates/report.html
 #: templates/report_parts.html
@@ -10487,11 +10492,6 @@ msgstr "Constats"
 msgid "%(title)s chart"
 msgstr "Graphique : %(title)s"
 
-#: templates/column.html templates/column_parts.html templates/compare.html
-#: templates/compare_files.html templates/insights_column.html
-msgid "Summary"
-msgstr "Résumé"
-
 #: templates/column.html templates/column_parts.html templates/compare_details.html
 #: templates/compare_files_details.html templates/compare_parts.html templates/insights_column.html
 #: templates/report.html templates/report_parts.html
@@ -10979,6 +10979,11 @@ msgstr "Part des différences"
 
 #: templates/compare.html templates/compare_details.html templates/compare_files.html
 #: templates/compare_files_details.html
+msgid "Skip to the content"
+msgstr "Aller au contenu"
+
+#: templates/compare.html templates/compare_details.html templates/compare_files.html
+#: templates/compare_files_details.html
 msgid "Different values"
 msgstr "Valeurs différentes"
 
@@ -11204,10 +11209,6 @@ msgid ""
 msgstr ""
 "Le filtre cherche dans les lignes de cette page seulement : au plus %(count)s de chaque sorte "
 "(<code>--max-examples</code>)."
-
-#: templates/compare_details.html templates/compare_files_details.html
-msgid "Skip to the content"
-msgstr "Aller au contenu"
 
 #: templates/compare_details.html templates/compare_files_details.html
 msgid "Number of differences"
