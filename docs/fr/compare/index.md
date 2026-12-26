@@ -268,6 +268,97 @@ fichier. Avec `--details`, les pages sont communes aussi : `charts-overview.htm
 fichiers sur les mêmes échelles, chaque colonne modifiée a une page pour tous les fichiers, et
 `rows.html` se filtre par fichier.
 
+## Ce que devient un fichier de départ
+
+Après la version 0.8.7, `--start` ajoute un troisième fichier : celui dont viennent les fichiers
+comparés. La référence est la bonne version, le fichier de départ a des différences avec elle, et
+chaque fichier comparé est le fichier de départ après un nettoyage. Compare dit alors ce qui a été
+réparé, ce qui ne l’a pas été et ce qui est nouveau.
+
+Ici, `products-import.csv` est une copie abîmée de `products.csv` :
+
+```text
+id,name,category,price,stock
+101,DESK LAMP,Lighting,39.90,12
+102,Office chair,Furniture,149,4
+103,Notebook A5,Paper,,260
+104,Monitor stand,furniture,45.00,18
+105,USB hub,Electronics,24.90,31
+```
+
+et `products-fixed.csv` est cette copie après un nettoyage :
+
+```text
+id,name,category,price,stock
+101,Desk lamp,Lighting,39.90,13
+102,Office chair,Furniture,149,4
+103,Notebook A5,Paper,0,260
+104,Monitor stand,Furniture,45.00,18
+106,Whiteboard,Furniture,89.00,7
+```
+
+```console
+tabalyst compare products.csv products-fixed.csv --start products-import.csv --key id
+```
+
+Le résumé se termine par :
+
+```text
+Since the starting file products-import.csv
+Rows
+  In the three files                     4
+  Lost since the start                   1
+  Missing at the start                   1
+    Restored                             1
+  Added at the start                     0
+    Removed                              0
+Values of the rows in the three files
+  Different at the start                 4
+    Repaired                             2
+      Share                         50.00%
+    Not touched                          1
+      Share                         25.00%
+    Changed, still different             1
+      Share                         25.00%
+  Correct at the start                  16
+    New difference                       1
+      Share                          6.25%
+```
+
+Chaque valeur qui diffère de la référence, au départ ou maintenant, a un seul statut :
+
+| Statut | Libellé | Référence | Départ | Comparé |
+| --- | --- | --- | --- | --- |
+| `repaired` | Repaired (réparée) | `Desk lamp` | `DESK LAMP` | `Desk lamp` |
+| `untouched` | Not touched (non touchée) | `149.00` | `149` | `149` |
+| `still_different` | Changed, still different (changée, toujours différente) | `3.50` | vide | `0` |
+| `new` | New difference (nouvelle différence) | `12` | `12` | `13` |
+
+- **Les lignes et les valeurs sont comptées à part.** Une valeur n’a un statut que dans les lignes
+  présentes dans les trois fichiers. Une ligne absente d’un fichier compte comme une ligne, jamais
+  comme une ligne de valeurs altérées : ici, le produit 105 est perdu et le produit 106 est
+  rétabli.
+- **Chaque part vient avec ses nombres.** Les trois premiers statuts sont une part des valeurs
+  différentes au départ, et les nouvelles différences une part des valeurs correctes au départ.
+  Dans l’exemple, 2 sur 4 font 50 % et 1 sur 16 fait 6,25 %.
+- **Lisez aussi les lignes perdues.** Un fichier qui a perdu des lignes a moins de différences à
+  réparer : ses parts ne portent que sur les lignes qu’il a encore.
+- **Une valeur est réparée quand elle est exactement celle de la référence.** `3.5` au lieu de
+  `3.50` reste une différence.
+- **`--key` est obligatoire**, même avec un seul fichier comparé.
+- **Avec plusieurs fichiers**, chacun est lu face au même fichier de départ, côte à côte, dans
+  l’ordre où vous les donnez. Compare donne des nombres et des parts, jamais une note ni un
+  classement.
+- **Le fichier de départ est seulement lu**, comme les autres. Il ne peut être ni la référence ni
+  l’un des fichiers comparés.
+
+La page a une section **Since the start** (depuis le départ) : les valeurs, les lignes, les
+réparations par nature de la différence au départ et par colonne, avec des exemples des trois
+valeurs. Les tableaux de lignes disent si le fichier de départ a la ligne, et les lignes modifiées
+montrent sa valeur. Avec `--details`, `charts-overview.html` dessine les statuts, et les
+réparations par nature et par colonne ; chaque colonne qui diffère au départ ou maintenant a une
+page.
+
 ## Graphiques et pages de détails
 
 Après la version 0.8.7, `--details` écrit aussi des pages dans un dossier à côté de la page web,
@@ -313,7 +404,7 @@ par défaut (`--memory-budget-mb`). La ligne `Method` dit ce qui a été utilis�
 
 | Méthode | Quand | Comment |
 | --- | --- | --- |
-| `memory` | Dix fois la taille de la référence et du plus grand fichier comparé tient dans le budget : environ 100 Mio de CSV en tout par défaut | Lit les fichiers en entier |
+| `memory` | Dix fois la taille de la référence, du fichier de départ et du plus grand fichier comparé tient dans le budget : environ 100 Mio de CSV en tout par défaut | Lit les fichiers en entier |
 | `stream`, avec `--key` | Au-delà du budget | Indexe les lignes de la référence par clé, en mémoire puis dans une base temporaire sur le disque, supprimée à la fin. Les nombres sont les mêmes qu’avec `memory` |
 | `stream`, par ordre | Au-delà du budget | Lit les deux fichiers ligne par ligne et garde en avance une fenêtre de lignes de la référence |
 
@@ -326,6 +417,7 @@ document JSON le disent.
 
 Avec plusieurs fichiers comparés, la référence est lue une fois et les autres l’un après l’autre :
 la mémoire n’augmente pas avec leur nombre. Le plus grand décide de la méthode pour tous.
+Un fichier de départ est gardé avec la référence, dans le même budget.
 
 Les changements répétés sont comptés exactement avec toutes les méthodes. Quand ils sont trop
 nombreux pour le budget de mémoire, leur compte passe dans une base temporaire sur le disque,
@@ -345,6 +437,7 @@ budget, la commande pose la question avant de commencer ; hors d’un terminal,
 | `settings` | Appariement, clé, budget de mémoire et limites des exemples |
 | `columns` | Les colonnes, dans l’ordre |
 | `reference` | Nom, taille, SHA-256, encodage, lignes et `keys` de la référence |
+| `start` | Le fichier de départ comparé à la référence, avec les membres d’une entrée de `compared` ; `null` sans `--start` |
 | `compared` | Une liste avec une entrée par fichier comparé, dans l’ordre où ils ont été donnés |
 | `across_files` | Les fichiers pris ensemble : les natures et les colonnes, avec le nombre de fichiers (`files`) qui ont une différence |
 
@@ -363,6 +456,7 @@ Une entrée de `compared` contient :
 | `positions` | Où sont les lignes changées : `reference` donne les lignes `deleted` et `modified` par tranche, `compared` les lignes `added` |
 | `modified_rows_by_changes` | Combien de lignes modifiées (`rows`) ont 1, 2, 3... valeurs différentes (`different`), avec leur part |
 | `examples` | Des lignes `deleted`, `modified` et `added`, avec le `total` de chacune |
+| `repair` | Avec `--start`, ce que deviennent les différences du fichier de départ ; sinon `null` |
 
 Avec `--key`, `keys` contient `distinct`, `repeated_keys`, `repeated_rows`, `exact_copies`,
 `conflicts`, `empty_rows` et `examples` ; sinon, il vaut `null`. Une part va de 0 à 1, et vaut
@@ -386,6 +480,42 @@ fichiers compte deux fois. Dans l’exemple à deux fichiers :
   "different": 2
 }
 ```
+
+Avec `--start`, `repair` contient `rows`, `values`, `natures`, `new_natures` et `columns`. Dans
+l’exemple avec un fichier de départ, `values` est :
+
+```json
+{
+  "different_at_start": 4,
+  "repaired": 2,
+  "untouched": 1,
+  "still_different": 1,
+  "repaired_share": 0.5,
+  "untouched_share": 0.25,
+  "still_different_share": 0.25,
+  "checked": 20,
+  "correct_at_start": 16,
+  "new": 1,
+  "new_share": 0.0625,
+  "different_now": 3,
+  "different_in_restored_rows": 0,
+  "different_in_lost_rows": 0
+}
+```
+
+- `different_at_start` est la somme des trois premiers statuts, et `checked` celle de
+  `different_at_start` et de `correct_at_start`.
+- `different_now` plus `different_in_restored_rows` donne `values.different` du fichier comparé ;
+  `different_at_start` plus `different_in_lost_rows` donne celui de `start`.
+- Dans `rows`, `matched_at_start` vaut `in_all` plus `lost`, `missing_at_start` vaut `restored`
+  plus `still_missing`, et `added_at_start` vaut `added_kept` plus `added_removed` ; `added_new`
+  compte les lignes ajoutées que le fichier de départ n’a pas.
+- `natures` donne les statuts pour chaque nature du fichier de départ, `new_natures` les natures
+  des nouvelles différences, et `columns` la même chose pour chaque colonne, avec des `examples`
+  des trois valeurs.
+- Dans `examples` du fichier comparé, une ligne supprimée ou ajoutée a `in_start`, et une valeur
+  changée a `start` et `status` ; ils valent `null` sans `--start`, ou quand le fichier de départ
+  n’a pas la ligne.
 
 Dans `compared`, la colonne `price` du premier exemple est :
 
@@ -445,7 +575,7 @@ Les nombres portent toujours sur les fichiers entiers.
 | Révision | Version | Changement |
 | --- | --- | --- |
 | 1 | 0.8.5 à 0.8.7 | Premier format : un seul fichier comparé, `by_column` avec le nombre de chaque colonne |
-| 2 | Après 0.8.7 | `compared` est une liste et contient les résultats de chaque fichier ; `across_files`, les natures, les changements répétés, les clés répétées, les positions, les parts et les avis s’ajoutent ; `by_column` devient `columns`, et la méthode passe de `settings` à `reading` |
+| 2 | Après 0.8.7 | `compared` est une liste et contient les résultats de chaque fichier ; `across_files`, les natures, les changements répétés, les clés répétées, les positions, les parts, les avis et le fichier de départ (`start`, `repair`) s’ajoutent ; `by_column` devient `columns`, et la méthode passe de `settings` à `reading` |
 
 Un document de révision 1 ne suit pas le schéma de la révision 2 : relancez la comparaison.
 

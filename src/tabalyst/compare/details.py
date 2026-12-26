@@ -20,11 +20,13 @@ from tabalyst.compare.document import (
     ComparedFile,
     CompareDocument,
     ReferenceSlice,
+    RepairCounts,
     RowsByChanges,
 )
-from tabalyst.compare.labels import NATURE_LABELS
+from tabalyst.compare.labels import NATURE_LABELS, STATUS_LABELS
 from tabalyst.compare.natures import Nature
-from tabalyst.compare.page import environment, static, view
+from tabalyst.compare.page import environment, repair_columns, static, view
+from tabalyst.compare.result import REPAIR_STATUSES
 from tabalyst.report_charts import ECHARTS
 from tabalyst.reporting import column_page_name
 
@@ -50,9 +52,11 @@ Json = dict[str, Any]
 
 @dataclass(frozen=True)
 class ColumnPage:
-    """A column modified in at least one file and its page, ``None`` beyond
-    ``MAX_COLUMN_PAGES``. ``by_file`` follows the compared files."""
+    """A column modified in at least one file, or in the starting file alone, and its
+    page, ``None`` beyond ``MAX_COLUMN_PAGES``. ``position`` is the one of the column, from
+    1, and ``by_file`` follows the compared files."""
 
+    position: int
     column: str
     different: int
     files: int
@@ -73,12 +77,12 @@ class ColumnPage:
 
 @dataclass(frozen=True)
 class DetailLinks:
-    """The links of the main page to the detail pages; ``columns`` follows the modified
-    columns in the order of the files."""
+    """The links of the main page to the detail pages; ``columns`` has those of the
+    columns with a page, by position from 1."""
 
     overview: str
     rows: str
-    columns: tuple[str | None, ...]
+    columns: dict[int, str]
 
 
 def details_directory(document: Path) -> Path:
@@ -97,10 +101,11 @@ def possible_pages(columns: Sequence[str]) -> list[str]:
 def column_pages(document: CompareDocument) -> list[ColumnPage]:
     """The modified columns in the order of the files, with the page of each: one page
     for all the compared files, so that their number does not multiply the pages."""
+    repaired = set(repair_columns(document))
     changed = [
         (number, entry)
         for number, entry in enumerate(document.across_files.columns, start=1)
-        if entry.different
+        if entry.different or number in repaired
     ]
     most = sorted(changed, key=lambda item: (-item[1].different, item[0]))
     kept = {number for number, _ in most[:MAX_COLUMN_PAGES]}
@@ -110,6 +115,7 @@ def column_pages(document: CompareDocument) -> list[ColumnPage]:
         found = {nature.nature for facts in by_file for nature in facts.natures}
         pages.append(
             ColumnPage(
+                position=number,
                 column=entry.column,
                 different=entry.different,
                 files=entry.files,
@@ -131,9 +137,11 @@ def detail_links(document: CompareDocument, folder: str) -> DetailLinks:
     return DetailLinks(
         overview=f"{folder}/{OVERVIEW_PAGE}",
         rows=f"{folder}/{ROWS_PAGE}",
-        columns=tuple(
-            None if entry.page is None else f"{folder}/{entry.page}" for entry in pages
-        ),
+        columns={
+            entry.position: f"{folder}/{entry.page}"
+            for entry in pages
+            if entry.page is not None
+        },
     )
 
 
@@ -143,7 +151,8 @@ def render_detail_pages(
     """The file name and the HTML of each detail page, one at a time: together they may
     weigh tens of megabytes. ``main_href`` leads back to the main page."""
     several = len(document.compared) > 1
-    pages = column_pages(document)
+    every = column_pages(document)
+    pages = [entry for entry in every if entry.different]
     template = environment().get_template(
         "compare_files_details.html" if several else "compare_details.html"
     )
@@ -156,6 +165,8 @@ def render_detail_pages(
         "pages": pages,
         "library": ECHARTS,
         "column": None,
+        "position": None,
+        "column_hrefs": {entry.position: entry.page for entry in every if entry.page},
         "previous": None,
         "following": None,
         "charts": {},
@@ -168,9 +179,9 @@ def render_detail_pages(
             **shared
             | {
                 "kind": "overview",
-                "charts": _files_charts(document, pages)
+                "charts": _files_charts(document, pages) | _repair_charts(document)
                 if several
-                else _overview_charts(document.compared[0]),
+                else _overview_charts(document.compared[0]) | _repair_charts(document),
                 "script": charts_script,
                 "slices_by_file": _slices_by_file(document) if several else [],
                 "changes_by_file": _changes_by_file(document) if several else [],
@@ -185,7 +196,7 @@ def render_detail_pages(
             **shared | {"kind": "rows", "script": static("compare_rows.js")}
         ),
     )
-    written = [entry for entry in pages if entry.page is not None]
+    written = [entry for entry in every if entry.page is not None]
     for at, entry in enumerate(written):
         yield (
             entry.page or "",
@@ -194,11 +205,22 @@ def render_detail_pages(
                 | {
                     "kind": "column",
                     "column": entry if several else entry.facts,
+                    "position": entry.position,
                     "previous": written[at - 1] if at else None,
                     "following": written[at + 1] if at + 1 < len(written) else None,
-                    "charts": _column_files_charts(document, entry)
-                    if several
-                    else _column_charts(entry.facts),
+                    "charts": (
+                        _column_files_charts(document, entry)
+                        if several
+                        else _column_charts(entry.facts)
+                    )
+                    | _statuses(
+                        document,
+                        [
+                            item.repair.columns[entry.position - 1]
+                            for item in document.compared
+                            if item.repair
+                        ],
+                    ),
                     "script": charts_script,
                 }
             ),
@@ -246,6 +268,93 @@ def _overview_charts(compared: ComparedFile) -> Json:
                 for entry in compared.modified_rows_by_changes
             ],
         }
+    return charts
+
+
+def _statuses(document: CompareDocument, blocks: Sequence[RepairCounts]) -> Json:
+    """One stacked bar for each file: what became of the differences at the start."""
+    if not any(block.different_at_start for block in blocks):
+        return {}
+    return {
+        "statuses": {
+            "kind": "stack",
+            "rows": _labels(document),
+            "series": [
+                {
+                    "name": STATUS_LABELS[status][0],
+                    "color": color,
+                    "counts": [getattr(block, status) for block in blocks],
+                    "shares": [getattr(block, f"{status}_share") for block in blocks],
+                }
+                for status, color in zip(
+                    REPAIR_STATUSES[:3], ("added", "deleted", "bar"), strict=True
+                )
+            ],
+        }
+    }
+
+
+def _repaired_cell(at: int, row: int, entry: RepairCounts) -> list[Any]:
+    return [at, row, entry.repaired, entry.repaired_share, entry.different_at_start]
+
+
+def _repair_charts(document: CompareDocument) -> Json:
+    """The charts of a comparison with a starting file. A cell without a difference at the
+    start is left out, unlike one where nothing is repaired."""
+    repairs = [item.repair for item in document.compared if item.repair]
+    charts = _statuses(document, [repair.values for repair in repairs])
+    if not charts:
+        return charts
+    several = len(repairs) > 1
+    natures = [
+        nature.nature
+        for nature in repairs[0].natures
+        if any(
+            entry.different_at_start
+            for repair in repairs
+            for entry in repair.natures
+            if entry.nature == nature.nature
+        )
+    ]
+    labels = [NATURE_LABELS[nature][0] for nature in natures]
+    started = [
+        (
+            position,
+            sum(repair.columns[position].different_at_start for repair in repairs),
+        )
+        for position in range(len(document.columns))
+    ]
+    most = sorted((item for item in started if item[1]), key=lambda item: -item[1])
+    drawn = [position for position, _ in most[:MAX_MAP_COLUMNS]]
+    if several:
+        charts["repairs"] = _map(
+            _labels(document),
+            labels,
+            [
+                _repaired_cell(natures.index(entry.nature), row, entry)
+                for row, repair in enumerate(repairs)
+                for entry in repair.natures
+                if entry.different_at_start
+            ],
+            "cellRepaired",
+        )
+    charts["repairs-columns"] = _map(
+        [document.columns[position] for position in drawn],
+        _labels(document) if several else labels,
+        [
+            _repaired_cell(at, row, repair.columns[position])
+            for row, position in enumerate(drawn)
+            for at, repair in enumerate(repairs)
+            if repair.columns[position].different_at_start
+        ]
+        if several
+        else [
+            _repaired_cell(natures.index(entry.nature), row, entry)
+            for row, position in enumerate(drawn)
+            for entry in repairs[0].columns[position].natures
+        ],
+        "cellRepaired",
+    )
     return charts
 
 
@@ -356,8 +465,9 @@ def _changes_by_file(
 
 
 def _column_files_charts(document: CompareDocument, column: ColumnPage) -> Json:
-    charts: Json = {
-        "natures": _map(
+    charts: Json = {}
+    if column.natures:
+        charts["natures"] = _map(
             _labels(document),
             [NATURE_LABELS[nature][0] for nature in column.natures],
             [
@@ -367,7 +477,6 @@ def _column_files_charts(document: CompareDocument, column: ColumnPage) -> Json:
             ],
             "cell",
         )
-    }
     for at, facts in enumerate(column.by_file, start=1):
         if facts.transformations.listed:
             charts[f"repeated-{at}"] = _repeated_bars(facts)
@@ -391,13 +500,13 @@ def _heat_map(compared: ComparedFile) -> Json:
 
 
 def _column_charts(column: ColumnFacts) -> Json:
-    charts: Json = {
-        "natures": _bars(
+    charts: Json = {}
+    if column.natures:
+        charts["natures"] = _bars(
             [NATURE_LABELS[entry.nature][0] for entry in column.natures],
             [entry.count for entry in column.natures],
             "differences",
         )
-    }
     if column.transformations.listed:
         charts["repeated"] = _repeated_bars(column)
     return charts

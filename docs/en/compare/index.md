@@ -268,6 +268,94 @@ file. With `--details`, the pages are shared as well: `charts-overview.html` com
 files on the same scales, each modified column has one page for all the files, and
 `rows.html` can be filtered by file.
 
+## What became of a starting file
+
+After version 0.8.7, `--start` adds a third file: the one the compared files were made
+from. The reference is the right version, the starting file has differences with it, and
+each compared file is the starting file after a cleaning. Compare then tells what was
+repaired, what was not, and what is new.
+
+Here `products-import.csv` is a damaged copy of `products.csv`:
+
+```text
+id,name,category,price,stock
+101,DESK LAMP,Lighting,39.90,12
+102,Office chair,Furniture,149,4
+103,Notebook A5,Paper,,260
+104,Monitor stand,furniture,45.00,18
+105,USB hub,Electronics,24.90,31
+```
+
+and `products-fixed.csv` is this copy after a cleaning:
+
+```text
+id,name,category,price,stock
+101,Desk lamp,Lighting,39.90,13
+102,Office chair,Furniture,149,4
+103,Notebook A5,Paper,0,260
+104,Monitor stand,Furniture,45.00,18
+106,Whiteboard,Furniture,89.00,7
+```
+
+```console
+tabalyst compare products.csv products-fixed.csv --start products-import.csv --key id
+```
+
+The summary ends with:
+
+```text
+Since the starting file products-import.csv
+Rows
+  In the three files                     4
+  Lost since the start                   1
+  Missing at the start                   1
+    Restored                             1
+  Added at the start                     0
+    Removed                              0
+Values of the rows in the three files
+  Different at the start                 4
+    Repaired                             2
+      Share                         50.00%
+    Not touched                          1
+      Share                         25.00%
+    Changed, still different             1
+      Share                         25.00%
+  Correct at the start                  16
+    New difference                       1
+      Share                          6.25%
+```
+
+Each value that differs from the reference, at the start or now, has one status:
+
+| Status | Label | Reference | Start | Compared |
+| --- | --- | --- | --- | --- |
+| `repaired` | Repaired | `Desk lamp` | `DESK LAMP` | `Desk lamp` |
+| `untouched` | Not touched | `149.00` | `149` | `149` |
+| `still_different` | Changed, still different | `3.50` | empty | `0` |
+| `new` | New difference | `12` | `12` | `13` |
+
+- **Rows and values are counted apart.** A value has a status only in the rows that the
+  three files have. A row missing from a file is counted as a row, never as a row of altered
+  values: here, product 105 is lost and product 106 is restored.
+- **Each share comes with its counts.** The first three statuses are a share of the values
+  different at the start, and new differences of the values that were correct at the start.
+  In the example, 2 of 4 is 50% and 1 of 16 is 6.25%.
+- **Read the lost rows too.** A file that lost rows has fewer differences to repair: its
+  shares cover only the rows it still has.
+- **A value is repaired when it is exactly the one of the reference.** `3.5` instead of
+  `3.50` is still a difference.
+- **`--key` is required**, also with one compared file.
+- **With several files**, each one is read against the same starting file, side by side, in
+  the order you give them. Compare gives counts and shares, never a score or a ranking.
+- **The starting file is only read**, as the others. It cannot be the reference nor one of
+  the compared files.
+
+The page has a section **Since the start**: the values, the rows, the repairs by nature of the
+difference at the start and by column, with examples of the three values. The tables of rows
+say whether the starting file has the row, and the modified rows show its value. With
+`--details`, `charts-overview.html` draws the statuses, and the repairs by nature and by
+column; each column that differs at the start or now has a page.
+
 ## Charts and detail pages
 
 After version 0.8.7, `--details` also writes pages in a folder beside the web page,
@@ -313,7 +401,7 @@ MiB by default (`--memory-budget-mb`). The `Method` line says what was used.
 
 | Method | When | How |
 | --- | --- | --- |
-| `memory` | Ten times the size of the reference and the largest compared file fits in the budget: about 100 MiB of CSV in all by default | Reads the files whole |
+| `memory` | Ten times the size of the reference, the starting file and the largest compared file fits in the budget: about 100 MiB of CSV in all by default | Reads the files whole |
 | `stream`, with `--key` | Beyond the budget | Indexes the reference rows by key, in memory and then in a temporary database on disk, deleted at the end. The counts are the same as with `memory` |
 | `stream`, by order | Beyond the budget | Reads both files row by row and keeps a window of reference rows ahead |
 
@@ -326,7 +414,7 @@ the JSON document say so.
 
 With several compared files, the reference is read once and the others one after the
 other: the memory does not grow with their number. The largest one chooses the method for
-all.
+all. A starting file is kept with the reference, in the same budget.
 
 The repeated changes are counted exactly with every method. When they are too many
 for the memory budget, their count moves to a temporary database on disk, deleted at
@@ -346,6 +434,7 @@ and `format_revision` 2. The format is experimental. It holds:
 | `settings` | Matching, key, memory budget and the limits of the examples |
 | `columns` | The columns, in order |
 | `reference` | Name, size, SHA-256, encoding, rows and `keys` of the reference |
+| `start` | The starting file compared with the reference, with the members of an entry of `compared`; `null` without `--start` |
 | `compared` | A list with one entry for each compared file, in the order they were given |
 | `across_files` | The files taken together: the natures and the columns, with the number of `files` that have a difference |
 
@@ -364,6 +453,7 @@ An entry of `compared` holds:
 | `positions` | Where the changed rows are: `reference` has the `deleted` and `modified` rows by slice, `compared` the `added` rows |
 | `modified_rows_by_changes` | How many modified `rows` have 1, 2, 3... `different` values, with their share |
 | `examples` | `deleted`, `modified` and `added` rows, with the `total` of each |
+| `repair` | With `--start`, what became of the differences of the starting file; `null` otherwise |
 
 With `--key`, `keys` holds `distinct`, `repeated_keys`, `repeated_rows`,
 `exact_copies`, `conflicts`, `empty_rows` and `examples`; it is `null` otherwise. A
@@ -387,6 +477,42 @@ twice. In the example with two files:
   "different": 2
 }
 ```
+
+With `--start`, `repair` holds `rows`, `values`, `natures`, `new_natures` and `columns`. In the
+example with a starting file, `values` is:
+
+```json
+{
+  "different_at_start": 4,
+  "repaired": 2,
+  "untouched": 1,
+  "still_different": 1,
+  "repaired_share": 0.5,
+  "untouched_share": 0.25,
+  "still_different_share": 0.25,
+  "checked": 20,
+  "correct_at_start": 16,
+  "new": 1,
+  "new_share": 0.0625,
+  "different_now": 3,
+  "different_in_restored_rows": 0,
+  "different_in_lost_rows": 0
+}
+```
+
+- `different_at_start` is the sum of the first three statuses, and `checked` of
+  `different_at_start` and `correct_at_start`.
+- `different_now` plus `different_in_restored_rows` gives `values.different` of the compared
+  file; `different_at_start` plus `different_in_lost_rows` gives the one of `start`.
+- In `rows`, `matched_at_start` is `in_all` plus `lost`, `missing_at_start` is `restored` plus
+  `still_missing`, and `added_at_start` is `added_kept` plus `added_removed`; `added_new` counts
+  the added rows that the starting file lacks.
+- `natures` has the statuses for each nature of the starting file, `new_natures` the natures of
+  the new differences, and `columns` the same for every column, with `examples` of the three
+  values.
+- In `examples` of the compared file, a deleted or added row has `in_start`, and a changed value
+  has `start` and `status`; they are `null` without `--start`, or when the starting file lacks
+  the row.
 
 In `compared`, the column `price` of the first example is:
 
@@ -446,7 +572,7 @@ number. The counts always cover the whole files.
 | Revision | Version | Change |
 | --- | --- | --- |
 | 1 | 0.8.5 to 0.8.7 | First format: one compared file, `by_column` with the count of each column |
-| 2 | After 0.8.7 | `compared` is a list and holds the results of each file; `across_files`, natures, repeated changes, repeated keys, positions, shares and notices are added; `by_column` becomes `columns`, and the method moves from `settings` to `reading` |
+| 2 | After 0.8.7 | `compared` is a list and holds the results of each file; `across_files`, natures, repeated changes, repeated keys, positions, shares, notices and the starting file (`start`, `repair`) are added; `by_column` becomes `columns`, and the method moves from `settings` to `reading` |
 
 A document of revision 1 does not follow the schema of revision 2: run the
 comparison again.

@@ -1,6 +1,6 @@
 ---
 title: "CLI : tabalyst compare"
-description: "Toutes les options de tabalyst compare, les fichiers écrits, les codes de sortie et des exemples par ordre, par clé et pour de grands fichiers."
+description: "Toutes les options de tabalyst compare, les fichiers écrits, les codes de sortie et des exemples par ordre, par clé, avec un fichier de départ et pour de grands fichiers."
 ---
 
 ```console
@@ -33,6 +33,7 @@ versions.
 | `COMPARED` | Le fichier CSV à comparer à la référence (obligatoire). Après la version 0.8.7 : ou plusieurs fichiers, au plus 20, qui demandent `--key` |
 | `-o`, `--output PATH` | Chemin du document JSON. La page web va à côté, avec l’extension `.html`. Par défaut : `<stem>.compare.json` à côté du fichier comparé ; avec plusieurs fichiers, `<reference stem>.compare.json` à côté de la référence |
 | `-k`, `--key COLUMN` | Apparier les lignes par cette colonne au lieu de leur ordre. Quand un fichier répète une valeur, seule sa première ligne est comparée et un avertissement compte les autres. Jusqu’à la version 0.8.7, une valeur répétée est une erreur |
+| `-s`, `--start PATH` | Après la version 0.8.7 : le [fichier de départ](../../compare/index.md#ce-que-devient-un-fichier-de-départ) dont viennent les fichiers comparés, pour compter ce qui est réparé, non touché, changé mais toujours différent, et nouveau. Demande `--key` |
 | `-l`, `--label TEXT` | Après la version 0.8.7 : nom d’un fichier comparé dans les résultats. À donner une fois par fichier comparé, dans le même ordre. Par défaut : le nom du fichier |
 | `--max-examples N` | Lignes gardées en exemple pour chaque sorte de différence, dans chaque fichier comparé (100 par défaut, au moins 0). Les lignes modifiées sont choisies pour que chaque nature en ait |
 | `--method auto\|memory\|stream` | `memory` lit les fichiers en entier, `stream` les lit ligne par ligne. `auto`, la valeur par défaut, choisit d’après le budget de mémoire |
@@ -57,7 +58,7 @@ Error: products-new.compare.json exists and is not a Compare document. Use --for
 qui mène à l’un d’eux le remplace. Avec ces versions, ne donnez jamais le chemin d’une source à
 `-o`. `tabalyst --version` affiche la vôtre.
 
-**Après la version 0.8.7**, Compare ne remplace jamais la référence ni un fichier comparé, même avec
+**Après la version 0.8.7**, Compare ne remplace jamais la référence, le fichier de départ ni un fichier comparé, même avec
 `--force`. Le document JSON et la page web sont tous deux vérifiés avant le début de la
 comparaison, même quand le chemin est écrit autrement ou passe par un lien :
 
@@ -84,6 +85,12 @@ Plusieurs fichiers face à la même référence, chacun avec un nom :
 
 ```console
 tabalyst compare products.csv products-new.csv products-shop.csv --key id --label Site --label Shop
+```
+
+Ce qu’un nettoyage a réparé dans un fichier de départ :
+
+```console
+tabalyst compare products.csv products-fixed.csv --start products-import.csv --key id
 ```
 
 Un autre séparateur, et un nom pour le résultat :
@@ -118,7 +125,7 @@ tabalyst compare a.csv b.csv --key id --memory-budget-mb 4096
 | `1` | Une sortie ne peut pas être écrite, ou le stockage temporaire sur le disque a échoué |
 | `2` | Option invalide, comme un séparateur de deux caractères, `--details` avec `--no-html`, ou un nombre de `--label` différent du nombre de fichiers comparés |
 | `3` | `--method memory` demande plus que le budget de mémoire et n’a pas été confirmé : rien n’a commencé |
-| `4` | Erreur d’entrée : fichier absent ou invalide, colonnes différentes, colonne de clé absente (jusqu’à la version 0.8.7, aussi celle qui répète une valeur), `--window` avec `--key`, plusieurs fichiers sans `--key`, plus de 20 fichiers ou un fichier donné deux fois, sortie à remplacer sans `--force` ou, après la version 0.8.7, chemin de sortie qui mène à la référence ou à un fichier comparé |
+| `4` | Erreur d’entrée : fichier absent ou invalide, colonnes différentes, colonne de clé absente (jusqu’à la version 0.8.7, aussi celle qui répète une valeur), `--window` avec `--key`, plusieurs fichiers ou `--start` sans `--key`, plus de 20 fichiers ou un fichier donné deux fois, sortie à remplacer sans `--force` ou, après la version 0.8.7, chemin de sortie qui mène à la référence, au fichier de départ ou à un fichier comparé |
 
 ```text
 Error: The two files do not have the same structure (missing from the compared file: stock).

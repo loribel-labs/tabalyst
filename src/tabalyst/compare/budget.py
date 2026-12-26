@@ -82,15 +82,19 @@ class MethodPlan:
         return self.method == "memory" and self.over_budget
 
 
-def memory_estimate(reference: Path, compared: Sequence[Path]) -> int:
-    """The memory ``memory`` needs for the reference and the largest compared file, from
-    their size on disk: the compared files are held one at a time.
+def memory_estimate(
+    reference: Path, compared: Sequence[Path], start: Path | None = None
+) -> int:
+    """The memory ``memory`` needs for the reference, the starting file and the largest
+    compared file, from their size on disk: the compared files are held one at a time.
 
     Raises ``InputError`` when a file cannot be found.
     """
     try:
         largest = max(path.stat().st_size for path in compared)
         size = reference.stat().st_size + largest
+        if start is not None:
+            size += start.stat().st_size
     except OSError as exc:
         raise InputError(f"Cannot read {exc.filename}: {exc.strerror}.") from exc
     return size * MEMORY_FACTOR
@@ -100,6 +104,7 @@ def plan_method(
     reference: Path,
     compared: Sequence[Path],
     *,
+    start: Path | None = None,
     method: MethodChoice = "auto",
     memory_budget_mb: int = DEFAULT_MEMORY_BUDGET_MB,
 ) -> MethodPlan:
@@ -108,7 +113,7 @@ def plan_method(
     if memory_budget_mb < 1:
         raise InputError("The memory budget must be at least 1 MiB.")
     budget = memory_budget_mb * MIB
-    estimate = memory_estimate(reference, compared)
+    estimate = memory_estimate(reference, compared, start)
     if method == "auto":
         chosen: Method = "memory" if estimate <= budget else "stream"
     else:

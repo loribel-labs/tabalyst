@@ -52,6 +52,21 @@
         }],
       },
     }),
+    stack: (d, c, width) => ({
+      height: d.rows.length * 34 + (width < 480 ? 96 : 72),
+      option: {
+        ...base(c),
+        legend: { top: 0, left: 0, itemWidth: 12, itemHeight: 12, selectedMode: false, textStyle: { color: c.text2, fontSize: 12 } },
+        grid: { left: 8, right: 24, top: width < 480 ? 56 : 32, bottom: 8, containLabel: true },
+        xAxis: { ...valueAxis(c, 1), minInterval: 0, interval: 0.25, axisLabel: { ...small(c), formatter: (v) => Math.round(100 * v) + '%' } },
+        yAxis: { type: 'category', inverse: true, data: d.rows.map((_, i) => i), axisTick: { show: false }, axisLine: { lineStyle: { color: c.line } }, axisLabel: { ...names(c, width), interval: 0, formatter: (i) => d.rows[i] } },
+        // Shares, so that files with fewer rows left read on the same scale.
+        series: d.series.map((s) => ({
+          type: 'bar', stack: 'all', name: s.name, barMaxWidth: 20, itemStyle: { color: c[s.color], borderColor: c.panel, borderWidth: 1 }, data: s.shares,
+          tooltip: { formatter: (e) => esc(d.rows[e.dataIndex]) + '<br>' + esc(fill(T.statusPart, { name: s.name, count: count(s.counts[e.dataIndex]), share: percent(s.shares[e.dataIndex]) })) },
+        })),
+      },
+    }),
     slices: (d, c) => {
       const counts = new Array(d.slices).fill(0);
       const ends = new Map();
@@ -93,7 +108,7 @@
     },
     map: (d, c, width, state) => {
       const share = state.measure !== 'count';
-      const most = share ? d.most : Math.max(...d.cells.map((cell) => cell[2]));
+      const most = share ? d.most : Math.max(1, ...d.cells.map((cell) => cell[2]));
       const label = Math.min(260, Math.round(width * 0.36));
       const cell = (width - label - 24) / d.columns.length;
       const show = cell >= 52;
@@ -108,11 +123,11 @@
           visualMap: { type: 'continuous', dimension: 2, min: 0, max: most, calculable: false, orient: 'horizontal', left: 'center', bottom: 4, itemWidth: 12, itemHeight: 140, inRange: { color: c.scale }, text: [share ? (most === 1 ? '100%' : percent(most)) : count(most), '0'], textStyle: { color: c.faint, fontFamily: c.mono, fontSize: 10 } },
           series: [{
             type: 'heatmap', itemStyle: { borderColor: c.panel, borderWidth: 1 },
-            data: d.cells.map(([x, y, n, part]) => {
+            data: d.cells.map(([x, y, n, part, of]) => {
               const value = share ? part : n;
-              return { value: [x, y, value], n, part, label: { show, color: ink(value / most), fontFamily: c.mono, fontSize: 10, formatter: () => (share ? (part < 0.01 ? '<1%' : Math.floor(100 * part) + '%') : count(n)) } };
+              return { value: [x, y, value], n, part, of: of || 0, label: { show, color: ink(value / most), fontFamily: c.mono, fontSize: 10, formatter: () => (share ? (part > 0 && part < 0.01 ? '<1%' : Math.floor(100 * part) + '%') : count(n)) } };
             }),
-            tooltip: { formatter: (e) => esc(d.rows[e.value[1]]) + '<br>' + esc(d.columns[e.value[0]]) + '<br>' + esc(fill(T[d.text], { count: count(e.data.n), share: percent(e.data.part) })) },
+            tooltip: { formatter: (e) => esc(d.rows[e.value[1]]) + '<br>' + esc(d.columns[e.value[0]]) + '<br>' + esc(fill(T[d.text], { count: count(e.data.n), of: count(e.data.of), share: percent(e.data.part) })) },
           }],
         },
       };

@@ -76,6 +76,7 @@ def compare_csv(
     *,
     config: CsvConfig | None = None,
     key: str | None = None,
+    start: Path | None = None,
     max_examples: int = DEFAULT_MAX_EXAMPLES,
     method: MethodChoice = "auto",
     memory_budget_mb: int = DEFAULT_MEMORY_BUDGET_MB,
@@ -94,6 +95,7 @@ def compare_csv(
         [compared],
         config=config,
         key=key,
+        start=start,
         max_examples=max_examples,
         method=method,
         memory_budget_mb=memory_budget_mb,
@@ -110,6 +112,7 @@ def compare_files(
     *,
     config: CsvConfig | None = None,
     key: str | None = None,
+    start: Path | None = None,
     max_examples: int = DEFAULT_MAX_EXAMPLES,
     method: MethodChoice = "auto",
     memory_budget_mb: int = DEFAULT_MEMORY_BUDGET_MB,
@@ -133,7 +136,11 @@ def compare_files(
     changes does the same, whatever the method. Of the rows of a file that share a key,
     only the first is compared; ``reference_keys`` and ``compared_keys`` count the
     others. ``on_progress`` receives the position of the compared file, from 0, and its
-    rows read so far, under ``stream`` only.
+    rows read so far, under ``stream`` only; the position is -1 for ``start``.
+
+    ``start`` is the file the compared ones come from, before they were repaired. It needs
+    a ``key`` too. Each result then has a ``repair``: what became of the differences the
+    starting file has with the reference, and the new ones.
 
     Raises ``ConfirmationRequired`` when ``memory`` is asked for beyond the budget
     without ``confirmed``, ``StructureMismatchError`` when the headers differ,
@@ -152,7 +159,11 @@ def compare_files(
         raise InputError(
             "Comparing several files needs a key column to match their rows (--key)."
         )
-    _check_distinct(reference, compared)
+    if start is not None and key is None:
+        raise InputError(
+            "A starting file needs a key column to match its rows (--key)."
+        )
+    _check_distinct(reference, compared, start)
     if max_examples < 0:
         raise InputError("The number of examples cannot be negative.")
     if window is not None and window < 1:
@@ -163,11 +174,15 @@ def compare_files(
         raise InputError("The window applies to matching by order only.")
     config = config or CsvConfig()
     plan = plan_method(
-        reference, compared, method=method, memory_budget_mb=memory_budget_mb
+        reference,
+        compared,
+        start=start,
+        method=method,
+        memory_budget_mb=memory_budget_mb,
     )
     if plan.requires_confirmation and not confirmed:
         raise ConfirmationRequired(plan)
-    _check_headers(reference, compared, config)
+    _check_headers(reference, compared, config, start)
     if plan.method == "memory":
         return compare_in_memory(
             reference,
@@ -176,6 +191,7 @@ def compare_files(
             key=key,
             max_examples=max_examples,
             plan=plan,
+            start=start,
             temp_dir=temp_dir,
         )
     if key is not None:
@@ -186,6 +202,7 @@ def compare_files(
             key=key,
             max_examples=max_examples,
             plan=plan,
+            start=start,
             temp_dir=temp_dir,
             on_progress=on_progress,
         )
@@ -205,9 +222,18 @@ def compare_files(
     ]
 
 
-def _check_distinct(reference: Path, compared: Sequence[Path]) -> None:
+def _check_distinct(
+    reference: Path, compared: Sequence[Path], start: Path | None
+) -> None:
     """Refuse a file given twice among several, which a pattern of the shell easily
-    does with the reference."""
+    does with the reference or the starting file."""
+    if start is not None:
+        if is_same_file(reference, start):
+            raise InputError(f"{start} is both the reference and the starting file.")
+        if any(is_same_file(start, path) for path in compared):
+            raise InputError(
+                f"{start} is both the starting file and a file to compare."
+            )
     if len(compared) == 1:
         return
     for position, path in enumerate(compared):
@@ -220,16 +246,19 @@ def _check_distinct(reference: Path, compared: Sequence[Path]) -> None:
 
 
 def _check_headers(
-    reference: Path, compared: Sequence[Path], config: CsvConfig
+    reference: Path,
+    compared: Sequence[Path],
+    config: CsvConfig,
+    start: Path | None = None,
 ) -> None:
     """Refuse a file of another structure before any long reading."""
     with open_records(reference, config) as records:
         header = records.header
-    for path in compared:
+    for path in compared if start is None else (start, *compared):
         with open_records(path, config) as records:
             try:
                 check_structure(header, records.header)
             except StructureMismatchError as exc:
-                if len(compared) == 1:
+                if len(compared) == 1 and start is None:
                     raise
                 raise StructureMismatchError(f"{path}: {exc}") from exc

@@ -22,7 +22,10 @@ those things: it only knows what an operation did.
 - The latent scores of the generator (`risque_sinistre` and similar) are never columns of the
   main CSV. They go to `latent.csv`, marked as not an input variable.
 - The public repository emits only the reference truth. Scores, comparisons of methods and
-  multi-seed experiments live in `tabalyst-lab/benchmarks/` (D3).
+  multi-seed experiments live in `tabalyst-lab/benchmarks/` (D3). Revised on 2026-12-25 for
+  `tabalyst compare` only: it may count what a file repaired from a starting file and give the
+  shares, without a score or a ranking (ADR `2026-12-25-compare-starting-file`). Generate still
+  emits only the reference truth.
 - The files carry `format`, `format_version` `0.2.0` and `format_revision` 1, with a JSON
   Schema generated from Pydantic models, like the Dedup report.
 

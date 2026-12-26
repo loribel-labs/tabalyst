@@ -311,7 +311,9 @@ def test_index_moves_to_disk_when_its_accounted_bytes_pass_the_budget(
         assert index.claim("zz", 3, added) is None
         assert index.claim("zz", 4, added) == Repeated(3, added, False)
         unclaimed = list(index.unclaimed())
-        assert [record for record, _ in unclaimed] == [n for n in range(40) if n != 4]
+        assert [record for record, _, _ in unclaimed] == [
+            n for n in range(40) if n != 4
+        ]
         assert unclaimed[0][1] == rows[0]
 
         # The next file finds the reference as it was, not what the first one left.

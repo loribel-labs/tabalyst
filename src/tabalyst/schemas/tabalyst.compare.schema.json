@@ -28,7 +28,7 @@
     },
     "ChangeEntry": {
       "additionalProperties": false,
-      "description": "A value that differs, before (reference) and after (compared), and the nature\nof the change.",
+      "description": "A value that differs, before (reference) and after (compared), and the nature\nof the change. ``start`` is the value of the starting file and ``status`` what became\nof it, both ``null`` when no starting file has the row.",
       "properties": {
         "column": {
           "title": "Column",
@@ -61,13 +61,43 @@
           ],
           "title": "Nature",
           "type": "string"
+        },
+        "start": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Start"
+        },
+        "status": {
+          "anyOf": [
+            {
+              "enum": [
+                "repaired",
+                "untouched",
+                "still_different",
+                "new"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Status"
         }
       },
       "required": [
         "column",
         "before",
         "after",
-        "nature"
+        "nature",
+        "start",
+        "status"
       ],
       "title": "ChangeEntry",
       "type": "object"
@@ -291,6 +321,131 @@
       "title": "ColumnNature",
       "type": "object"
     },
+    "ColumnRepairFacts": {
+      "additionalProperties": false,
+      "description": "The same counts for one column, the natures found in it, and the first distinct\nvalues of each status and nature. ``new_share`` is of the values of the column that\nwere those of the reference at the start.",
+      "properties": {
+        "different_at_start": {
+          "minimum": 0,
+          "title": "Different At Start",
+          "type": "integer"
+        },
+        "repaired": {
+          "minimum": 0,
+          "title": "Repaired",
+          "type": "integer"
+        },
+        "untouched": {
+          "minimum": 0,
+          "title": "Untouched",
+          "type": "integer"
+        },
+        "still_different": {
+          "minimum": 0,
+          "title": "Still Different",
+          "type": "integer"
+        },
+        "repaired_share": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Repaired Share"
+        },
+        "untouched_share": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Untouched Share"
+        },
+        "still_different_share": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Still Different Share"
+        },
+        "column": {
+          "title": "Column",
+          "type": "string"
+        },
+        "new": {
+          "minimum": 0,
+          "title": "New",
+          "type": "integer"
+        },
+        "new_share": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "New Share"
+        },
+        "natures": {
+          "items": {
+            "$ref": "#/$defs/NatureRepairs"
+          },
+          "title": "Natures",
+          "type": "array"
+        },
+        "new_natures": {
+          "items": {
+            "$ref": "#/$defs/NewNature"
+          },
+          "title": "New Natures",
+          "type": "array"
+        },
+        "examples": {
+          "items": {
+            "$ref": "#/$defs/RepairEntry"
+          },
+          "title": "Examples",
+          "type": "array"
+        }
+      },
+      "required": [
+        "different_at_start",
+        "repaired",
+        "untouched",
+        "still_different",
+        "repaired_share",
+        "untouched_share",
+        "still_different_share",
+        "column",
+        "new",
+        "new_share",
+        "natures",
+        "new_natures",
+        "examples"
+      ],
+      "title": "ColumnRepairFacts",
+      "type": "object"
+    },
     "ColumnTransformations": {
       "additionalProperties": false,
       "description": "The repeated changes of a column.\n\nOf its ``distinct`` changes, ``repeated`` are found at least twice and cover\n``covered`` differences; the most frequent are ``listed``.",
@@ -329,7 +484,7 @@
     },
     "ComparedFile": {
       "additionalProperties": false,
-      "description": "A compared file and what differs from the reference.\n\n``label`` names the file in the pages, unlike any other one: the one asked for, or\nthe name of the file, followed by its position when several files have this name.\n``natures`` go from the most frequent to the least; ``columns`` holds every column,\nin the order of the files. ``modified_rows_by_changes`` goes from the fewest\ndifferent values in a row to the most.",
+      "description": "A compared file and what differs from the reference.\n\n``label`` names the file in the pages, unlike any other one: the one asked for, or\nthe name of the file, followed by its position when several files have this name.\n``natures`` go from the most frequent to the least; ``columns`` holds every column,\nin the order of the files. ``modified_rows_by_changes`` goes from the fewest\ndifferent values in a row to the most. ``repair`` is ``null`` without a starting file.",
       "properties": {
         "label": {
           "minLength": 1,
@@ -381,6 +536,16 @@
         },
         "examples": {
           "$ref": "#/$defs/Examples"
+        },
+        "repair": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RepairFacts"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "required": [
@@ -394,7 +559,8 @@
         "columns",
         "positions",
         "modified_rows_by_changes",
-        "examples"
+        "examples",
+        "repair"
       ],
       "title": "ComparedFile",
       "type": "object"
@@ -744,6 +910,154 @@
       "title": "NatureFacts",
       "type": "object"
     },
+    "NatureRepairs": {
+      "additionalProperties": false,
+      "description": "The same counts for one nature of the differences at the start.",
+      "properties": {
+        "different_at_start": {
+          "minimum": 0,
+          "title": "Different At Start",
+          "type": "integer"
+        },
+        "repaired": {
+          "minimum": 0,
+          "title": "Repaired",
+          "type": "integer"
+        },
+        "untouched": {
+          "minimum": 0,
+          "title": "Untouched",
+          "type": "integer"
+        },
+        "still_different": {
+          "minimum": 0,
+          "title": "Still Different",
+          "type": "integer"
+        },
+        "repaired_share": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Repaired Share"
+        },
+        "untouched_share": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Untouched Share"
+        },
+        "still_different_share": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Still Different Share"
+        },
+        "nature": {
+          "enum": [
+            "emptied",
+            "filled",
+            "whitespace",
+            "case",
+            "accents",
+            "same_number",
+            "same_date",
+            "ambiguous",
+            "leading_zeros",
+            "other_number",
+            "other_date",
+            "type_changed",
+            "punctuation",
+            "other_text"
+          ],
+          "title": "Nature",
+          "type": "string"
+        }
+      },
+      "required": [
+        "different_at_start",
+        "repaired",
+        "untouched",
+        "still_different",
+        "repaired_share",
+        "untouched_share",
+        "still_different_share",
+        "nature"
+      ],
+      "title": "NatureRepairs",
+      "type": "object"
+    },
+    "NewNature": {
+      "additionalProperties": false,
+      "description": "The new differences of one nature and their share of all the new ones.",
+      "properties": {
+        "nature": {
+          "enum": [
+            "emptied",
+            "filled",
+            "whitespace",
+            "case",
+            "accents",
+            "same_number",
+            "same_date",
+            "ambiguous",
+            "leading_zeros",
+            "other_number",
+            "other_date",
+            "type_changed",
+            "punctuation",
+            "other_text"
+          ],
+          "title": "Nature",
+          "type": "string"
+        },
+        "count": {
+          "minimum": 1,
+          "title": "Count",
+          "type": "integer"
+        },
+        "share": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Share"
+        }
+      },
+      "required": [
+        "nature",
+        "count",
+        "share"
+      ],
+      "title": "NewNature",
+      "type": "object"
+    },
     "Notice": {
       "additionalProperties": false,
       "description": "Something to know before reading the counts: a stable code and the number of\nrows concerned, ``null`` when it is not known.",
@@ -925,6 +1239,413 @@
       "title": "ReferenceSlices",
       "type": "object"
     },
+    "RepairEntry": {
+      "additionalProperties": false,
+      "description": "A value, its record and its text in each of the three files.\n\n``start_nature`` is the nature of its difference in the starting file, ``null`` for a\nnew one; ``compared_nature`` in the compared file, ``null`` for a repaired one.",
+      "properties": {
+        "status": {
+          "enum": [
+            "repaired",
+            "untouched",
+            "still_different",
+            "new"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "start_nature": {
+          "anyOf": [
+            {
+              "enum": [
+                "emptied",
+                "filled",
+                "whitespace",
+                "case",
+                "accents",
+                "same_number",
+                "same_date",
+                "ambiguous",
+                "leading_zeros",
+                "other_number",
+                "other_date",
+                "type_changed",
+                "punctuation",
+                "other_text"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Start Nature"
+        },
+        "compared_nature": {
+          "anyOf": [
+            {
+              "enum": [
+                "emptied",
+                "filled",
+                "whitespace",
+                "case",
+                "accents",
+                "same_number",
+                "same_date",
+                "ambiguous",
+                "leading_zeros",
+                "other_number",
+                "other_date",
+                "type_changed",
+                "punctuation",
+                "other_text"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Compared Nature"
+        },
+        "reference_record": {
+          "minimum": 1,
+          "title": "Reference Record",
+          "type": "integer"
+        },
+        "start_record": {
+          "minimum": 1,
+          "title": "Start Record",
+          "type": "integer"
+        },
+        "compared_record": {
+          "minimum": 1,
+          "title": "Compared Record",
+          "type": "integer"
+        },
+        "key": {
+          "title": "Key",
+          "type": "string"
+        },
+        "reference": {
+          "title": "Reference",
+          "type": "string"
+        },
+        "start": {
+          "title": "Start",
+          "type": "string"
+        },
+        "compared": {
+          "title": "Compared",
+          "type": "string"
+        }
+      },
+      "required": [
+        "status",
+        "start_nature",
+        "compared_nature",
+        "reference_record",
+        "start_record",
+        "compared_record",
+        "key",
+        "reference",
+        "start",
+        "compared"
+      ],
+      "title": "RepairEntry",
+      "type": "object"
+    },
+    "RepairFacts": {
+      "additionalProperties": false,
+      "description": "What the compared file made of the differences of the starting file.\n\nRows and values are counted apart: a missing row is never counted as altered values.\n``natures`` holds every nature of the starting file, the same for each compared file,\nand ``columns`` every column.",
+      "properties": {
+        "rows": {
+          "$ref": "#/$defs/RepairRows"
+        },
+        "values": {
+          "$ref": "#/$defs/RepairValues"
+        },
+        "natures": {
+          "items": {
+            "$ref": "#/$defs/NatureRepairs"
+          },
+          "title": "Natures",
+          "type": "array"
+        },
+        "new_natures": {
+          "items": {
+            "$ref": "#/$defs/NewNature"
+          },
+          "title": "New Natures",
+          "type": "array"
+        },
+        "columns": {
+          "items": {
+            "$ref": "#/$defs/ColumnRepairFacts"
+          },
+          "title": "Columns",
+          "type": "array"
+        }
+      },
+      "required": [
+        "rows",
+        "values",
+        "natures",
+        "new_natures",
+        "columns"
+      ],
+      "title": "RepairFacts",
+      "type": "object"
+    },
+    "RepairRows": {
+      "additionalProperties": false,
+      "description": "The rows of the three files, by key; the later rows of a repeated key are apart.\n\nA row of the reference is in one of four cases: ``in_all`` three files, ``lost``\n(the starting file has it, the compared file does not), ``restored`` (the reverse) or\n``still_missing`` from both. So ``matched_at_start = in_all + lost`` and\n``missing_at_start = restored + still_missing``. A row the reference lacks is\n``added_kept`` (in both files), ``added_removed`` (in the starting file only) or\n``added_new`` (in the compared file only), and ``added_at_start = added_kept +\nadded_removed``. ``lost_share`` is of the rows matched at the start, ``restored_share``\nof those missing at the start, ``added_removed_share`` of those added at the start.",
+      "properties": {
+        "in_all": {
+          "minimum": 0,
+          "title": "In All",
+          "type": "integer"
+        },
+        "matched_at_start": {
+          "minimum": 0,
+          "title": "Matched At Start",
+          "type": "integer"
+        },
+        "lost": {
+          "minimum": 0,
+          "title": "Lost",
+          "type": "integer"
+        },
+        "missing_at_start": {
+          "minimum": 0,
+          "title": "Missing At Start",
+          "type": "integer"
+        },
+        "restored": {
+          "minimum": 0,
+          "title": "Restored",
+          "type": "integer"
+        },
+        "still_missing": {
+          "minimum": 0,
+          "title": "Still Missing",
+          "type": "integer"
+        },
+        "added_at_start": {
+          "minimum": 0,
+          "title": "Added At Start",
+          "type": "integer"
+        },
+        "added_kept": {
+          "minimum": 0,
+          "title": "Added Kept",
+          "type": "integer"
+        },
+        "added_removed": {
+          "minimum": 0,
+          "title": "Added Removed",
+          "type": "integer"
+        },
+        "added_new": {
+          "minimum": 0,
+          "title": "Added New",
+          "type": "integer"
+        },
+        "start_repeated": {
+          "minimum": 0,
+          "title": "Start Repeated",
+          "type": "integer"
+        },
+        "compared_repeated": {
+          "minimum": 0,
+          "title": "Compared Repeated",
+          "type": "integer"
+        },
+        "lost_share": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Lost Share"
+        },
+        "restored_share": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Restored Share"
+        },
+        "added_removed_share": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Added Removed Share"
+        }
+      },
+      "required": [
+        "in_all",
+        "matched_at_start",
+        "lost",
+        "missing_at_start",
+        "restored",
+        "still_missing",
+        "added_at_start",
+        "added_kept",
+        "added_removed",
+        "added_new",
+        "start_repeated",
+        "compared_repeated",
+        "lost_share",
+        "restored_share",
+        "added_removed_share"
+      ],
+      "title": "RepairRows",
+      "type": "object"
+    },
+    "RepairValues": {
+      "additionalProperties": false,
+      "description": "The values of the rows that the three files have.\n\n``checked = different_at_start + correct_at_start``. ``new`` values were those of the\nreference at the start and no longer are; ``new_share`` is of ``correct_at_start``.\n``different_now = untouched + still_different + new``. The rows that one file lacks\nhave no status: with ``different_in_restored_rows``, ``different_now`` gives the\ndifferences of the compared file, and with ``different_in_lost_rows``,\n``different_at_start`` gives those of the starting file.",
+      "properties": {
+        "different_at_start": {
+          "minimum": 0,
+          "title": "Different At Start",
+          "type": "integer"
+        },
+        "repaired": {
+          "minimum": 0,
+          "title": "Repaired",
+          "type": "integer"
+        },
+        "untouched": {
+          "minimum": 0,
+          "title": "Untouched",
+          "type": "integer"
+        },
+        "still_different": {
+          "minimum": 0,
+          "title": "Still Different",
+          "type": "integer"
+        },
+        "repaired_share": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Repaired Share"
+        },
+        "untouched_share": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Untouched Share"
+        },
+        "still_different_share": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Still Different Share"
+        },
+        "checked": {
+          "minimum": 0,
+          "title": "Checked",
+          "type": "integer"
+        },
+        "correct_at_start": {
+          "minimum": 0,
+          "title": "Correct At Start",
+          "type": "integer"
+        },
+        "new": {
+          "minimum": 0,
+          "title": "New",
+          "type": "integer"
+        },
+        "new_share": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "New Share"
+        },
+        "different_now": {
+          "minimum": 0,
+          "title": "Different Now",
+          "type": "integer"
+        },
+        "different_in_restored_rows": {
+          "minimum": 0,
+          "title": "Different In Restored Rows",
+          "type": "integer"
+        },
+        "different_in_lost_rows": {
+          "minimum": 0,
+          "title": "Different In Lost Rows",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "different_at_start",
+        "repaired",
+        "untouched",
+        "still_different",
+        "repaired_share",
+        "untouched_share",
+        "still_different_share",
+        "checked",
+        "correct_at_start",
+        "new",
+        "new_share",
+        "different_now",
+        "different_in_restored_rows",
+        "different_in_lost_rows"
+      ],
+      "title": "RepairValues",
+      "type": "object"
+    },
     "RepeatedEntry": {
       "additionalProperties": false,
       "description": "A row whose key the row ``first_record`` of the same file already has, and the\nvalues that differ between them, none for an exact copy.",
@@ -1033,7 +1754,7 @@
     },
     "RowEntry": {
       "additionalProperties": false,
-      "description": "A deleted or added row: its data record number in its file and its values.",
+      "description": "A deleted or added row: its data record number in its file, its values, and\nwhether the starting file has its key, ``null`` without a starting file.",
       "properties": {
         "record": {
           "minimum": 1,
@@ -1046,11 +1767,23 @@
           },
           "title": "Values",
           "type": "array"
+        },
+        "in_start": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "In Start"
         }
       },
       "required": [
         "record",
-        "values"
+        "values",
+        "in_start"
       ],
       "title": "RowEntry",
       "type": "object"
@@ -1407,7 +2140,7 @@
     }
   },
   "additionalProperties": false,
-  "description": "Document tabalyst.compare, format 0.2.0 revision 2: the rows deleted, modified and added between a reference CSV file and compared ones of the same structure, the nature of each difference and examples.",
+  "description": "Document tabalyst.compare, format 0.2.0 revision 2: the rows deleted, modified and added between a reference CSV file and compared ones of the same structure, the nature of each difference and examples; with a starting file, what became of its differences.",
   "properties": {
     "format": {
       "const": "tabalyst.compare",
@@ -1440,6 +2173,16 @@
     "reference": {
       "$ref": "#/$defs/FileFacts"
     },
+    "start": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ComparedFile"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
     "compared": {
       "items": {
         "$ref": "#/$defs/ComparedFile"
@@ -1457,6 +2200,7 @@
     "settings",
     "columns",
     "reference",
+    "start",
     "compared",
     "across_files",
     "format",

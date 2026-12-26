@@ -12,7 +12,8 @@ from functools import partial
 from pathlib import Path
 
 from tabalyst.compare.budget import MethodPlan, changes_budget, rows_budget
-from tabalyst.compare.keyindex import KeyIndex, Repeated
+from tabalyst.compare.keyindex import AddedAtStart, KeyIndex, Repeated
+from tabalyst.compare.repair import RepairTally
 from tabalyst.compare.result import (
     CompareResult,
     KeyFacts,
@@ -31,7 +32,11 @@ PROGRESS_ROWS = 100_000
 """Compared rows between two calls of the progress callback."""
 
 Progress = Callable[[int, int], None]
-"""Receives the position of the compared file, from 0, and its rows read so far."""
+"""Receives the position of the compared file, from 0, or ``START_POSITION``, and its
+rows read so far."""
+
+START_POSITION = -1
+"""The position of the starting file, read before the compared ones."""
 
 
 def compare_by_key_as_stream(
@@ -42,6 +47,7 @@ def compare_by_key_as_stream(
     key: str,
     max_examples: int,
     plan: MethodPlan,
+    start: Path | None = None,
     temp_dir: Path | None = None,
     on_progress: Progress | None = None,
 ) -> list[CompareResult]:
@@ -51,7 +57,7 @@ def compare_by_key_as_stream(
     ``plan`` and moved to a temporary SQLite database under ``temp_dir`` beyond it;
     the database is deleted on return, whether the comparison succeeded or not. Of the
     rows of a file that share a key, only the first is compared; the others are counted
-    apart.
+    apart. ``start`` is compared first, and its rows stay in the index.
 
     Raises ``StructureMismatchError`` when the headers differ, ``InputError`` when the
     key column is missing, ``TemporaryStorageError`` when the temporary storage fails;
@@ -85,8 +91,11 @@ def compare_by_key_as_stream(
                 encoding=records.encoding,
             )
         facts = keys.facts()
-        return [
-            _compare_with_index(
+
+        def compare(
+            path: Path, position: int, started: CompareResult | None
+        ) -> CompareResult:
+            return _compare_with_index(
                 index,
                 source,
                 facts,
@@ -96,10 +105,15 @@ def compare_by_key_as_stream(
                 key=key,
                 max_examples=max_examples,
                 plan=plan,
+                starting=position == START_POSITION,
+                started=started,
                 temp_dir=temp_dir,
                 on_rows=None if on_progress is None else partial(on_progress, position),
             )
-            for position, path in enumerate(compared)
+
+        started = None if start is None else compare(start, START_POSITION, None)
+        return [
+            compare(path, position, started) for position, path in enumerate(compared)
         ]
     finally:
         index.close()
@@ -116,11 +130,14 @@ def _compare_with_index(
     key: str,
     max_examples: int,
     plan: MethodPlan,
+    starting: bool,
+    started: CompareResult | None,
     temp_dir: Path | None,
     on_rows: Callable[[int], None] | None,
 ) -> CompareResult:
     at = columns.index(key)
-    index.next_file()
+    index.next_file(starting=starting)
+    repairs = None if started is None else RepairTally(columns, at)
     changes = ChangeCounter(changes_budget(plan.memory_budget_bytes), temp_dir)
     try:
         tally = Tally(columns, at, max_examples, changes)
@@ -134,13 +151,26 @@ def _compare_with_index(
                 keys.row(value)
                 found = index.claim(value, b, row)
                 if found is None:
-                    tally.add(b, row)
+                    tally.add(b, row, None if repairs is None else False)
+                elif isinstance(found, AddedAtStart):
+                    tally.add(b, row, True)
+                    if repairs is not None:
+                        repairs.keep_added()
                 elif isinstance(found, Repeated):
                     keys.repeat(
                         b, value, row, found.record, found.row, again=found.again
                     )
                 else:
-                    tally.pair(found.record, b, found.row, row)
+                    begun = found.start
+                    tally.pair(
+                        found.record,
+                        b,
+                        found.row,
+                        row,
+                        None if begun is None else begun.row,
+                    )
+                    if repairs is not None:
+                        repairs.pair(found.record, b, found.row, row, begun)
                 b += 1
                 if on_rows is not None and b % PROGRESS_ROWS == 0:
                     on_rows(b)
@@ -152,8 +182,8 @@ def _compare_with_index(
                 sha256=digest,
                 encoding=records.encoding,
             )
-        for record, old in index.unclaimed():
-            tally.delete(record, old)
+        for record, old, in_start in index.unclaimed():
+            tally.delete(record, old, None if repairs is None else in_start)
         return tally.result(
             reference=reference,
             compared=source,
@@ -168,6 +198,9 @@ def _compare_with_index(
             ),
             reference_keys=reference_keys,
             compared_keys=keys.facts(),
+            repair=None
+            if repairs is None or started is None
+            else repairs.result(started),
         )
     finally:
         changes.close()

@@ -68,12 +68,13 @@
 {% else %}<p class="empty">No row is modified.</p>{% endif %}
 </div>
 </section>
-
+{% if doc.start %}{{ parts.repair_overview(files, 5) }}
+{% endif %}
 {% elif kind == 'column' %}
 <section class="panel" id="natures" aria-labelledby="natures-h">
 <div class="phead"><div><p class="eyebrow">1 / Files</p><h2 id="natures-h">The column in each file</h2><p>Different values are a share of the matched rows of the file, the natures of the differences of the column in the file.</p></div></div>
 <div class="pbody">
-{{ measure('natures', 'Share of the column') }}{{ parts.chart('natures', 'Heat map of the files by nature of the differences of the column.') }}
+{% if column.natures %}{{ measure('natures', 'Share of the column') }}{{ parts.chart('natures', 'Heat map of the files by nature of the differences of the column.') }}{% endif %}
 <div class="tscroll" tabindex="0" role="region" aria-label="The column in each file"><table class="dtable"><thead><tr><th scope="col">Count</th>{{ parts.file_heads(files) }}</tr></thead><tbody>
 <tr><th scope="row">Different values</th>{% for one in column.by_file %}{{ parts.side(one.different, one.matched_share) }}{% endfor %}</tr>
 <tr><th scope="row">Distinct changes</th>{% for one in column.by_file %}{{ parts.side(one.transformations.distinct) }}{% endfor %}</tr>
@@ -97,7 +98,8 @@
 </div>
 </section>
 {% endfor %}
-
+{% if doc.start %}{{ parts.column_repair(files, position, files | length + 2) }}
+{% endif %}
 {% else %}
 <section class="tools" id="rows-tools" style="margin:20px 0 0" data-shown="%(count)s of %(total)s rows" hidden>
 <label>Text in the row<input type="search" id="rows-text" autocomplete="off"></label>

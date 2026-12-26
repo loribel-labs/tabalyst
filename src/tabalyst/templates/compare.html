@@ -18,9 +18,9 @@
 <header>
 <p class="eyebrow">Tabalyst Compare</p>
 <h1>{{ item.label }}</h1>
-<p class="lead">Compared with the reference <code>{{ doc.reference.name }}</code>, rows matched {% if doc.settings.matching == 'key' %}by the key column <code>{{ doc.settings.key }}</code>{% else %}by their order{% endif %}. Both files have the same {{ doc.columns | length | count }} columns in the same order. {% if item.reading.method == 'stream' and item.reading.key_index %}They were read row by row, the reference rows indexed by key {% if item.reading.key_index == 'disk' %}in a temporary database on disk, since the index passed the memory budget{% else %}in memory{% endif %}; the counts are exact whatever the order of the rows.{% elif item.reading.method == 'stream' %}They were read row by row, holding {{ item.reading.window | count }} reference rows ahead, because reading them whole would exceed the memory budget.{% else %}Both were read whole into memory.{% endif %} This page reads the comparison document alone; it needs neither CSV file.</p>
-<dl class="files">
-{% for label, f in (('Reference', doc.reference), ('Compared', item.file)) %}<div class="file"><dt>{{ label }}</dt><dd><strong>{{ f.name }}</strong></dd><dd>{{ f.rows | count }} rows, {{ f.size_bytes | size }}, {{ f.encoding }}</dd><dd><code title="SHA-256">{{ f.sha256[:16] }}…</code></dd></div>
+<p class="lead">Compared with the reference <code>{{ doc.reference.name }}</code>, rows matched {% if doc.settings.matching == 'key' %}by the key column <code>{{ doc.settings.key }}</code>{% else %}by their order{% endif %}. {% if doc.start %}All the files{% else %}Both files{% endif %} have the same {{ doc.columns | length | count }} columns in the same order. {% if item.reading.method == 'stream' and item.reading.key_index %}They were read row by row, the reference rows indexed by key {% if item.reading.key_index == 'disk' %}in a temporary database on disk, since the index passed the memory budget{% else %}in memory{% endif %}; the counts are exact whatever the order of the rows.{% elif item.reading.method == 'stream' %}They were read row by row, holding {{ item.reading.window | count }} reference rows ahead, because reading them whole would exceed the memory budget.{% else %}Both were read whole into memory.{% endif %} This page reads the comparison document alone; {% if doc.start %}it needs none of the CSV files{% else %}it needs neither CSV file{% endif %}.</p>
+<dl class="files{% if doc.start %} many{% endif %}">
+{% for label, f in ([('Reference', doc.reference), ('Start', doc.start.file), ('Compared', item.file)] if doc.start else [('Reference', doc.reference), ('Compared', item.file)]) %}<div class="file"><dt>{{ label }}</dt><dd><strong>{{ f.name }}</strong></dd><dd>{{ f.rows | count }} rows, {{ f.size_bytes | size }}, {{ f.encoding }}</dd><dd><code title="SHA-256">{{ f.sha256[:16] }}…</code></dd></div>
 {% endfor %}</dl>
 {% if details %}<nav class="links" aria-label="Detail pages"><a class="btn" href="{{ details.overview }}">Charts</a><a class="btn" href="{{ details.rows }}">Rows</a></nav>{% endif %}
 </header>
@@ -51,8 +51,9 @@
 </div>
 </section>
 
-<section class="panel" id="columns" aria-labelledby="columns-h">
-<div class="phead"><div><p class="eyebrow">2 / Columns</p><h2 id="columns-h">Different values by column<span class="n">({{ changed_columns | length | count }} of {{ doc.columns | length | count }})</span></h2><p>Counted on the matched rows only. Values are compared as text: <code>1.0</code> differs from <code>1</code>.</p></div></div>
+{% if doc.start %}{{ parts.repair_section(files, 2, details) }}
+{% endif %}<section class="panel" id="columns" aria-labelledby="columns-h">
+<div class="phead"><div><p class="eyebrow">{{ 3 if doc.start else 2 }} / Columns</p><h2 id="columns-h">Different values by column<span class="n">({{ changed_columns | length | count }} of {{ doc.columns | length | count }})</span></h2><p>Counted on the matched rows only. Values are compared as text: <code>1.0</code> differs from <code>1</code>.</p></div></div>
 <div class="pbody">
 {% if changed_columns %}
 <h3 class="subh" style="margin-top:0">Nature of the differences</h3>
@@ -63,8 +64,8 @@
 <h3 class="subh">Columns</h3>
 <div class="tools" id="columns-tools" hidden><label>Column name<input type="search" id="columns-name" autocomplete="off"></label><label>Nature<select id="columns-nature"><option value="">All</option>{% for n in item.natures %}<option value="{{ n.nature }}">{{ nature_labels[n.nature][0] }}</option>{% endfor %}</select></label><output id="columns-shown" for="columns-name columns-nature"></output></div>
 <div class="tscroll" tabindex="0" role="region" aria-label="Different values by column"><table class="dtable" id="columns-table"><thead><tr><th scope="col" data-sort="name">Column</th><th scope="col" class="num" data-sort="different">Different values</th><th scope="col" class="num">Of matched rows</th><th scope="col" data-sort="main">Main nature</th><th scope="col" class="num" data-sort="repeated">Repeated changes</th><th scope="col">Share of the differences</th></tr></thead>
-{% for c in changed_columns %}<tbody class="col" data-position="{{ loop.index }}" data-name="{{ c.column }}" data-different="{{ c.different }}" data-main="{{ nature_labels[c.main_nature][0] }}" data-repeated="{{ c.transformations.repeated }}" data-natures="{{ c.natures | map(attribute='nature') | join(' ') }}">
-<tr><th scope="row">{% if details and details.columns[loop.index0] %}<a class="to" href="{{ details.columns[loop.index0] }}">{{ c.column | breakable }}</a>{% else %}{{ c.column | breakable }}{% endif %}</th><td class="num">{{ c.different | count }}</td><td class="num">{{ parts.pct(c.matched_share) }}</td><td>{{ parts.nature(c.main_nature) }}</td><td class="num">{{ c.transformations.repeated | count }}</td><td><div class="bar" title="{{ parts.pct(c.difference_share) }}"><span style="width:{{ c.difference_share | width }}%"></span></div></td></tr>
+{% for position, c in changed_columns %}{% set link = details.columns.get(position) if details else none %}<tbody class="col" data-position="{{ loop.index }}" data-name="{{ c.column }}" data-different="{{ c.different }}" data-main="{{ nature_labels[c.main_nature][0] }}" data-repeated="{{ c.transformations.repeated }}" data-natures="{{ c.natures | map(attribute='nature') | join(' ') }}">
+<tr><th scope="row">{% if link %}<a class="to" href="{{ link }}">{{ c.column | breakable }}</a>{% else %}{{ c.column | breakable }}{% endif %}</th><td class="num">{{ c.different | count }}</td><td class="num">{{ parts.pct(c.matched_share) }}</td><td>{{ parts.nature(c.main_nature) }}</td><td class="num">{{ c.transformations.repeated | count }}</td><td><div class="bar" title="{{ parts.pct(c.difference_share) }}"><span style="width:{{ c.difference_share | width }}%"></span></div></td></tr>
 <tr class="cdetail"><td colspan="6"><details><summary>Natures, repeated changes and examples</summary>
 {% if c.transformations.listed %}<h4>Repeated changes</h4>
 <p>{{ c.transformations.repeated | count }} of the {{ c.transformations.distinct | count }} distinct changes are found at least twice; they cover {{ c.transformations.covered | count }} differences.{% if c.transformations.repeated > c.transformations.listed | length %} The {{ c.transformations.listed | length }} most frequent are listed.{% endif %}</p>
@@ -78,7 +79,7 @@
 </div>
 </section>
 
-{{ parts.row_sections(item, 3) }}
+{{ parts.row_sections(item, 4 if doc.start else 3) }}
 <p class="types-note" style="margin-top:20px">Comparison document {{ doc.format }} {{ doc.format_version }} revision {{ doc.format_revision }}, Tabalyst {{ doc.generator.version }}. Method {{ item.reading.method }}{% if item.reading.window %} (window {{ item.reading.window | count }} rows){% endif %}{% if item.reading.key_index %} (key index {{ 'on disk' if item.reading.key_index == 'disk' else 'in memory' }}){% endif %}, memory estimate {{ item.reading.memory_estimate_bytes | size }} for a budget of {{ doc.settings.memory_budget_mb | count }} MiB. Delimiter <code>{{ doc.settings.delimiter }}</code>, alignment {{ item.reading.alignment }}, at most {{ doc.settings.max_examples | count }} examples of each kind.</p>
 </div></main>
 <script>{{ script | safe }}</script>

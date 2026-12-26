@@ -100,7 +100,7 @@ a tenth of the time of a scan.
   run two commands on the same outputs at once.
 - **Compare is a first version.** [`tabalyst compare`](../compare/index.md) reads
   CSV files that have the same columns in the same order (two files up to version
-  0.8.7, then up to 20 files against one reference), matches the rows by
+  0.8.7, then up to 20 files against one reference, with an optional starting file), matches the rows by
   their order or by one key column, of which it compares the first row of each value,
   and compares the values as text. It names the nature of each difference, value by
   value, without the rest of the column: some dates and numbers stay ambiguous. Its page and its messages are in English only, and it has no Python function

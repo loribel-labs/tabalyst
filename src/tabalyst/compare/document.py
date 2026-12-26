@@ -20,12 +20,16 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 from tabalyst import __version__
 from tabalyst.compare.budget import MIB
 from tabalyst.compare.natures import NATURES, Nature
+from tabalyst.compare.repair import status_of
 from tabalyst.compare.result import (
     MAX_COLUMN_EXAMPLES,
     MIN_SIMILARITY,
     ColumnDifferences,
+    ColumnRepairs,
     CompareResult,
     KeyFacts,
+    RepairResult,
+    RepairStatus,
     RepeatedRow,
     RowExample,
     SourceFile,
@@ -301,20 +305,25 @@ class RowsByChanges(_Model):
 
 
 class RowEntry(_Model):
-    """A deleted or added row: its data record number in its file and its values."""
+    """A deleted or added row: its data record number in its file, its values, and
+    whether the starting file has its key, ``null`` without a starting file."""
 
     record: Record
     values: list[str]
+    in_start: bool | None
 
 
 class ChangeEntry(_Model):
     """A value that differs, before (reference) and after (compared), and the nature
-    of the change."""
+    of the change. ``start`` is the value of the starting file and ``status`` what became
+    of it, both ``null`` when no starting file has the row."""
 
     column: str
     before: str
     after: str
     nature: Nature
+    start: str | None
+    status: RepairStatus | None
 
 
 class ModifiedEntry(_Model):
@@ -368,6 +377,135 @@ class Notice(_Model):
     rows: Count | None
 
 
+class RepairRows(_Model):
+    """The rows of the three files, by key; the later rows of a repeated key are apart.
+
+    A row of the reference is in one of four cases: ``in_all`` three files, ``lost``
+    (the starting file has it, the compared file does not), ``restored`` (the reverse) or
+    ``still_missing`` from both. So ``matched_at_start = in_all + lost`` and
+    ``missing_at_start = restored + still_missing``. A row the reference lacks is
+    ``added_kept`` (in both files), ``added_removed`` (in the starting file only) or
+    ``added_new`` (in the compared file only), and ``added_at_start = added_kept +
+    added_removed``. ``lost_share`` is of the rows matched at the start, ``restored_share``
+    of those missing at the start, ``added_removed_share`` of those added at the start.
+    """
+
+    in_all: Count
+    matched_at_start: Count
+    lost: Count
+    missing_at_start: Count
+    restored: Count
+    still_missing: Count
+    added_at_start: Count
+    added_kept: Count
+    added_removed: Count
+    added_new: Count
+    start_repeated: Count
+    compared_repeated: Count
+    lost_share: Share
+    restored_share: Share
+    added_removed_share: Share
+
+
+class RepairCounts(_Model):
+    """What became of the values that differ at the start, in the rows that the three
+    files have: ``different_at_start = repaired + untouched + still_different``. The
+    shares are of ``different_at_start``.
+
+    A value is ``repaired`` when it is the one of the reference, ``untouched`` when it is
+    still the one of the starting file, ``still_different`` when it is neither.
+    """
+
+    different_at_start: Count
+    repaired: Count
+    untouched: Count
+    still_different: Count
+    repaired_share: Share
+    untouched_share: Share
+    still_different_share: Share
+
+
+class RepairValues(RepairCounts):
+    """The values of the rows that the three files have.
+
+    ``checked = different_at_start + correct_at_start``. ``new`` values were those of the
+    reference at the start and no longer are; ``new_share`` is of ``correct_at_start``.
+    ``different_now = untouched + still_different + new``. The rows that one file lacks
+    have no status: with ``different_in_restored_rows``, ``different_now`` gives the
+    differences of the compared file, and with ``different_in_lost_rows``,
+    ``different_at_start`` gives those of the starting file.
+    """
+
+    checked: Count
+    correct_at_start: Count
+    new: Count
+    new_share: Share
+    different_now: Count
+    different_in_restored_rows: Count
+    different_in_lost_rows: Count
+
+
+class NatureRepairs(RepairCounts):
+    """The same counts for one nature of the differences at the start."""
+
+    nature: Nature
+
+
+class NewNature(_Model):
+    """The new differences of one nature and their share of all the new ones."""
+
+    nature: Nature
+    count: Record
+    share: Share
+
+
+class RepairEntry(_Model):
+    """A value, its record and its text in each of the three files.
+
+    ``start_nature`` is the nature of its difference in the starting file, ``null`` for a
+    new one; ``compared_nature`` in the compared file, ``null`` for a repaired one.
+    """
+
+    status: RepairStatus
+    start_nature: Nature | None
+    compared_nature: Nature | None
+    reference_record: Record
+    start_record: Record
+    compared_record: Record
+    key: str
+    reference: str
+    start: str
+    compared: str
+
+
+class ColumnRepairFacts(RepairCounts):
+    """The same counts for one column, the natures found in it, and the first distinct
+    values of each status and nature. ``new_share`` is of the values of the column that
+    were those of the reference at the start."""
+
+    column: str
+    new: Count
+    new_share: Share
+    natures: list[NatureRepairs]
+    new_natures: list[NewNature]
+    examples: list[RepairEntry]
+
+
+class RepairFacts(_Model):
+    """What the compared file made of the differences of the starting file.
+
+    Rows and values are counted apart: a missing row is never counted as altered values.
+    ``natures`` holds every nature of the starting file, the same for each compared file,
+    and ``columns`` every column.
+    """
+
+    rows: RepairRows
+    values: RepairValues
+    natures: list[NatureRepairs]
+    new_natures: list[NewNature]
+    columns: list[ColumnRepairFacts]
+
+
 class ComparedFile(_Model):
     """A compared file and what differs from the reference.
 
@@ -375,7 +513,7 @@ class ComparedFile(_Model):
     the name of the file, followed by its position when several files have this name.
     ``natures`` go from the most frequent to the least; ``columns`` holds every column,
     in the order of the files. ``modified_rows_by_changes`` goes from the fewest
-    different values in a row to the most.
+    different values in a row to the most. ``repair`` is ``null`` without a starting file.
     """
 
     label: Annotated[str, Field(min_length=1)]
@@ -389,6 +527,7 @@ class ComparedFile(_Model):
     positions: PositionFacts
     modified_rows_by_changes: list[RowsByChanges]
     examples: Examples
+    repair: RepairFacts | None
 
 
 class NatureAcross(_Model):
@@ -423,7 +562,8 @@ class CompareDocument(_Model):
     """The report of a comparison between a reference CSV file and compared ones.
 
     ``compared`` keeps the order the files were given in: it is not a ranking. Each file
-    is compared with the reference alone, never with another compared file.
+    is compared with the reference alone, never with another compared file. ``start`` is
+    the starting file, compared with the reference in the same way; ``null`` without one.
     """
 
     format: Literal["tabalyst.compare"] = FORMAT
@@ -433,6 +573,7 @@ class CompareDocument(_Model):
     settings: Settings
     columns: list[str]
     reference: FileFacts
+    start: ComparedFile | None
     compared: Annotated[list[ComparedFile], Field(min_length=1)]
     across_files: AcrossFiles
 
@@ -565,7 +706,10 @@ def _column(column: ColumnDifferences, matched: int, total: int) -> ColumnFacts:
 def _rows(total: int, rows: tuple[RowExample, ...]) -> RowExamples:
     return RowExamples(
         total=total,
-        rows=[RowEntry(record=row.record, values=list(row.values)) for row in rows],
+        rows=[
+            RowEntry(record=row.record, values=list(row.values), in_start=row.in_start)
+            for row in rows
+        ],
     )
 
 
@@ -673,6 +817,12 @@ def _compared(result: CompareResult, label: str) -> ComparedFile:
                                 before=change.before,
                                 after=change.after,
                                 nature=change.nature,
+                                start=change.start,
+                                status=None
+                                if change.start is None
+                                else status_of(
+                                    change.before, change.start, change.after
+                                ),
                             )
                             for change in row.changes
                         ],
@@ -682,6 +832,130 @@ def _compared(result: CompareResult, label: str) -> ComparedFile:
             ),
             added=_rows(result.added_rows, examples.added),
         ),
+        repair=None if result.repair is None else _repair(result, result.repair),
+    )
+
+
+_Counts = dict[tuple[RepairStatus, Nature], int]
+
+
+def _sum(counts: _Counts, status: RepairStatus, nature: Nature | None = None) -> int:
+    return sum(
+        count
+        for (of, found), count in counts.items()
+        if of == status and nature in (None, found)
+    )
+
+
+def _repair_counts(counts: _Counts, nature: Nature | None = None) -> dict[str, Any]:
+    """The fields of ``RepairCounts``, of one nature or of all."""
+    repaired = _sum(counts, "repaired", nature)
+    untouched = _sum(counts, "untouched", nature)
+    still = _sum(counts, "still_different", nature)
+    whole = repaired + untouched + still
+    return {
+        "different_at_start": whole,
+        "repaired": repaired,
+        "untouched": untouched,
+        "still_different": still,
+        "repaired_share": _share(repaired, whole),
+        "untouched_share": _share(untouched, whole),
+        "still_different_share": _share(still, whole),
+    }
+
+
+def _new_natures(counts: _Counts) -> list[NewNature]:
+    total = _sum(counts, "new")
+    found = [
+        NewNature(nature=nature, count=count, share=_share(count, total))
+        for nature in NATURES
+        if (count := _sum(counts, "new", nature))
+    ]
+    return sorted(found, key=lambda entry: -entry.count)
+
+
+def _column_repair(column: ColumnRepairs, rows: int) -> ColumnRepairFacts:
+    counts: _Counts = {(c.status, c.nature): c.count for c in column.counts}
+    new = _sum(counts, "new")
+    totals = _repair_counts(counts)
+    natures = [
+        NatureRepairs(nature=nature, **found)
+        for nature in NATURES
+        if (found := _repair_counts(counts, nature))["different_at_start"]
+    ]
+    return ColumnRepairFacts(
+        column=column.column,
+        **totals,
+        new=new,
+        new_share=_share(new, rows - totals["different_at_start"]),
+        natures=sorted(natures, key=lambda entry: -entry.different_at_start),
+        new_natures=_new_natures(counts),
+        examples=[
+            RepairEntry(
+                status=entry.status,
+                start_nature=example.start_nature,
+                compared_nature=example.compared_nature,
+                reference_record=example.reference_record,
+                start_record=example.start_record,
+                compared_record=example.compared_record,
+                key=example.key,
+                reference=example.reference,
+                start=example.start,
+                compared=example.compared,
+            )
+            for entry in column.counts
+            for example in entry.examples
+        ],
+    )
+
+
+def _repair(result: CompareResult, repair: RepairResult) -> RepairFacts:
+    start, in_all = repair.start, repair.rows_in_all
+    counts: _Counts = {}
+    for column in repair.columns:
+        for entry in column.counts:
+            at = entry.status, entry.nature
+            counts[at] = counts.get(at, 0) + entry.count
+    totals = _repair_counts(counts)
+    different, new = totals["different_at_start"], _sum(counts, "new")
+    checked = in_all * len(result.columns)
+    lost = start.matched_rows - in_all
+    removed = start.added_rows - repair.added_kept
+    old_keys, new_keys = start.compared_keys, result.compared_keys
+    return RepairFacts(
+        rows=RepairRows(
+            in_all=in_all,
+            matched_at_start=start.matched_rows,
+            lost=lost,
+            missing_at_start=start.deleted_rows,
+            restored=repair.restored_rows,
+            still_missing=start.deleted_rows - repair.restored_rows,
+            added_at_start=start.added_rows,
+            added_kept=repair.added_kept,
+            added_removed=removed,
+            added_new=result.added_rows - repair.added_kept,
+            start_repeated=0 if old_keys is None else old_keys.repeated_rows,
+            compared_repeated=0 if new_keys is None else new_keys.repeated_rows,
+            lost_share=_share(lost, start.matched_rows),
+            restored_share=_share(repair.restored_rows, start.deleted_rows),
+            added_removed_share=_share(removed, start.added_rows),
+        ),
+        values=RepairValues(
+            **totals,
+            checked=checked,
+            correct_at_start=checked - different,
+            new=new,
+            new_share=_share(new, checked - different),
+            different_now=totals["untouched"] + totals["still_different"] + new,
+            different_in_restored_rows=repair.restored_differences,
+            different_in_lost_rows=start.changed_values - different,
+        ),
+        natures=[
+            NatureRepairs(nature=entry.nature, **_repair_counts(counts, entry.nature))
+            for entry in _natures(start.column_differences, start.changed_values)
+        ],
+        new_natures=_new_natures(counts),
+        columns=[_column_repair(column, in_all) for column in repair.columns],
     )
 
 
@@ -729,6 +1003,7 @@ def build_document(
     if not results:
         raise ValueError("At least one result is required.")
     result = results[0]
+    start = None if result.repair is None else result.repair.start
     if labels is None:
         labels = default_labels([entry.compared.name for entry in results])
     compared = [
@@ -748,6 +1023,7 @@ def build_document(
         ),
         columns=list(result.columns),
         reference=_file(result.reference, result.reference_keys),
+        start=None if start is None else _compared(start, start.compared.name),
         compared=compared,
         across_files=_across(compared),
     )
@@ -779,7 +1055,7 @@ def compare_schema() -> dict[str, Any]:
         f"Document {FORMAT}, format {FORMAT_VERSION} revision {FORMAT_REVISION}: "
         "the rows deleted, modified and added between a reference CSV file and "
         "compared ones of the same structure, the nature of each difference and "
-        "examples."
+        "examples; with a starting file, what became of its differences."
     )
     finalize_schema(schema, {"format_revision": FORMAT_REVISION})
     return schema

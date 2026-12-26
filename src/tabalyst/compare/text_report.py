@@ -8,9 +8,14 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 
-from tabalyst.compare.labels import NATURE_LABELS
+from tabalyst.compare.labels import NATURE_LABELS, STATUS_LABELS
 from tabalyst.compare.natures import NATURES, Nature
-from tabalyst.compare.result import CompareResult, KeyFacts
+from tabalyst.compare.result import (
+    REPAIR_STATUSES,
+    CompareResult,
+    KeyFacts,
+    RepairStatus,
+)
 
 RULE = "-" * 63
 LABEL_WIDTH = 28
@@ -64,7 +69,11 @@ def repeated_keys_warning(
 ) -> str | None:
     """One sentence when a file repeats a key, ``None`` otherwise."""
     result = results[0]
-    counted = [(result.reference.name, result.reference_keys)] + [
+    counted = [(result.reference.name, result.reference_keys)]
+    if result.repair is not None:
+        start = result.repair.start
+        counted.append((f"{start.compared.name} (start)", start.compared_keys))
+    counted += [
         (label, entry.compared_keys)
         for entry, label in zip(results, labels, strict=True)
     ]
@@ -82,6 +91,77 @@ def repeated_keys_warning(
     )
 
 
+def _start_line(result: CompareResult) -> list[str]:
+    if result.repair is None:
+        return []
+    start = result.repair.start.compared
+    return [f"Start        {start.name} ({start.rows:,} rows)"]
+
+
+def _statuses(result: CompareResult) -> dict[RepairStatus, int]:
+    counts = dict.fromkeys(REPAIR_STATUSES, 0)
+    if result.repair is not None:
+        for column in result.repair.columns:
+            for entry in column.counts:
+                counts[entry.status] += entry.count
+    return counts
+
+
+def _repairs(results: Sequence[CompareResult], numbers: Sequence[str]) -> list[str]:
+    """What became of the starting file: rows and values apart, one column by file."""
+    repairs = [result.repair for result in results]
+    found = [repair for repair in repairs if repair is not None]
+    if not found:
+        return []
+    width = len(found[0].columns)
+    counts = [_statuses(result) for result in results]
+    before = [c["repaired"] + c["untouched"] + c["still_different"] for c in counts]
+    correct = [
+        repair.rows_in_all * width - different
+        for repair, different in zip(found, before, strict=True)
+    ]
+
+    def shares(parts: Sequence[int], wholes: Sequence[int]) -> str:
+        return _cells(
+            "    Share",
+            [
+                f"{part / whole:.2%}" if whole else "-"
+                for part, whole in zip(parts, wholes, strict=True)
+            ],
+        )
+
+    def line(name: str, values: Sequence[int]) -> str:
+        return _cells(name, [f"{value:,}" for value in values])
+
+    lines = ["", f"Since the starting file {found[0].start.compared.name}"]
+    if len(results) > 1:
+        lines.append(_cells("", numbers))
+    lines += [
+        "Rows",
+        line("In the three files", [r.rows_in_all for r in found]),
+        line(
+            "Lost since the start",
+            [r.start.matched_rows - r.rows_in_all for r in found],
+        ),
+        line("Missing at the start", [r.start.deleted_rows for r in found]),
+        line("  Restored", [r.restored_rows for r in found]),
+        line("Added at the start", [r.start.added_rows for r in found]),
+        line("  Removed", [r.start.added_rows - r.added_kept for r in found]),
+        "Values of the rows in the three files",
+        line("Different at the start", before),
+    ]
+    for status in REPAIR_STATUSES[:3]:
+        values = [c[status] for c in counts]
+        lines += [line(f"  {STATUS_LABELS[status][0]}", values), shares(values, before)]
+    lines.append(line("Correct at the start", correct))
+    values = [c["new"] for c in counts]
+    return [
+        *lines,
+        line(f"  {STATUS_LABELS['new'][0]}", values),
+        shares(values, correct),
+    ]
+
+
 def render_text(results: Sequence[CompareResult], labels: Sequence[str]) -> str:
     """The report as lines of text, ending with a newline: the detail of the only
     compared file, or the counts of several ones side by side."""
@@ -95,6 +175,7 @@ def render_text(results: Sequence[CompareResult], labels: Sequence[str]) -> str:
         "Tabalyst Compare",
         RULE,
         f"Reference    {result.reference.name}",
+        *_start_line(result),
         f"Compared     {result.compared.name}",
         f"Columns      {len(result.columns):,} (same structure)",
         f"Matching     by {matching}",
@@ -155,6 +236,7 @@ def render_text(results: Sequence[CompareResult], labels: Sequence[str]) -> str:
     if changed:
         lines += ["", "Different values by column"]
         lines += [_line(name, count) for name, count in changed]
+    lines += _repairs(results, [])
     if result.added_rows:
         lines += [
             "",
@@ -181,6 +263,7 @@ def _render_several(results: Sequence[CompareResult], labels: Sequence[str]) -> 
         "Tabalyst Compare",
         RULE,
         f"Reference    {first.reference.name} ({first.reference_rows:,} rows)",
+        *_start_line(first),
         *(
             f"{'Compared' if at == 1 else '':<13}[{at}] {label}"
             for at, label in enumerate(labels, start=1)
@@ -233,4 +316,5 @@ def _render_several(results: Sequence[CompareResult], labels: Sequence[str]) -> 
                 )
                 for nature in natures
             ]
+        lines += _repairs(part, numbers)
     return "\n".join(lines) + "\n"

@@ -17,6 +17,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from tabalyst.compare.budget import MethodPlan, changes_budget
+from tabalyst.compare.repair import RepairTally
 from tabalyst.compare.result import (
     MIN_SIMILARITY,
     CompareResult,
@@ -25,6 +26,7 @@ from tabalyst.compare.result import (
     Reading,
     Row,
     SourceFile,
+    StartRow,
     Tally,
     check_structure,
     similarity,
@@ -53,10 +55,12 @@ def compare_in_memory(
     key: str | None,
     max_examples: int,
     plan: MethodPlan,
+    start: Path | None = None,
     temp_dir: Path | None = None,
 ) -> list[CompareResult]:
     """Compare each file with the reference, both read whole into memory. The reference
-    is read once and one compared file is held at a time.
+    is read once and one compared file is held at a time. ``start``, which needs a
+    ``key``, is read once too and held with the reference.
 
     Of the rows of a file that share a key, only the first is compared. Only the count
     of the repeated changes may move to a temporary database under ``temp_dir``.
@@ -76,17 +80,20 @@ def compare_in_memory(
         key_index = columns.index(key)
         keyed, facts = _by_key(rows, key_index, columns, max_examples)
     loaded = _Reference(columns, rows, source, key, key_index, keyed, facts)
-    return [
-        _compare_one(
+
+    def compare(path: Path, begun: _Start | None) -> tuple[CompareResult, _Loaded]:
+        return _compare_one(
             loaded,
             path,
+            begun,
             config=config,
             max_examples=max_examples,
             plan=plan,
             temp_dir=temp_dir,
         )
-        for path in compared
-    ]
+
+    begun = None if start is None else _Start(*compare(start, None))
+    return [compare(path, begun)[0] for path in compared]
 
 
 @dataclass(frozen=True)
@@ -102,36 +109,76 @@ class _Reference:
     keys: KeyFacts | None
 
 
+@dataclass(frozen=True)
+class _Loaded:
+    """The rows of a compared file, with the first row of each key when there is one."""
+
+    rows: list[Row]
+    keyed: dict[str, int]
+
+
+@dataclass(frozen=True)
+class _Start:
+    """The starting file in memory and its comparison with the reference."""
+
+    result: CompareResult
+    loaded: _Loaded
+
+    def row(self, key: str) -> StartRow | None:
+        at = self.loaded.keyed.get(key)
+        return None if at is None else StartRow(at, self.loaded.rows[at])
+
+
 def _compare_one(
     reference: _Reference,
     compared: Path,
+    start: _Start | None,
     *,
     config: CsvConfig,
     max_examples: int,
     plan: MethodPlan,
     temp_dir: Path | None,
-) -> CompareResult:
+) -> tuple[CompareResult, _Loaded]:
     columns, reference_rows = reference.columns, reference.rows
     key_index = reference.key_index
     compared_header, compared_rows, compared_file = _read(compared, config)
     check_structure(list(columns), compared_header)
     compared_keys: KeyFacts | None = None
+    new: dict[str, int] = {}
+    repairs: RepairTally | None = None
     if key_index is None:
         matched = _match_by_order(reference_rows, compared_rows)
     else:
         new, compared_keys = _by_key(compared_rows, key_index, columns, max_examples)
         matched = _match_by_key(reference.keyed, new)
+        if start is not None:
+            repairs = RepairTally(columns, key_index)
+
+    def begun(row: Row) -> StartRow | None:
+        if start is None or key_index is None:
+            return None
+        return start.row(row[key_index])
+
+    def in_start(row: Row) -> bool | None:
+        return None if start is None else begun(row) is not None
 
     changes = ChangeCounter(changes_budget(plan.memory_budget_bytes), temp_dir)
     try:
         tally = Tally(columns, key_index, max_examples, changes)
         for a, b in matched.pairs:
-            tally.pair(a, b, reference_rows[a], compared_rows[b])
+            old, now = reference_rows[a], compared_rows[b]
+            first = begun(old)
+            tally.pair(a, b, old, now, None if first is None else first.row)
+            if repairs is not None:
+                repairs.pair(a, b, old, now, first)
         for a in matched.deleted:
-            tally.delete(a, reference_rows[a])
+            tally.delete(a, reference_rows[a], in_start(reference_rows[a]))
         for b in matched.added:
-            tally.add(b, compared_rows[b])
-        return tally.result(
+            kept = in_start(compared_rows[b])
+            tally.add(b, compared_rows[b], kept)
+            if kept and repairs is not None:
+                repairs.keep_added()
+        result = tally.result(
             reference=reference.source,
             compared=compared_file,
             delimiter=config.delimiter,
@@ -144,7 +191,11 @@ def _compare_one(
             ),
             reference_keys=reference.keys,
             compared_keys=compared_keys,
+            repair=None
+            if repairs is None or start is None
+            else repairs.result(start.result),
         )
+        return result, _Loaded(compared_rows, new)
     finally:
         changes.close()
 

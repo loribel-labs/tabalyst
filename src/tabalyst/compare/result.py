@@ -11,7 +11,7 @@ import heapq
 from collections import deque
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Literal
+from typing import Literal, NamedTuple
 
 from tabalyst.compare.natures import NATURES, Nature, nature_of
 from tabalyst.compare.transformations import ChangeCounter, Transformations
@@ -38,6 +38,16 @@ MAX_COLUMN_EXAMPLES = 3
 """Distinct changes kept as examples for each nature of each column."""
 
 
+RepairStatus = Literal["repaired", "untouched", "still_different", "new"]
+REPAIR_STATUSES: tuple[RepairStatus, ...] = (
+    "repaired",
+    "untouched",
+    "still_different",
+    "new",
+)
+"""What became of a value that differs from the reference in the starting file or in the
+compared one. The first three are the differences of the starting file."""
+
 MAX_SLICES = 200
 """Most slices a file is cut into to say where its changes are."""
 
@@ -62,23 +72,34 @@ class SourceFile:
         return self.path.name
 
 
+class StartRow(NamedTuple):
+    """The row the starting file has for a key, and its record number from 0."""
+
+    record: int
+    row: Row
+
+
 @dataclass(frozen=True)
 class RowExample:
     """A deleted or added row: its data record number (1 for the first row after
-    the header) in the file that holds it, and its values."""
+    the header) in the file that holds it, its values, and whether the starting file
+    has its key, ``None`` without a starting file."""
 
     record: int
     values: Row
+    in_start: bool | None = None
 
 
 @dataclass(frozen=True)
 class ValueChange:
-    """One value that differs between a reference row and its compared row."""
+    """One value that differs between a reference row and its compared row. ``start`` is
+    the value of the starting file, ``None`` when no starting file has the row."""
 
     column: str
     before: str
     after: str
     nature: Nature
+    start: str | None = None
 
 
 @dataclass(frozen=True)
@@ -217,7 +238,7 @@ class CompareResult:
     count may be off: a gap too large to be aligned exactly by ``memory``, or rows
     added under ``stream``, which may be a block of deletions longer than its window.
     ``rows_by_changes`` gives, for each number of different values that a modified row
-    has, the modified rows that have as many.
+    has, the modified rows that have as many. ``repair`` is there with a starting file.
     """
 
     reference: SourceFile
@@ -240,6 +261,7 @@ class CompareResult:
     examples: Examples = field(default_factory=Examples)
     positions: Positions = field(default_factory=Positions)
     rows_by_changes: tuple[tuple[int, int], ...] = ()
+    repair: RepairResult | None = None
 
     @property
     def changes_by_column(self) -> dict[str, int]:
@@ -270,6 +292,62 @@ class CompareResult:
     def reference_values(self) -> int:
         """Every value of the reference file."""
         return self.reference_rows * len(self.columns)
+
+
+@dataclass(frozen=True)
+class RepairExample:
+    """A value of a row that the three files have, with its record in each.
+
+    ``start_nature`` is the nature of its difference in the starting file, ``None`` for a
+    new one; ``compared_nature`` in the compared file, ``None`` for a repaired one."""
+
+    reference_record: int
+    start_record: int
+    compared_record: int
+    key: str
+    reference: str
+    start: str
+    compared: str
+    start_nature: Nature | None
+    compared_nature: Nature | None
+
+
+@dataclass(frozen=True)
+class RepairCount:
+    """The values of a column with one status and one nature: the nature at the start,
+    or for a new difference the one in the compared file."""
+
+    status: RepairStatus
+    nature: Nature
+    count: int
+    examples: tuple[RepairExample, ...]
+
+
+@dataclass(frozen=True)
+class ColumnRepairs:
+    """What became of the values of a column."""
+
+    column: str
+    counts: tuple[RepairCount, ...]
+
+
+@dataclass(frozen=True)
+class RepairResult:
+    """What a compared file made of the differences of the starting file.
+
+    Values have a status only in the ``rows_in_all`` rows that the three files have: a
+    row missing from a file is counted as a row, never as altered values.
+    ``restored_rows`` are the matched rows the starting file lacks, with
+    ``restored_differences`` different values, and ``added_kept`` the added rows it also
+    has. ``start`` is the comparison of the starting file with the reference.
+    """
+
+    start: CompareResult
+    rows_in_all: int
+    restored_rows: int
+    restored_differences: int
+    added_kept: int
+    columns: tuple[ColumnRepairs, ...]
 
 
 def check_structure(reference: list[str], compared: list[str]) -> None:
@@ -462,8 +540,16 @@ class Tally:
         # whose top is the highest of them: a lower one replaces it in logarithmic time.
         self._lowest: dict[Nature, list[tuple[int, ModifiedExample]]] = {}
 
-    def pair(self, reference_at: int, compared_at: int, old: Row, new: Row) -> None:
-        """A reference row and the compared row matched with it."""
+    def pair(
+        self,
+        reference_at: int,
+        compared_at: int,
+        old: Row,
+        new: Row,
+        start: Row | None = None,
+    ) -> None:
+        """A reference row and the compared row matched with it; ``start`` is the row of
+        the starting file, for the examples only."""
         if old == new:
             self.unchanged += 1
             return
@@ -497,7 +583,13 @@ class Tally:
                     compared_record=compared_at + 1,
                     key=key,
                     changes=tuple(
-                        ValueChange(self.columns[index], old[index], new[index], kind)
+                        ValueChange(
+                            self.columns[index],
+                            old[index],
+                            new[index],
+                            kind,
+                            None if start is None else start[index],
+                        )
                         for index, kind in found
                     ),
                 )
@@ -506,19 +598,19 @@ class Tally:
             else:
                 heapq.heappush(lowest, (-reference_at, example))
 
-    def delete(self, reference_at: int, row: Row) -> None:
+    def delete(self, reference_at: int, row: Row, in_start: bool | None = None) -> None:
         """A reference row with no match in the compared file."""
         self.deleted += 1
         self._deleted_at.add(reference_at)
         if len(self.deleted_examples) < self.max_examples:
-            self.deleted_examples.append(RowExample(reference_at + 1, row))
+            self.deleted_examples.append(RowExample(reference_at + 1, row, in_start))
 
-    def add(self, compared_at: int, row: Row) -> None:
+    def add(self, compared_at: int, row: Row, in_start: bool | None = None) -> None:
         """A compared row that matches no reference row."""
         self.added += 1
         self._added_at.add(compared_at)
         if len(self.added_examples) < self.max_examples:
-            self.added_examples.append(RowExample(compared_at + 1, row))
+            self.added_examples.append(RowExample(compared_at + 1, row, in_start))
 
     def _modified_examples(self) -> tuple[ModifiedExample, ...]:
         """At most ``max_examples`` modified rows in the order of the reference: each
@@ -570,6 +662,7 @@ class Tally:
         reading: Reading,
         reference_keys: KeyFacts | None = None,
         compared_keys: KeyFacts | None = None,
+        repair: RepairResult | None = None,
     ) -> CompareResult:
         """The result once every row was fed."""
         return CompareResult(
@@ -605,4 +698,5 @@ class Tally:
                 if rows
             ),
             reading=reading,
+            repair=repair,
         )

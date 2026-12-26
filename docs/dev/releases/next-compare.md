@@ -34,6 +34,12 @@ tagged, published or deployed.
   With `--details`, the pages are shared by the files: their number does not depend on it.
 - **`compared[].label` and `across_files`** in the document, also with one compared file. They are part
   of revision 2.
+- **`--start`, a starting file.** With `--key`, `tabalyst compare REFERENCE A B --start S` counts, for each
+  compared file, the differences of the starting file that are repaired, not touched or changed but
+  still different, and the new ones, with their shares, by nature and by column. Values are counted
+  in the rows that the three files have; lost, restored and added rows are counted apart. No score, no
+  ranking. The summary, the page, the detail pages and the document show them: `start`,
+  `compared[].repair`, `in_start`, and `start` and `status` of a changed value, all part of revision 2.
 
 ## Changed
 

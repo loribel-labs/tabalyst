@@ -27,8 +27,9 @@ labels (lots 13 to 15), technical stress files (lot 16), ergonomics (lot 17) and
 documentation (lot 19).
 
 Out of scope, assumed: evaluating rules between columns in Scan and Report (design, Lot 5);
-any public scoring or comparison command (D3, the benchmark lives in
-`tabalyst-lab/benchmarks/`, lot 18); real fraud or real data.
+any public scoring or ranking command (D3, the benchmark lives in
+`tabalyst-lab/benchmarks/`, lot 18; D3 was revised on 2026-12-25 for `tabalyst compare` only, which
+gives neutral counts and shares, ADR `2026-12-25-compare-starting-file`); real fraud or real data.
 
 Principles that every lot keeps:
 

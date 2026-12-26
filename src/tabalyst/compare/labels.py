@@ -9,6 +9,7 @@ from __future__ import annotations
 from typing import Final
 
 from tabalyst.compare.natures import Nature
+from tabalyst.compare.result import RepairStatus
 
 NATURE_LABELS: Final[dict[Nature, tuple[str, str]]] = {
     "emptied": ("Emptied", "A value became empty."),
@@ -36,3 +37,23 @@ NATURE_LABELS: Final[dict[Nature, tuple[str, str]]] = {
     "other_text": ("Other text", "Another text."),
 }
 """The label of each nature and what it means."""
+
+STATUS_LABELS: Final[dict[RepairStatus, tuple[str, str]]] = {
+    "repaired": (
+        "Repaired",
+        "Different at the start, now the value of the reference.",
+    ),
+    "untouched": (
+        "Not touched",
+        "Different at the start, still the value of the starting file.",
+    ),
+    "still_different": (
+        "Changed, still different",
+        "Different at the start, now another value that is not the one of the reference.",
+    ),
+    "new": (
+        "New difference",
+        "The value of the reference at the start, now another one.",
+    ),
+}
+"""The label of what became of a value and what it means."""

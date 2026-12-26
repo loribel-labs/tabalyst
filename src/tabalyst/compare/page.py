@@ -17,7 +17,7 @@ from typing import TYPE_CHECKING, Any
 from jinja2 import DictLoader, Environment
 
 from tabalyst.compare.document import CompareDocument
-from tabalyst.compare.labels import NATURE_LABELS
+from tabalyst.compare.labels import NATURE_LABELS, STATUS_LABELS
 from tabalyst.reporting import _environment
 
 if TYPE_CHECKING:
@@ -60,6 +60,17 @@ def environment() -> Environment:
     return environment
 
 
+def repair_columns(document: CompareDocument) -> list[int]:
+    """The positions, from 1, of the columns with a value that differs from the reference
+    at the start or in a compared file, in the rows that the three files have."""
+    repairs = [item.repair.columns for item in document.compared if item.repair]
+    return [
+        position
+        for position, same in enumerate(zip(*repairs, strict=True), start=1)
+        if any(entry.different_at_start or entry.new for entry in same)
+    ]
+
+
 # The values are what the templates read, of any type.
 def view(document: CompareDocument) -> dict[str, Any]:
     """What every page of a comparison reads. ``item``, ``rows`` and ``values`` are for
@@ -72,6 +83,8 @@ def view(document: CompareDocument) -> dict[str, Any]:
         "rows": compared.rows,
         "values": compared.values,
         "nature_labels": NATURE_LABELS,
+        "status_labels": STATUS_LABELS,
+        "repair_columns": repair_columns(document),
         "theme_css": static("theme.css"),
         "compare_css": static("compare.css"),
     }
@@ -92,7 +105,11 @@ def render_compare_page(
             **view(document),
             details=details,
             generator_meta=GENERATOR_META,
-            changed_columns=[entry for entry in compared.columns if entry.different],
+            changed_columns=[
+                (position, entry)
+                for position, entry in enumerate(compared.columns, start=1)
+                if entry.different
+            ],
             same_columns=[
                 entry.column for entry in compared.columns if not entry.different
             ],
@@ -112,7 +129,7 @@ def _render_several(document: CompareDocument, details: DetailLinks | None) -> s
             **view(document),
             details=details,
             generator_meta=GENERATOR_META,
-            pages=column_pages(document),
+            pages=[page for page in column_pages(document) if page.different],
             same_columns=[
                 entry.column
                 for entry in document.across_files.columns

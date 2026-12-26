@@ -36,6 +36,7 @@ from tabalyst.compare.budget import DEFAULT_MEMORY_BUDGET_MB, MIB, MethodPlan
 from tabalyst.compare.details import is_detail_page, possible_pages, retire_pages
 from tabalyst.compare.document import FORMAT
 from tabalyst.compare.engine import DEFAULT_MAX_EXAMPLES, plan_method
+from tabalyst.compare.keystream import START_POSITION
 from tabalyst.compare.page import GENERATOR_META
 from tabalyst.config import CsvConfig
 from tabalyst.csv_records import open_records
@@ -197,7 +198,10 @@ class _Progress:
             return
         if self._shown not in (None, position):
             typer.echo("", err=True)
-        name = f"{self._labels[position]}: " if len(self._labels) > 1 else ""
+        if position == START_POSITION:
+            name = "Starting file: "
+        else:
+            name = f"{self._labels[position]}: " if len(self._labels) > 1 else ""
         typer.echo(f"\r{name}Compared {rows:,} rows", err=True, nl=False)
         self._shown = position
 
@@ -241,6 +245,19 @@ def compare_command(
                 "order. When a value is repeated in a file, only its first row is "
                 "compared and the others are counted apart. Beyond the memory budget the reference is "
                 "indexed in a temporary database."
+            ),
+        ),
+    ] = None,
+    start: Annotated[
+        Path | None,
+        typer.Option(
+            "--start",
+            "-s",
+            help=(
+                "The starting CSV file, that the compared files were made from to get "
+                "closer to the reference: the results then tell which of its differences "
+                "are repaired, not touched or changed but still different, and which "
+                "are new. Needs --key."
             ),
         ),
     ] = None,
@@ -340,11 +357,12 @@ def compare_command(
 
     The files must have the same columns in the same order. Writes a JSON document
     and a web page beside the compared file and prints a summary. Several files are each
-    compared with the reference and shown side by side. ``--details`` adds a
+    compared with the reference and shown side by side. ``--start`` gives the file they
+    were made from, to tell what is repaired and what is new. ``--details`` adds a
     folder of detail pages with charts.
     """
     document_path = output or default_document_path(reference, compared)
-    inputs = (reference, *compared)
+    inputs = (reference, *compared) if start is None else (reference, start, *compared)
     page_path = None if no_html else compare_page_path(document_path)
     details_path = details_directory(document_path)
     written = [document_path] if page_path is None else [document_path, page_path]
@@ -369,6 +387,7 @@ def compare_command(
         plan = plan_method(
             reference,
             compared,
+            start=start,
             method=method.value,
             memory_budget_mb=memory_budget_mb,
         )
@@ -379,6 +398,7 @@ def compare_command(
             compared,
             config=config,
             key=key,
+            start=start,
             max_examples=max_examples,
             method=method.value,
             memory_budget_mb=memory_budget_mb,

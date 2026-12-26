@@ -288,7 +288,8 @@ page with each value before and after, and `products-new.compare.json` beside th
 compared file. Rows are matched by their order, or by a key column
 with `--key`. `--details` adds pages with charts (they load Apache ECharts from a
 CDN), one for each modified column, and the rows. Several files compared with the
-same reference are shown side by side, in one page and one document.
+same reference are shown side by side, in one page and one document. `--start` adds the
+file they were made from, to count what was repaired and what is new.
 
 This is a first version: the files must be CSV files with the same columns in
 the same order, values are compared as text, and there is no Python function yet.

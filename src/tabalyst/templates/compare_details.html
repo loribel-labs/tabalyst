@@ -79,7 +79,8 @@
 {% else %}<p class="empty">No row is modified.</p>{% endif %}
 </div>
 </section>
-
+{% if doc.start %}{{ parts.repair_overview(files, 5) }}
+{% endif %}
 {% elif kind == 'column' %}
 {% set t = column.transformations %}
 <section class="panel" id="natures" aria-labelledby="natures-h">
@@ -91,10 +92,10 @@
 <div class="metric"><dt>Distinct changes</dt><dd><span class="v">{{ t.distinct | count }}</span><span class="s">pairs of values before and after</span></dd></div>
 <div class="metric"><dt>Repeated changes</dt><dd><span class="v">{{ t.repeated | count }}</span><span class="s">cover {{ plural(t.covered, 'difference', 'differences') }}</span></dd></div>
 </dl>
-{{ parts.chart('natures', 'Bars of the differences of each nature.') }}
+{% if column.natures %}{{ parts.chart('natures', 'Bars of the differences of each nature.') }}
 <div class="tscroll" tabindex="0" role="region" aria-label="Differences by nature"><table class="dtable"><thead><tr><th scope="col">Nature</th><th scope="col">Meaning</th><th scope="col" class="num">Differences</th><th scope="col" class="num">Share</th></tr></thead><tbody>
 {% for n in column.natures %}<tr><th scope="row">{{ nature_labels[n.nature][0] }}</th><td>{{ nature_labels[n.nature][1] }}</td><td class="num">{{ n.count | count }}</td><td class="num">{{ parts.pct(n.share) }}</td></tr>
-{% endfor %}</tbody></table></div>
+{% endfor %}</tbody></table></div>{% else %}<p class="empty">No value differs.</p>{% endif %}
 </div>
 </section>
 
@@ -109,9 +110,10 @@
 
 <section class="panel" id="examples" aria-labelledby="examples-h">
 <div class="phead"><div><p class="eyebrow">3 / Examples</p><h2 id="examples-h">Values before and after</h2><p>At most {{ doc.settings.max_column_examples }} distinct changes for each nature, the first in the reference.</p></div></div>
-<div class="pbody"><div class="tscroll" tabindex="0" role="region" aria-label="Examples">{{ parts.examples_table(column) }}</div></div>
+<div class="pbody">{% if column.natures %}<div class="tscroll" tabindex="0" role="region" aria-label="Examples">{{ parts.examples_table(column) }}</div>{% else %}<p class="empty">No value differs.</p>{% endif %}</div>
 </section>
-
+{% if doc.start %}{{ parts.column_repair(files, position, 4) }}
+{% endif %}
 {% else %}
 <section class="tools" id="rows-tools" style="margin:20px 0 0" data-shown="%(count)s of %(total)s rows" hidden>
 <label>Text in the row<input type="search" id="rows-text" autocomplete="off"></label>

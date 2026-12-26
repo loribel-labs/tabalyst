@@ -11,7 +11,8 @@
 <p class="lead">Each file is compared with the reference alone, rows matched by the key column <code>{{ doc.settings.key }}</code>. All the files have the same {{ doc.columns | length | count }} columns in the same order. The files are shown in the order they were given, which is not a ranking. This page reads the comparison document alone; it needs none of the CSV files.</p>
 <dl class="files many">
 <div class="file"><dt>Reference</dt><dd><strong>{{ doc.reference.name }}</strong></dd><dd>{{ doc.reference.rows | count }} rows, {{ doc.reference.size_bytes | size }}, {{ doc.reference.encoding }}</dd><dd><code title="SHA-256">{{ doc.reference.sha256[:16] }}…</code></dd></div>
-{% for f in files %}<div class="file"><dt>Compared {{ loop.index }}</dt><dd><a class="to" href="#file-{{ loop.index }}"><strong>{{ f.label }}</strong></a></dd>{% if f.label != f.file.name %}<dd>{{ f.file.name }}</dd>{% endif %}<dd>{{ f.file.rows | count }} rows, {{ f.file.size_bytes | size }}, {{ f.file.encoding }}</dd><dd><code title="SHA-256">{{ f.file.sha256[:16] }}…</code></dd></div>
+{% if doc.start %}<div class="file"><dt>Start</dt><dd><strong>{{ doc.start.file.name }}</strong></dd><dd>{{ doc.start.file.rows | count }} rows, {{ doc.start.file.size_bytes | size }}, {{ doc.start.file.encoding }}</dd><dd><code title="SHA-256">{{ doc.start.file.sha256[:16] }}…</code></dd></div>
+{% endif %}{% for f in files %}<div class="file"><dt>Compared {{ loop.index }}</dt><dd><a class="to" href="#file-{{ loop.index }}"><strong>{{ f.label }}</strong></a></dd>{% if f.label != f.file.name %}<dd>{{ f.file.name }}</dd>{% endif %}<dd>{{ f.file.rows | count }} rows, {{ f.file.size_bytes | size }}, {{ f.file.encoding }}</dd><dd><code title="SHA-256">{{ f.file.sha256[:16] }}…</code></dd></div>
 {% endfor %}</dl>
 {% if details %}<nav class="links" aria-label="Detail pages"><a class="btn" href="{{ details.overview }}">Charts</a><a class="btn" href="{{ details.rows }}">Rows</a></nav>{% endif %}
 </header>
@@ -33,21 +34,22 @@
 </div>
 </section>
 
-<section class="panel" id="natures" aria-labelledby="natures-h">
-<div class="phead"><div><p class="eyebrow">2 / Natures</p><h2 id="natures-h">Nature of the differences</h2><p>What the two values prove, never why they differ. Each difference has one nature. The share is of the differences of the file.</p></div></div>
+{% if doc.start %}{{ parts.repair_section(files, 2, details) }}
+{% endif %}<section class="panel" id="natures" aria-labelledby="natures-h">
+<div class="phead"><div><p class="eyebrow">{{ 3 if doc.start else 2 }} / Natures</p><h2 id="natures-h">Nature of the differences</h2><p>What the two values prove, never why they differ. Each difference has one nature. The share is of the differences of the file.</p></div></div>
 <div class="pbody">
 {% if doc.across_files.natures %}{{ parts.natures_by_file(files) }}{% else %}<p class="empty">No value differs.</p>{% endif %}
 </div>
 </section>
 
 <section class="panel" id="columns" aria-labelledby="columns-h">
-<div class="phead"><div><p class="eyebrow">3 / Columns</p><h2 id="columns-h">Different values by column<span class="n">({{ pages | length | count }} of {{ doc.columns | length | count }})</span></h2><p>The share is of the matched rows of the file. Values are compared as text: <code>1.0</code> differs from <code>1</code>.</p></div></div>
+<div class="phead"><div><p class="eyebrow">{{ 4 if doc.start else 3 }} / Columns</p><h2 id="columns-h">Different values by column<span class="n">({{ pages | length | count }} of {{ doc.columns | length | count }})</span></h2><p>The share is of the matched rows of the file. Values are compared as text: <code>1.0</code> differs from <code>1</code>.</p></div></div>
 <div class="pbody">
 {% if pages %}
 <div class="tools" id="columns-tools" hidden><label>Column name<input type="search" id="columns-name" autocomplete="off"></label><label>Nature<select id="columns-nature"><option value="">All</option>{% for n in doc.across_files.natures %}<option value="{{ n.nature }}">{{ nature_labels[n.nature][0] }}</option>{% endfor %}</select></label><output id="columns-shown" for="columns-name columns-nature"></output></div>
 <div class="tscroll" tabindex="0" role="region" aria-label="Different values by column"><table class="dtable" id="columns-table"><thead><tr><th scope="col" data-sort="name">Column</th>{% for f in files %}<th scope="col" class="num file-h{% if f.label | length > 20 %} long{% endif %}" data-sort="f{{ loop.index }}">{{ f.label }}</th>{% endfor %}<th scope="col" class="num" data-sort="files">Files with a difference</th></tr></thead>
 {% for c in pages %}<tbody class="col" data-position="{{ loop.index }}" data-name="{{ c.column }}" data-files="{{ c.files }}"{% for one in c.by_file %} data-f{{ loop.index }}="{{ one.different }}"{% endfor %} data-natures="{{ c.natures | join(' ') }}">
-<tr><th scope="row">{% if details and details.columns[loop.index0] %}<a class="to" href="{{ details.columns[loop.index0] }}">{{ c.column | breakable }}</a>{% else %}{{ c.column | breakable }}{% endif %}</th>{% for one in c.by_file %}{{ parts.side(one.different, one.matched_share if one.different else none) }}{% endfor %}<td class="num">{{ c.files | count }}</td></tr>
+<tr><th scope="row">{% if details and details.columns.get(c.position) %}<a class="to" href="{{ details.columns.get(c.position) }}">{{ c.column | breakable }}</a>{% else %}{{ c.column | breakable }}{% endif %}</th>{% for one in c.by_file %}{{ parts.side(one.different, one.matched_share if one.different else none) }}{% endfor %}<td class="num">{{ c.files | count }}</td></tr>
 <tr class="cdetail"><td colspan="{{ files | length + 2 }}"><details><summary>Repeated changes and examples by file</summary>
 {% for one in c.by_file %}{% if one.different %}<h4>{{ files[loop.index0].label }}</h4>
 {% if one.transformations.listed %}<p>{{ one.transformations.repeated | count }} of the {{ one.transformations.distinct | count }} distinct changes are found at least twice; they cover {{ one.transformations.covered | count }} differences.{% if one.transformations.repeated > one.transformations.listed | length %} The {{ one.transformations.listed | length }} most frequent are listed.{% endif %}</p>
