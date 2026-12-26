@@ -198,6 +198,11 @@ Added with the translation of the pages of Compare (2026-12-25), to be reviewed 
 | Slice (of a file) | Tranche | |
 | Heat map | Carte de chaleur | |
 | Side by side, ranking | Côte à côte, classement | |
+| Column added, removed, changed | Colonne ajoutée, retirée, changée | |
+| Without a change found | Sans changement trouvé | |
+| Range of numbers, range of dates | Étendue des nombres, étendue des dates | |
+| New values, values gone | Valeurs nouvelles, valeurs disparues | |
+| Not verifiable | Non vérifiable | |
 
 ## Not translated
 

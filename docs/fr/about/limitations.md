@@ -102,7 +102,8 @@ lève.
   face à une référence, avec un fichier de départ facultatif), apparie les lignes selon leur ordre
   ou par une colonne de clé, dont il compare la première ligne de chaque valeur, et compare les
   valeurs comme du texte. Il donne la nature de chaque différence, valeur par valeur, sans le reste
-  de la colonne : des dates et des nombres restent ambigus. Son résumé et
+  de la colonne : des dates et des nombres restent ambigus. Avec `--columns`,
+  il compare plutôt les mesures de chaque colonne, sans graphique des distributions. Son résumé et
   ses messages sont en anglais seulement, et il n’a pas
   encore de fonction Python.
 - **Fichiers dérivés dans les motifs de noms.** `tabalyst dedup` ignore les fichiers qu’il a

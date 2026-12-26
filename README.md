@@ -279,6 +279,7 @@ See what changed between two versions of a CSV file, without modifying them:
 tabalyst compare products.csv products-new.csv
 tabalyst compare products.csv products-new.csv --key id
 tabalyst compare products.csv a.csv b.csv c.csv --key id
+tabalyst compare 2023.csv 2024.csv 2025.csv --columns
 ```
 
 Compare counts the rows deleted, modified and added and the values that differ
@@ -292,8 +293,12 @@ same reference are shown side by side, in one page and one document. `--start` a
 file they were made from, to count what was repaired and what is new. `--language fr`
 writes the pages in French.
 
-The files must be CSV files with the same columns in the same order,
-values are compared as text, and there is no Python function yet.
+`--columns` compares the columns of 2 to 20 files instead of their rows, such as yearly
+exports, each file with the previous one: columns added or removed, types, missing values,
+ranges of numbers and dates, new and gone values.
+
+Without `--columns`, the files must have the same columns in the same order. Only CSV files are
+read, values are compared as text, and there is no Python function yet.
 
 Details: [Tabalyst Compare](https://docs.tabalyst.com/compare/) and the
 [`compare` command reference](https://docs.tabalyst.com/reference/cli/compare/).

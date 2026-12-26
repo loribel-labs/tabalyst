@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="{{ language }}" data-theme="dark">
+{%- import "compare_parts.html" as parts with context -%}
+{%- macro points(delta) -%}{% if delta > 0 %}{{ _('+%(value)s pp', value=(100 * delta) | num('.2f')) }}{% else %}{{ _('%(value)s pp', value=(100 * delta) | num('.2f')) }}{% endif %}{%- endmacro -%}
+{%- macro delta(text) -%}<small>{{ text }}</small>{%- endmacro -%}
+{%- macro name(c) -%}{% if c.column %}{{ column_label(c) | breakable }}{% else %}{{ _('(unnamed)') }}{% endif %}{%- endmacro -%}
+{%- macro distinct(d) -%}{% if d.count is none %}{{ _('Not computed') }}{% elif d.accuracy == 'estimated' %}{{ _('about %(count)s', count=d.count | count) }}{% elif d.accuracy == 'at_least' %}{{ _('at least %(count)s', count=d.count | count) }}{% else %}{{ d.count | count }}{% endif %}{%- endmacro -%}
+{%- macro moved(where) -%}{% if where == 'earlier' %}{{ delta(_('earlier')) }}{% elif where == 'later' %}{{ delta(_('later')) }}{% endif %}{%- endmacro -%}
+{%- macro codes(change) -%}{% for code in change.changes %}<span class="chg" title="{{ change_labels[code][1] }}">{{ change_labels[code][0] }}</span>{% endfor %}{%- endmacro -%}
+{#- One column in one file: its type, what it holds and what changed. -#}
+{%- macro cell(c, entry) -%}
+{%- set f = entry.facts -%}{%- set change = entry.since_previous -%}
+<td class="by-col{% if change and change.status in ('added', 'removed', 'changed') %} moved{% endif %}">
+{%- if f is none %}<span class="empty">{{ _('No such column') }}</span>{% if change and change.status == 'removed' %}<span class="chg">{{ pgettext('column', 'Removed') }}</span>{% endif %}
+{%- else %}<span class="ct-chip" style="--c:var(--fam-{{ f.type.family }})">{{ type_name(f.type.family, f.type.type) }}</span>
+{%- if f.numeric %}<span class="fact">{{ _('%(first)s to %(last)s', first=f.numeric.min | number, last=f.numeric.max | number) }}</span>{% endif %}
+{%- if f.temporal %}{% for k in f.temporal.kinds %}<span class="fact">{{ _('%(first)s to %(last)s', first=k.min, last=k.max) }}</span>{% endfor %}{% endif %}
+{%- if 'values' in c.compared_on and f.distinct.count is not none %}<span class="fact">{% if f.distinct.accuracy == 'exact' %}{{ ngettext('%(num)s distinct value', '%(num)s distinct values', f.distinct.count, num=f.distinct.count | count) }}{% elif f.distinct.accuracy == 'estimated' %}{{ _('about %(count)s distinct values', count=f.distinct.count | count) }}{% else %}{{ _('at least %(count)s distinct values', count=f.distinct.count | count) }}{% endif %}</span>{% endif %}
+{%- if f.missing.count %}<span class="fact">{{ _('%(share)s missing', share=parts.pct(f.missing.share)) }}</span>{% endif %}
+{%- if change %}{% if change.status == 'added' %}<span class="chg">{{ pgettext('column', 'Added') }}</span>{% else %}{{ codes(change) }}{% if change['values'] %}{% if change['values'].new.status == 'not_verifiable' %}<span class="fact">{{ _('New values not verifiable') }}</span>{% endif %}{% if change['values'].gone.status == 'not_verifiable' %}<span class="fact">{{ _('Values gone not verifiable') }}</span>{% endif %}{% endif %}{% endif %}{% endif %}
+{%- endif %}</td>
+{%- endmacro -%}
+{%- macro none_cell() -%}<td class="num">–</td>{%- endmacro -%}
+{%- macro found_values(found) -%}
+{% if found.status == 'not_verifiable' %}{{ _('Not verifiable') }}{% elif found.count == 0 %}{% if found.status == 'partial' %}{{ _('None among the listed values') }}{% else %}{{ _('None') }}{% endif %}{% else %}{% for v in found.listed[:10] %}<span class="valued">{{ parts.value(v.value) }} <small>{{ v.count | count }} ({{ parts.pct(v.share) }})</small></span>{% endfor %}{% if found.count > 10 %}<small class="note">{{ ngettext('and %(num)s more', 'and %(num)s more', found.count - 10, num=(found.count - 10) | count) }}</small>{% endif %}{% if found.status == 'partial' %}<small class="note">{{ _('There may be others: the list is not complete.') }}</small>{% endif %}{% endif %}
+{%- endmacro -%}
+{%- macro measures(c) -%}
+<div class="tscroll" tabindex="0" role="region" aria-label="{{ _('Measures of the column') }}"><table class="dtable measured"><thead><tr><th scope="col">{{ _('Measure') }}</th>{{ parts.file_heads(files) }}</tr></thead><tbody>
+<tr><th scope="row">{{ _('Type') }}</th>{% for e in c.by_file %}{% if e.facts %}<td class="num by-file">{{ type_name(e.facts.type.family, e.facts.type.type) }}{% if e.facts.type.state != 'established' %}{{ delta(_('to be confirmed')) }}{% endif %}</td>{% else %}{{ none_cell() }}{% endif %}{% endfor %}</tr>
+<tr><th scope="row">{{ _('Values present') }}</th>{% for e in c.by_file %}{% if e.facts %}<td class="num">{{ e.facts['values'] | count }}</td>{% else %}{{ none_cell() }}{% endif %}{% endfor %}</tr>
+<tr><th scope="row">{{ _('Missing values') }}</th>{% for e in c.by_file %}{% if e.facts %}<td class="num by-file">{{ e.facts.missing.count | count }} ({{ parts.pct(e.facts.missing.share) }}){% if e.since_previous and e.since_previous.missing_share %}{{ delta(points(e.since_previous.missing_share)) }}{% endif %}</td>{% else %}{{ none_cell() }}{% endif %}{% endfor %}</tr>
+<tr><th scope="row">{{ _('Distinct values') }}</th>{% for e in c.by_file %}{% if e.facts %}<td class="num by-file">{{ distinct(e.facts.distinct) }}{% if e.since_previous and e.since_previous.distinct %}{{ delta(e.since_previous.distinct | signed) }}{% endif %}</td>{% else %}{{ none_cell() }}{% endif %}{% endfor %}</tr>
+{% if 'numeric' in c.compared_on %}{% for key, label in (('min', _('Minimum')), ('max', _('Maximum')), ('mean', _('Mean')), ('median', _('Median'))) %}<tr><th scope="row">{{ label }}</th>{% for e in c.by_file %}{% if e.facts and e.facts.numeric %}<td class="num by-file">{% if e.facts.numeric[key] is none %}{{ _('Not computed') }}{% else %}{{ e.facts.numeric[key] | number }}{% endif %}{% if e.since_previous and e.since_previous.numeric and e.since_previous.numeric[key] %}{{ delta(e.since_previous.numeric[key] | signed) }}{% endif %}</td>{% else %}{{ none_cell() }}{% endif %}{% endfor %}</tr>
+{% endfor %}<tr><th scope="row">{{ _('Values read as numbers') }}</th>{% for e in c.by_file %}{% if e.facts and e.facts.numeric %}<td class="num">{{ _('%(count)s of %(total)s', count=e.facts.numeric.count | count, total=e.facts.numeric.of | count) }}</td>{% else %}{{ none_cell() }}{% endif %}{% endfor %}</tr>
+{% endif %}{% if 'temporal' in c.compared_on %}{% for kind, label in date_kinds.items() %}{% set seen = c.by_file | selectattr('facts') | map(attribute='facts') | selectattr('temporal') | map(attribute='temporal.kinds') | sum(start=[]) | selectattr('kind', 'equalto', kind) | list %}{% if seen %}{% for key, title in (('min', _('%(kind)s: first', kind=label)), ('max', _('%(kind)s: last', kind=label))) %}<tr><th scope="row">{{ title }}</th>{% for e in c.by_file %}{% set own = (e.facts.temporal.kinds if e.facts and e.facts.temporal else []) | selectattr('kind', 'equalto', kind) | list %}{% if own %}{% set went = (e.since_previous.dates if e.since_previous else []) | selectattr('kind', 'equalto', kind) | list %}<td class="num by-file">{{ own[0][key] }}{% if went %}{{ moved(went[0][key]) }}{% endif %}</td>{% else %}{{ none_cell() }}{% endif %}{% endfor %}</tr>
+{% endfor %}{% endif %}{% endfor %}{% if c.by_file | selectattr('facts') | map(attribute='facts') | selectattr('temporal') | map(attribute='temporal.ambiguous') | sum %}<tr><th scope="row">{{ _('Ambiguous dates, left out') }}</th>{% for e in c.by_file %}{% if e.facts and e.facts.temporal %}<td class="num">{{ e.facts.temporal.ambiguous | count }}</td>{% else %}{{ none_cell() }}{% endif %}{% endfor %}</tr>
+{% endif %}{% endif %}{% if 'values' in c.compared_on %}{% for key, label in (('new', _('New values')), ('gone', _('Values gone'))) %}<tr><th scope="row">{{ label }}</th>{% for e in c.by_file %}{% if e.since_previous and e.since_previous['values'] %}<td class="found">{{ found_values(e.since_previous['values'][key]) }}</td>{% else %}{{ none_cell() }}{% endif %}{% endfor %}</tr>
+{% endfor %}{% endif %}</tbody></table></div>
+{%- endmacro -%}
+{%- macro value_table(c) -%}
+<h4>{{ _('Values by file') }}</h4>
+<p>{{ _('The share is of the values present in the column. A dash means that the value is not listed and the list of the file is not complete, so that its count is not known, or that the file does not have the column.') }}</p>
+<div class="tscroll tall" tabindex="0" role="region" aria-label="{{ _('Values by file') }}"><table class="dtable measured"><thead><tr><th scope="col">{{ _('Value') }}</th>{{ parts.file_heads(files) }}</tr></thead><tbody>
+{% for v in c['values'][:max_values] %}<tr><td class="val">{{ parts.value(v.value) }}</td>{% for one in v.by_file %}{% if one and one.count is not none %}{{ parts.side(one.count, one.share) }}{% else %}{{ none_cell() }}{% endif %}{% endfor %}</tr>
+{% endfor %}</tbody></table></div>
+{% if c['values'] | length > max_values %}<p>{{ _('Showing the %(shown)s most frequent of %(total)s listed values; the JSON document has them all.', shown=max_values | count, total=c['values'] | length | count) }}</p>{% endif %}
+{%- endmacro -%}
+{% set total = files | length | count %}
+{{ parts.page_head(_('Columns of %(count)s files', count=total), _('Tabalyst Compare: the columns of %(count)s files, each file against the previous one', count=total)) }}
+<body>
+<a class="skip" href="#content">{{ _('Skip to the content') }}</a>
+<div class="shell">
+{{ parts.sidebar(sections) }}
+<div class="main"><main class="cp" id="content" tabindex="-1"><div class="wrap">
+<header>
+<p class="eyebrow">Tabalyst Compare</p>
+<h1>{{ _('Columns of %(count)s files', count=total) }}</h1>
+<p class="lead">{{ _('Each file is compared with the previous one, in the order given. Columns are found again by their exact name, whatever their order: a renamed column reads as removed, then added. No row is matched. Every figure comes from Tabalyst Scan.') }} {{ _('This page reads the comparison document alone; it needs none of the CSV files.') }}</p>
+<dl class="files many">
+{% for f in files %}<div class="file"><dt>{{ _('File %(number)s', number=loop.index) }}</dt><dd><strong>{{ f.label }}</strong></dd>{% if f.label != f.name %}<dd>{{ f.name }}</dd>{% endif %}<dd>{{ parts.file_facts(f) }}</dd><dd><code title="SHA-256">{{ f.sha256[:16] }}…</code></dd></div>
+{% endfor %}</dl>
+</header>
+
+<section class="panel" id="summary" aria-labelledby="summary-h">
+<div class="phead"><div><p class="eyebrow">1 / {{ _('Summary') }}</p><h2 id="summary-h">{{ _('The files side by side') }}</h2><p>{{ _('Of %(total)s columns, %(changed)s are in every file and changed at least once, %(unchanged)s are in every file without a change found and %(some)s are not in every file.', total=doc.summary.columns | count, changed=doc.summary.changed | count, unchanged=doc.summary.unchanged | count, some=doc.summary.in_some_files | count) }}</p></div></div>
+<div class="pbody">
+<div class="tscroll" tabindex="0" role="region" aria-label="{{ _('The files side by side') }}"><table class="dtable measured"><thead><tr><th scope="col">{{ _('Count') }}</th>{{ parts.file_heads(files) }}</tr></thead><tbody>
+<tr><th scope="row">{{ _('Rows') }}</th>{% for f in files %}<td class="num by-file">{{ f.rows | count }}{% if f.since_previous and f.since_previous.rows_difference %}{% if f.since_previous.rows_change is not none %}{{ delta(_('%(difference)s (%(share)s)', difference=f.since_previous.rows_difference | signed, share=f.since_previous.rows_change | num('+.2%'))) }}{% else %}{{ delta(f.since_previous.rows_difference | signed) }}{% endif %}{% endif %}</td>{% endfor %}</tr>
+<tr><th scope="row">{{ _('Columns') }}</th>{% for f in files %}<td class="num">{{ f.columns | count }}</td>{% endfor %}</tr>
+{% for key, label in (('added', _('Columns added')), ('removed', _('Columns removed'))) %}<tr><th scope="row">{{ label }}</th>{% for f in files %}{% if f.since_previous %}{% set names = f.since_previous[key] %}<td class="num by-file names">{{ names | length | count }}{% for one in names %}<small>{{ (one | breakable) if one else _('(unnamed)') }}</small>{% endfor %}</td>{% else %}{{ none_cell() }}{% endif %}{% endfor %}</tr>
+{% endfor %}<tr><th scope="row">{{ _('Columns changed') }}</th>{% for f in files %}{% if f.since_previous %}<td class="num">{{ f.since_previous.changed | count }}</td>{% else %}{{ none_cell() }}{% endif %}{% endfor %}</tr>
+{% for code, words in change_labels.items() %}<tr><th scope="row">&nbsp;&nbsp;<span title="{{ words[1] }}">{{ words[0] }}</span></th>{% for f in files %}{% if f.since_previous %}<td class="num">{{ f.since_previous.changes | selectattr('code', 'equalto', code) | sum(attribute='columns') | count }}</td>{% else %}{{ none_cell() }}{% endif %}{% endfor %}</tr>
+{% endfor %}<tr><th scope="row">{{ _('Columns without a change found') }}</th>{% for f in files %}{% if f.since_previous %}<td class="num">{{ f.since_previous.unchanged | count }}</td>{% else %}{{ none_cell() }}{% endif %}{% endfor %}</tr>
+<tr><th scope="row">{{ _('New or gone values not verifiable') }}</th>{% for f in files %}{% if f.since_previous %}<td class="num">{{ f.since_previous.not_verifiable | count }}</td>{% else %}{{ none_cell() }}{% endif %}{% endfor %}</tr>
+</tbody></table></div>
+<ul class="guard" style="margin-top:16px">
+<li>{{ _('A column is changed when its type, its share of missing values, its lowest or highest number or date, or its list of values changes. The distinct values, the mean and the median are shown with their difference but do not mark a column. Nothing here says whether a change is a problem.') }}</li>
+<li>{{ ngettext('A value is new or gone only when the list of the file that lacks it is complete. Scan lists at most %(num)s value of a column: beyond it, the page says that it is not verifiable.', 'A value is new or gone only when the list of the file that lacks it is complete. Scan lists at most %(num)s values of a column: beyond it, the page says that it is not verifiable.', doc.settings.max_listed_values, num=doc.settings.max_listed_values | count) }}</li>
+</ul>
+</div>
+</section>
+
+<section class="panel" id="columns" aria-labelledby="columns-h">
+<div class="phead"><div><p class="eyebrow">2 / {{ _('Columns') }}</p><h2 id="columns-h">{{ _('Each column in each file') }}<span class="n">({{ doc.columns | length | count }})</span></h2><p>{{ _('The marks say what changed since the previous file. Open a column for its measures and its values.') }}</p></div></div>
+<div class="pbody">
+<div class="tools" id="columns-tools" data-shown="{{ script_texts.columns }}" hidden><label>{{ _('Column name') }}<input type="search" id="columns-name" autocomplete="off"></label><label>{{ _('Change') }}<select id="columns-nature"><option value="">{{ _('All the columns') }}</option><option value="any">{{ _('Any change') }}</option><option value="added">{{ pgettext('column', 'Added') }}</option><option value="removed">{{ pgettext('column', 'Removed') }}</option>{% for code, words in change_labels.items() %}<option value="{{ code }}">{{ words[0] }}</option>{% endfor %}<option value="unverified">{{ _('Not verifiable') }}</option></select></label><output id="columns-shown" for="columns-name columns-nature"></output></div>
+<div class="tscroll" tabindex="0" role="region" aria-label="{{ _('Each column in each file') }}"><table class="dtable" id="columns-table"><thead><tr><th scope="col" data-sort="name">{{ _('Column') }}</th>{% for f in files %}<th scope="col" class="file-h{% if f.label | length > 20 %} long{% endif %}">{{ f.label }}</th>{% endfor %}<th scope="col" class="num" data-sort="steps">{{ _('Files with a change') }}</th></tr></thead>
+{% for c in doc.columns %}{% set statuses = c.by_file | selectattr('since_previous') | map(attribute='since_previous.status') | select('in', ['added', 'removed']) | unique | list %}<tbody class="col" data-position="{{ loop.index }}" data-name="{{ column_label(c) }}" data-steps="{{ c.steps }}" data-natures="{{ ((['any'] if c.steps else []) + statuses + c.changes + (['unverified'] if c.by_file | selectattr('since_previous') | selectattr('since_previous.not_verifiable') | list else [])) | join(' ') }}">
+<tr><th scope="row">{{ name(c) }}</th>{% for e in c.by_file %}{{ cell(c, e) }}{% endfor %}<td class="num">{{ c.steps | count }}</td></tr>
+<tr class="cdetail"><td colspan="{{ files | length + 2 }}"><details><summary>{{ _('Measures and values') }}</summary>
+{{ measures(c) }}
+{% if c['values'] %}{{ value_table(c) }}{% endif %}
+</details></td></tr></tbody>
+{% endfor %}</table></div>
+</div>
+</section>
+<p class="types-note" style="margin-top:20px">{{ parts.document_note() }} {{ _('Delimiter <code>%(delimiter)s</code>.', delimiter=doc.settings.delimiter) }}</p>
+</div></main></div></div>
+<script>{{ script | safe }}</script>
+<script>{{ nav_script | safe }}</script>
+</body>
+</html>

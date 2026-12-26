@@ -8,7 +8,9 @@ file. It counts the rows deleted, modified and added, counts the values that
 differ in each column, and shows them before and after. The files are only
 read.
 
-It compares CSV files that have the same columns in the same order. The options,
+It compares CSV files that have the same columns in the same order. When the structure or the
+rows are not the same, such as yearly exports,
+[compare their columns](#compare-the-columns-of-several-files). The options,
 the page and the JSON document may change in the next releases.
 
 ```console
@@ -390,6 +392,73 @@ products-new.compare/col-05-stock.html
   written, also without `--details`. It never deletes a file that Compare did not
   write. With `--no-html`, no page is written or deleted.
 
+## Compare the columns of several files
+
+`--columns` compares the columns instead of the rows. Use it for files of a similar structure
+and different content, such as yearly exports, where matching rows makes no sense:
+
+```console
+tabalyst compare 2023.csv 2024.csv 2025.csv --columns
+```
+
+It takes 2 to 20 files and compares each one with the previous one, in the order you give
+them. It prints a summary and writes `2023.columns.json` and the web page
+`2023.columns.html` beside the first file:
+
+```text
+Tabalyst Compare, columns
+---------------------------------------------------------------
+Files        [1] 2023.csv
+             [2] 2024.csv
+             [3] 2025.csv
+Columns      9: 3 changed, 2 without a change found, 4 not in every file
+Each file is compared with the previous one.
+
+                                       [1]         [2]         [3]
+  Rows                               1,000       1,200       1,100
+  Columns                                7           8           7
+    Added                                -           1           1
+    Removed                              -           0           2
+    Changed                              -           3           3
+      Missing values                     -           1           1
+      Range of numbers                   -           1           1
+      Range of dates                     -           1           1
+      New values                         -           1           1
+
+Columns with a change
+  order_date                       present    1 change    1 change
+  status                           present    1 change    1 change
+  amount                           present   2 changes   2 changes
+  country                          present        same     removed
+  note                             present        same     removed
+  channel                                -       added        same
+  country_code                           -           -       added
+```
+
+- **Columns are found again by their exact name**, whatever their order. A column that a file
+  lacks does not stop the command. A renamed column reads as removed, then added. When a file
+  repeats a name, the first column of that name goes with the first one of the other files, the
+  second one with the second, and so on.
+- **Every figure comes from [Tabalyst Scan](../scan/index.md)**, run on each file with the same
+  settings: type, missing values, distinct values, then minimum, maximum, mean and median for a
+  column of numbers, first and last date for a column of dates, and the values with their count
+  and share for a column with a short list of values. That is a column Scan classifies as
+  categorical, or a text of at most 49 values, each found twice on average. No scan is saved.
+- **A column is changed** when its type, its share of missing values, its minimum or maximum, its
+  first or last date, or its list of values is not the same as in the previous file. Any
+  difference counts, there is no threshold. Distinct values, mean and median are shown with their
+  difference and do not mark a column. Compare gives no score, and does not say whether a
+  change is a problem.
+- **A value is new or gone only when the list of the file that lacks it is complete.** Scan
+  lists the 100 most frequent values of a column. Beyond that, the page says that it is not
+  verifiable. Values are listed as Scan reads them, without the spaces around them.
+
+The page has the counts of each file, then a table with one row for each column and one cell for
+each file. Each row unfolds to show the measures and the values. `--label`, given once for each
+file with the first one included, names the files. `--output`, `--no-html`, `--language`,
+`--delimiter`, `--encoding` and `--force` work as usual. The options about rows, such as `--key`
+or `--details`, are refused.
+
 ## Language of the pages
 
 The pages are written in English by default. `--language fr` writes the web
@@ -578,6 +647,24 @@ page keep the first 100 deleted and added rows, exact copies and conflicts, and 
 modified rows chosen so that every nature has some; `--max-examples` changes this
 number. The counts always cover the whole files.
 
+### The document of `--columns`
+
+`<name>.columns.json` is another document: `format` `tabalyst.compare.columns`, `format_version`
+`0.2.0` and `format_revision` 1. It is experimental too. It holds:
+
+| Member | Content |
+| --- | --- |
+| `settings` | Delimiter, exposure of the sensitive values and `max_listed_values` |
+| `summary` | The columns `changed` and `unchanged` in every file, and those `in_some_files` |
+| `files` | Name, label, size, SHA-256, encoding, rows and columns of each file, and `since_previous`: the difference of rows, the columns added, removed and changed |
+| `columns` | One entry for each column name, with `by_file` and `values` |
+
+In `by_file`, `facts` holds the measures of the column in a file, and `since_previous` its
+`status` (`added`, `removed`, `changed`, `unchanged` or `absent`), the codes of its `changes`
+and the differences. The new and gone values have a `status`: `complete`, `partial` when there
+may be others, or `not_verifiable`. In `values`, a `count` of `null` is a value that is not listed
+in a file whose list is not complete.
+
 ### Format revisions
 
 | Revision | Version | Change |
@@ -592,7 +679,7 @@ comparison again.
 
 - CSV files only: no Excel, JSON, folder or pattern.
 - The same columns in the same order. A column added, removed, renamed or moved
-  stops the command with an error.
+  stops the command with an error, except with `--columns`.
 - One key column. Only the first row of a repeated key is compared.
 - No tolerance: `3.50` and `3.5` are still a difference, of the nature
   `same_number`. No option ignores a nature or a column.

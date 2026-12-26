@@ -44,7 +44,8 @@ CSV, JSON, JSONL or Excel
   starts a Scan, and writes the unique rows, the repeated rows and every copy
   of a repeated row to new CSV files.
 - **Compare** is independent as well: it reads a reference and one or more CSV
-  files with the same columns and writes what differs, without a Scan.
+  files with the same columns and writes what differs, without a Scan. With `--columns`, it scans
+  each file and compares the measures of their columns.
 - **Insights** starts from the same scan as Report, and always runs the second
   pass.
 - **Generate** reads no data file: it creates synthetic ones.

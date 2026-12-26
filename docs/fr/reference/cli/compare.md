@@ -31,9 +31,10 @@ Les options de cette commande peuvent changer dans les prochaines versions.
 | `REFERENCE` | Le fichier CSV de référence, l’original (obligatoire) |
 | `COMPARED` | Le fichier CSV à comparer à la référence (obligatoire), ou plusieurs fichiers, au plus 20, qui demandent `--key` |
 | `-o`, `--output PATH` | Chemin du document JSON. La page web va à côté, avec l’extension `.html`. Par défaut : `<stem>.compare.json` à côté du fichier comparé ; avec plusieurs fichiers, `<reference stem>.compare.json` à côté de la référence |
+| `--columns` | [Comparer les colonnes](../../compare/index.md#comparer-les-colonnes-de-plusieurs-fichiers) au lieu des lignes : de 2 à 20 fichiers, chacun comparé au précédent. Écrit `<first stem>.columns.json` et sa page web à côté du premier fichier. Une erreur avec `--key`, `--start`, `--max-examples`, `--method`, `--memory-budget-mb`, `--window`, `--yes` ou `--details` |
 | `-k`, `--key COLUMN` | Apparier les lignes par cette colonne au lieu de leur ordre. Quand un fichier répète une valeur, seule sa première ligne est comparée et un avertissement compte les autres. |
 | `-s`, `--start PATH` | Le [fichier de départ](../../compare/index.md#ce-que-devient-un-fichier-de-départ) dont viennent les fichiers comparés, pour compter ce qui est réparé, non touché, changé mais toujours différent, et nouveau. Demande `--key` |
-| `-l`, `--label TEXT` | Nom d’un fichier comparé dans les résultats. À donner une fois par fichier comparé, dans le même ordre. Par défaut : le nom du fichier |
+| `-l`, `--label TEXT` | Nom d’un fichier comparé dans les résultats. À donner une fois par fichier comparé, dans le même ordre ; avec `--columns`, le premier fichier en a un aussi. Par défaut : le nom du fichier |
 | `--max-examples N` | Lignes gardées en exemple pour chaque sorte de différence, dans chaque fichier comparé (100 par défaut, au moins 0). Les lignes modifiées sont choisies pour que chaque nature en ait |
 | `--method auto\|memory\|stream` | `memory` lit les fichiers en entier, `stream` les lit ligne par ligne. `auto`, la valeur par défaut, choisit d’après le budget de mémoire |
 | `--memory-budget-mb N` | Mémoire en Mio qui décide de la méthode et dimensionne `stream` (1024 par défaut, au moins 1) |
@@ -95,6 +96,12 @@ Un autre séparateur, et un nom pour le résultat :
 tabalyst compare a.csv b.csv --delimiter ";" -o changes.json
 ```
 
+Les colonnes d’exports annuels, chaque année comparée à la précédente :
+
+```console
+tabalyst compare 2023.csv 2024.csv 2025.csv --columns
+```
+
 Les graphiques et une page par colonne modifiée :
 
 ```console
@@ -125,7 +132,7 @@ tabalyst compare a.csv b.csv --key id --memory-budget-mb 4096
 | --- | --- |
 | `0` | La comparaison est faite, que les fichiers diffèrent ou non |
 | `1` | Une sortie ne peut pas être écrite, ou le stockage temporaire sur le disque a échoué |
-| `2` | Option invalide, comme un séparateur de deux caractères, `--details` avec `--no-html`, une langue inconnue pour `--language`, ou un nombre de `--label` différent du nombre de fichiers comparés |
+| `2` | Option invalide, comme un séparateur de deux caractères, `--details` avec `--no-html`, une option propre aux lignes avec `--columns`, une langue inconnue pour `--language`, ou un nombre de `--label` différent du nombre de fichiers comparés |
 | `3` | `--method memory` demande plus que le budget de mémoire et n’a pas été confirmé : rien n’a commencé |
 | `4` | Erreur d’entrée : fichier absent ou invalide, colonnes différentes, colonne de clé absente, `--window` avec `--key`, plusieurs fichiers ou `--start` sans `--key`, plus de 20 fichiers ou un fichier donné deux fois, sortie à remplacer sans `--force` ou chemin de sortie qui mène à la référence, au fichier de départ ou à un fichier comparé |
 

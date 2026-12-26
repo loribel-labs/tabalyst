@@ -31,9 +31,10 @@ The options of this command may change in the next releases.
 | `REFERENCE` | The reference CSV file, the original (required) |
 | `COMPARED` | The CSV file to compare with the reference (required), or several files, at most 20, which need `--key` |
 | `-o`, `--output PATH` | Path of the JSON document. The web page goes beside it, with the extension `.html`. Default: `<stem>.compare.json` beside the compared file; with several files, `<reference stem>.compare.json` beside the reference |
+| `--columns` | [Compare the columns](../../compare/index.md#compare-the-columns-of-several-files) instead of the rows: 2 to 20 files, each compared with the previous one. Writes `<first stem>.columns.json` and its web page beside the first file. An error with `--key`, `--start`, `--max-examples`, `--method`, `--memory-budget-mb`, `--window`, `--yes` or `--details` |
 | `-k`, `--key COLUMN` | Match the rows by this column instead of their order. When a file repeats a value, only its first row is compared and a warning counts the others. |
 | `-s`, `--start PATH` | The [starting file](../../compare/index.md#what-became-of-a-starting-file) the compared files were made from, to count what is repaired, not touched, changed but still different, and new. Needs `--key` |
-| `-l`, `--label TEXT` | Name of a compared file in the results. Give it once for each compared file, in the same order. Default: the file name |
+| `-l`, `--label TEXT` | Name of a compared file in the results. Give it once for each compared file, in the same order; with `--columns`, the first file has one too. Default: the file name |
 | `--max-examples N` | Rows kept as examples for each kind of difference, in each compared file (default 100, at least 0). The modified rows are chosen so that every nature has some |
 | `--method auto\|memory\|stream` | `memory` reads the files whole, `stream` reads them row by row. `auto`, the default, chooses from the memory budget |
 | `--memory-budget-mb N` | Memory in MiB that chooses the method and sizes `stream` (default 1024, at least 1) |
@@ -96,6 +97,12 @@ Another delimiter, and a name for the result:
 tabalyst compare a.csv b.csv --delimiter ";" -o changes.json
 ```
 
+The columns of yearly exports, each year compared with the previous one:
+
+```console
+tabalyst compare 2023.csv 2024.csv 2025.csv --columns
+```
+
 The charts and a page for each modified column:
 
 ```console
@@ -126,7 +133,7 @@ tabalyst compare a.csv b.csv --key id --memory-budget-mb 4096
 | --- | --- |
 | `0` | The comparison is done, whether the files differ or not |
 | `1` | An output cannot be written, or the temporary storage on disk failed |
-| `2` | Invalid option, such as a delimiter of two characters, `--details` with `--no-html`, an unknown `--language`, or a number of `--label` other than the number of compared files |
+| `2` | Invalid option, such as a delimiter of two characters, `--details` with `--no-html`, an option about rows with `--columns`, an unknown `--language`, or a number of `--label` other than the number of compared files |
 | `3` | `--method memory` needs more than the memory budget and was not confirmed: nothing was started |
 | `4` | Input error: a missing or invalid file, different columns, a missing key column, `--window` with `--key`, several files or `--start` without `--key`, more than 20 files or a file given twice, an output to replace without `--force`, or an output path that leads to the reference, the starting file or a compared file |
 

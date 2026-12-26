@@ -42,7 +42,8 @@ CSV, JSON, JSONL ou Excel
   scan, et écrit les lignes uniques, les lignes répétées et toutes les copies d’une ligne
   répétée dans de nouveaux fichiers CSV.
 - **Compare** est indépendant aussi : il lit une référence et un ou plusieurs fichiers CSV qui ont
-  les mêmes colonnes, et écrit ce qui diffère, sans scan.
+  les mêmes colonnes, et écrit ce qui diffère, sans scan. Avec `--columns`, il scanne chaque
+  fichier et compare les mesures de leurs colonnes.
 - **Insights** part du même scan que Report, et lance toujours la seconde lecture.
 - **Generate** ne lit aucun fichier de données : il en crée de synthétiques.
 

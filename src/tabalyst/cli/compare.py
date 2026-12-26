@@ -18,21 +18,27 @@ from pydantic import ValidationError
 
 from tabalyst.batch import is_same_file, write_text_atomic
 from tabalyst.cli.confirm import EXIT_CONFIRMATION_REQUIRED, is_interactive
-from tabalyst.cli.terminal import error_exit_code
+from tabalyst.cli.terminal import ProgressPrinter, error_exit_code
 from tabalyst.compare import (
     build_document,
+    columns_document_text,
+    compare_columns,
     compare_files,
     compare_page_path,
     default_labels,
     detail_links,
     details_directory,
     document_text,
+    render_columns_page,
+    render_columns_text,
     render_compare_page,
     render_detail_pages,
     render_text,
     repeated_keys_warning,
 )
 from tabalyst.compare.budget import DEFAULT_MEMORY_BUDGET_MB, MIB, MethodPlan
+from tabalyst.compare.columns import scan_config
+from tabalyst.compare.columns_document import FORMAT as COLUMNS_FORMAT
 from tabalyst.compare.details import is_detail_page, possible_pages, retire_pages
 from tabalyst.compare.document import FORMAT
 from tabalyst.compare.engine import DEFAULT_MAX_EXAMPLES, plan_method
@@ -44,6 +50,18 @@ from tabalyst.errors import ConfigurationError, InputError, TabalystError
 from tabalyst.i18n import DEFAULT_LANGUAGE, check_language
 
 DOCUMENT_SUFFIX = ".compare.json"
+COLUMNS_SUFFIX = ".columns.json"
+# The options of the comparison of rows, by parameter: --columns matches no row.
+ROW_OPTIONS = {
+    "key": "--key",
+    "start": "--start",
+    "max_examples": "--max-examples",
+    "method": "--method",
+    "memory_budget_mb": "--memory-budget-mb",
+    "window": "--window",
+    "yes": "--yes",
+    "details": "--details",
+}
 # The generator meta sits in the first lines of a page; reading this much is enough.
 PAGE_HEAD_BYTES = 2048
 
@@ -61,15 +79,17 @@ def default_document_path(reference: Path, compared: Sequence[Path]) -> Path:
     return source.with_name(source.stem + DOCUMENT_SUFFIX)
 
 
-def _labels(asked: list[str] | None, compared: Sequence[Path]) -> list[str]:
-    """The label of each compared file; refuses labels that do not name them all apart."""
+def _labels(
+    asked: list[str] | None, compared: Sequence[Path], what: str = "compared file(s)"
+) -> list[str]:
+    """The label of each file; refuses labels that do not name them all apart."""
     if not asked:
         return default_labels([path.name for path in compared])
     labels = [label.strip() for label in asked]
     if len(labels) != len(compared):
         raise ConfigurationError(
-            f"--label is given {len(labels)} times for {len(compared)} compared "
-            "file(s): give it once for each file, in the same order."
+            f"--label is given {len(labels)} times for {len(compared)} {what}: "
+            "give it once for each file, in the same order."
         )
     if not all(labels):
         raise ConfigurationError("A --label cannot be empty.")
@@ -92,11 +112,15 @@ def _csv_config(delimiter: str | None, encoding: str | None) -> CsvConfig:
 
 
 def _is_compare_document(path: Path) -> bool:
+    """Whether a file is a result of Compare, of its rows or of its columns."""
     try:
         document = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, UnicodeError, ValueError):
         return False
-    return isinstance(document, dict) and document.get("format") == FORMAT
+    return isinstance(document, dict) and document.get("format") in (
+        FORMAT,
+        COLUMNS_FORMAT,
+    )
 
 
 def _is_compare_page(path: Path) -> bool:
@@ -211,7 +235,71 @@ class _Progress:
             typer.echo("", err=True)
 
 
+def _same_name_note(paths: Sequence[Path], label: list[str] | None) -> None:
+    if not label and len({path.name for path in paths}) < len(paths):
+        typer.echo(
+            "Note: several compared files have the same name. Use --label once for each "
+            "file to name them in the results.",
+            err=True,
+        )
+
+
+def _compare_columns(
+    context: typer.Context,
+    paths: Sequence[Path],
+    *,
+    output: Path | None,
+    label: list[str] | None,
+    no_html: bool,
+    language: str,
+    delimiter: str | None,
+    encoding: str | None,
+    force: bool,
+) -> None:
+    """``--columns``: scan each file and set its columns against the previous one."""
+    document_path = output or paths[0].with_name(paths[0].stem + COLUMNS_SUFFIX)
+    page_path = None if no_html else compare_page_path(document_path)
+    try:
+        given = [
+            option
+            for name, option in ROW_OPTIONS.items()
+            if (source := context.get_parameter_source(name)) is not None
+            and source.name != "DEFAULT"
+        ]
+        if given:
+            raise ConfigurationError(
+                f"--columns matches no row: remove {', '.join(given)}."
+            )
+        page_language = check_language(language)
+        labels = _labels(label, paths, "files, the first one included")
+        config = scan_config(_csv_config(delimiter, encoding))
+        _check_outputs(document_path, page_path, inputs=paths, force=force)
+        document = compare_columns(
+            paths,
+            labels=labels,
+            config=config,
+            on_progress=ProgressPrinter(sys.stderr.isatty()),
+        )
+        write_text_atomic(document_path, columns_document_text(document))
+        if page_path is not None:
+            write_text_atomic(
+                page_path, render_columns_page(document, language=page_language)
+            )
+    except TabalystError as exc:
+        typer.echo(f"Error: {exc}", err=True)
+        raise typer.Exit(error_exit_code(exc)) from exc
+    except OSError as exc:
+        typer.echo(f"Error: cannot write the report: {exc}", err=True)
+        raise typer.Exit(1) from exc
+    typer.echo(render_columns_text(document), nl=False)
+    _same_name_note(paths, label)
+    for path in (document_path, page_path):
+        if path is not None:
+            typer.echo(f"Written {path}", err=True)
+
+
 def compare_command(
+    context: typer.Context,
     reference: Annotated[
         Path, typer.Argument(help="The reference CSV file (the original).")
     ],
@@ -236,6 +324,19 @@ def compare_command(
             ),
         ),
     ] = None,
+    columns: Annotated[
+        bool,
+        typer.Option(
+            "--columns",
+            help=(
+                "Compare the columns instead of the rows, for files of a similar "
+                "structure such as yearly exports: 2 to 20 files, each compared with the "
+                "previous one from the measures of Scan. Writes "
+                "<first stem>.columns.json and its web page. The options about rows do "
+                "not apply."
+            ),
+        ),
+    ] = False,
     key: Annotated[
         str | None,
         typer.Option(
@@ -269,7 +370,8 @@ def compare_command(
             "-l",
             help=(
                 "Name of a compared file in the results, instead of its file name. "
-                "Repeat it once for each file, in the same order."
+                "Repeat it once for each file, in the same order; with --columns, the "
+                "first file has one too."
             ),
         ),
     ] = None,
@@ -368,8 +470,23 @@ def compare_command(
     and a web page beside the compared file and prints a summary. Several files are each
     compared with the reference and shown side by side. ``--start`` gives the file they
     were made from, to tell what is repaired and what is new. ``--details`` adds a
-    folder of detail pages with charts. ``--language fr`` writes the pages in French.
+    folder of detail pages with charts. ``--columns`` compares the columns of files that
+    may differ in structure, without matching rows. ``--language fr`` writes the pages in
+    French.
     """
+    if columns:
+        _compare_columns(
+            context,
+            [reference, *compared],
+            output=output,
+            label=label,
+            no_html=no_html,
+            language=language,
+            delimiter=delimiter,
+            encoding=encoding,
+            force=force,
+        )
+        return
     document_path = output or default_document_path(reference, compared)
     inputs = (reference, *compared) if start is None else (reference, start, *compared)
     page_path = None if no_html else compare_page_path(document_path)
@@ -446,12 +563,7 @@ def compare_command(
     warning = repeated_keys_warning(results, labels)
     if warning is not None:
         typer.echo(f"Warning: {warning}", err=True)
-    if not label and len({path.name for path in compared}) < len(compared):
-        typer.echo(
-            "Note: several compared files have the same name. Use --label once for each "
-            "file to name them in the results.",
-            err=True,
-        )
+    _same_name_note(compared, label)
     for path in written:
         typer.echo(f"Written {path}", err=True)
     if detail_names:

@@ -3,8 +3,17 @@
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 """Tabalyst Compare: count the differences between CSV files and a reference of the same
-structure."""
+structure, or the columns of files of a similar one."""
 
+from tabalyst.compare.columns import compare_columns
+from tabalyst.compare.columns_document import (
+    ColumnsDocument,
+    columns_document_text,
+    columns_schema,
+    columns_schema_text,
+    load_columns_document,
+)
+from tabalyst.compare.columns_page import render_columns_page, render_columns_text
 from tabalyst.compare.details import (
     detail_links,
     details_directory,
@@ -29,10 +38,15 @@ from tabalyst.compare.page import compare_page_path, render_compare_page
 from tabalyst.compare.text_report import render_text, repeated_keys_warning
 
 __all__ = [
+    "ColumnsDocument",
     "CompareDocument",
     "CompareResult",
     "StructureMismatchError",
     "build_document",
+    "columns_document_text",
+    "columns_schema",
+    "columns_schema_text",
+    "compare_columns",
     "compare_csv",
     "compare_files",
     "compare_page_path",
@@ -42,7 +56,10 @@ __all__ = [
     "detail_links",
     "details_directory",
     "document_text",
+    "load_columns_document",
     "load_document",
+    "render_columns_page",
+    "render_columns_text",
     "render_compare_page",
     "render_detail_pages",
     "render_text",

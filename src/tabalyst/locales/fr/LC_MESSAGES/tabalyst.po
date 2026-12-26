@@ -16,21 +16,92 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.19.0\n"
 
-#: compare/details.py report_insights.py templates/charts.html templates/compare.html
-#: templates/compare_details.html templates/compare_files.html templates/compare_files_details.html
-#: templates/compare_parts.html templates/insights_index.html templates/report.html
-#: templates/report_parts.html
+#: compare/columns_page.py
+msgctxt "column change"
+msgid "Type"
+msgstr "Type"
+
+#: compare/columns_page.py
+msgid "Scan reads another type in the values."
+msgstr "Scan lit un autre type dans les valeurs."
+
+#: compare/columns_page.py
+msgctxt "column change"
+msgid "Missing values"
+msgstr "Valeurs manquantes"
+
+#: compare/columns_page.py
+msgid "The share of rows without a value is not the same."
+msgstr "La part des lignes sans valeur n’est pas la même."
+
+#: compare/columns_page.py
+msgctxt "column change"
+msgid "Range of numbers"
+msgstr "Étendue des nombres"
+
+#: compare/columns_page.py
+msgid "The minimum or the maximum is not the same."
+msgstr "Le minimum ou le maximum n’est pas le même."
+
+#: compare/columns_page.py
+msgctxt "column change"
+msgid "Range of dates"
+msgstr "Étendue des dates"
+
+#: compare/columns_page.py
+msgid "The first or the last date is not the same."
+msgstr "La première ou la dernière date n’est pas la même."
+
+#: compare/columns_page.py
+msgctxt "column change"
+msgid "New values"
+msgstr "Valeurs nouvelles"
+
+#: compare/columns_page.py
+msgid "The list has values that the previous file does not have."
+msgstr "La liste a des valeurs que le fichier précédent n’a pas."
+
+#: compare/columns_page.py
+msgctxt "column change"
+msgid "Values gone"
+msgstr "Valeurs disparues"
+
+#: compare/columns_page.py
+msgid "Values of the previous file are not in the list any more."
+msgstr "Des valeurs du fichier précédent ne sont plus dans la liste."
+
+#: compare/columns_page.py
+msgid "Dates and times without a time zone"
+msgstr "Dates et heures sans fuseau horaire"
+
+#: compare/columns_page.py
+msgid "Dates and times with a time zone"
+msgstr "Dates et heures avec fuseau horaire"
+
+#: compare/columns_page.py compare/details.py report_insights.py templates/charts.html
+#: templates/compare.html templates/compare_columns.html templates/compare_details.html
+#: templates/compare_files.html templates/compare_files_details.html templates/compare_parts.html
+#: templates/insights_index.html templates/report.html templates/report_parts.html
 msgid "Columns"
 msgstr "Colonnes"
+
+#: compare/columns_page.py compare/details.py templates/column.html templates/column_parts.html
+#: templates/compare.html templates/compare_columns.html templates/compare_files.html
+#: templates/insights_column.html
+msgid "Summary"
+msgstr "Résumé"
+
+#: compare/columns_page.py report_labels.py
+msgid "Times"
+msgstr "Heures"
+
+#: compare/columns_page.py report_labels.py templates/report.html
+msgid "Dates"
+msgstr "Dates"
 
 #: compare/details.py report_script.py
 msgid "(empty)"
 msgstr "(vide)"
-
-#: compare/details.py templates/column.html templates/column_parts.html templates/compare.html
-#: templates/compare_files.html templates/insights_column.html
-msgid "Summary"
-msgstr "Résumé"
 
 #: compare/details.py templates/column.html templates/compare_details.html
 #: templates/compare_files_details.html templates/patterns.html templates/report.html
@@ -444,13 +515,14 @@ msgid "{low} to {high}"
 msgstr "{low} à {high}"
 
 #: insights_deltas.py report_guide_labels.py report_insights.py report_labels.py report_script.py
-#: templates/column.html templates/column_parts.html templates/insights_text.html templates/report.html
+#: templates/column.html templates/column_parts.html templates/compare_columns.html
+#: templates/insights_text.html templates/report.html
 msgid "Median"
 msgstr "Médiane"
 
 #: insights_deltas.py report_guide_labels.py report_insights.py report_labels.py report_script.py
-#: templates/column.html templates/insights_numeric.html templates/insights_text.html
-#: templates/insights_timeline.html templates/report.html
+#: templates/column.html templates/compare_columns.html templates/insights_numeric.html
+#: templates/insights_text.html templates/insights_timeline.html templates/report.html
 msgid "Mean"
 msgstr "Moyenne"
 
@@ -685,7 +757,7 @@ msgid "Completeness"
 msgstr "Taux de remplissage"
 
 #: insights_numeric.py insights_text.py report_guide_labels.py report_insights.py report_labels.py
-#: templates/patterns.html templates/report.html
+#: templates/compare_columns.html templates/patterns.html templates/report.html
 msgid "Distinct values"
 msgstr "Valeurs distinctes"
 
@@ -706,12 +778,14 @@ msgid "Skewness"
 msgstr "Asymétrie"
 
 #: insights_numeric.py report_insights.py report_script.py templates/column.html
-#: templates/insights_numeric.html templates/insights_timeline.html templates/report.html
+#: templates/compare_columns.html templates/insights_numeric.html templates/insights_timeline.html
+#: templates/report.html
 msgid "Minimum"
 msgstr "Minimum"
 
 #: insights_numeric.py report_insights.py report_script.py templates/column.html
-#: templates/insights_numeric.html templates/insights_timeline.html templates/report.html
+#: templates/compare_columns.html templates/insights_numeric.html templates/insights_timeline.html
+#: templates/report.html
 msgid "Maximum"
 msgstr "Maximum"
 
@@ -1000,7 +1074,7 @@ msgstr "les relations n'ont pas été calculées pour ce jeu de données"
 msgid "no categorical relationship or numeric correlation met the reporting criteria"
 msgstr "aucune relation entre catégories ni corrélation entre nombres ne remplit les critères du rapport"
 
-#: report_charts.py report_labels.py templates/report.html
+#: report_charts.py report_labels.py templates/compare_columns.html templates/report.html
 msgid "Missing values"
 msgstr "Valeurs manquantes"
 
@@ -4961,13 +5035,15 @@ msgstr "Caractères"
 msgid "Records"
 msgstr "Enregistrements"
 
-#: report_insights.py report_script.py templates/compare.html templates/compare_files.html
-#: templates/compare_files_details.html templates/compare_parts.html templates/insights_dates.html
-#: templates/insights_identifiers.html templates/insights_numeric.html templates/report.html
+#: report_insights.py report_script.py templates/compare.html templates/compare_columns.html
+#: templates/compare_files.html templates/compare_files_details.html templates/compare_parts.html
+#: templates/insights_dates.html templates/insights_identifiers.html templates/insights_numeric.html
+#: templates/report.html
 msgid "Count"
 msgstr "Nombre"
 
-#: report_insights.py report_script.py templates/insights_text.html templates/patterns.html
+#: report_insights.py report_script.py templates/compare_columns.html templates/insights_text.html
+#: templates/patterns.html
 msgid "Value"
 msgstr "Valeur"
 
@@ -4998,16 +5074,16 @@ msgstr "Combinaisons"
 msgid "Share"
 msgstr "Part"
 
-#: report_insights.py templates/charts.html templates/compare.html templates/compare_details.html
-#: templates/compare_files.html templates/compare_files_details.html templates/compare_parts.html
-#: templates/report.html templates/report_parts.html
+#: report_insights.py templates/charts.html templates/compare.html templates/compare_columns.html
+#: templates/compare_details.html templates/compare_files.html templates/compare_files_details.html
+#: templates/compare_parts.html templates/report.html templates/report_parts.html
 msgid "Column"
 msgstr "Colonne"
 
 #: report_insights.py templates/charts_relationships.html templates/compare.html
-#: templates/compare_details.html templates/compare_files.html templates/compare_files_details.html
-#: templates/compare_parts.html templates/insights_numeric.html templates/insights_text.html
-#: templates/insights_timeline.html templates/report.html
+#: templates/compare_columns.html templates/compare_details.html templates/compare_files.html
+#: templates/compare_files_details.html templates/compare_parts.html templates/insights_numeric.html
+#: templates/insights_text.html templates/insights_timeline.html templates/report.html
 msgid "Rows"
 msgstr "Lignes"
 
@@ -6231,10 +6307,6 @@ msgstr "Montants avec un symbole de devise"
 #: report_labels.py
 msgid "Date-times"
 msgstr "Dates et heures"
-
-#: report_labels.py
-msgid "Times"
-msgstr "Heures"
 
 #: report_labels.py
 msgid "Date-times without a time zone"
@@ -7470,6 +7542,11 @@ msgstr "Erreur"
 msgid "Unique ID"
 msgstr "Identifiant unique"
 
+#: report_labels.py templates/compare_columns.html templates/insights_identifiers.html
+#: templates/insights_numeric.html templates/insights_timeline.html templates/report.html
+msgid "Measure"
+msgstr "Mesure"
+
 #: report_labels.py templates/insights_column.html templates/insights_numeric.html
 msgid "Distribution"
 msgstr "Distribution"
@@ -7477,11 +7554,6 @@ msgstr "Distribution"
 #: report_labels.py templates/insights_grouped_time.html templates/insights_timeline.html
 msgid "Date"
 msgstr "Date"
-
-#: report_labels.py templates/insights_identifiers.html templates/insights_numeric.html
-#: templates/insights_timeline.html templates/report.html
-msgid "Measure"
-msgstr "Mesure"
 
 #: report_labels.py templates/report.html
 msgid "Paths"
@@ -7536,10 +7608,6 @@ msgid "group"
 msgid_plural "groups"
 msgstr[0] "groupe"
 msgstr[1] "groupes"
-
-#: report_labels.py templates/report.html
-msgid "Dates"
-msgstr "Dates"
 
 #: report_labels.py templates/report.html
 msgid "At least"
@@ -10492,9 +10560,9 @@ msgstr "Constats"
 msgid "%(title)s chart"
 msgstr "Graphique : %(title)s"
 
-#: templates/column.html templates/column_parts.html templates/compare_details.html
-#: templates/compare_files_details.html templates/compare_parts.html templates/insights_column.html
-#: templates/report.html templates/report_parts.html
+#: templates/column.html templates/column_parts.html templates/compare_columns.html
+#: templates/compare_details.html templates/compare_files_details.html templates/compare_parts.html
+#: templates/insights_column.html templates/report.html templates/report_parts.html
 msgid "(unnamed)"
 msgstr "(sans nom)"
 
@@ -10961,6 +11029,26 @@ msgstr ""
 "Séparateur <code>%(delimiter)s</code>, appariement approximatif, au plus %(limit)s exemples de "
 "chaque sorte."
 
+#: templates/compare.html templates/compare_columns.html templates/compare_details.html
+#: templates/compare_files.html templates/compare_files_details.html
+msgid "Skip to the content"
+msgstr "Aller au contenu"
+
+#: templates/compare.html templates/compare_columns.html templates/compare_details.html
+#: templates/compare_files.html templates/compare_files_details.html templates/compare_parts.html
+#: templates/report.html
+#, python-format
+msgid "%(count)s of %(total)s"
+msgstr "%(count)s sur %(total)s"
+
+#: templates/compare.html templates/compare_columns.html templates/compare_files.html
+msgid "This page reads the comparison document alone; it needs none of the CSV files."
+msgstr "Cette page lit seulement le document de comparaison ; elle n'a besoin d'aucun des fichiers CSV."
+
+#: templates/compare.html templates/compare_columns.html templates/compare_files.html
+msgid "Column name"
+msgstr "Nom de la colonne"
+
 #: templates/compare.html templates/compare_details.html
 #, python-format
 msgid "%(file)s vs %(reference)s"
@@ -10979,11 +11067,6 @@ msgstr "Part des différences"
 
 #: templates/compare.html templates/compare_details.html templates/compare_files.html
 #: templates/compare_files_details.html
-msgid "Skip to the content"
-msgstr "Aller au contenu"
-
-#: templates/compare.html templates/compare_details.html templates/compare_files.html
-#: templates/compare_files_details.html
 msgid "Different values"
 msgstr "Valeurs différentes"
 
@@ -10996,12 +11079,6 @@ msgstr "Aucune valeur ne diffère."
 #: templates/compare_files_details.html templates/compare_parts.html templates/report.html
 msgid "Charts"
 msgstr "Graphiques"
-
-#: templates/compare.html templates/compare_details.html templates/compare_files.html
-#: templates/compare_files_details.html templates/compare_parts.html templates/report.html
-#, python-format
-msgid "%(count)s of %(total)s"
-msgstr "%(count)s sur %(total)s"
 
 #: templates/compare.html templates/compare_details.html templates/compare_files.html
 #: templates/compare_parts.html
@@ -11039,20 +11116,12 @@ msgstr[0] "Tous les fichiers ont la même et unique colonne (%(num)s)."
 msgstr[1] "Tous les fichiers ont les mêmes %(num)s colonnes dans le même ordre."
 
 #: templates/compare.html templates/compare_files.html
-msgid "This page reads the comparison document alone; it needs none of the CSV files."
-msgstr "Cette page lit seulement le document de comparaison ; elle n'a besoin d'aucun des fichiers CSV."
-
-#: templates/compare.html templates/compare_files.html
 msgid "Different values by column"
 msgstr "Valeurs différentes par colonne"
 
 #: templates/compare.html templates/compare_files.html
 msgid "Nature of the differences"
 msgstr "Nature des différences"
-
-#: templates/compare.html templates/compare_files.html
-msgid "Column name"
-msgstr "Nom de la colonne"
 
 #: templates/compare.html templates/compare_files.html
 msgctxt "natures"
@@ -11076,6 +11145,301 @@ msgstr "Pages de détails"
 msgctxt "file"
 msgid "Compared"
 msgstr "Comparé"
+
+#: templates/compare_columns.html
+#, python-format
+msgid "+%(value)s pp"
+msgstr "+%(value)s pts"
+
+#: templates/compare_columns.html
+#, python-format
+msgid "about %(count)s"
+msgstr "environ %(count)s"
+
+#: templates/compare_columns.html
+#, python-format
+msgid "at least %(count)s"
+msgstr "au moins %(count)s"
+
+#: templates/compare_columns.html
+msgid "earlier"
+msgstr "plus tôt"
+
+#: templates/compare_columns.html
+msgid "later"
+msgstr "plus tard"
+
+#: templates/compare_columns.html
+msgid "No such column"
+msgstr "Colonne absente"
+
+#: templates/compare_columns.html
+msgctxt "column"
+msgid "Removed"
+msgstr "Retirée"
+
+#: templates/compare_columns.html
+#, python-format
+msgid "%(num)s distinct value"
+msgid_plural "%(num)s distinct values"
+msgstr[0] "%(num)s valeur distincte"
+msgstr[1] "%(num)s valeurs distinctes"
+
+#: templates/compare_columns.html
+#, python-format
+msgid "about %(count)s distinct values"
+msgstr "environ %(count)s valeurs distinctes"
+
+#: templates/compare_columns.html
+#, python-format
+msgid "at least %(count)s distinct values"
+msgstr "au moins %(count)s valeurs distinctes"
+
+#: templates/compare_columns.html
+#, python-format
+msgid "%(share)s missing"
+msgstr "%(share)s de valeurs manquantes"
+
+#: templates/compare_columns.html
+msgid "New values not verifiable"
+msgstr "Valeurs nouvelles non vérifiables"
+
+#: templates/compare_columns.html
+msgid "Values gone not verifiable"
+msgstr "Valeurs disparues non vérifiables"
+
+#: templates/compare_columns.html
+msgctxt "column"
+msgid "Added"
+msgstr "Ajoutée"
+
+#: templates/compare_columns.html
+msgid "None among the listed values"
+msgstr "Aucune parmi les valeurs listées"
+
+#: templates/compare_columns.html
+msgid "None"
+msgstr "Aucune"
+
+#: templates/compare_columns.html
+#, python-format
+msgid "and %(num)s more"
+msgid_plural "and %(num)s more"
+msgstr[0] "et %(num)s autre"
+msgstr[1] "et %(num)s autres"
+
+#: templates/compare_columns.html
+msgid "There may be others: the list is not complete."
+msgstr "Il peut y en avoir d’autres : la liste n’est pas complète."
+
+#: templates/compare_columns.html
+msgid "Not verifiable"
+msgstr "Non vérifiable"
+
+#: templates/compare_columns.html
+msgid "Measures of the column"
+msgstr "Mesures de la colonne"
+
+#: templates/compare_columns.html
+msgid "to be confirmed"
+msgstr "à confirmer"
+
+#: templates/compare_columns.html
+msgid "Values present"
+msgstr "Valeurs présentes"
+
+#: templates/compare_columns.html
+msgid "Values read as numbers"
+msgstr "Valeurs lues comme nombres"
+
+#: templates/compare_columns.html
+#, python-format
+msgid "%(kind)s: first"
+msgstr "%(kind)s : première"
+
+#: templates/compare_columns.html
+#, python-format
+msgid "%(kind)s: last"
+msgstr "%(kind)s : dernière"
+
+#: templates/compare_columns.html
+msgid "Ambiguous dates, left out"
+msgstr "Dates ambiguës, écartées"
+
+#: templates/compare_columns.html
+msgid "New values"
+msgstr "Valeurs nouvelles"
+
+#: templates/compare_columns.html
+msgid "Values gone"
+msgstr "Valeurs disparues"
+
+#: templates/compare_columns.html
+msgid "Values by file"
+msgstr "Valeurs par fichier"
+
+#: templates/compare_columns.html
+msgid ""
+"The share is of the values present in the column. A dash means that the value is not listed and "
+"the list of the file is not complete, so that its count is not known, or that the file does not "
+"have the column."
+msgstr ""
+"La part porte sur les valeurs présentes dans la colonne. Un tiret signifie que la valeur n’est "
+"pas listée et que la liste du fichier n’est pas complète, donc que son nombre n’est pas connu, ou"
+" que le fichier n’a pas la colonne."
+
+#: templates/compare_columns.html
+#, python-format
+msgid "Showing the %(shown)s most frequent of %(total)s listed values; the JSON document has them all."
+msgstr ""
+"Affichage des %(shown)s plus fréquentes des %(total)s valeurs listées ; le document JSON les a "
+"toutes."
+
+#: templates/compare_columns.html
+#, python-format
+msgid "Tabalyst Compare: the columns of %(count)s files, each file against the previous one"
+msgstr "Tabalyst Compare : les colonnes de %(count)s fichiers, chaque fichier comparé au précédent"
+
+#: templates/compare_columns.html
+#, python-format
+msgid "Columns of %(count)s files"
+msgstr "Colonnes de %(count)s fichiers"
+
+#: templates/compare_columns.html
+msgid ""
+"Each file is compared with the previous one, in the order given. Columns are found again by their"
+" exact name, whatever their order: a renamed column reads as removed, then added. No row is "
+"matched. Every figure comes from Tabalyst Scan."
+msgstr ""
+"Chaque fichier est comparé au précédent, dans l’ordre donné. Les colonnes sont associées par leur"
+" nom exact, quel que soit leur ordre : une colonne renommée apparaît comme retirée, puis ajoutée."
+" Aucune ligne n’est appariée. Tous les chiffres viennent de Tabalyst Scan."
+
+#: templates/compare_columns.html
+#, python-format
+msgid "File %(number)s"
+msgstr "Fichier %(number)s"
+
+#: templates/compare_columns.html
+#, python-format
+msgid ""
+"Of %(total)s columns, %(changed)s are in every file and changed at least once, %(unchanged)s are "
+"in every file without a change found and %(some)s are not in every file."
+msgstr ""
+"Sur %(total)s colonnes, %(changed)s sont dans tous les fichiers et ont changé au moins une fois, "
+"%(unchanged)s sont dans tous les fichiers sans changement trouvé et %(some)s ne sont pas dans "
+"tous les fichiers."
+
+#: templates/compare_columns.html
+#, python-format
+msgid "%(difference)s (%(share)s)"
+msgstr "%(difference)s (%(share)s)"
+
+#: templates/compare_columns.html
+msgid "Columns added"
+msgstr "Colonnes ajoutées"
+
+#: templates/compare_columns.html
+msgid "Columns removed"
+msgstr "Colonnes retirées"
+
+#: templates/compare_columns.html
+msgid "Columns changed"
+msgstr "Colonnes changées"
+
+#: templates/compare_columns.html
+msgid "Columns without a change found"
+msgstr "Colonnes sans changement trouvé"
+
+#: templates/compare_columns.html
+msgid "New or gone values not verifiable"
+msgstr "Valeurs nouvelles ou disparues non vérifiables"
+
+#: templates/compare_columns.html
+msgid ""
+"A column is changed when its type, its share of missing values, its lowest or highest number or "
+"date, or its list of values changes. The distinct values, the mean and the median are shown with "
+"their difference but do not mark a column. Nothing here says whether a change is a problem."
+msgstr ""
+"Une colonne est changée quand son type, sa part de valeurs manquantes, son nombre ou sa date la "
+"plus basse ou la plus haute, ou sa liste de valeurs change. Les valeurs distinctes, la moyenne et"
+" la médiane sont affichées avec leur écart, mais ne marquent pas une colonne. Rien ici ne dit si "
+"un changement est un problème."
+
+#: templates/compare_columns.html
+#, python-format
+msgid ""
+"A value is new or gone only when the list of the file that lacks it is complete. Scan lists at "
+"most %(num)s value of a column: beyond it, the page says that it is not verifiable."
+msgid_plural ""
+"A value is new or gone only when the list of the file that lacks it is complete. Scan lists at "
+"most %(num)s values of a column: beyond it, the page says that it is not verifiable."
+msgstr[0] ""
+"Une valeur n’est dite nouvelle ou disparue que si la liste du fichier qui ne l’a pas est "
+"complète. Scan liste au plus %(num)s valeur par colonne : au-delà, la page dit que ce n’est pas "
+"vérifiable."
+msgstr[1] ""
+"Une valeur n’est dite nouvelle ou disparue que si la liste du fichier qui ne l’a pas est "
+"complète. Scan liste au plus %(num)s valeurs par colonne : au-delà, la page dit que ce n’est pas "
+"vérifiable."
+
+#: templates/compare_columns.html
+msgid "The marks say what changed since the previous file. Open a column for its measures and its values."
+msgstr ""
+"Les repères disent ce qui a changé depuis le fichier précédent. Ouvrez une colonne pour voir ses "
+"mesures et ses valeurs."
+
+#: templates/compare_columns.html
+msgid "Each column in each file"
+msgstr "Chaque colonne dans chaque fichier"
+
+#: templates/compare_columns.html
+msgid "Change"
+msgstr "Changement"
+
+#: templates/compare_columns.html
+msgid "All the columns"
+msgstr "Toutes les colonnes"
+
+#: templates/compare_columns.html
+msgid "Any change"
+msgstr "Tout changement"
+
+#: templates/compare_columns.html
+msgid "Files with a change"
+msgstr "Fichiers avec un changement"
+
+#: templates/compare_columns.html
+msgid "Measures and values"
+msgstr "Mesures et valeurs"
+
+#: templates/compare_columns.html
+#, python-format
+msgid "Delimiter <code>%(delimiter)s</code>."
+msgstr "Séparateur <code>%(delimiter)s</code>."
+
+#: templates/compare_columns.html templates/compare_files.html
+msgid "The files side by side"
+msgstr "Les fichiers côte à côte"
+
+#: templates/compare_columns.html templates/compare_files_details.html
+#, python-format
+msgid "%(first)s to %(last)s"
+msgstr "%(first)s à %(last)s"
+
+#: templates/compare_columns.html templates/insights_text.html templates/report.html
+#: templates/report_parts.html
+msgid "Type"
+msgstr "Type"
+
+#: templates/compare_columns.html templates/report.html
+#, python-format
+msgid "%(value)s pp"
+msgstr "%(value)s pts"
+
+#: templates/compare_columns.html templates/report.html
+msgid "Not computed"
+msgstr "Non calculées"
 
 #: templates/compare_details.html
 #, python-format
@@ -11323,10 +11687,6 @@ msgstr ""
 "l'autre."
 
 #: templates/compare_files.html
-msgid "The files side by side"
-msgstr "Les fichiers côte à côte"
-
-#: templates/compare_files.html
 msgid "Rows of the file"
 msgstr "Lignes du fichier"
 
@@ -11521,11 +11881,6 @@ msgstr "%(file)s, supprimées"
 #, python-format
 msgid "%(file)s, modified"
 msgstr "%(file)s, modifiées"
-
-#: templates/compare_files_details.html
-#, python-format
-msgid "%(first)s to %(last)s"
-msgstr "%(first)s à %(last)s"
 
 #: templates/compare_files_details.html
 #, python-format
@@ -13385,10 +13740,6 @@ msgstr "Famille"
 msgid "Most frequent values"
 msgstr "Valeurs les plus fréquentes"
 
-#: templates/insights_text.html templates/report.html templates/report_parts.html
-msgid "Type"
-msgstr "Type"
-
 #: templates/insights_timeline.html
 #, python-format
 msgid "%(name)s by date"
@@ -14895,11 +15246,6 @@ msgstr "force, de 0 à 1"
 
 #: templates/report.html
 #, python-format
-msgid "%(value)s pp"
-msgstr "%(value)s pts"
-
-#: templates/report.html
-#, python-format
 msgid "baseline %(value)s"
 msgstr "référence %(value)s"
 
@@ -15144,10 +15490,6 @@ msgstr "Calculées"
 #: templates/report.html
 msgid "Analyses with a result"
 msgstr "Analyses avec un résultat"
-
-#: templates/report.html
-msgid "Not computed"
-msgstr "Non calculées"
 
 #: templates/report.html
 #, python-format
@@ -15702,5 +16044,12 @@ msgstr ""
 #~ msgstr ""
 
 #~ msgid "missing_ids_counted"
+#~ msgstr ""
+
+#~ msgid ""
+#~ "Of %(total)s columns, %(changed)s changed at least "
+#~ "once, %(unchanged)s are in every file without a "
+#~ "change found and %(some)s are not in every "
+#~ "file."
 #~ msgstr ""
 

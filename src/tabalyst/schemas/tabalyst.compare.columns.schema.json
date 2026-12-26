@@ -1,0 +1,1075 @@
+{
+  "$defs": {
+    "ChangeCount": {
+      "additionalProperties": false,
+      "description": "The columns that have a change of one code since the previous file.",
+      "properties": {
+        "code": {
+          "enum": [
+            "type",
+            "missing",
+            "numeric_range",
+            "date_range",
+            "values_new",
+            "values_gone"
+          ],
+          "title": "Code",
+          "type": "string"
+        },
+        "columns": {
+          "minimum": 1,
+          "title": "Columns",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "code",
+        "columns"
+      ],
+      "title": "ChangeCount",
+      "type": "object"
+    },
+    "ColumnChange": {
+      "additionalProperties": false,
+      "description": "A column against the previous file.\n\n``absent`` is a column of neither file; ``unchanged`` means that no change was\nfound. The differences are only for a column of both files. ``missing_share`` is a\ndifference of shares; ``distinct`` is ``null`` unless both counts are exact.\n``not_verifiable`` says that its new or its gone values cannot be told.",
+      "properties": {
+        "status": {
+          "enum": [
+            "added",
+            "removed",
+            "changed",
+            "unchanged",
+            "absent"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "changes": {
+          "items": {
+            "enum": [
+              "type",
+              "missing",
+              "numeric_range",
+              "date_range",
+              "values_new",
+              "values_gone"
+            ],
+            "type": "string"
+          },
+          "title": "Changes",
+          "type": "array"
+        },
+        "missing_share": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Missing Share"
+        },
+        "distinct": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Distinct"
+        },
+        "numeric": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/NumericChange"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "dates": {
+          "items": {
+            "$ref": "#/$defs/DateChange"
+          },
+          "title": "Dates",
+          "type": "array"
+        },
+        "values": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ValuesChange"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "not_verifiable": {
+          "title": "Not Verifiable",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "status",
+        "changes",
+        "missing_share",
+        "distinct",
+        "numeric",
+        "dates",
+        "values",
+        "not_verifiable"
+      ],
+      "title": "ColumnChange",
+      "type": "object"
+    },
+    "ColumnFacts": {
+      "additionalProperties": false,
+      "description": "A column in one file, as Scan measures it.\n\n``position`` is its place in the file, from 1, and ``values`` the values present.\n``list_status`` says whether the values listed are all the values of the column:\n``truncated`` when only the most frequent are, ``unavailable`` when Scan stopped\ncounting them, ``masked`` or ``hidden`` by the exposure setting. ``numeric`` and\n``temporal`` are ``null`` without a number or a date, and when the column is not\ncompared on them.",
+      "properties": {
+        "position": {
+          "minimum": 1,
+          "title": "Position",
+          "type": "integer"
+        },
+        "values": {
+          "minimum": 0,
+          "title": "Values",
+          "type": "integer"
+        },
+        "type": {
+          "$ref": "#/$defs/TypeFacts"
+        },
+        "missing": {
+          "$ref": "#/$defs/MissingFacts"
+        },
+        "distinct": {
+          "$ref": "#/$defs/DistinctFacts"
+        },
+        "list_status": {
+          "enum": [
+            "complete",
+            "truncated",
+            "unavailable",
+            "masked",
+            "hidden"
+          ],
+          "title": "List Status",
+          "type": "string"
+        },
+        "numeric": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/NumericFacts"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "temporal": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TemporalFacts"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "position",
+        "values",
+        "type",
+        "missing",
+        "distinct",
+        "list_status",
+        "numeric",
+        "temporal"
+      ],
+      "title": "ColumnFacts",
+      "type": "object"
+    },
+    "ColumnInFile": {
+      "additionalProperties": false,
+      "description": "``facts`` is ``null`` when the file has no such column, ``since_previous`` for\nthe first file.",
+      "properties": {
+        "facts": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ColumnFacts"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "since_previous": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ColumnChange"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "facts",
+        "since_previous"
+      ],
+      "title": "ColumnInFile",
+      "type": "object"
+    },
+    "ColumnsFile": {
+      "additionalProperties": false,
+      "description": "A compared file. ``since_previous`` is ``null`` for the first one.",
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "size_bytes": {
+          "minimum": 0,
+          "title": "Size Bytes",
+          "type": "integer"
+        },
+        "sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Sha256",
+          "type": "string"
+        },
+        "encoding": {
+          "title": "Encoding",
+          "type": "string"
+        },
+        "rows": {
+          "minimum": 0,
+          "title": "Rows",
+          "type": "integer"
+        },
+        "columns": {
+          "minimum": 0,
+          "title": "Columns",
+          "type": "integer"
+        },
+        "since_previous": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FileChange"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "name",
+        "label",
+        "size_bytes",
+        "sha256",
+        "encoding",
+        "rows",
+        "columns",
+        "since_previous"
+      ],
+      "title": "ColumnsFile",
+      "type": "object"
+    },
+    "ColumnsSettings": {
+      "additionalProperties": false,
+      "description": "How every file was read and scanned. ``max_listed_values`` is the number of\ndistinct values Scan lists for a column: beyond it a list is not complete.",
+      "properties": {
+        "delimiter": {
+          "title": "Delimiter",
+          "type": "string"
+        },
+        "sensitive_values": {
+          "enum": [
+            "mask",
+            "hide",
+            "show"
+          ],
+          "title": "Sensitive Values",
+          "type": "string"
+        },
+        "max_listed_values": {
+          "minimum": 0,
+          "title": "Max Listed Values",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "delimiter",
+        "sensitive_values",
+        "max_listed_values"
+      ],
+      "title": "ColumnsSettings",
+      "type": "object"
+    },
+    "ColumnsSummary": {
+      "additionalProperties": false,
+      "description": "The columns over all the files. A column in every file is ``changed`` when a\nchange was found between two consecutive files, else ``unchanged``; the others are\n``in_some_files``.",
+      "properties": {
+        "columns": {
+          "minimum": 0,
+          "title": "Columns",
+          "type": "integer"
+        },
+        "changed": {
+          "minimum": 0,
+          "title": "Changed",
+          "type": "integer"
+        },
+        "unchanged": {
+          "minimum": 0,
+          "title": "Unchanged",
+          "type": "integer"
+        },
+        "in_some_files": {
+          "minimum": 0,
+          "title": "In Some Files",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "columns",
+        "changed",
+        "unchanged",
+        "in_some_files"
+      ],
+      "title": "ColumnsSummary",
+      "type": "object"
+    },
+    "ComparedColumn": {
+      "additionalProperties": false,
+      "description": "A column of at least one file, found again in the others by its exact name.\n\n``occurrence`` tells apart, from 1, the columns of a file that share a name.\n``changes`` are the codes found between any two consecutive files, ``steps`` the\nnumber of files where the column is added, removed or changed. ``values`` is the\nunion of the lists, the most frequent first, empty when the column is not compared\non them.",
+      "properties": {
+        "column": {
+          "title": "Column",
+          "type": "string"
+        },
+        "occurrence": {
+          "minimum": 1,
+          "title": "Occurrence",
+          "type": "integer"
+        },
+        "files": {
+          "minimum": 1,
+          "title": "Files",
+          "type": "integer"
+        },
+        "compared_on": {
+          "items": {
+            "enum": [
+              "numeric",
+              "temporal",
+              "values"
+            ],
+            "type": "string"
+          },
+          "title": "Compared On",
+          "type": "array"
+        },
+        "changes": {
+          "items": {
+            "enum": [
+              "type",
+              "missing",
+              "numeric_range",
+              "date_range",
+              "values_new",
+              "values_gone"
+            ],
+            "type": "string"
+          },
+          "title": "Changes",
+          "type": "array"
+        },
+        "steps": {
+          "minimum": 0,
+          "title": "Steps",
+          "type": "integer"
+        },
+        "by_file": {
+          "items": {
+            "$ref": "#/$defs/ColumnInFile"
+          },
+          "title": "By File",
+          "type": "array"
+        },
+        "values": {
+          "items": {
+            "$ref": "#/$defs/ValueRow"
+          },
+          "title": "Values",
+          "type": "array"
+        }
+      },
+      "required": [
+        "column",
+        "occurrence",
+        "files",
+        "compared_on",
+        "changes",
+        "steps",
+        "by_file",
+        "values"
+      ],
+      "title": "ComparedColumn",
+      "type": "object"
+    },
+    "DateChange": {
+      "additionalProperties": false,
+      "description": "Where the limits of a kind of dates went, for a kind that both files have.",
+      "properties": {
+        "kind": {
+          "enum": [
+            "date",
+            "datetime_naive",
+            "datetime_aware",
+            "time"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "min": {
+          "enum": [
+            "earlier",
+            "same",
+            "later"
+          ],
+          "title": "Min",
+          "type": "string"
+        },
+        "max": {
+          "enum": [
+            "earlier",
+            "same",
+            "later"
+          ],
+          "title": "Max",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "min",
+        "max"
+      ],
+      "title": "DateChange",
+      "type": "object"
+    },
+    "DateFacts": {
+      "additionalProperties": false,
+      "description": "The dates or times of one kind, with their limits in ISO format. Kinds are never\ncompared with each other.",
+      "properties": {
+        "kind": {
+          "enum": [
+            "date",
+            "datetime_naive",
+            "datetime_aware",
+            "time"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "count": {
+          "minimum": 0,
+          "title": "Count",
+          "type": "integer"
+        },
+        "min": {
+          "title": "Min",
+          "type": "string"
+        },
+        "max": {
+          "title": "Max",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "count",
+        "min",
+        "max"
+      ],
+      "title": "DateFacts",
+      "type": "object"
+    },
+    "DistinctFacts": {
+      "additionalProperties": false,
+      "description": "The distinct original values. ``count`` is ``null`` when Scan has no figure;\n``at_least`` is a certain minimum, for a column it stopped counting.",
+      "properties": {
+        "count": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Count"
+        },
+        "accuracy": {
+          "enum": [
+            "exact",
+            "estimated",
+            "at_least",
+            "unknown"
+          ],
+          "title": "Accuracy",
+          "type": "string"
+        }
+      },
+      "required": [
+        "count",
+        "accuracy"
+      ],
+      "title": "DistinctFacts",
+      "type": "object"
+    },
+    "FileChange": {
+      "additionalProperties": false,
+      "description": "A file against the previous one.\n\n``rows_change`` is a share of the rows of the previous file, ``null`` when it has\nnone. The columns of both files are ``changed + unchanged``, where unchanged means\nthat no change was found; ``not_verifiable`` of them have new or gone values that\ncannot be told, as a list of values is not complete.",
+      "properties": {
+        "rows_difference": {
+          "title": "Rows Difference",
+          "type": "integer"
+        },
+        "rows_change": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Rows Change"
+        },
+        "added": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Added",
+          "type": "array"
+        },
+        "removed": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Removed",
+          "type": "array"
+        },
+        "changed": {
+          "minimum": 0,
+          "title": "Changed",
+          "type": "integer"
+        },
+        "unchanged": {
+          "minimum": 0,
+          "title": "Unchanged",
+          "type": "integer"
+        },
+        "not_verifiable": {
+          "minimum": 0,
+          "title": "Not Verifiable",
+          "type": "integer"
+        },
+        "changes": {
+          "items": {
+            "$ref": "#/$defs/ChangeCount"
+          },
+          "title": "Changes",
+          "type": "array"
+        }
+      },
+      "required": [
+        "rows_difference",
+        "rows_change",
+        "added",
+        "removed",
+        "changed",
+        "unchanged",
+        "not_verifiable",
+        "changes"
+      ],
+      "title": "FileChange",
+      "type": "object"
+    },
+    "ListedValue": {
+      "additionalProperties": false,
+      "description": "A value with its count and its share of the values present in the column.",
+      "properties": {
+        "value": {
+          "title": "Value",
+          "type": "string"
+        },
+        "count": {
+          "minimum": 1,
+          "title": "Count",
+          "type": "integer"
+        },
+        "share": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Share"
+        }
+      },
+      "required": [
+        "value",
+        "count",
+        "share"
+      ],
+      "title": "ListedValue",
+      "type": "object"
+    },
+    "MissingFacts": {
+      "additionalProperties": false,
+      "description": "The rows without a value, with their share of the rows of the file.",
+      "properties": {
+        "count": {
+          "minimum": 0,
+          "title": "Count",
+          "type": "integer"
+        },
+        "share": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Share"
+        }
+      },
+      "required": [
+        "count",
+        "share"
+      ],
+      "title": "MissingFacts",
+      "type": "object"
+    },
+    "NumericChange": {
+      "additionalProperties": false,
+      "description": "The figures of a file minus those of the previous one.",
+      "properties": {
+        "min": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Min"
+        },
+        "max": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Max"
+        },
+        "mean": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Mean"
+        },
+        "median": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Median"
+        }
+      },
+      "required": [
+        "min",
+        "max",
+        "mean",
+        "median"
+      ],
+      "title": "NumericChange",
+      "type": "object"
+    },
+    "NumericFacts": {
+      "additionalProperties": false,
+      "description": "The numbers of a column: ``count`` of its ``of`` present values. ``median`` is\n``null`` when Scan stopped keeping the distinct values.",
+      "properties": {
+        "count": {
+          "minimum": 0,
+          "title": "Count",
+          "type": "integer"
+        },
+        "of": {
+          "minimum": 0,
+          "title": "Of",
+          "type": "integer"
+        },
+        "min": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Min"
+        },
+        "max": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Max"
+        },
+        "mean": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Mean"
+        },
+        "median": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Median"
+        }
+      },
+      "required": [
+        "count",
+        "of",
+        "min",
+        "max",
+        "mean",
+        "median"
+      ],
+      "title": "NumericFacts",
+      "type": "object"
+    },
+    "ReportGenerator": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "const": "tabalyst",
+          "default": "tabalyst",
+          "title": "Name",
+          "type": "string"
+        },
+        "version": {
+          "title": "Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "version"
+      ],
+      "title": "ReportGenerator",
+      "type": "object"
+    },
+    "TemporalFacts": {
+      "additionalProperties": false,
+      "description": "The dates of a column; ``ambiguous`` ones read in two ways and are left out.",
+      "properties": {
+        "count": {
+          "minimum": 0,
+          "title": "Count",
+          "type": "integer"
+        },
+        "ambiguous": {
+          "minimum": 0,
+          "title": "Ambiguous",
+          "type": "integer"
+        },
+        "kinds": {
+          "items": {
+            "$ref": "#/$defs/DateFacts"
+          },
+          "title": "Kinds",
+          "type": "array"
+        }
+      },
+      "required": [
+        "count",
+        "ambiguous",
+        "kinds"
+      ],
+      "title": "TemporalFacts",
+      "type": "object"
+    },
+    "TypeFacts": {
+      "additionalProperties": false,
+      "description": "The family and type that Scan reads in the values, and how firmly.",
+      "properties": {
+        "family": {
+          "title": "Family",
+          "type": "string"
+        },
+        "type": {
+          "title": "Type",
+          "type": "string"
+        },
+        "state": {
+          "enum": [
+            "established",
+            "candidate",
+            "undetermined"
+          ],
+          "title": "State",
+          "type": "string"
+        }
+      },
+      "required": [
+        "family",
+        "type",
+        "state"
+      ],
+      "title": "TypeFacts",
+      "type": "object"
+    },
+    "ValueInFile": {
+      "additionalProperties": false,
+      "description": "A value in a file: ``count`` is 0 when the complete list does not have it, and\n``null`` when it is not listed and the list is not complete.",
+      "properties": {
+        "count": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Count"
+        },
+        "share": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Share"
+        }
+      },
+      "required": [
+        "count",
+        "share"
+      ],
+      "title": "ValueInFile",
+      "type": "object"
+    },
+    "ValueRow": {
+      "additionalProperties": false,
+      "description": "A value listed in at least one file, with an entry for each file, ``null`` when\nthe file has no such column.",
+      "properties": {
+        "value": {
+          "title": "Value",
+          "type": "string"
+        },
+        "by_file": {
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ValueInFile"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": "By File",
+          "type": "array"
+        }
+      },
+      "required": [
+        "value",
+        "by_file"
+      ],
+      "title": "ValueRow",
+      "type": "object"
+    },
+    "ValuesChange": {
+      "additionalProperties": false,
+      "description": "The values that appear in a file (``new``, with their counts in it) and those\nof the previous file it no longer has (``gone``, with their counts in that one).",
+      "properties": {
+        "new": {
+          "$ref": "#/$defs/ValuesFound"
+        },
+        "gone": {
+          "$ref": "#/$defs/ValuesFound"
+        }
+      },
+      "required": [
+        "new",
+        "gone"
+      ],
+      "title": "ValuesChange",
+      "type": "object"
+    },
+    "ValuesFound": {
+      "additionalProperties": false,
+      "description": "The values of one file that the other one does not have.\n\nThey are told only when the list of the file that lacks them is complete;\notherwise ``status`` is ``not_verifiable`` and ``count`` is ``null``. ``partial``\nmeans that the list of the file that has them is not complete: there may be more.",
+      "properties": {
+        "status": {
+          "enum": [
+            "complete",
+            "partial",
+            "not_verifiable"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "count": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Count"
+        },
+        "listed": {
+          "items": {
+            "$ref": "#/$defs/ListedValue"
+          },
+          "title": "Listed",
+          "type": "array"
+        }
+      },
+      "required": [
+        "status",
+        "count",
+        "listed"
+      ],
+      "title": "ValuesFound",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Document tabalyst.compare.columns, format 0.2.0 revision 1: the columns of several CSV files measured by Scan, each file against the previous one.",
+  "properties": {
+    "format": {
+      "const": "tabalyst.compare.columns",
+      "default": "tabalyst.compare.columns",
+      "title": "Format",
+      "type": "string"
+    },
+    "format_version": {
+      "const": "0.2.0",
+      "default": "0.2.0",
+      "title": "Format Version",
+      "type": "string"
+    },
+    "format_revision": {
+      "const": 1
+    },
+    "generator": {
+      "$ref": "#/$defs/ReportGenerator"
+    },
+    "settings": {
+      "$ref": "#/$defs/ColumnsSettings"
+    },
+    "summary": {
+      "$ref": "#/$defs/ColumnsSummary"
+    },
+    "files": {
+      "items": {
+        "$ref": "#/$defs/ColumnsFile"
+      },
+      "minItems": 2,
+      "title": "Files",
+      "type": "array"
+    },
+    "columns": {
+      "items": {
+        "$ref": "#/$defs/ComparedColumn"
+      },
+      "title": "Columns",
+      "type": "array"
+    }
+  },
+  "required": [
+    "generator",
+    "settings",
+    "summary",
+    "files",
+    "columns",
+    "format",
+    "format_version",
+    "format_revision"
+  ],
+  "title": "Tabalyst Compare, columns",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

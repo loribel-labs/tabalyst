@@ -7,7 +7,9 @@ Utilisez `tabalyst compare` pour trouver ce qui a changé entre deux versions d�
 commande compte les lignes supprimées, modifiées et ajoutées, compte les valeurs qui diffèrent
 dans chaque colonne, et les montre avant et après. Les fichiers sont seulement lus.
 
-Elle compare des fichiers CSV qui ont les mêmes colonnes dans le même ordre. Les
+Elle compare des fichiers CSV qui ont les mêmes colonnes dans le même ordre. Quand la structure ou
+les lignes ne sont pas les mêmes, comme dans des exports annuels,
+[comparez leurs colonnes](#comparer-les-colonnes-de-plusieurs-fichiers). Les
 options, la page et le document JSON peuvent changer dans les prochaines versions.
 
 ```console
@@ -395,6 +397,76 @@ products-new.compare/col-05-stock.html
   sans `--details`. Elle ne supprime jamais un fichier que Compare n’a pas écrit. Avec
   `--no-html`, aucune page n’est écrite ni supprimée.
 
+## Comparer les colonnes de plusieurs fichiers
+
+`--columns` compare les colonnes au lieu des lignes. Utilisez cette option pour des fichiers de
+structure semblable et de contenu différent, comme des exports annuels, où apparier les lignes
+n’a pas de sens :
+
+```console
+tabalyst compare 2023.csv 2024.csv 2025.csv --columns
+```
+
+La commande prend de 2 à 20 fichiers et compare chacun au précédent, dans l’ordre où vous les
+donnez. Elle affiche un résumé et écrit `2023.columns.json` et la page web
+`2023.columns.html` à côté du premier fichier :
+
+```text
+Tabalyst Compare, columns
+---------------------------------------------------------------
+Files        [1] 2023.csv
+             [2] 2024.csv
+             [3] 2025.csv
+Columns      9: 3 changed, 2 without a change found, 4 not in every file
+Each file is compared with the previous one.
+
+                                       [1]         [2]         [3]
+  Rows                               1,000       1,200       1,100
+  Columns                                7           8           7
+    Added                                -           1           1
+    Removed                              -           0           2
+    Changed                              -           3           3
+      Missing values                     -           1           1
+      Range of numbers                   -           1           1
+      Range of dates                     -           1           1
+      New values                         -           1           1
+
+Columns with a change
+  order_date                       present    1 change    1 change
+  status                           present    1 change    1 change
+  amount                           present   2 changes   2 changes
+  country                          present        same     removed
+  note                             present        same     removed
+  channel                                -       added        same
+  country_code                           -           -       added
+```
+
+- **Les colonnes sont associées par leur nom exact**, quel que soit leur ordre. Une colonne
+  absente d’un fichier n’arrête pas la commande. Une colonne renommée apparaît comme retirée, puis
+  ajoutée. Quand un fichier répète un nom, la première colonne de ce nom va avec la première des
+  autres fichiers, la deuxième avec la deuxième, et ainsi de suite.
+- **Tous les chiffres viennent de [Tabalyst Scan](../scan/index.md)**, lancé sur chaque fichier
+  avec les mêmes réglages : type, valeurs manquantes, valeurs distinctes, puis minimum, maximum,
+  moyenne et médiane pour une colonne de nombres, première et dernière date pour une colonne de
+  dates, et les valeurs avec leur nombre et leur part pour une colonne dont la liste de valeurs
+  est courte. C’est une colonne que Scan classe comme catégorielle, ou un texte d’au plus
+  49 valeurs, présentes deux fois en moyenne. Aucun scan n’est enregistré.
+- **Une colonne est changée** quand son type, sa part de valeurs manquantes, son minimum ou son
+  maximum, sa première ou sa dernière date, ou sa liste de valeurs n’est pas la même que dans le
+  fichier précédent. Toute différence compte, il n’y a pas de seuil. Les valeurs distinctes, la
+  moyenne et la médiane sont affichées avec leur écart et ne marquent pas une colonne. Compare ne
+  donne pas de note, et ne dit pas si un changement est un problème.
+- **Une valeur n’est dite nouvelle ou disparue que si la liste du fichier qui ne l’a pas est
+  complète.** Scan liste les 100 valeurs les plus fréquentes d’une colonne. Au-delà, la page dit
+  que ce n’est pas vérifiable. Les valeurs sont listées comme Scan les lit, sans les espaces
+  autour.
+
+La page a les nombres de chaque fichier, puis un tableau avec une ligne par colonne et une case
+par fichier. Chaque ligne se déplie pour montrer les mesures et les valeurs. `--label`, donné une
+fois par fichier, le premier compris, nomme les fichiers. `--output`, `--no-html`, `--language`,
+`--delimiter`, `--encoding` et `--force` fonctionnent comme d’habitude. Les options propres aux
+lignes, comme `--key` ou `--details`, sont refusées.
+
 ## Langue des pages
 
 Les pages sont écrites en anglais par défaut. `--language fr` écrit en
@@ -585,6 +657,24 @@ et la page gardent les 100 premières lignes supprimées, ajoutées, copies exac
 100 lignes modifiées choisies pour que chaque nature en ait ; `--max-examples` change ce nombre.
 Les nombres portent toujours sur les fichiers entiers.
 
+### Le document de `--columns`
+
+`<name>.columns.json` est un autre document : `format` `tabalyst.compare.columns`,
+`format_version` `0.2.0` et `format_revision` 1. Il est expérimental lui aussi. Il contient :
+
+| Membre | Contenu |
+| --- | --- |
+| `settings` | Séparateur, exposition des valeurs sensibles et `max_listed_values` |
+| `summary` | Les colonnes `changed` et `unchanged` présentes dans tous les fichiers, et celles `in_some_files` |
+| `files` | Nom, libellé, taille, SHA-256, encodage, lignes et colonnes de chaque fichier, et `since_previous` : l’écart de lignes, les colonnes ajoutées, retirées et changées |
+| `columns` | Une entrée par nom de colonne, avec `by_file` et `values` |
+
+Dans `by_file`, `facts` contient les mesures de la colonne dans un fichier, et `since_previous` son
+`status` (`added`, `removed`, `changed`, `unchanged` ou `absent`), les codes de ses `changes` et
+les écarts. Les valeurs nouvelles et disparues ont un `status` : `complete`, `partial` quand il
+peut y en avoir d’autres, ou `not_verifiable`. Dans `values`, un `count` à `null` est une valeur
+qui n’est pas listée dans un fichier dont la liste n’est pas complète.
+
 ### Révisions du format
 
 | Révision | Version | Changement |
@@ -598,7 +688,7 @@ Un document de révision 1 ne suit pas le schéma de la révision 2 : relancez 
 
 - Fichiers CSV seulement : ni Excel, ni JSON, ni dossier, ni motif.
 - Les mêmes colonnes dans le même ordre. Une colonne ajoutée, retirée, renommée ou déplacée
-  arrête la commande avec une erreur.
+  arrête la commande avec une erreur, sauf avec `--columns`.
 - Une seule colonne de clé. Seule la première ligne d’une clé répétée est comparée.
 - Aucune tolérance : `3.50` et `3.5` restent une différence, de nature `same_number`. Aucune option
   n’ignore une nature ou une colonne.
