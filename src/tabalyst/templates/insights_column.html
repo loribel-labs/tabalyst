@@ -12,6 +12,7 @@
 <style>{{ theme_css | safe }}</style>
 </head>
 <body>
+{% from 'report_parts.html' import logo with context %}
 {% from 'column_parts.html' import column_header, column_summary with context %}
 {% from 'insights_numeric.html' import numeric_sections with context %}
 {% from 'insights_dates.html' import date_sections with context %}
@@ -39,7 +40,7 @@
 <a class="skip" href="#content">{{ _('Skip to column insights') }}</a>
 <div class="shell">
 <aside class="side" aria-label="{{ _('Column navigation') }}">
-  <a class="brand" href="https://tabalyst.com/" target="_blank" rel="noopener noreferrer" aria-label="{{ _('Tabalyst official website') }}"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" d="M10 10h44v12H38v32H26V22H10z"/><path fill="#F98510" d="M43 29h11v25H43z"/></svg><span class="word">Tabalyst<span class="sub">Insights</span></span></a>
+  <a class="brand" href="https://tabalyst.com/" target="_blank" rel="noopener noreferrer" aria-label="{{ _('Tabalyst official website') }}">{{ logo() }}<span class="word">Tabalyst<span class="sub">Insights</span></span></a>
   <p class="side-label">{{ _('Explore the column') }}</p>
   <nav class="rep-nav" data-ds="0" aria-label="{{ _('Column sections') }}">
     <p class="side-group">{{ _('Read') }}</p>

@@ -118,6 +118,28 @@ def test_the_report_and_the_column_pages_link_to_the_chart_page(tmp_path):
     assert re.search(r'<a href="col-\d+-phone\.html"><code>phone</code></a>', chart)
 
 
+def test_every_page_of_the_details_has_the_logo_of_the_report(tmp_path):
+    source = _source(tmp_path)
+    assert _report(tmp_path, source=source).exit_code == 0
+    assert runner.invoke(app, ["insights", str(source)]).exit_code == 0
+
+    def logo(page):
+        brand = page.read_text(encoding="utf-8").split('<a class="brand"', 1)[1]
+        return re.search(r"<svg.*?</svg>", brand.split("</a>", 1)[0], re.DOTALL).group(0)
+
+    details = [
+        tmp_path / "contacts" / "charts-missing.html",
+        *(tmp_path / "contacts").glob("col-*.html"),
+        *(tmp_path / "contacts.insights").glob("col-*.html"),
+    ]
+    assert len(details) == 9
+    expected = logo(tmp_path / "contacts.html")
+    # The letter follows the color of the text, so it reads on a light and a dark page.
+    assert 'fill="currentColor"' in expected
+    for page in details:
+        assert logo(page) == expected, page.name
+
+
 # The trigger ----------------------------------------------------------------------
 
 
