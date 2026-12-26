@@ -1,7 +1,29 @@
 ---
 title: Release notes
-description: A short summary of what changed in each Tabalyst release from 0.1.x to 0.8.8.
+description: A short summary of what changed in each Tabalyst release from 0.1.x to 0.8.9.
 ---
+
+## 0.8.9
+
+[Tabalyst Compare](../compare/index.md) can now
+[compare the columns of several files](../compare/index.md#compare-the-columns-of-several-files)
+instead of their rows. `--columns` reads files with the same kind of content, such as
+yearly exports, and tells what changed from one to the next: columns added or removed,
+types, missing values, ranges and values.
+
+What became of a starting file (`--start`) is easier to read. A date only written in
+another format is counted apart from the new differences, and
+[`--date-order`](../compare/index.md#dates-that-read-in-two-ways) settles the dates that
+read in two ways, such as `03/04/2026`. The duplicates removed and the values emptied
+have their own counts. The table of the columns can be sorted and filtered, the examples
+can be filtered by status, and a chart shows the new differences.
+
+The JSON document of Compare moves to
+[revision 3](../compare/index.md#format-revisions), which does not read like
+revision 2. Run earlier comparisons again.
+
+The column pages of the report and of [Insights](../insights/index.md) have the same
+logo as the other pages.
 
 ## 0.8.8
 
