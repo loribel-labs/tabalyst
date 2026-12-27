@@ -3,7 +3,7 @@
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 """What counts as a difference in one comparison: the ignored columns, the tolerance of
-each column on its numbers and the order of its ambiguous dates."""
+each column on its numbers and the order of the ambiguous dates of each row."""
 
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ from dataclasses import dataclass, field
 from decimal import Decimal
 from typing import Final
 
-from tabalyst.compare.natures import DateOrder, tolerated_gap
+from tabalyst.compare.natures import DATE_ORDERS, DateOrder, tolerated_gap
 from tabalyst.errors import ConfigurationError, InputError
 
 Row = tuple[str, ...]
@@ -64,6 +64,57 @@ def parse_tolerances(texts: Sequence[str]) -> Tolerances:
     return Tolerances(every, columns)
 
 
+@dataclass(frozen=True)
+class DateOrderBy:
+    """The column whose value gives the order of the dates of a row, and the order of each
+    of its values, compared as exact texts."""
+
+    column: str
+    orders: Mapping[str, DateOrder]
+
+
+def parse_date_orders(
+    texts: Sequence[str], column: str | None = None
+) -> tuple[DateOrder | None, DateOrderBy | None]:
+    """Read ``ORDER``, the default one, and ``VALUE=ORDER`` for the rows that have this
+    value in ``column``. The last ``=`` is the separator, since a value may hold one; an
+    empty value stands for the empty cells.
+
+    Raises ``ConfigurationError`` for an unknown order, for an order given twice, and for
+    values without a column or a column without values.
+    """
+    default: DateOrder | None = None
+    orders: dict[str, DateOrder] = {}
+    for text in texts:
+        value, separator, name = text.rpartition("=")
+        order = next((o for o in DATE_ORDERS if o == name.strip().casefold()), None)
+        if order is None:
+            raise ConfigurationError(
+                f"--date-order {text!r} is not a date order: give dmy, day first, or "
+                "mdy, month first, or VALUE=dmy with --date-order-by COLUMN."
+            )
+        if value in orders if separator else default is not None:
+            of = f"value {value!r}" if separator else "every row"
+            raise ConfigurationError(f"--date-order is given twice for {of}.")
+        if not separator:
+            default = order
+        elif column is None:
+            raise ConfigurationError(
+                f"--date-order {text!r} gives the order of a value: name its column "
+                "with --date-order-by COLUMN."
+            )
+        else:
+            orders[value] = order
+    if column is None:
+        return default, None
+    if not orders:
+        raise ConfigurationError(
+            f"--date-order-by {column!r} needs the order of at least one value: add "
+            "--date-order VALUE=dmy or --date-order VALUE=mdy."
+        )
+    return default, DateOrderBy(column, orders)
+
+
 def decimal_text(value: Decimal) -> str:
     """The digits of ``value`` without useless zeros: ``0.5`` for ``0.50``."""
     exponent = value.as_tuple().exponent
@@ -73,13 +124,31 @@ def decimal_text(value: Decimal) -> str:
     return text.rstrip("0").rstrip(".") if "." in text else text
 
 
+def _order_column(columns: tuple[str, ...], by: DateOrderBy | None) -> int | None:
+    if by is None:
+        return None
+    count = columns.count(by.column)
+    if count != 1:
+        where = "not in the header" if not count else "in the header several times"
+        raise InputError(f"--date-order-by: column {by.column!r} is {where}.")
+    if not by.orders:
+        raise InputError("--date-order-by needs the order of at least one value.")
+    for order in by.orders.values():
+        if order not in DATE_ORDERS:
+            raise InputError(f"Unknown date order {order!r}: use dmy or mdy.")
+    return columns.index(by.column)
+
+
 class Rules:
     """The rules of one comparison, the same for every file, applied to its ``columns``.
 
     A name of ``ignored`` stands for every column that has it. ``compared`` holds the
     positions of the other columns, from 0. Raises ``InputError`` when a named column is
     not in the header, for the ``key`` ignored or given a tolerance, for a tolerance on
-    an ignored column, and when no column is left to compare.
+    an ignored column, when no column is left to compare, and for a ``date_order_by``
+    without a value or whose column is in the header several times.
+
+    ``date_order`` is the order of the rows that ``date_order_by`` does not settle.
     """
 
     def __init__(
@@ -90,9 +159,15 @@ class Rules:
         ignored: Collection[str] = (),
         tolerances: Tolerances | None = None,
         date_order: DateOrder | None = None,
+        date_order_by: DateOrderBy | None = None,
     ) -> None:
         self.columns = columns
         self.date_order = date_order
+        self.date_order_by = date_order_by
+        self._order_at = _order_column(columns, date_order_by)
+        self._orders: Mapping[str, DateOrder] = (
+            {} if date_order_by is None else date_order_by.orders
+        )
         self.tolerances = tolerances or Tolerances()
         for option, names in (
             ("--ignore", ignored),
@@ -130,6 +205,18 @@ class Rules:
     def compared_columns(self) -> tuple[str, ...]:
         """The names of the columns that are not ignored, in the order of the files."""
         return tuple(self.columns[at] for at in self.compared)
+
+    def order_of(self, row: Row) -> DateOrder | None:
+        """How to read the dates of a pair, in every file, from its reference row."""
+        if self._order_at is None:
+            return self.date_order
+        return self._orders.get(row[self._order_at], self.date_order)
+
+    def order_value(self, row: Row) -> str | None:
+        """The value of a reference row that settles its order, ``None`` when it is not
+        one of ``date_order_by``."""
+        value = None if self._order_at is None else row[self._order_at]
+        return value if value in self._orders else None
 
     def content(self, row: Row) -> Row:
         """The values of ``row`` that count, ``row`` itself when no column is ignored."""

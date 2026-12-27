@@ -30,6 +30,7 @@ from tabalyst.compare.result import (
     ColumnRepairs,
     CompareResult,
     DateReadings,
+    GroupDates,
     KeyFacts,
     RepairResult,
     RepairStatus,
@@ -37,13 +38,13 @@ from tabalyst.compare.result import (
     RowExample,
     SourceFile,
 )
-from tabalyst.compare.rules import Tolerances, decimal_text
+from tabalyst.compare.rules import DateOrderBy, Tolerances, decimal_text
 from tabalyst.compare.transformations import MAX_TRANSFORMATIONS
 from tabalyst.models import ReportGenerator
 
 FORMAT: Final = "tabalyst.compare"
 FORMAT_VERSION: Final = "0.2.0"
-FORMAT_REVISION: Final = 4
+FORMAT_REVISION: Final = 5
 SCHEMA_FILE: Final = "tabalyst.compare.schema.json"
 
 Count = Annotated[int, Field(ge=0)]
@@ -128,6 +129,21 @@ class ToleranceSettings(_Model):
     columns: list[ColumnTolerance]
 
 
+class ValueDateOrder(_Model):
+    """The order of the dates of the rows that have ``value``."""
+
+    value: str
+    date_order: DateOrder
+
+
+class DateOrderBySettings(_Model):
+    """The ``column`` whose value in the reference row gives the order of the dates of a
+    row, in every file, and the ``orders`` given for its values, as exact texts."""
+
+    column: str
+    orders: Annotated[list[ValueDateOrder], Field(min_length=1)]
+
+
 class Settings(_Model):
     """What was asked for, the same for every compared file.
 
@@ -136,7 +152,9 @@ class Settings(_Model):
     of a column and ``max_transformations`` the repeated changes listed for a column.
     ``min_similarity`` plays a part only when rows are matched by order.
     ``date_order`` is how the dates that read in two ways were read, ``null`` when they
-    were left ambiguous. The ``ignored_columns``, in the order of the files, are not
+    were left ambiguous. With ``date_order_by``, ``null`` when it was not asked for, the
+    order depends on the row and ``date_order`` is only for the rows whose value is not
+    listed. The ``ignored_columns``, in the order of the files, are not
     compared.
     """
 
@@ -149,6 +167,7 @@ class Settings(_Model):
     max_column_examples: Count
     max_transformations: Count
     date_order: DateOrder | None
+    date_order_by: DateOrderBySettings | None
     ignored_columns: list[str]
     tolerances: ToleranceSettings
 
@@ -799,18 +818,22 @@ FileRole = Literal["reference", "start", "compared"]
 class FileDates(_Model):
     """The dates of a column in one file that read only with the day first
     (``25/12/2026``), and only with the month first (``12/25/2026``). ``label`` names the
-    file as the pages do."""
+    file as the pages do. ``contradicting`` counts those that do not fit the order that the
+    dates of their row are read with."""
 
     role: FileRole
     label: str
     day_first: Count
     month_first: Count
+    contradicting: Count
 
 
 class MixedDates(_Model):
     """A column whose dates are not all written in the same order of day and month, in one
     file or from one file to another. One ``settings.date_order`` cannot read them all
-    right: a date with two readings, such as ``03/04/2026``, may be taken for another.
+    right: a date with two readings, such as ``03/04/2026``, may be taken for another. With
+    ``settings.date_order_by``, only the columns with a ``contradicting`` date are listed:
+    the rule explains the others.
 
     Only the dates that differ from the reference, or that a file has made different, are
     counted: the others are not read. ``files`` holds those with such a date. The count of
@@ -819,6 +842,40 @@ class MixedDates(_Model):
 
     column: str
     files: list[FileDates]
+
+
+class GroupFileDates(_Model):
+    """The dates of the rows of a group in one file, all columns together.
+
+    Those that read in two ways are ``settled`` when the group has an order, ``ambiguous``
+    otherwise. The others read ``day_first`` or ``month_first`` only; the ``contradicting``
+    ones among them do not fit the order of the group, which is then probably wrong for
+    some rows.
+    """
+
+    role: FileRole
+    label: str
+    settled: Count
+    ambiguous: Count
+    day_first: Count
+    month_first: Count
+    contradicting: Count
+
+
+class DateOrderGroupFacts(_Model):
+    """The reference rows with ``value`` in the column of ``settings.date_order_by``, and the
+    order their dates are read with. ``value`` is ``null`` for the rows whose value is not
+    listed: they have ``settings.date_order``.
+
+    ``rows`` counts the reference rows, without those that repeat a key: 0 says that the
+    value is not in the reference. ``files`` holds every file, and counts the same dates
+    as ``mixed_dates``: those that differ between a file and the reference.
+    """
+
+    value: str | None
+    date_order: DateOrder | None
+    rows: Count
+    files: list[GroupFileDates]
 
 
 class CompareDocument(_Model):
@@ -830,11 +887,13 @@ class CompareDocument(_Model):
     ``columns`` holds every column of the files, those of
     ``settings.ignored_columns`` included: the facts about columns leave these out.
     ``mixed_dates`` holds the columns whose dates are written in both orders.
+    ``date_order_groups`` follows the values of ``settings.date_order_by``, then the other
+    rows when there are any; it is empty without this setting.
     """
 
     format: Literal["tabalyst.compare"] = FORMAT
     format_version: Literal["0.2.0"] = FORMAT_VERSION
-    format_revision: Literal[4] = FORMAT_REVISION
+    format_revision: Literal[5] = FORMAT_REVISION
     generator: ReportGenerator
     settings: Settings
     columns: list[str]
@@ -843,6 +902,7 @@ class CompareDocument(_Model):
     compared: Annotated[list[ComparedFile], Field(min_length=1)]
     across_files: AcrossFiles
     mixed_dates: list[MixedDates]
+    date_order_groups: list[DateOrderGroupFacts]
 
 
 def _share(part: int, whole: int) -> float | None:
@@ -1425,10 +1485,10 @@ def _across(compared: Sequence[ComparedFile]) -> AcrossFiles:
     )
 
 
-def mixed_dates(
+def _named(
     results: Sequence[CompareResult], labels: Sequence[str]
-) -> list[MixedDates]:
-    """The columns whose dates are written in both orders, in the order of the files."""
+) -> list[tuple[CompareResult, FileRole, str]]:
+    """Each comparison with the reference, the one of the starting file first."""
     start = None if results[0].repair is None else results[0].repair.start
     named: list[tuple[CompareResult, FileRole, str]] = (
         [] if start is None else [(start, "start", start.compared.name)]
@@ -1437,6 +1497,62 @@ def mixed_dates(
         (result, "compared", label)
         for result, label in zip(results, labels, strict=True)
     ]
+    return named
+
+
+def date_order_groups(
+    results: Sequence[CompareResult], labels: Sequence[str]
+) -> list[DateOrderGroupFacts]:
+    """What the order of each value read, empty without ``date_order_by``."""
+    named = _named(results, labels)
+    found: list[DateOrderGroupFacts] = []
+    for position, group in enumerate(results[0].date_order_groups):
+        read = [result.date_order_groups[position] for result, _, _ in named]
+        most = max(
+            (entry.reference for entry in read),
+            key=lambda dates: dates.day_first + dates.month_first + dates.two_ways,
+        )
+        sources: list[tuple[FileRole, str, GroupDates]] = [
+            ("reference", results[0].reference.name, most)
+        ]
+        sources += [
+            (role, label, entry.compared)
+            for (_, role, label), entry in zip(named, read, strict=True)
+        ]
+        order = group.date_order
+        found.append(
+            DateOrderGroupFacts(
+                value=group.value,
+                date_order=order,
+                rows=group.rows,
+                files=[
+                    GroupFileDates(
+                        role=role,
+                        label=label,
+                        settled=0 if order is None else dates.two_ways,
+                        ambiguous=dates.two_ways if order is None else 0,
+                        day_first=dates.day_first,
+                        month_first=dates.month_first,
+                        contradicting={
+                            None: 0,
+                            "dmy": dates.month_first,
+                            "mdy": dates.day_first,
+                        }[order],
+                    )
+                    for role, label, dates in sources
+                ],
+            )
+        )
+    return found
+
+
+def mixed_dates(
+    results: Sequence[CompareResult], labels: Sequence[str]
+) -> list[MixedDates]:
+    """The columns whose dates are written in both orders, in the order of the files; with
+    ``date_order_by``, those with a date that contradicts the order of its row."""
+    named = _named(results, labels)
+    ruled = results[0].date_order_by is not None
     found: list[MixedDates] = []
     for position, first in enumerate(results[0].column_differences):
         read = [result.column_differences[position] for result, _, _ in named]
@@ -1457,13 +1573,30 @@ def mixed_dates(
                 label=label,
                 day_first=dates.day_first,
                 month_first=dates.month_first,
+                contradicting=dates.contradicting,
             )
             for role, label, dates in sources
             if dates.day_first or dates.month_first
         ]
-        if any(f.day_first for f in files) and any(f.month_first for f in files):
+        if (
+            any(f.contradicting for f in files)
+            if ruled
+            else any(f.day_first for f in files) and any(f.month_first for f in files)
+        ):
             found.append(MixedDates(column=first.column, files=files))
     return found
+
+
+def _date_order_by(by: DateOrderBy | None) -> DateOrderBySettings | None:
+    if by is None:
+        return None
+    return DateOrderBySettings(
+        column=by.column,
+        orders=[
+            ValueDateOrder(value=value, date_order=order)
+            for value, order in by.orders.items()
+        ],
+    )
 
 
 def default_labels(names: Sequence[str]) -> list[str]:
@@ -1504,6 +1637,7 @@ def build_document(
             max_column_examples=MAX_COLUMN_EXAMPLES,
             max_transformations=MAX_TRANSFORMATIONS,
             date_order=result.date_order,
+            date_order_by=_date_order_by(result.date_order_by),
             ignored_columns=list(result.ignored_columns),
             tolerances=_tolerances(result.tolerances, result.columns),
         ),
@@ -1513,6 +1647,7 @@ def build_document(
         compared=compared,
         across_files=_across(compared),
         mixed_dates=mixed_dates(results, labels),
+        date_order_groups=date_order_groups(results, labels),
     )
 
 

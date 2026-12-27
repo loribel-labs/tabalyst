@@ -167,7 +167,8 @@ support is not yet required. Record format changes in the relevant changelogs.
   `2026-12-25-compare-detail-pages`). Several files compared with one reference (`engine.compare_files`) have the templates
   `compare_files.html` and `compare_files_details.html` (ADR `2026-12-25-compare-several-files`). `repair.py` reads the
   reference, the starting file (`--start`) and a compared file together (ADR `2026-12-25-compare-starting-file`,
-  then `2026-12-26-compare-date-order-and-duplicates`).
+  then `2026-12-26-compare-date-order-and-duplicates`). `Rules.order_of` gives the order of the dates of a row,
+  from the value of a column of its reference row with `--date-order-by` (ADR `2026-12-27-compare-date-order-by-column`).
   `columns.py` is `--columns`: each file is scanned with `scanner.api.scan` and set against the previous one, without any
   measure of its own but the distributions of `--details` (`distributions.py`: common intervals, shift, second reading of the
   numbers Scan does not count one by one; ADR `2026-12-26-compare-columns-distributions`); `columns_document.py` holds its document `tabalyst.compare.columns`, `columns_page.py` and

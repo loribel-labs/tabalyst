@@ -134,16 +134,21 @@ class GapTally:
     """The gaps of every column, fed one difference at a time in any order. ``changes``
     counts the repeated ones."""
 
-    def __init__(
-        self, columns: int, changes: ChangeCounter, date_order: DateOrder | None
-    ) -> None:
+    def __init__(self, columns: int, changes: ChangeCounter) -> None:
         self._changes = changes
-        self._date_order = date_order
         self._found: list[dict[GapKind, _KindTally]] = [{} for _ in range(columns)]
 
-    def add(self, column: int, nature: Nature, before: str, after: str) -> None:
+    def add(
+        self,
+        column: int,
+        nature: Nature,
+        before: str,
+        after: str,
+        date_order: DateOrder | None = None,
+    ) -> None:
         """A difference of a column; those that are not between two numbers or two dates,
-        or that only write the same one in another way, are left out."""
+        or that only write the same one in another way, are left out. ``date_order`` is
+        the one of the row, which ``nature`` was read with."""
         kind = _KIND_OF.get(nature)
         if kind is None:
             return
@@ -161,7 +166,7 @@ class GapTally:
                 return
             size, negative, text = number.copy_abs(), number < 0, decimal_text(number)
         else:
-            time = date_gap(before, after, self._date_order)
+            time = date_gap(before, after, date_order)
             if time == "ambiguous":
                 tally.ambiguous += 1
                 return

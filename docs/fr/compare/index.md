@@ -157,8 +157,9 @@ tabalyst compare orders.csv orders-clean.csv --key id --date-order dmy
   Note: 2 different values are dates that read in two ways, such as 03/04/2026. Use --date-order dmy or --date-order mdy to settle them.
   ```
 
-- **Un seul ordre pour tous les fichiers**, la référence et le fichier de départ compris. N’utilisez
-  pas l’option quand une colonne mélange les deux ordres, ou quand un fichier écrit ses dates dans
+- **Un seul ordre pour tous les fichiers**, la référence et le fichier de départ compris. Quand l’ordre
+  dépend de la provenance de la ligne, [donnez-le selon la valeur d’une colonne](#un-ordre-pour-chaque-valeur-dune-colonne).
+  Sinon, n’utilisez pas l’option quand une colonne mélange les deux ordres, ou quand un fichier écrit ses dates dans
   un autre ordre que les autres : des dates seraient mal lues, et compteraient comme une autre date
   ou comme une nouvelle différence qui n’en est pas une.
 - **Compare avertit quand il voit les deux ordres.** `25/04/2026` ne se lit qu’avec le jour en
@@ -173,6 +174,55 @@ tabalyst compare orders.csv orders-clean.csv --key id --date-order dmy
 
 - **Elle ne tranche que les dates qui se lisent de deux façons.** `25/04/2026` n’a qu’une lecture et
   la garde, quel que soit l’ordre. Les nombres ne changent pas.
+
+### Un ordre pour chaque valeur d’une colonne
+
+Les fichiers assemblés à partir de plusieurs sources mélangent souvent les deux ordres, mais chaque
+source garde le sien. Quand une colonne nomme la source, `--date-order-by` lit les dates de chaque
+ligne dans l’ordre de sa valeur :
+
+```console
+tabalyst compare orders.csv orders-clean.csv --key id --date-order-by source --date-order east=dmy --date-order west=mdy
+```
+
+- **Un `--date-order VALUE=dmy` ou `VALUE=mdy` par valeur.** Les valeurs sont des textes exacts, casse
+  et espaces compris ; `=dmy` vaut pour les cellules vides.
+- **La valeur est lue dans la référence**, et donne l’ordre de toutes les dates de la ligne, dans la
+  référence, le fichier de départ et les fichiers comparés. Une valeur fausse dans un autre fichier ne
+  change rien.
+- **Rien n’est deviné.** Les dates des lignes qui ont une autre valeur restent ambiguës et sont
+  comptées. Ajoutez `--date-order dmy` ou `--date-order mdy`, sans valeur, pour donner un ordre à ces
+  lignes.
+- **Elle ne tranche que les dates qui se lisent de deux façons**, comme `--date-order` seule.
+
+Le résumé, la page et le document JSON disent ce que chaque ordre a fait. Pour chaque valeur et chaque
+fichier, ils comptent les dates tranchées, celles encore ambiguës et celles contraires à l’ordre, qui ne
+se lisent que dans l’autre. Seules les dates qui diffèrent entre deux fichiers sont comptées :
+
+```text
+Dates by order, among those that differ from the reference
+                                      Rows     Settled   Ambiguous    Contrary
+  'east' (dmy)                           2
+    orders-clean.csv                                 1           0           0
+  'west' (mdy)                           2
+    orders-clean.csv                                 1           0           0
+  other values (no order)                1
+    orders-clean.csv                                 0           1           0
+```
+
+- **La règle est vérifiée.** Compare avertit quand une valeur n’est pas dans la référence, et quand des
+  dates de ses lignes ne se lisent que dans l’autre ordre. L’avertissement sur les deux ordres d’une
+  colonne disparaît alors, puisque la règle les explique.
+
+  ```text
+  Warning: some dates read only in the other order than the one of their row: 'east' (mdy), 1 in orders-clean.csv. The dates such as 03/04/2026 of these rows may be read wrong and count as another date: check the orders given.
+  ```
+
+- **Un seul ordre par ligne, dans tous les fichiers.** Si un nettoyage a écrit les dates d’une source
+  dans l’ordre contraire, elles sont mal lues, et seule une date qui n’a qu’une lecture le révèle. Une
+  date écrite `2026-04-03` n’a pas ce problème.
+- **La commande s’arrête avant de lire les lignes** quand la colonne n’est pas dans l’en-tête, quand une
+  valeur est donnée deux fois, ou quand une valeur est donnée sans `--date-order-by`.
 
 ## Ignorer une colonne ou accepter un écart
 
@@ -521,7 +571,8 @@ Chaque valeur qui diffère de la référence, au départ ou maintenant, a un seu
   `3.50` reste une différence, sauf si `--tolerance` l’accepte.
 - **Une date reformatée n’est pas une nouvelle différence.** La valeur était correcte au départ et
   reste la même date, écrite autrement. Une date ambiguë reste une nouvelle différence tant que
-  [`--date-order`](#dates-qui-se-lisent-de-deux-façons) ne la tranche pas.
+  [`--date-order`](#dates-qui-se-lisent-de-deux-façons) ne la tranche pas, pour toutes les lignes ou
+  [selon la valeur d’une colonne](#un-ordre-pour-chaque-valeur-dune-colonne).
 - **Les valeurs vidées sont montrées à part** : celles qui avaient un texte au départ et n’en ont
   plus, alors que la référence en a un. Elles sont déjà comptées dans les statuts, parmi les
   nouvelles différences ou les valeurs changées, toujours différentes.
@@ -807,17 +858,18 @@ budget, la commande pose la question avant de commencer ; hors d’un terminal,
 ## Le document JSON
 
 `<name>.compare.json` a pour `format` `tabalyst.compare`, pour `format_version` `0.2.0` et pour
-`format_revision` 4. Le format est expérimental. Il contient :
+`format_revision` 5. Le format est expérimental. Il contient :
 
 | Membre | Contenu |
 | --- | --- |
-| `settings` | Appariement, clé, `date_order` (`dmy`, `mdy` ou `null`), `ignored_columns`, `tolerances`, budget de mémoire et limites des exemples |
+| `settings` | Appariement, clé, `date_order` (`dmy`, `mdy` ou `null`), `date_order_by` (sa colonne, `column`, et l’ordre de ses valeurs, `orders`, ou `null`), `ignored_columns`, `tolerances`, budget de mémoire et limites des exemples |
 | `columns` | Toutes les colonnes des fichiers, dans l’ordre, colonnes ignorées comprises |
 | `reference` | Nom, taille, SHA-256, encodage, lignes et `keys` de la référence |
 | `start` | Le fichier de départ comparé à la référence, avec les membres d’une entrée de `compared` ; `null` sans `--start` |
 | `compared` | Une liste avec une entrée par fichier comparé, dans l’ordre où ils ont été donnés |
 | `across_files` | Les fichiers pris ensemble : les natures et les colonnes, avec le nombre de fichiers (`files`) qui ont une différence |
-| `mixed_dates` | Les colonnes dont les dates sont écrites dans les deux ordres de jour et de mois, avec les nombres `day_first` et `month_first` de chaque fichier ; vide quand il n’y en a pas |
+| `mixed_dates` | Les colonnes dont les dates sont écrites dans les deux ordres de jour et de mois, avec les nombres `day_first`, `month_first` et `contradicting` (contraires à l’ordre de leur ligne) de chaque fichier ; vide quand il n’y en a pas. Avec `date_order_by`, seulement les colonnes qui ont une date contraire |
+| `date_order_groups` | Pour chaque valeur de `date_order_by`, puis pour les autres lignes (`value` vaut `null`) : son ordre, ses lignes dans la référence (`rows`) et, pour chaque fichier, les dates `settled`, `ambiguous`, `day_first`, `month_first` et `contradicting` ; vide sans `--date-order-by` |
 
 Une entrée de `compared` contient :
 
@@ -1096,15 +1148,18 @@ ne sont dans aucun intervalle, et `shift` est l’écart de distribution depuis 
 | 1 | 0.8.5 à 0.8.7 | Premier format : un seul fichier comparé, `by_column` avec le nombre de chaque colonne |
 | 2 | 0.8.8 | `compared` est une liste et contient les résultats de chaque fichier ; `across_files`, les natures, les changements répétés, les clés répétées, les positions, les parts, les avis et le fichier de départ (`start`, `repair`) s’ajoutent ; `by_column` devient `columns`, et la méthode passe de `settings` à `reading` |
 | 3 | 0.8.9 | La nature `ambiguous` devient `ambiguous_number` et `ambiguous_date`. Dans `repair`, le statut `reformatted` n’est plus compté dans `new` ; les valeurs vidées et les doublons s’ajoutent. `settings` a `date_order`, chaque avis a `values`, et `mixed_dates` s’ajoute |
-| 4 | Depuis 0.8.10 | `settings` a `ignored_columns` et `tolerances` ; les colonnes ignorées ne sont dans aucune liste de colonnes, sauf la première. S’ajoutent `unchanged_tolerated` dans `rows`, `tolerated` dans `values`, et `tolerance`, `tolerated` et `largest_tolerated_gap` dans chaque colonne. Dans `repair`, le statut `repaired_within_tolerance` s’ajoute. S’ajoutent aussi `probable_key_changes`, l’avis `keys_probably_changed` et les `gaps` de chaque colonne |
+| 4 | 0.8.10 | `settings` a `ignored_columns` et `tolerances` ; les colonnes ignorées ne sont dans aucune liste de colonnes, sauf la première. S’ajoutent `unchanged_tolerated` dans `rows`, `tolerated` dans `values`, et `tolerance`, `tolerated` et `largest_tolerated_gap` dans chaque colonne. Dans `repair`, le statut `repaired_within_tolerance` s’ajoute. S’ajoutent aussi `probable_key_changes`, l’avis `keys_probably_changed` et les `gaps` de chaque colonne |
+| 5 | Depuis 0.8.11 | `settings` a `date_order_by`, `date_order_groups` s’ajoute, et chaque fichier de `mixed_dates` a `contradicting` |
 
-Un document d’une révision antérieure ne suit pas le schéma de la révision 4 : relancez la comparaison.
+Un document d’une révision antérieure ne suit pas le schéma de la révision 5 : relancez la comparaison.
 
 ## Limites
 
 - Fichiers CSV seulement : ni Excel, ni JSON, ni dossier, ni motif.
 - Les mêmes colonnes dans le même ordre. Une colonne ajoutée, retirée, renommée ou déplacée
   arrête la commande avec une erreur, sauf avec `--columns`.
+- Une seule colonne et des valeurs exactes pour `--date-order-by` : pas de motif, et un seul ordre par ligne dans tous les
+  fichiers.
 - Une seule colonne de clé. Seule la première ligne d’une clé répétée est comparée.
 - Une tolérance est un écart absolu entre deux nombres : ni en pourcentage, ni entre deux dates.
 - Une clé modifiée est seulement signalée : les deux lignes ne sont pas comparées entre elles.

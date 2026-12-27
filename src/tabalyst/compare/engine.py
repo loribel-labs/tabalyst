@@ -33,7 +33,7 @@ from tabalyst.compare.result import (
     StructureMismatchError,
     check_structure,
 )
-from tabalyst.compare.rules import Rules, Tolerances
+from tabalyst.compare.rules import DateOrderBy, Rules, Tolerances
 from tabalyst.compare.stream import compare_as_stream
 from tabalyst.compare.tempdb import TemporaryStorageError
 from tabalyst.config import CsvConfig
@@ -84,6 +84,7 @@ def compare_csv(
     key: str | None = None,
     start: Path | None = None,
     date_order: DateOrder | None = None,
+    date_order_by: DateOrderBy | None = None,
     ignore: Collection[str] = (),
     tolerances: Tolerances | None = None,
     max_examples: int = DEFAULT_MAX_EXAMPLES,
@@ -108,6 +109,7 @@ def compare_csv(
         key=key,
         start=start,
         date_order=date_order,
+        date_order_by=date_order_by,
         ignore=ignore,
         tolerances=tolerances,
         max_examples=max_examples,
@@ -131,6 +133,7 @@ def compare_files(
     key: str | None = None,
     start: Path | None = None,
     date_order: DateOrder | None = None,
+    date_order_by: DateOrderBy | None = None,
     ignore: Collection[str] = (),
     tolerances: Tolerances | None = None,
     max_examples: int = DEFAULT_MAX_EXAMPLES,
@@ -167,7 +170,10 @@ def compare_files(
     starting file has with the reference, and the new ones.
 
     ``date_order`` settles the dates that read in two ways (``03/04/2026``), in every file;
-    without it, a difference that depends on it is of the nature ``ambiguous_date``.
+    without it, a difference that depends on it is of the nature ``ambiguous_date``. With
+    ``date_order_by``, the value that the reference row has in its column gives the order of
+    the dates of the matched rows, in every file, and ``date_order`` is only for the rows
+    whose value is not listed. ``date_order_groups`` counts the dates of each value.
 
     The values of the ``ignore`` columns are not compared, in any file, nor used to match
     the rows by order. Two numbers whose gap is within the one of ``tolerances`` for their
@@ -223,6 +229,7 @@ def compare_files(
         ignored=ignore,
         tolerances=tolerances,
         date_order=date_order,
+        date_order_by=date_order_by,
     )
     if plan.method == "memory":
         return compare_in_memory(

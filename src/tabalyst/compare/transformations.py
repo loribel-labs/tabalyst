@@ -15,22 +15,24 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Final
 
-from tabalyst.compare.natures import DateOrder, Nature, nature_of
+from tabalyst.compare.natures import NATURES, Nature
 from tabalyst.compare.tempdb import MIB, TemporaryDatabase, storage_failure
 
 MAX_TRANSFORMATIONS: Final = 20
 """Repeated changes listed for each column, the most frequent first."""
 
-PAIR_BYTES: Final = 260
+PAIR_BYTES: Final = 268
 """Memory a counted pair takes besides its two texts: the slot of the dictionary, the
-tuple of the pair and its count."""
+tuple of the pair with its nature and its count."""
 
-DISK_PAIR_BYTES: Final = 24
+DISK_PAIR_BYTES: Final = 25
 """Bytes of the database per pair beyond its two texts."""
 
 CACHE_BYTES: Final = 16 * MIB
 
-_Pair = tuple[int, str, str]
+_Pair = tuple[int, str, str, int]
+_NATURE_AT: Final = {nature: at for at, nature in enumerate(NATURES)}
+_NO_NATURE: Final = -1
 
 
 @dataclass(frozen=True)
@@ -71,26 +73,20 @@ class _Counted:
     distinct: int
     repeated: int
     covered: int
-    listed: tuple[tuple[str, str, int], ...]
+    listed: tuple[tuple[str, str, int, int], ...]
 
 
 class ChangeCounter:
-    """The exact count of each (column, before, after) and of each gap of a column, within
-    one ``budget_bytes``.
+    """The exact count of each (column, before, after, nature) and of each gap of a
+    column, within one ``budget_bytes``. The nature counts: the same two dates may be one
+    date in a row and two in another, whose day and month are in the other order.
 
     Beyond the budget the counts are added to a temporary database and the memory
     starts again from nothing, so the result never depends on the order of the
-    changes. ``date_order`` is the one the natures of the listed changes are read with.
-    Raises ``TemporaryStorageError`` when that storage fails.
+    changes. Raises ``TemporaryStorageError`` when that storage fails.
     """
 
-    def __init__(
-        self,
-        budget_bytes: int,
-        temp_dir: Path | None = None,
-        date_order: DateOrder | None = None,
-    ) -> None:
-        self._date_order = date_order
+    def __init__(self, budget_bytes: int, temp_dir: Path | None = None) -> None:
         self._budget = budget_bytes
         self._directory = temp_dir
         self._counts: dict[_Pair, int] = {}
@@ -102,15 +98,17 @@ class ChangeCounter:
         """Whether the counts passed the budget."""
         return self._database is not None
 
-    def add(self, column: int, before: str, after: str) -> None:
+    def add(self, column: int, before: str, after: str, nature: Nature) -> None:
         """Count one change."""
-        pair = (column, before, after)
+        self._count((column, before, after, _NATURE_AT[nature]))
+
+    def _count(self, pair: _Pair) -> None:
         count = self._counts.get(pair)
         if count is not None:
             self._counts[pair] = count + 1
             return
         self._counts[pair] = 1
-        self._accounted += PAIR_BYTES + sys.getsizeof(before) + sys.getsizeof(after)
+        self._accounted += PAIR_BYTES + sys.getsizeof(pair[1]) + sys.getsizeof(pair[2])
         if self._accounted > self._budget:
             self._flush()
 
@@ -118,7 +116,7 @@ class ChangeCounter:
         """Count one gap of a series, a number from 0 that the caller gives to the gaps of
         one kind in one column."""
         # A negative column number: the gaps share the table and the budget of the changes.
-        self.add(-1 - series, gap, "")
+        self._count((-1 - series, gap, "", _NO_NATURE))
 
     def _flush(self) -> None:
         text = self._accounted + len(self._counts) * DISK_PAIR_BYTES
@@ -129,7 +127,8 @@ class ChangeCounter:
                 )
                 self._database.connection.execute(
                     "CREATE TABLE changes (column INTEGER, before TEXT, after TEXT, "
-                    "count INTEGER, PRIMARY KEY (column, before, after)) WITHOUT ROWID"
+                    "nature INTEGER, count INTEGER, "
+                    "PRIMARY KEY (column, before, after, nature)) WITHOUT ROWID"
                 )
             else:
                 self._database.ensure_space(text)
@@ -137,7 +136,7 @@ class ChangeCounter:
             connection.execute("BEGIN")
             # Sorted, the pairs reach the pages of the table in their order.
             connection.executemany(
-                "INSERT INTO changes VALUES (?, ?, ?, ?) ON CONFLICT "
+                "INSERT INTO changes VALUES (?, ?, ?, ?, ?) ON CONFLICT "
                 "DO UPDATE SET count = count + excluded.count",
                 ((*pair, count) for pair, count in sorted(self._counts.items())),
             )
@@ -156,13 +155,8 @@ class ChangeCounter:
                 counted.repeated,
                 counted.covered,
                 tuple(
-                    Transformation(
-                        before,
-                        after,
-                        nature_of(before, after, self._date_order),
-                        count,
-                    )
-                    for before, after, count in counted.listed
+                    Transformation(before, after, NATURES[nature], count)
+                    for before, after, nature, count in counted.listed
                 ),
             )
             for column, counted in self._counted().items()
@@ -176,7 +170,7 @@ class ChangeCounter:
                 counted.distinct,
                 counted.repeated,
                 counted.covered,
-                tuple((gap, count) for gap, _, count in counted.listed),
+                tuple((gap, count) for gap, _, _, count in counted.listed),
             )
             for column, counted in self._counted().items()
             if column < 0
@@ -194,22 +188,22 @@ class ChangeCounter:
 
     def _from_memory(self) -> dict[int, _Counted]:
         totals: dict[int, list[int]] = {}
-        repeated: dict[int, list[tuple[int, str, str]]] = {}
-        for (column, before, after), count in self._counts.items():
+        repeated: dict[int, list[tuple[int, str, str, int]]] = {}
+        for (column, before, after, nature), count in self._counts.items():
             total = totals.setdefault(column, [0, 0, 0])
             total[0] += 1
             if count > 1:
                 total[1] += 1
                 total[2] += count
-                repeated.setdefault(column, []).append((-count, before, after))
+                repeated.setdefault(column, []).append((-count, before, after, nature))
         return {
             column: _Counted(
                 distinct,
                 several,
                 covered,
                 tuple(
-                    (before, after, -count)
-                    for count, before, after in heapq.nsmallest(
+                    (before, after, nature, -count)
+                    for count, before, after, nature in heapq.nsmallest(
                         MAX_TRANSFORMATIONS, repeated.get(column, ())
                     )
                 ),
@@ -231,9 +225,9 @@ class ChangeCounter:
                 covered,
                 tuple(
                     connection.execute(
-                        "SELECT before, after, count FROM changes "
+                        "SELECT before, after, nature, count FROM changes "
                         "WHERE column = ? AND count > 1 "
-                        "ORDER BY count DESC, before, after LIMIT ?",
+                        "ORDER BY count DESC, before, after, nature LIMIT ?",
                         (column, MAX_TRANSFORMATIONS),
                     )
                 ),

@@ -51,9 +51,10 @@
 {% endif %}{% endfor %}<tr><th scope="row">{{ pgettext('rows', 'Added') }}</th><td class="num">{{ rows.added | count }}</td><td class="num">{{ parts.pct(rows.added_share) }}</td><td>{{ _('compared rows') }}</td></tr>
 </tbody></table></div>
 {{ parts.mixed_dates() }}
-{% set notices = item.notices | rejectattr('code', 'equalto', 'dates_ambiguous' if doc.mixed_dates else '') | list %}{% if notices %}<ul class="guard" style="margin-top:16px">
+{% set notices = item.notices | rejectattr('code', 'equalto', 'dates_ambiguous' if doc.mixed_dates and not doc.settings.date_order_by else '') | list %}{% if notices %}<ul class="guard" style="margin-top:16px">
 {% for notice in notices %}{{ parts.notice(item, notice, 'keys') }}{% endfor %}
 </ul>{% endif %}
+{{ parts.date_orders() }}
 </div>
 </section>
 

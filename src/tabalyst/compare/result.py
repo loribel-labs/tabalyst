@@ -20,11 +20,12 @@ from tabalyst.compare.keychanges import KeyChanges
 from tabalyst.compare.natures import (
     NATURES,
     DateOrder,
+    DateReading,
     Nature,
+    date_reading,
     nature_of,
-    only_order,
 )
-from tabalyst.compare.rules import Row, Rules, Tolerances
+from tabalyst.compare.rules import DateOrderBy, Row, Rules, Tolerances
 from tabalyst.compare.transformations import ChangeCounter, Transformations
 from tabalyst.errors import InputError
 
@@ -194,10 +195,35 @@ class NatureCount:
 @dataclass(frozen=True)
 class DateReadings:
     """The dates of a column that read only with the day first (``25/12/2026``), and only
-    with the month first (``12/25/2026``)."""
+    with the month first (``12/25/2026``). The ``contradicting`` ones among them do not fit
+    the order that the dates of their row are read with."""
 
     day_first: int = 0
     month_first: int = 0
+    contradicting: int = 0
+
+
+@dataclass(frozen=True)
+class GroupDates:
+    """The dates of the rows of a group in one file, all columns together: those that read
+    in one order only, and in ``two_ways``."""
+
+    day_first: int = 0
+    month_first: int = 0
+    two_ways: int = 0
+
+
+@dataclass(frozen=True)
+class DateOrderGroup:
+    """The reference rows that have ``value`` in the column of ``Rules.date_order_by``, the
+    order their dates are read with and, among the differences between two dates, those of
+    each file. ``value`` is ``None`` for the rows whose value has no order of its own."""
+
+    value: str | None
+    date_order: DateOrder | None
+    rows: int
+    reference: GroupDates
+    compared: GroupDates
 
 
 _DATE_NATURES: Final = frozenset({"same_date", "ambiguous_date", "other_date"})
@@ -319,7 +345,8 @@ class CompareResult:
     count may be off: a gap too large to be aligned exactly by ``memory``, or rows
     added under ``stream``, which may be a block of deletions longer than its window.
     ``rows_by_changes`` gives, for each number of different values that a modified row
-    has, the modified rows that have as many. ``repair`` is there with a starting file, and
+    has, the modified rows that have as many. ``date_order_groups`` follows the values of
+    ``date_order_by``, then the other rows, if any. ``repair`` is there with a starting file, and
     ``key_changes`` when rows are matched by key: it never changes the other counts.
     """
 
@@ -349,6 +376,8 @@ class CompareResult:
     ignored_columns: tuple[str, ...] = ()
     tolerances: Tolerances = field(default_factory=Tolerances)
     key_changes: KeyChanges | None = None
+    date_order_by: DateOrderBy | None = None
+    date_order_groups: tuple[DateOrderGroup, ...] = ()
 
     @property
     def tolerated_values(self) -> int:
@@ -651,10 +680,13 @@ class Tally:
         # One count for each number of different values: at most one per column.
         self._rows_by_changes = [0] * (len(columns) + 1)
         self._changes = changes
-        self._gap_tally = GapTally(len(columns), changes, rules.date_order)
+        self._gap_tally = GapTally(len(columns), changes)
         self._natures: list[dict[Nature, _FirstChanges]] = [{} for _ in columns]
         # The dates of each column with one reading, by file (0 is the reference).
         self._dates: list[Counter[tuple[int, DateOrder]]] = [Counter() for _ in columns]
+        self._contradicting: list[Counter[int]] = [Counter() for _ in columns]
+        self._group_rows: Counter[str | None] = Counter()
+        self._group_dates: Counter[tuple[str | None, int, DateReading]] = Counter()
         # For each nature, and with a starting file each status of it, the modified rows
         # of the lowest reference records, as a heap whose top is the highest of them: a
         # lower one replaces it in logarithmic time.
@@ -670,11 +702,14 @@ class Tally:
     ) -> None:
         """A reference row and the compared row matched with it; ``start`` is the row of
         the starting file, for the examples only."""
+        if self.rules.date_order_by is not None:
+            self._group_rows[self.rules.order_value(old)] += 1
         if old == new:
             self.unchanged += 1
             return
         rules = self.rules
         key = None if self.key_index is None else old[self.key_index]
+        date_order = rules.order_of(old)
         found: list[tuple[int, Nature]] = []
         tolerated = False
         for index, (before, after) in enumerate(zip(old, new, strict=True)):
@@ -688,15 +723,21 @@ class Tally:
                 if largest is None or gap > largest:
                     self._gaps[index] = gap
                 continue
-            nature = nature_of(before, after, rules.date_order)
+            nature = nature_of(before, after, date_order)
             found.append((index, nature))
-            self._changes.add(index, before, after)
-            self._gap_tally.add(index, nature, before, after)
+            self._changes.add(index, before, after, nature)
+            self._gap_tally.add(index, nature, before, after, date_order)
             if nature in _DATE_NATURES:
                 for side, text in enumerate((before, after)):
-                    order = only_order(text)
-                    if order is not None:
-                        self._dates[index][side, order] += 1
+                    reading = date_reading(text)
+                    if reading is None:
+                        continue
+                    if rules.date_order_by is not None:
+                        self._group_dates[rules.order_value(old), side, reading] += 1
+                    if reading != "both":
+                        self._dates[index][side, reading] += 1
+                        if date_order is not None and reading != date_order:
+                            self._contradicting[index][side] += 1
             natures = self._natures[index]
             changes = natures.get(nature)
             if changes is None:
@@ -757,6 +798,8 @@ class Tally:
 
     def delete(self, reference_at: int, row: Row, in_start: bool | None = None) -> None:
         """A reference row with no match in the compared file."""
+        if self.rules.date_order_by is not None:
+            self._group_rows[self.rules.order_value(row)] += 1
         self.deleted += 1
         self._deleted_at.add(reference_at)
         if len(self.deleted_examples) < self.max_examples:
@@ -802,15 +845,19 @@ class Tally:
                 if (changes := self._natures[index].get(nature)) is not None
             ]
             natures.sort(key=lambda entry: -entry.count)
-            dates = self._dates[index]
+            dates, against = self._dates[index], self._contradicting[index]
             columns.append(
                 ColumnDifferences(
                     column=self.rules.columns[index],
                     different=sum(entry.count for entry in natures),
                     natures=tuple(natures),
                     transformations=repeated.get(index, Transformations()),
-                    reference_dates=DateReadings(dates[0, "dmy"], dates[0, "mdy"]),
-                    compared_dates=DateReadings(dates[1, "dmy"], dates[1, "mdy"]),
+                    reference_dates=DateReadings(
+                        dates[0, "dmy"], dates[0, "mdy"], against[0]
+                    ),
+                    compared_dates=DateReadings(
+                        dates[1, "dmy"], dates[1, "mdy"], against[1]
+                    ),
                     tolerance=self.rules.by_position[index],
                     tolerated=self._tolerated[index],
                     largest_tolerated_gap=self._gaps[index],
@@ -818,6 +865,31 @@ class Tally:
                 )
             )
         return tuple(columns)
+
+    def _date_order_groups(self) -> tuple[DateOrderGroup, ...]:
+        by = self.rules.date_order_by
+        if by is None:
+            return ()
+        groups: list[tuple[str | None, DateOrder | None]] = list(by.orders.items())
+        if self._group_rows[None]:
+            groups.append((None, self.rules.date_order))
+        dates = self._group_dates
+        return tuple(
+            DateOrderGroup(
+                value,
+                order,
+                self._group_rows[value],
+                *(
+                    GroupDates(
+                        dates[value, side, "dmy"],
+                        dates[value, side, "mdy"],
+                        dates[value, side, "both"],
+                    )
+                    for side in (0, 1)
+                ),
+            )
+            for value, order in groups
+        )
 
     def result(
         self,
@@ -873,4 +945,6 @@ class Tally:
             ignored_columns=self.rules.ignored_columns,
             tolerances=self.rules.tolerances,
             key_changes=key_changes,
+            date_order_by=self.rules.date_order_by,
+            date_order_groups=self._date_order_groups(),
         )

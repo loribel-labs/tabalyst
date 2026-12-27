@@ -168,11 +168,7 @@ def _compare_with_index(
     repairs = None if started is None else RepairTally(rules, at)
     with ExitStack() as closing_later:
         changes = closing_later.enter_context(
-            closing(
-                ChangeCounter(
-                    changes_budget(plan.memory_budget_bytes), temp_dir, rules.date_order
-                )
-            )
+            closing(ChangeCounter(changes_budget(plan.memory_budget_bytes), temp_dir))
         )
         tally = Tally(rules, at, max_examples, changes)
         keys = KeyTally(rules, max_examples)

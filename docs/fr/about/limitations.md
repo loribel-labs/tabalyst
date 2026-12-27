@@ -104,8 +104,8 @@ lève.
   valeurs comme du texte, sans les colonnes données à `--ignore` et en comptant à part les nombres qui
   respectent une `--tolerance` absolue. Il donne la nature de chaque différence, valeur par valeur, sans le reste
   de la colonne : des nombres restent ambigus, et des dates aussi, sauf si
-  `--date-order` donne leur ordre, un seul pour tous les fichiers : à ne pas utiliser quand une
-  colonne mélange les deux ordres. Avec `--columns`,
+  `--date-order` donne leur ordre, un seul pour tous les fichiers ou, avec `--date-order-by`, un pour
+  chaque valeur d’une colonne. Avec `--columns`,
   il compare plutôt les mesures de chaque colonne, avec les graphiques des distributions quand
   `--details` est donné ; les nombres qui ont plus de 100 000 valeurs distinctes demandent alors une
   seconde lecture du fichier. Son résumé et

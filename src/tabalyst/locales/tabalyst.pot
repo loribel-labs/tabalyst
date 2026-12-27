@@ -4267,7 +4267,8 @@ msgid "First record"
 msgstr ""
 
 #: report_insights.py report_script.py templates/compare_columns.html
-#: templates/compare_columns_details.html templates/insights_text.html templates/patterns.html
+#: templates/compare_columns_details.html templates/compare_parts.html templates/insights_text.html
+#: templates/patterns.html
 msgid "Value"
 msgstr ""
 
@@ -10020,7 +10021,7 @@ msgstr ""
 msgid "Range %(range)s"
 msgstr ""
 
-#: templates/column.html templates/compare_columns_details.html
+#: templates/column.html templates/compare_columns_details.html templates/compare_parts.html
 msgid "Other values"
 msgstr ""
 
@@ -11783,6 +11784,13 @@ msgid ""
 msgstr ""
 
 #: templates/compare_parts.html
+#, python-format
+msgid ""
+"The dates that read in two ways are read in the order given for the value of "
+"<code>%(column)s</code> in the reference row (<code>--date-order-by</code>)."
+msgstr ""
+
+#: templates/compare_parts.html
 msgid "The dates that read in two ways are read day first (<code>--date-order dmy</code>)."
 msgstr ""
 
@@ -11936,6 +11944,12 @@ msgid ""
 msgstr ""
 
 #: templates/compare_parts.html
+msgid ""
+"Some of them do not fit the order given for their row (<code>--date-order-by</code>): the dates "
+"such as <code>03/04/2026</code> of these rows may be read wrong and count as another date."
+msgstr ""
+
+#: templates/compare_parts.html
 #, python-format
 msgid ""
 "The option <code>--date-order %(order)s</code> reads every date such as <code>03/04/2026</code> "
@@ -11967,7 +11981,57 @@ msgid "Month first only"
 msgstr ""
 
 #: templates/compare_parts.html
+msgid "Contrary to the order"
+msgstr ""
+
+#: templates/compare_parts.html
 msgid "Only the dates that differ between two files are counted."
+msgstr ""
+
+#: templates/compare_parts.html
+#, python-format
+msgid "Order of the dates by value of %(column)s"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid ""
+"The value in the reference row gives the order of the dates of the row, in every file. A date "
+"that reads in one way keeps its reading. Only the dates that differ between two files are "
+"counted."
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "A value with 0 rows is not in the reference: check how it is written."
+msgstr ""
+
+#: templates/compare_parts.html
+msgctxt "dates"
+msgid "Order"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Reference rows"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Dates settled"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Still ambiguous"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Day first"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Month first"
+msgstr ""
+
+#: templates/compare_parts.html
+msgctxt "dates"
+msgid "None"
 msgstr ""
 
 #: templates/compare_parts.html
@@ -12040,6 +12104,19 @@ msgid ""
 msgid_plural ""
 "%(num)s deleted rows were probably found again among the added rows, under another key: see <a "
 "href=\"#%(id)s\">Probable key changes</a>. They are still counted as deleted rows and added ones."
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/compare_parts.html
+#, python-format
+msgid ""
+"%(num)s different value is a date that reads in two ways, such as <code>03/04/2026</code>: it may"
+" be the same date or another. The value of <code>%(column)s</code> in its row has no order: <code"
+">--date-order VALUE=dmy</code> or <code>--date-order VALUE=mdy</code> gives it."
+msgid_plural ""
+"%(num)s different values are dates that read in two ways, such as <code>03/04/2026</code>: they "
+"may be the same date or another. The value of <code>%(column)s</code> in their rows has no order:"
+" <code>--date-order VALUE=dmy</code> or <code>--date-order VALUE=mdy</code> gives it."
 msgstr[0] ""
 msgstr[1] ""
 

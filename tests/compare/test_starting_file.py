@@ -648,7 +648,13 @@ def test_dates_in_both_orders_in_a_column_are_said(
     [mixed] = document.mixed_dates
     assert mixed.column == "ordered"
     assert [file.model_dump() for file in mixed.files] == [
-        {"role": "start", "label": "start.csv", "day_first": 1, "month_first": 1}
+        {
+            "role": "start",
+            "label": "start.csv",
+            "day_first": 1,
+            "month_first": 1,
+            "contradicting": 0 if order is None else 1,
+        }
     ]
     warning = mixed_dates_warning(results)
     assert warning is not None

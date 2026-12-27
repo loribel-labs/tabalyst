@@ -136,9 +136,9 @@ def test_changes_are_counted_alike_in_memory_and_on_disk_in_any_order(
     memory = ChangeCounter(1 << 30)
     disk = ChangeCounter(budget_bytes, tmp_path)
     for change in changes:
-        memory.add(*change)
+        memory.add(*change, "other_text")
     for change in reversed(changes):
-        disk.add(*change)
+        disk.add(*change, "other_text")
 
     assert (memory.on_disk, disk.on_disk) == (False, True)
     assert disk.results() == memory.results()
@@ -150,7 +150,7 @@ def test_the_most_frequent_changes_are_listed_and_all_are_counted() -> None:
     counter = ChangeCounter(1 << 30)
     for n in range(MAX_TRANSFORMATIONS + 5):
         for _ in range(n + 1):
-            counter.add(0, f"a{n:02}", "b")
+            counter.add(0, f"a{n:02}", "b", "other_text")
 
     found = counter.results()[0]
 

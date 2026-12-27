@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 
-from tabalyst.compare.document import default_labels, mixed_dates
+from tabalyst.compare.document import date_order_groups, default_labels, mixed_dates
 from tabalyst.compare.labels import NATURE_LABELS, STATUS_LABELS
 from tabalyst.compare.natures import NATURES, Nature
 from tabalyst.compare.result import (
@@ -122,6 +122,44 @@ def _scope_lines(result: CompareResult) -> list[str]:
             which = "the other columns" if given else "every column"
             given.append(f"{decimal_text(tolerances.every)} for {which}")
         lines.append(f"Tolerance    {', '.join(given)}")
+    by = result.date_order_by
+    if by is not None:
+        orders = [f"{order} for {value!r}" for value, order in by.orders.items()]
+        if result.date_order is not None:
+            orders.append(f"{result.date_order} for the other values")
+        lines.append(f"Date order   by column {by.column!r}: {', '.join(orders)}")
+    return lines
+
+
+def _date_orders(results: Sequence[CompareResult], labels: Sequence[str]) -> list[str]:
+    """What the order of each value read, one line for each file that has dates."""
+    groups = date_order_groups(results, labels)
+    if not groups:
+        return []
+    lines = [
+        "",
+        "Dates by order, among those that differ from the reference",
+        _cells("", ["Rows", "Settled", "Ambiguous", "Contrary"]),
+    ]
+    for group in groups:
+        name = "other values" if group.value is None else repr(group.value)
+        lines.append(
+            _cells(f"{name} ({group.date_order or 'no order'})", [f"{group.rows:,}"])
+        )
+        lines += [
+            _cells(
+                f"  {file.label}",
+                [
+                    "",
+                    *(
+                        f"{count:,}"
+                        for count in (file.settled, file.ambiguous, file.contradicting)
+                    ),
+                ],
+            )
+            for file in group.files
+            if file.settled or file.ambiguous or file.day_first or file.month_first
+        ]
     return lines
 
 
@@ -169,16 +207,61 @@ def ambiguous_dates_note(results: Sequence[CompareResult]) -> str | None:
     count = sum(_natures(result)["ambiguous_date"] for result in results)
     if not count:
         return None
-    return (
-        f"{count:,} different values are dates that read in two ways, such as "
-        "03/04/2026. Use --date-order dmy or --date-order mdy to settle them."
+    said = f"{count:,} different values are dates that read in two ways, such as 03/04/2026. "
+    by = results[0].date_order_by
+    if by is None:
+        return said + "Use --date-order dmy or --date-order mdy to settle them."
+    return said + (
+        f"The value of {by.column!r} in their rows has no order: add it with "
+        "--date-order VALUE=dmy or --date-order VALUE=mdy."
     )
+
+
+def date_order_by_warnings(
+    results: Sequence[CompareResult], labels: Sequence[str] | None = None
+) -> list[str]:
+    """What does not fit the order given to each value of ``--date-order-by``: a value that
+    the reference lacks, and dates that read only in the other order."""
+    by = results[0].date_order_by
+    if by is None:
+        return []
+    if labels is None:
+        labels = default_labels([result.compared.name for result in results])
+    groups = date_order_groups(results, labels)
+    found = []
+    missing = [repr(group.value) for group in groups if not group.rows]
+    if missing:
+        found.append(
+            f"no reference row has {', '.join(missing)} in column {by.column!r}: the "
+            "values of --date-order are exact, check how they are written."
+        )
+    against = [
+        f"{'the other values' if group.value is None else repr(group.value)} "
+        f"({group.date_order}), "
+        + " and ".join(
+            f"{file.contradicting:,} in {file.label}"
+            for file in group.files
+            if file.contradicting
+        )
+        for group in groups
+        if any(file.contradicting for file in group.files)
+    ]
+    if against:
+        found.append(
+            "some dates read only in the other order than the one of their row: "
+            f"{'; '.join(against)}. The dates such as 03/04/2026 of these rows may be read "
+            "wrong and count as another date: check the orders given."
+        )
+    return found
 
 
 def mixed_dates_warning(
     results: Sequence[CompareResult], labels: Sequence[str] | None = None
 ) -> str | None:
-    """What to know when a column has dates in both orders, else ``None``."""
+    """What to know when a column has dates in both orders, else ``None``. With
+    ``--date-order-by``, see ``date_order_by_warnings``."""
+    if results[0].date_order_by is not None:
+        return None
     if labels is None:
         labels = default_labels([result.compared.name for result in results])
     mixed = mixed_dates(results, labels)
@@ -400,6 +483,7 @@ def render_text(results: Sequence[CompareResult], labels: Sequence[str]) -> str:
             for entry in result.column_differences
             if entry.largest_tolerated_gap is not None
         ]
+    lines += _date_orders(results, labels)
     lines += _repairs(results, [])
     if result.added_rows:
         lines += [
@@ -507,4 +591,5 @@ def _render_several(results: Sequence[CompareResult], labels: Sequence[str]) -> 
                 for same in tolerated
             ]
         lines += _repairs(part, numbers)
+    lines += _date_orders(results, labels)
     return "\n".join(lines) + "\n"

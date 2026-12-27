@@ -253,7 +253,7 @@ def _render_several(document: CompareDocument, details: DetailLinks | None) -> s
             ],
             # Told beside the natures: the option that settles them is for every file.
             date_notices=[]
-            if document.mixed_dates
+            if document.mixed_dates and document.settings.date_order_by is None
             else [
                 (item, notice)
                 for item in document.compared

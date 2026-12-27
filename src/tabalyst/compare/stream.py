@@ -160,9 +160,7 @@ def compare_as_stream(
     """
     with (
         closing(
-            ChangeCounter(
-                changes_budget(plan.memory_budget_bytes), temp_dir, rules.date_order
-            )
+            ChangeCounter(changes_budget(plan.memory_budget_bytes), temp_dir)
         ) as changes,
         open_records(reference, config, hash_content=True) as old_records,
         open_records(compared, config, hash_content=True) as new_records,

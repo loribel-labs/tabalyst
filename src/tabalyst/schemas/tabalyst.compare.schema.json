@@ -1018,6 +1018,82 @@
       "title": "DateInterval",
       "type": "object"
     },
+    "DateOrderBySettings": {
+      "additionalProperties": false,
+      "description": "The ``column`` whose value in the reference row gives the order of the dates of a\nrow, in every file, and the ``orders`` given for its values, as exact texts.",
+      "properties": {
+        "column": {
+          "title": "Column",
+          "type": "string"
+        },
+        "orders": {
+          "items": {
+            "$ref": "#/$defs/ValueDateOrder"
+          },
+          "minItems": 1,
+          "title": "Orders",
+          "type": "array"
+        }
+      },
+      "required": [
+        "column",
+        "orders"
+      ],
+      "title": "DateOrderBySettings",
+      "type": "object"
+    },
+    "DateOrderGroupFacts": {
+      "additionalProperties": false,
+      "description": "The reference rows with ``value`` in the column of ``settings.date_order_by``, and the\norder their dates are read with. ``value`` is ``null`` for the rows whose value is not\nlisted: they have ``settings.date_order``.\n\n``rows`` counts the reference rows, without those that repeat a key: 0 says that the\nvalue is not in the reference. ``files`` holds every file, and counts the same dates\nas ``mixed_dates``: those that differ between a file and the reference.",
+      "properties": {
+        "value": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Value"
+        },
+        "date_order": {
+          "anyOf": [
+            {
+              "enum": [
+                "dmy",
+                "mdy"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Date Order"
+        },
+        "rows": {
+          "minimum": 0,
+          "title": "Rows",
+          "type": "integer"
+        },
+        "files": {
+          "items": {
+            "$ref": "#/$defs/GroupFileDates"
+          },
+          "title": "Files",
+          "type": "array"
+        }
+      },
+      "required": [
+        "value",
+        "date_order",
+        "rows",
+        "files"
+      ],
+      "title": "DateOrderGroupFacts",
+      "type": "object"
+    },
     "Examples": {
       "additionalProperties": false,
       "description": "Examples of each kind of difference.",
@@ -1042,7 +1118,7 @@
     },
     "FileDates": {
       "additionalProperties": false,
-      "description": "The dates of a column in one file that read only with the day first\n(``25/12/2026``), and only with the month first (``12/25/2026``). ``label`` names the\nfile as the pages do.",
+      "description": "The dates of a column in one file that read only with the day first\n(``25/12/2026``), and only with the month first (``12/25/2026``). ``label`` names the\nfile as the pages do. ``contradicting`` counts those that do not fit the order that the\ndates of their row are read with.",
       "properties": {
         "role": {
           "enum": [
@@ -1066,13 +1142,19 @@
           "minimum": 0,
           "title": "Month First",
           "type": "integer"
+        },
+        "contradicting": {
+          "minimum": 0,
+          "title": "Contradicting",
+          "type": "integer"
         }
       },
       "required": [
         "role",
         "label",
         "day_first",
-        "month_first"
+        "month_first",
+        "contradicting"
       ],
       "title": "FileDates",
       "type": "object"
@@ -1124,6 +1206,61 @@
         "keys"
       ],
       "title": "FileFacts",
+      "type": "object"
+    },
+    "GroupFileDates": {
+      "additionalProperties": false,
+      "description": "The dates of the rows of a group in one file, all columns together.\n\nThose that read in two ways are ``settled`` when the group has an order, ``ambiguous``\notherwise. The others read ``day_first`` or ``month_first`` only; the ``contradicting``\nones among them do not fit the order of the group, which is then probably wrong for\nsome rows.",
+      "properties": {
+        "role": {
+          "enum": [
+            "reference",
+            "start",
+            "compared"
+          ],
+          "title": "Role",
+          "type": "string"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "settled": {
+          "minimum": 0,
+          "title": "Settled",
+          "type": "integer"
+        },
+        "ambiguous": {
+          "minimum": 0,
+          "title": "Ambiguous",
+          "type": "integer"
+        },
+        "day_first": {
+          "minimum": 0,
+          "title": "Day First",
+          "type": "integer"
+        },
+        "month_first": {
+          "minimum": 0,
+          "title": "Month First",
+          "type": "integer"
+        },
+        "contradicting": {
+          "minimum": 0,
+          "title": "Contradicting",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "role",
+        "label",
+        "settled",
+        "ambiguous",
+        "day_first",
+        "month_first",
+        "contradicting"
+      ],
+      "title": "GroupFileDates",
       "type": "object"
     },
     "KeyChangeEntry": {
@@ -1294,7 +1431,7 @@
     },
     "MixedDates": {
       "additionalProperties": false,
-      "description": "A column whose dates are not all written in the same order of day and month, in one\nfile or from one file to another. One ``settings.date_order`` cannot read them all\nright: a date with two readings, such as ``03/04/2026``, may be taken for another.\n\nOnly the dates that differ from the reference, or that a file has made different, are\ncounted: the others are not read. ``files`` holds those with such a date. The count of\nthe reference is the one of the comparison that read the most of them.",
+      "description": "A column whose dates are not all written in the same order of day and month, in one\nfile or from one file to another. One ``settings.date_order`` cannot read them all\nright: a date with two readings, such as ``03/04/2026``, may be taken for another. With\n``settings.date_order_by``, only the columns with a ``contradicting`` date are listed:\nthe rule explains the others.\n\nOnly the dates that differ from the reference, or that a file has made different, are\ncounted: the others are not read. ``files`` holds those with such a date. The count of\nthe reference is the one of the comparison that read the most of them.",
       "properties": {
         "column": {
           "title": "Column",
@@ -3004,7 +3141,7 @@
     },
     "Settings": {
       "additionalProperties": false,
-      "description": "What was asked for, the same for every compared file.\n\n``key`` is ``null`` when rows are matched by order. ``max_examples`` bounds the\nrows of each kind of difference, ``max_column_examples`` the changes of each nature\nof a column and ``max_transformations`` the repeated changes listed for a column.\n``min_similarity`` plays a part only when rows are matched by order.\n``date_order`` is how the dates that read in two ways were read, ``null`` when they\nwere left ambiguous. The ``ignored_columns``, in the order of the files, are not\ncompared.",
+      "description": "What was asked for, the same for every compared file.\n\n``key`` is ``null`` when rows are matched by order. ``max_examples`` bounds the\nrows of each kind of difference, ``max_column_examples`` the changes of each nature\nof a column and ``max_transformations`` the repeated changes listed for a column.\n``min_similarity`` plays a part only when rows are matched by order.\n``date_order`` is how the dates that read in two ways were read, ``null`` when they\nwere left ambiguous. With ``date_order_by``, ``null`` when it was not asked for, the\norder depends on the row and ``date_order`` is only for the rows whose value is not\nlisted. The ``ignored_columns``, in the order of the files, are not\ncompared.",
       "properties": {
         "matching": {
           "enum": [
@@ -3070,6 +3207,16 @@
           ],
           "title": "Date Order"
         },
+        "date_order_by": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DateOrderBySettings"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "ignored_columns": {
           "items": {
             "type": "string"
@@ -3091,6 +3238,7 @@
         "max_column_examples",
         "max_transformations",
         "date_order",
+        "date_order_by",
         "ignored_columns",
         "tolerances"
       ],
@@ -3190,6 +3338,30 @@
       "title": "TransformationFacts",
       "type": "object"
     },
+    "ValueDateOrder": {
+      "additionalProperties": false,
+      "description": "The order of the dates of the rows that have ``value``.",
+      "properties": {
+        "value": {
+          "title": "Value",
+          "type": "string"
+        },
+        "date_order": {
+          "enum": [
+            "dmy",
+            "mdy"
+          ],
+          "title": "Date Order",
+          "type": "string"
+        }
+      },
+      "required": [
+        "value",
+        "date_order"
+      ],
+      "title": "ValueDateOrder",
+      "type": "object"
+    },
     "Values": {
       "additionalProperties": false,
       "description": "The values of the reference file, ignored columns included, those checked one by\none (every other column of the matched rows) and, among these, those that differ and\nthose ``tolerated``: different texts whose gap is within the tolerance of their\ncolumn, never counted as different. Both shares are of the checked values.",
@@ -3254,7 +3426,7 @@
     }
   },
   "additionalProperties": false,
-  "description": "Document tabalyst.compare, format 0.2.0 revision 4: the rows deleted, modified and added between a reference CSV file and compared ones of the same structure, the nature of each difference and examples; with a starting file, what became of its differences.",
+  "description": "Document tabalyst.compare, format 0.2.0 revision 5: the rows deleted, modified and added between a reference CSV file and compared ones of the same structure, the nature of each difference and examples; with a starting file, what became of its differences.",
   "properties": {
     "format": {
       "const": "tabalyst.compare",
@@ -3269,7 +3441,7 @@
       "type": "string"
     },
     "format_revision": {
-      "const": 4
+      "const": 5
     },
     "generator": {
       "$ref": "#/$defs/ReportGenerator"
@@ -3314,6 +3486,13 @@
       },
       "title": "Mixed Dates",
       "type": "array"
+    },
+    "date_order_groups": {
+      "items": {
+        "$ref": "#/$defs/DateOrderGroupFacts"
+      },
+      "title": "Date Order Groups",
+      "type": "array"
     }
   },
   "required": [
@@ -3325,6 +3504,7 @@
     "compared",
     "across_files",
     "mixed_dates",
+    "date_order_groups",
     "format",
     "format_version",
     "format_revision"

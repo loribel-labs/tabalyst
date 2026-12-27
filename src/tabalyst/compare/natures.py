@@ -43,6 +43,9 @@ DateOrder = Literal["dmy", "mdy"]
 
 DATE_ORDERS: Final[tuple[DateOrder, ...]] = get_args(DateOrder)
 
+DateReading = Literal["dmy", "mdy", "both"]
+"""The orders that read a date: a single one, or both with two different dates."""
+
 _CACHED_PAIRS: Final = 4096
 """Pairs whose nature is remembered: a repeated change is read once."""
 
@@ -226,11 +229,19 @@ def _dates(text: str, date_order: DateOrder | None) -> frozenset[_Instant]:
 
 
 @lru_cache(maxsize=_CACHED_DATES)
-def only_order(text: str) -> DateOrder | None:
-    """The order that reads ``text`` as a date when the other one does not: ``dmy`` for
-    ``25/12/2026``. ``None`` when both orders read it or none does."""
-    orders = list(_instants(" ".join(text.split())))
-    return orders[0] if len(orders) == 1 else None
+def date_reading(text: str) -> DateReading | None:
+    """What the order of the day and the month does to ``text``: ``dmy`` or ``mdy`` for a
+    date that only this order reads (``25/12/2026``), ``both`` for a date that each order
+    reads as another one (``03/04/2026``). ``None`` when the order plays no part."""
+    instants = _instants(" ".join(text.split()))
+    if len(instants) == 1:
+        return next(iter(instants))
+    return "both" if len(set(instants.values())) > 1 else None
+
+
+def is_date(text: str) -> bool:
+    """Whether ``text`` reads as a date or a time, in any order."""
+    return bool(_instants(" ".join(text.split())))
 
 
 def _instants(text: str) -> dict[DateOrder, _Instant]:

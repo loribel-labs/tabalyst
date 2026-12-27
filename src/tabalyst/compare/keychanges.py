@@ -17,7 +17,14 @@ from hashlib import blake2b
 from pathlib import Path
 from typing import Final, Literal
 
-from tabalyst.compare.natures import NATURES, Nature, nature_of, one_number
+from tabalyst.compare.natures import (
+    NATURES,
+    DateOrder,
+    Nature,
+    is_date,
+    nature_of,
+    one_number,
+)
 from tabalyst.compare.rules import Row, Rules
 from tabalyst.compare.tempdb import MIB, TemporaryDatabase, storage_failure
 
@@ -31,6 +38,9 @@ from the others at a bounded cost: they are undecided."""
 
 ROW_BYTES: Final = 200
 """Memory a row takes in the database besides its texts, sorted once."""
+
+ORDER_BYTES: Final = 40
+"""Memory the order of the dates of a row takes, for the keys that are dates."""
 
 MARK_BYTES: Final = 75
 """Memory an entry of the set of the marks takes."""
@@ -183,6 +193,7 @@ class KeyChangeFinder:
         }
         self._accounted = 0
         self._batch: list[tuple[object, ...]] = []
+        self._orders: list[tuple[int, DateOrder | None]] = []
         self._batch_bytes = 0
         # The first bytes of every digest of the added rows: a deleted row with none of
         # them has no clue and is not stored. Given up when they take too much.
@@ -194,6 +205,11 @@ class KeyChangeFinder:
             self._conn.execute(
                 "CREATE TABLE rows (side INTEGER, at INTEGER, content BLOB, name BLOB, "
                 "total REAL, slack REAL, key TEXT, numbers TEXT)"
+            )
+            # The order of the dates of a deleted row, only when it may change the nature
+            # of its key: the key is a date and the order is not the default one.
+            self._conn.execute(
+                "CREATE TABLE orders (at INTEGER PRIMARY KEY, date_order TEXT)"
             )
         except sqlite3.Error as exc:
             raise storage_failure(exc) from exc
@@ -232,6 +248,11 @@ class KeyChangeFinder:
         text = json.dumps(numbers) if numbers else None
         self._batch.append((side, at, content, name, total, slack, key, text))
         self._batch_bytes += ROW_BYTES + sys.getsizeof(key) + len(text or "")
+        if side == _DELETED:
+            order = self._rules.order_of(row)
+            if order != self._rules.date_order and is_date(key):
+                self._orders.append((at, order))
+                self._batch_bytes += ORDER_BYTES
         if len(self._batch) >= _BATCH:
             self._flush()
 
@@ -263,8 +284,10 @@ class KeyChangeFinder:
             self._conn.executemany(
                 "INSERT INTO rows VALUES (?, ?, ?, ?, ?, ?, ?, ?)", self._batch
             )
+            self._conn.executemany("INSERT INTO orders VALUES (?, ?)", self._orders)
             self._conn.execute("COMMIT")
             self._batch.clear()
+            self._orders.clear()
             self._batch_bytes = 0
             if self._database is None and self._accounted > self._budget:
                 self._spill()
@@ -321,12 +344,12 @@ class KeyChangeFinder:
         same = rewritten_keys = both = 0
         natures: Counter[Nature] = Counter()
         kept: dict[Nature, list[KeyChange]] = {}
-        order = self._rules.date_order
-        for old_at, new_at, before, after, content, name in execute(
-            "SELECT old_at, new_at, before, after, MAX(clue = 0), MAX(clue = 1) "
+        for old_at, new_at, before, after, content, name, order in execute(
+            "SELECT old_at, new_at, before, after, MAX(clue = 0), MAX(clue = 1), "
+            "(SELECT date_order FROM orders WHERE orders.at = old_at) "
             f"FROM pairs WHERE {_SETTLED} GROUP BY old_at ORDER BY old_at"
         ):
-            nature = nature_of(before, after, order)
+            nature = nature_of(before, after, order or self._rules.date_order)
             natures[nature] += 1
             same += content
             rewritten_keys += name

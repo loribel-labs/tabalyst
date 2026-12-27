@@ -39,6 +39,7 @@
 {% if reference_notices %}<ul class="guard" style="margin-top:16px">
 {% for notice in reference_notices %}{{ parts.notice(files[0], notice, 'keys') }}{% endfor %}
 </ul>{% endif %}
+{{ parts.date_orders() }}
 </div>
 </section>
 

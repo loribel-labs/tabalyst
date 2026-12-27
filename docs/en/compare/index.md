@@ -158,8 +158,9 @@ tabalyst compare orders.csv orders-clean.csv --key id --date-order dmy
   Note: 2 different values are dates that read in two ways, such as 03/04/2026. Use --date-order dmy or --date-order mdy to settle them.
   ```
 
-- **One order for all the files**, the reference and the starting file included. Leave the
-  option out when a column mixes both orders, or when a file writes its dates in another order
+- **One order for all the files**, the reference and the starting file included. When the order
+  depends on where the row comes from, [give it by the value of a column](#an-order-for-each-value-of-a-column).
+  Otherwise, leave the option out when a column mixes both orders, or when a file writes its dates in another order
   than the others: some dates would be read wrong, and count as another date or as a new
   difference that is not one.
 - **Compare warns you when it sees both orders.** `25/04/2026` reads only with the day first and
@@ -174,6 +175,52 @@ tabalyst compare orders.csv orders-clean.csv --key id --date-order dmy
 
 - **It settles only the dates that read in two ways.** `25/04/2026` has one reading and keeps
   it, whatever the order. Numbers do not change.
+
+### An order for each value of a column
+
+Files put together from several sources often mix both orders, but each source keeps its own. When
+a column names the source, `--date-order-by` reads the dates of each row in the order of its value:
+
+```console
+tabalyst compare orders.csv orders-clean.csv --key id --date-order-by source --date-order east=dmy --date-order west=mdy
+```
+
+- **One `--date-order VALUE=dmy` or `VALUE=mdy` for each value.** The values are exact texts, letter
+  case and spaces included; `=dmy` is for the empty cells.
+- **The value is read in the reference**, and gives the order of all the dates of the row, in the
+  reference, the starting file and the compared files. A wrong value in another file changes nothing.
+- **Nothing is guessed.** The dates of the rows with another value stay ambiguous and are counted.
+  Add `--date-order dmy` or `--date-order mdy`, without a value, to give these rows an order.
+- **It settles only the dates that read in two ways**, as `--date-order` alone does.
+
+The summary, the page and the JSON document say what each order did. For each value and file, they
+count the dates settled, those still ambiguous and those contrary to the order, which read only in
+the other one. Only the dates that differ between two files are counted:
+
+```text
+Dates by order, among those that differ from the reference
+                                      Rows     Settled   Ambiguous    Contrary
+  'east' (dmy)                           2
+    orders-clean.csv                                 1           0           0
+  'west' (mdy)                           2
+    orders-clean.csv                                 1           0           0
+  other values (no order)                1
+    orders-clean.csv                                 0           1           0
+```
+
+- **The rule is checked.** Compare warns you when a value is not in the reference, and when dates of
+  its rows read only in the other order. The warning about both orders in a column is then left out,
+  since the rule explains it.
+
+  ```text
+  Warning: some dates read only in the other order than the one of their row: 'east' (mdy), 1 in orders-clean.csv. The dates such as 03/04/2026 of these rows may be read wrong and count as another date: check the orders given.
+  ```
+
+- **One order for a row, in every file.** If a cleaning wrote the dates of a source in the opposite
+  order, they are read wrong, and only a date with one reading reveals it. A date written as
+  `2026-04-03` has no such problem.
+- **The command stops before reading the rows** when the column is not in the header, when a value is
+  given twice, or when a value is given without `--date-order-by`.
 
 ## Ignore a column or accept a gap
 
@@ -513,7 +560,8 @@ Each value that differs from the reference, at the start or now, has one status:
   `3.50` is still a difference, unless `--tolerance` accepts it.
 - **A reformatted date is not a new difference.** The value was correct at the start and is
   now the same date written in another way. An ambiguous date stays a new difference until
-  [`--date-order`](#dates-that-read-in-two-ways) settles it.
+  [`--date-order`](#dates-that-read-in-two-ways) settles it, for every row or
+  [by the value of a column](#an-order-for-each-value-of-a-column).
 - **Emptied values are shown apart**: those that had a text at the start and have none now,
   while the reference has one. They are already counted in the statuses, among the new
   differences or the values changed but still different.
@@ -787,17 +835,18 @@ than the budget, the command asks before it starts; outside a terminal, it needs
 ## The JSON document
 
 `<name>.compare.json` has `format` `tabalyst.compare`, `format_version` `0.2.0`
-and `format_revision` 4. The format is experimental. It holds:
+and `format_revision` 5. The format is experimental. It holds:
 
 | Member | Content |
 | --- | --- |
-| `settings` | Matching, key, `date_order` (`dmy`, `mdy` or `null`), `ignored_columns`, `tolerances`, memory budget and the limits of the examples |
+| `settings` | Matching, key, `date_order` (`dmy`, `mdy` or `null`), `date_order_by` (its `column` and the `orders` of its values, or `null`), `ignored_columns`, `tolerances`, memory budget and the limits of the examples |
 | `columns` | Every column of the files, in order, the ignored ones included |
 | `reference` | Name, size, SHA-256, encoding, rows and `keys` of the reference |
 | `start` | The starting file compared with the reference, with the members of an entry of `compared`; `null` without `--start` |
 | `compared` | A list with one entry for each compared file, in the order they were given |
 | `across_files` | The files taken together: the natures and the columns, with the number of `files` that have a difference |
-| `mixed_dates` | The columns whose dates are written in both orders of day and month, with the counts `day_first` and `month_first` of each file; empty when there is none |
+| `mixed_dates` | The columns whose dates are written in both orders of day and month, with the counts `day_first`, `month_first` and `contradicting` (contrary to the order of their row) of each file; empty when there is none. With `date_order_by`, only the columns with a contradicting date |
+| `date_order_groups` | For each value of `date_order_by`, then for the other rows (`value` is `null`): its order, its `rows` in the reference and, for each file, the dates `settled`, `ambiguous`, `day_first`, `month_first` and `contradicting`; empty without `--date-order-by` |
 
 An entry of `compared` holds:
 
@@ -1073,9 +1122,10 @@ and `shift` is the distribution shift since the previous file, from 0 to 1.
 | 1 | 0.8.5 to 0.8.7 | First format: one compared file, `by_column` with the count of each column |
 | 2 | 0.8.8 | `compared` is a list and holds the results of each file; `across_files`, natures, repeated changes, repeated keys, positions, shares, notices and the starting file (`start`, `repair`) are added; `by_column` becomes `columns`, and the method moves from `settings` to `reading` |
 | 3 | 0.8.9 | The nature `ambiguous` becomes `ambiguous_number` and `ambiguous_date`. In `repair`, the status `reformatted` is no longer counted in `new`; the emptied values and the duplicates are added. `settings` has `date_order`, each notice has `values`, and `mixed_dates` is added |
-| 4 | From 0.8.10 | `settings` has `ignored_columns` and `tolerances`; the ignored columns are left out of every list of columns but the first one. `unchanged_tolerated` in `rows`, `tolerated` in `values`, and `tolerance`, `tolerated` and `largest_tolerated_gap` in each column are added. In `repair`, the status `repaired_within_tolerance` is added. `probable_key_changes`, the notice `keys_probably_changed` and the `gaps` of each column are added |
+| 4 | 0.8.10 | `settings` has `ignored_columns` and `tolerances`; the ignored columns are left out of every list of columns but the first one. `unchanged_tolerated` in `rows`, `tolerated` in `values`, and `tolerance`, `tolerated` and `largest_tolerated_gap` in each column are added. In `repair`, the status `repaired_within_tolerance` is added. `probable_key_changes`, the notice `keys_probably_changed` and the `gaps` of each column are added |
+| 5 | From 0.8.11 | `settings` has `date_order_by`, `date_order_groups` is added, and each file of `mixed_dates` has `contradicting` |
 
-A document of an earlier revision does not follow the schema of revision 4: run the
+A document of an earlier revision does not follow the schema of revision 5: run the
 comparison again.
 
 ## Limits
@@ -1083,6 +1133,7 @@ comparison again.
 - CSV files only: no Excel, JSON, folder or pattern.
 - The same columns in the same order. A column added, removed, renamed or moved
   stops the command with an error, except with `--columns`.
+- One column and exact values for `--date-order-by`: no pattern, and one order for a row in every file.
 - One key column. Only the first row of a repeated key is compared.
 - A tolerance is an absolute gap between two numbers: none in percentage, none between two dates.
 - A changed key is only pointed at: the two rows are not compared with each other.

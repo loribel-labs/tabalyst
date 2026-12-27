@@ -7,7 +7,7 @@ reference, the starting file and a compared file all hold is read on its three v
 
 from __future__ import annotations
 
-from tabalyst.compare.natures import NATURES, Nature, nature_of
+from tabalyst.compare.natures import NATURES, DateOrder, Nature, nature_of
 from tabalyst.compare.result import (
     MAX_COLUMN_EXAMPLES,
     REPAIR_STATUSES,
@@ -29,15 +29,22 @@ _Records = tuple[int, int, int]
 
 class _FirstValues:
     """The count of a status and nature in a column, with the distinct values that come
-    first in the reference, whatever the order of the calls."""
+    first in the reference, whatever the order of the calls. Each keeps the order of the
+    dates of its row."""
 
     __slots__ = ("count", "kept")
 
     def __init__(self) -> None:
         self.count = 0
-        self.kept: dict[_Values, tuple[_Records, str]] = {}
+        self.kept: dict[_Values, tuple[_Records, str, DateOrder | None]] = {}
 
-    def add(self, records: _Records, key: str, values: _Values) -> None:
+    def add(
+        self,
+        records: _Records,
+        key: str,
+        values: _Values,
+        date_order: DateOrder | None,
+    ) -> None:
         self.count += 1
         kept = self.kept
         known = kept.get(values)
@@ -45,11 +52,11 @@ class _FirstValues:
             if known[0] <= records:
                 return
         elif len(kept) == MAX_COLUMN_EXAMPLES:
-            last = max(kept, key=kept.__getitem__)
+            last = max(kept, key=lambda other: kept[other][:2])
             if kept[last][0] <= records:
                 return
             del kept[last]
-        kept[values] = (records, key)
+        kept[values] = (records, key, date_order)
 
 
 class RepairTally:
@@ -91,6 +98,7 @@ class RepairTally:
             return
         records = (reference_at, start.record, compared_at)
         rules = self._rules
+        order = rules.order_of(old)
         for index, values in enumerate(zip(old, start.row, new, strict=True)):
             reference, begun, compared = values
             if begun == reference == compared or index in rules.ignored:
@@ -99,11 +107,11 @@ class RepairTally:
             if not rules.differs(index, reference, begun):
                 if not differs:
                     continue
-                nature = nature_of(reference, compared, rules.date_order)
+                nature = nature_of(reference, compared, order)
                 status = status_of(*values, nature, tolerated_at_start=True)
             else:
                 # The nature now does not change the status of a value already different.
-                nature = nature_of(reference, begun, rules.date_order)
+                nature = nature_of(reference, begun, order)
                 status = status_of(*values, None, tolerated_now=not differs)
                 if (
                     status == "still_different"
@@ -118,7 +126,7 @@ class RepairTally:
             entry = found.get((status, nature))
             if entry is None:
                 entry = found[status, nature] = _FirstValues()
-            entry.add(records, old[self._key_index], values)
+            entry.add(records, old[self._key_index], values, order)
 
     def keep_added(self) -> None:
         """A row without a match in the reference that the starting file also has."""
@@ -137,13 +145,14 @@ class RepairTally:
         key: str,
         values: _Values,
         records: _Records,
+        date_order: DateOrder | None,
     ) -> RepairExample:
         reference, start, compared = values
         compared_nature: Nature | None = nature
         if status in ("repaired", "repaired_within_tolerance"):
             compared_nature = None
         elif status == "still_different":
-            compared_nature = nature_of(reference, compared, self._rules.date_order)
+            compared_nature = nature_of(reference, compared, date_order)
         return RepairExample(
             reference_record=records[0] + 1,
             start_record=records[1] + 1,
@@ -175,9 +184,11 @@ class RepairTally:
                             nature=nature,
                             count=entry.count,
                             examples=tuple(
-                                self._example(status, nature, key, values, records)
-                                for values, (records, key) in sorted(
-                                    entry.kept.items(), key=lambda item: item[1]
+                                self._example(
+                                    status, nature, key, values, records, order
+                                )
+                                for values, (records, key, order) in sorted(
+                                    entry.kept.items(), key=lambda item: item[1][:2]
                                 )
                             ),
                         )

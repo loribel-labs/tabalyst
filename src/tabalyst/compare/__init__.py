@@ -39,9 +39,15 @@ from tabalyst.compare.engine import (
     compare_files,
 )
 from tabalyst.compare.page import compare_page_path, render_compare_page
-from tabalyst.compare.rules import Tolerances, parse_tolerances
+from tabalyst.compare.rules import (
+    DateOrderBy,
+    Tolerances,
+    parse_date_orders,
+    parse_tolerances,
+)
 from tabalyst.compare.text_report import (
     ambiguous_dates_note,
+    date_order_by_warnings,
     mixed_dates_warning,
     probable_key_changes_warning,
     render_text,
@@ -52,6 +58,7 @@ __all__ = [
     "ColumnsDocument",
     "CompareDocument",
     "CompareResult",
+    "DateOrderBy",
     "StructureMismatchError",
     "Tolerances",
     "ambiguous_dates_note",
@@ -65,6 +72,7 @@ __all__ = [
     "compare_page_path",
     "compare_schema",
     "compare_schema_text",
+    "date_order_by_warnings",
     "default_labels",
     "detail_links",
     "details_directory",
@@ -72,6 +80,7 @@ __all__ = [
     "load_columns_document",
     "load_document",
     "mixed_dates_warning",
+    "parse_date_orders",
     "parse_tolerances",
     "probable_key_changes_warning",
     "render_columns_detail_pages",

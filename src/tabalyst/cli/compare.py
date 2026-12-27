@@ -26,11 +26,13 @@ from tabalyst.compare import (
     compare_columns,
     compare_files,
     compare_page_path,
+    date_order_by_warnings,
     default_labels,
     detail_links,
     details_directory,
     document_text,
     mixed_dates_warning,
+    parse_date_orders,
     parse_tolerances,
     probable_key_changes_warning,
     render_columns_detail_pages,
@@ -62,6 +64,7 @@ ROW_OPTIONS = {
     "key": "--key",
     "start": "--start",
     "date_order": "--date-order",
+    "date_order_by": "--date-order-by",
     "ignore": "--ignore",
     "tolerance": "--tolerance",
     "max_examples": "--max-examples",
@@ -79,11 +82,6 @@ class CompareMethod(StrEnum):
     AUTO = "auto"
     MEMORY = "memory"
     STREAM = "stream"
-
-
-class DateOrderChoice(StrEnum):
-    DMY = "dmy"
-    MDY = "mdy"
 
 
 def default_document_path(reference: Path, compared: Sequence[Path]) -> Path:
@@ -430,14 +428,28 @@ def compare_command(
         ),
     ] = None,
     date_order: Annotated[
-        DateOrderChoice | None,
+        list[str] | None,
         typer.Option(
             "--date-order",
-            case_sensitive=False,
+            metavar="dmy|mdy|VALUE=dmy|VALUE=mdy",
             help=(
                 "How to read the dates that read in two ways, such as 03/04/2026, in "
                 "every file: dmy, day first, or mdy, month first. Default: they stay "
-                "ambiguous. A date that reads in one way does not change."
+                "ambiguous. A date that reads in one way does not change. With "
+                "--date-order-by, VALUE=dmy is for the rows that have this value; repeat "
+                "it for each value."
+            ),
+        ),
+    ] = None,
+    date_order_by: Annotated[
+        str | None,
+        typer.Option(
+            "--date-order-by",
+            metavar="COLUMN",
+            help=(
+                "The column whose value in the reference row gives the order of the dates "
+                "of the row, in every file, with --date-order VALUE=dmy for each value. A "
+                "value without an order keeps the one of --date-order dmy or mdy, if any."
             ),
         ),
     ] = None,
@@ -575,7 +587,8 @@ def compare_command(
     compared with the reference and shown side by side. ``--start`` gives the file they
     were made from, to tell what is repaired and what is new. ``--details`` adds a
     folder of detail pages with charts. ``--ignore`` leaves a column out and
-    ``--tolerance`` accepts a gap between two numbers. ``--columns`` compares the columns of files that
+    ``--tolerance`` accepts a gap between two numbers. ``--date-order`` settles the dates
+    that read in two ways, by the value of a column with ``--date-order-by``. ``--columns`` compares the columns of files that
     may differ in structure, without matching rows, and with ``--details`` their distributions. ``--language fr`` writes the pages in
     French.
     """
@@ -606,6 +619,7 @@ def compare_command(
         page_language = check_language(language)
         labels = _labels(label, compared)
         tolerances = parse_tolerances(tolerance or [])
+        order, orders_by_value = parse_date_orders(date_order or [], date_order_by)
         config = _csv_config(delimiter, encoding)
         _check_outputs(document_path, page_path, inputs=inputs, force=force)
         if details:
@@ -631,7 +645,8 @@ def compare_command(
             config=config,
             key=key,
             start=start,
-            date_order=None if date_order is None else date_order.value,
+            date_order=order,
+            date_order_by=orders_by_value,
             ignore=ignore or [],
             tolerances=tolerances,
             max_examples=max_examples,
@@ -677,6 +692,8 @@ def compare_command(
     mixed = mixed_dates_warning(results, labels)
     if mixed is not None:
         typer.echo(f"Warning: {mixed}", err=True)
+    for text in date_order_by_warnings(results, labels):
+        typer.echo(f"Warning: {text}", err=True)
     note = ambiguous_dates_note(results)
     if note is not None and mixed is None:
         typer.echo(f"Note: {note}", err=True)

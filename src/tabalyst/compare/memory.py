@@ -197,9 +197,7 @@ def _compare_one(
     def started(row: Row) -> bool | None:
         return None if start is None else begun(row) is not None
 
-    changes = ChangeCounter(
-        changes_budget(plan.memory_budget_bytes), temp_dir, rules.date_order
-    )
+    changes = ChangeCounter(changes_budget(plan.memory_budget_bytes), temp_dir)
     try:
         tally = Tally(rules, key_index, max_examples, changes)
         for a, b in matched.pairs:

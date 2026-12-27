@@ -105,7 +105,7 @@ a tenth of the time of a scan.
   and compares the values as text, columns given to `--ignore` left out and numbers within an absolute
   `--tolerance` counted apart. It names the nature of each difference, value by
   value, without the rest of the column: some numbers stay ambiguous, and so do some dates unless `--date-order`
-  gives their order, one for all the files: leave it out when a column mixes both orders. With `--columns`,
+  gives their order, one for all the files or, with `--date-order-by`, one for each value of a column. With `--columns`,
   it compares the measures of each column instead, with charts of the distributions when `--details` is given;
   numbers with more than 100,000 distinct values then need a second reading of the file. Its summary and its messages are in
   English only, and it has no Python function yet.
