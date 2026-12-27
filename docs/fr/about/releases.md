@@ -1,7 +1,28 @@
 ---
 title: "Notes de version"
-description: "Un court résumé de ce qui a changé dans chaque version de Tabalyst, de 0.1.x à 0.8.9."
+description: "Un court résumé de ce qui a changé dans chaque version de Tabalyst, de 0.1.x à 0.8.10."
 ---
+
+## 0.8.10
+
+[Tabalyst Compare](../compare/index.md) peut maintenant laisser de côté ce qui ne compte pas pour
+vous. [`--ignore`](../compare/index.md#ignorer-une-colonne) saute une colonne, comme une date de mise
+à jour, et [`--tolerance`](../compare/index.md#accepter-un-écart-entre-deux-nombres) accepte un écart
+entre deux nombres, comme un centime. Les résultats nomment les colonnes ignorées et comptent à part
+les écarts acceptés.
+
+Avec `--key`, une ligne supprimée et une ligne ajoutée qui sont probablement la même ligne sous
+[une autre clé](../compare/index.md#clés-probablement-modifiées), comme `00123` et `123`, sont
+signalées. Les nombres de lignes ne changent pas. Avec `--details`, la page d’une colonne montre
+[de combien ses nombres ou ses dates ont bougé](../compare/index.md#écarts-entre-les-nombres-et-entre-les-dates).
+
+`--columns` accepte maintenant `--details` : une page par colonne dessine
+[sa distribution dans chaque fichier](../compare/index.md#distributions-des-colonnes) et mesure de
+combien elle s’écarte du fichier précédent.
+
+Les documents JSON de Compare changent : [révision 4](../compare/index.md#révisions-du-format) pour
+les lignes et [révision 2](../compare/index.md#le-document-de---columns) pour `--columns`. Ils ne se
+lisent pas comme ceux de la 0.8.9. Relancez les comparaisons précédentes.
 
 ## 0.8.9
 

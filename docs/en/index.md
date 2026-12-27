@@ -1,6 +1,6 @@
 ---
 title: Tabalyst documentation
-description: Documentation of Tabalyst 0.8.9, the open-source toolkit for reports, Insights, scans, samples, exact deduplication, CSV comparison and synthetic CSV generation.
+description: Documentation of Tabalyst 0.8.10, the open-source toolkit for reports, Insights, scans, samples, exact deduplication, CSV comparison and synthetic CSV generation.
 ---
 
 Tabalyst is an open-source, local-first toolkit for understanding unfamiliar

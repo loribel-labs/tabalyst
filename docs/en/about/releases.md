@@ -1,7 +1,31 @@
 ---
 title: Release notes
-description: A short summary of what changed in each Tabalyst release from 0.1.x to 0.8.9.
+description: A short summary of what changed in each Tabalyst release from 0.1.x to 0.8.10.
 ---
+
+## 0.8.10
+
+[Tabalyst Compare](../compare/index.md) can now leave out what does not matter to
+you. [`--ignore`](../compare/index.md#ignore-a-column) skips a column, such as an
+update date, and
+[`--tolerance`](../compare/index.md#accept-a-gap-between-two-numbers) accepts a gap
+between two numbers, such as one cent. The results name the ignored columns and
+count the accepted gaps apart.
+
+With `--key`, a deleted row and an added one that are probably the same row under
+[another key](../compare/index.md#keys-that-were-probably-changed), such as `00123`
+and `123`, are pointed out. The counts of rows stay the same. With `--details`, the
+page of a column shows
+[how far its numbers or its dates moved](../compare/index.md#gaps-between-numbers-and-between-dates).
+
+`--columns` now accepts `--details`: one page for each column draws
+[its distribution in each file](../compare/index.md#distributions-of-the-columns)
+and measures how far it shifts from the previous file.
+
+The JSON documents of Compare change:
+[revision 4](../compare/index.md#format-revisions) for the rows and
+[revision 2](../compare/index.md#the-document-of---columns) for `--columns`. They do not
+read like those of 0.8.9. Run earlier comparisons again.
 
 ## 0.8.9
 
