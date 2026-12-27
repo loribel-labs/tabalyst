@@ -13,11 +13,15 @@ from tabalyst.compare.labels import NATURE_LABELS, STATUS_LABELS
 from tabalyst.compare.natures import NATURES, Nature
 from tabalyst.compare.result import (
     REPAIR_STATUSES,
+    SINCE_STATUSES,
+    START_STATUSES,
     CompareResult,
     KeyFacts,
     RepairResult,
     RepairStatus,
+    start_statuses,
 )
+from tabalyst.compare.rules import decimal_text
 
 RULE = "-" * 63
 LABEL_WIDTH = 28
@@ -102,6 +106,25 @@ def _start_line(result: CompareResult) -> list[str]:
     return [f"Start        {start.name} ({start.rows:,} rows)"]
 
 
+def _scope_lines(result: CompareResult) -> list[str]:
+    """What the comparison leaves out: its ignored columns and its tolerances."""
+    lines = []
+    if result.ignored_columns:
+        lines.append(f"Ignored      {', '.join(result.ignored_columns)}")
+    tolerances = result.tolerances
+    if tolerances:
+        given = [
+            f"{decimal_text(tolerances.columns[name])} for {name}"
+            for name in dict.fromkeys(result.columns)
+            if name in tolerances.columns
+        ]
+        if tolerances.every is not None:
+            which = "the other columns" if given else "every column"
+            given.append(f"{decimal_text(tolerances.every)} for {which}")
+        lines.append(f"Tolerance    {', '.join(given)}")
+    return lines
+
+
 def _statuses(result: CompareResult) -> dict[RepairStatus, int]:
     counts = dict.fromkeys(REPAIR_STATUSES, 0)
     if result.repair is not None:
@@ -173,7 +196,7 @@ def _repairs(results: Sequence[CompareResult], numbers: Sequence[str]) -> list[s
         return []
     width = len(found[0].columns)
     counts = [_statuses(result) for result in results]
-    before = [c["repaired"] + c["untouched"] + c["still_different"] for c in counts]
+    before = [sum(c[status] for status in START_STATUSES) for c in counts]
     correct = [
         repair.rows_in_all * width - different
         for repair, different in zip(found, before, strict=True)
@@ -218,11 +241,11 @@ def _repairs(results: Sequence[CompareResult], numbers: Sequence[str]) -> list[s
         "Values of the rows in the three files",
         line("Different at the start", before),
     ]
-    for status in REPAIR_STATUSES[:3]:
+    for status in start_statuses(bool(results[0].tolerances)):
         values = [c[status] for c in counts]
         lines += [line(f"  {STATUS_LABELS[status][0]}", values), shares(values, before)]
     lines.append(line("Correct at the start", correct))
-    for status in REPAIR_STATUSES[3:]:
+    for status in SINCE_STATUSES:
         values = [c[status] for c in counts]
         lines += [
             line(f"  {STATUS_LABELS[status][0]}", values),
@@ -248,6 +271,7 @@ def render_text(results: Sequence[CompareResult], labels: Sequence[str]) -> str:
         f"Compared     {result.compared.name}",
         f"Columns      {len(result.columns):,} (same structure)",
         f"Matching     by {matching}",
+        *_scope_lines(result),
         f"Method       {_method(result)}",
         "",
         "Rows",
@@ -263,6 +287,11 @@ def render_text(results: Sequence[CompareResult], labels: Sequence[str]) -> str:
             "  Unchanged",
             result.unchanged_rows,
             _percent(result.unchanged_rows, result.matched_rows),
+        ),
+        *(
+            [_line("    Within the tolerance", result.tolerated_rows)]
+            if result.tolerances
+            else []
         ),
         _line(
             "  Modified",
@@ -287,6 +316,14 @@ def render_text(results: Sequence[CompareResult], labels: Sequence[str]) -> str:
             _percent(result.changed_values, result.compared_values),
         ),
     ]
+    if result.tolerances:
+        lines.append(
+            _line(
+                "Within the tolerance",
+                result.tolerated_values,
+                _percent(result.tolerated_values, result.compared_values),
+            )
+        )
     counts = _natures(result)
     if result.changed_values:
         lines += ["", "Different values by nature"]
@@ -305,6 +342,17 @@ def render_text(results: Sequence[CompareResult], labels: Sequence[str]) -> str:
     if changed:
         lines += ["", "Different values by column"]
         lines += [_line(name, count) for name, count in changed]
+    if result.tolerated_values:
+        lines += ["", "Values within the tolerance by column"]
+        lines += [
+            _line(
+                entry.column,
+                entry.tolerated,
+                f"  (largest gap {decimal_text(entry.largest_tolerated_gap)})",
+            )
+            for entry in result.column_differences
+            if entry.largest_tolerated_gap is not None
+        ]
     lines += _repairs(results, [])
     if result.added_rows:
         lines += [
@@ -339,6 +387,7 @@ def _render_several(results: Sequence[CompareResult], labels: Sequence[str]) -> 
         ),
         f"Columns      {len(first.columns):,} (same structure)",
         f"Matching     by key column {first.key!r}",
+        *_scope_lines(first),
         f"Method       {_method(results[-1])}",
     ]
     counts = [_natures(result) for result in results]
@@ -350,6 +399,11 @@ def _render_several(results: Sequence[CompareResult], labels: Sequence[str]) -> 
             ("Deleted rows", [r.deleted_rows for r in part]),
             ("Matched rows", [r.matched_rows for r in part]),
             ("  Unchanged", [r.unchanged_rows for r in part]),
+            *(
+                [("    Within the tolerance", [r.tolerated_rows for r in part])]
+                if first.tolerances
+                else []
+            ),
             ("  Modified", [r.modified_rows for r in part]),
             ("Added rows", [r.added_rows for r in part]),
         ]
@@ -374,6 +428,12 @@ def _render_several(results: Sequence[CompareResult], labels: Sequence[str]) -> 
                 ],
             )
         )
+        if first.tolerances:
+            lines.append(
+                _cells(
+                    "Within the tolerance", [f"{r.tolerated_values:,}" for r in part]
+                )
+            )
         found_here = counts[start : start + FILES_BY_TABLE]
         natures = [nature for nature in NATURES if any(c[nature] for c in found_here)]
         if natures:
@@ -384,6 +444,17 @@ def _render_several(results: Sequence[CompareResult], labels: Sequence[str]) -> 
                     [f"{c[nature]:,}" for c in found_here],
                 )
                 for nature in natures
+            ]
+        tolerated = [
+            same
+            for same in zip(*(r.column_differences for r in part), strict=True)
+            if any(entry.tolerated for entry in same)
+        ]
+        if tolerated:
+            lines += ["", "Values within the tolerance by column"]
+            lines += [
+                _cells(same[0].column, [f"{entry.tolerated:,}" for entry in same])
+                for same in tolerated
             ]
         lines += _repairs(part, numbers)
     return "\n".join(lines) + "\n"

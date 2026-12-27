@@ -102,7 +102,8 @@ a tenth of the time of a scan.
   CSV files that have the same columns in the same order (up to 20 files
   against one reference, with an optional starting file), matches the rows by
   their order or by one key column, of which it compares the first row of each value,
-  and compares the values as text. It names the nature of each difference, value by
+  and compares the values as text, columns given to `--ignore` left out and numbers within an absolute
+  `--tolerance` counted apart. It names the nature of each difference, value by
   value, without the rest of the column: some numbers stay ambiguous, and so do some dates unless `--date-order`
   gives their order, one for all the files: leave it out when a column mixes both orders. With `--columns`,
   it compares the measures of each column instead, without charts of the distributions. Its summary and its messages are in

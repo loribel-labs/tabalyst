@@ -20,6 +20,7 @@ from jinja2 import DictLoader, Environment
 from tabalyst.compare.document import CompareDocument
 from tabalyst.compare.labels import nature_words, script_texts, status_words
 from tabalyst.compare.natures import NATURES, Nature
+from tabalyst.compare.result import start_statuses
 from tabalyst.i18n import DEFAULT_LANGUAGE, use_language
 from tabalyst.reporting import _environment
 
@@ -66,8 +67,37 @@ def environment() -> Environment:
     return environment
 
 
+def has_tolerances(document: CompareDocument) -> bool:
+    """Whether a tolerance was given, for one column or for all."""
+    tolerances = document.settings.tolerances
+    return tolerances.every is not None or bool(tolerances.columns)
+
+
+def tolerated_columns(document: CompareDocument) -> list[int]:
+    """The positions, from 1, among the compared columns, of those where a file has a
+    value that differs within the tolerance."""
+    return [
+        position
+        for position, same in enumerate(
+            zip(*(item.columns for item in document.compared), strict=True), start=1
+        )
+        if any(entry.tolerated for entry in same)
+    ]
+
+
+def _same_columns(document: CompareDocument) -> list[str]:
+    """The columns whose values are the same texts in every file. Those with a tolerated
+    gap are not: they have a table of their own."""
+    tolerated = set(tolerated_columns(document))
+    return [
+        entry.column
+        for position, entry in enumerate(document.across_files.columns, start=1)
+        if not entry.different and position not in tolerated
+    ]
+
+
 def repair_columns(document: CompareDocument) -> list[int]:
-    """The positions, from 1, of the columns with a value that differs from the reference
+    """The positions, from 1, among the compared columns, of those with a value that differs from the reference
     at the start or in a compared file, in the rows that the three files have."""
     repairs = [item.repair.columns for item in document.compared if item.repair]
     return [
@@ -123,6 +153,10 @@ def view(document: CompareDocument) -> dict[str, Any]:
         "nature_labels": nature_words(),
         "status_labels": status_words(),
         "script_texts": script_texts(),
+        "compared_columns": [e.column for e in document.across_files.columns],
+        "has_tolerances": has_tolerances(document),
+        "tolerated_columns": tolerated_columns(document),
+        "start_statuses": start_statuses(has_tolerances(document)),
         "repair_columns": repair_columns(document),
         "repair_natures": repair_natures(document),
         "new_nature_codes": new_nature_codes(document),
@@ -189,9 +223,7 @@ def _render(document: CompareDocument, details: DetailLinks | None) -> str:
                 for position, entry in enumerate(compared.columns, start=1)
                 if entry.different
             ],
-            same_columns=[
-                entry.column for entry in compared.columns if not entry.different
-            ],
+            same_columns=_same_columns(document),
         )
     )
 
@@ -202,11 +234,7 @@ def _render_several(document: CompareDocument, details: DetailLinks | None) -> s
         .get_template("compare_files.html")
         .render(
             **_main_view(document, details),
-            same_columns=[
-                entry.column
-                for entry in document.across_files.columns
-                if not entry.different
-            ],
+            same_columns=_same_columns(document),
             # The keys of the reference are the same whatever the compared file.
             reference_notices=[
                 notice

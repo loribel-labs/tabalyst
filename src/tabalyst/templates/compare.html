@@ -25,6 +25,7 @@
 <dl class="files{% if doc.start %} many{% endif %}">
 {% for label, f in ([(_('Reference'), doc.reference), (pgettext('file', 'Start'), doc.start.file), (pgettext('file', 'Compared'), item.file)] if doc.start else [(_('Reference'), doc.reference), (pgettext('file', 'Compared'), item.file)]) %}<div class="file"><dt>{{ label }}</dt><dd><strong>{{ f.name }}</strong></dd><dd>{{ parts.file_facts(f) }}</dd><dd><code title="SHA-256">{{ f.sha256[:16] }}…</code></dd></div>
 {% endfor %}</dl>
+{{ parts.scope_note() }}
 {% if details %}<nav class="links" aria-label="{{ _('Detail pages') }}"><a class="btn" href="{{ details.overview }}">{{ _('Charts') }}</a><a class="btn" href="{{ details.rows }}">{{ _('Rows') }}</a></nav>{% endif %}
 </header>
 
@@ -34,7 +35,7 @@
 <dl class="metrics">
 <div class="metric{% if rows.deleted %} attn{% endif %}"><dt>{{ _('Deleted rows') }}</dt><dd><span class="v">{{ rows.deleted | count }}</span><span class="s">{{ ngettext('%(share)s of %(num)s reference row', '%(share)s of %(num)s reference rows', rows.reference, share=parts.pct(rows.deleted_share), num=rows.reference | count) }}</span></dd></div>
 <div class="metric{% if rows.modified %} attn{% endif %}"><dt>{{ _('Modified rows') }}</dt><dd><span class="v">{{ rows.modified | count }}</span><span class="s">{{ ngettext('%(share)s of %(num)s matched row', '%(share)s of %(num)s matched rows', rows.matched, share=parts.pct(rows.modified_share), num=rows.matched | count) }}</span></dd></div>
-<div class="metric{% if values.different %} attn{% endif %}"><dt>{{ _('Different values') }}</dt><dd><span class="v">{{ values.different | count }}</span><span class="s">{{ ngettext('%(share)s of %(num)s value checked', '%(share)s of %(num)s values checked', values.compared, share=parts.pct(values.different_share), num=values.compared | count) }}</span></dd></div>
+<div class="metric{% if values.different %} attn{% endif %}"><dt>{{ _('Different values') }}</dt><dd><span class="v">{{ values.different | count }}</span><span class="s">{{ ngettext('%(share)s of %(num)s value checked', '%(share)s of %(num)s values checked', values.compared, share=parts.pct(values.different_share), num=values.compared | count) }}{% if has_tolerances %}<br>{{ _('+ %(count)s within the tolerance', count=values.tolerated | count) }}{% endif %}</span></dd></div>
 <div class="metric{% if rows.added %} attn{% endif %}"><dt>{{ _('Added rows') }}</dt><dd><span class="v">{{ rows.added | count }}</span><span class="s">{{ _('Match no reference row') if rows.added else _('None, as expected') }}</span></dd></div>
 </dl>
 <h3 class="subh">{{ _('Rows') }}</h3>
@@ -44,7 +45,8 @@
 <tr><th scope="row">{{ pgettext('rows', 'Deleted') }}</th><td class="num">{{ rows.deleted | count }}</td><td class="num">{{ parts.pct(rows.deleted_share) }}</td><td>{{ _('reference rows') }}</td></tr>
 <tr><th scope="row">{{ pgettext('rows', 'Matched') }}</th><td class="num">{{ rows.matched | count }}</td><td class="num"></td><td></td></tr>
 <tr><th scope="row">&nbsp;&nbsp;{{ pgettext('rows', 'Unchanged') }}</th><td class="num">{{ rows.unchanged | count }}</td><td class="num">{{ parts.pct(rows.unchanged_share) }}</td><td>{{ _('matched rows') }}</td></tr>
-<tr><th scope="row">&nbsp;&nbsp;{{ pgettext('rows', 'Modified') }}</th><td class="num">{{ rows.modified | count }}</td><td class="num">{{ parts.pct(rows.modified_share) }}</td><td>{{ _('matched rows') }}</td></tr>
+{% if has_tolerances %}<tr><th scope="row">&nbsp;&nbsp;&nbsp;&nbsp;{{ _('With values within the tolerance') }}</th><td class="num">{{ rows.unchanged_tolerated | count }}</td><td class="num">{{ parts.pct(rows.unchanged_tolerated_share) }}</td><td>{{ _('matched rows') }}</td></tr>
+{% endif %}<tr><th scope="row">&nbsp;&nbsp;{{ pgettext('rows', 'Modified') }}</th><td class="num">{{ rows.modified | count }}</td><td class="num">{{ parts.pct(rows.modified_share) }}</td><td>{{ _('matched rows') }}</td></tr>
 {% for label, count, of in ((_('Repeated in the reference'), rows.reference_repeated, _('left out of the comparison')), (_('Repeated in the compared file'), rows.compared_repeated, _('left out of the comparison'))) %}{% if count %}<tr><th scope="row">{{ label }}</th><td class="num">{{ count | count }}</td><td class="num"></td><td>{{ of }}</td></tr>
 {% endif %}{% endfor %}<tr><th scope="row">{{ pgettext('rows', 'Added') }}</th><td class="num">{{ rows.added | count }}</td><td class="num">{{ parts.pct(rows.added_share) }}</td><td>{{ _('compared rows') }}</td></tr>
 </tbody></table></div>
@@ -57,7 +59,7 @@
 
 {% if doc.start %}{{ parts.repair_section(files, 2, details) }}
 {% endif %}<section class="panel" id="columns" aria-labelledby="columns-h">
-<div class="phead"><div><p class="eyebrow">{{ 3 if doc.start else 2 }} / {{ _('Columns') }}</p><h2 id="columns-h">{{ _('Different values by column') }}<span class="n">({{ _('%(count)s of %(total)s', count=changed_columns | length | count, total=doc.columns | length | count) }})</span></h2><p>{{ _('Counted on the matched rows only. Values are compared as text: <code>1.0</code> differs from <code>1</code>.') }}</p></div></div>
+<div class="phead"><div><p class="eyebrow">{{ 3 if doc.start else 2 }} / {{ _('Columns') }}</p><h2 id="columns-h">{{ _('Different values by column') }}<span class="n">({{ _('%(count)s of %(total)s', count=changed_columns | length | count, total=compared_columns | length | count) }})</span></h2><p>{{ _('Counted on the matched rows only.') }} {{ parts.as_text_note() }}</p></div></div>
 <div class="pbody">
 {% if changed_columns %}
 <h3 class="subh" style="margin-top:0">{{ _('Nature of the differences') }}</h3>
@@ -80,6 +82,7 @@
 {% endfor %}</table></div>
 {% if same_columns %}{{ parts.same_columns_note(same_columns) }}{% endif %}
 {% else %}<p class="empty">{{ _('No value differs.') }}</p>{% endif %}
+{% if has_tolerances %}{{ parts.tolerated_table(files) }}{% endif %}
 </div>
 </section>
 

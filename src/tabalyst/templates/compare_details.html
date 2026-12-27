@@ -24,6 +24,7 @@
 <p class="eyebrow">Tabalyst Compare / {{ _('Column') if kind == 'column' else _('Details') }}</p>
 <h1>{{ title }}</h1>
 <p class="lead">{{ _('<code>%(file)s</code> compared with the reference <code>%(reference)s</code>.', file=item.label, reference=doc.reference.name) }}{{ parts.charts_note() }}</p>
+{{ parts.scope_note() }}
 {{ parts.page_links() }}
 </header>
 
@@ -40,7 +41,7 @@
 </section>
 
 <section class="panel" id="map" aria-labelledby="map-h">
-<div class="phead"><div><p class="eyebrow">2 / {{ _('Columns') }}</p><h2 id="map-h">{{ _('Columns by nature') }}<span class="n">({{ _('%(count)s of %(total)s', count=pages | length | count, total=doc.columns | length | count) }})</span></h2><p>{{ _('The share is of the differences of the column. An empty cell has no difference of this nature.') }}</p></div></div>
+<div class="phead"><div><p class="eyebrow">2 / {{ _('Columns') }}</p><h2 id="map-h">{{ _('Columns by nature') }}<span class="n">({{ _('%(count)s of %(total)s', count=pages | length | count, total=compared_columns | length | count) }})</span></h2><p>{{ _('The share is of the differences of the column. An empty cell has no difference of this nature.') }}</p></div></div>
 <div class="pbody">
 {% if pages %}<div class="tools" data-tools-of="map" hidden><label>{{ _('Color') }}<select><option value="share">{{ _('Share of the column') }}</option><option value="count">{{ _('Number of differences') }}</option></select></label></div>
 {% if pages | length > map_columns %}<p class="muted">{{ _('The chart draws the %(count)s columns with the most differences; the table has the %(total)s.', count=map_columns, total=pages | length | count) }}</p>{% endif %}
@@ -90,7 +91,7 @@
 <div class="phead"><div><p class="eyebrow">1 / {{ _('Natures') }}</p><h2 id="natures-h">{{ _('Differences by nature') }}</h2><p>{{ _('What the two values prove, never why they differ.') }}</p></div></div>
 <div class="pbody">
 <dl class="metrics">
-<div class="metric"><dt>{{ _('Different values') }}</dt><dd><span class="v">{{ column.different | count }}</span><span class="s">{{ ngettext('%(share)s of %(num)s matched row', '%(share)s of %(num)s matched rows', rows.matched, share=parts.pct(column.matched_share), num=rows.matched | count) }}</span></dd></div>
+<div class="metric"><dt>{{ _('Different values') }}</dt><dd><span class="v">{{ column.different | count }}</span><span class="s">{{ ngettext('%(share)s of %(num)s matched row', '%(share)s of %(num)s matched rows', rows.matched, share=parts.pct(column.matched_share), num=rows.matched | count) }}{% if column.tolerance is not none %}<br>{% if column.tolerated %}{{ _('+ %(count)s within the tolerance, largest gap %(gap)s', count=column.tolerated | count, gap=column.largest_tolerated_gap | num_text) }}{% else %}{{ _('None within the tolerance') }}{% endif %}{% endif %}</span></dd></div>
 <div class="metric"><dt>{{ _('Share of the differences') }}</dt><dd><span class="v">{{ parts.pct(column.difference_share) }}</span><span class="s">{{ _('of %(total)s in all the columns', total=values.different | count) }}</span></dd></div>
 <div class="metric"><dt>{{ _('Distinct changes') }}</dt><dd><span class="v">{{ t.distinct | count }}</span><span class="s">{{ _('pairs of values before and after') }}</span></dd></div>
 <div class="metric"><dt>{{ _('Repeated changes') }}</dt><dd><span class="v">{{ t.repeated | count }}</span><span class="s">{{ ngettext('cover %(num)s difference', 'cover %(num)s differences', t.covered, num=t.covered | count) }}</span></dd></div>

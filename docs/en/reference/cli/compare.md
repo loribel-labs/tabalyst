@@ -31,11 +31,13 @@ The options of this command may change in the next releases.
 | `REFERENCE` | The reference CSV file, the original (required) |
 | `COMPARED` | The CSV file to compare with the reference (required), or several files, at most 20, which need `--key` |
 | `-o`, `--output PATH` | Path of the JSON document. The web page goes beside it, with the extension `.html`. Default: `<stem>.compare.json` beside the compared file; with several files, `<reference stem>.compare.json` beside the reference |
-| `--columns` | [Compare the columns](../../compare/index.md#compare-the-columns-of-several-files) instead of the rows: 2 to 20 files, each compared with the previous one. Writes `<first stem>.columns.json` and its web page beside the first file. An error with `--key`, `--start`, `--date-order`, `--max-examples`, `--method`, `--memory-budget-mb`, `--window`, `--yes` or `--details` |
+| `--columns` | [Compare the columns](../../compare/index.md#compare-the-columns-of-several-files) instead of the rows: 2 to 20 files, each compared with the previous one. Writes `<first stem>.columns.json` and its web page beside the first file. An error with `--key`, `--start`, `--date-order`, `--ignore`, `--tolerance`, `--max-examples`, `--method`, `--memory-budget-mb`, `--window`, `--yes` or `--details` |
 | `-k`, `--key COLUMN` | Match the rows by this column instead of their order. When a file repeats a value, only its first row is compared and a warning counts the others. |
 | `-s`, `--start PATH` | The [starting file](../../compare/index.md#what-became-of-a-starting-file) the compared files were made from, to count what is repaired, not touched, changed but still different, new, or only reformatted. Needs `--key` |
 | `-l`, `--label TEXT` | Name of a compared file in the results. Give it once for each compared file, in the same order; with `--columns`, the first file has one too. Default: the file name |
 | `--date-order dmy\|mdy` | How to read the [dates that read in two ways](../../compare/index.md#dates-that-read-in-two-ways), such as `03/04/2026`, in every file: `dmy` for the day first, `mdy` for the month first. Default: they stay ambiguous. Leave it out when a column or the files mix both orders: a warning says so |
+| `--ignore COLUMN` | A column [not to compare](../../compare/index.md#ignore-a-column), in any file. Repeat it for each column. The results name it, and the files must still have it. Not the key column |
+| `--tolerance NUMBER`, `--tolerance COLUMN=NUMBER` | The [largest gap between two numbers](../../compare/index.md#accept-a-gap-between-two-numbers) that is not a difference, that number included, for every column or for one, which wins. Repeat it for each column. A plain number from 0 with a decimal point; no percentage. The values within it are counted apart |
 | `--max-examples N` | Rows kept as examples for each kind of difference, in each compared file (default 100, at least 0). The modified rows are chosen so that every nature has some and, with `--start`, every status |
 | `--method auto\|memory\|stream` | `memory` reads the files whole, `stream` reads them row by row. `auto`, the default, chooses from the memory budget |
 | `--memory-budget-mb N` | Memory in MiB that chooses the method and sizes `stream` (default 1024, at least 1) |
@@ -92,6 +94,12 @@ What a cleaning repaired in a starting file:
 tabalyst compare products.csv products-fixed.csv --start products-import.csv --key id
 ```
 
+Without the update date, and with one cent accepted on every number:
+
+```console
+tabalyst compare a.csv b.csv --key id --ignore updated_at --tolerance 0.01
+```
+
 Another delimiter, and a name for the result:
 
 ```console
@@ -134,12 +142,16 @@ tabalyst compare a.csv b.csv --key id --memory-budget-mb 4096
 | --- | --- |
 | `0` | The comparison is done, whether the files differ or not |
 | `1` | An output cannot be written, or the temporary storage on disk failed |
-| `2` | Invalid option, such as a delimiter of two characters, `--details` with `--no-html`, an option about rows with `--columns`, an unknown `--language`, or a number of `--label` other than the number of compared files |
+| `2` | Invalid option, such as a delimiter of two characters, `--details` with `--no-html`, an option about rows with `--columns`, an unknown `--language`, a `--tolerance` that is not a plain number or is given twice for a column, or a number of `--label` other than the number of compared files |
 | `3` | `--method memory` needs more than the memory budget and was not confirmed: nothing was started |
-| `4` | Input error: a missing or invalid file, different columns, a missing key column, `--window` with `--key`, several files or `--start` without `--key`, more than 20 files or a file given twice, an output to replace without `--force`, or an output path that leads to the reference, the starting file or a compared file |
+| `4` | Input error: a missing or invalid file, different columns, a missing key column, an unknown column in `--ignore` or `--tolerance`, a column with both, every column ignored, `--window` with `--key`, several files or `--start` without `--key`, more than 20 files or a file given twice, an output to replace without `--force`, or an output path that leads to the reference, the starting file or a compared file |
 
 ```text
 Error: The two files do not have the same structure (missing from the compared file: stock).
+```
+
+```text
+Error: --ignore: column 'updated' is not in the header.
 ```
 
 ```text

@@ -7,7 +7,7 @@ reference, the starting file and a compared file all hold is read on its three v
 
 from __future__ import annotations
 
-from tabalyst.compare.natures import NATURES, DateOrder, Nature, nature_of
+from tabalyst.compare.natures import NATURES, Nature, nature_of
 from tabalyst.compare.result import (
     MAX_COLUMN_EXAMPLES,
     REPAIR_STATUSES,
@@ -21,6 +21,7 @@ from tabalyst.compare.result import (
     StartRow,
     status_of,
 )
+from tabalyst.compare.rules import Rules
 
 _Values = tuple[str, str, str]
 _Records = tuple[int, int, int]
@@ -55,14 +56,9 @@ class RepairTally:
     """The counts and the examples of the repairs of one compared file, fed one row at a
     time in any order. Record numbers are given from 0 and kept from 1."""
 
-    def __init__(
-        self,
-        columns: tuple[str, ...],
-        key_index: int,
-        date_order: DateOrder | None = None,
-    ) -> None:
-        self._columns = columns
-        self._date_order = date_order
+    def __init__(self, rules: Rules, key_index: int) -> None:
+        columns = rules.columns
+        self._rules = rules
         self._duplicates_kept = 0
         self._still_emptied = [0] * len(columns)
         self._key_index = key_index
@@ -86,23 +82,29 @@ class RepairTally:
         has for the key, ``None`` when it lacks it: its values then have no status."""
         if start is None:
             self._restored += 1
-            self._restored_differences += sum(map(str.__ne__, old, new))
+            self._restored_differences += sum(
+                self._rules.differs(at, old[at], new[at]) for at in self._rules.compared
+            )
             return
         self._in_all += 1
         if old == new and start.row == old:
             return
         records = (reference_at, start.record, compared_at)
+        rules = self._rules
         for index, values in enumerate(zip(old, start.row, new, strict=True)):
             reference, begun, compared = values
-            if begun == reference:
-                if compared == reference:
+            if begun == reference == compared or index in rules.ignored:
+                continue
+            differs = rules.differs(index, reference, compared)
+            if not rules.differs(index, reference, begun):
+                if not differs:
                     continue
-                nature = nature_of(reference, compared, self._date_order)
-                status = status_of(*values, nature)
+                nature = nature_of(reference, compared, rules.date_order)
+                status = status_of(*values, nature, tolerated_at_start=True)
             else:
                 # The nature now does not change the status of a value already different.
-                nature = nature_of(reference, begun, self._date_order)
-                status = status_of(*values, None)
+                nature = nature_of(reference, begun, rules.date_order)
+                status = status_of(*values, None, tolerated_now=not differs)
                 if (
                     status == "still_different"
                     and not compared.strip()
@@ -138,10 +140,10 @@ class RepairTally:
     ) -> RepairExample:
         reference, start, compared = values
         compared_nature: Nature | None = nature
-        if status == "repaired":
+        if status in ("repaired", "repaired_within_tolerance"):
             compared_nature = None
         elif status == "still_different":
-            compared_nature = nature_of(reference, compared, self._date_order)
+            compared_nature = nature_of(reference, compared, self._rules.date_order)
         return RepairExample(
             reference_record=records[0] + 1,
             start_record=records[1] + 1,
@@ -166,7 +168,7 @@ class RepairTally:
             duplicates_kept=self._duplicates_kept,
             columns=tuple(
                 ColumnRepairs(
-                    column=name,
+                    column=self._rules.columns[at],
                     counts=tuple(
                         RepairCount(
                             status=status,
@@ -181,12 +183,10 @@ class RepairTally:
                         )
                         for status in REPAIR_STATUSES
                         for nature in NATURES
-                        if (entry := found.get((status, nature))) is not None
+                        if (entry := self._found[at].get((status, nature))) is not None
                     ),
-                    still_different_emptied=emptied,
+                    still_different_emptied=self._still_emptied[at],
                 )
-                for name, found, emptied in zip(
-                    self._columns, self._found, self._still_emptied, strict=True
-                )
+                for at in self._rules.compared
             ),
         )

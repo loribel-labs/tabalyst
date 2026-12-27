@@ -306,6 +306,19 @@ msgstr "Différente au départ, maintenant la valeur de la référence."
 
 #: compare/labels.py
 msgctxt "status"
+msgid "Repaired within tolerance"
+msgstr "Réparée dans la tolérance"
+
+#: compare/labels.py
+msgid ""
+"Different at the start, now a number close enough to the one of the reference for the tolerance "
+"of the column."
+msgstr ""
+"Différente au départ, maintenant un nombre assez proche de celui de la référence pour la "
+"tolérance de la colonne."
+
+#: compare/labels.py
+msgctxt "status"
 msgid "Not touched"
 msgstr "Non touchée"
 
@@ -328,8 +341,8 @@ msgid "New difference"
 msgstr "Nouvelle différence"
 
 #: compare/labels.py
-msgid "The value of the reference at the start, now another one."
-msgstr "La valeur de la référence au départ, maintenant une autre."
+msgid "Correct at the start, now another value."
+msgstr "Correcte au départ, maintenant une autre valeur."
 
 #: compare/labels.py
 msgctxt "status"
@@ -8351,10 +8364,6 @@ msgstr "%(count)s au plus (%(share)s)"
 msgid "Limiting bound: %(bound)s"
 msgstr "Borne limitante : %(bound)s"
 
-#: report_script.py
-msgid "Tolerance"
-msgstr "Tolérance"
-
 #: report_script.py templates/charts_relationships.html
 msgid "Expand visible matrices"
 msgstr "Déplier les matrices visibles"
@@ -8363,6 +8372,10 @@ msgstr "Déplier les matrices visibles"
 #, python-format
 msgid "%(visible)s of %(total)s relationships"
 msgstr "%(visible)s relations sur %(total)s"
+
+#: report_script.py templates/compare_parts.html
+msgid "Tolerance"
+msgstr "Tolérance"
 
 #: report_script.py templates/insights_dates.html
 msgid "Exact counts · quantiles estimated"
@@ -10985,6 +10998,10 @@ msgid "matched rows"
 msgstr "lignes appariées"
 
 #: templates/compare.html
+msgid "With values within the tolerance"
+msgstr "Avec des valeurs dans la tolérance"
+
+#: templates/compare.html
 msgid "Repeated in the reference"
 msgstr "Répétées dans la référence"
 
@@ -11001,12 +11018,8 @@ msgid "compared rows"
 msgstr "lignes comparées"
 
 #: templates/compare.html
-msgid ""
-"Counted on the matched rows only. Values are compared as text: <code>1.0</code> differs from "
-"<code>1</code>."
-msgstr ""
-"Comptées sur les lignes appariées seulement. Les valeurs sont comparées comme du texte : "
-"<code>1.0</code> est différent de <code>1</code>."
+msgid "Counted on the matched rows only."
+msgstr "Comptées sur les lignes appariées seulement."
 
 #: templates/compare.html
 msgid ""
@@ -11015,10 +11028,6 @@ msgid ""
 msgstr ""
 "Ce que les deux valeurs prouvent, jamais pourquoi elles diffèrent. Chaque différence a une seule "
 "nature. Une date ou un nombre qui se lit de deux façons donne une différence ambiguë."
-
-#: templates/compare.html
-msgid "Of matched rows"
-msgstr "Des lignes appariées"
 
 #: templates/compare.html
 msgid "Main nature"
@@ -11193,6 +11202,15 @@ msgstr "Toutes"
 msgctxt "file"
 msgid "Compared"
 msgstr "Comparé"
+
+#: templates/compare.html templates/compare_parts.html
+#, python-format
+msgid "+ %(count)s within the tolerance"
+msgstr "+ %(count)s dans la tolérance"
+
+#: templates/compare.html templates/compare_parts.html
+msgid "Of matched rows"
+msgstr "Des lignes appariées"
 
 #: templates/compare_columns.html
 #, python-format
@@ -11595,6 +11613,15 @@ msgstr "Ce que les deux valeurs prouvent, jamais pourquoi elles diffèrent."
 
 #: templates/compare_details.html
 #, python-format
+msgid "+ %(count)s within the tolerance, largest gap %(gap)s"
+msgstr "+ %(count)s dans la tolérance, plus grand écart %(gap)s"
+
+#: templates/compare_details.html
+msgid "None within the tolerance"
+msgstr "Aucune dans la tolérance"
+
+#: templates/compare_details.html
+#, python-format
 msgid "of %(total)s in all the columns"
 msgstr "sur %(total)s dans toutes les colonnes"
 
@@ -11756,6 +11783,10 @@ msgid "Unchanged rows"
 msgstr "Lignes inchangées"
 
 #: templates/compare_files.html
+msgid "Unchanged rows with values within the tolerance"
+msgstr "Lignes inchangées avec des valeurs dans la tolérance"
+
+#: templates/compare_files.html
 msgid "Rows left out, repeated key"
 msgstr "Lignes écartées, clé répétée"
 
@@ -11768,12 +11799,8 @@ msgstr ""
 "nature. La part est celle des différences du fichier."
 
 #: templates/compare_files.html
-msgid ""
-"The share is of the matched rows of the file. Values are compared as text: <code>1.0</code> "
-"differs from <code>1</code>."
-msgstr ""
-"La part est celle des lignes appariées du fichier. Les valeurs sont comparées comme du texte : "
-"<code>1.0</code> est différent de <code>1</code>."
+msgid "The share is of the matched rows of the file."
+msgstr "La part est celle des lignes appariées du fichier."
 
 #: templates/compare_files.html
 msgid "Files with a difference"
@@ -11823,6 +11850,10 @@ msgstr ""
 #, python-format
 msgid "%(count)s files vs %(reference)s"
 msgstr "%(count)s fichiers comparés à %(reference)s"
+
+#: templates/compare_files.html templates/compare_files_details.html templates/compare_parts.html
+msgid "Values within the tolerance"
+msgstr "Valeurs dans la tolérance"
 
 #: templates/compare_files.html templates/compare_parts.html
 msgid "Values checked"
@@ -11980,6 +12011,10 @@ msgid "Heat map of the files by nature of the differences of the column."
 msgstr "Carte de chaleur des fichiers, par nature des différences de la colonne."
 
 #: templates/compare_files_details.html
+msgid "Largest gap within the tolerance"
+msgstr "Plus grand écart dans la tolérance"
+
+#: templates/compare_files_details.html
 msgid "Repeated changes and examples"
 msgstr "Changements répétés et exemples"
 
@@ -12032,6 +12067,93 @@ msgid "The dates that read in two ways are read month first (<code>--date-order 
 msgstr ""
 "Les dates qui se lisent de deux façons sont lues avec le mois en premier (<code>--date-order "
 "mdy</code>)."
+
+#: templates/compare_parts.html
+#, python-format
+msgid "%(num)s ignored column: %(names)s."
+msgid_plural "%(num)s ignored columns: %(names)s."
+msgstr[0] "%(num)s colonne ignorée : %(names)s."
+msgstr[1] "%(num)s colonnes ignorées : %(names)s."
+
+#: templates/compare_parts.html
+msgid ""
+"Its values are not compared in any file (<code>--ignore</code>): this page does not say whether "
+"they differ."
+msgstr ""
+"Ses valeurs ne sont comparées dans aucun fichier (<code>--ignore</code>) : cette page ne dit pas "
+"si elles diffèrent."
+
+#: templates/compare_parts.html
+msgid ""
+"Their values are not compared in any file (<code>--ignore</code>): this page does not say whether"
+" they differ."
+msgstr ""
+"Leurs valeurs ne sont comparées dans aucun fichier (<code>--ignore</code>) : cette page ne dit "
+"pas si elles diffèrent."
+
+#: templates/compare_parts.html
+#, python-format
+msgid "%(tolerance)s for <code>%(column)s</code>"
+msgstr "%(tolerance)s pour <code>%(column)s</code>"
+
+#: templates/compare_parts.html
+#, python-format
+msgid "%(tolerance)s for the other columns"
+msgstr "%(tolerance)s pour les autres colonnes"
+
+#: templates/compare_parts.html
+#, python-format
+msgid "%(tolerance)s for every column"
+msgstr "%(tolerance)s pour toutes les colonnes"
+
+#: templates/compare_parts.html
+#, python-format
+msgid "Tolerance: %(tolerances)s."
+msgstr "Tolérance : %(tolerances)s."
+
+#: templates/compare_parts.html
+msgid ""
+"Two numbers whose gap is at most the tolerance of their column are not counted as different: they"
+" are counted apart, as within the tolerance (<code>--tolerance</code>). A date, a text or an "
+"ambiguous number has no tolerance."
+msgstr ""
+"Deux nombres dont l'écart ne dépasse pas la tolérance de leur colonne ne sont pas comptés comme "
+"différents : ils sont comptés à part, dans la tolérance (<code>--tolerance</code>). Une date, un "
+"texte ou un nombre ambigu n'a pas de tolérance."
+
+#: templates/compare_parts.html
+msgid "Values are compared as text: <code>1.0</code> differs from <code>1</code>."
+msgstr "Les valeurs sont comparées comme du texte : <code>1.0</code> est différent de <code>1</code>."
+
+#: templates/compare_parts.html
+msgid "In a column with a tolerance, two numbers within it are counted apart, below."
+msgstr "Dans une colonne avec une tolérance, deux nombres qui la respectent sont comptés à part, plus bas."
+
+#: templates/compare_parts.html
+msgid ""
+"Different texts that are two numbers with a gap of at most the tolerance, on the matched rows. "
+"They are not among the different values. A gap of 0 is the same number written in another way."
+msgstr ""
+"Des textes différents qui sont deux nombres dont l'écart ne dépasse pas la tolérance, sur les "
+"lignes appariées. Ils ne sont pas parmi les valeurs différentes. Un écart de 0 est le même nombre"
+" écrit autrement."
+
+#: templates/compare_parts.html
+msgid "Within the tolerance"
+msgstr "Dans la tolérance"
+
+#: templates/compare_parts.html
+msgid "Largest gap"
+msgstr "Plus grand écart"
+
+#: templates/compare_parts.html
+#, python-format
+msgid "largest gap %(gap)s"
+msgstr "plus grand écart %(gap)s"
+
+#: templates/compare_parts.html
+msgid "No value differs within the tolerance."
+msgstr "Aucune valeur ne diffère dans la tolérance."
 
 #: templates/compare_parts.html
 msgid "Space at the start"
@@ -12321,6 +12443,10 @@ msgid "In the starting file"
 msgstr "Dans le fichier de départ"
 
 #: templates/compare_parts.html
+msgid "(ignored)"
+msgstr "(ignorée)"
+
+#: templates/compare_parts.html
 msgid "Record"
 msgstr "Enregistrement"
 
@@ -12438,6 +12564,14 @@ msgstr ""
 "<code>%(file)s</code> est le fichier avant les changements. Une valeur est réparée quand elle est"
 " exactement celle de la référence. Les parts comptent, elles ne jugent pas : ni note, ni "
 "classement."
+
+#: templates/compare_parts.html
+msgid ""
+"A value within the tolerance of its column counts as correct at the start, and has its own count "
+"when it was repaired that far only."
+msgstr ""
+"Une valeur dans la tolérance de sa colonne compte comme correcte au départ, et a son propre "
+"compte quand elle n'a été réparée que jusque-là."
 
 #: templates/compare_parts.html
 msgid "What became of the starting file"
@@ -12744,12 +12878,11 @@ msgstr "Ce qui diffère depuis le départ"
 
 #: templates/compare_parts.html
 msgid ""
-"The values that were those of the reference at the start and no longer are. A date only written "
-"in another format is counted apart. The shares of the natures are of the new differences."
+"The values that were correct at the start and no longer are. A date only written in another "
+"format is counted apart. The shares of the natures are of the new differences."
 msgstr ""
-"Les valeurs qui étaient celles de la référence au départ et ne le sont plus. Une date seulement "
-"écrite dans un autre format est comptée à part. Les parts des natures portent sur les nouvelles "
-"différences."
+"Les valeurs qui étaient correctes au départ et ne le sont plus. Une date seulement écrite dans un"
+" autre format est comptée à part. Les parts des natures sont celles des nouvelles différences."
 
 #: templates/compare_parts.html
 msgid "Stacked bars of the new differences and of the reformatted dates."
@@ -16358,4 +16491,38 @@ msgstr ""
 #~ " %(unchanged)s sont dans tous les fichiers sans "
 #~ "changement trouvé et %(some)s ne sont pas dans "
 #~ "tous les fichiers."
+
+#~ msgid "The value of the reference at the start, now another one."
+#~ msgstr "La valeur de la référence au départ, maintenant une autre."
+
+#~ msgid ""
+#~ "Counted on the matched rows only. Values are "
+#~ "compared as text: <code>1.0</code> differs from "
+#~ "<code>1</code>."
+#~ msgstr ""
+#~ "Comptées sur les lignes appariées seulement. Les "
+#~ "valeurs sont comparées comme du texte : "
+#~ "<code>1.0</code> est différent de <code>1</code>."
+
+#~ msgid ""
+#~ "The share is of the matched rows of the "
+#~ "file. Values are compared as text: <code>1.0</code> "
+#~ "differs from <code>1</code>."
+#~ msgstr ""
+#~ "La part est celle des lignes appariées du "
+#~ "fichier. Les valeurs sont comparées comme du texte"
+#~ " : <code>1.0</code> est différent de <code>1</code>."
+
+#~ msgid ""
+#~ "The values that were those of the reference at"
+#~ " the start and no longer are. A date only"
+#~ " written in another format is counted apart. The"
+#~ " shares of the natures are of the new "
+#~ "differences."
+#~ msgstr ""
+#~ "Les valeurs qui étaient celles de la référence "
+#~ "au départ et ne le sont plus. Une date "
+#~ "seulement écrite dans un autre format est comptée"
+#~ " à part. Les parts des natures portent sur "
+#~ "les nouvelles différences."
 

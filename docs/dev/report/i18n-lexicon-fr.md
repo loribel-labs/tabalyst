@@ -195,6 +195,10 @@ Added with the translation of the pages of Compare (2026-12-25), to be reviewed 
 | Changed, still different | Changée, toujours différente | |
 | New difference | Nouvelle différence | |
 | Reformatted date | Date reformatée | La même date, dans un autre format. |
+| Repaired within tolerance | Réparée dans la tolérance | Un nombre assez proche de la référence, pas son texte exact. |
+| Ignored column | Colonne ignorée | |
+| Tolerance, within the tolerance | Tolérance, dans la tolérance | |
+| Gap, largest gap | Écart, plus grand écart | |
 | Emptied since the start | Vidées depuis le départ | |
 | Duplicate, duplicates removed | Doublon, doublons supprimés | Une ligne qui répète une clé plus souvent que la référence. |
 | Lost, restored, still missing rows | Lignes perdues, rétablies, toujours absentes | |

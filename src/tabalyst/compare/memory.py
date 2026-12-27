@@ -17,7 +17,6 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from tabalyst.compare.budget import MethodPlan, changes_budget
-from tabalyst.compare.natures import DateOrder
 from tabalyst.compare.repair import RepairTally
 from tabalyst.compare.result import (
     MIN_SIMILARITY,
@@ -32,6 +31,7 @@ from tabalyst.compare.result import (
     check_structure,
     similarity,
 )
+from tabalyst.compare.rules import Rules
 from tabalyst.compare.transformations import ChangeCounter
 from tabalyst.config import CsvConfig
 from tabalyst.csv_records import open_records
@@ -56,8 +56,8 @@ def compare_in_memory(
     key: str | None,
     max_examples: int,
     plan: MethodPlan,
+    rules: Rules,
     start: Path | None = None,
-    date_order: DateOrder | None = None,
     temp_dir: Path | None = None,
 ) -> list[CompareResult]:
     """Compare each file with the reference, both read whole into memory. The reference
@@ -67,9 +67,10 @@ def compare_in_memory(
     Of the rows of a file that share a key, only the first is compared. Only the count
     of the repeated changes may move to a temporary database under ``temp_dir``.
 
-    Raises ``StructureMismatchError`` when the headers differ, ``InputError`` when the
-    key column is missing, ``TemporaryStorageError`` when the temporary storage fails;
-    the reading errors are ``CsvRecordError``.
+    ``rules`` are made for the header of the reference. Raises
+    ``StructureMismatchError`` when the headers differ, ``InputError`` when the key
+    column is missing, ``TemporaryStorageError`` when the temporary storage fails; the
+    reading errors are ``CsvRecordError``.
     """
     header, rows, source = _read(reference, config)
     columns = tuple(header)
@@ -81,7 +82,7 @@ def compare_in_memory(
         if key not in columns:
             raise InputError(f"Key column {key!r} is not in the header.")
         key_index = columns.index(key)
-        keyed, repeats, facts = _by_key(rows, key_index, columns, max_examples)
+        keyed, repeats, facts = _by_key(rows, key_index, rules, max_examples)
     loaded = _Reference(columns, rows, source, key, key_index, keyed, repeats, facts)
 
     def compare(path: Path, begun: _Start | None) -> tuple[CompareResult, _Loaded]:
@@ -92,7 +93,7 @@ def compare_in_memory(
             config=config,
             max_examples=max_examples,
             plan=plan,
-            date_order=date_order,
+            rules=rules,
             temp_dir=temp_dir,
         )
 
@@ -145,7 +146,7 @@ def _compare_one(
     config: CsvConfig,
     max_examples: int,
     plan: MethodPlan,
-    date_order: DateOrder | None,
+    rules: Rules,
     temp_dir: Path | None,
 ) -> tuple[CompareResult, _Loaded]:
     columns, reference_rows = reference.columns, reference.rows
@@ -157,14 +158,16 @@ def _compare_one(
     repeats: dict[str, int] = {}
     repairs: RepairTally | None = None
     if key_index is None:
-        matched = _match_by_order(reference_rows, compared_rows)
+        matched = _match_by_order(
+            _contents(reference_rows, rules), _contents(compared_rows, rules)
+        )
     else:
         new, repeats, compared_keys = _by_key(
-            compared_rows, key_index, columns, max_examples, reference.repeats
+            compared_rows, key_index, rules, max_examples, reference.repeats
         )
         matched = _match_by_key(reference.keyed, new)
         if start is not None:
-            repairs = RepairTally(columns, key_index, date_order)
+            repairs = RepairTally(rules, key_index)
             for value, times in repeats.items():
                 expected = reference.repeats.get(value, 0)
                 in_start = start.loaded.repeats.get(value, 0)
@@ -180,10 +183,10 @@ def _compare_one(
         return None if start is None else begun(row) is not None
 
     changes = ChangeCounter(
-        changes_budget(plan.memory_budget_bytes), temp_dir, date_order
+        changes_budget(plan.memory_budget_bytes), temp_dir, rules.date_order
     )
     try:
-        tally = Tally(columns, key_index, max_examples, changes, date_order)
+        tally = Tally(rules, key_index, max_examples, changes)
         for a, b in matched.pairs:
             old, now = reference_rows[a], compared_rows[b]
             first = begun(old)
@@ -231,6 +234,11 @@ def _read(path: Path, config: CsvConfig) -> tuple[list[str], list[Row], SourceFi
             encoding=records.encoding,
         )
         return records.header, rows, source
+
+
+def _contents(rows: list[Row], rules: Rules) -> list[Row]:
+    """The rows as they are matched by order: without the values of the ignored columns."""
+    return [rules.content(row) for row in rows] if rules.ignored else rows
 
 
 Pairs = list[tuple[int, int]]
@@ -347,7 +355,7 @@ def _match_by_key(old: dict[str, int], new: dict[str, int]) -> _Matched:
 def _by_key(
     rows: list[Row],
     index: int,
-    columns: tuple[str, ...],
+    rules: Rules,
     max_examples: int,
     expected: dict[str, int] | None = None,
 ) -> tuple[dict[str, int], dict[str, int], KeyFacts]:
@@ -355,7 +363,7 @@ def _by_key(
     these are. ``expected`` has the repeats of the reference, ``None`` for itself."""
     keyed: dict[str, int] = {}
     repeats: dict[str, int] = {}
-    tally = KeyTally(columns, max_examples)
+    tally = KeyTally(rules, max_examples)
     for at, row in enumerate(rows):
         value = row[index]
         tally.row(value)

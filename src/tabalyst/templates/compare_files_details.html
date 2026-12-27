@@ -15,6 +15,7 @@
 <p class="eyebrow">Tabalyst Compare / {{ _('Column') if kind == 'column' else _('Details') }}</p>
 <h1>{{ title }}</h1>
 <p class="lead">{{ _('%(count)s files compared with the reference <code>%(reference)s</code>, in the order they were given, which is not a ranking.', count=several, reference=doc.reference.name) }}{{ parts.charts_note() }}</p>
+{{ parts.scope_note() }}
 {{ parts.page_links() }}
 </header>
 
@@ -29,7 +30,7 @@
 </section>
 
 <section class="panel" id="map" aria-labelledby="map-h">
-<div class="phead"><div><p class="eyebrow">2 / {{ _('Columns') }}</p><h2 id="map-h">{{ _('Differences by column and by file') }}<span class="n">({{ _('%(count)s of %(total)s', count=pages | length | count, total=doc.columns | length | count) }})</span></h2><p>{{ _('The share is of the matched rows of the file. An empty cell has no difference.') }}</p></div></div>
+<div class="phead"><div><p class="eyebrow">2 / {{ _('Columns') }}</p><h2 id="map-h">{{ _('Differences by column and by file') }}<span class="n">({{ _('%(count)s of %(total)s', count=pages | length | count, total=compared_columns | length | count) }})</span></h2><p>{{ _('The share is of the matched rows of the file. An empty cell has no difference.') }}</p></div></div>
 <div class="pbody">
 {% if pages %}{{ measure('map', _('Share of the matched rows')) }}
 {% if pages | length > map_columns %}<p class="muted">{{ _('The chart draws the %(count)s columns with the most differences in all the files; the table has the %(total)s.', count=map_columns, total=pages | length | count) }}</p>{% endif %}
@@ -80,7 +81,9 @@
 {% if column.natures %}{{ measure('natures', _('Share of the column')) }}{{ parts.chart('natures', _('Heat map of the files by nature of the differences of the column.')) }}{% endif %}
 <div class="tscroll" tabindex="0" role="region" aria-label="{{ _('The column in each file') }}"><table class="dtable"><thead><tr><th scope="col">{{ _('Count') }}</th>{{ parts.file_heads(files) }}</tr></thead><tbody>
 <tr><th scope="row">{{ _('Different values') }}</th>{% for one in column.by_file %}{{ parts.side(one.different, one.matched_share) }}{% endfor %}</tr>
-<tr><th scope="row">{{ _('Distinct changes') }}</th>{% for one in column.by_file %}{{ parts.side(one.transformations.distinct) }}{% endfor %}</tr>
+{% if column.by_file[0].tolerance is not none %}<tr><th scope="row">{{ _('Values within the tolerance') }}</th>{% for one in column.by_file %}{{ parts.side(one.tolerated, one.tolerated_share) }}{% endfor %}</tr>
+<tr><th scope="row">{{ _('Largest gap within the tolerance') }}</th>{% for one in column.by_file %}<td class="num">{% if one.largest_tolerated_gap is not none %}{{ one.largest_tolerated_gap | num_text }}{% else %}–{% endif %}</td>{% endfor %}</tr>
+{% endif %}<tr><th scope="row">{{ _('Distinct changes') }}</th>{% for one in column.by_file %}{{ parts.side(one.transformations.distinct) }}{% endfor %}</tr>
 <tr><th scope="row">{{ _('Repeated changes') }}</th>{% for one in column.by_file %}{{ parts.side(one.transformations.repeated) }}{% endfor %}</tr>
 {% for code in column.natures %}<tr><th scope="row">{{ parts.nature(code) }}</th>{% for one in column.by_file %}{% set found = one.natures | selectattr('nature', 'equalto', code) | list %}{% if found %}{{ parts.side(found[0].count, found[0].share) }}{% else %}{{ parts.side(0) }}{% endif %}{% endfor %}</tr>
 {% endfor %}</tbody></table></div>

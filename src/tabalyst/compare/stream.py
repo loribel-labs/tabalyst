@@ -24,7 +24,6 @@ from tabalyst.compare.budget import (
     row_cost,
     window_for,
 )
-from tabalyst.compare.natures import DateOrder
 from tabalyst.compare.result import (
     MIN_SIMILARITY,
     CompareResult,
@@ -35,6 +34,7 @@ from tabalyst.compare.result import (
     check_structure,
     similarity,
 )
+from tabalyst.compare.rules import Rules
 from tabalyst.compare.transformations import ChangeCounter
 from tabalyst.config import CsvConfig
 from tabalyst.csv_records import open_records
@@ -60,13 +60,16 @@ PROGRESS_ROWS = 100_000
 
 
 class _Window:
-    """The reference rows read ahead, with the position of each distinct row."""
+    """The reference rows read ahead, with the position of each distinct content: the
+    values of a row that count, which are what a compared row is matched on."""
 
-    def __init__(self, source: Iterator[Row], size: int) -> None:
+    def __init__(self, source: Iterator[Row], size: int, rules: Rules) -> None:
+        self._content = rules.content
         self._source = source
         self.size = size
         self.rows: deque[Row] = deque()
-        # The absolute position of the first copy of each row held: finding a row
+        self._contents: deque[Row] = deque()
+        # The absolute position of the first copy of each content held: finding a row
         # further on costs a dictionary lookup, not a scan of the window. The later
         # copies of a repeated row wait in ``_repeats``; a queue for every row would
         # cost several hundred bytes each.
@@ -82,52 +85,55 @@ class _Window:
             if row is None:
                 self._exhausted = True
                 return
+            content = self._content(row)
             self.rows.append(row)
-            if row in self._first:
-                self._repeats.setdefault(row, deque()).append(self.end)
+            self._contents.append(content)
+            if content in self._first:
+                self._repeats.setdefault(content, deque()).append(self.end)
             else:
-                self._first[row] = self.end
+                self._first[content] = self.end
             self.end += 1
 
     def pop(self) -> tuple[int, Row]:
         """The first row held and its position in the reference file, from 0."""
-        row = self.rows.popleft()
-        repeats = self._repeats.get(row)
+        row, content = self.rows.popleft(), self._contents.popleft()
+        repeats = self._repeats.get(content)
         if repeats is None:
-            del self._first[row]
+            del self._first[content]
         else:
-            self._first[row] = repeats.popleft()
+            self._first[content] = repeats.popleft()
             if not repeats:
-                del self._repeats[row]
+                del self._repeats[content]
         at = self.start
         self.start += 1
         return at, row
 
-    def offset(self, row: Row) -> int | None:
-        """Where the first copy of ``row`` is in the window, or ``None``."""
-        first = self._first.get(row)
+    def offset(self, content: Row) -> int | None:
+        """Where the first row of this content is in the window, or ``None``."""
+        first = self._first.get(content)
         return None if first is None else first - self.start
 
-    def _most_similar(self, candidates: Iterable[Row], row: Row) -> int:
+    def _most_similar(self, candidates: Iterable[Row], content: Row) -> int:
         found, best = -1, MIN_SIMILARITY
         for at, candidate in enumerate(candidates):
-            share = similarity(candidate, row)
+            share = similarity(candidate, content)
             # On a tie, the nearest row in the order wins.
             if share > best or (found < 0 and share == best):
                 found, best = at, share
         return found
 
-    def original(self, row: Row, following: Row | None) -> int:
-        """The offset in the window of the original of a modified row, or -1."""
+    def original(self, content: Row, following: Row | None) -> int:
+        """The offset in the window of the original of a modified row, or -1, from its
+        content and the one of the next compared row."""
         anchor = None if following is None else self.offset(following)
         if anchor is not None:
             # The next row is intact further on: the original can only be before
             # it. Without this bound, a deleted row that happens to look like the
             # modified one could be chosen.
-            return self._most_similar(islice(self.rows, anchor), row)
-        found = self._most_similar(islice(self.rows, NEIGHBOURHOOD), row)
+            return self._most_similar(islice(self._contents, anchor), content)
+        found = self._most_similar(islice(self._contents, NEIGHBOURHOOD), content)
         if found < 0 and len(self.rows) > NEIGHBOURHOOD:
-            found = self._most_similar(islice(self.rows, SEARCH_SPAN), row)
+            found = self._most_similar(islice(self._contents, SEARCH_SPAN), content)
         return found
 
 
@@ -138,8 +144,8 @@ def compare_as_stream(
     config: CsvConfig,
     max_examples: int,
     plan: MethodPlan,
+    rules: Rules,
     window: int | None = None,
-    date_order: DateOrder | None = None,
     temp_dir: Path | None = None,
     on_progress: Callable[[int], None] | None = None,
 ) -> CompareResult:
@@ -149,34 +155,36 @@ def compare_as_stream(
     from the budget of ``plan`` and the memory the first reference rows take. The count
     of the repeated changes may move to a temporary database under ``temp_dir``. Raises
     ``StructureMismatchError`` when the headers differ, ``TemporaryStorageError`` when
-    the temporary storage fails; the reading errors are ``CsvRecordError``.
+    the temporary storage fails; the reading errors are ``CsvRecordError``. ``rules`` are
+    made for the header of the reference.
     """
     with (
         closing(
             ChangeCounter(
-                changes_budget(plan.memory_budget_bytes), temp_dir, date_order
+                changes_budget(plan.memory_budget_bytes), temp_dir, rules.date_order
             )
         ) as changes,
         open_records(reference, config, hash_content=True) as old_records,
         open_records(compared, config, hash_content=True) as new_records,
     ):
         check_structure(old_records.header, new_records.header)
-        columns = tuple(old_records.header)
         old_rows = (tuple(row) for row in old_records)
         sample = list(islice(old_rows, WINDOW_SAMPLE_ROWS))
-        size = window or window_for(plan.memory_budget_bytes, row_cost(sample))
-        ahead = _Window(chain(sample, old_rows), size)
-        tally = Tally(columns, None, max_examples, changes, date_order)
+        size = window or window_for(plan.memory_budget_bytes, row_cost(sample, rules))
+        ahead = _Window(chain(sample, old_rows), size, rules)
+        tally = Tally(rules, None, max_examples, changes)
 
         new_rows = (tuple(row) for row in new_records)
         b = 0
         row = next(new_rows, None)
-        while row is not None:
+        content = None if row is None else rules.content(row)
+        while row is not None and content is not None:
             following = next(new_rows, None)
+            next_content = None if following is None else rules.content(following)
             ahead.fill()
-            at = ahead.offset(row)
+            at = ahead.offset(content)
             if at is None:
-                at = ahead.original(row, following)
+                at = ahead.original(content, next_content)
             if at < 0:
                 tally.add(b, row)
             else:
@@ -187,7 +195,7 @@ def compare_as_stream(
             b += 1
             if on_progress is not None and b % PROGRESS_ROWS == 0:
                 on_progress(b)
-            row = following
+            row, content = following, next_content
         while True:
             ahead.fill()
             if not ahead.rows:

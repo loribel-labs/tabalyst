@@ -31,11 +31,13 @@ Les options de cette commande peuvent changer dans les prochaines versions.
 | `REFERENCE` | Le fichier CSV de référence, l’original (obligatoire) |
 | `COMPARED` | Le fichier CSV à comparer à la référence (obligatoire), ou plusieurs fichiers, au plus 20, qui demandent `--key` |
 | `-o`, `--output PATH` | Chemin du document JSON. La page web va à côté, avec l’extension `.html`. Par défaut : `<stem>.compare.json` à côté du fichier comparé ; avec plusieurs fichiers, `<reference stem>.compare.json` à côté de la référence |
-| `--columns` | [Comparer les colonnes](../../compare/index.md#comparer-les-colonnes-de-plusieurs-fichiers) au lieu des lignes : de 2 à 20 fichiers, chacun comparé au précédent. Écrit `<first stem>.columns.json` et sa page web à côté du premier fichier. Une erreur avec `--key`, `--start`, `--date-order`, `--max-examples`, `--method`, `--memory-budget-mb`, `--window`, `--yes` ou `--details` |
+| `--columns` | [Comparer les colonnes](../../compare/index.md#comparer-les-colonnes-de-plusieurs-fichiers) au lieu des lignes : de 2 à 20 fichiers, chacun comparé au précédent. Écrit `<first stem>.columns.json` et sa page web à côté du premier fichier. Une erreur avec `--key`, `--start`, `--date-order`, `--ignore`, `--tolerance`, `--max-examples`, `--method`, `--memory-budget-mb`, `--window`, `--yes` ou `--details` |
 | `-k`, `--key COLUMN` | Apparier les lignes par cette colonne au lieu de leur ordre. Quand un fichier répète une valeur, seule sa première ligne est comparée et un avertissement compte les autres. |
 | `-s`, `--start PATH` | Le [fichier de départ](../../compare/index.md#ce-que-devient-un-fichier-de-départ) dont viennent les fichiers comparés, pour compter ce qui est réparé, non touché, changé mais toujours différent, nouveau ou seulement reformaté. Demande `--key` |
 | `-l`, `--label TEXT` | Nom d’un fichier comparé dans les résultats. À donner une fois par fichier comparé, dans le même ordre ; avec `--columns`, le premier fichier en a un aussi. Par défaut : le nom du fichier |
 | `--date-order dmy\|mdy` | Comment lire les [dates qui se lisent de deux façons](../../compare/index.md#dates-qui-se-lisent-de-deux-façons), comme `03/04/2026`, dans tous les fichiers : `dmy` pour le jour en premier, `mdy` pour le mois en premier. Par défaut : elles restent ambiguës. À ne pas utiliser quand une colonne ou les fichiers mélangent les deux ordres : un avertissement le dit |
+| `--ignore COLUMN` | Une colonne [à ne pas comparer](../../compare/index.md#ignorer-une-colonne), dans aucun fichier. À répéter pour chaque colonne. Les résultats la nomment, et les fichiers doivent toujours l’avoir. Pas la colonne clé |
+| `--tolerance NUMBER`, `--tolerance COLUMN=NUMBER` | Le [plus grand écart entre deux nombres](../../compare/index.md#accepter-un-écart-entre-deux-nombres) qui n’est pas une différence, ce nombre compris, pour toutes les colonnes ou pour une seule, qui l’emporte. À répéter pour chaque colonne. Un nombre simple à partir de 0, avec un point décimal ; pas de pourcentage. Les valeurs dans la tolérance sont comptées à part |
 | `--max-examples N` | Lignes gardées en exemple pour chaque sorte de différence, dans chaque fichier comparé (100 par défaut, au moins 0). Les lignes modifiées sont choisies pour que chaque nature en ait et, avec `--start`, chaque statut |
 | `--method auto\|memory\|stream` | `memory` lit les fichiers en entier, `stream` les lit ligne par ligne. `auto`, la valeur par défaut, choisit d’après le budget de mémoire |
 | `--memory-budget-mb N` | Mémoire en Mio qui décide de la méthode et dimensionne `stream` (1024 par défaut, au moins 1) |
@@ -91,6 +93,12 @@ Ce qu’un nettoyage a réparé dans un fichier de départ :
 tabalyst compare products.csv products-fixed.csv --start products-import.csv --key id
 ```
 
+Sans la date de mise à jour, et avec un centime accepté sur tous les nombres :
+
+```console
+tabalyst compare a.csv b.csv --key id --ignore updated_at --tolerance 0.01
+```
+
 Un autre séparateur, et un nom pour le résultat :
 
 ```console
@@ -133,12 +141,16 @@ tabalyst compare a.csv b.csv --key id --memory-budget-mb 4096
 | --- | --- |
 | `0` | La comparaison est faite, que les fichiers diffèrent ou non |
 | `1` | Une sortie ne peut pas être écrite, ou le stockage temporaire sur le disque a échoué |
-| `2` | Option invalide, comme un séparateur de deux caractères, `--details` avec `--no-html`, une option propre aux lignes avec `--columns`, une langue inconnue pour `--language`, ou un nombre de `--label` différent du nombre de fichiers comparés |
+| `2` | Option invalide, comme un séparateur de deux caractères, `--details` avec `--no-html`, une option propre aux lignes avec `--columns`, une langue inconnue pour `--language`, une `--tolerance` qui n’est pas un nombre simple ou qui est donnée deux fois pour une colonne, ou un nombre de `--label` différent du nombre de fichiers comparés |
 | `3` | `--method memory` demande plus que le budget de mémoire et n’a pas été confirmé : rien n’a commencé |
-| `4` | Erreur d’entrée : fichier absent ou invalide, colonnes différentes, colonne de clé absente, `--window` avec `--key`, plusieurs fichiers ou `--start` sans `--key`, plus de 20 fichiers ou un fichier donné deux fois, sortie à remplacer sans `--force` ou chemin de sortie qui mène à la référence, au fichier de départ ou à un fichier comparé |
+| `4` | Erreur d’entrée : fichier absent ou invalide, colonnes différentes, colonne de clé absente, colonne inconnue dans `--ignore` ou `--tolerance`, colonne qui a les deux, toutes les colonnes ignorées, `--window` avec `--key`, plusieurs fichiers ou `--start` sans `--key`, plus de 20 fichiers ou un fichier donné deux fois, sortie à remplacer sans `--force` ou chemin de sortie qui mène à la référence, au fichier de départ ou à un fichier comparé |
 
 ```text
 Error: The two files do not have the same structure (missing from the compared file: stock).
+```
+
+```text
+Error: --ignore: column 'updated' is not in the header.
 ```
 
 ```text

@@ -17,6 +17,7 @@
 {% if doc.start %}<div class="file"><dt>{{ pgettext('file', 'Start') }}</dt><dd><strong>{{ doc.start.file.name }}</strong></dd><dd>{{ parts.file_facts(doc.start.file) }}</dd><dd><code title="SHA-256">{{ doc.start.file.sha256[:16] }}…</code></dd></div>
 {% endif %}{% for f in files %}<div class="file"><dt>{{ _('Compared %(number)s', number=loop.index) }}</dt><dd><a class="to" href="#file-{{ loop.index }}"><strong>{{ f.label }}</strong></a></dd>{% if f.label != f.file.name %}<dd>{{ f.file.name }}</dd>{% endif %}<dd>{{ parts.file_facts(f.file) }}</dd><dd><code title="SHA-256">{{ f.file.sha256[:16] }}…</code></dd></div>
 {% endfor %}</dl>
+{{ parts.scope_note() }}
 {% if details %}<nav class="links" aria-label="{{ _('Detail pages') }}"><a class="btn" href="{{ details.overview }}">{{ _('Charts') }}</a><a class="btn" href="{{ details.rows }}">{{ _('Rows') }}</a></nav>{% endif %}
 </header>
 
@@ -27,9 +28,11 @@
 {% for label, block, name, share in (
   (_('Rows of the file'), 'rows', 'compared', none), (_('Deleted rows'), 'rows', 'deleted', 'deleted_share'),
   (_('Matched rows'), 'rows', 'matched', none), (_('Unchanged rows'), 'rows', 'unchanged', 'unchanged_share'),
+  (_('Unchanged rows with values within the tolerance') if has_tolerances else none, 'rows', 'unchanged_tolerated', 'unchanged_tolerated_share'),
   (_('Modified rows'), 'rows', 'modified', 'modified_share'), (_('Added rows'), 'rows', 'added', 'added_share'),
   (_('Rows left out, repeated key'), 'rows', 'compared_repeated', none),
-  (_('Values checked'), 'values', 'compared', none), (_('Different values'), 'values', 'different', 'different_share')) %}<tr><th scope="row">{{ label }}</th>{% for f in files %}{{ parts.side(f[block][name], f[block][share] if share else none) }}{% endfor %}</tr>
+  (_('Values checked'), 'values', 'compared', none), (_('Different values'), 'values', 'different', 'different_share'),
+  (_('Values within the tolerance') if has_tolerances else none, 'values', 'tolerated', 'tolerated_share')) if label %}<tr><th scope="row">{{ label }}</th>{% for f in files %}{{ parts.side(f[block][name], f[block][share] if share else none) }}{% endfor %}</tr>
 {% endfor %}</tbody></table></div>
 {{ parts.mixed_dates() }}
 {% if reference_notices %}<ul class="guard" style="margin-top:16px">
@@ -49,7 +52,7 @@
 </section>
 
 <section class="panel" id="columns" aria-labelledby="columns-h">
-<div class="phead"><div><p class="eyebrow">{{ 4 if doc.start else 3 }} / {{ _('Columns') }}</p><h2 id="columns-h">{{ _('Different values by column') }}<span class="n">({{ _('%(count)s of %(total)s', count=pages | length | count, total=doc.columns | length | count) }})</span></h2><p>{{ _('The share is of the matched rows of the file. Values are compared as text: <code>1.0</code> differs from <code>1</code>.') }}</p></div></div>
+<div class="phead"><div><p class="eyebrow">{{ 4 if doc.start else 3 }} / {{ _('Columns') }}</p><h2 id="columns-h">{{ _('Different values by column') }}<span class="n">({{ _('%(count)s of %(total)s', count=pages | length | count, total=compared_columns | length | count) }})</span></h2><p>{{ _('The share is of the matched rows of the file.') }} {{ parts.as_text_note() }}</p></div></div>
 <div class="pbody">
 {% if pages %}
 <div class="tools" id="columns-tools" data-table="columns-table" data-shown="{{ script_texts.columns }}" hidden><label>{{ _('Column name') }}<input type="search" id="columns-name" data-filter="name" autocomplete="off"></label><label>{{ _('Nature') }}<select id="columns-nature" data-filter="natures"><option value="">{{ pgettext('natures', 'All') }}</option>{% for n in doc.across_files.natures %}<option value="{{ n.nature }}">{{ nature_labels[n.nature][0] }}</option>{% endfor %}</select></label><output id="columns-shown" data-shown-count for="columns-name columns-nature"></output></div>
@@ -66,6 +69,7 @@
 {% endfor %}</table></div>
 {% if same_columns %}{{ parts.same_columns_note(same_columns) }}{% endif %}
 {% else %}<p class="empty">{{ _('No value differs.') }}</p>{% endif %}
+{% if has_tolerances %}{{ parts.tolerated_table(files) }}{% endif %}
 </div>
 </section>
 

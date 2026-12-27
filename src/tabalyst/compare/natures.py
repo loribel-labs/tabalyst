@@ -10,7 +10,7 @@ from __future__ import annotations
 import re
 import unicodedata
 from datetime import date, datetime, time
-from decimal import Decimal
+from decimal import MAX_EMAX, MIN_EMIN, ROUND_UP, Context, Decimal
 from functools import lru_cache
 from typing import Final, Literal, get_args
 
@@ -45,6 +45,12 @@ DATE_ORDERS: Final[tuple[DateOrder, ...]] = get_args(DateOrder)
 
 _CACHED_PAIRS: Final = 4096
 """Pairs whose nature is remembered: a repeated change is read once."""
+
+_GAPS: Final = Context(
+    prec=2000, rounding=ROUND_UP, Emin=MIN_EMIN, Emax=MAX_EMAX, traps=[]
+)
+"""Exact for any number a file holds in practice, where the default context would round
+at 28 digits. Beyond it, a gap is rounded up, so none is accepted by mistake."""
 
 _CACHED_DATES: Final = 65_536
 """Dates whose order is remembered: a century has fewer days."""
@@ -116,6 +122,27 @@ def nature_of(before: str, after: str, date_order: DateOrder | None = None) -> N
     if _letters(plain_old) == _letters(plain_new):
         return "punctuation"
     return "other_text"
+
+
+@lru_cache(maxsize=_CACHED_PAIRS)
+def tolerated_gap(before: str, after: str, tolerance: Decimal) -> Decimal | None:
+    """The gap between two numbers, exact, when it is at most ``tolerance``, else ``None``.
+
+    Also ``None`` unless both texts read as one number, as ``nature_of`` reads them: a
+    date, a text, an empty value and an ambiguous number (``1,234``) have no gap. The way
+    the numbers are written does not count: ``3.50`` and ``3.5`` have a gap of 0.
+    """
+    old, new = " ".join(before.split()), " ".join(after.split())
+    first, second = _usual_number(old), _usual_number(new)
+    if first is None or second is None:
+        return None
+    gap = _GAPS.subtract(first, second).copy_abs()
+    if gap > tolerance:
+        return None
+    # 39.900 and 39900 may be the same number: the change is ambiguous.
+    if gap and _numbers(old) & _numbers(new):
+        return None
+    return gap
 
 
 def _plain(text: str) -> str:

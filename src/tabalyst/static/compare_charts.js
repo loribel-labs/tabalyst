@@ -24,7 +24,7 @@
   const esc = (s) => String(s).replace(/[&<>"']/g, (ch) => '&#' + ch.charCodeAt(0) + ';');
 
   const palette = () => ({
-    bar: css('--cp-bar'), deleted: css('--cp-deleted'), modified: css('--cp-bar'), added: css('--cp-added'),
+    bar: css('--cp-bar'), deleted: css('--cp-deleted'), modified: css('--cp-bar'), added: css('--cp-added'), near: css('--cp-near'),
     scale: [1, 2, 3, 4, 5].map((n) => css('--cp-seq-' + n)),
     text: css('--text'), text2: css('--text-2'), faint: css('--text-3'), line: css('--line'),
     panel: css('--s1'), font: css('--f-body'), mono: css('--f-mono'),

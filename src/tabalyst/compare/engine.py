@@ -7,7 +7,7 @@ then run."""
 
 from __future__ import annotations
 
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Collection, Sequence
 from pathlib import Path
 
 from tabalyst.batch import is_same_file
@@ -29,6 +29,7 @@ from tabalyst.compare.result import (
     StructureMismatchError,
     check_structure,
 )
+from tabalyst.compare.rules import Rules, Tolerances
 from tabalyst.compare.stream import compare_as_stream
 from tabalyst.compare.tempdb import TemporaryStorageError
 from tabalyst.config import CsvConfig
@@ -79,6 +80,8 @@ def compare_csv(
     key: str | None = None,
     start: Path | None = None,
     date_order: DateOrder | None = None,
+    ignore: Collection[str] = (),
+    tolerances: Tolerances | None = None,
     max_examples: int = DEFAULT_MAX_EXAMPLES,
     method: MethodChoice = "auto",
     memory_budget_mb: int = DEFAULT_MEMORY_BUDGET_MB,
@@ -99,6 +102,8 @@ def compare_csv(
         key=key,
         start=start,
         date_order=date_order,
+        ignore=ignore,
+        tolerances=tolerances,
         max_examples=max_examples,
         method=method,
         memory_budget_mb=memory_budget_mb,
@@ -117,6 +122,8 @@ def compare_files(
     key: str | None = None,
     start: Path | None = None,
     date_order: DateOrder | None = None,
+    ignore: Collection[str] = (),
+    tolerances: Tolerances | None = None,
     max_examples: int = DEFAULT_MAX_EXAMPLES,
     method: MethodChoice = "auto",
     memory_budget_mb: int = DEFAULT_MEMORY_BUDGET_MB,
@@ -149,9 +156,14 @@ def compare_files(
     ``date_order`` settles the dates that read in two ways (``03/04/2026``), in every file;
     without it, a difference that depends on it is of the nature ``ambiguous_date``.
 
+    The values of the ``ignore`` columns are not compared, in any file, nor used to match
+    the rows by order. Two numbers whose gap is within the one of ``tolerances`` for their
+    column are not a difference; they are counted apart. Rows are matched by order on
+    their texts, whatever the tolerances.
+
     Raises ``ConfirmationRequired`` when ``memory`` is asked for beyond the budget
     without ``confirmed``, ``StructureMismatchError`` when the headers differ,
-    ``InputError`` for an invalid option or a missing key column, and
+    ``InputError`` for an invalid option or a missing column, and
     ``TemporaryStorageError`` when the temporary storage fails; the CSV reading errors
     are ``CsvRecordError``.
     """
@@ -191,7 +203,14 @@ def compare_files(
     )
     if plan.requires_confirmation and not confirmed:
         raise ConfirmationRequired(plan)
-    _check_headers(reference, compared, config, start)
+    header = _check_headers(reference, compared, config, start)
+    rules = Rules(
+        header,
+        key=key,
+        ignored=ignore,
+        tolerances=tolerances,
+        date_order=date_order,
+    )
     if plan.method == "memory":
         return compare_in_memory(
             reference,
@@ -201,7 +220,7 @@ def compare_files(
             max_examples=max_examples,
             plan=plan,
             start=start,
-            date_order=date_order,
+            rules=rules,
             temp_dir=temp_dir,
         )
     if key is not None:
@@ -213,7 +232,7 @@ def compare_files(
             max_examples=max_examples,
             plan=plan,
             start=start,
-            date_order=date_order,
+            rules=rules,
             temp_dir=temp_dir,
             on_progress=on_progress,
         )
@@ -225,7 +244,7 @@ def compare_files(
             max_examples=max_examples,
             plan=plan,
             window=window,
-            date_order=date_order,
+            rules=rules,
             temp_dir=temp_dir,
             on_progress=None
             if on_progress is None
@@ -262,8 +281,9 @@ def _check_headers(
     compared: Sequence[Path],
     config: CsvConfig,
     start: Path | None = None,
-) -> None:
-    """Refuse a file of another structure before any long reading."""
+) -> tuple[str, ...]:
+    """The header, the same in every file: a file of another structure is refused before
+    any long reading."""
     with open_records(reference, config) as records:
         header = records.header
     for path in compared if start is None else (start, *compared):
@@ -274,3 +294,4 @@ def _check_headers(
                 if len(compared) == 1 and start is None:
                     raise
                 raise StructureMismatchError(f"{path}: {exc}") from exc
+    return tuple(header)

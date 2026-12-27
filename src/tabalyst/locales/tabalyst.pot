@@ -285,6 +285,17 @@ msgstr ""
 
 #: compare/labels.py
 msgctxt "status"
+msgid "Repaired within tolerance"
+msgstr ""
+
+#: compare/labels.py
+msgid ""
+"Different at the start, now a number close enough to the one of the reference for the tolerance "
+"of the column."
+msgstr ""
+
+#: compare/labels.py
+msgctxt "status"
 msgid "Not touched"
 msgstr ""
 
@@ -307,7 +318,7 @@ msgid "New difference"
 msgstr ""
 
 #: compare/labels.py
-msgid "The value of the reference at the start, now another one."
+msgid "Correct at the start, now another value."
 msgstr ""
 
 #: compare/labels.py
@@ -8167,7 +8178,7 @@ msgstr ""
 msgid "Limiting bound: %(bound)s"
 msgstr ""
 
-#: report_script.py
+#: report_script.py templates/compare_parts.html
 msgid "Tolerance"
 msgstr ""
 
@@ -10540,6 +10551,11 @@ msgstr[1] ""
 msgid "Different values"
 msgstr ""
 
+#: templates/compare.html templates/compare_parts.html
+#, python-format
+msgid "+ %(count)s within the tolerance"
+msgstr ""
+
 #: templates/compare.html
 msgid "Match no reference row"
 msgstr ""
@@ -10576,6 +10592,10 @@ msgstr ""
 msgid "matched rows"
 msgstr ""
 
+#: templates/compare.html
+msgid "With values within the tolerance"
+msgstr ""
+
 #: templates/compare.html templates/compare_details.html templates/compare_files_details.html
 msgctxt "rows"
 msgid "Modified"
@@ -10603,9 +10623,7 @@ msgid "Added"
 msgstr ""
 
 #: templates/compare.html
-msgid ""
-"Counted on the matched rows only. Values are compared as text: <code>1.0</code> differs from "
-"<code>1</code>."
+msgid "Counted on the matched rows only."
 msgstr ""
 
 #: templates/compare.html templates/compare_files.html
@@ -10653,15 +10671,15 @@ msgid "All"
 msgstr ""
 
 #: templates/compare.html
-msgid "Of matched rows"
-msgstr ""
-
-#: templates/compare.html
 msgid "Main nature"
 msgstr ""
 
 #: templates/compare.html templates/compare_details.html
 msgid "Share of the differences"
+msgstr ""
+
+#: templates/compare.html templates/compare_parts.html
+msgid "Of matched rows"
 msgstr ""
 
 #: templates/compare.html
@@ -11127,6 +11145,15 @@ msgstr ""
 
 #: templates/compare_details.html
 #, python-format
+msgid "+ %(count)s within the tolerance, largest gap %(gap)s"
+msgstr ""
+
+#: templates/compare_details.html
+msgid "None within the tolerance"
+msgstr ""
+
+#: templates/compare_details.html
+#, python-format
 msgid "of %(total)s in all the columns"
 msgstr ""
 
@@ -11242,11 +11269,19 @@ msgid "Unchanged rows"
 msgstr ""
 
 #: templates/compare_files.html
+msgid "Unchanged rows with values within the tolerance"
+msgstr ""
+
+#: templates/compare_files.html
 msgid "Rows left out, repeated key"
 msgstr ""
 
 #: templates/compare_files.html templates/compare_parts.html
 msgid "Values checked"
+msgstr ""
+
+#: templates/compare_files.html templates/compare_files_details.html templates/compare_parts.html
+msgid "Values within the tolerance"
 msgstr ""
 
 #: templates/compare_files.html
@@ -11256,9 +11291,7 @@ msgid ""
 msgstr ""
 
 #: templates/compare_files.html
-msgid ""
-"The share is of the matched rows of the file. Values are compared as text: <code>1.0</code> "
-"differs from <code>1</code>."
+msgid "The share is of the matched rows of the file."
 msgstr ""
 
 #: templates/compare_files.html
@@ -11445,6 +11478,10 @@ msgid "Heat map of the files by nature of the differences of the column."
 msgstr ""
 
 #: templates/compare_files_details.html
+msgid "Largest gap within the tolerance"
+msgstr ""
+
+#: templates/compare_files_details.html
 msgid "Repeated changes and examples"
 msgstr ""
 
@@ -11486,6 +11523,83 @@ msgstr ""
 
 #: templates/compare_parts.html
 msgid "The dates that read in two ways are read month first (<code>--date-order mdy</code>)."
+msgstr ""
+
+#: templates/compare_parts.html
+#, python-format
+msgid "%(num)s ignored column: %(names)s."
+msgid_plural "%(num)s ignored columns: %(names)s."
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/compare_parts.html
+msgid ""
+"Its values are not compared in any file (<code>--ignore</code>): this page does not say whether "
+"they differ."
+msgstr ""
+
+#: templates/compare_parts.html
+msgid ""
+"Their values are not compared in any file (<code>--ignore</code>): this page does not say whether"
+" they differ."
+msgstr ""
+
+#: templates/compare_parts.html
+#, python-format
+msgid "%(tolerance)s for <code>%(column)s</code>"
+msgstr ""
+
+#: templates/compare_parts.html
+#, python-format
+msgid "%(tolerance)s for the other columns"
+msgstr ""
+
+#: templates/compare_parts.html
+#, python-format
+msgid "%(tolerance)s for every column"
+msgstr ""
+
+#: templates/compare_parts.html
+#, python-format
+msgid "Tolerance: %(tolerances)s."
+msgstr ""
+
+#: templates/compare_parts.html
+msgid ""
+"Two numbers whose gap is at most the tolerance of their column are not counted as different: they"
+" are counted apart, as within the tolerance (<code>--tolerance</code>). A date, a text or an "
+"ambiguous number has no tolerance."
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Values are compared as text: <code>1.0</code> differs from <code>1</code>."
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "In a column with a tolerance, two numbers within it are counted apart, below."
+msgstr ""
+
+#: templates/compare_parts.html
+msgid ""
+"Different texts that are two numbers with a gap of at most the tolerance, on the matched rows. "
+"They are not among the different values. A gap of 0 is the same number written in another way."
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Within the tolerance"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Largest gap"
+msgstr ""
+
+#: templates/compare_parts.html
+#, python-format
+msgid "largest gap %(gap)s"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "No value differs within the tolerance."
 msgstr ""
 
 #: templates/compare_parts.html
@@ -11721,6 +11835,10 @@ msgid "In the starting file"
 msgstr ""
 
 #: templates/compare_parts.html
+msgid "(ignored)"
+msgstr ""
+
+#: templates/compare_parts.html
 msgid "Record"
 msgstr ""
 
@@ -11830,6 +11948,12 @@ msgstr ""
 msgid ""
 "<code>%(file)s</code> is the file before the changes. A value is repaired when it is exactly the "
 "one of the reference. The shares count, they do not judge: no score, no ranking."
+msgstr ""
+
+#: templates/compare_parts.html
+msgid ""
+"A value within the tolerance of its column counts as correct at the start, and has its own count "
+"when it was repaired that far only."
 msgstr ""
 
 #: templates/compare_parts.html
@@ -12122,8 +12246,8 @@ msgstr ""
 
 #: templates/compare_parts.html
 msgid ""
-"The values that were those of the reference at the start and no longer are. A date only written "
-"in another format is counted apart. The shares of the natures are of the new differences."
+"The values that were correct at the start and no longer are. A date only written in another "
+"format is counted apart. The shares of the natures are of the new differences."
 msgstr ""
 
 #: templates/compare_parts.html

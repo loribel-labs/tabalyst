@@ -12,6 +12,7 @@ import random
 import re
 import sys
 from collections.abc import Iterator
+from decimal import Decimal
 from pathlib import Path
 
 import pytest
@@ -20,6 +21,7 @@ from typer.testing import CliRunner, Result
 from tabalyst.cli import app
 from tabalyst.compare import (
     CompareDocument,
+    Tolerances,
     build_document,
     compare_files,
     detail_links,
@@ -37,6 +39,12 @@ from i18n_helpers import ENGLISH_FIGURE, page_texts, profile_strings, unmarked
 STATIC = Path(__file__).parents[2] / "src" / "tabalyst" / "static"
 HEADER = ["id", "city", "amount", "day"]
 Rows = list[list[str]]
+RULES = {
+    "ignore": ["city", "day"],
+    "tolerances": Tolerances(Decimal("0.5"), {"amount": Decimal("2.5")}),
+}
+WEIGHT = Tolerances(None, {"amount": Decimal("1.5")})
+NONE_NEAR = Tolerances(Decimal("0.001"))
 
 
 def _write(path: Path, rows: Rows) -> Path:
@@ -68,6 +76,7 @@ def _files(folder: Path) -> tuple[Path, Path, list[Path]]:
                 row[1:] = good[int(row[0]) - 1][1:]
         rows += [["9001", "w", "1", "a"], rows[5][:], [rows[6][0], "again", "", ""]]
         rows[8][2], rows[9][2] = "8", "9"
+        rows[20][2], rows[21][2] = f"{rows[20][0]}.9", f"{rows[21][0]}.500"
         files.append(_write(folder / f"{name}.csv", rows))
     reference = _write(folder / "ref.csv", [*good, good[2], ["", "", "", ""]])
     return reference, _write(folder / "import.csv", start), files
@@ -87,6 +96,10 @@ def documents(tmp_path_factory: pytest.TempPathFactory) -> dict[str, CompareDocu
         "start": (files[:1], {"key": "id", "start": start}),
         "several": (files, {"key": "id", "max_examples": 5}),
         "several-start": (files, {"key": "id", "start": start}),
+        "rules": (files[:1], {"key": "id", "start": start, **RULES}),
+        "rules-one-column": (files[:1], {"ignore": ["city"], "tolerances": WEIGHT}),
+        "rules-nothing-tolerated": ([start], {"key": "id", "tolerances": NONE_NEAR}),
+        "several-rules": (files, {"key": "id", "start": start, **RULES}),
     }
     found = {
         name: build_document(*compare_files(reference, compared, **options))

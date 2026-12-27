@@ -17,6 +17,7 @@ from pathlib import Path
 from typing import Literal
 
 from tabalyst.compare.result import Method, Row
+from tabalyst.compare.rules import Rules
 from tabalyst.errors import InputError
 
 MethodChoice = Literal["auto", "memory", "stream"]
@@ -126,18 +127,21 @@ def plan_method(
     )
 
 
-def row_cost(rows: list[Row]) -> float:
+def row_cost(rows: list[Row], rules: Rules | None = None) -> float:
     """The mean memory a reference row takes in the window of ``stream``.
 
     The size of the tuple and of its strings, as this interpreter counts them, plus
     the entries that index it. Shared objects such as the empty string are counted
-    for each use, which errs on the safe side.
+    for each use, which errs on the safe side. With ignored columns, the window also
+    holds the tuple of the other values, whose strings are those of the row.
     """
     if not rows:
         return float(ROW_INDEX_BYTES)
     total = sum(
         sys.getsizeof(row) + sum(sys.getsizeof(value) for value in row) for row in rows
     )
+    if rules is not None and rules.ignored:
+        total += len(rows) * sys.getsizeof(rules.content(rows[0]))
     return total / len(rows) + ROW_INDEX_BYTES
 
 

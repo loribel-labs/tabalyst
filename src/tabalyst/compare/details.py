@@ -27,12 +27,13 @@ from tabalyst.compare.labels import nature_words, status_words
 from tabalyst.compare.natures import Nature
 from tabalyst.compare.page import (
     environment,
+    has_tolerances,
     new_nature_codes,
     repair_columns,
     static,
     view,
 )
-from tabalyst.compare.result import REPAIR_STATUSES, RepairStatus
+from tabalyst.compare.result import RepairStatus, start_statuses
 from tabalyst.i18n import DEFAULT_LANGUAGE, gettext, use_language
 from tabalyst.report_charts import ECHARTS
 from tabalyst.reporting import column_page_name
@@ -53,6 +54,13 @@ page does, so that neither is taken for the other."""
 _PAGE_HEAD_BYTES: Final = 2048
 _COLUMN_PAGE: Final = re.compile(r"col-\d{2,}-[a-z0-9-]+\.html")
 
+_START_COLORS: Final[dict[RepairStatus, str]] = {
+    "repaired": "added",
+    "repaired_within_tolerance": "near",
+    "untouched": "deleted",
+    "still_different": "bar",
+}
+
 # The data of a chart is free-form JSON, read by the script alone.
 Json = dict[str, Any]
 
@@ -60,8 +68,8 @@ Json = dict[str, Any]
 @dataclass(frozen=True)
 class ColumnPage:
     """A column modified in at least one file, or in the starting file alone, and its
-    page, ``None`` beyond ``MAX_COLUMN_PAGES``. ``position`` is the one of the column, from
-    1, and ``by_file`` follows the compared files."""
+    page, ``None`` beyond ``MAX_COLUMN_PAGES``. ``position`` is the one of the column
+    among the compared ones, from 1, and ``by_file`` follows the compared files."""
 
     position: int
     column: str
@@ -115,6 +123,17 @@ def possible_pages(columns: Sequence[str]) -> list[str]:
     ]
 
 
+def _page_names(document: CompareDocument) -> list[str]:
+    """The page of each compared column, numbered as the column is in the files so that
+    ``possible_pages`` has it whatever is ignored."""
+    ignored = document.settings.ignored_columns
+    return [
+        column_page_name(number, name)
+        for number, name in enumerate(document.columns, start=1)
+        if name not in ignored
+    ]
+
+
 def column_pages(document: CompareDocument) -> list[ColumnPage]:
     """The modified columns in the order of the files, with the page of each: one page
     for all the compared files, so that their number does not multiply the pages."""
@@ -126,6 +145,7 @@ def column_pages(document: CompareDocument) -> list[ColumnPage]:
     ]
     most = sorted(changed, key=lambda item: (-item[1].different, item[0]))
     kept = {number for number, _ in most[:MAX_COLUMN_PAGES]}
+    names = _page_names(document)
     pages = []
     for number, entry in changed:
         by_file = tuple(item.columns[number - 1] for item in document.compared)
@@ -142,7 +162,7 @@ def column_pages(document: CompareDocument) -> list[ColumnPage]:
                     if nature.nature in found
                 ),
                 by_file=by_file,
-                page=column_page_name(number, entry.column) if number in kept else None,
+                page=names[number - 1] if number in kept else None,
             )
         )
     return pages
@@ -419,13 +439,11 @@ def _statuses(document: CompareDocument, blocks: Sequence[RepairCounts]) -> Json
             "series": [
                 {
                     "name": words[status][0],
-                    "color": color,
+                    "color": _START_COLORS[status],
                     "counts": [getattr(block, status) for block in blocks],
                     "shares": [getattr(block, f"{status}_share") for block in blocks],
                 }
-                for status, color in zip(
-                    REPAIR_STATUSES[:3], ("added", "deleted", "bar"), strict=True
-                )
+                for status in start_statuses(has_tolerances(document))
             ],
         }
     }
@@ -463,7 +481,7 @@ def _repair_charts(document: CompareDocument) -> Json:
             position,
             sum(repair.columns[position].different_at_start for repair in repairs),
         )
-        for position in range(len(document.columns))
+        for position in range(len(repairs[0].columns))
     ]
     most = sorted((item for item in started if item[1]), key=lambda item: -item[1])
     drawn = [position for position, _ in most[:MAX_MAP_COLUMNS]]
@@ -492,7 +510,7 @@ def _repair_charts(document: CompareDocument) -> Json:
         "cellRepaired",
     ) | {"texts": {len(labels): "cellRemoved"} if duplicates else {}}
     charts["repairs-columns"] = _map(
-        [document.columns[position] for position in drawn],
+        [repairs[0].columns[position].column for position in drawn],
         _labels(document) if several else labels,
         [
             _repaired_cell(at, row, repair.columns[position])

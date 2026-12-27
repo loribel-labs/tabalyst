@@ -269,6 +269,8 @@ def test_document_describes_the_files_and_the_counts(tmp_path: Path) -> None:
         "compared_repeated": 0,
         "deleted_share": 0.1,
         "unchanged_share": 8 / 9,
+        "unchanged_tolerated": 0,
+        "unchanged_tolerated_share": 0.0,
         "modified_share": 1 / 9,
         "added_share": 0.0,
     }
@@ -277,6 +279,8 @@ def test_document_describes_the_files_and_the_counts(tmp_path: Path) -> None:
         "compared": 36,
         "different": 1,
         "different_share": 1 / 36,
+        "tolerated": 0,
+        "tolerated_share": 0.0,
     }
     assert [
         (column["column"], column["different"], column["main_nature"])

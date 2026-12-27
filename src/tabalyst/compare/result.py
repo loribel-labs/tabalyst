@@ -10,6 +10,7 @@ from __future__ import annotations
 import heapq
 from collections import Counter, deque
 from dataclasses import dataclass, field
+from decimal import Decimal
 from pathlib import Path
 from typing import Final, Literal, NamedTuple
 
@@ -20,10 +21,10 @@ from tabalyst.compare.natures import (
     nature_of,
     only_order,
 )
+from tabalyst.compare.rules import Row, Rules, Tolerances
 from tabalyst.compare.transformations import ChangeCounter, Transformations
 from tabalyst.errors import InputError
 
-Row = tuple[str, ...]
 Matching = Literal["order", "key"]
 Alignment = Literal["exact", "approximate"]
 Method = Literal["memory", "stream"]
@@ -44,30 +45,57 @@ MAX_COLUMN_EXAMPLES = 3
 """Distinct changes kept as examples for each nature of each column."""
 
 
-RepairStatus = Literal["repaired", "untouched", "still_different", "new", "reformatted"]
-REPAIR_STATUSES: tuple[RepairStatus, ...] = (
+RepairStatus = Literal[
     "repaired",
+    "repaired_within_tolerance",
     "untouched",
     "still_different",
     "new",
     "reformatted",
+]
+START_STATUSES: tuple[RepairStatus, ...] = (
+    "repaired",
+    "repaired_within_tolerance",
+    "untouched",
+    "still_different",
 )
-"""What became of a value that differs from the reference in the starting file or in the
-compared one. The first three are the differences of the starting file; ``reformatted``
-is a date that was right at the start and is now written in another format."""
+"""What became of a value that differs from the reference in the starting file."""
+SINCE_STATUSES: tuple[RepairStatus, ...] = ("new", "reformatted")
+"""What a value that was right at the start is when it now differs; ``reformatted`` is a
+date now written in another format."""
+REPAIR_STATUSES: tuple[RepairStatus, ...] = START_STATUSES + SINCE_STATUSES
+
+
+def start_statuses(tolerances: bool) -> tuple[RepairStatus, ...]:
+    """The ones of ``START_STATUSES`` to show: one of them needs a tolerance."""
+    return tuple(
+        status
+        for status in START_STATUSES
+        if tolerances or status != "repaired_within_tolerance"
+    )
 
 
 def status_of(
-    reference: str, start: str, compared: str, nature: Nature | None
+    reference: str,
+    start: str,
+    compared: str,
+    nature: Nature | None,
+    *,
+    tolerated_at_start: bool = False,
+    tolerated_now: bool = False,
 ) -> RepairStatus | None:
-    """What became of a value, ``None`` when the three files agree on it. ``nature`` is
-    the one of the change from ``reference`` to ``compared``, ``None`` when they agree."""
-    if start == reference:
-        if compared == reference:
+    """What became of a value, ``None`` when it was right at the start and still is.
+    ``nature`` is the one of the change from ``reference`` to ``compared``, ``None`` when
+    they agree. A value within the tolerance of its column is right, but only the text of
+    the reference is ``repaired``."""
+    if start == reference or tolerated_at_start:
+        if compared == reference or tolerated_now:
             return None
         return "reformatted" if nature == "same_date" else "new"
     if compared == reference:
         return "repaired"
+    if tolerated_now:
+        return "repaired_within_tolerance"
     return "untouched" if compared == start else "still_different"
 
 
@@ -116,13 +144,15 @@ class RowExample:
 @dataclass(frozen=True)
 class ValueChange:
     """One value that differs between a reference row and its compared row. ``start`` is
-    the value of the starting file, ``None`` when no starting file has the row."""
+    the value of the starting file and ``status`` what became of it, both ``None`` when no
+    starting file has the row."""
 
     column: str
     before: str
     after: str
     nature: Nature
     start: str | None = None
+    status: RepairStatus | None = None
 
 
 @dataclass(frozen=True)
@@ -174,7 +204,8 @@ _DATE_NATURES: Final = frozenset({"same_date", "ambiguous_date", "other_date"})
 class ColumnDifferences:
     """The differences of a column: by nature, most frequent first, and the changes
     repeated in it. ``reference_dates`` and ``compared_dates`` count, among the differences
-    between two dates, those of each file that read in one order only."""
+    between two dates, those of each file that read in one order only. The ``tolerated``
+    values are not differences: ``largest_tolerated_gap`` is the widest of their gaps."""
 
     column: str
     different: int
@@ -182,6 +213,9 @@ class ColumnDifferences:
     transformations: Transformations
     reference_dates: DateReadings = DateReadings()
     compared_dates: DateReadings = DateReadings()
+    tolerance: Decimal | None = None
+    tolerated: int = 0
+    largest_tolerated_gap: Decimal | None = None
 
 
 @dataclass(frozen=True)
@@ -274,7 +308,9 @@ class CompareResult:
 
     The compared file is expected to be the reference with rows deleted and values
     modified. ``added_rows`` counts the compared rows that match no reference row:
-    it should be 0 under that expectation. ``alignment`` is ``approximate`` when a
+    it should be 0 under that expectation. The unchanged rows include the
+    ``tolerated_rows``, whose values differ only within a tolerance. ``columns`` holds every
+    column of the files, ``column_differences`` those that are not ignored. ``alignment`` is ``approximate`` when a
     count may be off: a gap too large to be aligned exactly by ``memory``, or rows
     added under ``stream``, which may be a block of deletions longer than its window.
     ``rows_by_changes`` gives, for each number of different values that a modified row
@@ -303,10 +339,18 @@ class CompareResult:
     rows_by_changes: tuple[tuple[int, int], ...] = ()
     repair: RepairResult | None = None
     date_order: DateOrder | None = None
+    tolerated_rows: int = 0
+    ignored_columns: tuple[str, ...] = ()
+    tolerances: Tolerances = field(default_factory=Tolerances)
+
+    @property
+    def tolerated_values(self) -> int:
+        """Values of the matched rows that differ within the tolerance of their column."""
+        return sum(entry.tolerated for entry in self.column_differences)
 
     @property
     def changes_by_column(self) -> dict[str, int]:
-        """The values that differ in each column, ``0`` included."""
+        """The values that differ in each compared column, ``0`` included."""
         return {entry.column: entry.different for entry in self.column_differences}
 
     @property
@@ -326,12 +370,13 @@ class CompareResult:
 
     @property
     def compared_values(self) -> int:
-        """Values checked one by one: every column of every matched row."""
-        return self.matched_rows * len(self.columns)
+        """Values checked one by one: every column of every matched row, the ignored
+        columns apart."""
+        return self.matched_rows * len(self.column_differences)
 
     @property
     def reference_values(self) -> int:
-        """Every value of the reference file."""
+        """Every value of the reference file, those of the ignored columns included."""
         return self.reference_rows * len(self.columns)
 
 
@@ -422,10 +467,12 @@ def similarity(left: Row, right: Row) -> float:
 
 
 class KeyTally:
-    """The keys of one file, fed one row at a time in the order of the file."""
+    """The keys of one file, fed one row at a time in the order of the file. Two rows are
+    exact copies when their values are the same texts, ignored columns apart: a tolerance
+    does not apply to them."""
 
-    def __init__(self, columns: tuple[str, ...], max_examples: int) -> None:
-        self._columns = columns
+    def __init__(self, rules: Rules, max_examples: int) -> None:
+        self._rules = rules
         self._max_examples = max_examples
         self._rows = self._empty = self._repeated_keys = 0
         self._copies = self._conflicts = self._extra = 0
@@ -456,7 +503,8 @@ class KeyTally:
             self._repeated_keys += 1
         if nth > expected:
             self._extra += 1
-        if row == first:
+        rules = self._rules
+        if rules.content(row) == rules.content(first):
             self._copies += 1
             kept = self._copy_examples
         else:
@@ -469,11 +517,9 @@ class KeyTally:
                     first_record=first_at + 1,
                     key=key,
                     differences=tuple(
-                        RepeatedDifference(name, one, other)
-                        for name, one, other in zip(
-                            self._columns, first, row, strict=True
-                        )
-                        if one != other
+                        RepeatedDifference(rules.columns[at], first[at], row[at])
+                        for at in rules.compared
+                        if first[at] != row[at]
                     ),
                 )
             )
@@ -577,18 +623,19 @@ class Tally:
 
     def __init__(
         self,
-        columns: tuple[str, ...],
+        rules: Rules,
         key_index: int | None,
         max_examples: int,
         changes: ChangeCounter,
-        date_order: DateOrder | None = None,
     ) -> None:
-        self.date_order = date_order
-        self.columns = columns
+        columns = rules.columns
+        self.rules = rules
         self.key_index = key_index
         self.max_examples = max_examples
         self.unchanged = self.modified = self.changed_values = 0
-        self.deleted = self.added = 0
+        self.deleted = self.added = self.tolerated_rows = 0
+        self._tolerated = [0] * len(columns)
+        self._gaps: list[Decimal | None] = [None] * len(columns)
         self.deleted_examples: list[RowExample] = []
         self.added_examples: list[RowExample] = []
         self._deleted_at = SliceCounter()
@@ -618,14 +665,22 @@ class Tally:
         if old == new:
             self.unchanged += 1
             return
-        self.modified += 1
-        self._modified_at.add(reference_at)
+        rules = self.rules
         key = None if self.key_index is None else old[self.key_index]
         found: list[tuple[int, Nature]] = []
+        tolerated = False
         for index, (before, after) in enumerate(zip(old, new, strict=True)):
-            if before == after:
+            if before == after or index in rules.ignored:
                 continue
-            nature = nature_of(before, after, self.date_order)
+            gap = rules.gap(index, before, after)
+            if gap is not None:
+                tolerated = True
+                self._tolerated[index] += 1
+                largest = self._gaps[index]
+                if largest is None or gap > largest:
+                    self._gaps[index] = gap
+                continue
+            nature = nature_of(before, after, rules.date_order)
             found.append((index, nature))
             self._changes.add(index, before, after)
             if nature in _DATE_NATURES:
@@ -638,18 +693,31 @@ class Tally:
             if changes is None:
                 changes = natures[nature] = _FirstChanges()
             changes.add(reference_at, compared_at, key, (before, after))
+        if not found:
+            self.unchanged += 1
+            self.tolerated_rows += tolerated
+            return
+        self.modified += 1
+        self._modified_at.add(reference_at)
         self.changed_values += len(found)
         self._rows_by_changes[len(found)] += 1
 
         example: ModifiedExample | None = None
-        kinds: set[_Kind] = {
-            (
+        statuses: list[RepairStatus | None] = [
+            None
+            if start is None
+            else status_of(
+                old[index],
+                start[index],
+                new[index],
                 nature,
-                None
-                if start is None
-                else status_of(old[index], start[index], new[index], nature),
+                tolerated_at_start=not rules.differs(index, old[index], start[index]),
             )
             for index, nature in found
+        ]
+        kinds: set[_Kind] = {
+            (nature, status)
+            for (_, nature), status in zip(found, statuses, strict=True)
         }
         for of in kinds:
             lowest = self._lowest.setdefault(of, [])
@@ -663,13 +731,14 @@ class Tally:
                     key=key,
                     changes=tuple(
                         ValueChange(
-                            self.columns[index],
+                            rules.columns[index],
                             old[index],
                             new[index],
                             kind,
                             None if start is None else start[index],
+                            status,
                         )
-                        for index, kind in found
+                        for (index, kind), status in zip(found, statuses, strict=True)
                     ),
                 )
             if full:
@@ -716,7 +785,7 @@ class Tally:
     def _column_differences(self) -> tuple[ColumnDifferences, ...]:
         repeated = self._changes.results()
         columns = []
-        for index, name in enumerate(self.columns):
+        for index in self.rules.compared:
             natures = [
                 NatureCount(nature, changes.count, changes.examples())
                 for nature in NATURES
@@ -726,12 +795,15 @@ class Tally:
             dates = self._dates[index]
             columns.append(
                 ColumnDifferences(
-                    column=name,
+                    column=self.rules.columns[index],
                     different=sum(entry.count for entry in natures),
                     natures=tuple(natures),
                     transformations=repeated.get(index, Transformations()),
                     reference_dates=DateReadings(dates[0, "dmy"], dates[0, "mdy"]),
                     compared_dates=DateReadings(dates[1, "dmy"], dates[1, "mdy"]),
+                    tolerance=self.rules.by_position[index],
+                    tolerated=self._tolerated[index],
+                    largest_tolerated_gap=self._gaps[index],
                 )
             )
         return tuple(columns)
@@ -753,7 +825,7 @@ class Tally:
         return CompareResult(
             reference=reference,
             compared=compared,
-            columns=self.columns,
+            columns=self.rules.columns,
             delimiter=delimiter,
             matching="order" if key is None else "key",
             key=key,
@@ -784,5 +856,8 @@ class Tally:
             ),
             reading=reading,
             repair=repair,
-            date_order=self.date_order,
+            date_order=self.rules.date_order,
+            tolerated_rows=self.tolerated_rows,
+            ignored_columns=self.rules.ignored_columns,
+            tolerances=self.rules.tolerances,
         )

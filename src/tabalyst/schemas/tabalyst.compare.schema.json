@@ -2,7 +2,7 @@
   "$defs": {
     "AcrossFiles": {
       "additionalProperties": false,
-      "description": "The compared files taken together. A difference found in two files counts twice.\n\n``natures`` go from the most frequent to the least; ``columns`` holds every column,\nin the order of the files.",
+      "description": "The compared files taken together. A difference found in two files counts twice.\n\n``natures`` go from the most frequent to the least; ``columns`` holds every column\nthat is not ignored, in the order of the files.",
       "properties": {
         "natures": {
           "items": {
@@ -79,6 +79,7 @@
             {
               "enum": [
                 "repaired",
+                "repaired_within_tolerance",
                 "untouched",
                 "still_different",
                 "new",
@@ -177,7 +178,7 @@
     },
     "ColumnFacts": {
       "additionalProperties": false,
-      "description": "The values of a column that differ between matched rows.\n\n``matched_share`` is their share of the matched rows, ``difference_share`` of the\ndifferences of all the columns. ``main_nature`` is the most frequent nature,\n``null`` without a difference; ``natures`` go from the most frequent to the least.",
+      "description": "The values of a column that differ between matched rows.\n\n``matched_share`` is their share of the matched rows, ``difference_share`` of the\ndifferences of all the columns. ``main_nature`` is the most frequent nature,\n``null`` without a difference; ``natures`` go from the most frequent to the least.\n``tolerance`` is the one of the column, ``null`` without one. The ``tolerated`` values\ndiffer within it and are not among the ``different`` ones; ``largest_tolerated_gap``\nis ``null`` when there is none.",
       "properties": {
         "column": {
           "title": "Column",
@@ -251,6 +252,48 @@
         },
         "transformations": {
           "$ref": "#/$defs/ColumnTransformations"
+        },
+        "tolerance": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Tolerance"
+        },
+        "tolerated": {
+          "minimum": 0,
+          "title": "Tolerated",
+          "type": "integer"
+        },
+        "tolerated_share": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Tolerated Share"
+        },
+        "largest_tolerated_gap": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Largest Tolerated Gap"
         }
       },
       "required": [
@@ -260,7 +303,11 @@
         "difference_share",
         "main_nature",
         "natures",
-        "transformations"
+        "transformations",
+        "tolerance",
+        "tolerated",
+        "tolerated_share",
+        "largest_tolerated_gap"
       ],
       "title": "ColumnFacts",
       "type": "object"
@@ -339,6 +386,11 @@
           "title": "Repaired",
           "type": "integer"
         },
+        "repaired_within_tolerance": {
+          "minimum": 0,
+          "title": "Repaired Within Tolerance",
+          "type": "integer"
+        },
         "untouched": {
           "minimum": 0,
           "title": "Untouched",
@@ -361,6 +413,19 @@
             }
           ],
           "title": "Repaired Share"
+        },
+        "repaired_within_tolerance_share": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Repaired Within Tolerance Share"
         },
         "untouched_share": {
           "anyOf": [
@@ -468,9 +533,11 @@
       "required": [
         "different_at_start",
         "repaired",
+        "repaired_within_tolerance",
         "untouched",
         "still_different",
         "repaired_share",
+        "repaired_within_tolerance_share",
         "untouched_share",
         "still_different_share",
         "new",
@@ -486,6 +553,27 @@
         "examples"
       ],
       "title": "ColumnRepairFacts",
+      "type": "object"
+    },
+    "ColumnTolerance": {
+      "additionalProperties": false,
+      "description": "The tolerance given for one column.",
+      "properties": {
+        "column": {
+          "title": "Column",
+          "type": "string"
+        },
+        "tolerance": {
+          "minLength": 1,
+          "title": "Tolerance",
+          "type": "string"
+        }
+      },
+      "required": [
+        "column",
+        "tolerance"
+      ],
+      "title": "ColumnTolerance",
       "type": "object"
     },
     "ColumnTransformations": {
@@ -526,7 +614,7 @@
     },
     "ComparedFile": {
       "additionalProperties": false,
-      "description": "A compared file and what differs from the reference.\n\n``label`` names the file in the pages, unlike any other one: the one asked for, or\nthe name of the file, followed by its position when several files have this name.\n``natures`` go from the most frequent to the least; ``columns`` holds every column,\nin the order of the files. ``modified_rows_by_changes`` goes from the fewest\ndifferent values in a row to the most. ``repair`` is ``null`` without a starting file.",
+      "description": "A compared file and what differs from the reference.\n\n``label`` names the file in the pages, unlike any other one: the one asked for, or\nthe name of the file, followed by its position when several files have this name.\n``natures`` go from the most frequent to the least; ``columns`` holds every column\nthat is not ignored, in the order of the files. ``modified_rows_by_changes`` goes from the fewest\ndifferent values in a row to the most. ``repair`` is ``null`` without a starting file.",
       "properties": {
         "label": {
           "minLength": 1,
@@ -1028,6 +1116,11 @@
           "title": "Repaired",
           "type": "integer"
         },
+        "repaired_within_tolerance": {
+          "minimum": 0,
+          "title": "Repaired Within Tolerance",
+          "type": "integer"
+        },
         "untouched": {
           "minimum": 0,
           "title": "Untouched",
@@ -1050,6 +1143,19 @@
             }
           ],
           "title": "Repaired Share"
+        },
+        "repaired_within_tolerance_share": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Repaired Within Tolerance Share"
         },
         "untouched_share": {
           "anyOf": [
@@ -1102,9 +1208,11 @@
       "required": [
         "different_at_start",
         "repaired",
+        "repaired_within_tolerance",
         "untouched",
         "still_different",
         "repaired_share",
+        "repaired_within_tolerance_share",
         "untouched_share",
         "still_different_share",
         "nature"
@@ -1361,11 +1469,12 @@
     },
     "RepairEntry": {
       "additionalProperties": false,
-      "description": "A value, its record and its text in each of the three files.\n\n``start_nature`` is the nature of its difference in the starting file, ``null`` for a\nnew one; ``compared_nature`` in the compared file, ``null`` for a repaired one.",
+      "description": "A value, its record and its text in each of the three files.\n\n``start_nature`` is the nature of its difference in the starting file, ``null`` for a\nnew one; ``compared_nature`` in the compared file, ``null`` for a repaired one, exactly\nor within the tolerance.",
       "properties": {
         "status": {
           "enum": [
             "repaired",
+            "repaired_within_tolerance",
             "untouched",
             "still_different",
             "new",
@@ -1479,7 +1588,7 @@
     },
     "RepairFacts": {
       "additionalProperties": false,
-      "description": "What the compared file made of the differences of the starting file.\n\nRows and values are counted apart: a missing row is never counted as altered values.\n``natures`` holds every nature of the starting file, the same for each compared file,\nand ``columns`` every column.",
+      "description": "What the compared file made of the differences of the starting file.\n\nRows and values are counted apart: a missing row is never counted as altered values.\n``natures`` holds every nature of the starting file, the same for each compared file,\nand ``columns`` every column that is not ignored.",
       "properties": {
         "rows": {
           "$ref": "#/$defs/RepairRows"
@@ -1695,6 +1804,11 @@
           "title": "Repaired",
           "type": "integer"
         },
+        "repaired_within_tolerance": {
+          "minimum": 0,
+          "title": "Repaired Within Tolerance",
+          "type": "integer"
+        },
         "untouched": {
           "minimum": 0,
           "title": "Untouched",
@@ -1717,6 +1831,19 @@
             }
           ],
           "title": "Repaired Share"
+        },
+        "repaired_within_tolerance_share": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Repaired Within Tolerance Share"
         },
         "untouched_share": {
           "anyOf": [
@@ -1824,9 +1951,11 @@
       "required": [
         "different_at_start",
         "repaired",
+        "repaired_within_tolerance",
         "untouched",
         "still_different",
         "repaired_share",
+        "repaired_within_tolerance_share",
         "untouched_share",
         "still_different_share",
         "new",
@@ -2013,7 +2142,7 @@
     },
     "Rows": {
       "additionalProperties": false,
-      "description": "The rows of each file and what became of them.\n\n``reference = deleted + matched + reference_repeated``,\n``compared = added + matched + compared_repeated`` and\n``matched = unchanged + modified``. The repeated rows are those whose key came\nearlier in their file. The shares are of the reference rows for ``deleted``, of the\ncompared rows for ``added``, of the matched rows for the others.",
+      "description": "The rows of each file and what became of them.\n\n``reference = deleted + matched + reference_repeated``,\n``compared = added + matched + compared_repeated`` and\n``matched = unchanged + modified``. The repeated rows are those whose key came\nearlier in their file. ``unchanged_tolerated`` counts, among the unchanged rows, those\nwhere a value differs within its tolerance. The shares are of the reference rows for\n``deleted``, of the compared rows for ``added``, of the matched rows for the others.",
       "properties": {
         "reference": {
           "minimum": 0,
@@ -2038,6 +2167,11 @@
         "unchanged": {
           "minimum": 0,
           "title": "Unchanged",
+          "type": "integer"
+        },
+        "unchanged_tolerated": {
+          "minimum": 0,
+          "title": "Unchanged Tolerated",
           "type": "integer"
         },
         "modified": {
@@ -2086,6 +2220,19 @@
           ],
           "title": "Unchanged Share"
         },
+        "unchanged_tolerated_share": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Unchanged Tolerated Share"
+        },
         "modified_share": {
           "anyOf": [
             {
@@ -2119,12 +2266,14 @@
         "deleted",
         "matched",
         "unchanged",
+        "unchanged_tolerated",
         "modified",
         "added",
         "reference_repeated",
         "compared_repeated",
         "deleted_share",
         "unchanged_share",
+        "unchanged_tolerated_share",
         "modified_share",
         "added_share"
       ],
@@ -2169,7 +2318,7 @@
     },
     "Settings": {
       "additionalProperties": false,
-      "description": "What was asked for, the same for every compared file.\n\n``key`` is ``null`` when rows are matched by order. ``max_examples`` bounds the\nrows of each kind of difference, ``max_column_examples`` the changes of each nature\nof a column and ``max_transformations`` the repeated changes listed for a column.\n``date_order`` is how the dates that read in two ways were read, ``null`` when they\nwere left ambiguous.",
+      "description": "What was asked for, the same for every compared file.\n\n``key`` is ``null`` when rows are matched by order. ``max_examples`` bounds the\nrows of each kind of difference, ``max_column_examples`` the changes of each nature\nof a column and ``max_transformations`` the repeated changes listed for a column.\n``date_order`` is how the dates that read in two ways were read, ``null`` when they\nwere left ambiguous. The ``ignored_columns``, in the order of the files, are not\ncompared.",
       "properties": {
         "matching": {
           "enum": [
@@ -2234,6 +2383,16 @@
             }
           ],
           "title": "Date Order"
+        },
+        "ignored_columns": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Ignored Columns",
+          "type": "array"
+        },
+        "tolerances": {
+          "$ref": "#/$defs/ToleranceSettings"
         }
       },
       "required": [
@@ -2245,9 +2404,42 @@
         "max_examples",
         "max_column_examples",
         "max_transformations",
-        "date_order"
+        "date_order",
+        "ignored_columns",
+        "tolerances"
       ],
       "title": "Settings",
+      "type": "object"
+    },
+    "ToleranceSettings": {
+      "additionalProperties": false,
+      "description": "The largest gap accepted between two numbers, bound included: ``every`` for all\nthe columns, ``null`` without one, then ``columns`` for those with their own.",
+      "properties": {
+        "every": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Every"
+        },
+        "columns": {
+          "items": {
+            "$ref": "#/$defs/ColumnTolerance"
+          },
+          "title": "Columns",
+          "type": "array"
+        }
+      },
+      "required": [
+        "every",
+        "columns"
+      ],
+      "title": "ToleranceSettings",
       "type": "object"
     },
     "TransformationFacts": {
@@ -2314,7 +2506,7 @@
     },
     "Values": {
       "additionalProperties": false,
-      "description": "The values of the reference file, those checked one by one (every column of\nthe matched rows) and those that differ, with their share of the checked ones.",
+      "description": "The values of the reference file, ignored columns included, those checked one by\none (every other column of the matched rows) and, among these, those that differ and\nthose ``tolerated``: different texts whose gap is within the tolerance of their\ncolumn, never counted as different. Both shares are of the checked values.",
       "properties": {
         "reference": {
           "minimum": 0,
@@ -2343,20 +2535,40 @@
             }
           ],
           "title": "Different Share"
+        },
+        "tolerated": {
+          "minimum": 0,
+          "title": "Tolerated",
+          "type": "integer"
+        },
+        "tolerated_share": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Tolerated Share"
         }
       },
       "required": [
         "reference",
         "compared",
         "different",
-        "different_share"
+        "different_share",
+        "tolerated",
+        "tolerated_share"
       ],
       "title": "Values",
       "type": "object"
     }
   },
   "additionalProperties": false,
-  "description": "Document tabalyst.compare, format 0.2.0 revision 3: the rows deleted, modified and added between a reference CSV file and compared ones of the same structure, the nature of each difference and examples; with a starting file, what became of its differences.",
+  "description": "Document tabalyst.compare, format 0.2.0 revision 4: the rows deleted, modified and added between a reference CSV file and compared ones of the same structure, the nature of each difference and examples; with a starting file, what became of its differences.",
   "properties": {
     "format": {
       "const": "tabalyst.compare",
@@ -2371,7 +2583,7 @@
       "type": "string"
     },
     "format_revision": {
-      "const": 3
+      "const": 4
     },
     "generator": {
       "$ref": "#/$defs/ReportGenerator"

@@ -90,7 +90,8 @@ Ces fichiers contiennent des valeurs de vos données : partagez-les en conséqu
 
 Les valeurs sont comparées comme du texte, sans aucune conversion : `3.50` et `3.5` sont
 différents, comme `Paris` et `Paris ` (une espace à la fin). Les guillemets autour d’une cellule
-et les fins de ligne du fichier ne comptent pas.
+et les fins de ligne du fichier ne comptent pas. Vous pouvez [écarter une colonne ou accepter un
+petit écart entre deux nombres](#ignorer-une-colonne-ou-accepter-un-écart).
 
 | Nombre | Signification | Exemple |
 | --- | --- | --- |
@@ -172,6 +173,94 @@ tabalyst compare orders.csv orders-clean.csv --key id --date-order dmy
 
 - **Elle ne tranche que les dates qui se lisent de deux façons.** `25/04/2026` n’a qu’une lecture et
   la garde, quel que soit l’ordre. Les nombres ne changent pas.
+
+## Ignorer une colonne ou accepter un écart
+
+Deux options disent ce qui n’est pas une différence pour vous. Sans elles, rien ne change. Dans le
+premier exemple, le stock bouge tous les jours et un prix peut être faux d’un centime :
+
+```console
+tabalyst compare products.csv products-new.csv --ignore stock --tolerance price=0.01
+```
+
+```text
+Matching     by row order
+Ignored      stock
+Tolerance    0.01 for price
+Method       memory
+
+Rows
+  Reference rows                         6
+  Compared rows                          5
+  Deleted rows                           1  (16.67% of 6)
+  Matched rows                           5
+    Unchanged                            4  (80.00% of 5)
+      Within the tolerance               1
+    Modified                             1  (20.00% of 5)
+  Added rows                             0
+
+Values
+  Reference values                      30
+  Compared values                       20
+  Different values                       1  (5.00% of 20)
+  Within the tolerance                   1  (5.00% of 20)
+
+Different values by nature
+  Other number                           1  (100.00% of 1)
+
+Different values by column
+  price                                  1
+
+Values within the tolerance by column
+  price                                  1  (largest gap 0)
+```
+
+Le produit 105, dont seul le stock a changé, est maintenant inchangé. Le produit 103 aussi, dont le
+prix est écrit `3.5` au lieu de `3.50` : il est compté à part, dans la tolérance.
+
+### Ignorer une colonne
+
+`--ignore COLUMN` écarte une colonne, comme une date de mise à jour ou un identifiant technique.
+Répétez l’option pour chaque colonne.
+
+- **Ses valeurs ne sont pas comparées**, dans aucun fichier, fichier de départ compris. Elles n’ont
+  ni nombre, ni nature, ni statut, et n’aident pas à apparier les lignes par ordre.
+- **Les résultats nomment les colonnes ignorées**, dans le résumé, en haut de chaque page et dans le
+  document JSON. Une colonne ignorée n’est jamais donnée avec 0 différence : Compare n’a pas regardé.
+- **Ses valeurs restent visibles** dans les lignes supprimées et ajoutées, où la page la marque comme
+  ignorée.
+- **Deux lignes de même clé** qui ne diffèrent que par une colonne ignorée sont des copies exactes.
+- **Les fichiers doivent toujours avoir les mêmes colonnes dans le même ordre**, les colonnes
+  ignorées aussi.
+- **Une colonne inconnue est une erreur**, trouvée avant la lecture des fichiers, comme la colonne
+  clé.
+
+### Accepter un écart entre deux nombres
+
+`--tolerance` donne le plus grand écart qui n’est pas une différence, ce nombre compris : `0.01` pour
+toutes les colonnes, `weight=0.5` pour une seule. Répétez l’option pour nommer plusieurs colonnes ;
+la tolérance d’une colonne l’emporte sur celle de toutes les colonnes.
+
+```console
+tabalyst compare a.csv b.csv --key id --tolerance 0.01 --tolerance weight=0.5
+```
+
+- **L’écart est absolu et exact.** Il est calculé sur des nombres décimaux, sans arrondi : `0.1` et
+  `0.3` ont un écart d’exactement `0.2`. Il n’y a pas de tolérance en pourcentage.
+- **Une tolérance est un nombre simple**, avec un point décimal, à partir de 0 : `--tolerance 0`
+  accepte le même nombre écrit autrement.
+- **Rien n’est fusionné en silence.** Une valeur dans la tolérance n’est pas une valeur différente, et
+  n’est pas non plus une valeur identique : chaque colonne donne le nombre de ces valeurs et leur plus
+  grand écart. Une ligne sans autre changement est inchangée, et le nombre de ces lignes est donné.
+- **Seuls deux nombres ont un écart.** Une date, un texte, une valeur vide, un nombre avec une unité ou
+  un signe comme `5%`, et un nombre qui se lit de deux façons comme `1,234` sont comparés comme avant.
+- **Les lignes sont appariées avant la tolérance.** Sans `--key`, deux lignes sont prises pour une
+  seule ligne modifiée quand la moitié de leurs textes sont égaux, quelle que soit la tolérance. Deux
+  lignes d’un fichier de même clé ne sont des copies exactes que si leurs textes sont les mêmes.
+- **Avec [`--start`](#ce-que-devient-un-fichier-de-départ)**, une valeur dans la tolérance compte comme
+  correcte, au départ et maintenant. Une valeur qui était différente et qui est maintenant dans la
+  tolérance a son propre statut, `repaired_within_tolerance` : `repaired` veut toujours dire
+  exactement le texte de la référence.
 
 ## Apparier les lignes par ordre ou par clé
 
@@ -365,6 +454,7 @@ Chaque valeur qui diffère de la référence, au départ ou maintenant, a un seu
 | Statut | Libellé (dans le résumé) | Référence | Départ | Comparé |
 | --- | --- | --- | --- | --- |
 | `repaired` | Réparée (`Repaired`) | `Desk lamp` | `DESK LAMP` | `Desk lamp` |
+| `repaired_within_tolerance` | Réparée dans la tolérance (`Repaired within tolerance`), avec [`--tolerance`](#accepter-un-écart-entre-deux-nombres) seulement | `3.50` | vide | `3.49` |
 | `untouched` | Non touchée (`Not touched`) | `149.00` | `149` | `149` |
 | `still_different` | Changée, toujours différente (`Changed, still different`) | `3.50` | vide | `0` |
 | `new` | Nouvelle différence (`New difference`) | `12` | `12` | `13` |
@@ -374,13 +464,13 @@ Chaque valeur qui diffère de la référence, au départ ou maintenant, a un seu
   présentes dans les trois fichiers. Une ligne absente d’un fichier compte comme une ligne, jamais
   comme une ligne de valeurs altérées : ici, le produit 105 est perdu et le produit 106 est
   rétabli.
-- **Chaque part vient avec ses nombres.** Les trois premiers statuts sont une part des valeurs
-  différentes au départ, les deux derniers une part des valeurs correctes au départ.
+- **Chaque part vient avec ses nombres.** Les deux derniers statuts sont une part des valeurs
+  correctes au départ, les autres une part des valeurs différentes au départ.
   Dans l’exemple, 2 sur 4 font 50 % et 1 sur 16 fait 6,25 %.
 - **Lisez aussi les lignes perdues.** Un fichier qui a perdu des lignes a moins de différences à
   réparer : ses parts ne portent que sur les lignes qu’il a encore.
 - **Une valeur est réparée quand elle est exactement celle de la référence.** `3.5` au lieu de
-  `3.50` reste une différence.
+  `3.50` reste une différence, sauf si `--tolerance` l’accepte.
 - **Une date reformatée n’est pas une nouvelle différence.** La valeur était correcte au départ et
   reste la même date, écrite autrement. Une date ambiguë reste une nouvelle différence tant que
   [`--date-order`](#dates-qui-se-lisent-de-deux-façons) ne la tranche pas.
@@ -605,12 +695,12 @@ budget, la commande pose la question avant de commencer ; hors d’un terminal,
 ## Le document JSON
 
 `<name>.compare.json` a pour `format` `tabalyst.compare`, pour `format_version` `0.2.0` et pour
-`format_revision` 3. Le format est expérimental. Il contient :
+`format_revision` 4. Le format est expérimental. Il contient :
 
 | Membre | Contenu |
 | --- | --- |
-| `settings` | Appariement, clé, `date_order` (`dmy`, `mdy` ou `null`), budget de mémoire et limites des exemples |
-| `columns` | Les colonnes, dans l’ordre |
+| `settings` | Appariement, clé, `date_order` (`dmy`, `mdy` ou `null`), `ignored_columns`, `tolerances`, budget de mémoire et limites des exemples |
+| `columns` | Toutes les colonnes des fichiers, dans l’ordre, colonnes ignorées comprises |
 | `reference` | Nom, taille, SHA-256, encodage, lignes et `keys` de la référence |
 | `start` | Le fichier de départ comparé à la référence, avec les membres d’une entrée de `compared` ; `null` sans `--start` |
 | `compared` | Une liste avec une entrée par fichier comparé, dans l’ordre où ils ont été donnés |
@@ -625,10 +715,10 @@ Une entrée de `compared` contient :
 | `file` | Les mêmes informations que `reference`, pour le fichier comparé |
 | `reading` | Méthode, estimation de mémoire, fenêtre, index des clés et `alignment` : `exact`, ou `approximate` quand les nombres peuvent être une estimation |
 | `notices` | Ce qu’il faut savoir avant de lire les nombres : un `code` et le nombre de lignes (`rows`) ou de valeurs (`values`) concernées, l’autre étant `null` |
-| `rows` | `reference`, `compared`, `deleted`, `matched`, `unchanged`, `modified`, `added`, `reference_repeated` et `compared_repeated`, avec des parts |
-| `values` | `reference`, `compared` et `different`, avec sa part |
+| `rows` | `reference`, `compared`, `deleted`, `matched`, `unchanged`, `unchanged_tolerated`, `modified`, `added`, `reference_repeated` et `compared_repeated`, avec des parts |
+| `values` | `reference`, `compared`, `different` et `tolerated`, les deux derniers avec leur part |
 | `natures` | Le nombre (`count`), la part (`share`) et le nombre de colonnes (`columns`) de chaque nature trouvée |
-| `columns` | Toutes les colonnes : leurs différences, leurs natures avec jusqu’à 3 exemples de chacune, et leurs changements répétés (`transformations`) |
+| `columns` | Toutes les colonnes qui ne sont pas ignorées : leurs différences, leurs natures avec jusqu’à 3 exemples de chacune, leurs changements répétés (`transformations`), leur `tolerance`, et les valeurs qui y sont : `tolerated`, `tolerated_share` et `largest_tolerated_gap` |
 | `positions` | Où sont les lignes changées : `reference` donne les lignes `deleted` et `modified` par tranche, `compared` les lignes `added` |
 | `modified_rows_by_changes` | Combien de lignes modifiées (`rows`) ont 1, 2, 3... valeurs différentes (`different`), avec leur part |
 | `examples` | Des lignes `deleted`, `modified` et `added`, avec le `total` de chacune |
@@ -639,6 +729,30 @@ Avec `--key`, `keys` contient `distinct`, `repeated_keys`, `repeated_rows`, `exa
 `null` quand il n’y a rien à diviser. Les codes des avis sont `reference_keys_repeated`,
 `compared_keys_repeated`, `reference_keys_empty`, `compared_keys_empty`,
 `alignment_approximate`, `rows_added` et `dates_ambiguous`.
+
+Dans `settings`, `ignored_columns` liste les colonnes écartées. Elles ne sont dans aucune autre liste
+de faits sur les colonnes, et n’ont jamais un nombre de 0 ; `values.compared` ne compte pas leurs
+valeurs. Dans `tolerances`, `every` est la tolérance de toutes les colonnes, ou `null`, et `columns`
+contient les colonnes qui ont la leur. Les tolérances et les écarts sont des textes, pour qu’un script
+lise le nombre décimal exact. Avec `--ignore stock --tolerance price=0.01` :
+
+```json
+{
+  "ignored_columns": ["stock"],
+  "tolerances": {
+    "every": null,
+    "columns": [
+      {
+        "column": "price",
+        "tolerance": "0.01"
+      }
+    ]
+  }
+}
+```
+
+`rows.unchanged_tolerated` compte, parmi les lignes inchangées, celles qui ont une valeur dans la
+tolérance. Dans une colonne sans tolérance, `tolerance` vaut `null` et `tolerated` vaut 0.
 
 Dans `positions`, un fichier est découpé en `slices` tranches de `rows_per_slice`
 enregistrements, au plus 200. `listed` contient seulement celles qui ont un changement, avec leur
@@ -664,9 +778,11 @@ l’exemple avec un fichier de départ, `values` est :
 {
   "different_at_start": 4,
   "repaired": 2,
+  "repaired_within_tolerance": 0,
   "untouched": 1,
   "still_different": 1,
   "repaired_share": 0.5,
+  "repaired_within_tolerance_share": 0.0,
   "untouched_share": 0.25,
   "still_different_share": 0.25,
   "new": 1,
@@ -684,7 +800,7 @@ l’exemple avec un fichier de départ, `values` est :
 }
 ```
 
-- `different_at_start` est la somme des trois premiers statuts, et `checked` celle de
+- `different_at_start` est la somme des quatre premiers statuts, et `checked` celle de
   `different_at_start` et de `correct_at_start`.
 - `different_now` réunit `untouched`, `still_different`, `new` et `reformatted`.
 - `emptied` vaut `new_emptied` plus `still_different_emptied`, le premier compté dans `new`, le second
@@ -749,7 +865,11 @@ Dans `compared`, la colonne `price` du premier exemple est :
     "repeated": 0,
     "covered": 0,
     "listed": []
-  }
+  },
+  "tolerance": null,
+  "tolerated": 0,
+  "tolerated_share": 0.0,
+  "largest_tolerated_gap": null
 }
 ```
 
@@ -782,9 +902,10 @@ qui n’est pas listée dans un fichier dont la liste n’est pas complète.
 | --- | --- | --- |
 | 1 | 0.8.5 à 0.8.7 | Premier format : un seul fichier comparé, `by_column` avec le nombre de chaque colonne |
 | 2 | 0.8.8 | `compared` est une liste et contient les résultats de chaque fichier ; `across_files`, les natures, les changements répétés, les clés répétées, les positions, les parts, les avis et le fichier de départ (`start`, `repair`) s’ajoutent ; `by_column` devient `columns`, et la méthode passe de `settings` à `reading` |
-| 3 | Depuis 0.8.9 | La nature `ambiguous` devient `ambiguous_number` et `ambiguous_date`. Dans `repair`, le statut `reformatted` n’est plus compté dans `new` ; les valeurs vidées et les doublons s’ajoutent. `settings` a `date_order`, chaque avis a `values`, et `mixed_dates` s’ajoute |
+| 3 | 0.8.9 | La nature `ambiguous` devient `ambiguous_number` et `ambiguous_date`. Dans `repair`, le statut `reformatted` n’est plus compté dans `new` ; les valeurs vidées et les doublons s’ajoutent. `settings` a `date_order`, chaque avis a `values`, et `mixed_dates` s’ajoute |
+| 4 | Depuis 0.8.10 | `settings` a `ignored_columns` et `tolerances` ; les colonnes ignorées ne sont dans aucune liste de colonnes, sauf la première. S’ajoutent `unchanged_tolerated` dans `rows`, `tolerated` dans `values`, et `tolerance`, `tolerated` et `largest_tolerated_gap` dans chaque colonne. Dans `repair`, le statut `repaired_within_tolerance` s’ajoute |
 
-Un document d’une révision antérieure ne suit pas le schéma de la révision 3 : relancez la comparaison.
+Un document d’une révision antérieure ne suit pas le schéma de la révision 4 : relancez la comparaison.
 
 ## Limites
 
@@ -792,8 +913,8 @@ Un document d’une révision antérieure ne suit pas le schéma de la révision
 - Les mêmes colonnes dans le même ordre. Une colonne ajoutée, retirée, renommée ou déplacée
   arrête la commande avec une erreur, sauf avec `--columns`.
 - Une seule colonne de clé. Seule la première ligne d’une clé répétée est comparée.
-- Aucune tolérance : `3.50` et `3.5` restent une différence, de nature `same_number`. Aucune option
-  n’ignore une nature ou une colonne.
+- Une tolérance est un écart absolu entre deux nombres : ni en pourcentage, ni entre deux dates.
+- Aucune option n’ignore une nature, comme la casse.
 - Une différence n’est pas un échec : le code de sortie est `0`, que les fichiers diffèrent ou
   non. Un script lit les nombres dans le document JSON.
 - Pas encore de fonction Python publique, ni de réglages `compare` dans le fichier de

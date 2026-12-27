@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import json
 from collections.abc import Sequence
+from decimal import Decimal
 from typing import Annotated, Any, Final, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
@@ -33,20 +34,22 @@ from tabalyst.compare.result import (
     RepeatedRow,
     RowExample,
     SourceFile,
-    status_of,
 )
+from tabalyst.compare.rules import Tolerances, decimal_text
 from tabalyst.compare.transformations import MAX_TRANSFORMATIONS
 from tabalyst.models import ReportGenerator
 
 FORMAT: Final = "tabalyst.compare"
 FORMAT_VERSION: Final = "0.2.0"
-FORMAT_REVISION: Final = 3
+FORMAT_REVISION: Final = 4
 SCHEMA_FILE: Final = "tabalyst.compare.schema.json"
 
 Count = Annotated[int, Field(ge=0)]
 Record = Annotated[int, Field(ge=1)]
 Share = Annotated[float, Field(ge=0, le=1)] | None
 """A part of a whole, from 0 to 1; ``null`` when the whole is 0."""
+DecimalText = Annotated[str, StringConstraints(min_length=1)]
+"""An exact decimal number written as text, from 0, with a decimal point: ``"0.01"``."""
 Sha256 = Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{64}$")]
 
 
@@ -108,6 +111,21 @@ class FileFacts(_Model):
     keys: Keys | None
 
 
+class ColumnTolerance(_Model):
+    """The tolerance given for one column."""
+
+    column: str
+    tolerance: DecimalText
+
+
+class ToleranceSettings(_Model):
+    """The largest gap accepted between two numbers, bound included: ``every`` for all
+    the columns, ``null`` without one, then ``columns`` for those with their own."""
+
+    every: DecimalText | None
+    columns: list[ColumnTolerance]
+
+
 class Settings(_Model):
     """What was asked for, the same for every compared file.
 
@@ -115,7 +133,8 @@ class Settings(_Model):
     rows of each kind of difference, ``max_column_examples`` the changes of each nature
     of a column and ``max_transformations`` the repeated changes listed for a column.
     ``date_order`` is how the dates that read in two ways were read, ``null`` when they
-    were left ambiguous.
+    were left ambiguous. The ``ignored_columns``, in the order of the files, are not
+    compared.
     """
 
     matching: Literal["order", "key"]
@@ -127,6 +146,8 @@ class Settings(_Model):
     max_column_examples: Count
     max_transformations: Count
     date_order: DateOrder | None
+    ignored_columns: list[str]
+    tolerances: ToleranceSettings
 
 
 class ReadingFacts(_Model):
@@ -156,8 +177,9 @@ class Rows(_Model):
     ``reference = deleted + matched + reference_repeated``,
     ``compared = added + matched + compared_repeated`` and
     ``matched = unchanged + modified``. The repeated rows are those whose key came
-    earlier in their file. The shares are of the reference rows for ``deleted``, of the
-    compared rows for ``added``, of the matched rows for the others.
+    earlier in their file. ``unchanged_tolerated`` counts, among the unchanged rows, those
+    where a value differs within its tolerance. The shares are of the reference rows for
+    ``deleted``, of the compared rows for ``added``, of the matched rows for the others.
     """
 
     reference: Count
@@ -165,24 +187,30 @@ class Rows(_Model):
     deleted: Count
     matched: Count
     unchanged: Count
+    unchanged_tolerated: Count
     modified: Count
     added: Count
     reference_repeated: Count
     compared_repeated: Count
     deleted_share: Share
     unchanged_share: Share
+    unchanged_tolerated_share: Share
     modified_share: Share
     added_share: Share
 
 
 class Values(_Model):
-    """The values of the reference file, those checked one by one (every column of
-    the matched rows) and those that differ, with their share of the checked ones."""
+    """The values of the reference file, ignored columns included, those checked one by
+    one (every other column of the matched rows) and, among these, those that differ and
+    those ``tolerated``: different texts whose gap is within the tolerance of their
+    column, never counted as different. Both shares are of the checked values."""
 
     reference: Count
     compared: Count
     different: Count
     different_share: Share
+    tolerated: Count
+    tolerated_share: Share
 
 
 class NatureFacts(_Model):
@@ -245,6 +273,9 @@ class ColumnFacts(_Model):
     ``matched_share`` is their share of the matched rows, ``difference_share`` of the
     differences of all the columns. ``main_nature`` is the most frequent nature,
     ``null`` without a difference; ``natures`` go from the most frequent to the least.
+    ``tolerance`` is the one of the column, ``null`` without one. The ``tolerated`` values
+    differ within it and are not among the ``different`` ones; ``largest_tolerated_gap``
+    is ``null`` when there is none.
     """
 
     column: str
@@ -254,6 +285,10 @@ class ColumnFacts(_Model):
     main_nature: Nature | None
     natures: list[ColumnNature]
     transformations: ColumnTransformations
+    tolerance: DecimalText | None
+    tolerated: Count
+    tolerated_share: Share
+    largest_tolerated_gap: DecimalText | None
 
 
 class ReferenceSlice(_Model):
@@ -428,9 +463,10 @@ class RepairRows(_Model):
 class ChangesSinceStart(_Model):
     """The values that the compared file made different, or emptied, since the start.
 
-    ``new`` values were those of the reference at the start and no longer are, dates in
+    ``new`` values were right at the start, those of the reference or within their
+    tolerance, and no longer are, dates in
     another format apart: these are ``reformatted``, the same date written in another way.
-    Both shares are of the values that were those of the reference at the start.
+    Both shares are of the values that were right at the start.
     ``emptied`` values held a text at the start and are empty now, while the reference has
     one: ``emptied = new_emptied + still_different_emptied``, the first a part of ``new``,
     the second of ``still_different``.
@@ -447,18 +483,22 @@ class ChangesSinceStart(_Model):
 
 class RepairCounts(_Model):
     """What became of the values that differ at the start, in the rows that the three
-    files have: ``different_at_start = repaired + untouched + still_different``. The
-    shares are of ``different_at_start``.
+    files have: ``different_at_start = repaired + repaired_within_tolerance + untouched +
+    still_different``. The shares are of ``different_at_start``.
 
-    A value is ``repaired`` when it is the one of the reference, ``untouched`` when it is
-    still the one of the starting file, ``still_different`` when it is neither.
+    A value is ``repaired`` when it is exactly the one of the reference,
+    ``repaired_within_tolerance`` when it is only within the tolerance of its column,
+    ``untouched`` when it is still the one of the starting file, ``still_different`` when
+    it is none of these. A value within the tolerance at the start does not differ then.
     """
 
     different_at_start: Count
     repaired: Count
+    repaired_within_tolerance: Count
     untouched: Count
     still_different: Count
     repaired_share: Share
+    repaired_within_tolerance_share: Share
     untouched_share: Share
     still_different_share: Share
 
@@ -499,7 +539,8 @@ class RepairEntry(_Model):
     """A value, its record and its text in each of the three files.
 
     ``start_nature`` is the nature of its difference in the starting file, ``null`` for a
-    new one; ``compared_nature`` in the compared file, ``null`` for a repaired one.
+    new one; ``compared_nature`` in the compared file, ``null`` for a repaired one, exactly
+    or within the tolerance.
     """
 
     status: RepairStatus
@@ -529,7 +570,7 @@ class RepairFacts(_Model):
 
     Rows and values are counted apart: a missing row is never counted as altered values.
     ``natures`` holds every nature of the starting file, the same for each compared file,
-    and ``columns`` every column.
+    and ``columns`` every column that is not ignored.
     """
 
     rows: RepairRows
@@ -544,8 +585,8 @@ class ComparedFile(_Model):
 
     ``label`` names the file in the pages, unlike any other one: the one asked for, or
     the name of the file, followed by its position when several files have this name.
-    ``natures`` go from the most frequent to the least; ``columns`` holds every column,
-    in the order of the files. ``modified_rows_by_changes`` goes from the fewest
+    ``natures`` go from the most frequent to the least; ``columns`` holds every column
+    that is not ignored, in the order of the files. ``modified_rows_by_changes`` goes from the fewest
     different values in a row to the most. ``repair`` is ``null`` without a starting file.
     """
 
@@ -583,8 +624,8 @@ class ColumnAcross(_Model):
 class AcrossFiles(_Model):
     """The compared files taken together. A difference found in two files counts twice.
 
-    ``natures`` go from the most frequent to the least; ``columns`` holds every column,
-    in the order of the files.
+    ``natures`` go from the most frequent to the least; ``columns`` holds every column
+    that is not ignored, in the order of the files.
     """
 
     natures: list[NatureAcross]
@@ -625,12 +666,14 @@ class CompareDocument(_Model):
     ``compared`` keeps the order the files were given in: it is not a ranking. Each file
     is compared with the reference alone, never with another compared file. ``start`` is
     the starting file, compared with the reference in the same way; ``null`` without one.
+    ``columns`` holds every column of the files, those of
+    ``settings.ignored_columns`` included: the facts about columns leave these out.
     ``mixed_dates`` holds the columns whose dates are written in both orders.
     """
 
     format: Literal["tabalyst.compare"] = FORMAT
     format_version: Literal["0.2.0"] = FORMAT_VERSION
-    format_revision: Literal[3] = FORMAT_REVISION
+    format_revision: Literal[4] = FORMAT_REVISION
     generator: ReportGenerator
     settings: Settings
     columns: list[str]
@@ -733,6 +776,22 @@ def _natures(columns: tuple[ColumnDifferences, ...], total: int) -> list[NatureF
     ]
 
 
+def _decimal(value: Decimal | None) -> str | None:
+    return None if value is None else decimal_text(value)
+
+
+def _tolerances(tolerances: Tolerances, columns: Sequence[str]) -> ToleranceSettings:
+    own = tolerances.columns
+    return ToleranceSettings(
+        every=_decimal(tolerances.every),
+        columns=[
+            ColumnTolerance(column=name, tolerance=decimal_text(own[name]))
+            for name in dict.fromkeys(columns)
+            if name in own
+        ],
+    )
+
+
 def _column(column: ColumnDifferences, matched: int, total: int) -> ColumnFacts:
     changes = column.transformations
     return ColumnFacts(
@@ -774,6 +833,10 @@ def _column(column: ColumnDifferences, matched: int, total: int) -> ColumnFacts:
                 for change in changes.listed
             ],
         ),
+        tolerance=_decimal(column.tolerance),
+        tolerated=column.tolerated,
+        tolerated_share=_share(column.tolerated, matched),
+        largest_tolerated_gap=_decimal(column.largest_tolerated_gap),
     )
 
 
@@ -850,12 +913,14 @@ def _compared(result: CompareResult, label: str) -> ComparedFile:
             deleted=result.deleted_rows,
             matched=matched,
             unchanged=result.unchanged_rows,
+            unchanged_tolerated=result.tolerated_rows,
             modified=result.modified_rows,
             added=result.added_rows,
             reference_repeated=0 if old is None else old.repeated_rows,
             compared_repeated=0 if new is None else new.repeated_rows,
             deleted_share=_share(result.deleted_rows, result.reference_rows),
             unchanged_share=_share(result.unchanged_rows, matched),
+            unchanged_tolerated_share=_share(result.tolerated_rows, matched),
             modified_share=_share(result.modified_rows, matched),
             added_share=_share(result.added_rows, result.compared_rows),
         ),
@@ -864,6 +929,8 @@ def _compared(result: CompareResult, label: str) -> ComparedFile:
             compared=result.compared_values,
             different=different,
             different_share=_share(different, result.compared_values),
+            tolerated=result.tolerated_values,
+            tolerated_share=_share(result.tolerated_values, result.compared_values),
         ),
         natures=_natures(result.column_differences, different),
         columns=[
@@ -892,14 +959,7 @@ def _compared(result: CompareResult, label: str) -> ComparedFile:
                                 after=change.after,
                                 nature=change.nature,
                                 start=change.start,
-                                status=None
-                                if change.start is None
-                                else status_of(
-                                    change.before,
-                                    change.start,
-                                    change.after,
-                                    change.nature,
-                                ),
+                                status=change.status,
                             )
                             for change in row.changes
                         ],
@@ -927,15 +987,18 @@ def _sum(counts: _Counts, status: RepairStatus, nature: Nature | None = None) ->
 def _repair_counts(counts: _Counts, nature: Nature | None = None) -> dict[str, Any]:
     """The fields of ``RepairCounts``, of one nature or of all."""
     repaired = _sum(counts, "repaired", nature)
+    within = _sum(counts, "repaired_within_tolerance", nature)
     untouched = _sum(counts, "untouched", nature)
     still = _sum(counts, "still_different", nature)
-    whole = repaired + untouched + still
+    whole = repaired + within + untouched + still
     return {
         "different_at_start": whole,
         "repaired": repaired,
+        "repaired_within_tolerance": within,
         "untouched": untouched,
         "still_different": still,
         "repaired_share": _share(repaired, whole),
+        "repaired_within_tolerance_share": _share(within, whole),
         "untouched_share": _share(untouched, whole),
         "still_different_share": _share(still, whole),
     }
@@ -1009,7 +1072,7 @@ def _repair(result: CompareResult, repair: RepairResult) -> RepairFacts:
             counts[at] = counts.get(at, 0) + entry.count
     totals = _repair_counts(counts)
     different = totals["different_at_start"]
-    checked = in_all * len(result.columns)
+    checked = in_all * len(repair.columns)
     since = _since_start(
         counts,
         sum(column.still_different_emptied for column in repair.columns),
@@ -1102,7 +1165,7 @@ def mixed_dates(
         for result, label in zip(results, labels, strict=True)
     ]
     found: list[MixedDates] = []
-    for position, column in enumerate(results[0].columns):
+    for position, first in enumerate(results[0].column_differences):
         read = [result.column_differences[position] for result, _, _ in named]
         most = max(
             (entry.reference_dates for entry in read),
@@ -1126,7 +1189,7 @@ def mixed_dates(
             if dates.day_first or dates.month_first
         ]
         if any(f.day_first for f in files) and any(f.month_first for f in files):
-            found.append(MixedDates(column=column, files=files))
+            found.append(MixedDates(column=first.column, files=files))
     return found
 
 
@@ -1168,6 +1231,8 @@ def build_document(
             max_column_examples=MAX_COLUMN_EXAMPLES,
             max_transformations=MAX_TRANSFORMATIONS,
             date_order=result.date_order,
+            ignored_columns=list(result.ignored_columns),
+            tolerances=_tolerances(result.tolerances, result.columns),
         ),
         columns=list(result.columns),
         reference=_file(result.reference, result.reference_keys),

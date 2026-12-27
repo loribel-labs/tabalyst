@@ -31,6 +31,7 @@ from tabalyst.compare import (
     details_directory,
     document_text,
     mixed_dates_warning,
+    parse_tolerances,
     render_columns_page,
     render_columns_text,
     render_compare_page,
@@ -58,6 +59,8 @@ ROW_OPTIONS = {
     "key": "--key",
     "start": "--start",
     "date_order": "--date-order",
+    "ignore": "--ignore",
+    "tolerance": "--tolerance",
     "max_examples": "--max-examples",
     "method": "--method",
     "memory_budget_mb": "--memory-budget-mb",
@@ -383,6 +386,31 @@ def compare_command(
             ),
         ),
     ] = None,
+    ignore: Annotated[
+        list[str] | None,
+        typer.Option(
+            "--ignore",
+            metavar="COLUMN",
+            help=(
+                "A column not to compare, in any file, such as an update date; the "
+                "results list it. Repeat it for each column. The files must still have "
+                "the same columns."
+            ),
+        ),
+    ] = None,
+    tolerance: Annotated[
+        list[str] | None,
+        typer.Option(
+            "--tolerance",
+            metavar="NUMBER|COLUMN=NUMBER",
+            help=(
+                "The largest gap between two numbers that is not a difference, the "
+                "number itself included: 0.01 for every column, weight=0.5 for one. "
+                "Repeat it for each column; the one of a column wins. The values within "
+                "it are counted apart. Dates, texts and ambiguous numbers have none."
+            ),
+        ),
+    ] = None,
     label: Annotated[
         list[str] | None,
         typer.Option(
@@ -490,7 +518,8 @@ def compare_command(
     and a web page beside the compared file and prints a summary. Several files are each
     compared with the reference and shown side by side. ``--start`` gives the file they
     were made from, to tell what is repaired and what is new. ``--details`` adds a
-    folder of detail pages with charts. ``--columns`` compares the columns of files that
+    folder of detail pages with charts. ``--ignore`` leaves a column out and
+    ``--tolerance`` accepts a gap between two numbers. ``--columns`` compares the columns of files that
     may differ in structure, without matching rows. ``--language fr`` writes the pages in
     French.
     """
@@ -519,6 +548,7 @@ def compare_command(
         # An unknown language stops the command before any file is read.
         page_language = check_language(language)
         labels = _labels(label, compared)
+        tolerances = parse_tolerances(tolerance or [])
         config = _csv_config(delimiter, encoding)
         _check_outputs(document_path, page_path, inputs=inputs, force=force)
         if details:
@@ -548,6 +578,8 @@ def compare_command(
             key=key,
             start=start,
             date_order=None if date_order is None else date_order.value,
+            ignore=ignore or [],
+            tolerances=tolerances,
             max_examples=max_examples,
             method=method.value,
             memory_budget_mb=memory_budget_mb,

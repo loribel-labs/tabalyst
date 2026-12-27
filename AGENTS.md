@@ -155,7 +155,9 @@ support is not yet required. Record format changes in the relevant changelogs.
   and holds `ConfirmationRequired`. `report_deep.py` is what the HTML reads of it.
 - `src/tabalyst/compare/`: Tabalyst Compare. `engine.py` chooses the method, `memory.py`, `stream.py` and
   `keystream.py` pair the rows and feed the `Tally` of `result.py`, whose result does not depend on the order it
-  is fed in; `natures.py` names the nature of a difference, `transformations.py` counts the repeated changes and
+  is fed in; `natures.py` names the nature of a difference, `rules.py` says
+  what counts as one (`--ignore`, `--tolerance`: `Rules`, resolved once against the header and passed to every method; ADR
+  `2026-12-26-compare-ignored-columns-and-tolerance`), `transformations.py` counts the repeated changes and
   `keyindex.py` indexes the reference by key, both moving to `tempdb.py` beyond their budget. `document.py` holds
   every figure of `tabalyst.compare`; `page.py` and `templates/compare.html` print it (ADR
   `2026-12-25-compare-natures-and-repeated-keys`). `details.py` and `templates/compare_details.html` are the pages of

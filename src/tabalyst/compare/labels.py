@@ -71,6 +71,13 @@ STATUS_LABELS: Final[dict[RepairStatus, tuple[str, str]]] = {
         NC_("status", "Repaired"),
         N_("Different at the start, now the value of the reference."),
     ),
+    "repaired_within_tolerance": (
+        NC_("status", "Repaired within tolerance"),
+        N_(
+            "Different at the start, now a number close enough to the one of the reference "
+            "for the tolerance of the column."
+        ),
+    ),
     "untouched": (
         NC_("status", "Not touched"),
         N_("Different at the start, still the value of the starting file."),
@@ -83,7 +90,7 @@ STATUS_LABELS: Final[dict[RepairStatus, tuple[str, str]]] = {
     ),
     "new": (
         NC_("status", "New difference"),
-        N_("The value of the reference at the start, now another one."),
+        N_("Correct at the start, now another value."),
     ),
     "reformatted": (
         NC_("status", "Reformatted date"),

@@ -101,7 +101,8 @@ lève.
   fichiers CSV qui ont les mêmes colonnes dans le même ordre (jusqu’à 20 fichiers
   face à une référence, avec un fichier de départ facultatif), apparie les lignes selon leur ordre
   ou par une colonne de clé, dont il compare la première ligne de chaque valeur, et compare les
-  valeurs comme du texte. Il donne la nature de chaque différence, valeur par valeur, sans le reste
+  valeurs comme du texte, sans les colonnes données à `--ignore` et en comptant à part les nombres qui
+  respectent une `--tolerance` absolue. Il donne la nature de chaque différence, valeur par valeur, sans le reste
   de la colonne : des nombres restent ambigus, et des dates aussi, sauf si
   `--date-order` donne leur ordre, un seul pour tous les fichiers : à ne pas utiliser quand une
   colonne mélange les deux ordres. Avec `--columns`,

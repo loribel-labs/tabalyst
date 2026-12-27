@@ -13,7 +13,6 @@ from pathlib import Path
 
 from tabalyst.compare.budget import MethodPlan, changes_budget, rows_budget
 from tabalyst.compare.keyindex import AddedAtStart, KeyIndex, Repeated
-from tabalyst.compare.natures import DateOrder
 from tabalyst.compare.repair import RepairTally
 from tabalyst.compare.result import (
     CompareResult,
@@ -24,6 +23,7 @@ from tabalyst.compare.result import (
     Tally,
     check_structure,
 )
+from tabalyst.compare.rules import Rules
 from tabalyst.compare.transformations import ChangeCounter
 from tabalyst.config import CsvConfig
 from tabalyst.csv_records import open_records
@@ -48,8 +48,8 @@ def compare_by_key_as_stream(
     key: str,
     max_examples: int,
     plan: MethodPlan,
+    rules: Rules,
     start: Path | None = None,
-    date_order: DateOrder | None = None,
     temp_dir: Path | None = None,
     on_progress: Progress | None = None,
 ) -> list[CompareResult]:
@@ -59,7 +59,8 @@ def compare_by_key_as_stream(
     ``plan`` and moved to a temporary SQLite database under ``temp_dir`` beyond it;
     the database is deleted on return, whether the comparison succeeded or not. Of the
     rows of a file that share a key, only the first is compared; the others are counted
-    apart. ``start`` is compared first, and its rows stay in the index.
+    apart. ``start`` is compared first, and its rows stay in the index. ``rules`` are made
+    for the header of the reference.
 
     Raises ``StructureMismatchError`` when the headers differ, ``InputError`` when the
     key column is missing, ``TemporaryStorageError`` when the temporary storage fails;
@@ -73,7 +74,7 @@ def compare_by_key_as_stream(
                 raise InputError(f"Key column {key!r} is not in the header.")
             at = columns.index(key)
             a = 0
-            keys = KeyTally(columns, max_examples)
+            keys = KeyTally(rules, max_examples)
             for values in records:
                 row = tuple(values)
                 value = row[at]
@@ -116,7 +117,7 @@ def compare_by_key_as_stream(
                 plan=plan,
                 starting=position == START_POSITION,
                 started=started,
-                date_order=date_order,
+                rules=rules,
                 temp_dir=temp_dir,
                 on_rows=None if on_progress is None else partial(on_progress, position),
             )
@@ -142,19 +143,19 @@ def _compare_with_index(
     plan: MethodPlan,
     starting: bool,
     started: CompareResult | None,
-    date_order: DateOrder | None,
+    rules: Rules,
     temp_dir: Path | None,
     on_rows: Callable[[int], None] | None,
 ) -> CompareResult:
     at = columns.index(key)
     index.next_file(starting=starting)
-    repairs = None if started is None else RepairTally(columns, at, date_order)
+    repairs = None if started is None else RepairTally(rules, at)
     changes = ChangeCounter(
-        changes_budget(plan.memory_budget_bytes), temp_dir, date_order
+        changes_budget(plan.memory_budget_bytes), temp_dir, rules.date_order
     )
     try:
-        tally = Tally(columns, at, max_examples, changes, date_order)
-        keys = KeyTally(columns, max_examples)
+        tally = Tally(rules, at, max_examples, changes)
+        keys = KeyTally(rules, max_examples)
         with open_records(compared, config, hash_content=True) as records:
             check_structure(list(columns), records.header)
             b = 0
