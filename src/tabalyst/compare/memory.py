@@ -13,10 +13,16 @@ from __future__ import annotations
 
 import difflib
 from collections.abc import Sequence
+from contextlib import closing
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from tabalyst.compare.budget import MethodPlan, changes_budget
+from tabalyst.compare.budget import (
+    MethodPlan,
+    changes_budget,
+    key_changes_budget,
+)
+from tabalyst.compare.keychanges import KeyChangeFinder, KeyChanges
 from tabalyst.compare.repair import RepairTally
 from tabalyst.compare.result import (
     MIN_SIMILARITY,
@@ -216,10 +222,46 @@ def _compare_one(
             repair=None
             if repairs is None or start is None
             else repairs.result(start.result),
+            key_changes=None
+            if key_index is None
+            else _key_changes(
+                reference_rows,
+                compared_rows,
+                matched,
+                key_index,
+                rules=rules,
+                max_examples=max_examples,
+                plan=plan,
+                temp_dir=temp_dir,
+            ),
         )
         return result, _Loaded(compared_rows, new, repeats)
     finally:
         changes.close()
+
+
+def _key_changes(
+    reference: list[Row],
+    compared: list[Row],
+    matched: _Matched,
+    key_index: int,
+    *,
+    rules: Rules,
+    max_examples: int,
+    plan: MethodPlan,
+    temp_dir: Path | None,
+) -> KeyChanges:
+    if not matched.deleted or not matched.added:
+        return KeyChanges()
+    budget = key_changes_budget(plan.memory_budget_bytes)
+    with closing(
+        KeyChangeFinder(rules, key_index, max_examples, budget, temp_dir)
+    ) as finder:
+        for b in matched.added:
+            finder.add(b, compared[b])
+        for a in matched.deleted:
+            finder.delete(a, reference[a])
+        return finder.result()
 
 
 def _read(path: Path, config: CsvConfig) -> tuple[list[str], list[Row], SourceFile]:

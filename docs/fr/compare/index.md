@@ -328,6 +328,54 @@ Les lignes sans clé partagent la clé vide : la première est comparée, et le
 Beaucoup de conflits sont souvent le signe que la colonne n’est pas une clé. Pour trouver les
 lignes répétées d’un seul fichier, utilisez [Tabalyst Dedup](../dedup/index.md).
 
+### Clés probablement modifiées
+
+Une ligne dont la clé a changé est une ligne supprimée et une ligne ajoutée. Avec `--key`, Compare
+cherche ces lignes parmi les lignes supprimées et les lignes ajoutées, sans aucune option. Ici,
+`products-keys.csv` est `products.csv` avec deux clés réécrites, `0102` et `0105`, une clé
+remplacée, `P-104`, et un autre prix pour le produit 102 :
+
+```text
+  Deleted rows                           3  (50.00% of 6)
+  Matched rows                           3
+  Added rows                             3
+
+Probable key changes, counted above as deleted and added
+  Same row, other key                    3  (100.00% of 3 deleted rows)
+    Same content                         2
+    Same key rewritten                   2
+    Both                                 1
+```
+
+La commande affiche aussi un avertissement :
+
+```text
+Warning: the key 'id' of some rows was probably changed: 3 in products-keys.csv. Each of them is still counted as a deleted row and an added one.
+```
+
+Deux indices sont comptés à part, et une paire peut avoir les deux :
+
+- **Même contenu** (`Same content`) : toutes les autres valeurs comparées sont identiques. La ligne
+  doit avoir au moins deux autres valeurs non vides, car des lignes moins remplies se ressemblent
+  souvent par hasard.
+- **Même clé réécrite** (`Same key rewritten`) : seuls les espaces, la casse ou les zéros en tête de
+  la clé diffèrent, comme `102` et `0102`. Les autres valeurs peuvent avoir changé.
+
+Ce qu’il faut savoir avant de les lire :
+
+- **Aucun compte ne change.** Ces lignes restent parmi les lignes supprimées et les lignes ajoutées,
+  et leurs valeurs ne sont pas comparées.
+- **Une paire n’est donnée que si aucune autre ligne ne convient.** Quand plusieurs lignes
+  conviennent, ou quand les deux indices se contredisent, les lignes sont comptées comme non
+  départagées et ne sont dans aucune paire.
+- **`--ignore` et `--tolerance` s’appliquent** : une colonne ignorée ne compte pas, et un nombre dans
+  la tolérance de sa colonne est identique.
+- **Certaines lignes ne peuvent pas être retrouvées** : celles dont la clé a été remplacée et dont le
+  contenu a aussi changé. Les lignes écartées parce que leur clé est répétée ne sont pas cherchées.
+
+La page a une section avec les paires de chaque indice, la nature des changements de clé, et les clés
+avant et après.
+
 ## Plusieurs fichiers face à une référence
 
 Donnez plusieurs fichiers après la référence pour les voir côte à côte,
@@ -553,8 +601,8 @@ products-new.compare/col-05-stock.html
 | Page | Contenu |
 | --- | --- |
 | `charts-overview.html` | Les différences par nature ; une carte de chaleur des colonnes modifiées par nature, en part ou en nombre ; la place des lignes supprimées, modifiées et ajoutées dans les fichiers ; combien de valeurs diffèrent dans chaque ligne modifiée |
-| `rows.html` | Les lignes modifiées, supprimées et ajoutées et les clés répétées, avec un filtre par texte, par sorte et, avec `--start`, par statut. Elle contient les lignes gardées en exemple, jusqu’à `--max-examples` de chaque sorte |
-| `col-<position>-<name>.html` | Une page par colonne qui a une différence : ses natures, ses changements répétés et des exemples avant et après |
+| `rows.html` | Les lignes modifiées, supprimées et ajoutées, les clés probablement modifiées et les clés répétées, avec un filtre par texte, par sorte et, avec `--start`, par statut. Elle contient les lignes gardées en exemple, jusqu’à `--max-examples` de chaque sorte |
+| `col-<position>-<name>.html` | Une page par colonne qui a une différence : ses natures, ses changements répétés, les [écarts](#écarts-entre-les-nombres-et-entre-les-dates) entre ses nombres ou ses dates, et des exemples avant et après |
 
 - **Une barre latérale**, sur chaque page, liste ses sections, la page principale, les pages de
   détails et les colonnes qui en ont une. Elle change aussi le thème et imprime. Sur un petit
@@ -574,6 +622,27 @@ products-new.compare/col-05-stock.html
 - **Relancer la commande** remplace ces pages et supprime celles qui ne sont plus écrites, même
   sans `--details`. Elle ne supprime jamais un fichier que Compare n’a pas écrit. Avec
   `--no-html`, aucune page n’est écrite ni supprimée.
+
+### Écarts entre les nombres et entre les dates
+
+La page d’une colonne dit de combien ses valeurs ont changé : la valeur après moins la valeur avant,
+pour les différences de nature `other_number` et `other_date`.
+
+- **Les chiffres** : combien de nombres ont augmenté et diminué, ou combien de dates sont plus tardives
+  et plus anciennes, avec le plus petit et le plus grand écart.
+- **Le graphique** : les différences par intervalle, des deux côtés de 0. Les intervalles ne changent
+  jamais, pour que les colonnes et les fichiers se lisent sur une même échelle : 1, 2, 5, 10, 20, 50 et
+  ainsi de suite pour les nombres, à partir de 0,01 ; moins de 1 jour, 1 jour, 2 à 7, 8 à 30, 31 à 365 et
+  plus de 365 jours pour les dates. Ils n’ont pas tous la même largeur : la longueur d’une barre est un
+  nombre de différences.
+- **Les écarts les plus fréquents** : les écarts exacts trouvés au moins deux fois, comme `+100` ou
+  `+1 jour`, 20 au plus. Leurs nombres sont exacts.
+- **Une valeur qui se lit de deux façons n’a pas d’écart.** Ces différences sont comptées à part, comme
+  celles entre deux heures sans date. [`--date-order`](#dates-qui-se-lisent-de-deux-façons) tranche pour
+  les dates.
+- **Une valeur dans la tolérance n’a pas d’écart ici** : ce n’est pas une différence.
+- **L’écart est toujours mesuré avec la référence**, même avec `--start`. Avec plusieurs fichiers, chacun
+  a son graphique, sur les mêmes intervalles et la même échelle.
 
 ## Comparer les colonnes de plusieurs fichiers
 
@@ -684,9 +753,9 @@ Avec plusieurs fichiers comparés, la référence est lue une fois et les autres
 la mémoire n’augmente pas avec leur nombre. Le plus grand décide de la méthode pour tous.
 Un fichier de départ est gardé avec la référence, dans le même budget.
 
-Les changements répétés sont comptés exactement avec toutes les méthodes. Quand ils sont trop
-nombreux pour le budget de mémoire, leur compte passe dans une base temporaire sur le disque,
-supprimée à la fin.
+Les changements répétés et les écarts répétés sont comptés exactement avec toutes les méthodes. Quand
+ils sont trop nombreux pour le budget de mémoire, leur compte passe dans une base temporaire sur le
+disque, supprimée à la fin. La recherche des clés modifiées fait de même.
 
 `--method memory` ou `--method stream` impose le choix. Quand `memory` demande plus que le
 budget, la commande pose la question avant de commencer ; hors d’un terminal, il lui faut
@@ -718,17 +787,18 @@ Une entrée de `compared` contient :
 | `rows` | `reference`, `compared`, `deleted`, `matched`, `unchanged`, `unchanged_tolerated`, `modified`, `added`, `reference_repeated` et `compared_repeated`, avec des parts |
 | `values` | `reference`, `compared`, `different` et `tolerated`, les deux derniers avec leur part |
 | `natures` | Le nombre (`count`), la part (`share`) et le nombre de colonnes (`columns`) de chaque nature trouvée |
-| `columns` | Toutes les colonnes qui ne sont pas ignorées : leurs différences, leurs natures avec jusqu’à 3 exemples de chacune, leurs changements répétés (`transformations`), leur `tolerance`, et les valeurs qui y sont : `tolerated`, `tolerated_share` et `largest_tolerated_gap` |
+| `columns` | Toutes les colonnes qui ne sont pas ignorées : leurs différences, leurs natures avec jusqu’à 3 exemples de chacune, leurs changements répétés (`transformations`), leur `tolerance`, et les valeurs qui y sont : `tolerated`, `tolerated_share` et `largest_tolerated_gap` ; et les écarts (`gaps`) entre ses nombres (`numbers`) et ses dates (`dates`) |
 | `positions` | Où sont les lignes changées : `reference` donne les lignes `deleted` et `modified` par tranche, `compared` les lignes `added` |
 | `modified_rows_by_changes` | Combien de lignes modifiées (`rows`) ont 1, 2, 3... valeurs différentes (`different`), avec leur part |
 | `examples` | Des lignes `deleted`, `modified` et `added`, avec le `total` de chacune |
+| `probable_key_changes` | Avec `--key`, les lignes supprimées probablement retrouvées parmi les lignes ajoutées, sous une autre clé ; `null` sinon |
 | `repair` | Avec `--start`, ce que deviennent les différences du fichier de départ ; sinon `null` |
 
 Avec `--key`, `keys` contient `distinct`, `repeated_keys`, `repeated_rows`, `exact_copies`,
 `conflicts`, `empty_rows` et `examples` ; sinon, il vaut `null`. Une part va de 0 à 1, et vaut
 `null` quand il n’y a rien à diviser. Les codes des avis sont `reference_keys_repeated`,
 `compared_keys_repeated`, `reference_keys_empty`, `compared_keys_empty`,
-`alignment_approximate`, `rows_added` et `dates_ambiguous`.
+`alignment_approximate`, `rows_added`, `keys_probably_changed` et `dates_ambiguous`.
 
 Dans `settings`, `ignored_columns` liste les colonnes écartées. Elles ne sont dans aucune autre liste
 de faits sur les colonnes, et n’ont jamais un nombre de 0 ; `values.compared` ne compte pas leurs
@@ -753,6 +823,45 @@ lise le nombre décimal exact. Avec `--ignore stock --tolerance price=0.01` :
 
 `rows.unchanged_tolerated` compte, parmi les lignes inchangées, celles qui ont une valeur dans la
 tolérance. Dans une colonne sans tolérance, `tolerance` vaut `null` et `tolerated` vaut 0.
+
+Dans l’[exemple avec des clés modifiées](#clés-probablement-modifiées), `probable_key_changes` est, sans
+ses exemples (`examples`) :
+
+```json
+{
+  "pairs": 3,
+  "deleted_share": 1.0,
+  "added_share": 1.0,
+  "same_content": 2,
+  "rewritten_key": 2,
+  "both": 1,
+  "undecided_deleted": 0,
+  "undecided_added": 0,
+  "natures": [
+    {
+      "nature": "leading_zeros",
+      "count": 2,
+      "share": 0.6666666666666666
+    },
+    {
+      "nature": "type_changed",
+      "count": 1,
+      "share": 0.3333333333333333
+    }
+  ]
+}
+```
+
+`pairs` est `same_content` plus `rewritten_key` moins `both`. Un exemple a `reference_record` et
+`compared_record`, la clé avant (`before`) et après (`after`), sa nature (`nature`), et les indices
+`same_content` et `rewritten_key`.
+
+Dans `gaps`, `numbers` vaut `null` dans une colonne sans deux nombres différents, et `dates` sans deux dates
+différentes. `measured` est `increases` plus `decreases`, et les parts sont celles de `measured`. `intervals`
+va du premier intervalle qui a un écart au dernier : la borne la plus proche de 0 est dans l’intervalle,
+l’autre n’y est pas, et `null` veut dire sans borne. Pour les dates, les bornes sont `lower_days` et
+`upper_days`, les écarts sont des durées ISO 8601 comme `P1D` ou `-PT2H`, et `not_measured` compte les heures
+sans date.
 
 Dans `positions`, un fichier est découpé en `slices` tranches de `rows_per_slice`
 enregistrements, au plus 200. `listed` contient seulement celles qui ont un changement, avec leur
@@ -869,7 +978,32 @@ Dans `compared`, la colonne `price` du premier exemple est :
   "tolerance": null,
   "tolerated": 0,
   "tolerated_share": 0.0,
-  "largest_tolerated_gap": null
+  "largest_tolerated_gap": null,
+  "gaps": {
+    "numbers": {
+      "measured": 1,
+      "increases": 1,
+      "increases_share": 1.0,
+      "decreases": 0,
+      "decreases_share": 0.0,
+      "ambiguous": 0,
+      "distinct": 1,
+      "repeated": 0,
+      "covered": 0,
+      "smallest": "10",
+      "largest": "10",
+      "listed": [],
+      "intervals": [
+        {
+          "lower": "10",
+          "upper": "20",
+          "count": 1,
+          "share": 1.0
+        }
+      ]
+    },
+    "dates": null
+  }
 }
 ```
 
@@ -903,7 +1037,7 @@ qui n’est pas listée dans un fichier dont la liste n’est pas complète.
 | 1 | 0.8.5 à 0.8.7 | Premier format : un seul fichier comparé, `by_column` avec le nombre de chaque colonne |
 | 2 | 0.8.8 | `compared` est une liste et contient les résultats de chaque fichier ; `across_files`, les natures, les changements répétés, les clés répétées, les positions, les parts, les avis et le fichier de départ (`start`, `repair`) s’ajoutent ; `by_column` devient `columns`, et la méthode passe de `settings` à `reading` |
 | 3 | 0.8.9 | La nature `ambiguous` devient `ambiguous_number` et `ambiguous_date`. Dans `repair`, le statut `reformatted` n’est plus compté dans `new` ; les valeurs vidées et les doublons s’ajoutent. `settings` a `date_order`, chaque avis a `values`, et `mixed_dates` s’ajoute |
-| 4 | Depuis 0.8.10 | `settings` a `ignored_columns` et `tolerances` ; les colonnes ignorées ne sont dans aucune liste de colonnes, sauf la première. S’ajoutent `unchanged_tolerated` dans `rows`, `tolerated` dans `values`, et `tolerance`, `tolerated` et `largest_tolerated_gap` dans chaque colonne. Dans `repair`, le statut `repaired_within_tolerance` s’ajoute |
+| 4 | Depuis 0.8.10 | `settings` a `ignored_columns` et `tolerances` ; les colonnes ignorées ne sont dans aucune liste de colonnes, sauf la première. S’ajoutent `unchanged_tolerated` dans `rows`, `tolerated` dans `values`, et `tolerance`, `tolerated` et `largest_tolerated_gap` dans chaque colonne. Dans `repair`, le statut `repaired_within_tolerance` s’ajoute. S’ajoutent aussi `probable_key_changes`, l’avis `keys_probably_changed` et les `gaps` de chaque colonne |
 
 Un document d’une révision antérieure ne suit pas le schéma de la révision 4 : relancez la comparaison.
 
@@ -914,6 +1048,7 @@ Un document d’une révision antérieure ne suit pas le schéma de la révision
   arrête la commande avec une erreur, sauf avec `--columns`.
 - Une seule colonne de clé. Seule la première ligne d’une clé répétée est comparée.
 - Une tolérance est un écart absolu entre deux nombres : ni en pourcentage, ni entre deux dates.
+- Une clé modifiée est seulement signalée : les deux lignes ne sont pas comparées entre elles.
 - Aucune option n’ignore une nature, comme la casse.
 - Une différence n’est pas un échec : le code de sortie est `0`, que les fichiers diffèrent ou
   non. Un script lit les nombres dans le document JSON.

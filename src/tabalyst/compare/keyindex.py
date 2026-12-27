@@ -268,6 +268,17 @@ class KeyIndex:
         assert self._disk is not None
         yield from self._disk.unclaimed(self._file)
 
+    def added(self) -> Iterator[tuple[int, Row]]:
+        """The first row of each key of the current file that the reference lacks, with its
+        record, in no given order."""
+        if self._memory is not None:
+            for entry in self._memory.values():
+                if entry.record < 0 and entry.file == self._file:
+                    yield entry.taken, entry.row if entry.other is None else entry.other
+            return
+        assert self._disk is not None
+        yield from self._disk.added(self._file)
+
     def _spill(self) -> None:
         memory = self._memory
         assert memory is not None
@@ -444,6 +455,20 @@ class _SqliteIndex:
             )
             for record, packed, in_start in cursor:
                 yield record, _unpack(packed), bool(in_start)
+        except (sqlite3.Error, OSError) as exc:
+            raise storage_failure(exc) from exc
+
+    def added(self, file: int) -> Iterator[tuple[int, Row]]:
+        try:
+            if self._pending:
+                self._commit()
+            cursor = self._conn.execute(
+                "SELECT taken, IFNULL(other, row) FROM entries "
+                "WHERE record < 0 AND file = ?",
+                (file,),
+            )
+            for taken, packed in cursor:
+                yield taken, _unpack(packed)
         except (sqlite3.Error, OSError) as exc:
             raise storage_failure(exc) from exc
 

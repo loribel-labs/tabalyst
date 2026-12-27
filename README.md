@@ -294,6 +294,7 @@ same reference are shown side by side, in one page and one document. `--start` a
 file they were made from, to count what was repaired and what is new. `--language fr`
 writes the pages in French. `--ignore` leaves a column out and `--tolerance` accepts a gap
 between two numbers; the results name the ignored columns and count the accepted gaps apart.
+With `--key`, deleted rows probably found again under another key are pointed out.
 
 `--columns` compares the columns of 2 to 20 files instead of their rows, such as yearly
 exports, each file with the previous one: columns added or removed, types, missing values,

@@ -146,6 +146,24 @@ def _emptied(repair: RepairResult) -> int:
     )
 
 
+def probable_key_changes_warning(
+    results: Sequence[CompareResult], labels: Sequence[str]
+) -> str | None:
+    """One sentence when rows were probably found again under another key, else ``None``."""
+    parts = [
+        f"{result.key_changes.pairs:,} in {label}"
+        for result, label in zip(results, labels, strict=True)
+        if result.key_changes is not None and result.key_changes.pairs
+    ]
+    if not parts:
+        return None
+    listed = parts[0] if len(parts) == 1 else f"{', '.join(parts[:-1])} and {parts[-1]}"
+    return (
+        f"the key {results[0].key!r} of some rows was probably changed: {listed}. Each of "
+        "them is still counted as a deleted row and an added one."
+    )
+
+
 def ambiguous_dates_note(results: Sequence[CompareResult]) -> str | None:
     """One sentence when a difference depends on the order of a date, else ``None``."""
     count = sum(_natures(result)["ambiguous_date"] for result in results)
@@ -254,6 +272,34 @@ def _repairs(results: Sequence[CompareResult], numbers: Sequence[str]) -> list[s
     return [*lines, line("Emptied since the start", [_emptied(r) for r in found])]
 
 
+def _key_changes(result: CompareResult) -> list[str]:
+    changes = result.key_changes
+    if changes is None:
+        return []
+    lines = []
+    if changes.pairs:
+        lines = [
+            _line(
+                "Same row, other key",
+                changes.pairs,
+                _percent(changes.pairs, result.deleted_rows).replace(
+                    ")", " deleted rows)"
+                ),
+            ),
+            _line("  Same content", changes.same_content),
+            _line("  Same key rewritten", changes.rewritten_key),
+            _line("  Both", changes.both),
+        ]
+    if changes.undecided_deleted or changes.undecided_added:
+        lines += [
+            _line("Undecided deleted rows", changes.undecided_deleted),
+            _line("Undecided added rows", changes.undecided_added),
+        ]
+    if not lines:
+        return []
+    return ["", "Probable key changes, counted above as deleted and added", *lines]
+
+
 def render_text(results: Sequence[CompareResult], labels: Sequence[str]) -> str:
     """The report as lines of text, ending with a newline: the detail of the only
     compared file, or the counts of several ones side by side."""
@@ -305,6 +351,7 @@ def render_text(results: Sequence[CompareResult], labels: Sequence[str]) -> str:
         if old.repeated_rows or new.repeated_rows or old.empty_rows or new.empty_rows:
             lines += ["", "Rows left out: their key came earlier in the file"]
             lines += _keys("Reference", old) + _keys("Compared", new)
+    lines += _key_changes(result)
     lines += [
         "",
         "Values",
@@ -413,6 +460,9 @@ def _render_several(results: Sequence[CompareResult], labels: Sequence[str]) -> 
         ]
         if any(repeated):
             rows.append(("Rows left out, repeated key", repeated))
+        changes = [r.key_changes for r in part if r.key_changes is not None]
+        if any(entry.pairs for entry in changes):
+            rows.append(("Probable key changes", [entry.pairs for entry in changes]))
         rows.append(("Compared values", [r.compared_values for r in part]))
         rows.append(("Different values", [r.changed_values for r in part]))
         lines += ["", _cells("", numbers)]

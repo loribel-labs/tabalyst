@@ -30,6 +30,7 @@
   (_('Matched rows'), 'rows', 'matched', none), (_('Unchanged rows'), 'rows', 'unchanged', 'unchanged_share'),
   (_('Unchanged rows with values within the tolerance') if has_tolerances else none, 'rows', 'unchanged_tolerated', 'unchanged_tolerated_share'),
   (_('Modified rows'), 'rows', 'modified', 'modified_share'), (_('Added rows'), 'rows', 'added', 'added_share'),
+  (_('Probable key changes') if files | map(attribute='probable_key_changes.pairs') | select | list else none, 'probable_key_changes', 'pairs', 'added_share'),
   (_('Rows left out, repeated key'), 'rows', 'compared_repeated', none),
   (_('Values checked'), 'values', 'compared', none), (_('Different values'), 'values', 'different', 'different_share'),
   (_('Values within the tolerance') if has_tolerances else none, 'values', 'tolerated', 'tolerated_share')) if label %}<tr><th scope="row">{{ label }}</th>{% for f in files %}{{ parts.side(f[block][name], f[block][share] if share else none) }}{% endfor %}</tr>

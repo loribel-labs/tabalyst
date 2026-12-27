@@ -158,7 +158,9 @@ support is not yet required. Record format changes in the relevant changelogs.
   is fed in; `natures.py` names the nature of a difference, `rules.py` says
   what counts as one (`--ignore`, `--tolerance`: `Rules`, resolved once against the header and passed to every method; ADR
   `2026-12-26-compare-ignored-columns-and-tolerance`), `transformations.py` counts the repeated changes and
-  `keyindex.py` indexes the reference by key, both moving to `tempdb.py` beyond their budget. `document.py` holds
+  the repeated gaps, `keyindex.py` indexes the reference by key and `keychanges.py` pairs the deleted and the added rows
+  whose key was probably changed, all three moving to `tempdb.py` beyond their budget; `gaps.py` measures how far the
+  numbers and the dates moved (ADR `2026-12-26-compare-key-changes-and-gaps`). `document.py` holds
   every figure of `tabalyst.compare`; `page.py` and `templates/compare.html` print it (ADR
   `2026-12-25-compare-natures-and-repeated-keys`). `details.py` and `templates/compare_details.html` are the pages of
   `--details`, drawn by `static/compare_charts.js`, with the sidebar of `static/compare_nav.js`; `compare_parts.html` has the macros all the pages share (ADR

@@ -109,6 +109,10 @@ msgstr ""
 msgid "Repeated changes"
 msgstr ""
 
+#: compare/details.py templates/compare_details.html
+msgid "Gaps"
+msgstr ""
+
 #: compare/details.py templates/column.html templates/compare_details.html
 #: templates/compare_files_details.html templates/patterns.html templates/report.html
 #: templates/report_parts.html
@@ -133,6 +137,11 @@ msgstr ""
 #: compare/details.py templates/compare.html templates/compare_details.html
 #: templates/compare_files.html templates/compare_files_details.html templates/compare_parts.html
 msgid "Added rows"
+msgstr ""
+
+#: compare/details.py templates/compare_details.html templates/compare_files.html
+#: templates/compare_files_details.html templates/compare_parts.html
+msgid "Probable key changes"
 msgstr ""
 
 #: compare/details.py templates/insights_column.html templates/insights_identifiers.html
@@ -328,6 +337,76 @@ msgstr ""
 
 #: compare/labels.py
 msgid "The date of the reference at the start, now the same date written otherwise."
+msgstr ""
+
+#: compare/labels.py
+msgid "Over 365 days earlier"
+msgstr ""
+
+#: compare/labels.py
+msgid "31 to 365 days earlier"
+msgstr ""
+
+#: compare/labels.py
+msgid "8 to 30 days earlier"
+msgstr ""
+
+#: compare/labels.py
+msgid "2 to 7 days earlier"
+msgstr ""
+
+#: compare/labels.py
+msgid "1 day earlier"
+msgstr ""
+
+#: compare/labels.py
+msgid "Less than 1 day earlier"
+msgstr ""
+
+#: compare/labels.py
+msgid "Less than 1 day later"
+msgstr ""
+
+#: compare/labels.py
+msgid "1 day later"
+msgstr ""
+
+#: compare/labels.py
+msgid "2 to 7 days later"
+msgstr ""
+
+#: compare/labels.py
+msgid "8 to 30 days later"
+msgstr ""
+
+#: compare/labels.py
+msgid "31 to 365 days later"
+msgstr ""
+
+#: compare/labels.py
+msgid "Over 365 days later"
+msgstr ""
+
+#: compare/labels.py
+#, python-format
+msgid "%(num)s day"
+msgid_plural "%(num)s days"
+msgstr[0] ""
+msgstr[1] ""
+
+#: compare/labels.py
+#, python-format
+msgid "%(bound)s or less"
+msgstr ""
+
+#: compare/labels.py
+#, python-format
+msgid "%(bound)s or more"
+msgstr ""
+
+#: compare/labels.py templates/compare_columns.html templates/compare_files_details.html
+#, python-format
+msgid "%(first)s to %(last)s"
 msgstr ""
 
 #: compare/labels.py
@@ -10518,6 +10597,13 @@ msgid "What changed"
 msgstr ""
 
 #: templates/compare.html
+msgid ""
+"The compared file is expected to be the reference with rows deleted and values modified. Two rows"
+" with the same key are always matched, however many of their values differ; the row is modified "
+"when at least one does."
+msgstr ""
+
+#: templates/compare.html
 #, python-format
 msgid ""
 "The compared file is expected to be the reference with rows deleted and values modified. A row is"
@@ -10772,11 +10858,6 @@ msgstr ""
 #: templates/compare_columns.html
 msgctxt "column"
 msgid "Removed"
-msgstr ""
-
-#: templates/compare_columns.html templates/compare_files_details.html
-#, python-format
-msgid "%(first)s to %(last)s"
 msgstr ""
 
 #: templates/compare_columns.html
@@ -11188,6 +11269,16 @@ msgstr ""
 msgid "No change is repeated."
 msgstr ""
 
+#: templates/compare_details.html
+msgid "How far the values moved"
+msgstr ""
+
+#: templates/compare_details.html
+msgid ""
+"The value after less the value before, for the differences that are another number or another "
+"date."
+msgstr ""
+
 #: templates/compare_details.html templates/compare_files_details.html
 #, python-format
 msgid "At most %(count)s distinct changes for each nature, the first in the reference."
@@ -11482,6 +11573,10 @@ msgid "Largest gap within the tolerance"
 msgstr ""
 
 #: templates/compare_files_details.html
+msgid "Repeated changes, gaps and examples"
+msgstr ""
+
+#: templates/compare_files_details.html
 msgid "Repeated changes and examples"
 msgstr ""
 
@@ -11644,11 +11739,6 @@ msgid "The %(count)s most frequent are listed."
 msgstr ""
 
 #: templates/compare_parts.html
-msgctxt "count"
-msgid "Times"
-msgstr ""
-
-#: templates/compare_parts.html
 msgid "Of the column"
 msgstr ""
 
@@ -11658,6 +11748,11 @@ msgstr ""
 
 #: templates/compare_parts.html
 msgid "After"
+msgstr ""
+
+#: templates/compare_parts.html
+msgctxt "count"
+msgid "Times"
 msgstr ""
 
 #: templates/compare_parts.html
@@ -11770,6 +11865,17 @@ msgstr[1] ""
 #: templates/compare_parts.html
 #, python-format
 msgid ""
+"%(num)s deleted row was probably found again among the added rows, under another key: see <a "
+"href=\"#%(id)s\">Probable key changes</a>. It is still counted as a deleted row and an added one."
+msgid_plural ""
+"%(num)s deleted rows were probably found again among the added rows, under another key: see <a "
+"href=\"#%(id)s\">Probable key changes</a>. They are still counted as deleted rows and added ones."
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/compare_parts.html
+#, python-format
+msgid ""
 "%(num)s different value is a date that reads in two ways, such as <code>03/04/2026</code>: it may"
 " be the same date or another. The option <code>--date-order dmy</code> (day first) or <code"
 ">--date-order mdy</code> (month first) settles it."
@@ -11792,14 +11898,201 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: templates/compare_parts.html
+msgid "Gaps between the numbers"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Gaps between the dates"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Increases"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Later dates"
+msgstr ""
+
+#: templates/compare_parts.html
+#, python-format
+msgid "%(share)s of the gaps"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Decreases"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Earlier dates"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Smallest gap"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "the nearest to 0"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "the farthest from 0"
+msgstr ""
+
+#: templates/compare_parts.html
+#, python-format
+msgid "%(num)s difference reads in two ways: it has no gap and is not in the chart."
+msgid_plural "%(num)s differences read in two ways: they have no gap and are not in the chart."
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/compare_parts.html
+#, python-format
 msgid ""
-"Each modified row with the values that differ. When not every row is shown, the rows are chosen "
-"so that each nature has some. Record numbers count the data rows of each file, 1 being the first "
-"row after the header."
+"%(num)s difference between two times without a date, or with a time zone on one side only, has no"
+" gap."
+msgid_plural ""
+"%(num)s differences between two times without a date, or with a time zone on one side only, have "
+"no gap."
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/compare_parts.html
+msgid "Bars of the differences by gap between the numbers."
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Bars of the differences by gap between the dates."
+msgstr ""
+
+#: templates/compare_parts.html
+msgid ""
+"The intervals are the same for every column and are not of equal width: the length of a bar is a "
+"count, never a density."
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "The bound nearest to 0 is in the interval, the other one is not."
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Only whole days count: 1 day and 12 hours is in the interval of 1 day."
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Differences by gap"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Gap"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Most frequent gaps"
+msgstr ""
+
+#: templates/compare_parts.html
+#, python-format
+msgid ""
+"The same exact gap, found at least twice: %(repeated)s of the %(distinct)s distinct gaps, which "
+"cover %(covered)s differences."
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Exact gap"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "No exact gap is repeated."
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Rows probably found again under another key"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid ""
+"A deleted row and an added row are paired when no other row fits either of them. This changes no "
+"count: they stay among the deleted and the added rows."
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Clues of the key changes"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Pairs"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Clue"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Every other compared value is the same, or within the tolerance of its column."
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Every other compared value is the same."
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Same content"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Only the spaces, the letter case or the zeros at the start of the key differ."
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Same key rewritten"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Pairs already counted in each of the two lines above."
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Both clues"
+msgstr ""
+
+#: templates/compare_parts.html
+#, python-format
+msgid "The pairs are %(deleted)s of the deleted rows and %(added)s of the added rows."
+msgstr ""
+
+#: templates/compare_parts.html
+#, python-format
+msgid ""
+"Undecided: %(deleted)s deleted and %(added)s added rows have a clue too, but more than one row "
+"could fit them, or the two clues disagree. They are in no pair."
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "A row whose key was replaced and whose content changed too cannot be found."
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Nature of the key changes"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Keys before and after"
 msgstr ""
 
 #: templates/compare_parts.html
 msgid "Compared record"
+msgstr ""
+
+#: templates/compare_parts.html
+#, python-format
+msgid "Showing %(shown)s of %(total)s pairs; the limit is <code>settings.max_examples</code> (%(limit)s)."
+msgstr ""
+
+#: templates/compare_parts.html
+msgid ""
+"Each modified row with the values that differ. When not every row is shown, the rows are chosen "
+"so that each nature has some. Record numbers count the data rows of each file, 1 being the first "
+"row after the header."
 msgstr ""
 
 #: templates/compare_parts.html

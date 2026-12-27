@@ -38,18 +38,21 @@
   const small = (c) => ({ color: c.faint, fontFamily: c.mono, fontSize: 10 });
   // Charts read against each other give the top of their common scale.
   const valueAxis = (c, most) => ({ type: 'value', minInterval: 1, max: most || null, splitNumber: 3, axisLabel: { ...small(c), formatter: count, hideOverlap: true }, splitLine: { lineStyle: { color: c.line } } });
-  const names = (c, width) => ({ color: c.text2, fontFamily: c.font, fontSize: 12, width: Math.min(260, Math.round(width * 0.36)), overflow: 'truncate' });
+  const names = (c, width, part = 0.36) => ({ color: c.text2, fontFamily: c.font, fontSize: 12, width: Math.min(260, Math.round(width * part)), overflow: 'truncate' });
 
   const build = {
     bars: (d, c, width) => ({
-      height: d.labels.length * 30 + 40,
+      height: d.labels.length * (d.colors ? 24 : 30) + 40,
       option: {
         ...base(c),
         grid: { left: 8, right: 72, top: 8, bottom: 8, containLabel: true },
-        xAxis: valueAxis(c),
-        yAxis: { type: 'category', inverse: true, data: d.labels.map((_, i) => i), axisTick: { show: false }, axisLine: { lineStyle: { color: c.line } }, axisLabel: { ...names(c, width), interval: 0, formatter: (i) => d.labels[i].replace(/\s+/g, ' ') } },
+        xAxis: valueAxis(c, d.most),
+        yAxis: { type: 'category', inverse: true, data: d.labels.map((_, i) => i), axisTick: { show: false }, axisLine: { lineStyle: { color: c.line } },
+          // The names of the intervals differ by their last word: a phone must not cut them.
+          axisLabel: { ...names(c, width, d.colors ? 0.52 : 0.36), interval: 0, formatter: (i) => d.labels[i].replace(/\s+/g, ' ') } },
         series: [{
-          type: 'bar', barMaxWidth: 18, itemStyle: { color: c.bar, borderRadius: [0, 4, 4, 0] }, data: d.counts,
+          type: 'bar', barMaxWidth: 18, itemStyle: { color: c.bar, borderRadius: [0, 4, 4, 0] },
+          data: d.colors ? d.counts.map((value, i) => ({ value, itemStyle: { color: c[d.colors[i]] } })) : d.counts,
           label: { show: true, position: 'right', color: c.text2, fontFamily: c.mono, fontSize: 11, formatter: (e) => count(e.value) },
           tooltip: { formatter: (e) => esc(d.labels[e.dataIndex]) + '<br>' + esc(fill(T[d.unit], { count: count(e.value) })) },
         }],

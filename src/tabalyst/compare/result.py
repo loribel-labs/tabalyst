@@ -9,11 +9,14 @@ from __future__ import annotations
 
 import heapq
 from collections import Counter, deque
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from decimal import Decimal
 from pathlib import Path
 from typing import Final, Literal, NamedTuple
 
+from tabalyst.compare.gaps import GapKind, Gaps, GapTally
+from tabalyst.compare.keychanges import KeyChanges
 from tabalyst.compare.natures import (
     NATURES,
     DateOrder,
@@ -205,7 +208,8 @@ class ColumnDifferences:
     """The differences of a column: by nature, most frequent first, and the changes
     repeated in it. ``reference_dates`` and ``compared_dates`` count, among the differences
     between two dates, those of each file that read in one order only. The ``tolerated``
-    values are not differences: ``largest_tolerated_gap`` is the widest of their gaps."""
+    values are not differences: ``largest_tolerated_gap`` is the widest of their gaps.
+    ``gaps`` measures the differences between two numbers or two dates."""
 
     column: str
     different: int
@@ -216,6 +220,7 @@ class ColumnDifferences:
     tolerance: Decimal | None = None
     tolerated: int = 0
     largest_tolerated_gap: Decimal | None = None
+    gaps: Mapping[GapKind, Gaps] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -314,7 +319,8 @@ class CompareResult:
     count may be off: a gap too large to be aligned exactly by ``memory``, or rows
     added under ``stream``, which may be a block of deletions longer than its window.
     ``rows_by_changes`` gives, for each number of different values that a modified row
-    has, the modified rows that have as many. ``repair`` is there with a starting file.
+    has, the modified rows that have as many. ``repair`` is there with a starting file, and
+    ``key_changes`` when rows are matched by key: it never changes the other counts.
     """
 
     reference: SourceFile
@@ -342,6 +348,7 @@ class CompareResult:
     tolerated_rows: int = 0
     ignored_columns: tuple[str, ...] = ()
     tolerances: Tolerances = field(default_factory=Tolerances)
+    key_changes: KeyChanges | None = None
 
     @property
     def tolerated_values(self) -> int:
@@ -644,6 +651,7 @@ class Tally:
         # One count for each number of different values: at most one per column.
         self._rows_by_changes = [0] * (len(columns) + 1)
         self._changes = changes
+        self._gap_tally = GapTally(len(columns), changes, rules.date_order)
         self._natures: list[dict[Nature, _FirstChanges]] = [{} for _ in columns]
         # The dates of each column with one reading, by file (0 is the reference).
         self._dates: list[Counter[tuple[int, DateOrder]]] = [Counter() for _ in columns]
@@ -683,6 +691,7 @@ class Tally:
             nature = nature_of(before, after, rules.date_order)
             found.append((index, nature))
             self._changes.add(index, before, after)
+            self._gap_tally.add(index, nature, before, after)
             if nature in _DATE_NATURES:
                 for side, text in enumerate((before, after)):
                     order = only_order(text)
@@ -784,6 +793,7 @@ class Tally:
 
     def _column_differences(self) -> tuple[ColumnDifferences, ...]:
         repeated = self._changes.results()
+        gaps = self._gap_tally.results()
         columns = []
         for index in self.rules.compared:
             natures = [
@@ -804,6 +814,7 @@ class Tally:
                     tolerance=self.rules.by_position[index],
                     tolerated=self._tolerated[index],
                     largest_tolerated_gap=self._gaps[index],
+                    gaps=gaps[index],
                 )
             )
         return tuple(columns)
@@ -820,6 +831,7 @@ class Tally:
         reference_keys: KeyFacts | None = None,
         compared_keys: KeyFacts | None = None,
         repair: RepairResult | None = None,
+        key_changes: KeyChanges | None = None,
     ) -> CompareResult:
         """The result once every row was fed."""
         return CompareResult(
@@ -860,4 +872,5 @@ class Tally:
             tolerated_rows=self.tolerated_rows,
             ignored_columns=self.rules.ignored_columns,
             tolerances=self.rules.tolerances,
+            key_changes=key_changes,
         )

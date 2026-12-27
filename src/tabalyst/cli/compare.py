@@ -32,6 +32,7 @@ from tabalyst.compare import (
     document_text,
     mixed_dates_warning,
     parse_tolerances,
+    probable_key_changes_warning,
     render_columns_page,
     render_columns_text,
     render_compare_page,
@@ -616,6 +617,9 @@ def compare_command(
     warning = repeated_keys_warning(results, labels)
     if warning is not None:
         typer.echo(f"Warning: {warning}", err=True)
+    changed_keys = probable_key_changes_warning(results, labels)
+    if changed_keys is not None:
+        typer.echo(f"Warning: {changed_keys}", err=True)
     mixed = mixed_dates_warning(results, labels)
     if mixed is not None:
         typer.echo(f"Warning: {mixed}", err=True)

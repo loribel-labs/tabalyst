@@ -39,6 +39,7 @@ from tabalyst.compare.rules import Tolerances, parse_tolerances
 from tabalyst.compare.text_report import (
     ambiguous_dates_note,
     mixed_dates_warning,
+    probable_key_changes_warning,
     render_text,
     repeated_keys_warning,
 )
@@ -68,6 +69,7 @@ __all__ = [
     "load_document",
     "mixed_dates_warning",
     "parse_tolerances",
+    "probable_key_changes_warning",
     "render_columns_page",
     "render_columns_text",
     "render_compare_page",

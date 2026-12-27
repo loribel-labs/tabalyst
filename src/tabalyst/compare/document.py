@@ -20,6 +20,8 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 from tabalyst import __version__
 from tabalyst.compare.budget import MIB
+from tabalyst.compare.gaps import GapKind, Gaps, interval_bounds
+from tabalyst.compare.keychanges import KeyChanges
 from tabalyst.compare.natures import NATURES, DateOrder, Nature
 from tabalyst.compare.result import (
     MAX_COLUMN_EXAMPLES,
@@ -132,6 +134,7 @@ class Settings(_Model):
     ``key`` is ``null`` when rows are matched by order. ``max_examples`` bounds the
     rows of each kind of difference, ``max_column_examples`` the changes of each nature
     of a column and ``max_transformations`` the repeated changes listed for a column.
+    ``min_similarity`` plays a part only when rows are matched by order.
     ``date_order`` is how the dates that read in two ways were read, ``null`` when they
     were left ambiguous. The ``ignored_columns``, in the order of the files, are not
     compared.
@@ -267,6 +270,109 @@ class ColumnTransformations(_Model):
     listed: list[TransformationFacts]
 
 
+SignedDecimalText = Annotated[
+    str, StringConstraints(pattern=r"^-?[0-9.]+(E[+-]?[0-9]+)?$")
+]
+"""An exact decimal number written as text, with a minus sign when it is negative."""
+DurationText = Annotated[
+    str,
+    StringConstraints(
+        pattern=r"^-?P([0-9]+D)?(T([0-9]+H)?([0-9]+M)?([0-9]+(\.[0-9]+)?S)?)?$"
+    ),
+]
+"""An exact ISO 8601 duration whose largest unit is the day: ``"P1D"``, ``"-PT1H"``."""
+
+
+class _GapFacts(_Model):
+    """How far the values of a column moved from the reference, over the differences of the
+    nature ``other_number`` or ``other_date``.
+
+    A gap is the compared value less the one of the reference: ``increases`` are larger
+    numbers or later dates, and ``measured = increases + decreases``. The ``ambiguous``
+    differences, those of the ambiguous nature included, read in two ways: they have no gap.
+    The shares are of ``measured``.
+
+    Of the ``distinct`` gaps, ``repeated`` are found at least twice and cover ``covered``
+    differences; the most frequent are ``listed``, at most ``settings.max_transformations``.
+    ``intervals`` go from the first with a gap to the last, those without one in between
+    included. Their bounds are the same for every column and file.
+    """
+
+    measured: Count
+    increases: Count
+    increases_share: Share
+    decreases: Count
+    decreases_share: Share
+    ambiguous: Count
+    distinct: Count
+    repeated: Count
+    covered: Count
+
+
+class NumberGap(_Model):
+    """An exact gap between two numbers, found ``count`` times."""
+
+    gap: SignedDecimalText
+    count: Annotated[int, Field(ge=2)]
+    share: Share
+
+
+class NumberInterval(_Model):
+    """The gaps between two bounds. The bound the nearest to 0 is in the interval, the
+    other one is not; ``null`` is no bound."""
+
+    lower: SignedDecimalText | None
+    upper: SignedDecimalText | None
+    count: Count
+    share: Share
+
+
+class NumberGaps(_GapFacts):
+    """The gaps between the numbers of a column. ``smallest`` is the one the nearest to 0
+    and ``largest`` the farthest, with their sign, ``null`` when none is measured."""
+
+    smallest: SignedDecimalText | None
+    largest: SignedDecimalText | None
+    listed: list[NumberGap]
+    intervals: list[NumberInterval]
+
+
+class DateGap(_Model):
+    """An exact time between two dates, found ``count`` times."""
+
+    gap: DurationText
+    count: Annotated[int, Field(ge=2)]
+    share: Share
+
+
+class DateInterval(_Model):
+    """The gaps between two bounds in days, as in ``NumberInterval``."""
+
+    lower_days: int | None
+    upper_days: int | None
+    count: Count
+    share: Share
+
+
+class DateGaps(_GapFacts):
+    """The gaps between the dates of a column. ``not_measured`` counts the differences
+    between two times without a date, or with an offset from UTC on one side only."""
+
+    not_measured: Count
+    smallest: DurationText | None
+    largest: DurationText | None
+    listed: list[DateGap]
+    intervals: list[DateInterval]
+
+
+class ColumnGaps(_Model):
+    """The gaps of a column by kind, ``null`` without a difference between two numbers, or
+    between two dates."""
+
+    numbers: NumberGaps | None
+    dates: DateGaps | None
+
+
 class ColumnFacts(_Model):
     """The values of a column that differ between matched rows.
 
@@ -289,6 +395,7 @@ class ColumnFacts(_Model):
     tolerated: Count
     tolerated_share: Share
     largest_tolerated_gap: DecimalText | None
+    gaps: ColumnGaps
 
 
 class ReferenceSlice(_Model):
@@ -406,13 +513,15 @@ NoticeCode = Literal[
     "alignment_approximate",
     "rows_added",
     "dates_ambiguous",
+    "keys_probably_changed",
 ]
 
 
 class Notice(_Model):
     """Something to know before reading the counts: a stable code and the number of
     rows concerned, ``null`` when it is not known or when the notice is about ``values``.
-    ``dates_ambiguous`` counts the different values of the nature ``ambiguous_date``."""
+    ``dates_ambiguous`` counts the different values of the nature ``ambiguous_date``,
+    ``keys_probably_changed`` the pairs of ``probable_key_changes``."""
 
     code: NoticeCode
     rows: Count | None
@@ -580,6 +689,56 @@ class RepairFacts(_Model):
     columns: list[ColumnRepairFacts]
 
 
+class KeyChangeNature(_Model):
+    """The probable changes of a key that have one nature."""
+
+    nature: Nature
+    count: Record
+    share: Share
+
+
+class KeyChangeEntry(_Model):
+    """A deleted row and the added row that is probably the same one: their records, their
+    keys, and the clues that say so."""
+
+    reference_record: Record
+    compared_record: Record
+    before: str
+    after: str
+    nature: Nature
+    same_content: bool
+    rewritten_key: bool
+
+
+class ProbableKeyChanges(_Model):
+    """The deleted rows found again among the added rows, under another key.
+
+    It changes no other count: these rows are still deleted and added. Two clues are
+    counted apart, ``pairs = same_content + rewritten_key - both``: every other compared
+    value is the same, or within the tolerance of its column, at least two of them not
+    being empty (``same_content``); the key differs only by its spaces, its letter case or
+    the zeros at its start (``rewritten_key``).
+
+    A pair is given only when no other row fits either of the two and when the clues agree.
+    ``undecided_deleted`` and ``undecided_added`` count the rows that have a clue and are in
+    no pair. The rows left out because their key is repeated are not searched.
+    ``deleted_share`` and ``added_share`` are the pairs over the deleted and the added
+    rows. ``examples`` holds at most ``max_examples`` pairs in the order of the reference,
+    chosen so that every nature has some.
+    """
+
+    pairs: Count
+    deleted_share: Share
+    added_share: Share
+    same_content: Count
+    rewritten_key: Count
+    both: Count
+    undecided_deleted: Count
+    undecided_added: Count
+    natures: list[KeyChangeNature]
+    examples: list[KeyChangeEntry]
+
+
 class ComparedFile(_Model):
     """A compared file and what differs from the reference.
 
@@ -587,7 +746,8 @@ class ComparedFile(_Model):
     the name of the file, followed by its position when several files have this name.
     ``natures`` go from the most frequent to the least; ``columns`` holds every column
     that is not ignored, in the order of the files. ``modified_rows_by_changes`` goes from the fewest
-    different values in a row to the most. ``repair`` is ``null`` without a starting file.
+    different values in a row to the most. ``probable_key_changes`` is ``null`` when rows are
+    matched by order. ``repair`` is ``null`` without a starting file.
     """
 
     label: Annotated[str, Field(min_length=1)]
@@ -601,6 +761,7 @@ class ComparedFile(_Model):
     positions: PositionFacts
     modified_rows_by_changes: list[RowsByChanges]
     examples: Examples
+    probable_key_changes: ProbableKeyChanges | None
     repair: RepairFacts | None
 
 
@@ -742,6 +903,8 @@ def _notices(result: CompareResult) -> list[Notice]:
     if result.alignment == "approximate":
         found.append(("alignment_approximate", None))
     found.append(("rows_added", result.added_rows))
+    if result.key_changes is not None:
+        found.append(("keys_probably_changed", result.key_changes.pairs))
     notices = [
         Notice(code=code, rows=rows, values=None) for code, rows in found if rows != 0
     ]
@@ -792,6 +955,112 @@ def _tolerances(tolerances: Tolerances, columns: Sequence[str]) -> ToleranceSett
     )
 
 
+def _gap_facts(gaps: Gaps) -> dict[str, Any]:
+    """The fields of ``_GapFacts`` and those written the same way for both kinds."""
+    measured, repeated = gaps.measured, gaps.repeated
+    return {
+        "measured": measured,
+        "increases": gaps.increases,
+        "increases_share": _share(gaps.increases, measured),
+        "decreases": gaps.decreases,
+        "decreases_share": _share(gaps.decreases, measured),
+        "ambiguous": gaps.ambiguous,
+        "distinct": repeated.distinct,
+        "repeated": repeated.repeated,
+        "covered": repeated.covered,
+        "smallest": gaps.smallest,
+        "largest": gaps.largest,
+        "listed": [
+            {"gap": gap, "count": count, "share": _share(count, measured)}
+            for gap, count in repeated.listed
+        ],
+    }
+
+
+def _column_gaps(column: ColumnDifferences) -> ColumnGaps:
+    numbers, dates = column.gaps.get("numbers"), column.gaps.get("dates")
+    return ColumnGaps(
+        numbers=None
+        if numbers is None
+        else NumberGaps(
+            **_gap_facts(numbers),
+            intervals=[
+                NumberInterval(
+                    lower=_decimal(entry.lower),
+                    upper=_decimal(entry.upper),
+                    count=entry.count,
+                    share=_share(entry.count, numbers.measured),
+                )
+                for entry in numbers.intervals
+            ],
+        ),
+        dates=None
+        if dates is None
+        else DateGaps(
+            **_gap_facts(dates),
+            not_measured=dates.not_measured,
+            intervals=[
+                DateInterval(
+                    lower_days=None if entry.lower is None else int(entry.lower),
+                    upper_days=None if entry.upper is None else int(entry.upper),
+                    count=entry.count,
+                    share=_share(entry.count, dates.measured),
+                )
+                for entry in dates.intervals
+            ],
+        ),
+    )
+
+
+def every_interval(kind: GapKind) -> list[NumberInterval | DateInterval]:
+    """The intervals of the gaps of a kind, empty, from the largest decreases to the largest
+    increases: the facts of a column hold those between its first and its last."""
+    return [
+        NumberInterval(
+            lower=_decimal(lower), upper=_decimal(upper), count=0, share=None
+        )
+        if kind == "numbers"
+        else DateInterval(
+            lower_days=None if lower is None else int(lower),
+            upper_days=None if upper is None else int(upper),
+            count=0,
+            share=None,
+        )
+        for lower, upper in interval_bounds(kind)
+    ]
+
+
+def _key_changes(changes: KeyChanges, deleted: int, added: int) -> ProbableKeyChanges:
+    return ProbableKeyChanges(
+        pairs=changes.pairs,
+        deleted_share=_share(changes.pairs, deleted),
+        added_share=_share(changes.pairs, added),
+        same_content=changes.same_content,
+        rewritten_key=changes.rewritten_key,
+        both=changes.both,
+        undecided_deleted=changes.undecided_deleted,
+        undecided_added=changes.undecided_added,
+        natures=[
+            KeyChangeNature(
+                nature=nature, count=count, share=_share(count, changes.pairs)
+            )
+            for nature, count in changes.natures
+        ],
+        examples=[
+            KeyChangeEntry(
+                reference_record=entry.reference_record,
+                compared_record=entry.compared_record,
+                before=entry.before,
+                after=entry.after,
+                nature=entry.nature,
+                same_content=entry.same_content,
+                rewritten_key=entry.rewritten_key,
+            )
+            for entry in changes.examples
+        ],
+    )
+
+
 def _column(column: ColumnDifferences, matched: int, total: int) -> ColumnFacts:
     changes = column.transformations
     return ColumnFacts(
@@ -837,6 +1106,7 @@ def _column(column: ColumnDifferences, matched: int, total: int) -> ColumnFacts:
         tolerated=column.tolerated,
         tolerated_share=_share(column.tolerated, matched),
         largest_tolerated_gap=_decimal(column.largest_tolerated_gap),
+        gaps=_column_gaps(column),
     )
 
 
@@ -969,6 +1239,9 @@ def _compared(result: CompareResult, label: str) -> ComparedFile:
             ),
             added=_rows(result.added_rows, examples.added),
         ),
+        probable_key_changes=None
+        if result.key_changes is None
+        else _key_changes(result.key_changes, result.deleted_rows, result.added_rows),
         repair=None if result.repair is None else _repair(result, result.repair),
     )
 

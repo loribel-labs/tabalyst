@@ -2,8 +2,9 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-"""The changes repeated in a column, the same value before and the same after, counted
-exactly: in memory, then in a temporary SQLite table beyond a budget."""
+"""The changes repeated in a column, the same value before and the same after, and its
+repeated gaps, counted exactly: in memory, then in a temporary SQLite table beyond a
+budget."""
 
 from __future__ import annotations
 
@@ -53,8 +54,29 @@ class Transformations:
     listed: tuple[Transformation, ...] = ()
 
 
+@dataclass(frozen=True)
+class RepeatedGaps:
+    """The same counts for the gaps of a column, each written as a text."""
+
+    distinct: int = 0
+    repeated: int = 0
+    covered: int = 0
+    listed: tuple[tuple[str, int], ...] = ()
+
+
+@dataclass(frozen=True)
+class _Counted:
+    """The counts of the pairs of a column, and the most frequent of the repeated ones."""
+
+    distinct: int
+    repeated: int
+    covered: int
+    listed: tuple[tuple[str, str, int], ...]
+
+
 class ChangeCounter:
-    """The exact count of each (column, before, after), within ``budget_bytes``.
+    """The exact count of each (column, before, after) and of each gap of a column, within
+    one ``budget_bytes``.
 
     Beyond the budget the counts are added to a temporary database and the memory
     starts again from nothing, so the result never depends on the order of the
@@ -92,6 +114,12 @@ class ChangeCounter:
         if self._accounted > self._budget:
             self._flush()
 
+    def add_gap(self, series: int, gap: str) -> None:
+        """Count one gap of a series, a number from 0 that the caller gives to the gaps of
+        one kind in one column."""
+        # A negative column number: the gaps share the table and the budget of the changes.
+        self.add(-1 - series, gap, "")
+
     def _flush(self) -> None:
         text = self._accounted + len(self._counts) * DISK_PAIR_BYTES
         try:
@@ -122,6 +150,39 @@ class ChangeCounter:
     def results(self) -> dict[int, Transformations]:
         """The changes of each column that has one, by column number. At equal counts,
         the changes are listed in the order of their texts."""
+        return {
+            column: Transformations(
+                counted.distinct,
+                counted.repeated,
+                counted.covered,
+                tuple(
+                    Transformation(
+                        before,
+                        after,
+                        nature_of(before, after, self._date_order),
+                        count,
+                    )
+                    for before, after, count in counted.listed
+                ),
+            )
+            for column, counted in self._counted().items()
+            if column >= 0
+        }
+
+    def gaps(self) -> dict[int, RepeatedGaps]:
+        """The gaps of each series that has one, listed as the changes are."""
+        return {
+            -1 - column: RepeatedGaps(
+                counted.distinct,
+                counted.repeated,
+                counted.covered,
+                tuple((gap, count) for gap, _, count in counted.listed),
+            )
+            for column, counted in self._counted().items()
+            if column < 0
+        }
+
+    def _counted(self) -> dict[int, _Counted]:
         if self._database is None:
             return self._from_memory()
         if self._counts:
@@ -131,7 +192,7 @@ class ChangeCounter:
         except (sqlite3.Error, OSError) as exc:
             raise storage_failure(exc) from exc
 
-    def _from_memory(self) -> dict[int, Transformations]:
+    def _from_memory(self) -> dict[int, _Counted]:
         totals: dict[int, list[int]] = {}
         repeated: dict[int, list[tuple[int, str, str]]] = {}
         for (column, before, after), count in self._counts.items():
@@ -142,12 +203,12 @@ class ChangeCounter:
                 total[2] += count
                 repeated.setdefault(column, []).append((-count, before, after))
         return {
-            column: Transformations(
+            column: _Counted(
                 distinct,
                 several,
                 covered,
                 tuple(
-                    self._transformation(before, after, -count)
+                    (before, after, -count)
                     for count, before, after in heapq.nsmallest(
                         MAX_TRANSFORMATIONS, repeated.get(column, ())
                     )
@@ -156,7 +217,7 @@ class ChangeCounter:
             for column, (distinct, several, covered) in totals.items()
         }
 
-    def _from_disk(self, connection: sqlite3.Connection) -> dict[int, Transformations]:
+    def _from_disk(self, connection: sqlite3.Connection) -> dict[int, _Counted]:
         totals = connection.execute(
             "SELECT column, COUNT(*), SUM(count > 1), "
             "SUM(CASE WHEN count > 1 THEN count ELSE 0 END) "
@@ -164,13 +225,12 @@ class ChangeCounter:
         ).fetchall()
         # The binary order of UTF-8 is that of the characters, as in memory.
         return {
-            column: Transformations(
+            column: _Counted(
                 distinct,
                 several,
                 covered,
                 tuple(
-                    self._transformation(*found)
-                    for found in connection.execute(
+                    connection.execute(
                         "SELECT before, after, count FROM changes "
                         "WHERE column = ? AND count > 1 "
                         "ORDER BY count DESC, before, after LIMIT ?",
@@ -180,10 +240,6 @@ class ChangeCounter:
             )
             for column, distinct, several, covered in totals
         }
-
-    def _transformation(self, before: str, after: str, count: int) -> Transformation:
-        nature = nature_of(before, after, self._date_order)
-        return Transformation(before, after, nature, count)
 
     def close(self) -> None:
         """Release the memory and delete the temporary database."""

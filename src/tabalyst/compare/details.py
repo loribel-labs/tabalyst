@@ -19,11 +19,15 @@ from tabalyst.compare.document import (
     ColumnNature,
     ComparedFile,
     CompareDocument,
+    DateGaps,
+    NumberGaps,
     ReferenceSlice,
     RepairCounts,
     RowsByChanges,
+    every_interval,
 )
-from tabalyst.compare.labels import nature_words, status_words
+from tabalyst.compare.gaps import GAP_KINDS, GapKind
+from tabalyst.compare.labels import interval_words, nature_words, status_words
 from tabalyst.compare.natures import Nature
 from tabalyst.compare.page import (
     environment,
@@ -343,6 +347,11 @@ def _column_sections(document: CompareDocument, column: ColumnPage) -> list[Sect
             gettext("Repeated changes"),
             column.facts.transformations.repeated,
         ),
+        *(
+            [Section("gaps", gettext("Gaps"), measured_gaps(column.facts))]
+            if has_gaps(column.facts)
+            else []
+        ),
         Section("examples", gettext("Examples")),
         *_repair_section(document),
     ]
@@ -365,6 +374,11 @@ def _rows_sections(document: CompareDocument) -> list[Section]:
         ]
         if examples.added.total:
             found.append(("added", gettext("Added rows"), examples.added.total))
+        changes = item.probable_key_changes
+        if changes and (changes.pairs or changes.undecided_deleted):
+            found.append(
+                ("key-changes", gettext("Probable key changes"), changes.pairs)
+            )
         # Several files share the repeated keys of the reference, told once at the end.
         repeated = item.rows.compared_repeated
         if not several:
@@ -381,6 +395,59 @@ def _shared_keys_section(document: CompareDocument) -> list[Section]:
     if not repeated:
         return []
     return [Section("keys", gettext("Repeated keys"), repeated, reference.name)]
+
+
+def _gaps_of(column: ColumnFacts, kind: GapKind) -> NumberGaps | DateGaps | None:
+    return column.gaps.numbers if kind == "numbers" else column.gaps.dates
+
+
+def has_gaps(column: ColumnFacts) -> bool:
+    """Whether the column has a difference between two numbers or two dates."""
+    return any(_gaps_of(column, kind) is not None for kind in GAP_KINDS)
+
+
+def measured_gaps(column: ColumnFacts) -> int:
+    """The differences of the column with a gap."""
+    found = (_gaps_of(column, kind) for kind in GAP_KINDS)
+    return sum(gaps.measured for gaps in found if gaps is not None)
+
+
+def _gap_charts(columns: Sequence[ColumnFacts]) -> list[Json]:
+    """The charts of the gaps of a column in each file, by kind. Those of a kind have the
+    same intervals and the same scale, so that the files can be read against each other."""
+    charts: list[Json] = [{} for _ in columns]
+    for kind in GAP_KINDS:
+        intervals = every_interval(kind)
+        counts = [
+            {interval_words(entry): entry.count for entry in found.intervals}
+            if (found := _gaps_of(facts, kind)) is not None
+            else {}
+            for facts in columns
+        ]
+        names = [interval_words(entry) for entry in intervals]
+        drawn = [
+            at
+            for at, name in enumerate(names)
+            if any(count.get(name) for count in counts)
+        ]
+        if not drawn:
+            continue
+        shown = range(drawn[0], drawn[-1] + 1)
+        most = max(max(count.values(), default=0) for count in counts)
+        # The intervals of the decreases are the first half.
+        middle = len(intervals) // 2
+        for chart, count in zip(charts, counts, strict=True):
+            if count:
+                chart[kind] = _bars(
+                    [names[at] for at in shown],
+                    [count.get(names[at], 0) for at in shown],
+                    "differences",
+                ) | {
+                    "colors": ["near" if at < middle else "added" for at in shown],
+                    # One file fills its own scale.
+                    "most": most if len(columns) > 1 else None,
+                }
+    return charts
 
 
 def _bars(labels: list[str], counts: list[int], unit: str) -> Json:
@@ -696,6 +763,8 @@ def _column_files_charts(document: CompareDocument, column: ColumnPage) -> Json:
     for at, facts in enumerate(column.by_file, start=1):
         if facts.transformations.listed:
             charts[f"repeated-{at}"] = _repeated_bars(facts)
+    for at, drawn in enumerate(_gap_charts(column.by_file), start=1):
+        charts |= {f"gaps-{kind}-{at}": chart for kind, chart in drawn.items()}
     return charts
 
 
@@ -726,6 +795,9 @@ def _column_charts(column: ColumnFacts) -> Json:
         )
     if column.transformations.listed:
         charts["repeated"] = _repeated_bars(column)
+    charts |= {
+        f"gaps-{kind}": chart for kind, chart in _gap_charts([column])[0].items()
+    }
     return charts
 
 

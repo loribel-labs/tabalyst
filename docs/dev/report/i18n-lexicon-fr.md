@@ -199,6 +199,11 @@ Added with the translation of the pages of Compare (2026-12-25), to be reviewed 
 | Ignored column | Colonne ignorée | |
 | Tolerance, within the tolerance | Tolérance, dans la tolérance | |
 | Gap, largest gap | Écart, plus grand écart | |
+| Increases, decreases | Hausses, baisses | Les écarts entre deux nombres. |
+| Later dates, earlier dates | Dates plus tardives, plus anciennes | |
+| Probable key changes | Clés probablement modifiées | Jamais « clés modifiées » seul : c’est un signalement. |
+| Clue, same content, same key rewritten | Indice, même contenu, même clé réécrite | |
+| Undecided (rows) | Non départagées | Plusieurs lignes conviennent, ou les indices se contredisent. |
 | Emptied since the start | Vidées depuis le départ | |
 | Duplicate, duplicates removed | Doublon, doublons supprimés | Une ligne qui répète une clé plus souvent que la référence. |
 | Lost, restored, still missing rows | Lignes perdues, rétablies, toujours absentes | |

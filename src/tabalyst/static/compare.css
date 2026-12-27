@@ -45,6 +45,7 @@
 .cp .sorter:focus-visible{outline:2px solid var(--attn);outline-offset:3px}
 .cp th[aria-sort=ascending] .sorter::after{content:" \2191"}
 .cp th[aria-sort=descending] .sorter::after{content:" \2193"}
+.cp .metric .v.gap{font-size:20px;overflow-wrap:anywhere}
 .cp .edge{background:var(--attn);opacity:.45;border-radius:2px}
 .cp .bar{height:6px;border-radius:2px;background:var(--line);min-width:90px}
 .cp .bar span{display:block;height:100%;border-radius:2px;background:var(--attn)}

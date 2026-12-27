@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import re
 import unicodedata
-from datetime import date, datetime, time
+from datetime import date, datetime, time, timedelta
 from decimal import MAX_EMAX, MIN_EMIN, ROUND_UP, Context, Decimal
 from functools import lru_cache
 from typing import Final, Literal, get_args
@@ -143,6 +143,44 @@ def tolerated_gap(before: str, after: str, tolerance: Decimal) -> Decimal | None
     if gap and _numbers(old) & _numbers(new):
         return None
     return gap
+
+
+def one_number(text: str) -> Decimal | None:
+    """The number ``text`` is, ``None`` for any other value and for a number that reads in
+    two ways: the only values that ``tolerated_gap`` can accept a gap between."""
+    return _usual_number(" ".join(text.split()))
+
+
+@lru_cache(maxsize=_CACHED_PAIRS)
+def number_gap(before: str, after: str) -> Decimal | None:
+    """What was added to the number ``before`` to give ``after``, exact, as
+    ``tolerated_gap`` measures it: ``None`` unless both texts read as one number."""
+    old, new = one_number(before), one_number(after)
+    return None if old is None or new is None else _GAPS.subtract(new, old)
+
+
+DateGapProblem = Literal["ambiguous", "not_measured"]
+
+
+@lru_cache(maxsize=_CACHED_PAIRS)
+def date_gap(
+    before: str, after: str, date_order: DateOrder | None = None
+) -> timedelta | DateGapProblem:
+    """The time from the date ``before`` to ``after``. ``ambiguous`` when one of them reads
+    in two ways, ``not_measured`` for a time without a date, or when only one of the two
+    has an offset from UTC."""
+    old = _dates(" ".join(before.split()), date_order)
+    new = _dates(" ".join(after.split()), date_order)
+    if len(old) > 1 or len(new) > 1:
+        return "ambiguous"
+    for (old_kind, first), (new_kind, second) in zip(old, new, strict=False):
+        if (
+            old_kind == new_kind
+            and isinstance(first, datetime)
+            and isinstance(second, datetime)
+        ):
+            return second - first
+    return "not_measured"
 
 
 def _plain(text: str) -> str:

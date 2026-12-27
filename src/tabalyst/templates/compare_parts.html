@@ -53,9 +53,62 @@
 {%- elif entry.code == 'reference_keys_repeated' %}{{ ngettext('%(num)s row of the reference left out: the key came earlier in the file. Only the first row of each key is compared, see <a href="#%(id)s">Repeated keys</a>.', '%(num)s rows of the reference left out: the key came earlier in the file. Only the first row of each key is compared, see <a href="#%(id)s">Repeated keys</a>.', rows, num=num, id=keys_id) }}
 {%- elif entry.code == 'compared_keys_repeated' %}{{ ngettext('%(num)s row of the compared file left out: the key came earlier in the file. Only the first row of each key is compared, see <a href="#%(id)s">Repeated keys</a>.', '%(num)s rows of the compared file left out: the key came earlier in the file. Only the first row of each key is compared, see <a href="#%(id)s">Repeated keys</a>.', rows, num=num, id=keys_id) }}
 {%- elif entry.code == 'reference_keys_empty' %}{{ ngettext('%(num)s row of the reference without a value in the key column. Rows without a key share the empty one, so only the first of them is compared.', '%(num)s rows of the reference without a value in the key column. Rows without a key share the empty one, so only the first of them is compared.', rows, num=num) }}
+{%- elif entry.code == 'keys_probably_changed' %}{{ ngettext('%(num)s deleted row was probably found again among the added rows, under another key: see <a href="#%(id)s">Probable key changes</a>. It is still counted as a deleted row and an added one.', '%(num)s deleted rows were probably found again among the added rows, under another key: see <a href="#%(id)s">Probable key changes</a>. They are still counted as deleted rows and added ones.', rows, num=num, id=keys_id | replace('keys', 'key-changes', 1)) }}
 {%- elif entry.code == 'dates_ambiguous' %}{{ ngettext('%(num)s different value is a date that reads in two ways, such as <code>03/04/2026</code>: it may be the same date or another. The option <code>--date-order dmy</code> (day first) or <code>--date-order mdy</code> (month first) settles it.', '%(num)s different values are dates that read in two ways, such as <code>03/04/2026</code>: they may be the same date or another. The option <code>--date-order dmy</code> (day first) or <code>--date-order mdy</code> (month first) settles them.', entry['values'], num=entry['values'] | count) }}
 {%- else %}{{ ngettext('%(num)s row of the compared file without a value in the key column. Rows without a key share the empty one, so only the first of them is compared.', '%(num)s rows of the compared file without a value in the key column. Rows without a key share the empty one, so only the first of them is compared.', rows, num=num) }}
 {%- endif %}</li>
+{%- endmacro -%}
+{#- How far the numbers and the dates of a column moved. ``at`` is the position of the file among several. -#}
+{%- macro gaps(one, at=none) -%}
+{% for kind, g in (('numbers', one.gaps.numbers), ('dates', one.gaps.dates)) %}{% if g is not none %}{% set words = gap_words[kind] %}{% set id = 'gaps-' ~ kind ~ ('' if at is none else '-' ~ at) %}
+<h3 class="subh">{{ _('Gaps between the numbers') if kind == 'numbers' else _('Gaps between the dates') }}<span class="n">({{ g.measured | count }})</span></h3>
+{% if g.measured %}<dl class="metrics">
+<div class="metric"><dt>{{ _('Increases') if kind == 'numbers' else _('Later dates') }}</dt><dd><span class="v">{{ g.increases | count }}</span><span class="s">{{ _('%(share)s of the gaps', share=pct(g.increases_share)) }}</span></dd></div>
+<div class="metric"><dt>{{ _('Decreases') if kind == 'numbers' else _('Earlier dates') }}</dt><dd><span class="v">{{ g.decreases | count }}</span><span class="s">{{ _('%(share)s of the gaps', share=pct(g.decreases_share)) }}</span></dd></div>
+<div class="metric"><dt>{{ _('Smallest gap') }}</dt><dd><span class="v gap">{{ words(g.smallest) }}</span><span class="s">{{ _('the nearest to 0') }}</span></dd></div>
+<div class="metric"><dt>{{ _('Largest gap') }}</dt><dd><span class="v gap">{{ words(g.largest) }}</span><span class="s">{{ _('the farthest from 0') }}</span></dd></div>
+</dl>{% endif %}
+{% if g.ambiguous %}<p class="muted">{{ ngettext('%(num)s difference reads in two ways: it has no gap and is not in the chart.', '%(num)s differences read in two ways: they have no gap and are not in the chart.', g.ambiguous, num=g.ambiguous | count) }}</p>{% endif %}
+{% if kind == 'dates' and g.not_measured %}<p class="muted">{{ ngettext('%(num)s difference between two times without a date, or with a time zone on one side only, has no gap.', '%(num)s differences between two times without a date, or with a time zone on one side only, have no gap.', g.not_measured, num=g.not_measured | count) }}</p>{% endif %}
+{% if g.measured %}{{ chart(id, _('Bars of the differences by gap between the numbers.') if kind == 'numbers' else _('Bars of the differences by gap between the dates.')) }}
+<p class="muted">{{ _('The intervals are the same for every column and are not of equal width: the length of a bar is a count, never a density.') }} {% if kind == 'numbers' %}{{ _('The bound nearest to 0 is in the interval, the other one is not.') }}{% else %}{{ _('Only whole days count: 1 day and 12 hours is in the interval of 1 day.') }}{% endif %}</p>
+<div class="tscroll tall" tabindex="0" role="region" aria-label="{{ _('Differences by gap') }}"><table class="dtable"><thead><tr><th scope="col">{{ _('Gap') }}</th><th scope="col" class="num">{{ _('Differences') }}</th><th scope="col" class="num">{{ _('Share') }}</th></tr></thead><tbody>
+{% for i in g.intervals %}{% if i.count %}<tr><th scope="row">{{ interval_words(i) }}</th><td class="num">{{ i.count | count }}</td><td class="num">{{ pct(i.share) }}</td></tr>
+{% endif %}{% endfor %}</tbody></table></div>
+{% if g.listed %}<h4 class="subh">{{ _('Most frequent gaps') }}<span class="n">({{ _('%(count)s of %(total)s', count=g.listed | length | count, total=g.repeated | count) }})</span></h4>
+<p class="muted">{{ _('The same exact gap, found at least twice: %(repeated)s of the %(distinct)s distinct gaps, which cover %(covered)s differences.', repeated=g.repeated | count, distinct=g.distinct | count, covered=g.covered | count) }}{% if g.repeated > g.listed | length %} {{ _('The %(count)s most frequent are listed.', count=g.listed | length) }}{% endif %}</p>
+<div class="tscroll" tabindex="0" role="region" aria-label="{{ _('Most frequent gaps') }}"><table class="dtable"><thead><tr><th scope="col">{{ _('Exact gap') }}</th><th scope="col" class="num">{{ pgettext('count', 'Times') }}</th><th scope="col" class="num">{{ _('Share') }}</th></tr></thead><tbody>
+{% for r in g.listed %}<tr><th scope="row">{{ words(r.gap) }}</th><td class="num">{{ r.count | count }}</td><td class="num">{{ pct(r.share) }}</td></tr>
+{% endfor %}</tbody></table></div>
+{% else %}<p class="muted sub">{{ _('No exact gap is repeated.') }}</p>{% endif %}
+{% endif %}{% endif %}{% endfor %}
+{%- endmacro -%}
+{#- The deleted rows found again among the added ones, under another key. -#}
+{%- macro key_changes_section(item, at=none) -%}
+{%- set suffix = '' if at is none else '-' ~ at -%}
+{%- set k = item.probable_key_changes -%}
+<section class="panel" id="key-changes{{ suffix }}" data-kind="key-changes" data-file="{{ at or 1 }}" aria-labelledby="key-changes{{ suffix }}-h">
+<div class="phead"><div><p class="eyebrow">{% if at %}{{ item.label }} / {% endif %}{{ _('Probable key changes') }}</p><h2 id="key-changes{{ suffix }}-h">{{ _('Rows probably found again under another key') }}<span class="n">({{ k.pairs | count }})</span></h2><p>{{ _('A deleted row and an added row are paired when no other row fits either of them. This changes no count: they stay among the deleted and the added rows.') }}</p></div></div>
+<div class="pbody">
+<div class="tscroll" tabindex="0" role="region" aria-label="{{ _('Clues of the key changes') }}"><table class="dtable"><thead><tr><th scope="col">{{ _('Clue') }}</th><th scope="col" class="num">{{ _('Pairs') }}</th><th scope="col">{{ _('Meaning') }}</th></tr></thead><tbody>
+<tr><th scope="row">{{ _('Same content') }}</th><td class="num">{{ k.same_content | count }}</td><td>{{ _('Every other compared value is the same, or within the tolerance of its column.') if has_tolerances else _('Every other compared value is the same.') }}</td></tr>
+<tr><th scope="row">{{ _('Same key rewritten') }}</th><td class="num">{{ k.rewritten_key | count }}</td><td>{{ _('Only the spaces, the letter case or the zeros at the start of the key differ.') }}</td></tr>
+<tr><th scope="row">{{ _('Both clues') }}</th><td class="num">{{ k.both | count }}</td><td>{{ _('Pairs already counted in each of the two lines above.') }}</td></tr>
+</tbody></table></div>
+{% if k.pairs %}<p class="muted sub">{{ _('The pairs are %(deleted)s of the deleted rows and %(added)s of the added rows.', deleted=pct(k.deleted_share), added=pct(k.added_share)) }}</p>{% endif %}
+{% if k.undecided_deleted or k.undecided_added %}<p class="muted">{{ _('Undecided: %(deleted)s deleted and %(added)s added rows have a clue too, but more than one row could fit them, or the two clues disagree. They are in no pair.', deleted=k.undecided_deleted | count, added=k.undecided_added | count) }}</p>{% endif %}
+<p class="muted">{{ _('A row whose key was replaced and whose content changed too cannot be found.') }}</p>
+{% if k.natures %}<h3 class="subh">{{ _('Nature of the key changes') }}</h3>
+<div class="tscroll" tabindex="0" role="region" aria-label="{{ _('Nature of the key changes') }}"><table class="dtable"><thead><tr><th scope="col">{{ _('Nature') }}</th><th scope="col">{{ _('Meaning') }}</th><th scope="col" class="num">{{ _('Pairs') }}</th><th scope="col" class="num">{{ _('Share') }}</th></tr></thead><tbody>
+{% for n in k.natures %}<tr><th scope="row">{{ nature_labels[n.nature][0] }}</th><td>{{ nature_labels[n.nature][1] }}</td><td class="num">{{ n.count | count }}</td><td class="num">{{ pct(n.share) }}</td></tr>
+{% endfor %}</tbody></table></div>{% endif %}
+{% if k.examples %}<h3 class="subh">{{ _('Keys before and after') }}</h3>
+<div class="tscroll" tabindex="0" role="region" aria-label="{{ _('Keys before and after') }}"><table class="dtable"><thead><tr><th scope="col">{{ _('Before') }}</th><th scope="col">{{ _('After') }}</th><th scope="col">{{ _('Nature') }}</th><th scope="col">{{ _('Clue') }}</th><th scope="col" class="num">{{ _('Reference record') }}</th><th scope="col" class="num">{{ _('Compared record') }}</th></tr></thead><tbody>
+{% for e in k.examples %}<tr data-row><td class="val before">{{ value(e.before) }}</td><td class="val after">{{ value(e.after) }}</td><td>{{ nature(e.nature) }}</td><td>{% if e.same_content and e.rewritten_key %}{{ _('Both clues') }}{% elif e.same_content %}{{ _('Same content') }}{% else %}{{ _('Same key rewritten') }}{% endif %}</td><td class="num">{{ e.reference_record | count }}</td><td class="num">{{ e.compared_record | count }}</td></tr>
+{% endfor %}</tbody></table></div>
+{% if k.pairs > k.examples | length %}<p class="muted sub">{{ _('Showing %(shown)s of %(total)s pairs; the limit is <code>settings.max_examples</code> (%(limit)s).', shown=k.examples | length | count, total=k.pairs | count, limit=doc.settings.max_examples | count) }}</p>{% endif %}{% endif %}
+</div>
+</section>
 {%- endmacro -%}
 {#- The rows of one compared file. With ``at``, its position among several files, the ids end with it and the
     repeated keys of the reference, the same for every file, are left to ``key_section``. -#}
@@ -90,6 +143,8 @@
 {% endif %}
 {% endfor %}
 
+{% set k = item.probable_key_changes %}{% if k and (k.pairs or k.undecided_deleted) %}{{ key_changes_section(item, at) }}
+{% endif %}
 {% if at is none and (rows.reference_repeated or rows.compared_repeated) %}
 {{ key_section([(_('Reference'), doc.reference), (_('Compared file'), item.file)]) }}
 {% elif at and rows.compared_repeated %}

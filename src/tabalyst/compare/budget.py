@@ -58,6 +58,10 @@ CHANGES_SHARE = 0.05
 MIN_CHANGES_BYTES = 4 * 1024 * 1024
 """Least memory the count of the repeated changes may take, whatever the budget."""
 
+KEY_CHANGES_SHARE = 0.05
+"""Share of the budget, past what is set aside, for the rows looked at to find the
+changed keys, at least ``MIN_CHANGES_BYTES``."""
+
 
 @dataclass(frozen=True)
 class MethodPlan:
@@ -161,3 +165,10 @@ def changes_budget(memory_budget_bytes: int) -> int:
     to a temporary database."""
     usable = max(memory_budget_bytes - BASE_BYTES, 0)
     return max(MIN_CHANGES_BYTES, int(usable * CHANGES_SHARE))
+
+
+def key_changes_budget(memory_budget_bytes: int) -> int:
+    """The accounted bytes the search of the changed keys may take before it moves to a
+    temporary database."""
+    usable = max(memory_budget_bytes - BASE_BYTES, 0)
+    return max(MIN_CHANGES_BYTES, int(usable * KEY_CHANGES_SHARE))

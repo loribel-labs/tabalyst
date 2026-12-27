@@ -91,12 +91,13 @@
 </section>
 {% for one in column.by_file %}{% set f = files[loop.index0] %}{% set t = one.transformations %}{% set at = loop.index %}
 <section class="panel" id="file-{{ at }}" aria-labelledby="file-{{ at }}-h">
-<div class="phead"><div><p class="eyebrow">{{ at + 1 }} / {{ f.label }}</p><h2 id="file-{{ at }}-h">{{ _('Repeated changes and examples') }}<span class="n">({{ plural(one.different, 'difference', 'differences') }})</span></h2></div></div>
+<div class="phead"><div><p class="eyebrow">{{ at + 1 }} / {{ f.label }}</p><h2 id="file-{{ at }}-h">{{ _('Repeated changes, gaps and examples') if one.gaps.numbers is not none or one.gaps.dates is not none else _('Repeated changes and examples') }}<span class="n">({{ plural(one.different, 'difference', 'differences') }})</span></h2></div></div>
 <div class="pbody">
 {% if one.different %}{% if t.listed %}<h3 class="subh" style="margin-top:0">{{ _('Repeated changes') }}<span class="n">({{ t.repeated | count }})</span></h3>
 <p class="muted">{{ _('The same value before and the same value after, found at least twice.') }}{{ parts.most_frequent(t) }}</p>
 {{ parts.chart('repeated-' ~ at, _('Bars of the most frequent repeated changes.')) }}
 <div class="tscroll" tabindex="0" role="region" aria-label="{{ _('Repeated changes in %(file)s', file=f.label) }}">{{ parts.repeated_table(t) }}</div>{% endif %}
+{{ parts.gaps(one, at) }}
 <h3 class="subh">{{ _('Examples') }}</h3>
 <p class="muted">{{ _('At most %(count)s distinct changes for each nature, the first in the reference.', count=doc.settings.max_column_examples) }}</p>
 <div class="tscroll" tabindex="0" role="region" aria-label="{{ _('Examples in %(file)s', file=f.label) }}">{{ parts.examples_table(one) }}</div>
@@ -110,7 +111,7 @@
 <section class="tools" id="rows-tools" style="margin:20px 0 0" data-shown="{{ script_texts.rows }}" hidden>
 <label>{{ _('Text in the row') }}<input type="search" id="rows-text" autocomplete="off"></label>
 <label>{{ _('File') }}<select id="rows-file"><option value="">{{ pgettext('files', 'All') }}</option>{% for f in files %}<option value="{{ loop.index }}">{{ f.label }}</option>{% endfor %}</select></label>
-<label>{{ _('Rows') }}<select id="rows-kind"><option value="">{{ pgettext('rows', 'All') }}</option><option value="modified">{{ pgettext('rows', 'Modified') }}</option><option value="deleted">{{ pgettext('rows', 'Deleted') }}</option><option value="added">{{ pgettext('rows', 'Added') }}</option><option value="keys">{{ _('Repeated keys') }}</option></select></label>{% if doc.start %}
+<label>{{ _('Rows') }}<select id="rows-kind"><option value="">{{ pgettext('rows', 'All') }}</option><option value="modified">{{ pgettext('rows', 'Modified') }}</option><option value="deleted">{{ pgettext('rows', 'Deleted') }}</option><option value="added">{{ pgettext('rows', 'Added') }}</option><option value="key-changes">{{ _('Probable key changes') }}</option><option value="keys">{{ _('Repeated keys') }}</option></select></label>{% if doc.start %}
 <label>{{ _('Since the start') }}<select id="rows-status"><option value="">{{ pgettext('statuses', 'All') }}</option>{% for code in ('untouched', 'still_different', 'new', 'reformatted') %}<option value="{{ code }}">{{ status_labels[code][0] }}</option>{% endfor %}</select></label>{% endif %}
 <output id="rows-shown" for="rows-text rows-file rows-kind"></output>
 </section>

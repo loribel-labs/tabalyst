@@ -324,6 +324,52 @@ differ. Rows without a key share the empty key: the first one is compared, and t
 number is given. Many conflicts are often the sign that the column is not a key. To
 find the repeated rows of one file, use [Tabalyst Dedup](../dedup/index.md).
 
+### Keys that were probably changed
+
+A row whose key changed is a deleted row and an added one. With `--key`, Compare looks for these
+rows among the deleted and the added ones, without any option. Here, `products-keys.csv` is
+`products.csv` with two keys rewritten, `0102` and `0105`, one key replaced, `P-104`, and another
+price for product 102:
+
+```text
+  Deleted rows                           3  (50.00% of 6)
+  Matched rows                           3
+  Added rows                             3
+
+Probable key changes, counted above as deleted and added
+  Same row, other key                    3  (100.00% of 3 deleted rows)
+    Same content                         2
+    Same key rewritten                   2
+    Both                                 1
+```
+
+The command also prints a warning:
+
+```text
+Warning: the key 'id' of some rows was probably changed: 3 in products-keys.csv. Each of them is still counted as a deleted row and an added one.
+```
+
+Two clues are counted apart, and a pair may have both:
+
+- **Same content**: every other compared value is the same. The row needs at least two other values
+  that are not empty, since rows with less are often alike by chance.
+- **Same key rewritten**: only the spaces, the letter case or the zeros at the start of the key
+  differ, such as `102` and `0102`. The other values may have changed.
+
+What to know before reading them:
+
+- **No count changes.** These rows stay among the deleted and the added rows, and their values are
+  not compared.
+- **A pair is given only when no other row fits.** When several rows fit, or when the two clues
+  disagree, the rows are counted as undecided and are in no pair.
+- **`--ignore` and `--tolerance` apply**: an ignored column does not count, and a number within the
+  tolerance of its column is the same.
+- **Some rows cannot be found**: those whose key was replaced and whose content changed too. The rows
+  left out because their key is repeated are not searched.
+
+The page has a section with the pairs of each clue, the nature of the key changes, and the keys before
+and after.
+
 ## Several files against one reference
 
 Give several files after the reference to see them side by side,
@@ -546,8 +592,8 @@ products-new.compare/col-05-stock.html
 | Page | Content |
 | --- | --- |
 | `charts-overview.html` | The differences by nature; a heat map of the modified columns by nature, in share or in number; where the deleted, modified and added rows are in the files; how many values differ in each modified row |
-| `rows.html` | The modified, deleted and added rows and the repeated keys, with a filter by text, by kind and, with `--start`, by status. It has the rows kept as examples, up to `--max-examples` of each kind |
-| `col-<position>-<name>.html` | One page for each column with a difference: its natures, its repeated changes and examples before and after |
+| `rows.html` | The modified, deleted and added rows, the probable key changes and the repeated keys, with a filter by text, by kind and, with `--start`, by status. It has the rows kept as examples, up to `--max-examples` of each kind |
+| `col-<position>-<name>.html` | One page for each column with a difference: its natures, its repeated changes, the [gaps](#gaps-between-numbers-and-between-dates) between its numbers or its dates, and examples before and after |
 
 - **A sidebar** on every page lists its sections, the main page, the detail pages and the
   columns that have one. It also changes the theme and prints. On a small screen it becomes
@@ -566,6 +612,25 @@ products-new.compare/col-05-stock.html
 - **Running the command again** replaces these pages and deletes those no longer
   written, also without `--details`. It never deletes a file that Compare did not
   write. With `--no-html`, no page is written or deleted.
+
+### Gaps between numbers and between dates
+
+The page of a column says how far its values moved: the value after less the value before, for the
+differences of the natures `other_number` and `other_date`.
+
+- **The figures**: how many numbers increased and decreased, or how many dates are later and earlier,
+  with the smallest and the largest gap.
+- **The chart**: the differences by interval, on both sides of 0. The intervals never change, so that
+  columns and files read on one scale: 1, 2, 5, 10, 20, 50 and so on for the numbers, from 0.01; less
+  than 1 day, 1 day, 2 to 7, 8 to 30, 31 to 365 and over 365 days for the dates. They are not of equal
+  width: the length of a bar is a count.
+- **The most frequent gaps**: the exact gaps found at least twice, such as `+100` or `+1 day`, at most
+  20. Their counts are exact.
+- **A value that reads in two ways has no gap.** These differences are counted apart, as are those
+  between two times without a date. [`--date-order`](#dates-that-read-in-two-ways) settles the dates.
+- **A value within the tolerance has no gap here**: it is not a difference.
+- **The gap is always with the reference**, also with `--start`. With several files, each one has its
+  own chart, on the same intervals and the same scale.
 
 ## Compare the columns of several files
 
@@ -671,9 +736,9 @@ With several compared files, the reference is read once and the others one after
 other: the memory does not grow with their number. The largest one chooses the method for
 all. A starting file is kept with the reference, in the same budget.
 
-The repeated changes are counted exactly with every method. When they are too many
-for the memory budget, their count moves to a temporary database on disk, deleted at
-the end.
+The repeated changes and the repeated gaps are counted exactly with every method. When they
+are too many for the memory budget, their count moves to a temporary database on disk,
+deleted at the end. The search for the changed keys does the same.
 
 `--method memory` or `--method stream` forces the choice. When `memory` needs more
 than the budget, the command asks before it starts; outside a terminal, it needs
@@ -705,10 +770,11 @@ An entry of `compared` holds:
 | `rows` | `reference`, `compared`, `deleted`, `matched`, `unchanged`, `unchanged_tolerated`, `modified`, `added`, `reference_repeated` and `compared_repeated`, with shares |
 | `values` | `reference`, `compared`, `different` and `tolerated`, the last two with their share |
 | `natures` | The `count`, the `share` and the number of `columns` of each nature found |
-| `columns` | Every column that is not ignored: its differences, their natures with up to 3 examples of each, its repeated changes (`transformations`), its `tolerance`, and the values within it: `tolerated`, `tolerated_share` and `largest_tolerated_gap` |
+| `columns` | Every column that is not ignored: its differences, their natures with up to 3 examples of each, its repeated changes (`transformations`), its `tolerance`, and the values within it: `tolerated`, `tolerated_share` and `largest_tolerated_gap`; and the `gaps` between its `numbers` and its `dates` |
 | `positions` | Where the changed rows are: `reference` has the `deleted` and `modified` rows by slice, `compared` the `added` rows |
 | `modified_rows_by_changes` | How many modified `rows` have 1, 2, 3... `different` values, with their share |
 | `examples` | `deleted`, `modified` and `added` rows, with the `total` of each |
+| `probable_key_changes` | With `--key`, the deleted rows probably found again among the added ones, under another key; `null` otherwise |
 | `repair` | With `--start`, what became of the differences of the starting file; `null` otherwise |
 
 With `--key`, `keys` holds `distinct`, `repeated_keys`, `repeated_rows`,
@@ -716,7 +782,7 @@ With `--key`, `keys` holds `distinct`, `repeated_keys`, `repeated_rows`,
 share goes from 0 to 1, and is `null` when there is nothing to divide by. The codes
 of the notices are `reference_keys_repeated`, `compared_keys_repeated`,
 `reference_keys_empty`, `compared_keys_empty`, `alignment_approximate`,
-`rows_added` and `dates_ambiguous`.
+`rows_added`, `keys_probably_changed` and `dates_ambiguous`.
 
 In `settings`, `ignored_columns` lists the columns left out. They are in no other list of facts about
 columns, and never have a count of 0; `values.compared` does not count their values. In `tolerances`,
@@ -741,6 +807,44 @@ tolerances and the gaps are texts, so that a script reads the exact decimal numb
 
 `rows.unchanged_tolerated` counts, among the unchanged rows, those with a value within the tolerance.
 In a column without a tolerance, `tolerance` is `null` and `tolerated` is 0.
+
+In the [example with changed keys](#keys-that-were-probably-changed), `probable_key_changes` is, without
+its `examples`:
+
+```json
+{
+  "pairs": 3,
+  "deleted_share": 1.0,
+  "added_share": 1.0,
+  "same_content": 2,
+  "rewritten_key": 2,
+  "both": 1,
+  "undecided_deleted": 0,
+  "undecided_added": 0,
+  "natures": [
+    {
+      "nature": "leading_zeros",
+      "count": 2,
+      "share": 0.6666666666666666
+    },
+    {
+      "nature": "type_changed",
+      "count": 1,
+      "share": 0.3333333333333333
+    }
+  ]
+}
+```
+
+`pairs` is `same_content` plus `rewritten_key` less `both`. An example has the `reference_record` and the
+`compared_record`, the key `before` and `after`, its `nature`, and the clues `same_content` and
+`rewritten_key`.
+
+In `gaps`, `numbers` is `null` in a column without two different numbers, and `dates` without two different
+dates. `measured` is `increases` plus `decreases`, and the shares are of `measured`. `intervals` go from the
+first with a gap to the last: the bound nearest to 0 is in the interval, the other one is not, and `null` is
+no bound. For the dates, the bounds are `lower_days` and `upper_days`, the gaps are ISO 8601 durations such as
+`P1D` or `-PT2H`, and `not_measured` counts the times without a date.
 
 In `positions`, a file is cut into `slices` slices of `rows_per_slice` records, at most
 200. `listed` has only those with a change, with their `first_record` and
@@ -855,7 +959,32 @@ In `compared`, the column `price` of the first example is:
   "tolerance": null,
   "tolerated": 0,
   "tolerated_share": 0.0,
-  "largest_tolerated_gap": null
+  "largest_tolerated_gap": null,
+  "gaps": {
+    "numbers": {
+      "measured": 1,
+      "increases": 1,
+      "increases_share": 1.0,
+      "decreases": 0,
+      "decreases_share": 0.0,
+      "ambiguous": 0,
+      "distinct": 1,
+      "repeated": 0,
+      "covered": 0,
+      "smallest": "10",
+      "largest": "10",
+      "listed": [],
+      "intervals": [
+        {
+          "lower": "10",
+          "upper": "20",
+          "count": 1,
+          "share": 1.0
+        }
+      ]
+    },
+    "dates": null
+  }
 }
 ```
 
@@ -889,7 +1018,7 @@ in a file whose list is not complete.
 | 1 | 0.8.5 to 0.8.7 | First format: one compared file, `by_column` with the count of each column |
 | 2 | 0.8.8 | `compared` is a list and holds the results of each file; `across_files`, natures, repeated changes, repeated keys, positions, shares, notices and the starting file (`start`, `repair`) are added; `by_column` becomes `columns`, and the method moves from `settings` to `reading` |
 | 3 | 0.8.9 | The nature `ambiguous` becomes `ambiguous_number` and `ambiguous_date`. In `repair`, the status `reformatted` is no longer counted in `new`; the emptied values and the duplicates are added. `settings` has `date_order`, each notice has `values`, and `mixed_dates` is added |
-| 4 | From 0.8.10 | `settings` has `ignored_columns` and `tolerances`; the ignored columns are left out of every list of columns but the first one. `unchanged_tolerated` in `rows`, `tolerated` in `values`, and `tolerance`, `tolerated` and `largest_tolerated_gap` in each column are added. In `repair`, the status `repaired_within_tolerance` is added |
+| 4 | From 0.8.10 | `settings` has `ignored_columns` and `tolerances`; the ignored columns are left out of every list of columns but the first one. `unchanged_tolerated` in `rows`, `tolerated` in `values`, and `tolerance`, `tolerated` and `largest_tolerated_gap` in each column are added. In `repair`, the status `repaired_within_tolerance` is added. `probable_key_changes`, the notice `keys_probably_changed` and the `gaps` of each column are added |
 
 A document of an earlier revision does not follow the schema of revision 4: run the
 comparison again.
@@ -901,6 +1030,7 @@ comparison again.
   stops the command with an error, except with `--columns`.
 - One key column. Only the first row of a repeated key is compared.
 - A tolerance is an absolute gap between two numbers: none in percentage, none between two dates.
+- A changed key is only pointed at: the two rows are not compared with each other.
 - No option ignores a nature, such as the letter case.
 - A difference is not a failure: the exit code is `0` whether the files differ or
   not. A script reads the counts in the JSON document.

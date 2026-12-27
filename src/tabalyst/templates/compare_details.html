@@ -112,16 +112,21 @@
 </div>
 </section>
 
-<section class="panel" id="examples" aria-labelledby="examples-h">
-<div class="phead"><div><p class="eyebrow">3 / {{ _('Examples') }}</p><h2 id="examples-h">{{ _('Values before and after') }}</h2><p>{{ _('At most %(count)s distinct changes for each nature, the first in the reference.', count=doc.settings.max_column_examples) }}</p></div></div>
+{% set gapped = column.gaps.numbers is not none or column.gaps.dates is not none %}{% if gapped %}<section class="panel" id="gaps" aria-labelledby="gaps-h">
+<div class="phead"><div><p class="eyebrow">3 / {{ _('Gaps') }}</p><h2 id="gaps-h">{{ _('How far the values moved') }}</h2><p>{{ _('The value after less the value before, for the differences that are another number or another date.') }}</p></div></div>
+<div class="pbody">{{ parts.gaps(column) }}</div>
+</section>
+
+{% endif %}<section class="panel" id="examples" aria-labelledby="examples-h">
+<div class="phead"><div><p class="eyebrow">{{ 4 if gapped else 3 }} / {{ _('Examples') }}</p><h2 id="examples-h">{{ _('Values before and after') }}</h2><p>{{ _('At most %(count)s distinct changes for each nature, the first in the reference.', count=doc.settings.max_column_examples) }}</p></div></div>
 <div class="pbody">{% if column.natures %}<div class="tscroll" tabindex="0" role="region" aria-label="{{ _('Examples') }}">{{ parts.examples_table(column) }}</div>{% else %}<p class="empty">{{ _('No value differs.') }}</p>{% endif %}</div>
 </section>
-{% if doc.start %}{{ parts.column_repair(files, position, 4) }}
+{% if doc.start %}{{ parts.column_repair(files, position, 5 if gapped else 4) }}
 {% endif %}
 {% else %}
 <section class="tools" id="rows-tools" style="margin:20px 0 0" data-shown="{{ script_texts.rows }}" hidden>
 <label>{{ _('Text in the row') }}<input type="search" id="rows-text" autocomplete="off"></label>
-<label>{{ _('Rows') }}<select id="rows-kind"><option value="">{{ pgettext('rows', 'All') }}</option><option value="modified">{{ pgettext('rows', 'Modified') }}</option><option value="deleted">{{ pgettext('rows', 'Deleted') }}</option>{% if rows.added %}<option value="added">{{ pgettext('rows', 'Added') }}</option>{% endif %}{% if rows.reference_repeated or rows.compared_repeated %}<option value="keys">{{ _('Repeated keys') }}</option>{% endif %}</select></label>{% if doc.start %}
+<label>{{ _('Rows') }}<select id="rows-kind"><option value="">{{ pgettext('rows', 'All') }}</option><option value="modified">{{ pgettext('rows', 'Modified') }}</option><option value="deleted">{{ pgettext('rows', 'Deleted') }}</option>{% if rows.added %}<option value="added">{{ pgettext('rows', 'Added') }}</option>{% endif %}{% set k = item.probable_key_changes %}{% if k and (k.pairs or k.undecided_deleted) %}<option value="key-changes">{{ _('Probable key changes') }}</option>{% endif %}{% if rows.reference_repeated or rows.compared_repeated %}<option value="keys">{{ _('Repeated keys') }}</option>{% endif %}</select></label>{% if doc.start %}
 <label>{{ _('Since the start') }}<select id="rows-status"><option value="">{{ pgettext('statuses', 'All') }}</option>{% for code in ('untouched', 'still_different', 'new', 'reformatted') %}<option value="{{ code }}">{{ status_labels[code][0] }}</option>{% endfor %}</select></label>{% endif %}
 <output id="rows-shown" for="rows-text rows-kind"></output>
 </section>

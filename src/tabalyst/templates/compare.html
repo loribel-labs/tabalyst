@@ -30,7 +30,7 @@
 </header>
 
 <section class="panel" id="summary" aria-labelledby="summary-h">
-<div class="phead"><div><p class="eyebrow">1 / {{ _('Summary') }}</p><h2 id="summary-h">{{ _('What changed') }}</h2><p>{{ _('The compared file is expected to be the reference with rows deleted and values modified. A row is modified when at least %(share)s of its values are unchanged; below that, it is counted as added.', share=doc.settings.min_similarity | num('.0%')) }}</p></div></div>
+<div class="phead"><div><p class="eyebrow">1 / {{ _('Summary') }}</p><h2 id="summary-h">{{ _('What changed') }}</h2><p>{% if doc.settings.matching == 'key' %}{{ _('The compared file is expected to be the reference with rows deleted and values modified. Two rows with the same key are always matched, however many of their values differ; the row is modified when at least one does.') }}{% else %}{{ _('The compared file is expected to be the reference with rows deleted and values modified. A row is modified when at least %(share)s of its values are unchanged; below that, it is counted as added.', share=doc.settings.min_similarity | num('.0%')) }}{% endif %}</p></div></div>
 <div class="pbody">
 <dl class="metrics">
 <div class="metric{% if rows.deleted %} attn{% endif %}"><dt>{{ _('Deleted rows') }}</dt><dd><span class="v">{{ rows.deleted | count }}</span><span class="s">{{ ngettext('%(share)s of %(num)s reference row', '%(share)s of %(num)s reference rows', rows.reference, share=parts.pct(rows.deleted_share), num=rows.reference | count) }}</span></dd></div>

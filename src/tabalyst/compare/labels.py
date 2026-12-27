@@ -7,12 +7,15 @@ and the texts that the scripts of its pages write."""
 
 from __future__ import annotations
 
+import re
 from collections.abc import Mapping
+from decimal import Decimal
 from typing import Final, TypeVar
 
+from tabalyst.compare.document import DateInterval, NumberInterval
 from tabalyst.compare.natures import Nature
 from tabalyst.compare.result import RepairStatus
-from tabalyst.i18n import N_, NC_, gettext, pgettext
+from tabalyst.i18n import N_, NC_, gettext, ngettext, num, num_text, pgettext
 
 _K = TypeVar("_K")
 
@@ -119,6 +122,69 @@ def nature_words() -> dict[Nature, tuple[str, str]]:
 def status_words() -> dict[RepairStatus, tuple[str, str]]:
     """``STATUS_LABELS`` in the active language."""
     return _translated("status", STATUS_LABELS)
+
+
+_DATE_INTERVALS: Final[dict[tuple[int | None, int | None], str]] = {
+    (None, -366): N_("Over 365 days earlier"),
+    (-366, -31): N_("31 to 365 days earlier"),
+    (-31, -8): N_("8 to 30 days earlier"),
+    (-8, -2): N_("2 to 7 days earlier"),
+    (-2, -1): N_("1 day earlier"),
+    (-1, 0): N_("Less than 1 day earlier"),
+    (0, 1): N_("Less than 1 day later"),
+    (1, 2): N_("1 day later"),
+    (2, 8): N_("2 to 7 days later"),
+    (8, 31): N_("8 to 30 days later"),
+    (31, 366): N_("31 to 365 days later"),
+    (366, None): N_("Over 365 days later"),
+}
+_DURATION: Final = re.compile(
+    r"(-?)P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:([\d.]+)S)?)?"
+)
+
+
+def number_gap_words(gap: str) -> str:
+    """A gap between two numbers with its sign, as the active language writes it."""
+    # A gap too long to be written out keeps its exponent.
+    text = gap if "E" in gap else f"{Decimal(gap):,f}"
+    sign = "" if gap.startswith("-") or gap == "0" else "+"
+    return num_text(sign + text).replace("-", "\u2212")
+
+
+def date_gap_words(gap: str) -> str:
+    """An ISO 8601 duration of the document in words, with its sign: ``+1 day 2 h``."""
+    found = _DURATION.fullmatch(gap)
+    if found is None:
+        return gap
+    sign, days, hours, minutes, seconds = found.groups()
+    parts = []
+    if days:
+        parts.append(ngettext("%(num)s day", "%(num)s days", int(days)))
+        parts[0] %= {"num": num(int(days))}
+    parts += [
+        f"{num_text(value)} {unit}"
+        for value, unit in ((hours, "h"), (minutes, "min"), (seconds, "s"))
+        if value
+    ]
+    return ("\u2212" if sign else "+") + " ".join(parts)
+
+
+def interval_words(interval: NumberInterval | DateInterval) -> str:
+    """The name of an interval of gaps, in the active language."""
+    if isinstance(interval, DateInterval):
+        return gettext(_DATE_INTERVALS[interval.lower_days, interval.upper_days])
+    lower, upper = interval.lower, interval.upper
+    if lower is None or upper is None:
+        text = (
+            gettext("%(bound)s or less")
+            if lower is None
+            else gettext("%(bound)s or more")
+        )
+        return text % {"bound": number_gap_words(upper or lower or "0")}
+    return gettext("%(first)s to %(last)s") % {
+        "first": number_gap_words(lower),
+        "last": number_gap_words(upper),
+    }
 
 
 def script_texts() -> dict[str, str | dict[str, str]]:

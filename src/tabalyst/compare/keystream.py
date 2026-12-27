@@ -8,10 +8,17 @@ file read row by row against the index. Exact whatever the order of the rows."""
 from __future__ import annotations
 
 from collections.abc import Callable, Sequence
+from contextlib import ExitStack, closing
 from functools import partial
 from pathlib import Path
 
-from tabalyst.compare.budget import MethodPlan, changes_budget, rows_budget
+from tabalyst.compare.budget import (
+    MethodPlan,
+    changes_budget,
+    key_changes_budget,
+    rows_budget,
+)
+from tabalyst.compare.keychanges import KeyChangeFinder, KeyChanges
 from tabalyst.compare.keyindex import AddedAtStart, KeyIndex, Repeated
 from tabalyst.compare.repair import RepairTally
 from tabalyst.compare.result import (
@@ -150,10 +157,14 @@ def _compare_with_index(
     at = columns.index(key)
     index.next_file(starting=starting)
     repairs = None if started is None else RepairTally(rules, at)
-    changes = ChangeCounter(
-        changes_budget(plan.memory_budget_bytes), temp_dir, rules.date_order
-    )
-    try:
+    with ExitStack() as closing_later:
+        changes = closing_later.enter_context(
+            closing(
+                ChangeCounter(
+                    changes_budget(plan.memory_budget_bytes), temp_dir, rules.date_order
+                )
+            )
+        )
         tally = Tally(rules, at, max_examples, changes)
         keys = KeyTally(rules, max_examples)
         with open_records(compared, config, hash_content=True) as records:
@@ -204,8 +215,25 @@ def _compare_with_index(
                 sha256=digest,
                 encoding=records.encoding,
             )
+        finder: KeyChangeFinder | None = None
+        if tally.added and reference_keys.distinct > tally.unchanged + tally.modified:
+            finder = closing_later.enter_context(
+                closing(
+                    KeyChangeFinder(
+                        rules,
+                        at,
+                        max_examples,
+                        key_changes_budget(plan.memory_budget_bytes),
+                        temp_dir,
+                    )
+                )
+            )
+            for record, row in index.added():
+                finder.add(record, row)
         for record, old, in_start in index.unclaimed():
             tally.delete(record, old, None if repairs is None else in_start)
+            if finder is not None:
+                finder.delete(record, old)
         return tally.result(
             reference=reference,
             compared=source,
@@ -223,6 +251,5 @@ def _compare_with_index(
             repair=None
             if repairs is None or started is None
             else repairs.result(started),
+            key_changes=KeyChanges() if finder is None else finder.result(),
         )
-    finally:
-        changes.close()

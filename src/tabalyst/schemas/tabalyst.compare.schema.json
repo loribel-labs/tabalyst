@@ -294,6 +294,9 @@
             }
           ],
           "title": "Largest Tolerated Gap"
+        },
+        "gaps": {
+          "$ref": "#/$defs/ColumnGaps"
         }
       },
       "required": [
@@ -307,9 +310,42 @@
         "tolerance",
         "tolerated",
         "tolerated_share",
-        "largest_tolerated_gap"
+        "largest_tolerated_gap",
+        "gaps"
       ],
       "title": "ColumnFacts",
+      "type": "object"
+    },
+    "ColumnGaps": {
+      "additionalProperties": false,
+      "description": "The gaps of a column by kind, ``null`` without a difference between two numbers, or\nbetween two dates.",
+      "properties": {
+        "numbers": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/NumberGaps"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "dates": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DateGaps"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "numbers",
+        "dates"
+      ],
+      "title": "ColumnGaps",
       "type": "object"
     },
     "ColumnNature": {
@@ -614,7 +650,7 @@
     },
     "ComparedFile": {
       "additionalProperties": false,
-      "description": "A compared file and what differs from the reference.\n\n``label`` names the file in the pages, unlike any other one: the one asked for, or\nthe name of the file, followed by its position when several files have this name.\n``natures`` go from the most frequent to the least; ``columns`` holds every column\nthat is not ignored, in the order of the files. ``modified_rows_by_changes`` goes from the fewest\ndifferent values in a row to the most. ``repair`` is ``null`` without a starting file.",
+      "description": "A compared file and what differs from the reference.\n\n``label`` names the file in the pages, unlike any other one: the one asked for, or\nthe name of the file, followed by its position when several files have this name.\n``natures`` go from the most frequent to the least; ``columns`` holds every column\nthat is not ignored, in the order of the files. ``modified_rows_by_changes`` goes from the fewest\ndifferent values in a row to the most. ``probable_key_changes`` is ``null`` when rows are\nmatched by order. ``repair`` is ``null`` without a starting file.",
       "properties": {
         "label": {
           "minLength": 1,
@@ -667,6 +703,16 @@
         "examples": {
           "$ref": "#/$defs/Examples"
         },
+        "probable_key_changes": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ProbableKeyChanges"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "repair": {
           "anyOf": [
             {
@@ -690,6 +736,7 @@
         "positions",
         "modified_rows_by_changes",
         "examples",
+        "probable_key_changes",
         "repair"
       ],
       "title": "ComparedFile",
@@ -751,6 +798,224 @@
         "listed"
       ],
       "title": "ComparedSlices",
+      "type": "object"
+    },
+    "DateGap": {
+      "additionalProperties": false,
+      "description": "An exact time between two dates, found ``count`` times.",
+      "properties": {
+        "gap": {
+          "pattern": "^-?P([0-9]+D)?(T([0-9]+H)?([0-9]+M)?([0-9]+(\\.[0-9]+)?S)?)?$",
+          "title": "Gap",
+          "type": "string"
+        },
+        "count": {
+          "minimum": 2,
+          "title": "Count",
+          "type": "integer"
+        },
+        "share": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Share"
+        }
+      },
+      "required": [
+        "gap",
+        "count",
+        "share"
+      ],
+      "title": "DateGap",
+      "type": "object"
+    },
+    "DateGaps": {
+      "additionalProperties": false,
+      "description": "The gaps between the dates of a column. ``not_measured`` counts the differences\nbetween two times without a date, or with an offset from UTC on one side only.",
+      "properties": {
+        "measured": {
+          "minimum": 0,
+          "title": "Measured",
+          "type": "integer"
+        },
+        "increases": {
+          "minimum": 0,
+          "title": "Increases",
+          "type": "integer"
+        },
+        "increases_share": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Increases Share"
+        },
+        "decreases": {
+          "minimum": 0,
+          "title": "Decreases",
+          "type": "integer"
+        },
+        "decreases_share": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Decreases Share"
+        },
+        "ambiguous": {
+          "minimum": 0,
+          "title": "Ambiguous",
+          "type": "integer"
+        },
+        "distinct": {
+          "minimum": 0,
+          "title": "Distinct",
+          "type": "integer"
+        },
+        "repeated": {
+          "minimum": 0,
+          "title": "Repeated",
+          "type": "integer"
+        },
+        "covered": {
+          "minimum": 0,
+          "title": "Covered",
+          "type": "integer"
+        },
+        "not_measured": {
+          "minimum": 0,
+          "title": "Not Measured",
+          "type": "integer"
+        },
+        "smallest": {
+          "anyOf": [
+            {
+              "pattern": "^-?P([0-9]+D)?(T([0-9]+H)?([0-9]+M)?([0-9]+(\\.[0-9]+)?S)?)?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Smallest"
+        },
+        "largest": {
+          "anyOf": [
+            {
+              "pattern": "^-?P([0-9]+D)?(T([0-9]+H)?([0-9]+M)?([0-9]+(\\.[0-9]+)?S)?)?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Largest"
+        },
+        "listed": {
+          "items": {
+            "$ref": "#/$defs/DateGap"
+          },
+          "title": "Listed",
+          "type": "array"
+        },
+        "intervals": {
+          "items": {
+            "$ref": "#/$defs/DateInterval"
+          },
+          "title": "Intervals",
+          "type": "array"
+        }
+      },
+      "required": [
+        "measured",
+        "increases",
+        "increases_share",
+        "decreases",
+        "decreases_share",
+        "ambiguous",
+        "distinct",
+        "repeated",
+        "covered",
+        "not_measured",
+        "smallest",
+        "largest",
+        "listed",
+        "intervals"
+      ],
+      "title": "DateGaps",
+      "type": "object"
+    },
+    "DateInterval": {
+      "additionalProperties": false,
+      "description": "The gaps between two bounds in days, as in ``NumberInterval``.",
+      "properties": {
+        "lower_days": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Lower Days"
+        },
+        "upper_days": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Upper Days"
+        },
+        "count": {
+          "minimum": 0,
+          "title": "Count",
+          "type": "integer"
+        },
+        "share": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Share"
+        }
+      },
+      "required": [
+        "lower_days",
+        "upper_days",
+        "count",
+        "share"
+      ],
+      "title": "DateInterval",
       "type": "object"
     },
     "Examples": {
@@ -859,6 +1124,122 @@
         "keys"
       ],
       "title": "FileFacts",
+      "type": "object"
+    },
+    "KeyChangeEntry": {
+      "additionalProperties": false,
+      "description": "A deleted row and the added row that is probably the same one: their records, their\nkeys, and the clues that say so.",
+      "properties": {
+        "reference_record": {
+          "minimum": 1,
+          "title": "Reference Record",
+          "type": "integer"
+        },
+        "compared_record": {
+          "minimum": 1,
+          "title": "Compared Record",
+          "type": "integer"
+        },
+        "before": {
+          "title": "Before",
+          "type": "string"
+        },
+        "after": {
+          "title": "After",
+          "type": "string"
+        },
+        "nature": {
+          "enum": [
+            "emptied",
+            "filled",
+            "whitespace",
+            "case",
+            "accents",
+            "same_number",
+            "same_date",
+            "ambiguous_number",
+            "ambiguous_date",
+            "leading_zeros",
+            "other_number",
+            "other_date",
+            "type_changed",
+            "punctuation",
+            "other_text"
+          ],
+          "title": "Nature",
+          "type": "string"
+        },
+        "same_content": {
+          "title": "Same Content",
+          "type": "boolean"
+        },
+        "rewritten_key": {
+          "title": "Rewritten Key",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "reference_record",
+        "compared_record",
+        "before",
+        "after",
+        "nature",
+        "same_content",
+        "rewritten_key"
+      ],
+      "title": "KeyChangeEntry",
+      "type": "object"
+    },
+    "KeyChangeNature": {
+      "additionalProperties": false,
+      "description": "The probable changes of a key that have one nature.",
+      "properties": {
+        "nature": {
+          "enum": [
+            "emptied",
+            "filled",
+            "whitespace",
+            "case",
+            "accents",
+            "same_number",
+            "same_date",
+            "ambiguous_number",
+            "ambiguous_date",
+            "leading_zeros",
+            "other_number",
+            "other_date",
+            "type_changed",
+            "punctuation",
+            "other_text"
+          ],
+          "title": "Nature",
+          "type": "string"
+        },
+        "count": {
+          "minimum": 1,
+          "title": "Count",
+          "type": "integer"
+        },
+        "share": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Share"
+        }
+      },
+      "required": [
+        "nature",
+        "count",
+        "share"
+      ],
+      "title": "KeyChangeNature",
       "type": "object"
     },
     "Keys": {
@@ -1274,7 +1655,7 @@
     },
     "Notice": {
       "additionalProperties": false,
-      "description": "Something to know before reading the counts: a stable code and the number of\nrows concerned, ``null`` when it is not known or when the notice is about ``values``.\n``dates_ambiguous`` counts the different values of the nature ``ambiguous_date``.",
+      "description": "Something to know before reading the counts: a stable code and the number of\nrows concerned, ``null`` when it is not known or when the notice is about ``values``.\n``dates_ambiguous`` counts the different values of the nature ``ambiguous_date``,\n``keys_probably_changed`` the pairs of ``probable_key_changes``.",
       "properties": {
         "code": {
           "enum": [
@@ -1284,7 +1665,8 @@
             "compared_keys_empty",
             "alignment_approximate",
             "rows_added",
-            "dates_ambiguous"
+            "dates_ambiguous",
+            "keys_probably_changed"
           ],
           "title": "Code",
           "type": "string"
@@ -1322,6 +1704,220 @@
       "title": "Notice",
       "type": "object"
     },
+    "NumberGap": {
+      "additionalProperties": false,
+      "description": "An exact gap between two numbers, found ``count`` times.",
+      "properties": {
+        "gap": {
+          "pattern": "^-?[0-9.]+(E[+-]?[0-9]+)?$",
+          "title": "Gap",
+          "type": "string"
+        },
+        "count": {
+          "minimum": 2,
+          "title": "Count",
+          "type": "integer"
+        },
+        "share": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Share"
+        }
+      },
+      "required": [
+        "gap",
+        "count",
+        "share"
+      ],
+      "title": "NumberGap",
+      "type": "object"
+    },
+    "NumberGaps": {
+      "additionalProperties": false,
+      "description": "The gaps between the numbers of a column. ``smallest`` is the one the nearest to 0\nand ``largest`` the farthest, with their sign, ``null`` when none is measured.",
+      "properties": {
+        "measured": {
+          "minimum": 0,
+          "title": "Measured",
+          "type": "integer"
+        },
+        "increases": {
+          "minimum": 0,
+          "title": "Increases",
+          "type": "integer"
+        },
+        "increases_share": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Increases Share"
+        },
+        "decreases": {
+          "minimum": 0,
+          "title": "Decreases",
+          "type": "integer"
+        },
+        "decreases_share": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Decreases Share"
+        },
+        "ambiguous": {
+          "minimum": 0,
+          "title": "Ambiguous",
+          "type": "integer"
+        },
+        "distinct": {
+          "minimum": 0,
+          "title": "Distinct",
+          "type": "integer"
+        },
+        "repeated": {
+          "minimum": 0,
+          "title": "Repeated",
+          "type": "integer"
+        },
+        "covered": {
+          "minimum": 0,
+          "title": "Covered",
+          "type": "integer"
+        },
+        "smallest": {
+          "anyOf": [
+            {
+              "pattern": "^-?[0-9.]+(E[+-]?[0-9]+)?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Smallest"
+        },
+        "largest": {
+          "anyOf": [
+            {
+              "pattern": "^-?[0-9.]+(E[+-]?[0-9]+)?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Largest"
+        },
+        "listed": {
+          "items": {
+            "$ref": "#/$defs/NumberGap"
+          },
+          "title": "Listed",
+          "type": "array"
+        },
+        "intervals": {
+          "items": {
+            "$ref": "#/$defs/NumberInterval"
+          },
+          "title": "Intervals",
+          "type": "array"
+        }
+      },
+      "required": [
+        "measured",
+        "increases",
+        "increases_share",
+        "decreases",
+        "decreases_share",
+        "ambiguous",
+        "distinct",
+        "repeated",
+        "covered",
+        "smallest",
+        "largest",
+        "listed",
+        "intervals"
+      ],
+      "title": "NumberGaps",
+      "type": "object"
+    },
+    "NumberInterval": {
+      "additionalProperties": false,
+      "description": "The gaps between two bounds. The bound the nearest to 0 is in the interval, the\nother one is not; ``null`` is no bound.",
+      "properties": {
+        "lower": {
+          "anyOf": [
+            {
+              "pattern": "^-?[0-9.]+(E[+-]?[0-9]+)?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Lower"
+        },
+        "upper": {
+          "anyOf": [
+            {
+              "pattern": "^-?[0-9.]+(E[+-]?[0-9]+)?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Upper"
+        },
+        "count": {
+          "minimum": 0,
+          "title": "Count",
+          "type": "integer"
+        },
+        "share": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Share"
+        }
+      },
+      "required": [
+        "lower",
+        "upper",
+        "count",
+        "share"
+      ],
+      "title": "NumberInterval",
+      "type": "object"
+    },
     "PositionFacts": {
       "additionalProperties": false,
       "description": "Where the changed rows are, in at most 200 slices of each file: the deleted and\nthe modified rows in the reference, the added rows in the compared file. The rows\nleft out because their key is repeated are not in it.",
@@ -1338,6 +1934,96 @@
         "compared"
       ],
       "title": "PositionFacts",
+      "type": "object"
+    },
+    "ProbableKeyChanges": {
+      "additionalProperties": false,
+      "description": "The deleted rows found again among the added rows, under another key.\n\nIt changes no other count: these rows are still deleted and added. Two clues are\ncounted apart, ``pairs = same_content + rewritten_key - both``: every other compared\nvalue is the same, or within the tolerance of its column, at least two of them not\nbeing empty (``same_content``); the key differs only by its spaces, its letter case or\nthe zeros at its start (``rewritten_key``).\n\nA pair is given only when no other row fits either of the two and when the clues agree.\n``undecided_deleted`` and ``undecided_added`` count the rows that have a clue and are in\nno pair. The rows left out because their key is repeated are not searched.\n``deleted_share`` and ``added_share`` are the pairs over the deleted and the added\nrows. ``examples`` holds at most ``max_examples`` pairs in the order of the reference,\nchosen so that every nature has some.",
+      "properties": {
+        "pairs": {
+          "minimum": 0,
+          "title": "Pairs",
+          "type": "integer"
+        },
+        "deleted_share": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Deleted Share"
+        },
+        "added_share": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Added Share"
+        },
+        "same_content": {
+          "minimum": 0,
+          "title": "Same Content",
+          "type": "integer"
+        },
+        "rewritten_key": {
+          "minimum": 0,
+          "title": "Rewritten Key",
+          "type": "integer"
+        },
+        "both": {
+          "minimum": 0,
+          "title": "Both",
+          "type": "integer"
+        },
+        "undecided_deleted": {
+          "minimum": 0,
+          "title": "Undecided Deleted",
+          "type": "integer"
+        },
+        "undecided_added": {
+          "minimum": 0,
+          "title": "Undecided Added",
+          "type": "integer"
+        },
+        "natures": {
+          "items": {
+            "$ref": "#/$defs/KeyChangeNature"
+          },
+          "title": "Natures",
+          "type": "array"
+        },
+        "examples": {
+          "items": {
+            "$ref": "#/$defs/KeyChangeEntry"
+          },
+          "title": "Examples",
+          "type": "array"
+        }
+      },
+      "required": [
+        "pairs",
+        "deleted_share",
+        "added_share",
+        "same_content",
+        "rewritten_key",
+        "both",
+        "undecided_deleted",
+        "undecided_added",
+        "natures",
+        "examples"
+      ],
+      "title": "ProbableKeyChanges",
       "type": "object"
     },
     "ReadingFacts": {
@@ -2318,7 +3004,7 @@
     },
     "Settings": {
       "additionalProperties": false,
-      "description": "What was asked for, the same for every compared file.\n\n``key`` is ``null`` when rows are matched by order. ``max_examples`` bounds the\nrows of each kind of difference, ``max_column_examples`` the changes of each nature\nof a column and ``max_transformations`` the repeated changes listed for a column.\n``date_order`` is how the dates that read in two ways were read, ``null`` when they\nwere left ambiguous. The ``ignored_columns``, in the order of the files, are not\ncompared.",
+      "description": "What was asked for, the same for every compared file.\n\n``key`` is ``null`` when rows are matched by order. ``max_examples`` bounds the\nrows of each kind of difference, ``max_column_examples`` the changes of each nature\nof a column and ``max_transformations`` the repeated changes listed for a column.\n``min_similarity`` plays a part only when rows are matched by order.\n``date_order`` is how the dates that read in two ways were read, ``null`` when they\nwere left ambiguous. The ``ignored_columns``, in the order of the files, are not\ncompared.",
       "properties": {
         "matching": {
           "enum": [

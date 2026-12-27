@@ -18,7 +18,14 @@ from typing import TYPE_CHECKING, Any
 from jinja2 import DictLoader, Environment
 
 from tabalyst.compare.document import CompareDocument
-from tabalyst.compare.labels import nature_words, script_texts, status_words
+from tabalyst.compare.labels import (
+    date_gap_words,
+    interval_words,
+    nature_words,
+    number_gap_words,
+    script_texts,
+    status_words,
+)
 from tabalyst.compare.natures import NATURES, Nature
 from tabalyst.compare.result import start_statuses
 from tabalyst.i18n import DEFAULT_LANGUAGE, use_language
@@ -153,6 +160,8 @@ def view(document: CompareDocument) -> dict[str, Any]:
         "nature_labels": nature_words(),
         "status_labels": status_words(),
         "script_texts": script_texts(),
+        "gap_words": {"numbers": number_gap_words, "dates": date_gap_words},
+        "interval_words": interval_words,
         "compared_columns": [e.column for e in document.across_files.columns],
         "has_tolerances": has_tolerances(document),
         "tolerated_columns": tolerated_columns(document),
