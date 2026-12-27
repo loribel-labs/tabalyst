@@ -106,7 +106,9 @@ lève.
   de la colonne : des nombres restent ambigus, et des dates aussi, sauf si
   `--date-order` donne leur ordre, un seul pour tous les fichiers : à ne pas utiliser quand une
   colonne mélange les deux ordres. Avec `--columns`,
-  il compare plutôt les mesures de chaque colonne, sans graphique des distributions. Son résumé et
+  il compare plutôt les mesures de chaque colonne, avec les graphiques des distributions quand
+  `--details` est donné ; les nombres qui ont plus de 100 000 valeurs distinctes demandent alors une
+  seconde lecture du fichier. Son résumé et
   ses messages sont en anglais seulement, et il n’a pas
   encore de fonction Python.
 - **Fichiers dérivés dans les motifs de noms.** `tabalyst dedup` ignore les fichiers qu’il a

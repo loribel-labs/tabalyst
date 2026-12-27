@@ -215,6 +215,8 @@ Added with the translation of the pages of Compare (2026-12-25), to be reviewed 
 | Range of numbers, range of dates | Étendue des nombres, étendue des dates | |
 | New values, values gone | Valeurs nouvelles, valeurs disparues | |
 | Not verifiable | Non vérifiable | |
+| Distribution shift | Écart de distribution | La part des valeurs à changer d’intervalle ; jamais « dérive », qui juge. |
+| Interval | Intervalle | |
 
 ## Not translated
 

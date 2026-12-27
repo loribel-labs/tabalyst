@@ -76,6 +76,55 @@ msgstr ""
 msgid "Dates and times with a time zone"
 msgstr ""
 
+#: compare/columns_page.py
+msgctxt "distribution"
+msgid "Numbers"
+msgstr ""
+
+#: compare/columns_page.py
+msgid "The share of the values present in each interval of numbers."
+msgstr ""
+
+#: compare/columns_page.py
+msgctxt "distribution"
+msgid "Dates by year"
+msgstr ""
+
+#: compare/columns_page.py
+msgid "The share of the values present in each year. A year in progress looks lower than a full one."
+msgstr ""
+
+#: compare/columns_page.py
+msgctxt "distribution"
+msgid "Lengths of the texts"
+msgstr ""
+
+#: compare/columns_page.py
+msgid "The share of the values present for each number of characters."
+msgstr ""
+
+#: compare/columns_page.py
+msgctxt "distribution"
+msgid "List of values"
+msgstr ""
+
+#: compare/columns_page.py
+msgid "The share of the values present for each value of the list."
+msgstr ""
+
+#: compare/columns_page.py compare/labels.py templates/compare_columns.html
+#: templates/compare_files_details.html
+#, python-format
+msgid "%(first)s to %(last)s"
+msgstr ""
+
+#: compare/columns_page.py templates/column.html templates/column_parts.html
+#: templates/compare_columns.html templates/compare_details.html templates/compare_files_details.html
+#: templates/compare_parts.html templates/insights_column.html templates/report.html
+#: templates/report_parts.html
+msgid "(unnamed)"
+msgstr ""
+
 #: compare/columns_page.py compare/details.py templates/column.html templates/column_parts.html
 #: templates/compare.html templates/compare_columns.html templates/compare_files.html
 #: templates/insights_column.html
@@ -404,11 +453,6 @@ msgstr ""
 msgid "%(bound)s or more"
 msgstr ""
 
-#: compare/labels.py templates/compare_columns.html templates/compare_files_details.html
-#, python-format
-msgid "%(first)s to %(last)s"
-msgstr ""
-
 #: compare/labels.py
 #, python-format
 msgid "Columns shown: %(visible)s of %(total)s"
@@ -491,6 +535,16 @@ msgstr ""
 #: compare/labels.py
 #, python-format
 msgid "%(count)s differences, %(share)s of the file"
+msgstr ""
+
+#: compare/labels.py
+#, python-format
+msgid "%(name)s: %(share)s (%(count)s)"
+msgstr ""
+
+#: compare/labels.py
+#, python-format
+msgid "%(count)s values, %(share)s of the values present"
 msgstr ""
 
 #: compare/labels.py
@@ -4212,8 +4266,8 @@ msgstr ""
 msgid "First record"
 msgstr ""
 
-#: report_insights.py report_script.py templates/compare_columns.html templates/insights_text.html
-#: templates/patterns.html
+#: report_insights.py report_script.py templates/compare_columns.html
+#: templates/compare_columns_details.html templates/insights_text.html templates/patterns.html
 msgid "Value"
 msgstr ""
 
@@ -4459,8 +4513,9 @@ msgid "Also without a value where {column} has none"
 msgstr ""
 
 #: report_insights.py templates/charts.html templates/compare.html templates/compare_columns.html
-#: templates/compare_details.html templates/compare_files.html templates/compare_files_details.html
-#: templates/compare_parts.html templates/report.html templates/report_parts.html
+#: templates/compare_columns_details.html templates/compare_details.html templates/compare_files.html
+#: templates/compare_files_details.html templates/compare_parts.html templates/report.html
+#: templates/report_parts.html
 msgid "Column"
 msgstr ""
 
@@ -6970,7 +7025,8 @@ msgstr ""
 msgid "Lengths and characters of the values, from the Scan and from the second pass."
 msgstr ""
 
-#: report_labels.py templates/insights_column.html templates/insights_numeric.html
+#: report_labels.py templates/compare_columns_details.html templates/insights_column.html
+#: templates/insights_numeric.html
 msgid "Distribution"
 msgstr ""
 
@@ -7893,7 +7949,7 @@ msgstr ""
 msgid "Select none"
 msgstr ""
 
-#: compare/details.py report_script.py
+#: compare/columns_page.py compare/details.py report_script.py
 msgid "(empty)"
 msgstr ""
 
@@ -9840,12 +9896,6 @@ msgid ""
 "validity."
 msgstr ""
 
-#: templates/column.html templates/column_parts.html templates/compare_columns.html
-#: templates/compare_details.html templates/compare_files_details.html templates/compare_parts.html
-#: templates/insights_column.html templates/report.html templates/report_parts.html
-msgid "(unnamed)"
-msgstr ""
-
 #: templates/column.html
 #, python-format
 msgid "Column profile for %(column)s in %(source)s"
@@ -9970,7 +10020,7 @@ msgstr ""
 msgid "Range %(range)s"
 msgstr ""
 
-#: templates/column.html
+#: templates/column.html templates/compare_columns_details.html
 msgid "Other values"
 msgstr ""
 
@@ -10507,8 +10557,8 @@ msgstr ""
 msgid "Tabalyst Compare: rows deleted, modified and added between %(reference)s and %(file)s"
 msgstr ""
 
-#: templates/compare.html templates/compare_columns.html templates/compare_details.html
-#: templates/compare_files.html templates/compare_files_details.html
+#: templates/compare.html templates/compare_columns.html templates/compare_columns_details.html
+#: templates/compare_details.html templates/compare_files.html templates/compare_files_details.html
 msgid "Skip to the content"
 msgstr ""
 
@@ -10935,7 +10985,7 @@ msgstr ""
 msgid "Type"
 msgstr ""
 
-#: templates/compare_columns.html
+#: templates/compare_columns.html templates/compare_columns_details.html
 msgid "Values present"
 msgstr ""
 
@@ -10958,6 +11008,11 @@ msgid "Ambiguous dates, left out"
 msgstr ""
 
 #: templates/compare_columns.html
+#, python-format
+msgid "Distribution shift: %(kind)s"
+msgstr ""
+
+#: templates/compare_columns.html
 msgid "New values"
 msgstr ""
 
@@ -10976,7 +11031,7 @@ msgid ""
 "have the column."
 msgstr ""
 
-#: templates/compare_columns.html
+#: templates/compare_columns.html templates/compare_columns_details.html
 #, python-format
 msgid "Showing the %(shown)s most frequent of %(total)s listed values; the JSON document has them all."
 msgstr ""
@@ -11058,7 +11113,20 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: templates/compare_columns.html
+#, python-format
+msgid ""
+"The distribution shift is the share of the values that would have to change interval to get the "
+"distribution of a file from the one of the previous file, from 0%% to 100%%. It helps to sort the"
+" columns: it has no threshold and does not mark a column as changed. It depends on the intervals,"
+" so compare it between files rather than between columns."
+msgstr ""
+
+#: templates/compare_columns.html
 msgid "The marks say what changed since the previous file. Open a column for its measures and its values."
+msgstr ""
+
+#: templates/compare_columns.html
+msgid "The name of a column leads to its distributions."
 msgstr ""
 
 #: templates/compare_columns.html
@@ -11081,13 +11149,115 @@ msgstr ""
 msgid "Files with a change"
 msgstr ""
 
+#: templates/compare_columns.html templates/compare_parts.html
+msgid "Largest distribution shift"
+msgstr ""
+
 #: templates/compare_columns.html
 msgid "Measures and values"
 msgstr ""
 
 #: templates/compare_columns.html
 #, python-format
+msgid ""
+"%(num)s column has no page: only the %(kept)s columns whose distribution shifts the most have "
+"one. The JSON document has every distribution."
+msgid_plural ""
+"%(num)s columns have no page: only the %(kept)s columns whose distribution shifts the most have "
+"one. The JSON document has every distribution."
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/compare_columns.html
+#, python-format
 msgid "Delimiter <code>%(delimiter)s</code>."
+msgstr ""
+
+#: templates/compare_columns_details.html
+#, python-format
+msgid "Tabalyst Compare: the distribution of a column in %(count)s files"
+msgstr ""
+
+#: templates/compare_columns_details.html
+msgid "How the values of this column spread in each file, over intervals common to all the files."
+msgstr ""
+
+#: templates/compare_columns_details.html
+msgid ""
+"An extreme value would leave nearly all the others in one interval. The intervals follow the "
+"quantiles instead: they do not have the same width."
+msgstr ""
+
+#: templates/compare_columns_details.html
+#, python-format
+msgid "The chart draws the %(count)s most frequent values."
+msgstr ""
+
+#: templates/compare_columns_details.html
+msgid "Share of the values present in each interval, for each file."
+msgstr ""
+
+#: templates/compare_columns_details.html
+msgid "Share of the values present for each value, for each file."
+msgstr ""
+
+#: templates/compare_columns_details.html
+msgid "Exact counts by file"
+msgstr ""
+
+#: templates/compare_columns_details.html
+msgid "Interval"
+msgstr ""
+
+#: templates/compare_columns_details.html
+msgid "Distribution shift"
+msgstr ""
+
+#: templates/compare_columns_details.html
+msgid "Not read as a number"
+msgstr ""
+
+#: templates/compare_columns_details.html
+msgid "Without a certain year"
+msgstr ""
+
+#: templates/compare_columns_details.html
+msgid ""
+"The distribution shift is the share of the values that would have to change interval to get the "
+"distribution of a file from the one of the previous file. It does not say whether the change is a"
+" problem."
+msgstr ""
+
+#: templates/compare_columns_details.html
+msgid ""
+"A number equal to a bound is in the interval that starts with it. The last interval holds both "
+"its bounds."
+msgstr ""
+
+#: templates/compare_columns_details.html
+msgid ""
+"This column has too many distinct numbers for Scan to count them one by one: a second reading of "
+"the files counted them in these intervals. The counts are exact."
+msgstr ""
+
+#: templates/compare_columns_details.html
+#, python-format
+msgid "%(file)s does not have this column."
+msgstr ""
+
+#: templates/compare_columns_details.html
+#, python-format
+msgid "%(file)s: the values are withheld by the exposure setting."
+msgstr ""
+
+#: templates/compare_columns_details.html
+#, python-format
+msgid "%(file)s: the list of values is not complete, so its distribution is not known."
+msgstr ""
+
+#: templates/compare_columns_details.html
+#, python-format
+msgid "%(file)s: the values could not be counted in these intervals."
 msgstr ""
 
 #: templates/compare_details.html templates/compare_files_details.html templates/report.html

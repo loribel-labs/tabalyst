@@ -712,7 +712,50 @@ La page a les nombres de chaque fichier, puis un tableau avec une ligne par colo
 par fichier. Chaque ligne se déplie pour montrer les mesures et les valeurs. `--label`, donné une
 fois par fichier, le premier compris, nomme les fichiers. `--output`, `--no-html`, `--language`,
 `--delimiter`, `--encoding` et `--force` fonctionnent comme d’habitude. Les options propres aux
-lignes, comme `--key` ou `--details`, sont refusées.
+lignes, comme `--key`, sont refusées.
+
+### Distributions des colonnes
+
+Avec `--details`, `--columns` compte aussi comment les valeurs de chaque colonne se répartissent dans
+chaque fichier :
+
+```console
+tabalyst compare 2023.csv 2024.csv 2025.csv --columns --details
+```
+
+La commande ajoute un dossier, `2023.columns/`, avec une page par colonne, et cette liste au résumé :
+
+```text
+Largest distribution shifts since the previous file
+  order_date                       100.00%
+  status                            23.83%
+  amount                            20.06%
+  country                            1.72%
+  email                              1.05%
+  channel                            0.08%
+```
+
+- **Une page a un graphique et un tableau.** Le graphique trace une courbe par fichier, ou des barres
+  pour une liste de valeurs (une carte de chaleur au-delà de 4 fichiers), en part des valeurs
+  présentes. Le tableau donne les comptes exacts. Les graphiques chargent Apache ECharts depuis un
+  CDN ; la page principale ne charge rien.
+- **Les intervalles sont les mêmes pour tous les fichiers.** Les nombres ont au plus 30 intervalles de
+  même largeur. Quand une valeur extrême laisserait presque toutes les autres dans un seul, les bornes
+  suivent les quantiles, et la page le dit. Les dates sont comptées par année, une colonne dont la
+  liste de valeurs est courte par valeur, et tout autre texte par longueur.
+- **L’écart de distribution va de 0 % à 100 %.** C’est la part des valeurs qui devraient changer
+  d’intervalle pour passer de la distribution du fichier précédent à celle d’un fichier. La page
+  principale a une colonne pour trier selon cet écart. Il n’a pas de seuil et ne marque pas une
+  colonne comme changée. Il dépend des intervalles : comparez-le entre fichiers plutôt qu’entre
+  colonnes. Les dates d’exports annuels ont un écart proche de 100 % chaque année, comme dans cet
+  exemple, et c’est normal.
+- **Un fichier n’est lu une seconde fois que si c’est nécessaire** : pour les colonnes de nombres qui
+  ont plus de 100 000 valeurs distinctes, ou que Scan a cessé de compter. La progression et le résumé
+  le disent. Cette lecture dure à peu près autant que le scan.
+
+Une colonne dont les valeurs sont masquées n’a pas de distribution. Au plus 100 colonnes ont une page,
+celles dont l’écart est le plus grand ; le document JSON contient toutes les distributions. Les autres
+chiffres sont les mêmes avec et sans `--details`.
 
 ## Langue des pages
 
@@ -1015,7 +1058,7 @@ Les nombres portent toujours sur les fichiers entiers.
 ### Le document de `--columns`
 
 `<name>.columns.json` est un autre document : `format` `tabalyst.compare.columns`,
-`format_version` `0.2.0` et `format_revision` 1. Il est expérimental lui aussi. Il contient :
+`format_version` `0.2.0` et `format_revision` 2. Il est expérimental lui aussi. Il contient :
 
 | Membre | Contenu |
 | --- | --- |
@@ -1029,6 +1072,22 @@ Dans `by_file`, `facts` contient les mesures de la colonne dans un fichier, et `
 les écarts. Les valeurs nouvelles et disparues ont un `status` : `complete`, `partial` quand il
 peut y en avoir d’autres, ou `not_verifiable`. Dans `values`, un `count` à `null` est une valeur
 qui n’est pas listée dans un fichier dont la liste n’est pas complète.
+
+Avec `--details`, `settings.distributions` vaut `true` et chaque colonne a ses `distributions` et son
+`largest_shift`, qui valent `null` sinon. Une distribution a un `kind` (`numbers`, `years`, `lengths`
+ou `values`), un `binning` (`each`, un intervalle par nombre ou par valeur, `equal` ou `quantiles`),
+ses `intervals` et `by_file`. Un intervalle va de `lower` à `upper`, qu’il contient quand
+`upper_included` vaut `true`. Pour `values`, `intervals` vaut `null` et les comptes suivent l’ordre des
+`values` de la colonne. Dans `by_file`, `null` est un fichier sans la colonne ; `status` vaut
+`counted`, `withheld` pour des valeurs masquées ou `not_counted` ; `source` vaut `scan` ou
+`second_reading` ; `counts` et `shares` ont un chiffre par intervalle, `others` compte les valeurs qui
+ne sont dans aucun intervalle, et `shift` est l’écart de distribution depuis le fichier précédent, de
+0 à 1.
+
+| Révision | Version | Changement |
+| --- | --- | --- |
+| 1 | 0.8.9 | Premier format |
+| 2 | Depuis 0.8.10 | `distributions` et `largest_shift` dans chaque colonne, et `distributions` dans `settings` |
 
 ### Révisions du format
 

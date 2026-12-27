@@ -204,8 +204,10 @@ def test_the_scripts_read_only_texts_the_page_gives_them() -> None:
     charts = script_texts()["charts"]
     assert isinstance(charts, dict)
     code = (STATIC / "compare_charts.js").read_text(encoding="utf-8")
-    drawn = (Path(__file__).parents[2] / "src/tabalyst/compare/details.py").read_text(
-        encoding="utf-8"
+    source = Path(__file__).parents[2] / "src/tabalyst/compare"
+    drawn = "".join(
+        (source / name).read_text(encoding="utf-8")
+        for name in ("details.py", "columns_page.py")
     )
 
     read = set(re.findall(r"\bT\.(\w+)", code))

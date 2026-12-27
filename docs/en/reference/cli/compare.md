@@ -31,7 +31,7 @@ The options of this command may change in the next releases.
 | `REFERENCE` | The reference CSV file, the original (required) |
 | `COMPARED` | The CSV file to compare with the reference (required), or several files, at most 20, which need `--key` |
 | `-o`, `--output PATH` | Path of the JSON document. The web page goes beside it, with the extension `.html`. Default: `<stem>.compare.json` beside the compared file; with several files, `<reference stem>.compare.json` beside the reference |
-| `--columns` | [Compare the columns](../../compare/index.md#compare-the-columns-of-several-files) instead of the rows: 2 to 20 files, each compared with the previous one. Writes `<first stem>.columns.json` and its web page beside the first file. An error with `--key`, `--start`, `--date-order`, `--ignore`, `--tolerance`, `--max-examples`, `--method`, `--memory-budget-mb`, `--window`, `--yes` or `--details` |
+| `--columns` | [Compare the columns](../../compare/index.md#compare-the-columns-of-several-files) instead of the rows: 2 to 20 files, each compared with the previous one. Writes `<first stem>.columns.json` and its web page beside the first file. An error with `--key`, `--start`, `--date-order`, `--ignore`, `--tolerance`, `--max-examples`, `--method`, `--memory-budget-mb`, `--window` or `--yes` |
 | `-k`, `--key COLUMN` | Match the rows by this column instead of their order. When a file repeats a value, only its first row is compared and a warning counts the others. Another warning counts the rows whose [key was probably changed](../../compare/index.md#keys-that-were-probably-changed) |
 | `-s`, `--start PATH` | The [starting file](../../compare/index.md#what-became-of-a-starting-file) the compared files were made from, to count what is repaired, not touched, changed but still different, new, or only reformatted. Needs `--key` |
 | `-l`, `--label TEXT` | Name of a compared file in the results. Give it once for each compared file, in the same order; with `--columns`, the first file has one too. Default: the file name |
@@ -43,7 +43,7 @@ The options of this command may change in the next releases.
 | `--memory-budget-mb N` | Memory in MiB that chooses the method and sizes `stream` (default 1024, at least 1) |
 | `--window N` | Reference rows that `stream` keeps ahead when it matches by order (at least 1). Default: sized from the memory budget. An error with `--key` or `--method memory` |
 | `-y`, `--yes` | Start without asking when `--method memory` exceeds the budget |
-| `--details`, `--no-details` | Also write the [detail pages](../../compare/index.md#charts-and-detail-pages) in the folder `<stem>.compare/`, with charts, one page for each modified column (at most 100) and the rows. Off by default. An error with `--no-html` |
+| `--details`, `--no-details` | Also write the [detail pages](../../compare/index.md#charts-and-detail-pages) in the folder `<stem>.compare/`, with charts, one page for each modified column (at most 100) and the rows. With `--columns`, the [distributions](../../compare/index.md#distributions-of-the-columns) of each column, in `<first stem>.columns/`. Off by default. An error with `--no-html` |
 | `--language TEXT` | [Language of the pages](../../compare/index.md#language-of-the-pages), `en` (default) or `fr`. The JSON document, the file names, the summary and the messages do not change |
 | `--no-html` | Write the JSON document only |
 | `--delimiter TEXT` | One-character CSV delimiter, for every file (default `,`) |
@@ -110,6 +110,12 @@ The columns of yearly exports, each year compared with the previous one:
 
 ```console
 tabalyst compare 2023.csv 2024.csv 2025.csv --columns
+```
+
+The same, with the distributions of each column:
+
+```console
+tabalyst compare 2023.csv 2024.csv --columns --details
 ```
 
 The charts and a page for each modified column:

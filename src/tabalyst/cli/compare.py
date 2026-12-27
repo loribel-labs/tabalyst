@@ -33,6 +33,7 @@ from tabalyst.compare import (
     mixed_dates_warning,
     parse_tolerances,
     probable_key_changes_warning,
+    render_columns_detail_pages,
     render_columns_page,
     render_columns_text,
     render_compare_page,
@@ -43,6 +44,7 @@ from tabalyst.compare import (
 from tabalyst.compare.budget import DEFAULT_MEMORY_BUDGET_MB, MIB, MethodPlan
 from tabalyst.compare.columns import scan_config
 from tabalyst.compare.columns_document import FORMAT as COLUMNS_FORMAT
+from tabalyst.compare.columns_page import possible_column_pages
 from tabalyst.compare.details import is_detail_page, possible_pages, retire_pages
 from tabalyst.compare.document import FORMAT
 from tabalyst.compare.engine import DEFAULT_MAX_EXAMPLES, plan_method
@@ -67,8 +69,8 @@ ROW_OPTIONS = {
     "memory_budget_mb": "--memory-budget-mb",
     "window": "--window",
     "yes": "--yes",
-    "details": "--details",
 }
+DETAILS_WITHOUT_HTML = "--details writes web pages: remove --no-html."
 # The generator meta sits in the first lines of a page; reading this much is enough.
 PAGE_HEAD_BYTES = 2048
 
@@ -168,10 +170,20 @@ def _check_outputs(
 
 
 def _check_details(
-    directory: Path, names: list[str], *, inputs: Sequence[Path], force: bool
+    directory: Path,
+    document: Path,
+    names: list[str],
+    *,
+    inputs: Sequence[Path],
+    force: bool,
 ) -> None:
     """Refuse a folder that cannot hold the detail pages, a page that would replace a
     compared file, always, and unless forced any file that is not a detail page."""
+    if directory == document:
+        raise InputError(
+            f"--details needs a document path with an extension, such as "
+            f"{document}.json: its folder is named without it."
+        )
     if directory.exists() and not directory.is_dir():
         raise InputError(
             f"The detail pages need the folder {directory}, but a file has this name. "
@@ -266,11 +278,15 @@ def _compare_columns(
     language: str,
     delimiter: str | None,
     encoding: str | None,
+    details: bool,
     force: bool,
 ) -> None:
-    """``--columns``: scan each file and set its columns against the previous one."""
+    """``--columns``: scan each file and set its columns against the previous one, with
+    the distributions and a page for each column when ``details`` is asked for."""
     document_path = output or paths[0].with_name(paths[0].stem + COLUMNS_SUFFIX)
     page_path = None if no_html else compare_page_path(document_path)
+    details_path = details_directory(document_path)
+    detail_names: list[str] = []
     try:
         given = [
             option
@@ -282,21 +298,46 @@ def _compare_columns(
             raise ConfigurationError(
                 f"--columns matches no row: remove {', '.join(given)}."
             )
+        if details and no_html:
+            raise ConfigurationError(DETAILS_WITHOUT_HTML)
         page_language = check_language(language)
         labels = _labels(label, paths, "files, the first one included")
         config = scan_config(_csv_config(delimiter, encoding))
         _check_outputs(document_path, page_path, inputs=paths, force=force)
+        if details:
+            headers = []
+            for source_path in paths:
+                with open_records(source_path, config.csv) as records:
+                    headers.append(records.header)
+            _check_details(
+                details_path,
+                document_path,
+                possible_column_pages(headers),
+                inputs=paths,
+                force=force,
+            )
         document = compare_columns(
             paths,
             labels=labels,
             config=config,
+            distributions=details,
             on_progress=ProgressPrinter(sys.stderr.isatty()),
         )
         write_text_atomic(document_path, columns_document_text(document))
         if page_path is not None:
+            folder = None
+            if details:
+                for name, html in render_columns_detail_pages(
+                    document, f"../{quote(page_path.name)}", language=page_language
+                ):
+                    write_text_atomic(details_path / name, html)
+                    detail_names.append(name)
+                folder = quote(details_path.name)
             write_text_atomic(
-                page_path, render_columns_page(document, language=page_language)
+                page_path,
+                render_columns_page(document, folder, language=page_language),
             )
+            retire_pages(details_path, keep=detail_names)
     except TabalystError as exc:
         typer.echo(f"Error: {exc}", err=True)
         raise typer.Exit(error_exit_code(exc)) from exc
@@ -308,6 +349,12 @@ def _compare_columns(
     for path in (document_path, page_path):
         if path is not None:
             typer.echo(f"Written {path}", err=True)
+    _written_details(details_path, detail_names)
+
+
+def _written_details(directory: Path, names: Sequence[str]) -> None:
+    if names:
+        typer.echo(f"Written {directory} ({len(names):,} detail pages)", err=True)
 
 
 def compare_command(
@@ -344,8 +391,8 @@ def compare_command(
                 "Compare the columns instead of the rows, for files of a similar "
                 "structure such as yearly exports: 2 to 20 files, each compared with the "
                 "previous one from the measures of Scan. Writes "
-                "<first stem>.columns.json and its web page. The options about rows do "
-                "not apply."
+                "<first stem>.columns.json and its web page; --details adds the "
+                "distributions. The options about rows do not apply."
             ),
         ),
     ] = False,
@@ -482,7 +529,8 @@ def compare_command(
             help=(
                 "Also write the detail pages in a folder beside the web page: the "
                 "charts, which load Apache ECharts from a CDN, a page for each "
-                "modified column (at most 100) and the rows."
+                "modified column (at most 100) and the rows. With --columns: the "
+                "distributions, with a page for each column."
             ),
         ),
     ] = False,
@@ -521,7 +569,7 @@ def compare_command(
     were made from, to tell what is repaired and what is new. ``--details`` adds a
     folder of detail pages with charts. ``--ignore`` leaves a column out and
     ``--tolerance`` accepts a gap between two numbers. ``--columns`` compares the columns of files that
-    may differ in structure, without matching rows. ``--language fr`` writes the pages in
+    may differ in structure, without matching rows, and with ``--details`` their distributions. ``--language fr`` writes the pages in
     French.
     """
     if columns:
@@ -534,6 +582,7 @@ def compare_command(
             language=language,
             delimiter=delimiter,
             encoding=encoding,
+            details=details,
             force=force,
         )
         return
@@ -545,7 +594,7 @@ def compare_command(
     detail_names: list[str] = []
     try:
         if details and no_html:
-            raise ConfigurationError("--details writes web pages: remove --no-html.")
+            raise ConfigurationError(DETAILS_WITHOUT_HTML)
         # An unknown language stops the command before any file is read.
         page_language = check_language(language)
         labels = _labels(label, compared)
@@ -553,16 +602,13 @@ def compare_command(
         config = _csv_config(delimiter, encoding)
         _check_outputs(document_path, page_path, inputs=inputs, force=force)
         if details:
-            if details_path == document_path:
-                raise InputError(
-                    f"--details needs a document path with an extension, such as "
-                    f"{document_path}.json: its folder is named without it."
-                )
             # The names of the pages come from the columns: reading the header now
             # refuses a foreign file before the comparison, not after it.
             with open_records(reference, config) as records:
                 names = possible_pages(records.header)
-            _check_details(details_path, names, inputs=inputs, force=force)
+            _check_details(
+                details_path, document_path, names, inputs=inputs, force=force
+            )
         plan = plan_method(
             reference,
             compared,
@@ -629,7 +675,4 @@ def compare_command(
     _same_name_note(compared, label)
     for path in written:
         typer.echo(f"Written {path}", err=True)
-    if detail_names:
-        typer.echo(
-            f"Written {details_path} ({len(detail_names):,} detail pages)", err=True
-        )
+    _written_details(details_path, detail_names)

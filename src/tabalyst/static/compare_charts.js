@@ -40,7 +40,49 @@
   const valueAxis = (c, most) => ({ type: 'value', minInterval: 1, max: most || null, splitNumber: 3, axisLabel: { ...small(c), formatter: count, hideOverlap: true }, splitLine: { lineStyle: { color: c.line } } });
   const names = (c, width, part = 0.36) => ({ color: c.text2, fontFamily: c.font, fontSize: 12, width: Math.min(260, Math.round(width * part)), overflow: 'truncate' });
 
+  // The files are in an order, often the one of time: a few have a hue each, more follow
+  // one scale from the first to the last. A file keeps its colour whatever is drawn.
+  const mix = (a, b, part) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - part) + parseInt(b.slice(i, i + 2), 16) * part).toString(16).padStart(2, '0')).join('');
+  const fileColor = (c, at, files) => {
+    if (files <= 4) return [c.bar, c.deleted, c.added, c.near][at];
+    const place = 1.8 + (at / (files - 1)) * 2.2;
+    const low = Math.min(3, Math.floor(place));
+    return mix(c.scale[low], c.scale[low + 1], place - low);
+  };
+  const tick = (v) => (french ? String(+(100 * v).toFixed(2)).replace('.', ',') : +(100 * v).toFixed(2)) + sign;
+  const present = (d, s, at) => fill(T.present, { name: d.files[s.file], share: percent(s.shares[at]), count: count(s.counts[at]) });
+  // What a chart of several files shows of one interval or value: every file, in order.
+  const together = (d, c, at) => esc(d.labels[at]) + d.series.map((s) => '<br><span style="display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:' + fileColor(c, s.file, d.files.length) + '"></span>' + esc(present(d, s, at))).join('');
+  const filesLegend = (c, width) => ({ type: 'scroll', top: 0, left: 0, right: 0, itemWidth: 16, itemHeight: 8, textStyle: { color: c.text2, fontSize: 12, width: Math.min(220, Math.round(width * 0.6)), overflow: 'truncate' }, pageIconColor: c.text2, pageIconInactiveColor: c.line, pageTextStyle: { color: c.faint } });
+
   const build = {
+    curves: (d, c, width) => ({
+      height: width < 480 ? 300 : 340,
+      option: {
+        ...base(c),
+        tooltip: { ...base(c).tooltip, trigger: 'axis', axisPointer: { lineStyle: { color: c.faint } }, formatter: (e) => together(d, c, e[0].dataIndex) },
+        legend: filesLegend(c, width),
+        grid: { left: 8, right: 16, top: 40, bottom: 8, containLabel: true },
+        xAxis: { type: 'category', boundaryGap: d.labels.length < 3, data: d.labels.map((_, i) => i), axisTick: { show: false }, axisLine: { lineStyle: { color: c.line } }, axisLabel: { ...small(c), hideOverlap: true, alignMinLabel: 'left', alignMaxLabel: 'right', formatter: (i) => d.labels[i] } },
+        yAxis: { type: 'value', min: 0, splitNumber: 4, axisLabel: { ...small(c), formatter: tick }, splitLine: { lineStyle: { color: c.line } } },
+        series: d.series.map((s) => {
+          const color = fileColor(c, s.file, d.files.length);
+          return { type: 'line', name: d.files[s.file], data: s.shares, symbol: 'circle', symbolSize: 8, showSymbol: d.labels.length < 3, lineStyle: { width: 2, color, cap: 'round', join: 'round' }, itemStyle: { color, borderColor: c.panel, borderWidth: 2 } };
+        }),
+      },
+    }),
+    groups: (d, c, width) => ({
+      height: d.labels.length * (d.series.length * 14 + 14) + 64,
+      option: {
+        ...base(c),
+        tooltip: { ...base(c).tooltip, trigger: 'axis', axisPointer: { type: 'shadow' }, formatter: (e) => together(d, c, e[0].dataIndex) },
+        legend: filesLegend(c, width),
+        grid: { left: 8, right: 24, top: 36, bottom: 8, containLabel: true },
+        xAxis: { type: 'value', min: 0, splitNumber: 3, axisLabel: { ...small(c), formatter: tick, hideOverlap: true }, splitLine: { lineStyle: { color: c.line } } },
+        yAxis: { type: 'category', inverse: true, data: d.labels.map((_, i) => i), axisTick: { show: false }, axisLine: { lineStyle: { color: c.line } }, axisLabel: { ...names(c, width), interval: 0, formatter: (i) => d.labels[i].replace(/\s+/g, ' ') } },
+        series: d.series.map((s) => ({ type: 'bar', name: d.files[s.file], data: s.shares, barMaxWidth: 12, barGap: '20%', itemStyle: { color: fileColor(c, s.file, d.files.length), borderRadius: [0, 4, 4, 0] } })),
+      },
+    }),
     bars: (d, c, width) => ({
       height: d.labels.length * (d.colors ? 24 : 30) + 40,
       option: {

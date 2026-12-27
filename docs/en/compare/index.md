@@ -696,8 +696,48 @@ Columns with a change
 The page has the counts of each file, then a table with one row for each column and one cell for
 each file. Each row unfolds to show the measures and the values. `--label`, given once for each
 file with the first one included, names the files. `--output`, `--no-html`, `--language`,
-`--delimiter`, `--encoding` and `--force` work as usual. The options about rows, such as `--key`
-or `--details`, are refused.
+`--delimiter`, `--encoding` and `--force` work as usual. The options about rows, such as `--key`,
+are refused.
+
+### Distributions of the columns
+
+With `--details`, `--columns` also counts how the values of each column spread in each file:
+
+```console
+tabalyst compare 2023.csv 2024.csv 2025.csv --columns --details
+```
+
+It adds a folder, `2023.columns/`, with one page for each column, and this list to the summary:
+
+```text
+Largest distribution shifts since the previous file
+  order_date                       100.00%
+  status                            23.83%
+  amount                            20.06%
+  country                            1.72%
+  email                              1.05%
+  channel                            0.08%
+```
+
+- **A page has a chart and a table.** The chart draws one curve for each file, or bars for a list of
+  values (a heat map beyond 4 files), as a share of the values present. The table has the exact
+  counts. The charts load Apache ECharts from a CDN; the main page loads nothing.
+- **The intervals are the same for all the files.** Numbers have at most 30 intervals of equal
+  width. When an extreme value would leave nearly all the others in one of them, the bounds follow
+  the quantiles, and the page says so. Dates are counted by year, a column with a short list of values by
+  value, and any other text by length.
+- **The distribution shift goes from 0% to 100%.** It is the share of the values that would have to
+  change interval to get the distribution of a file from the one of the previous file. The main page
+  has a column to sort by it. It has no threshold and does not mark a column as changed. It depends
+  on the intervals, so compare it between files rather than between columns. Dates of yearly
+  exports shift by nearly 100% each year, as in this example, and this is expected.
+- **A file is read a second time only when it must be**: for the columns of numbers with more than
+  100,000 distinct values, or that Scan stopped counting. The progress and the summary say so. This reading takes about as
+  long as the scan.
+
+A column whose values are masked has no distribution. At most 100 columns have a page, those that
+shift the most; the JSON document has every distribution. The other figures are the same with and
+without `--details`.
 
 ## Language of the pages
 
@@ -996,7 +1036,7 @@ number. The counts always cover the whole files.
 ### The document of `--columns`
 
 `<name>.columns.json` is another document: `format` `tabalyst.compare.columns`, `format_version`
-`0.2.0` and `format_revision` 1. It is experimental too. It holds:
+`0.2.0` and `format_revision` 2. It is experimental too. It holds:
 
 | Member | Content |
 | --- | --- |
@@ -1010,6 +1050,21 @@ In `by_file`, `facts` holds the measures of the column in a file, and `since_pre
 and the differences. The new and gone values have a `status`: `complete`, `partial` when there
 may be others, or `not_verifiable`. In `values`, a `count` of `null` is a value that is not listed
 in a file whose list is not complete.
+
+With `--details`, `settings.distributions` is `true` and each column has its `distributions` and its
+`largest_shift`, both `null` otherwise. A distribution has a `kind` (`numbers`, `years`, `lengths` or
+`values`), a `binning` (`each`, one interval for each number or value, `equal` or `quantiles`), its
+`intervals` and `by_file`. An interval goes from `lower` to `upper`, which it holds when
+`upper_included` is `true`. For `values`, `intervals` is `null` and the counts follow the order of
+the `values` of the column. In `by_file`, `null` is a file without the column; `status` is
+`counted`, `withheld` for masked values or `not_counted`; `source` is `scan` or `second_reading`;
+`counts` and `shares` have one figure for each interval, `others` counts the values in no interval,
+and `shift` is the distribution shift since the previous file, from 0 to 1.
+
+| Revision | Version | Change |
+| --- | --- | --- |
+| 1 | 0.8.9 | First format |
+| 2 | From 0.8.10 | `distributions` and `largest_shift` in each column, and `distributions` in `settings` |
 
 ### Format revisions
 

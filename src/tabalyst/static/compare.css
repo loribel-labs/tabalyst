@@ -71,6 +71,9 @@
 .cp .found .valued{display:block;overflow-wrap:anywhere;color:var(--text)}
 .cp .found small{color:var(--text-3)}
 .cp .found .note{display:block}
+.cp .dtable thead th.wrapped{white-space:normal;min-width:110px}
+.cp .measured caption{text-align:left;padding:12px 12px 8px;caption-side:top}
+.cp .chart-fig+.tscroll{margin-top:16px}
 .cp .dtable td.names{white-space:normal;overflow-wrap:anywhere}
 @media (max-width:720px){.cp .wrap{width:calc(100% - 32px)}.cp .metrics,.cp .files{grid-template-columns:minmax(0,1fr)}.cp .dtable tbody th[scope=row]{white-space:normal}}
 

@@ -78,6 +78,44 @@ msgstr "Dates et heures sans fuseau horaire"
 msgid "Dates and times with a time zone"
 msgstr "Dates et heures avec fuseau horaire"
 
+#: compare/columns_page.py
+msgctxt "distribution"
+msgid "Numbers"
+msgstr "Nombres"
+
+#: compare/columns_page.py
+msgid "The share of the values present in each interval of numbers."
+msgstr "La part des valeurs présentes dans chaque intervalle de nombres."
+
+#: compare/columns_page.py
+msgctxt "distribution"
+msgid "Dates by year"
+msgstr "Dates par année"
+
+#: compare/columns_page.py
+msgid "The share of the values present in each year. A year in progress looks lower than a full one."
+msgstr ""
+"La part des valeurs présentes dans chaque année. Une année en cours paraît plus basse qu’une "
+"année complète."
+
+#: compare/columns_page.py
+msgctxt "distribution"
+msgid "Lengths of the texts"
+msgstr "Longueurs des textes"
+
+#: compare/columns_page.py
+msgid "The share of the values present for each number of characters."
+msgstr "La part des valeurs présentes pour chaque nombre de caractères."
+
+#: compare/columns_page.py
+msgctxt "distribution"
+msgid "List of values"
+msgstr "Liste de valeurs"
+
+#: compare/columns_page.py
+msgid "The share of the values present for each value of the list."
+msgstr "La part des valeurs présentes pour chaque valeur de la liste."
+
 #: compare/columns_page.py compare/details.py report_insights.py templates/charts.html
 #: templates/compare.html templates/compare_columns.html templates/compare_details.html
 #: templates/compare_files.html templates/compare_files_details.html templates/compare_parts.html
@@ -85,11 +123,21 @@ msgstr "Dates et heures avec fuseau horaire"
 msgid "Columns"
 msgstr "Colonnes"
 
+#: compare/columns_page.py compare/details.py report_script.py
+msgid "(empty)"
+msgstr "(vide)"
+
 #: compare/columns_page.py compare/details.py templates/column.html templates/column_parts.html
 #: templates/compare.html templates/compare_columns.html templates/compare_files.html
 #: templates/insights_column.html
 msgid "Summary"
 msgstr "Résumé"
+
+#: compare/columns_page.py compare/labels.py templates/compare_columns.html
+#: templates/compare_files_details.html
+#, python-format
+msgid "%(first)s to %(last)s"
+msgstr "%(first)s à %(last)s"
 
 #: compare/columns_page.py report_labels.py
 msgid "Times"
@@ -99,9 +147,12 @@ msgstr "Heures"
 msgid "Dates"
 msgstr "Dates"
 
-#: compare/details.py report_script.py
-msgid "(empty)"
-msgstr "(vide)"
+#: compare/columns_page.py templates/column.html templates/column_parts.html
+#: templates/compare_columns.html templates/compare_details.html templates/compare_files_details.html
+#: templates/compare_parts.html templates/insights_column.html templates/report.html
+#: templates/report_parts.html
+msgid "(unnamed)"
+msgstr "(sans nom)"
 
 #: compare/details.py templates/column.html templates/compare_details.html
 #: templates/compare_files_details.html templates/patterns.html templates/report.html
@@ -513,6 +564,16 @@ msgstr "Différences : %(count)s, soit %(share)s du fichier"
 
 #: compare/labels.py
 #, python-format
+msgid "%(name)s: %(share)s (%(count)s)"
+msgstr "%(name)s : %(share)s (%(count)s)"
+
+#: compare/labels.py
+#, python-format
+msgid "%(count)s values, %(share)s of the values present"
+msgstr "%(count)s valeurs, %(share)s des valeurs présentes"
+
+#: compare/labels.py
+#, python-format
 msgid "%(count)s differences, %(share)s of the matched rows"
 msgstr "Différences : %(count)s, soit %(share)s des lignes appariées"
 
@@ -527,11 +588,6 @@ msgstr "Thème : clair. Cliquez pour changer."
 #: compare/labels.py report_script.py
 msgid "Theme: dark. Click to change."
 msgstr "Thème : sombre. Cliquez pour changer."
-
-#: compare/labels.py templates/compare_columns.html templates/compare_files_details.html
-#, python-format
-msgid "%(first)s to %(last)s"
-msgstr "%(first)s à %(last)s"
 
 #: insights_dates.py
 msgid "Date and number present"
@@ -5176,8 +5232,8 @@ msgstr "Enregistrements"
 msgid "Count"
 msgstr "Nombre"
 
-#: report_insights.py report_script.py templates/compare_columns.html templates/insights_text.html
-#: templates/patterns.html
+#: report_insights.py report_script.py templates/compare_columns.html
+#: templates/compare_columns_details.html templates/insights_text.html templates/patterns.html
 msgid "Value"
 msgstr "Valeur"
 
@@ -5209,8 +5265,9 @@ msgid "Share"
 msgstr "Part"
 
 #: report_insights.py templates/charts.html templates/compare.html templates/compare_columns.html
-#: templates/compare_details.html templates/compare_files.html templates/compare_files_details.html
-#: templates/compare_parts.html templates/report.html templates/report_parts.html
+#: templates/compare_columns_details.html templates/compare_details.html templates/compare_files.html
+#: templates/compare_files_details.html templates/compare_parts.html templates/report.html
+#: templates/report_parts.html
 msgid "Column"
 msgstr "Colonne"
 
@@ -7681,7 +7738,8 @@ msgstr "Identifiant unique"
 msgid "Measure"
 msgstr "Mesure"
 
-#: report_labels.py templates/insights_column.html templates/insights_numeric.html
+#: report_labels.py templates/compare_columns_details.html templates/insights_column.html
+#: templates/insights_numeric.html
 msgid "Distribution"
 msgstr "Distribution"
 
@@ -10358,10 +10416,6 @@ msgid "Range %(range)s"
 msgstr "Étendue %(range)s"
 
 #: templates/column.html
-msgid "Other values"
-msgstr "Autres valeurs"
-
-#: templates/column.html
 msgid "Mean length"
 msgstr "Longueur moyenne"
 
@@ -10699,11 +10753,9 @@ msgstr "Constats"
 msgid "%(title)s chart"
 msgstr "Graphique : %(title)s"
 
-#: templates/column.html templates/column_parts.html templates/compare_columns.html
-#: templates/compare_details.html templates/compare_files_details.html templates/compare_parts.html
-#: templates/insights_column.html templates/report.html templates/report_parts.html
-msgid "(unnamed)"
-msgstr "(sans nom)"
+#: templates/column.html templates/compare_columns_details.html
+msgid "Other values"
+msgstr "Autres valeurs"
 
 #: templates/column.html templates/compare_parts.html templates/report.html
 msgid "empty"
@@ -11174,8 +11226,8 @@ msgstr ""
 "Séparateur <code>%(delimiter)s</code>, appariement approximatif, au plus %(limit)s exemples de "
 "chaque sorte."
 
-#: templates/compare.html templates/compare_columns.html templates/compare_details.html
-#: templates/compare_files.html templates/compare_files_details.html
+#: templates/compare.html templates/compare_columns.html templates/compare_columns_details.html
+#: templates/compare_details.html templates/compare_files.html templates/compare_files_details.html
 msgid "Skip to the content"
 msgstr "Aller au contenu"
 
@@ -11404,10 +11456,6 @@ msgid "to be confirmed"
 msgstr "à confirmer"
 
 #: templates/compare_columns.html
-msgid "Values present"
-msgstr "Valeurs présentes"
-
-#: templates/compare_columns.html
 msgid "Values read as numbers"
 msgstr "Valeurs lues comme nombres"
 
@@ -11424,6 +11472,11 @@ msgstr "%(kind)s : dernière"
 #: templates/compare_columns.html
 msgid "Ambiguous dates, left out"
 msgstr "Dates ambiguës, écartées"
+
+#: templates/compare_columns.html
+#, python-format
+msgid "Distribution shift: %(kind)s"
+msgstr "Écart de distribution : %(kind)s"
 
 #: templates/compare_columns.html
 msgid "New values"
@@ -11446,13 +11499,6 @@ msgstr ""
 "La part porte sur les valeurs présentes dans la colonne. Un tiret signifie que la valeur n’est "
 "pas listée et que la liste du fichier n’est pas complète, donc que son nombre n’est pas connu, ou"
 " que le fichier n’a pas la colonne."
-
-#: templates/compare_columns.html
-#, python-format
-msgid "Showing the %(shown)s most frequent of %(total)s listed values; the JSON document has them all."
-msgstr ""
-"Affichage des %(shown)s plus fréquentes des %(total)s valeurs listées ; le document JSON les a "
-"toutes."
 
 #: templates/compare_columns.html
 #, python-format
@@ -11543,10 +11589,27 @@ msgstr[1] ""
 "vérifiable."
 
 #: templates/compare_columns.html
+#, python-format
+msgid ""
+"The distribution shift is the share of the values that would have to change interval to get the "
+"distribution of a file from the one of the previous file, from 0%% to 100%%. It helps to sort the"
+" columns: it has no threshold and does not mark a column as changed. It depends on the intervals,"
+" so compare it between files rather than between columns."
+msgstr ""
+"L’écart de distribution est la part des valeurs qui devraient changer d’intervalle pour passer de"
+" la distribution du fichier précédent à celle d’un fichier, de 0 %% à 100 %%. Il aide à trier les"
+" colonnes : il n’a pas de seuil et ne marque pas une colonne comme changée. Il dépend des "
+"intervalles : comparez-le entre fichiers plutôt qu’entre colonnes."
+
+#: templates/compare_columns.html
 msgid "The marks say what changed since the previous file. Open a column for its measures and its values."
 msgstr ""
 "Les repères disent ce qui a changé depuis le fichier précédent. Ouvrez une colonne pour voir ses "
 "mesures et ses valeurs."
+
+#: templates/compare_columns.html
+msgid "The name of a column leads to its distributions."
+msgstr "Le nom d’une colonne mène à ses distributions."
 
 #: templates/compare_columns.html
 msgid "Each column in each file"
@@ -11574,12 +11637,42 @@ msgstr "Mesures et valeurs"
 
 #: templates/compare_columns.html
 #, python-format
+msgid ""
+"%(num)s column has no page: only the %(kept)s columns whose distribution shifts the most have "
+"one. The JSON document has every distribution."
+msgid_plural ""
+"%(num)s columns have no page: only the %(kept)s columns whose distribution shifts the most have "
+"one. The JSON document has every distribution."
+msgstr[0] ""
+"%(num)s colonne n’a pas de page : seules les %(kept)s colonnes dont la distribution change le "
+"plus en ont une. Le document JSON contient toutes les distributions."
+msgstr[1] ""
+"%(num)s colonnes n’ont pas de page : seules les %(kept)s colonnes dont la distribution change le "
+"plus en ont une. Le document JSON contient toutes les distributions."
+
+#: templates/compare_columns.html
+#, python-format
 msgid "Delimiter <code>%(delimiter)s</code>."
 msgstr "Séparateur <code>%(delimiter)s</code>."
+
+#: templates/compare_columns.html templates/compare_columns_details.html
+msgid "Values present"
+msgstr "Valeurs présentes"
+
+#: templates/compare_columns.html templates/compare_columns_details.html
+#, python-format
+msgid "Showing the %(shown)s most frequent of %(total)s listed values; the JSON document has them all."
+msgstr ""
+"Affichage des %(shown)s plus fréquentes des %(total)s valeurs listées ; le document JSON les a "
+"toutes."
 
 #: templates/compare_columns.html templates/compare_files.html
 msgid "The files side by side"
 msgstr "Les fichiers côte à côte"
+
+#: templates/compare_columns.html templates/compare_parts.html
+msgid "Largest distribution shift"
+msgstr "Plus grand écart de distribution"
 
 #: templates/compare_columns.html templates/insights_text.html templates/report.html
 #: templates/report_parts.html
@@ -11594,6 +11687,104 @@ msgstr "%(value)s pts"
 #: templates/compare_columns.html templates/report.html
 msgid "Not computed"
 msgstr "Non calculées"
+
+#: templates/compare_columns_details.html
+#, python-format
+msgid "Tabalyst Compare: the distribution of a column in %(count)s files"
+msgstr "Tabalyst Compare : la distribution d’une colonne dans %(count)s fichiers"
+
+#: templates/compare_columns_details.html
+msgid "How the values of this column spread in each file, over intervals common to all the files."
+msgstr ""
+"Comment les valeurs de cette colonne se répartissent dans chaque fichier, sur des intervalles "
+"communs à tous les fichiers."
+
+#: templates/compare_columns_details.html
+msgid ""
+"An extreme value would leave nearly all the others in one interval. The intervals follow the "
+"quantiles instead: they do not have the same width."
+msgstr ""
+"Une valeur extrême laisserait presque toutes les autres dans un seul intervalle. Les intervalles "
+"suivent donc les quantiles : ils n’ont pas la même largeur."
+
+#: templates/compare_columns_details.html
+#, python-format
+msgid "The chart draws the %(count)s most frequent values."
+msgstr "Le graphique montre les %(count)s valeurs les plus fréquentes."
+
+#: templates/compare_columns_details.html
+msgid "Share of the values present in each interval, for each file."
+msgstr "Part des valeurs présentes dans chaque intervalle, pour chaque fichier."
+
+#: templates/compare_columns_details.html
+msgid "Share of the values present for each value, for each file."
+msgstr "Part des valeurs présentes pour chaque valeur, pour chaque fichier."
+
+#: templates/compare_columns_details.html
+msgid "Exact counts by file"
+msgstr "Comptes exacts par fichier"
+
+#: templates/compare_columns_details.html
+msgid "Interval"
+msgstr "Intervalle"
+
+#: templates/compare_columns_details.html
+msgid "Distribution shift"
+msgstr "Écart de distribution"
+
+#: templates/compare_columns_details.html
+msgid "Not read as a number"
+msgstr "Non lues comme un nombre"
+
+#: templates/compare_columns_details.html
+msgid "Without a certain year"
+msgstr "Sans année certaine"
+
+#: templates/compare_columns_details.html
+msgid ""
+"The distribution shift is the share of the values that would have to change interval to get the "
+"distribution of a file from the one of the previous file. It does not say whether the change is a"
+" problem."
+msgstr ""
+"L’écart de distribution est la part des valeurs qui devraient changer d’intervalle pour passer de"
+" la distribution du fichier précédent à celle d’un fichier. Il ne dit pas si le changement est un"
+" problème."
+
+#: templates/compare_columns_details.html
+msgid ""
+"A number equal to a bound is in the interval that starts with it. The last interval holds both "
+"its bounds."
+msgstr ""
+"Un nombre égal à une borne est dans l’intervalle qui commence par elle. Le dernier intervalle "
+"contient ses deux bornes."
+
+#: templates/compare_columns_details.html
+msgid ""
+"This column has too many distinct numbers for Scan to count them one by one: a second reading of "
+"the files counted them in these intervals. The counts are exact."
+msgstr ""
+"Cette colonne a trop de nombres distincts pour que Scan les compte un par un : une seconde "
+"lecture des fichiers les a comptés dans ces intervalles. Les comptes sont exacts."
+
+#: templates/compare_columns_details.html
+#, python-format
+msgid "%(file)s does not have this column."
+msgstr "%(file)s n’a pas cette colonne."
+
+#: templates/compare_columns_details.html
+#, python-format
+msgid "%(file)s: the values are withheld by the exposure setting."
+msgstr "%(file)s : les valeurs sont masquées par le réglage d’exposition."
+
+#: templates/compare_columns_details.html
+#, python-format
+msgid "%(file)s: the list of values is not complete, so its distribution is not known."
+msgstr "%(file)s : la liste de valeurs n’est pas complète, sa distribution n’est donc pas connue."
+
+#: templates/compare_columns_details.html
+#, python-format
+msgid "%(file)s: the values could not be counted in these intervals."
+msgstr "%(file)s : les valeurs n’ont pas pu être comptées dans ces intervalles."
 
 #: templates/compare_details.html
 #, python-format

@@ -106,7 +106,8 @@ a tenth of the time of a scan.
   `--tolerance` counted apart. It names the nature of each difference, value by
   value, without the rest of the column: some numbers stay ambiguous, and so do some dates unless `--date-order`
   gives their order, one for all the files: leave it out when a column mixes both orders. With `--columns`,
-  it compares the measures of each column instead, without charts of the distributions. Its summary and its messages are in
+  it compares the measures of each column instead, with charts of the distributions when `--details` is given;
+  numbers with more than 100,000 distinct values then need a second reading of the file. Its summary and its messages are in
   English only, and it has no Python function yet.
 - **Derived files in patterns.** `tabalyst dedup` skips the files it wrote when
   a pattern finds them, but `report`, `scan` and `sample` do not yet: a pattern

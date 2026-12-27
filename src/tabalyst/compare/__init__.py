@@ -13,7 +13,11 @@ from tabalyst.compare.columns_document import (
     columns_schema_text,
     load_columns_document,
 )
-from tabalyst.compare.columns_page import render_columns_page, render_columns_text
+from tabalyst.compare.columns_page import (
+    render_columns_detail_pages,
+    render_columns_page,
+    render_columns_text,
+)
 from tabalyst.compare.details import (
     detail_links,
     details_directory,
@@ -70,6 +74,7 @@ __all__ = [
     "mixed_dates_warning",
     "parse_tolerances",
     "probable_key_changes_warning",
+    "render_columns_detail_pages",
     "render_columns_page",
     "render_columns_text",
     "render_compare_page",

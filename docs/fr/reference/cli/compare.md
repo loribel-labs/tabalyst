@@ -31,7 +31,7 @@ Les options de cette commande peuvent changer dans les prochaines versions.
 | `REFERENCE` | Le fichier CSV de référence, l’original (obligatoire) |
 | `COMPARED` | Le fichier CSV à comparer à la référence (obligatoire), ou plusieurs fichiers, au plus 20, qui demandent `--key` |
 | `-o`, `--output PATH` | Chemin du document JSON. La page web va à côté, avec l’extension `.html`. Par défaut : `<stem>.compare.json` à côté du fichier comparé ; avec plusieurs fichiers, `<reference stem>.compare.json` à côté de la référence |
-| `--columns` | [Comparer les colonnes](../../compare/index.md#comparer-les-colonnes-de-plusieurs-fichiers) au lieu des lignes : de 2 à 20 fichiers, chacun comparé au précédent. Écrit `<first stem>.columns.json` et sa page web à côté du premier fichier. Une erreur avec `--key`, `--start`, `--date-order`, `--ignore`, `--tolerance`, `--max-examples`, `--method`, `--memory-budget-mb`, `--window`, `--yes` ou `--details` |
+| `--columns` | [Comparer les colonnes](../../compare/index.md#comparer-les-colonnes-de-plusieurs-fichiers) au lieu des lignes : de 2 à 20 fichiers, chacun comparé au précédent. Écrit `<first stem>.columns.json` et sa page web à côté du premier fichier. Une erreur avec `--key`, `--start`, `--date-order`, `--ignore`, `--tolerance`, `--max-examples`, `--method`, `--memory-budget-mb`, `--window` ou `--yes` |
 | `-k`, `--key COLUMN` | Apparier les lignes par cette colonne au lieu de leur ordre. Quand un fichier répète une valeur, seule sa première ligne est comparée et un avertissement compte les autres. Un autre avertissement compte les lignes dont la [clé a probablement été modifiée](../../compare/index.md#clés-probablement-modifiées) |
 | `-s`, `--start PATH` | Le [fichier de départ](../../compare/index.md#ce-que-devient-un-fichier-de-départ) dont viennent les fichiers comparés, pour compter ce qui est réparé, non touché, changé mais toujours différent, nouveau ou seulement reformaté. Demande `--key` |
 | `-l`, `--label TEXT` | Nom d’un fichier comparé dans les résultats. À donner une fois par fichier comparé, dans le même ordre ; avec `--columns`, le premier fichier en a un aussi. Par défaut : le nom du fichier |
@@ -43,7 +43,7 @@ Les options de cette commande peuvent changer dans les prochaines versions.
 | `--memory-budget-mb N` | Mémoire en Mio qui décide de la méthode et dimensionne `stream` (1024 par défaut, au moins 1) |
 | `--window N` | Lignes de la référence que `stream` garde en avance quand il apparie par ordre (au moins 1). Par défaut : d’après le budget de mémoire. Une erreur avec `--key` ou `--method memory` |
 | `-y`, `--yes` | Commencer sans poser de question quand `--method memory` dépasse le budget |
-| `--details`, `--no-details` | Écrire aussi les [pages de détails](../../compare/index.md#graphiques-et-pages-de-détails) dans le dossier `<stem>.compare/`, avec des graphiques, une page par colonne modifiée (au plus 100) et les lignes. Désactivé par défaut. Une erreur avec `--no-html` |
+| `--details`, `--no-details` | Écrire aussi les [pages de détails](../../compare/index.md#graphiques-et-pages-de-détails) dans le dossier `<stem>.compare/`, avec des graphiques, une page par colonne modifiée (au plus 100) et les lignes. Avec `--columns`, les [distributions](../../compare/index.md#distributions-des-colonnes) de chaque colonne, dans `<first stem>.columns/`. Désactivé par défaut. Une erreur avec `--no-html` |
 | `--language TEXT` | [Langue des pages](../../compare/index.md#langue-des-pages), `en` (par défaut) ou `fr`. Le document JSON, les noms de fichiers, le résumé et les messages ne changent pas |
 | `--no-html` | N’écrire que le document JSON |
 | `--delimiter TEXT` | Séparateur CSV d’un caractère, pour tous les fichiers (`,` par défaut) |
@@ -109,6 +109,12 @@ Les colonnes d’exports annuels, chaque année comparée à la précédente :
 
 ```console
 tabalyst compare 2023.csv 2024.csv 2025.csv --columns
+```
+
+La même commande, avec les distributions de chaque colonne :
+
+```console
+tabalyst compare 2023.csv 2024.csv --columns --details
 ```
 
 Les graphiques et une page par colonne modifiée :

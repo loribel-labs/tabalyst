@@ -570,13 +570,13 @@ def _repair_charts(document: CompareDocument) -> Json:
         for row, repair in enumerate(repairs)
         if repair.rows.duplicates_at_start
     ]
-    charts["repairs"] = _map(
+    charts["repairs"] = heat_map(
         _labels(document),
         [*labels, gettext("Duplicates")] if duplicates else labels,
         cells + duplicates,
         "cellRepaired",
     ) | {"texts": {len(labels): "cellRemoved"} if duplicates else {}}
-    charts["repairs-columns"] = _map(
+    charts["repairs-columns"] = heat_map(
         [repairs[0].columns[position].column for position in drawn],
         _labels(document) if several else labels,
         [
@@ -626,7 +626,7 @@ def _new_charts(document: CompareDocument) -> Json:
             names, [found[nature] for nature in natures], "differences"
         )
     elif natures:
-        charts["new-natures"] = _map(
+        charts["new-natures"] = heat_map(
             _labels(document),
             names,
             [
@@ -649,7 +649,7 @@ def _slices(series: str, points: list[list[int]], width: int, slices: int) -> Js
     }
 
 
-def _map(
+def heat_map(
     rows: list[str], columns: list[str], cells: list[list[Any]], text: str
 ) -> Json:
     """A heat map; a cell is its column, its row, its count and its share."""
@@ -676,7 +676,7 @@ def _files_charts(document: CompareDocument, pages: Sequence[ColumnPage]) -> Jso
     words = nature_words()
     natures = [entry.nature for entry in document.across_files.natures]
     if natures:
-        charts["natures"] = _map(
+        charts["natures"] = heat_map(
             _labels(document),
             [words[nature][0] for nature in natures],
             [
@@ -687,7 +687,7 @@ def _files_charts(document: CompareDocument, pages: Sequence[ColumnPage]) -> Jso
             "cellFile",
         )
         drawn = sorted(pages, key=lambda page: -page.different)[:MAX_MAP_COLUMNS]
-        charts["map"] = _map(
+        charts["map"] = heat_map(
             [page.column for page in drawn],
             _labels(document),
             [
@@ -750,7 +750,7 @@ def _column_files_charts(document: CompareDocument, column: ColumnPage) -> Json:
     charts: Json = {}
     words = nature_words()
     if column.natures:
-        charts["natures"] = _map(
+        charts["natures"] = heat_map(
             _labels(document),
             [words[nature][0] for nature in column.natures],
             [
@@ -773,7 +773,7 @@ def _heat_map(compared: ComparedFile) -> Json:
     columns.sort(key=lambda entry: -entry.different)
     natures = [entry.nature for entry in compared.natures]
     words = nature_words()
-    return _map(
+    return heat_map(
         [entry.column for entry in columns[:MAX_MAP_COLUMNS]],
         [words[nature][0] for nature in natures],
         [

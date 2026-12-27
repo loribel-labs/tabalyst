@@ -288,7 +288,7 @@
     },
     "ColumnsSettings": {
       "additionalProperties": false,
-      "description": "How every file was read and scanned. ``max_listed_values`` is the number of\ndistinct values Scan lists for a column: beyond it a list is not complete.",
+      "description": "How every file was read and scanned. ``max_listed_values`` is the number of\ndistinct values listed for a column: beyond it a list is not complete.\n``distributions`` says whether they were asked for.",
       "properties": {
         "delimiter": {
           "title": "Delimiter",
@@ -307,12 +307,17 @@
           "minimum": 0,
           "title": "Max Listed Values",
           "type": "integer"
+        },
+        "distributions": {
+          "title": "Distributions",
+          "type": "boolean"
         }
       },
       "required": [
         "delimiter",
         "sensitive_values",
-        "max_listed_values"
+        "max_listed_values",
+        "distributions"
       ],
       "title": "ColumnsSettings",
       "type": "object"
@@ -353,7 +358,7 @@
     },
     "ComparedColumn": {
       "additionalProperties": false,
-      "description": "A column of at least one file, found again in the others by its exact name.\n\n``occurrence`` tells apart, from 1, the columns of a file that share a name.\n``changes`` are the codes found between any two consecutive files, ``steps`` the\nnumber of files where the column is added, removed or changed. ``values`` is the\nunion of the lists, the most frequent first, empty when the column is not compared\non them.",
+      "description": "A column of at least one file, found again in the others by its exact name.\n\n``occurrence`` tells apart, from 1, the columns of a file that share a name.\n``changes`` are the codes found between any two consecutive files, ``steps`` the\nnumber of files where the column is added, removed or changed. ``values`` is the\nunion of the lists, the most frequent first, empty when the column is not compared\non them.\n\n``distributions`` is ``null`` unless they were asked for, and empty when the column\nhas none that can be counted. ``largest_shift`` is the largest one of all of them: it\nsorts the columns and never marks one as changed.",
       "properties": {
         "column": {
           "title": "Column",
@@ -414,6 +419,33 @@
           },
           "title": "Values",
           "type": "array"
+        },
+        "distributions": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/Distribution"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Distributions"
+        },
+        "largest_shift": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Largest Shift"
         }
       },
       "required": [
@@ -424,7 +456,9 @@
         "changes",
         "steps",
         "by_file",
-        "values"
+        "values",
+        "distributions",
+        "largest_shift"
       ],
       "title": "ComparedColumn",
       "type": "object"
@@ -541,6 +575,191 @@
       "title": "DistinctFacts",
       "type": "object"
     },
+    "Distribution": {
+      "additionalProperties": false,
+      "description": "How the values of a column spread, over intervals common to all the files.\n\n``numbers`` are the numbers, ``years`` the dates by year, ``lengths`` the texts by\nnumber of characters and ``values`` the list of values, whose ``intervals`` are\n``null``: its counts follow the order of ``values`` of the column. ``binning`` is\n``each`` for one interval for each integer or value, ``equal`` for intervals of the\nsame width and ``quantiles`` when an extreme value would leave nearly all the others\nin one of them. ``by_file`` has ``null`` for a file without the column.",
+      "properties": {
+        "kind": {
+          "enum": [
+            "numbers",
+            "years",
+            "lengths",
+            "values"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "binning": {
+          "enum": [
+            "each",
+            "equal",
+            "quantiles"
+          ],
+          "title": "Binning",
+          "type": "string"
+        },
+        "intervals": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/Interval"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Intervals"
+        },
+        "by_file": {
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/DistributionInFile"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": "By File",
+          "type": "array"
+        },
+        "largest_shift": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Largest Shift"
+        }
+      },
+      "required": [
+        "kind",
+        "binning",
+        "intervals",
+        "by_file",
+        "largest_shift"
+      ],
+      "title": "Distribution",
+      "type": "object"
+    },
+    "DistributionInFile": {
+      "additionalProperties": false,
+      "description": "The values of a file in each interval, in the same order.\n\n``counts`` is ``null`` when the values are ``withheld`` by the exposure setting or\n``not_counted``, as for a list of values that is not complete. ``others`` are the\nvalues present that are in no interval: a text among numbers, a date that reads in\ntwo ways. The shares are of the values present in the column, ``null`` without any.\n``source`` is ``second_reading`` when the file was read again to count them.\n\n``shift`` is the share of the values, from 0 to 1, that would have to change interval\nto get this distribution from the one of the previous file, ``others`` being one more\ninterval; ``null`` for the first file or when either has no counts.",
+      "properties": {
+        "status": {
+          "enum": [
+            "counted",
+            "withheld",
+            "not_counted"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "source": {
+          "anyOf": [
+            {
+              "enum": [
+                "scan",
+                "second_reading"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Source"
+        },
+        "counts": {
+          "anyOf": [
+            {
+              "items": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Counts"
+        },
+        "shares": {
+          "anyOf": [
+            {
+              "items": {
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Shares"
+        },
+        "others": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Others"
+        },
+        "others_share": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Others Share"
+        },
+        "shift": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Shift"
+        }
+      },
+      "required": [
+        "status",
+        "source",
+        "counts",
+        "shares",
+        "others",
+        "others_share",
+        "shift"
+      ],
+      "title": "DistributionInFile",
+      "type": "object"
+    },
     "FileChange": {
       "additionalProperties": false,
       "description": "A file against the previous one.\n\n``rows_change`` is a share of the rows of the previous file, ``null`` when it has\nnone. The columns of both files are ``changed + unchanged``, where unchanged means\nthat no change was found; ``not_verifiable`` of them have new or gone values that\ncannot be told, as a list of values is not complete.",
@@ -608,6 +827,45 @@
         "changes"
       ],
       "title": "FileChange",
+      "type": "object"
+    },
+    "Interval": {
+      "additionalProperties": false,
+      "description": "From ``lower``, included, to ``upper``, included or not. Between integers, years\nand lengths both are included: ``lower`` equals ``upper`` for a single one.",
+      "properties": {
+        "lower": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Lower"
+        },
+        "upper": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Upper"
+        },
+        "upper_included": {
+          "title": "Upper Included",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "lower",
+        "upper",
+        "upper_included"
+      ],
+      "title": "Interval",
       "type": "object"
     },
     "ListedValue": {
@@ -1017,7 +1275,7 @@
     }
   },
   "additionalProperties": false,
-  "description": "Document tabalyst.compare.columns, format 0.2.0 revision 1: the columns of several CSV files measured by Scan, each file against the previous one.",
+  "description": "Document tabalyst.compare.columns, format 0.2.0 revision 2: the columns of several CSV files measured by Scan, each file against the previous one.",
   "properties": {
     "format": {
       "const": "tabalyst.compare.columns",
@@ -1032,7 +1290,7 @@
       "type": "string"
     },
     "format_revision": {
-      "const": 1
+      "const": 2
     },
     "generator": {
       "$ref": "#/$defs/ReportGenerator"

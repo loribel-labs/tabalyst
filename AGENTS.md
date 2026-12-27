@@ -169,8 +169,10 @@ support is not yet required. Record format changes in the relevant changelogs.
   reference, the starting file (`--start`) and a compared file together (ADR `2026-12-25-compare-starting-file`,
   then `2026-12-26-compare-date-order-and-duplicates`).
   `columns.py` is `--columns`: each file is scanned with `scanner.api.scan` and set against the previous one, without any
-  measure of its own; `columns_document.py` holds its document `tabalyst.compare.columns`, `columns_page.py` and
-  `templates/compare_columns.html` print it (ADR `2026-12-26-compare-columns`).
+  measure of its own but the distributions of `--details` (`distributions.py`: common intervals, shift, second reading of the
+  numbers Scan does not count one by one; ADR `2026-12-26-compare-columns-distributions`); `columns_document.py` holds its document `tabalyst.compare.columns`, `columns_page.py` and
+  `templates/compare_columns.html` print it (ADR `2026-12-26-compare-columns`), `templates/compare_columns_details.html` its
+  pages of distributions.
   `labels.py` holds the words of the natures and statuses and the texts of the scripts; the pages follow `--language`, the
   summary of `text_report.py` stays in English (`docs/dev/report/i18n.md`).
 - `src/tabalyst/config.py`: validated configuration and defaults.

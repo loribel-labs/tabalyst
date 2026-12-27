@@ -5,13 +5,14 @@
 """The comparison of the columns of several CSV files (``tabalyst compare --columns``):
 each file is scanned alone, then its measures are set against those of the previous one.
 
-No row is matched and nothing is measured here: every figure comes from Scan.
+No row is matched and nothing is measured here: every figure comes from Scan, but for
+the distributions of ``distributions.py``, which are asked for.
 """
 
 from __future__ import annotations
 
 from collections import Counter
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, replace
 from datetime import date, datetime, time
 from decimal import Decimal
@@ -50,6 +51,15 @@ from tabalyst.compare.columns_document import (
     ValuesChange,
     ValuesFound,
 )
+from tabalyst.compare.distributions import (
+    ColumnDistributions,
+    ColumnView,
+    FileView,
+    Measured,
+    column_distributions,
+    measured,
+    read_again,
+)
 from tabalyst.compare.document import default_labels
 from tabalyst.config import CsvConfig
 from tabalyst.csv_records import open_records
@@ -57,15 +67,16 @@ from tabalyst.errors import InputError
 from tabalyst.models import ReportGenerator
 from tabalyst.progress import ProgressCallback, ProgressEvent
 from tabalyst.scanner.api import scan
-from tabalyst.scanner.config import EnumerationSettings, ScanConfig
+from tabalyst.scanner.config import HARD_CAPS, EnumerationSettings, ScanConfig
 from tabalyst.scanner.models import (
     CardinalityComplete,
     CardinalityLimited,
     Complete,
     FieldResult,
     NotApplicable,
-    SourceInfo,
 )
+from tabalyst.scanner.readers.factory import replay_config
+from tabalyst.scanner.secondpass.replay import CellReader
 
 MAX_COLUMNS_FILES = 20
 
@@ -85,11 +96,13 @@ class _Column:
 
     facts: ColumnFacts
     listed: dict[str, int]
+    measured: Measured | None = None
+    """What its distributions need, when they are asked for."""
 
 
 @dataclass(frozen=True)
 class _File:
-    source: SourceInfo
+    view: FileView
     rows: int
     columns: dict[_ColumnId, _Column]
 
@@ -99,12 +112,15 @@ def compare_columns(
     *,
     labels: Sequence[str] | None = None,
     config: ScanConfig | None = None,
+    distributions: bool = False,
     on_progress: ProgressCallback | None = None,
 ) -> ColumnsDocument:
     """Compare the columns of CSV files, each file with the previous one of ``paths``.
 
     Every file is scanned in turn with the same ``config``; nothing is written.
-    ``labels`` names the files, in the same order. Raises ``InputError`` for fewer than
+    ``labels`` names the files, in the same order. ``distributions`` adds those of each
+    column, over intervals common to the files; a file whose column has too many distinct
+    numbers for Scan is then read a second time. Raises ``InputError`` for fewer than
     2 files or more than 20, a file given twice or a file that cannot be read; the
     headers of all the files are read before the first scan.
     """
@@ -125,10 +141,12 @@ def compare_columns(
     if labels is None:
         labels = default_labels([path.name for path in paths])
     files = [
-        _scan_file(path, settings, _numbered(on_progress, index, len(paths)))
+        _scan_file(
+            path, settings, distributions, _numbered(on_progress, index, len(paths))
+        )
         for index, path in enumerate(paths, start=1)
     ]
-    return _document(files, labels, settings)
+    return _document(files, labels, settings, distributions, on_progress)
 
 
 def _scan_settings(config: ScanConfig | None) -> ScanConfig:
@@ -156,12 +174,32 @@ def _numbered(
     return forward
 
 
+def _every_value_listed(config: ScanConfig) -> ScanConfig:
+    """The same settings with every counted value listed: the counts of the numbers are
+    then those of the first reading. ``_listed`` still keeps ``max_listed_values``."""
+    limits = config.limits
+    listed = max(
+        limits.max_listed_frequencies,
+        min(limits.max_distinct_per_field, HARD_CAPS["max_listed_frequencies"]),
+    )
+    return config.model_copy(
+        update={"limits": limits.model_copy(update={"max_listed_frequencies": listed})}
+    )
+
+
 def _scan_file(
-    path: Path, config: ScanConfig, on_progress: ProgressCallback | None
+    path: Path,
+    config: ScanConfig,
+    distributions: bool,
+    on_progress: ProgressCallback | None,
 ) -> _File:
     """Scan one file and keep only what is compared: a whole result is much larger."""
     try:
-        result = scan(path, config=config, on_progress=on_progress)
+        result = scan(
+            path,
+            config=_every_value_listed(config) if distributions else config,
+            on_progress=on_progress,
+        )
     except InputError as exc:
         # The errors of a record name its line, not its file.
         if str(path) in str(exc):
@@ -170,10 +208,18 @@ def _scan_file(
     rows = result.scope.records_analyzed
     seen: Counter[str] = Counter()
     columns: dict[_ColumnId, _Column] = {}
-    for position, field in enumerate(result.datasets[0].fields, start=1):
+    dataset = result.datasets[0]
+    reread = replay_config(result)
+    reader = CellReader(reread) if distributions else None
+    most = config.limits.max_listed_frequencies
+    for position, field in enumerate(dataset.fields, start=1):
         seen[field.name] += 1
-        columns[field.name, seen[field.name]] = _column(field, position, rows)
-    return _File(source=result.source, rows=rows, columns=columns)
+        columns[field.name, seen[field.name]] = replace(
+            _column(field, position, rows, most),
+            measured=measured(dataset, field, reader) if reader else None,
+        )
+    view = FileView(path=path, source=result.source, csv=reread.csv)
+    return _File(view=view, rows=rows, columns=columns)
 
 
 # The measures of a column --------------------------------------------------------
@@ -183,8 +229,8 @@ def _share(part: int, whole: int) -> float | None:
     return part / whole if whole else None
 
 
-def _column(field: FieldResult, position: int, rows: int) -> _Column:
-    status, listed = _listed(field)
+def _column(field: FieldResult, position: int, rows: int, most: int) -> _Column:
+    status, listed = _listed(field, most)
     kind = field.classification
     return _Column(
         facts=ColumnFacts(
@@ -219,8 +265,9 @@ def _distinct(field: FieldResult) -> DistinctFacts:
     return DistinctFacts(count=None, accuracy="unknown")
 
 
-def _listed(field: FieldResult) -> tuple[ListStatus, dict[str, int]]:
-    """The values Scan lists with their counts, and whether they are all of them."""
+def _listed(field: FieldResult, most: int) -> tuple[ListStatus, dict[str, int]]:
+    """The ``most`` first values Scan lists with their counts, and whether they are all
+    of them: the distributions, which need more, do not change what is compared."""
     if not field.values.count:
         return "complete", {}
     if field.exposure == "hide":
@@ -229,12 +276,13 @@ def _listed(field: FieldResult) -> tuple[ListStatus, dict[str, int]]:
     if not isinstance(found, Complete):
         return "unavailable", {}
     listed: dict[str, int] = {}
-    for entry in found.value.listed:
+    for entry in found.value.listed[:most]:
         listed[entry.value] = listed.get(entry.value, 0) + entry.count
     if field.exposure == "mask":
         # Two values with one mask are one entry: a mask never proves a value.
         return "masked", listed
-    return ("truncated" if found.value.truncated else "complete"), listed
+    truncated = found.value.truncated or len(found.value.listed) > most
+    return ("truncated" if truncated else "complete"), listed
 
 
 def _numeric(field: FieldResult) -> NumericFacts | None:
@@ -371,7 +419,9 @@ def _change(
         # The shares as fractions: a division would tell equal ones apart.
         "missing": old.missing.count * rows[1] != new.missing.count * rows[0],
         "numeric_range": numeric is not None and bool(numeric.min or numeric.max),
-        "date_range": any((entry.min, entry.max) != ("same", "same") for entry in dates),
+        "date_range": any(
+            (entry.min, entry.max) != ("same", "same") for entry in dates
+        ),
         "values_new": values is not None and bool(values.new.count),
         "values_gone": values is not None and bool(values.gone.count),
     }
@@ -487,7 +537,59 @@ def _compared_column(identity: _ColumnId, files: Sequence[_File]) -> ComparedCol
             for column, step in zip(columns, [None, *steps], strict=True)
         ],
         values=_value_rows(columns) if "values" in aspects else [],
+        distributions=None,
+        largest_shift=None,
     )
+
+
+def _column_view(column: _Column | None) -> ColumnView | None:
+    if column is None:
+        return None
+    assert column.measured is not None
+    facts = column.facts
+    numeric = facts.numeric
+    return ColumnView(
+        index=facts.position - 1,
+        present=facts.values,
+        numbers=numeric.count if numeric else 0,
+        limits=(numeric.min, numeric.max) if numeric else None,
+        listed=facts.list_status == "complete",
+        measured=column.measured,
+    )
+
+
+def _with_distributions(
+    columns: Sequence[ComparedColumn],
+    files: Sequence[_File],
+    on_progress: ProgressCallback | None,
+) -> list[ComparedColumn]:
+    """The columns with their distributions. The intervals come from every Scan, so the
+    files that need it are read again once they are all known."""
+    found: list[ColumnDistributions] = [
+        column_distributions(
+            [
+                _column_view(file.columns.get((column.column, column.occurrence)))
+                for file in files
+            ],
+            column.compared_on,
+            column.values,
+        )
+        for column in columns
+    ]
+    read_again([file.view for file in files], found, on_progress)
+    done = []
+    for column, waiting in zip(columns, found, strict=True):
+        results = waiting.result()
+        shifts = [e.largest_shift for e in results if e.largest_shift is not None]
+        done.append(
+            column.model_copy(
+                update={
+                    "distributions": results,
+                    "largest_shift": max(shifts, default=None),
+                }
+            )
+        )
+    return done
 
 
 def column_label(column: ComparedColumn) -> str:
@@ -528,12 +630,29 @@ def _file_change(
     )
 
 
+def column_identities(headers: Iterable[Iterable[str]]) -> list[_ColumnId]:
+    """The columns of files with these headers, in the order of the document: the one of
+    the first file, then the columns each later file adds."""
+    found: dict[_ColumnId, None] = {}
+    for header in headers:
+        seen: Counter[str] = Counter()
+        for name in header:
+            seen[name] += 1
+            found[name, seen[name]] = None
+    return list(found)
+
+
 def _document(
-    files: Sequence[_File], labels: Sequence[str], config: ScanConfig
+    files: Sequence[_File],
+    labels: Sequence[str],
+    config: ScanConfig,
+    distributions: bool,
+    on_progress: ProgressCallback | None,
 ) -> ColumnsDocument:
-    # The order of the first file, then the columns each later file adds.
-    identities = dict.fromkeys(name for file in files for name in file.columns)
+    identities = column_identities([n for n, _ in file.columns] for file in files)
     columns = [_compared_column(identity, files) for identity in identities]
+    if distributions:
+        columns = _with_distributions(columns, files, on_progress)
     everywhere = [column for column in columns if column.files == len(files)]
     changed = sum(bool(column.changes) for column in everywhere)
     return ColumnsDocument(
@@ -542,6 +661,7 @@ def _document(
             delimiter=config.csv.delimiter,
             sensitive_values=config.exposure.sensitive_values,
             max_listed_values=config.limits.max_listed_frequencies,
+            distributions=distributions,
         ),
         summary=ColumnsSummary(
             columns=len(columns),
@@ -551,12 +671,12 @@ def _document(
         ),
         files=[
             ColumnsFile(
-                name=file.source.name,
+                name=file.view.source.name,
                 label=label,
-                size_bytes=file.source.size_bytes,
-                sha256=file.source.sha256,
+                size_bytes=file.view.source.size_bytes,
+                sha256=file.view.source.sha256,
                 # Only a source that is not a text has none.
-                encoding=file.source.encoding or "",
+                encoding=file.view.source.encoding or "",
                 rows=file.rows,
                 columns=len(file.columns),
                 since_previous=_file_change(columns, files, at),

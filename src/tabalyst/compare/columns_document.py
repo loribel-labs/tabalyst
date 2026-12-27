@@ -20,7 +20,7 @@ from tabalyst.models import ReportGenerator
 
 FORMAT: Final = "tabalyst.compare.columns"
 FORMAT_VERSION: Final = "0.2.0"
-FORMAT_REVISION: Final = 1
+FORMAT_REVISION: Final = 2
 SCHEMA_FILE: Final = "tabalyst.compare.columns.schema.json"
 
 Count = Annotated[int, Field(ge=0)]
@@ -56,11 +56,13 @@ class _Model(BaseModel):
 
 class ColumnsSettings(_Model):
     """How every file was read and scanned. ``max_listed_values`` is the number of
-    distinct values Scan lists for a column: beyond it a list is not complete."""
+    distinct values listed for a column: beyond it a list is not complete.
+    ``distributions`` says whether they were asked for."""
 
     delimiter: str
     sensitive_values: Literal["mask", "hide", "show"]
     max_listed_values: Count
+    distributions: bool
 
 
 class ChangeCount(_Model):
@@ -271,6 +273,61 @@ class ValueRow(_Model):
     by_file: list[ValueInFile | None]
 
 
+DistributionKind = Literal["numbers", "years", "lengths", "values"]
+Binning = Literal["each", "equal", "quantiles"]
+DistributionSource = Literal["scan", "second_reading"]
+
+
+class Interval(_Model):
+    """From ``lower``, included, to ``upper``, included or not. Between integers, years
+    and lengths both are included: ``lower`` equals ``upper`` for a single one."""
+
+    lower: Number
+    upper: Number
+    upper_included: bool
+
+
+class DistributionInFile(_Model):
+    """The values of a file in each interval, in the same order.
+
+    ``counts`` is ``null`` when the values are ``withheld`` by the exposure setting or
+    ``not_counted``, as for a list of values that is not complete. ``others`` are the
+    values present that are in no interval: a text among numbers, a date that reads in
+    two ways. The shares are of the values present in the column, ``null`` without any.
+    ``source`` is ``second_reading`` when the file was read again to count them.
+
+    ``shift`` is the share of the values, from 0 to 1, that would have to change interval
+    to get this distribution from the one of the previous file, ``others`` being one more
+    interval; ``null`` for the first file or when either has no counts.
+    """
+
+    status: Literal["counted", "withheld", "not_counted"]
+    source: DistributionSource | None
+    counts: list[Count] | None
+    shares: list[Annotated[float, Field(ge=0, le=1)]] | None
+    others: Count | None
+    others_share: Share
+    shift: Share
+
+
+class Distribution(_Model):
+    """How the values of a column spread, over intervals common to all the files.
+
+    ``numbers`` are the numbers, ``years`` the dates by year, ``lengths`` the texts by
+    number of characters and ``values`` the list of values, whose ``intervals`` are
+    ``null``: its counts follow the order of ``values`` of the column. ``binning`` is
+    ``each`` for one interval for each integer or value, ``equal`` for intervals of the
+    same width and ``quantiles`` when an extreme value would leave nearly all the others
+    in one of them. ``by_file`` has ``null`` for a file without the column.
+    """
+
+    kind: DistributionKind
+    binning: Binning
+    intervals: list[Interval] | None
+    by_file: list[DistributionInFile | None]
+    largest_shift: Share
+
+
 class ComparedColumn(_Model):
     """A column of at least one file, found again in the others by its exact name.
 
@@ -279,6 +336,10 @@ class ComparedColumn(_Model):
     number of files where the column is added, removed or changed. ``values`` is the
     union of the lists, the most frequent first, empty when the column is not compared
     on them.
+
+    ``distributions`` is ``null`` unless they were asked for, and empty when the column
+    has none that can be counted. ``largest_shift`` is the largest one of all of them: it
+    sorts the columns and never marks one as changed.
     """
 
     column: str
@@ -289,6 +350,8 @@ class ComparedColumn(_Model):
     steps: Count
     by_file: list[ColumnInFile]
     values: list[ValueRow]
+    distributions: list[Distribution] | None
+    largest_shift: Share
 
 
 class ColumnsSummary(_Model):
@@ -308,7 +371,7 @@ class ColumnsDocument(_Model):
 
     format: Literal["tabalyst.compare.columns"] = FORMAT
     format_version: Literal["0.2.0"] = FORMAT_VERSION
-    format_revision: Literal[1] = FORMAT_REVISION
+    format_revision: Literal[2] = FORMAT_REVISION
     generator: ReportGenerator
     settings: ColumnsSettings
     summary: ColumnsSummary

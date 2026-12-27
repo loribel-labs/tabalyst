@@ -180,7 +180,9 @@ def test_a_new_and_a_gone_value_are_told_between_complete_lists(tmp_path: Path) 
     assert [(v.value, v.count, v.share) for v in values.new.listed] == [("c", 25, 0.25)]
     assert [(v.value, v.count, v.share) for v in values.gone.listed] == [("a", 50, 0.5)]
     assert _last(column).changes == ["values_new", "values_gone"]
-    assert {row.value: [c and c.count for c in row.by_file] for row in column.values} == {
+    assert {
+        row.value: [c and c.count for c in row.by_file] for row in column.values
+    } == {
         "b": [50, 75],
         "a": [50, 0],
         "c": [0, 25],
@@ -387,7 +389,6 @@ def test_the_command_writes_beside_the_first_file(tmp_path: Path) -> None:
         ("--memory-budget-mb", "1024"),
         ("--window", "5"),
         ("--yes",),
-        ("--details",),
     ],
 )
 def test_an_option_about_rows_is_refused_even_at_its_default(

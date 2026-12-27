@@ -298,7 +298,8 @@ With `--key`, deleted rows probably found again under another key are pointed ou
 
 `--columns` compares the columns of 2 to 20 files instead of their rows, such as yearly
 exports, each file with the previous one: columns added or removed, types, missing values,
-ranges of numbers and dates, new and gone values.
+ranges of numbers and dates, new and gone values. With `--details`, one page per column draws its
+distribution in each file and measures how far it shifts from the previous one.
 
 Without `--columns`, the files must have the same columns in the same order. Only CSV files are
 read, values are compared as text unless `--tolerance` is given, and there is no Python function yet.

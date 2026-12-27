@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="{{ language }}" data-theme="dark">
+{%- import "compare_parts.html" as parts with context -%}
+{#- The rows of a distribution: an interval or a value, then its count and its share in each file. -#}
+{%- macro line(d, at) -%}{% for one in d.by_file %}{% if one and one.counts is not none %}{{ parts.side(one.counts[at], one.shares[at] if one.shares else none) }}{% else %}<td class="num">–</td>{% endif %}{% endfor %}{%- endmacro -%}
+{{ parts.page_head(title, _('Tabalyst Compare: the distribution of a column in %(count)s files', count=files | length | count)) }}
+<body>
+<a class="skip" href="#content">{{ _('Skip to the content') }}</a>
+<div class="shell">
+{{ parts.sidebar(sections) }}
+<div class="main"><main class="cp" id="content" tabindex="-1"><div class="wrap">
+<header>
+<p class="eyebrow">Tabalyst Compare / {{ _('Column') }}</p>
+<h1>{{ title }}</h1>
+<p class="lead">{{ _('How the values of this column spread in each file, over intervals common to all the files.') }}{{ parts.charts_note() }}</p>
+{{ parts.page_links() }}
+</header>
+{% for d in distributions %}{% set words = distribution_labels[d.kind] %}{% set names = interval_labels(d) if d.intervals is not none else [] %}{% set total = column['values'] | length if d.intervals is none else names | length %}
+<section class="panel" id="{{ d.kind }}" aria-labelledby="{{ d.kind }}-h">
+<div class="phead"><div><p class="eyebrow">{{ loop.index }} / {{ _('Distribution') }}</p><h2 id="{{ d.kind }}-h">{{ words[0] }}</h2><p>{{ words[1] }}</p></div></div>
+<div class="pbody">
+{% if d.binning == 'quantiles' %}<p class="muted">{{ _('An extreme value would leave nearly all the others in one interval. The intervals follow the quantiles instead: they do not have the same width.') }}</p>
+{% endif %}{% if d.intervals is none and total > max_drawn %}<p class="muted">{{ _('The chart draws the %(count)s most frequent values.', count=max_drawn | count) }}</p>
+{% endif %}{{ parts.chart(d.kind, _('Share of the values present in each interval, for each file.') if d.intervals is not none else _('Share of the values present for each value, for each file.')) }}
+<div class="tscroll" tabindex="0" role="region" aria-label="{{ _('Exact counts by file') }}"><table class="dtable measured"><caption class="chart-title">{{ _('Exact counts by file') }}</caption><thead><tr><th scope="col">{{ _('Value') if d.intervals is none else _('Interval') }}</th>{{ parts.file_heads(files) }}</tr></thead><tbody>
+<tr><th scope="row">{{ _('Distribution shift') }}</th>{% for one in d.by_file %}<td class="num">{{ parts.pct(one.shift if one else none) }}</td>{% endfor %}</tr>
+<tr><th scope="row">{{ _('Values present') }}</th>{% for e in column.by_file %}<td class="num">{% if e.facts %}{{ e.facts['values'] | count }}{% else %}–{% endif %}</td>{% endfor %}</tr>
+{% if d.intervals is not none %}{% for name in names %}<tr><th scope="row">{{ name }}</th>{{ line(d, loop.index0) }}</tr>
+{% endfor %}{% else %}{% for v in column['values'][:max_values] %}<tr><th scope="row">{{ parts.value(v.value) }}</th>{{ line(d, loop.index0) }}</tr>
+{% endfor %}{% endif %}{% if d.by_file | select | selectattr('others') | list %}<tr><th scope="row">{% if d.kind == 'numbers' %}{{ _('Not read as a number') }}{% elif d.kind == 'years' %}{{ _('Without a certain year') }}{% else %}{{ _('Other values') }}{% endif %}</th>{% for one in d.by_file %}{% if one and one.others is not none %}{{ parts.side(one.others, one.others_share) }}{% else %}<td class="num">–</td>{% endif %}{% endfor %}</tr>
+{% endif %}</tbody></table></div>
+{% if d.intervals is none and total > max_values %}<p class="muted sub">{{ _('Showing the %(shown)s most frequent of %(total)s listed values; the JSON document has them all.', shown=max_values | count, total=total | count) }}</p>
+{% endif %}<ul class="guard" style="margin-top:16px">
+<li>{{ _('The distribution shift is the share of the values that would have to change interval to get the distribution of a file from the one of the previous file. It does not say whether the change is a problem.') }}</li>
+{% if d.kind == 'numbers' and d.intervals | rejectattr('upper_included') | list %}<li>{{ _('A number equal to a bound is in the interval that starts with it. The last interval holds both its bounds.') }}</li>
+{% endif %}{% if d.by_file | select | selectattr('source', 'equalto', 'second_reading') | list %}<li>{{ _('This column has too many distinct numbers for Scan to count them one by one: a second reading of the files counted them in these intervals. The counts are exact.') }}</li>
+{% endif %}{% for one in d.by_file %}{% if one is none %}<li>{{ _('%(file)s does not have this column.', file=files[loop.index0].label) }}</li>
+{% elif one.status == 'withheld' %}<li>{{ _('%(file)s: the values are withheld by the exposure setting.', file=files[loop.index0].label) }}</li>
+{% elif one.status == 'not_counted' %}<li>{% if d.kind == 'values' %}{{ _('%(file)s: the list of values is not complete, so its distribution is not known.', file=files[loop.index0].label) }}{% else %}{{ _('%(file)s: the values could not be counted in these intervals.', file=files[loop.index0].label) }}{% endif %}</li>
+{% endif %}{% endfor %}</ul>
+</div>
+</section>
+{% endfor %}
+<p class="types-note" style="margin-top:20px">{{ parts.document_note() }}</p>
+</div></main></div></div>
+{{ parts.chart_scripts() }}
+</body>
+</html>

@@ -219,6 +219,8 @@ def script_texts() -> dict[str, str | dict[str, str]]:
             "changes": gettext("%(count)s rows with %(different)s different values"),
             "cell": gettext("%(count)s differences, %(share)s of the column"),
             "cellFile": gettext("%(count)s differences, %(share)s of the file"),
+            "present": gettext("%(name)s: %(share)s (%(count)s)"),
+            "cellPresent": gettext("%(count)s values, %(share)s of the values present"),
             "cellRows": gettext("%(count)s differences, %(share)s of the matched rows"),
         },
     }
