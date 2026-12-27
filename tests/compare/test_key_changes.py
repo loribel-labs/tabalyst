@@ -15,6 +15,7 @@ import pytest
 from typer.testing import CliRunner
 
 from tabalyst.cli import app
+from tabalyst.cli.compare import _Progress
 from tabalyst.compare import (
     CompareDocument,
     Tolerances,
@@ -372,3 +373,96 @@ def test_the_command_warns_of_the_probable_key_changes(tmp_path: Path) -> None:
     same = [*arguments[:2], str(reference), "--key", "id", "--force"]
     result = CliRunner().invoke(app, [*same, "-o", str(tmp_path / "o.json")])
     assert "probably changed" not in result.output
+
+
+# The progress ---------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("method", METHODS)
+def test_the_search_tells_its_progress_for_each_file(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, method: Any
+) -> None:
+    monkeypatch.setattr("tabalyst.compare.keychanges.PROGRESS_STEPS", 5)
+    reference = _write(tmp_path / "ref.csv", OLD)
+    start = _write(tmp_path / "start.csv", NEW)
+    files = [_write(tmp_path / "same.csv", OLD), _write(tmp_path / "new.csv", NEW)]
+    seen: list[tuple[int, int]] = []
+
+    compare_files(
+        reference,
+        files,
+        key="id",
+        start=start,
+        method=method,
+        on_key_search=lambda position, percent: seen.append((position, percent)),
+    )
+
+    # The first file has every key of the reference: nothing is searched.
+    assert {position for position, _ in seen} == {-1, 1}
+    for position in (-1, 1):
+        shares = [percent for at, percent in seen if at == position]
+        assert len(shares) > 2
+        assert shares == sorted(shares)
+        assert shares[-1] == 100
+        assert all(percent < 100 for percent in shares[:-1])
+
+
+def test_rows_without_a_clue_count_in_the_progress(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr("tabalyst.compare.keychanges.PROGRESS_STEPS", 1)
+    seen: list[int] = []
+    finder = KeyChangeFinder(
+        Rules(("id", "name", "city"), key="id"),
+        0,
+        10,
+        1 << 20,
+        rows=4,
+        on_progress=seen.append,
+    )
+    finder.add(0, ("", "Ann", ""))  # neither a key nor enough values: no clue
+    finder.add(1, ("X", "Bob", "Lyon"))
+    finder.delete(0, ("Y", "Cyd", "Nice"))  # like no added row: not stored
+    finder.delete(1, ("Z", "Bob", "Lyon"))
+    assert seen == [25, 33, 58, 66]
+    assert finder.result().pairs == 1
+    finder.close()
+    assert seen == sorted(seen)
+    assert seen[-1] == 100
+
+
+def test_a_short_search_has_no_progress(tmp_path: Path) -> None:
+    seen: list[int] = []
+    document = _document(
+        tmp_path, OLD, NEW, on_key_search=lambda _, percent: seen.append(percent)
+    )
+    assert _changes(document).pairs == 3
+    assert seen == []
+
+
+def test_the_terminal_shows_the_search_on_a_line_of_its_own(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setattr("sys.stderr.isatty", lambda: True)
+    progress = _Progress(["A", "B"])
+    progress.show(0, 100_000)
+    progress.show(0, 200_000)
+    progress.show_key_search(0, 40)
+    progress.show_key_search(0, 100)
+    progress.show(1, 100_000)
+    progress.done()
+    assert capsys.readouterr().err.replace("\r", "|") == (
+        "|A: Compared 100,000 rows|A: Compared 200,000 rows\n"
+        "|A: Searching for changed keys 40%|A: Searching for changed keys 100%\n"
+        "|B: Compared 100,000 rows\n"
+    )
+
+
+def test_nothing_is_shown_outside_a_terminal(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setattr("sys.stderr.isatty", lambda: False)
+    progress = _Progress(["A"])
+    progress.show_key_search(0, 40)
+    progress.done()
+    assert capsys.readouterr().err == ""

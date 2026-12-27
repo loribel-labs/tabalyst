@@ -43,6 +43,10 @@ Progress = Callable[[int, int], None]
 """Receives the position of the compared file, from 0, or ``START_POSITION``, and its
 rows read so far."""
 
+KeySearchProgress = Callable[[int, int], None]
+"""Receives the position of the compared file, as ``Progress`` does, and the share done
+of the search for its probably changed keys, in percent."""
+
 START_POSITION = -1
 """The position of the starting file, read before the compared ones."""
 
@@ -59,6 +63,7 @@ def compare_by_key_as_stream(
     start: Path | None = None,
     temp_dir: Path | None = None,
     on_progress: Progress | None = None,
+    on_key_search: KeySearchProgress | None = None,
 ) -> list[CompareResult]:
     """Compare each file with the reference, matching the rows by the value of ``key``.
 
@@ -127,6 +132,9 @@ def compare_by_key_as_stream(
                 rules=rules,
                 temp_dir=temp_dir,
                 on_rows=None if on_progress is None else partial(on_progress, position),
+                on_search=None
+                if on_key_search is None
+                else partial(on_key_search, position),
             )
 
         started = None if start is None else compare(start, START_POSITION, None)
@@ -153,6 +161,7 @@ def _compare_with_index(
     rules: Rules,
     temp_dir: Path | None,
     on_rows: Callable[[int], None] | None,
+    on_search: Callable[[int], None] | None,
 ) -> CompareResult:
     at = columns.index(key)
     index.next_file(starting=starting)
@@ -216,7 +225,8 @@ def _compare_with_index(
                 encoding=records.encoding,
             )
         finder: KeyChangeFinder | None = None
-        if tally.added and reference_keys.distinct > tally.unchanged + tally.modified:
+        deleted = reference_keys.distinct - tally.unchanged - tally.modified
+        if tally.added and deleted > 0:
             finder = closing_later.enter_context(
                 closing(
                     KeyChangeFinder(
@@ -225,6 +235,8 @@ def _compare_with_index(
                         max_examples,
                         key_changes_budget(plan.memory_budget_bytes),
                         temp_dir,
+                        rows=tally.added + deleted,
+                        on_progress=on_search,
                     )
                 )
             )

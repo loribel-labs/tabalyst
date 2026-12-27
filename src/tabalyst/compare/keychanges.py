@@ -11,7 +11,7 @@ import json
 import sqlite3
 import sys
 from collections import Counter, deque
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
 from hashlib import blake2b
 from pathlib import Path
@@ -36,6 +36,10 @@ MARK_BYTES: Final = 75
 """Memory an entry of the set of the marks takes."""
 
 CACHE_BYTES: Final = 16 * MIB
+
+PROGRESS_STEPS: Final = 100_000
+"""Readings of a row between two calls of the progress callback: a short search says
+nothing."""
 
 _BATCH: Final = 5_000
 _FLOAT_ERROR: Final = 1e-12
@@ -108,6 +112,33 @@ class _Seen:
     done: bool = False
 
 
+class _Progress:
+    """The share of the search done, in percent. Each of the ``rows`` to feed is read once
+    to be stored, then once for each clue; one that is not stored skips these."""
+
+    def __init__(self, rows: int, report: Callable[[int], None] | None) -> None:
+        self._rows = rows
+        self._total = rows * (1 + len(_CLUES))
+        self._report = report
+        self._done = 0
+        self._next = PROGRESS_STEPS
+
+    def advance(self, steps: int = 1) -> None:
+        self._done += steps
+        if self._done >= self._next and self._report is not None:
+            self._next = self._done + PROGRESS_STEPS
+            # 100 is for the end: the pairs are still to be settled after the last row.
+            self._report(min(99, 100 * self._done // max(1, self._total)))
+
+    def read_clue(self, number: int) -> None:
+        """Every row was read for the clue ``number``, those that lack it included."""
+        self.advance(max(0, self._rows * (2 + number) - self._done))
+
+    def finish(self) -> None:
+        if self._total >= PROGRESS_STEPS and self._report is not None:
+            self._report(100)
+
+
 class KeyChangeFinder:
     """Pairs the deleted and the added rows of one compared file on two clues: every other
     compared value is the same, or the key is the same but for its spaces, its case and
@@ -122,6 +153,9 @@ class KeyChangeFinder:
     ``budget_bytes``, then in a temporary file under ``temp_dir``. The result does not
     depend on either. ``close()`` releases both; the errors of the storage are
     ``TemporaryStorageError``.
+
+    ``on_progress`` receives the share of the search done, in percent, from the number of
+    ``rows`` that will be fed; it is not called for a short search.
     """
 
     def __init__(
@@ -131,8 +165,12 @@ class KeyChangeFinder:
         max_examples: int,
         budget_bytes: int,
         temp_dir: Path | None = None,
+        *,
+        rows: int = 0,
+        on_progress: Callable[[int], None] | None = None,
     ) -> None:
         self._rules = rules
+        self._progress = _Progress(rows, on_progress)
         self._key_index = key_index
         self._max_examples = max_examples
         self._budget = budget_bytes
@@ -183,9 +221,11 @@ class KeyChangeFinder:
             if side == _ADDED:
                 self._marks.update(marks)
             elif not any(mark in self._marks for mark in marks):
-                return
+                marks = []
         if not marks:
+            self._progress.advance(1 + len(_CLUES))
             return
+        self._progress.advance()
         total = sum(number for _, _, number in numbers)
         slack = sum(self._tolerances[at] for at, _, _ in numbers)
         slack += _FLOAT_ERROR * sum(abs(number) for _, _, number in numbers)
@@ -255,9 +295,14 @@ class KeyChangeFinder:
             )
             self._conn.execute("BEGIN")
             for at, clue in enumerate(_CLUES):
-                _ClueSearch(self._conn, at, clue, self._rules, self._tolerances).run()
+                _ClueSearch(
+                    self._conn, at, clue, self._rules, self._tolerances, self._progress
+                ).run()
+                self._progress.read_clue(at)
             self._conn.execute("COMMIT")
-            return self._settle()
+            found = self._settle()
+            self._progress.finish()
+            return found
         except (sqlite3.Error, OSError) as exc:
             raise storage_failure(exc) from exc
 
@@ -366,8 +411,10 @@ class _ClueSearch:
         clue: _Clue,
         rules: Rules,
         tolerances: dict[int, float],
+        progress: _Progress,
     ) -> None:
         self._conn = connection
+        self._progress = progress
         self._number = number
         self._clue = clue
         self._rules = rules
@@ -395,6 +442,7 @@ class _ClueSearch:
         # Told apart from the runs of the other clue by its parity.
         run = self._number
         for digest, row in self._rows():
+            self._progress.advance()
             if digest != current:
                 self._finish(window)
                 current, crowded = digest, None

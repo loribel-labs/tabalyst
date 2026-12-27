@@ -236,23 +236,30 @@ def _confirm(plan: MethodPlan, *, assume_yes: bool) -> bool:
 
 class _Progress:
     """The compared rows read, on one rewritten line of a terminal's standard error for
-    each compared file."""
+    each compared file, then the search for its changed keys on another one."""
 
     def __init__(self, labels: Sequence[str]) -> None:
         self._labels = labels
-        self._shown: int | None = None
+        # The file and the step of the current line.
+        self._shown: tuple[int, str] | None = None
 
     def show(self, position: int, rows: int) -> None:
+        self._line(position, "rows", f"Compared {rows:,} rows")
+
+    def show_key_search(self, position: int, percent: int) -> None:
+        self._line(position, "keys", f"Searching for changed keys {percent}%")
+
+    def _line(self, position: int, step: str, text: str) -> None:
         if not sys.stderr.isatty():
             return
-        if self._shown not in (None, position):
+        if self._shown not in (None, (position, step)):
             typer.echo("", err=True)
         if position == START_POSITION:
             name = "Starting file: "
         else:
             name = f"{self._labels[position]}: " if len(self._labels) > 1 else ""
-        typer.echo(f"\r{name}Compared {rows:,} rows", err=True, nl=False)
-        self._shown = position
+        typer.echo(f"\r{name}{text}", err=True, nl=False)
+        self._shown = (position, step)
 
     def done(self) -> None:
         if self._shown is not None:
@@ -633,6 +640,7 @@ def compare_command(
             window=window,
             confirmed=confirmed,
             on_progress=progress.show,
+            on_key_search=progress.show_key_search,
         )
         progress.done()
         document = build_document(*results, labels=labels)

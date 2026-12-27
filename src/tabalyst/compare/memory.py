@@ -12,9 +12,10 @@ by highest total similarity; by key, rows are paired by the value of a column.
 from __future__ import annotations
 
 import difflib
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from contextlib import closing
 from dataclasses import dataclass, field
+from functools import partial
 from pathlib import Path
 
 from tabalyst.compare.budget import (
@@ -23,6 +24,7 @@ from tabalyst.compare.budget import (
     key_changes_budget,
 )
 from tabalyst.compare.keychanges import KeyChangeFinder, KeyChanges
+from tabalyst.compare.keystream import START_POSITION, KeySearchProgress
 from tabalyst.compare.repair import RepairTally
 from tabalyst.compare.result import (
     MIN_SIMILARITY,
@@ -65,6 +67,7 @@ def compare_in_memory(
     rules: Rules,
     start: Path | None = None,
     temp_dir: Path | None = None,
+    on_key_search: KeySearchProgress | None = None,
 ) -> list[CompareResult]:
     """Compare each file with the reference, both read whole into memory. The reference
     is read once and one compared file is held at a time. ``start``, which needs a
@@ -91,7 +94,9 @@ def compare_in_memory(
         keyed, repeats, facts = _by_key(rows, key_index, rules, max_examples)
     loaded = _Reference(columns, rows, source, key, key_index, keyed, repeats, facts)
 
-    def compare(path: Path, begun: _Start | None) -> tuple[CompareResult, _Loaded]:
+    def compare(
+        path: Path, position: int, begun: _Start | None
+    ) -> tuple[CompareResult, _Loaded]:
         return _compare_one(
             loaded,
             path,
@@ -101,10 +106,13 @@ def compare_in_memory(
             plan=plan,
             rules=rules,
             temp_dir=temp_dir,
+            on_search=None
+            if on_key_search is None
+            else partial(on_key_search, position),
         )
 
-    begun = None if start is None else _Start(*compare(start, None))
-    return [compare(path, begun)[0] for path in compared]
+    begun = None if start is None else _Start(*compare(start, START_POSITION, None))
+    return [compare(path, position, begun)[0] for position, path in enumerate(compared)]
 
 
 @dataclass(frozen=True)
@@ -154,6 +162,7 @@ def _compare_one(
     plan: MethodPlan,
     rules: Rules,
     temp_dir: Path | None,
+    on_search: Callable[[int], None] | None,
 ) -> tuple[CompareResult, _Loaded]:
     columns, reference_rows = reference.columns, reference.rows
     key_index = reference.key_index
@@ -233,6 +242,7 @@ def _compare_one(
                 max_examples=max_examples,
                 plan=plan,
                 temp_dir=temp_dir,
+                on_search=on_search,
             ),
         )
         return result, _Loaded(compared_rows, new, repeats)
@@ -250,12 +260,21 @@ def _key_changes(
     max_examples: int,
     plan: MethodPlan,
     temp_dir: Path | None,
+    on_search: Callable[[int], None] | None,
 ) -> KeyChanges:
     if not matched.deleted or not matched.added:
         return KeyChanges()
     budget = key_changes_budget(plan.memory_budget_bytes)
     with closing(
-        KeyChangeFinder(rules, key_index, max_examples, budget, temp_dir)
+        KeyChangeFinder(
+            rules,
+            key_index,
+            max_examples,
+            budget,
+            temp_dir,
+            rows=len(matched.added) + len(matched.deleted),
+            on_progress=on_search,
+        )
     ) as finder:
         for b in matched.added:
             finder.add(b, compared[b])

@@ -18,7 +18,11 @@ from tabalyst.compare.budget import (
     MethodPlan,
     plan_method,
 )
-from tabalyst.compare.keystream import Progress, compare_by_key_as_stream
+from tabalyst.compare.keystream import (
+    KeySearchProgress,
+    Progress,
+    compare_by_key_as_stream,
+)
 from tabalyst.compare.memory import compare_in_memory
 from tabalyst.compare.natures import DATE_ORDERS, DateOrder
 from tabalyst.compare.result import (
@@ -89,11 +93,13 @@ def compare_csv(
     confirmed: bool = False,
     temp_dir: Path | None = None,
     on_progress: Callable[[int], None] | None = None,
+    on_key_search: Callable[[int], None] | None = None,
 ) -> CompareResult:
     """Compare ``compared`` against ``reference`` and count the differences.
 
-    ``on_progress`` receives the compared rows read so far, under ``stream`` only. The
-    rest is as in ``compare_files``.
+    ``on_progress`` receives the compared rows read so far, under ``stream`` only, and
+    ``on_key_search`` the percentage done of the search for changed keys. The rest is as
+    in ``compare_files``.
     """
     return compare_files(
         reference,
@@ -111,6 +117,9 @@ def compare_csv(
         confirmed=confirmed,
         temp_dir=temp_dir,
         on_progress=None if on_progress is None else lambda _, rows: on_progress(rows),
+        on_key_search=None
+        if on_key_search is None
+        else lambda _, percent: on_key_search(percent),
     )[0]
 
 
@@ -131,6 +140,7 @@ def compare_files(
     confirmed: bool = False,
     temp_dir: Path | None = None,
     on_progress: Progress | None = None,
+    on_key_search: KeySearchProgress | None = None,
 ) -> list[CompareResult]:
     """Compare each file with ``reference``, independently, and count the differences:
     one result for each file, in the order given. The reference is read once.
@@ -148,6 +158,9 @@ def compare_files(
     only the first is compared; ``reference_keys`` and ``compared_keys`` count the
     others. ``on_progress`` receives the position of the compared file, from 0, and its
     rows read so far, under ``stream`` only; the position is -1 for ``start``.
+    ``on_key_search`` receives the same position and the percentage done of the search for
+    the keys that were probably changed, whatever the method: it follows the reading of
+    each file when rows are matched by key, and is not called when it is short.
 
     ``start`` is the file the compared ones come from, before they were repaired. It needs
     a ``key`` too. Each result then has a ``repair``: what became of the differences the
@@ -222,6 +235,7 @@ def compare_files(
             start=start,
             rules=rules,
             temp_dir=temp_dir,
+            on_key_search=on_key_search,
         )
     if key is not None:
         return compare_by_key_as_stream(
@@ -235,6 +249,7 @@ def compare_files(
             rules=rules,
             temp_dir=temp_dir,
             on_progress=on_progress,
+            on_key_search=on_key_search,
         )
     return [
         compare_as_stream(
