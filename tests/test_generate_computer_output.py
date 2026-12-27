@@ -5,6 +5,7 @@
 """Verify localized Computer projections, streaming output, and metadata."""
 
 import csv
+import gc
 import hashlib
 import json
 import re
@@ -283,6 +284,9 @@ def test_streaming_memory_does_not_scale_with_row_count(tmp_path: Path) -> None:
                         output_profile="extended")
     peaks = []
     for count in (1000, 3000):
+        # Each row may leave objects in reference cycles: without this, the peak
+        # depends on when the garbage collector last ran, so on the earlier tests.
+        gc.collect()
         tracemalloc.start()
         write_computer_csvs(package, outputs, tmp_path / "meta.json", rows=count,
                             output_profile="extended")
