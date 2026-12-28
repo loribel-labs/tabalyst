@@ -1,7 +1,23 @@
 ---
 title: "Notes de version"
-description: "Un court résumé de ce qui a changé dans chaque version de Tabalyst, de 0.1.x à 0.8.10."
+description: "Un court résumé de ce qui a changé dans chaque version de Tabalyst, de 0.1.x à 0.8.11."
 ---
+
+## 0.8.11
+
+[Tabalyst Compare](../compare/index.md) peut maintenant lire des fichiers qui mélangent des dates
+avec le jour en premier et avec le mois en premier, comme un fichier assemblé à partir de plusieurs
+sources. Avec [`--date-order-by`](../compare/index.md#un-ordre-pour-chaque-valeur-dune-colonne), une
+colonne comme la source donne l’ordre des dates de chaque ligne. Les résultats comptent ce que chaque
+ordre a tranché, et un avertissement dit quand il ne convient pas aux dates.
+
+Avec `--key`, le terminal montre maintenant l’avancement de la recherche des
+[clés modifiées](../compare/index.md#clés-probablement-modifiées), qui peut être longue sur de gros
+fichiers.
+
+Le document JSON des lignes change : la [révision 5](../compare/index.md#révisions-du-format) ne se lit
+pas comme celle de la 0.8.10. Relancez les comparaisons précédentes. Le document de `--columns` ne
+change pas.
 
 ## 0.8.10
 

@@ -1,7 +1,23 @@
 ---
 title: Release notes
-description: A short summary of what changed in each Tabalyst release from 0.1.x to 0.8.10.
+description: A short summary of what changed in each Tabalyst release from 0.1.x to 0.8.11.
 ---
+
+## 0.8.11
+
+[Tabalyst Compare](../compare/index.md) can now read files that mix day-first and
+month-first dates, such as a file put together from several sources. With
+[`--date-order-by`](../compare/index.md#an-order-for-each-value-of-a-column), a column
+such as the source gives the order of the dates of each row. The results count what each
+order settled, and a warning says when it does not fit the dates.
+
+With `--key`, the terminal now shows the progress of the search for
+[changed keys](../compare/index.md#keys-that-were-probably-changed), which can take a
+while on large files.
+
+The JSON document of the rows changes:
+[revision 5](../compare/index.md#format-revisions) does not read like the one of 0.8.10.
+Run earlier comparisons again. The document of `--columns` stays the same.
 
 ## 0.8.10
 
