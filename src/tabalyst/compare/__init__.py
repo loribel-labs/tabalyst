@@ -48,6 +48,7 @@ from tabalyst.compare.rules import (
 from tabalyst.compare.text_report import (
     ambiguous_dates_note,
     date_order_by_warnings,
+    date_order_search_warning,
     mixed_dates_warning,
     probable_key_changes_warning,
     render_text,
@@ -73,6 +74,7 @@ __all__ = [
     "compare_schema",
     "compare_schema_text",
     "date_order_by_warnings",
+    "date_order_search_warning",
     "default_labels",
     "detail_links",
     "details_directory",

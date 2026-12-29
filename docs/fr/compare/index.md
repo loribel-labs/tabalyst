@@ -154,7 +154,7 @@ tabalyst compare orders.csv orders-clean.csv --key id --date-order dmy
 - **Sans cette option, ces dates restent ambiguës.** La commande les compte et nomme l’option :
 
   ```text
-  Note: 2 different values are dates that read in two ways, such as 03/04/2026. Use --date-order dmy or --date-order mdy to settle them.
+  Note: 2 different values are dates that read in two ways, such as 03/04/2026. Use --date-order dmy or --date-order mdy to settle them, or --date-order auto to search for the order.
   ```
 
 - **Un seul ordre pour tous les fichiers**, la référence et le fichier de départ compris. Quand l’ordre
@@ -169,7 +169,7 @@ tabalyst compare orders.csv orders-clean.csv --key id --date-order dmy
   diffèrent entre deux fichiers sont regardées.
 
   ```text
-  Warning: dates are written in both orders (column 'ordered': 1 day first and 1 month first in orders-mixed.csv). --date-order would read some of the dates such as 03/04/2026 wrong: leave it out.
+  Warning: dates are written in both orders (column 'ordered': 1 day first and 1 month first in orders-mixed.csv). --date-order dmy or mdy would read some of the dates such as 03/04/2026 wrong: leave it out, or search for the column that gives the order with --date-order auto.
   ```
 
 - **Elle ne tranche que les dates qui se lisent de deux façons.** `25/04/2026` n’a qu’une lecture et
@@ -223,6 +223,60 @@ Dates by order, among those that differ from the reference
   date écrite `2026-04-03` n’a pas ce problème.
 - **La commande s’arrête avant de lire les lignes** quand la colonne n’est pas dans l’en-tête, quand une
   valeur est donnée deux fois, ou quand une valeur est donnée sans `--date-order-by`.
+
+### Laisser Compare chercher l’ordre
+
+Quand vous ne connaissez pas les ordres, `--date-order auto` les cherche dans la référence et dans le
+fichier de départ, avant la comparaison :
+
+```console
+tabalyst compare orders.csv orders-clean.csv --key id --date-order auto
+```
+
+```text
+Date order   by column 'source': dmy for 'east', mdy for 'west'
+             found by --date-order auto
+             same as --date-order-by source --date-order east=dmy --date-order west=mdy
+```
+
+- **Seules les dates à une seule lecture prouvent un ordre.** `25/04/2026` prouve le jour en premier et
+  `04/26/2026` le mois en premier. Un ordre demande 10 lignes d’un même fichier qui le prouvent, et aucune
+  date contraire.
+- **Un seul ordre quand toutes les preuves concordent.** C’est alors celui de toutes les lignes, sans
+  colonne.
+- **Une colonne quand les deux ordres sont là.** Compare garde une colonne qui les explique sans une seule
+  date contraire. Quand plusieurs colonnes conviennent, il garde celle qui tranche le plus de dates, puis
+  celle qui a le moins de valeurs, et nomme les autres. La clé, les colonnes de dates et celles qui ont
+  plus de 1 000 valeurs sont écartées.
+- **La colonne que vous connaissez.** Avec `--date-order-by source --date-order auto`, seul l’ordre de
+  chaque valeur est cherché. Une date contraire écarte alors sa valeur, et pas les autres.
+- **Les fichiers comparés ne prouvent rien** : un nettoyage a pu inverser le jour et le mois. Les dates des
+  colonnes données à `--ignore` ne prouvent rien non plus.
+
+Les ordres trouvés servent ensuite comme si vous les aviez donnés. Le résumé, la page et le document JSON
+montrent les lignes qui prouvent chaque ordre, et les options qui donnent le même résultat sans
+recherche :
+
+```text
+Proofs of the date order: rows with a date that reads in one order only
+                                 Day first Month first
+  'east' (dmy)
+    orders.csv                          16           0
+  'west' (mdy)
+    orders.csv                           0          16
+```
+
+- **Rien n’est trouvé sans assez de preuves.** Les dates restent ambiguës et sont comptées, et un
+  avertissement dit pourquoi :
+
+  ```text
+  Warning: --date-order auto found no order: the dates are written in both orders and no column explains them without a contrary date. The dates such as 03/04/2026 stay ambiguous. If you know the column, name it with --date-order-by COLUMN: the order of each value is then searched for on its own.
+  ```
+
+- **La recherche lit une fois de plus la référence et le fichier de départ**, environ 20 secondes pour un
+  fichier d’un million de lignes et 50 colonnes. Sans `auto`, rien n’est cherché.
+- **Un ordre qui change d’une colonne de dates à l’autre**, ou qui dépend de deux colonnes à la fois, n’est
+  pas trouvé.
 
 ## Ignorer une colonne ou accepter un écart
 
@@ -858,7 +912,7 @@ budget, la commande pose la question avant de commencer ; hors d’un terminal,
 ## Le document JSON
 
 `<name>.compare.json` a pour `format` `tabalyst.compare`, pour `format_version` `0.2.0` et pour
-`format_revision` 5. Le format est expérimental. Il contient :
+`format_revision` 6. Le format est expérimental. Il contient :
 
 | Membre | Contenu |
 | --- | --- |
@@ -870,6 +924,7 @@ budget, la commande pose la question avant de commencer ; hors d’un terminal,
 | `across_files` | Les fichiers pris ensemble : les natures et les colonnes, avec le nombre de fichiers (`files`) qui ont une différence |
 | `mixed_dates` | Les colonnes dont les dates sont écrites dans les deux ordres de jour et de mois, avec les nombres `day_first`, `month_first` et `contradicting` (contraires à l’ordre de leur ligne) de chaque fichier ; vide quand il n’y en a pas. Avec `date_order_by`, seulement les colonnes qui ont une date contraire |
 | `date_order_groups` | Pour chaque valeur de `date_order_by`, puis pour les autres lignes (`value` vaut `null`) : son ordre, ses lignes dans la référence (`rows`) et, pour chaque fichier, les dates `settled`, `ambiguous`, `day_first`, `month_first` et `contradicting` ; vide sans `--date-order-by` |
+| `date_order_search` | Ce que `--date-order auto` a trouvé, `null` sans lui : le résultat (`outcome` : `by_column`, `one_order` ou `not_found`, avec sa raison, `problem`), la colonne (`column`), ses valeurs (`values`) avec leur ordre et les lignes qui le prouvent dans chaque fichier, les autres colonnes qui expliquent les ordres (`other_columns`) et les `options` qui donnent les mêmes ordres. Les ordres trouvés sont aussi dans `settings` |
 
 Une entrée de `compared` contient :
 
@@ -1149,16 +1204,17 @@ ne sont dans aucun intervalle, et `shift` est l’écart de distribution depuis 
 | 2 | 0.8.8 | `compared` est une liste et contient les résultats de chaque fichier ; `across_files`, les natures, les changements répétés, les clés répétées, les positions, les parts, les avis et le fichier de départ (`start`, `repair`) s’ajoutent ; `by_column` devient `columns`, et la méthode passe de `settings` à `reading` |
 | 3 | 0.8.9 | La nature `ambiguous` devient `ambiguous_number` et `ambiguous_date`. Dans `repair`, le statut `reformatted` n’est plus compté dans `new` ; les valeurs vidées et les doublons s’ajoutent. `settings` a `date_order`, chaque avis a `values`, et `mixed_dates` s’ajoute |
 | 4 | 0.8.10 | `settings` a `ignored_columns` et `tolerances` ; les colonnes ignorées ne sont dans aucune liste de colonnes, sauf la première. S’ajoutent `unchanged_tolerated` dans `rows`, `tolerated` dans `values`, et `tolerance`, `tolerated` et `largest_tolerated_gap` dans chaque colonne. Dans `repair`, le statut `repaired_within_tolerance` s’ajoute. S’ajoutent aussi `probable_key_changes`, l’avis `keys_probably_changed` et les `gaps` de chaque colonne |
-| 5 | Depuis 0.8.11 | `settings` a `date_order_by`, `date_order_groups` s’ajoute, et chaque fichier de `mixed_dates` a `contradicting` |
+| 5 | 0.8.11 | `settings` a `date_order_by`, `date_order_groups` s’ajoute, et chaque fichier de `mixed_dates` a `contradicting` |
+| 6 | Depuis 0.8.12 | `date_order_search` s’ajoute |
 
-Un document d’une révision antérieure ne suit pas le schéma de la révision 5 : relancez la comparaison.
+Un document d’une révision antérieure ne suit pas le schéma de la révision 6 : relancez la comparaison.
 
 ## Limites
 
 - Fichiers CSV seulement : ni Excel, ni JSON, ni dossier, ni motif.
 - Les mêmes colonnes dans le même ordre. Une colonne ajoutée, retirée, renommée ou déplacée
   arrête la commande avec une erreur, sauf avec `--columns`.
-- Une seule colonne et des valeurs exactes pour `--date-order-by` : pas de motif, et un seul ordre par ligne dans tous les
+- Une seule colonne et des valeurs exactes pour `--date-order-by`, données ou trouvées par `--date-order auto` : pas de motif, et un seul ordre par ligne dans tous les
   fichiers.
 - Une seule colonne de clé. Seule la première ligne d’une clé répétée est comparée.
 - Une tolérance est un écart absolu entre deux nombres : ni en pourcentage, ni entre deux dates.

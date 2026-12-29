@@ -27,6 +27,7 @@ from tabalyst.compare import (
     compare_files,
     compare_page_path,
     date_order_by_warnings,
+    date_order_search_warning,
     default_labels,
     detail_links,
     details_directory,
@@ -239,7 +240,7 @@ class _Progress:
     def __init__(self, labels: Sequence[str]) -> None:
         self._labels = labels
         # The file and the step of the current line.
-        self._shown: tuple[int, str] | None = None
+        self._shown: tuple[int | None, str] | None = None
 
     def show(self, position: int, rows: int) -> None:
         self._line(position, "rows", f"Compared {rows:,} rows")
@@ -247,12 +248,18 @@ class _Progress:
     def show_key_search(self, position: int, percent: int) -> None:
         self._line(position, "keys", f"Searching for changed keys {percent}%")
 
-    def _line(self, position: int, step: str, text: str) -> None:
+    def show_order_search(self, rows: int) -> None:
+        self._line(None, "orders", f"Searching for the date order: {rows:,} rows read")
+
+    def _line(self, position: int | None, step: str, text: str) -> None:
+        """``position`` is ``None`` for a step that no compared file has."""
         if not sys.stderr.isatty():
             return
         if self._shown not in (None, (position, step)):
             typer.echo("", err=True)
-        if position == START_POSITION:
+        if position is None:
+            name = ""
+        elif position == START_POSITION:
             name = "Starting file: "
         else:
             name = f"{self._labels[position]}: " if len(self._labels) > 1 else ""
@@ -431,13 +438,14 @@ def compare_command(
         list[str] | None,
         typer.Option(
             "--date-order",
-            metavar="dmy|mdy|VALUE=dmy|VALUE=mdy",
+            metavar="dmy|mdy|auto|VALUE=dmy|VALUE=mdy",
             help=(
                 "How to read the dates that read in two ways, such as 03/04/2026, in "
                 "every file: dmy, day first, or mdy, month first. Default: they stay "
                 "ambiguous. A date that reads in one way does not change. With "
                 "--date-order-by, VALUE=dmy is for the rows that have this value; repeat "
-                "it for each value."
+                "it for each value. auto searches for the order in the reference and the "
+                "starting file, and for the column it depends on."
             ),
         ),
     ] = None,
@@ -449,7 +457,8 @@ def compare_command(
             help=(
                 "The column whose value in the reference row gives the order of the dates "
                 "of the row, in every file, with --date-order VALUE=dmy for each value. A "
-                "value without an order keeps the one of --date-order dmy or mdy, if any."
+                "value without an order keeps the one of --date-order dmy or mdy, if any. "
+                "With --date-order auto, the order of each value is searched for."
             ),
         ),
     ] = None,
@@ -656,6 +665,7 @@ def compare_command(
             confirmed=confirmed,
             on_progress=progress.show,
             on_key_search=progress.show_key_search,
+            on_order_search=progress.show_order_search,
         )
         progress.done()
         document = build_document(*results, labels=labels)
@@ -689,6 +699,9 @@ def compare_command(
     changed_keys = probable_key_changes_warning(results, labels)
     if changed_keys is not None:
         typer.echo(f"Warning: {changed_keys}", err=True)
+    unfound = date_order_search_warning(results)
+    if unfound is not None:
+        typer.echo(f"Warning: {unfound}", err=True)
     mixed = mixed_dates_warning(results, labels)
     if mixed is not None:
         typer.echo(f"Warning: {mixed}", err=True)

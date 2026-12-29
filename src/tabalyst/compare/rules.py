@@ -11,12 +11,17 @@ import re
 from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass, field
 from decimal import Decimal
-from typing import Final
+from typing import Final, Literal
 
 from tabalyst.compare.natures import DATE_ORDERS, DateOrder, tolerated_gap
 from tabalyst.errors import ConfigurationError, InputError
 
 Row = tuple[str, ...]
+
+AutoDateOrder = Literal["auto"]
+"""What asks to search for the order of the dates, in place of an order."""
+
+AUTO: Final[AutoDateOrder] = "auto"
 
 _TOLERANCE: Final = re.compile(r"[0-9]+(?:\.[0-9]+)?|\.[0-9]+")
 
@@ -67,22 +72,30 @@ def parse_tolerances(texts: Sequence[str]) -> Tolerances:
 @dataclass(frozen=True)
 class DateOrderBy:
     """The column whose value gives the order of the dates of a row, and the order of each
-    of its values, compared as exact texts."""
+    of its values, compared as exact texts. ``orders`` is empty only to search for the
+    orders of this column."""
 
     column: str
-    orders: Mapping[str, DateOrder]
+    orders: Mapping[str, DateOrder] = field(default_factory=dict)
 
 
 def parse_date_orders(
     texts: Sequence[str], column: str | None = None
-) -> tuple[DateOrder | None, DateOrderBy | None]:
+) -> tuple[DateOrder | AutoDateOrder | None, DateOrderBy | None]:
     """Read ``ORDER``, the default one, and ``VALUE=ORDER`` for the rows that have this
     value in ``column``. The last ``=`` is the separator, since a value may hold one; an
-    empty value stands for the empty cells.
+    empty value stands for the empty cells. ``auto`` alone asks to search for the orders,
+    those of ``column`` when it is given.
 
-    Raises ``ConfigurationError`` for an unknown order, for an order given twice, and for
-    values without a column or a column without values.
+    Raises ``ConfigurationError`` for an unknown order, for an order given twice or beside
+    ``auto``, and for values without a column or a column without values.
     """
+    if any(text.strip().casefold() == AUTO for text in texts):
+        if len(texts) > 1:
+            raise ConfigurationError(
+                "--date-order auto searches for every order: remove the other --date-order."
+            )
+        return AUTO, None if column is None else DateOrderBy(column)
     default: DateOrder | None = None
     orders: dict[str, DateOrder] = {}
     for text in texts:
@@ -90,8 +103,9 @@ def parse_date_orders(
         order = next((o for o in DATE_ORDERS if o == name.strip().casefold()), None)
         if order is None:
             raise ConfigurationError(
-                f"--date-order {text!r} is not a date order: give dmy, day first, or "
-                "mdy, month first, or VALUE=dmy with --date-order-by COLUMN."
+                f"--date-order {text!r} is not a date order: give dmy, day first, mdy, "
+                "month first, or auto to search for it, or VALUE=dmy with "
+                "--date-order-by COLUMN."
             )
         if value in orders if separator else default is not None:
             of = f"value {value!r}" if separator else "every row"
@@ -110,7 +124,8 @@ def parse_date_orders(
     if not orders:
         raise ConfigurationError(
             f"--date-order-by {column!r} needs the order of at least one value: add "
-            "--date-order VALUE=dmy or --date-order VALUE=mdy."
+            "--date-order VALUE=dmy or --date-order VALUE=mdy, or --date-order auto to "
+            "search for them."
         )
     return default, DateOrderBy(column, orders)
 
@@ -124,19 +139,26 @@ def decimal_text(value: Decimal) -> str:
     return text.rstrip("0").rstrip(".") if "." in text else text
 
 
+def order_column(columns: tuple[str, ...], name: str) -> int:
+    """The position of the column of ``--date-order-by``; raises ``InputError`` when it is
+    not in the header once."""
+    count = columns.count(name)
+    if count != 1:
+        where = "not in the header" if not count else "in the header several times"
+        raise InputError(f"--date-order-by: column {name!r} is {where}.")
+    return columns.index(name)
+
+
 def _order_column(columns: tuple[str, ...], by: DateOrderBy | None) -> int | None:
     if by is None:
         return None
-    count = columns.count(by.column)
-    if count != 1:
-        where = "not in the header" if not count else "in the header several times"
-        raise InputError(f"--date-order-by: column {by.column!r} is {where}.")
+    at = order_column(columns, by.column)
     if not by.orders:
         raise InputError("--date-order-by needs the order of at least one value.")
     for order in by.orders.values():
         if order not in DATE_ORDERS:
             raise InputError(f"Unknown date order {order!r}: use dmy or mdy.")
-    return columns.index(by.column)
+    return at
 
 
 class Rules:

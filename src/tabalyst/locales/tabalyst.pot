@@ -11786,6 +11786,13 @@ msgstr ""
 #: templates/compare_parts.html
 #, python-format
 msgid ""
+"The dates that read in two ways are read in the order found for the value of "
+"<code>%(column)s</code> in the reference row (<code>--date-order auto</code>)."
+msgstr ""
+
+#: templates/compare_parts.html
+#, python-format
+msgid ""
 "The dates that read in two ways are read in the order given for the value of "
 "<code>%(column)s</code> in the reference row (<code>--date-order-by</code>)."
 msgstr ""
@@ -11959,8 +11966,12 @@ msgstr ""
 
 #: templates/compare_parts.html
 msgid ""
-"The option <code>--date-order</code> would read some of the dates such as <code>03/04/2026</code>"
-" wrong: leave it out."
+"One order for every row (<code>--date-order dmy</code> or <code>mdy</code>) would read some of "
+"the dates such as <code>03/04/2026</code> wrong: leave it out."
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "To search for the column that gives the order of each row, use <code>--date-order auto</code>."
 msgstr ""
 
 #: templates/compare_parts.html
@@ -11989,6 +12000,123 @@ msgid "Only the dates that differ between two files are counted."
 msgstr ""
 
 #: templates/compare_parts.html
+msgid "Day first"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Month first"
+msgstr ""
+
+#: templates/compare_parts.html
+msgctxt "dates"
+msgid "None"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Search for the order of the dates"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid ""
+"No order was found (<code>--date-order auto</code>): the dates such as <code>03/04/2026</code> "
+"stay ambiguous."
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "No row has a date that reads in one order only, such as <code>25/12/2026</code>."
+msgstr ""
+
+#: templates/compare_parts.html
+#, python-format
+msgid ""
+"Fewer than %(num)s rows of a file have a date that reads in one order only, such as "
+"<code>25/12/2026</code>."
+msgstr ""
+
+#: templates/compare_parts.html
+msgid ""
+"The dates are written in both orders, and no column explains them without a contrary date. If you"
+" know the column, name it with <code>--date-order-by</code>: the order of each value is then "
+"searched for on its own."
+msgstr ""
+
+#: templates/compare_parts.html
+#, python-format
+msgid ""
+"No value of <code>%(column)s</code> has %(num)s rows of a file with a date that reads in one "
+"order only, and none in the other order."
+msgstr ""
+
+#: templates/compare_parts.html
+#, python-format
+msgid "The column <code>%(column)s</code> has more than %(num)s values."
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Every date with one reading is written with the day first: all the rows are read in this order."
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Every date with one reading is written with the month first: all the rows are read in this order."
+msgstr ""
+
+#: templates/compare_parts.html
+#, python-format
+msgid "The order of each value of <code>%(column)s</code> was searched for on its own."
+msgstr ""
+
+#: templates/compare_parts.html
+#, python-format
+msgid ""
+"The dates are written in both orders, and the value of <code>%(column)s</code> explains them "
+"without a contrary date."
+msgstr ""
+
+#: templates/compare_parts.html
+#, python-format
+msgid ""
+"An order needs %(num)s rows of one file with a date that reads in one order only, such as "
+"<code>25/12/2026</code>. The compared files prove nothing: a cleaning may have swapped the day "
+"and the month."
+msgstr ""
+
+#: templates/compare_parts.html
+#, python-format
+msgid ""
+"Another column explains the orders too: %(names)s. The one kept settles more dates, has fewer "
+"values or comes first."
+msgid_plural ""
+"Other columns explain the orders too: %(names)s. The one kept settles more dates, has fewer "
+"values or comes first."
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/compare_parts.html
+msgid "The same orders, without a search:"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Rows that prove day first"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Rows that prove month first"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Dates that read in two ways"
+msgstr ""
+
+#: templates/compare_parts.html
+msgctxt "dates"
+msgid "Order"
+msgstr ""
+
+#: templates/compare_parts.html
+msgid "Every row"
+msgstr ""
+
+#: templates/compare_parts.html
 #, python-format
 msgid "Order of the dates by value of %(column)s"
 msgstr ""
@@ -12005,11 +12133,6 @@ msgid "A value with 0 rows is not in the reference: check how it is written."
 msgstr ""
 
 #: templates/compare_parts.html
-msgctxt "dates"
-msgid "Order"
-msgstr ""
-
-#: templates/compare_parts.html
 msgid "Reference rows"
 msgstr ""
 
@@ -12019,19 +12142,6 @@ msgstr ""
 
 #: templates/compare_parts.html
 msgid "Still ambiguous"
-msgstr ""
-
-#: templates/compare_parts.html
-msgid "Day first"
-msgstr ""
-
-#: templates/compare_parts.html
-msgid "Month first"
-msgstr ""
-
-#: templates/compare_parts.html
-msgctxt "dates"
-msgid "None"
 msgstr ""
 
 #: templates/compare_parts.html
@@ -12132,6 +12242,10 @@ msgid_plural ""
 ">--date-order mdy</code> (month first) settles them."
 msgstr[0] ""
 msgstr[1] ""
+
+#: templates/compare_parts.html
+msgid "To search for the order, use <code>--date-order auto</code>."
+msgstr ""
 
 #: templates/compare_parts.html
 #, python-format

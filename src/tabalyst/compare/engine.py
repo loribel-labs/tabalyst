@@ -8,6 +8,7 @@ then run."""
 from __future__ import annotations
 
 from collections.abc import Callable, Collection, Sequence
+from dataclasses import replace
 from pathlib import Path
 
 from tabalyst.batch import is_same_file
@@ -18,6 +19,7 @@ from tabalyst.compare.budget import (
     MethodPlan,
     plan_method,
 )
+from tabalyst.compare.dateorders import DateOrderSearch, search_date_order
 from tabalyst.compare.keystream import (
     KeySearchProgress,
     Progress,
@@ -33,7 +35,14 @@ from tabalyst.compare.result import (
     StructureMismatchError,
     check_structure,
 )
-from tabalyst.compare.rules import DateOrderBy, Rules, Tolerances
+from tabalyst.compare.rules import (
+    AUTO,
+    AutoDateOrder,
+    DateOrderBy,
+    Rules,
+    Tolerances,
+    order_column,
+)
 from tabalyst.compare.stream import compare_as_stream
 from tabalyst.compare.tempdb import TemporaryStorageError
 from tabalyst.config import CsvConfig
@@ -83,7 +92,7 @@ def compare_csv(
     config: CsvConfig | None = None,
     key: str | None = None,
     start: Path | None = None,
-    date_order: DateOrder | None = None,
+    date_order: DateOrder | AutoDateOrder | None = None,
     date_order_by: DateOrderBy | None = None,
     ignore: Collection[str] = (),
     tolerances: Tolerances | None = None,
@@ -95,6 +104,7 @@ def compare_csv(
     temp_dir: Path | None = None,
     on_progress: Callable[[int], None] | None = None,
     on_key_search: Callable[[int], None] | None = None,
+    on_order_search: Callable[[int], None] | None = None,
 ) -> CompareResult:
     """Compare ``compared`` against ``reference`` and count the differences.
 
@@ -122,6 +132,7 @@ def compare_csv(
         on_key_search=None
         if on_key_search is None
         else lambda _, percent: on_key_search(percent),
+        on_order_search=on_order_search,
     )[0]
 
 
@@ -132,7 +143,7 @@ def compare_files(
     config: CsvConfig | None = None,
     key: str | None = None,
     start: Path | None = None,
-    date_order: DateOrder | None = None,
+    date_order: DateOrder | AutoDateOrder | None = None,
     date_order_by: DateOrderBy | None = None,
     ignore: Collection[str] = (),
     tolerances: Tolerances | None = None,
@@ -144,6 +155,7 @@ def compare_files(
     temp_dir: Path | None = None,
     on_progress: Progress | None = None,
     on_key_search: KeySearchProgress | None = None,
+    on_order_search: Callable[[int], None] | None = None,
 ) -> list[CompareResult]:
     """Compare each file with ``reference``, independently, and count the differences:
     one result for each file, in the order given. The reference is read once.
@@ -174,6 +186,12 @@ def compare_files(
     ``date_order_by``, the value that the reference row has in its column gives the order of
     the dates of the matched rows, in every file, and ``date_order`` is only for the rows
     whose value is not listed. ``date_order_groups`` counts the dates of each value.
+
+    ``date_order`` ``auto`` reads the reference and ``start`` once more, before the rest,
+    to find these orders (``search_date_order``): one for every row, or one for each value
+    of a column, the one of ``date_order_by`` when it is given, without orders. Every result
+    then has a ``date_order_search``, and the dates stay ambiguous when nothing is proven.
+    ``on_order_search`` receives the rows read for it, both files together.
 
     The values of the ``ignore`` columns are not compared, in any file, nor used to match
     the rows by order. Two numbers whose gap is within the one of ``tolerances`` for their
@@ -210,8 +228,10 @@ def compare_files(
         raise InputError("The window applies to the stream method only.")
     if window is not None and key is not None:
         raise InputError("The window applies to matching by order only.")
-    if date_order is not None and date_order not in DATE_ORDERS:
-        raise InputError(f"Unknown date order {date_order!r}: use dmy or mdy.")
+    if date_order not in (None, AUTO, *DATE_ORDERS):
+        raise InputError(f"Unknown date order {date_order!r}: use dmy, mdy or auto.")
+    if date_order == AUTO and date_order_by is not None and date_order_by.orders:
+        raise InputError("The date order auto takes a column without orders.")
     config = config or CsvConfig()
     plan = plan_method(
         reference,
@@ -223,6 +243,26 @@ def compare_files(
     if plan.requires_confirmation and not confirmed:
         raise ConfirmationRequired(plan)
     header = _check_headers(reference, compared, config, start)
+    search: DateOrderSearch | None = None
+    if date_order == AUTO:
+        # A wrong option stops the command before the files are read for the search.
+        Rules(header, key=key, ignored=ignore, tolerances=tolerances)
+        if key is not None and key not in header:
+            raise InputError(f"Key column {key!r} is not in the header.")
+        asked = None if date_order_by is None else date_order_by.column
+        if asked is not None:
+            order_column(header, asked)
+        search = search_date_order(
+            reference,
+            start,
+            columns=header,
+            config=config,
+            asked=asked,
+            key=key,
+            ignored=ignore,
+            on_rows=on_order_search,
+        )
+        date_order, date_order_by = search.date_order, search.by
     rules = Rules(
         header,
         key=key,
@@ -231,8 +271,9 @@ def compare_files(
         date_order=date_order,
         date_order_by=date_order_by,
     )
+    results: list[CompareResult]
     if plan.method == "memory":
-        return compare_in_memory(
+        results = compare_in_memory(
             reference,
             compared,
             config=config,
@@ -244,8 +285,8 @@ def compare_files(
             temp_dir=temp_dir,
             on_key_search=on_key_search,
         )
-    if key is not None:
-        return compare_by_key_as_stream(
+    elif key is not None:
+        results = compare_by_key_as_stream(
             reference,
             compared,
             config=config,
@@ -258,21 +299,25 @@ def compare_files(
             on_progress=on_progress,
             on_key_search=on_key_search,
         )
-    return [
-        compare_as_stream(
-            reference,
-            compared[0],
-            config=config,
-            max_examples=max_examples,
-            plan=plan,
-            window=window,
-            rules=rules,
-            temp_dir=temp_dir,
-            on_progress=None
-            if on_progress is None
-            else lambda rows: on_progress(0, rows),
-        )
-    ]
+    else:
+        results = [
+            compare_as_stream(
+                reference,
+                compared[0],
+                config=config,
+                max_examples=max_examples,
+                plan=plan,
+                window=window,
+                rules=rules,
+                temp_dir=temp_dir,
+                on_progress=None
+                if on_progress is None
+                else lambda rows: on_progress(0, rows),
+            )
+        ]
+    if search is None:
+        return results
+    return [replace(result, date_order_search=search) for result in results]
 
 
 def _check_distinct(

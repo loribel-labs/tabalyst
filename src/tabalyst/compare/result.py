@@ -15,6 +15,7 @@ from decimal import Decimal
 from pathlib import Path
 from typing import Final, Literal, NamedTuple
 
+from tabalyst.compare.dateorders import DateOrderSearch
 from tabalyst.compare.gaps import GapKind, Gaps, GapTally
 from tabalyst.compare.keychanges import KeyChanges
 from tabalyst.compare.natures import (
@@ -348,6 +349,8 @@ class CompareResult:
     has, the modified rows that have as many. ``date_order_groups`` follows the values of
     ``date_order_by``, then the other rows, if any. ``repair`` is there with a starting file, and
     ``key_changes`` when rows are matched by key: it never changes the other counts.
+    ``date_order_search`` is there when the orders were searched for: ``date_order`` and
+    ``date_order_by`` then hold what it found.
     """
 
     reference: SourceFile
@@ -378,6 +381,7 @@ class CompareResult:
     key_changes: KeyChanges | None = None
     date_order_by: DateOrderBy | None = None
     date_order_groups: tuple[DateOrderGroup, ...] = ()
+    date_order_search: DateOrderSearch | None = None
 
     @property
     def tolerated_values(self) -> int:

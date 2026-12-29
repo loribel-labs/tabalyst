@@ -12,6 +12,7 @@ reading of the comparison: its page computes nothing.
 from __future__ import annotations
 
 import json
+import re
 from collections.abc import Sequence
 from decimal import Decimal
 from typing import Annotated, Any, Final, Literal
@@ -20,6 +21,13 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 from tabalyst import __version__
 from tabalyst.compare.budget import MIB
+from tabalyst.compare.dateorders import (
+    MAX_ORDER_VALUES,
+    MIN_PROOF_ROWS,
+    DateOrderOutcome,
+    DateOrderProblem,
+    Proofs,
+)
 from tabalyst.compare.gaps import GapKind, Gaps, interval_bounds
 from tabalyst.compare.keychanges import KeyChanges
 from tabalyst.compare.natures import NATURES, DateOrder, Nature
@@ -44,7 +52,7 @@ from tabalyst.models import ReportGenerator
 
 FORMAT: Final = "tabalyst.compare"
 FORMAT_VERSION: Final = "0.2.0"
-FORMAT_REVISION: Final = 5
+FORMAT_REVISION: Final = 6
 SCHEMA_FILE: Final = "tabalyst.compare.schema.json"
 
 Count = Annotated[int, Field(ge=0)]
@@ -54,6 +62,9 @@ Share = Annotated[float, Field(ge=0, le=1)] | None
 DecimalText = Annotated[str, StringConstraints(min_length=1)]
 """An exact decimal number written as text, from 0, with a decimal point: ``"0.01"``."""
 Sha256 = Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{64}$")]
+
+_PLAIN_WORD: Final = re.compile(r"[\w./:+=@%-]+")
+_ACTIVE_IN_QUOTES: Final = re.compile(r'["$`!\\]')
 
 
 class _Model(BaseModel):
@@ -154,8 +165,9 @@ class Settings(_Model):
     ``date_order`` is how the dates that read in two ways were read, ``null`` when they
     were left ambiguous. With ``date_order_by``, ``null`` when it was not asked for, the
     order depends on the row and ``date_order`` is only for the rows whose value is not
-    listed. The ``ignored_columns``, in the order of the files, are not
-    compared.
+    listed. Both hold what was found when the orders were searched for: see
+    ``date_order_search`` of the document. The ``ignored_columns``, in the order of the
+    files, are not compared.
     """
 
     matching: Literal["order", "key"]
@@ -878,6 +890,63 @@ class DateOrderGroupFacts(_Model):
     files: list[GroupFileDates]
 
 
+class FileProofs(_Model):
+    """What the dates of one file prove, in the ``rows`` read: all of them, or those with
+    one value.
+
+    ``day_first_rows`` have a date that reads only with the day first (``25/12/2026``) and
+    ``month_first_rows`` one that reads only with the month first: a row may have both.
+    ``two_way_dates`` counts the dates, not the rows, that read in two ways. The dates of
+    the ignored columns are left out.
+    """
+
+    role: Literal["reference", "start"]
+    label: str
+    rows: Count
+    day_first_rows: Count
+    month_first_rows: Count
+    two_way_dates: Count
+
+
+class ValueOrderProofs(_Model):
+    """A value of the column in the reference, the order it proves, ``null`` when it proves
+    none, and its proofs in each file read."""
+
+    value: str
+    date_order: DateOrder | None
+    files: list[FileProofs]
+
+
+class DateOrderSearchFacts(_Model):
+    """What the search for the order of the dates found (``--date-order auto``), from every
+    date of the reference and of the starting file: the compared files prove nothing.
+
+    ``outcome`` is ``by_column`` when the value of ``column`` gives the order of a row,
+    ``one_order`` when ``date_order`` is the one of every row, and ``not_found``, with its
+    ``problem``, when the dates stay ambiguous. An order needs ``min_rows`` rows of one file
+    with a date that reads in this order only, and no contrary date: none in the whole
+    column, or none for the value when ``asked_column`` names the column to use.
+
+    ``values`` holds the values of ``column``, at most ``max_values``. ``other_columns``
+    explain the orders too, without a contrary date, but settle fewer dates or have more
+    values. ``options`` are those that give the same orders without a search, one argument
+    by entry, and ``options_text`` the same on one line, ``null`` when none was found.
+    """
+
+    outcome: DateOrderOutcome
+    problem: DateOrderProblem | None
+    asked_column: str | None
+    column: str | None
+    date_order: DateOrder | None
+    min_rows: Count
+    max_values: Count
+    files: Annotated[list[FileProofs], Field(min_length=1, max_length=2)]
+    values: list[ValueOrderProofs]
+    other_columns: list[str]
+    options: list[str]
+    options_text: str | None
+
+
 class CompareDocument(_Model):
     """The report of a comparison between a reference CSV file and compared ones.
 
@@ -888,12 +957,13 @@ class CompareDocument(_Model):
     ``settings.ignored_columns`` included: the facts about columns leave these out.
     ``mixed_dates`` holds the columns whose dates are written in both orders.
     ``date_order_groups`` follows the values of ``settings.date_order_by``, then the other
-    rows when there are any; it is empty without this setting.
+    rows when there are any; it is empty without this setting. ``date_order_search`` is
+    ``null`` unless the orders were searched for.
     """
 
     format: Literal["tabalyst.compare"] = FORMAT
     format_version: Literal["0.2.0"] = FORMAT_VERSION
-    format_revision: Literal[5] = FORMAT_REVISION
+    format_revision: Literal[6] = FORMAT_REVISION
     generator: ReportGenerator
     settings: Settings
     columns: list[str]
@@ -903,6 +973,7 @@ class CompareDocument(_Model):
     across_files: AcrossFiles
     mixed_dates: list[MixedDates]
     date_order_groups: list[DateOrderGroupFacts]
+    date_order_search: DateOrderSearchFacts | None
 
 
 def _share(part: int, whole: int) -> float | None:
@@ -1599,6 +1670,66 @@ def _date_order_by(by: DateOrderBy | None) -> DateOrderBySettings | None:
     )
 
 
+def options_text(options: Sequence[str]) -> str:
+    """The options on one line to copy. A word that a shell could cut or change is between
+    double quotes, or between single ones when it has a character that double quotes leave
+    active: this is right in PowerShell and in a POSIX shell, unless it has both."""
+
+    def word(text: str) -> str:
+        if _PLAIN_WORD.fullmatch(text) is not None:
+            return text
+        quote = "'" if _ACTIVE_IN_QUOTES.search(text) and "'" not in text else '"'
+        return f"{quote}{text}{quote}"
+
+    return " ".join(word(text) for text in options)
+
+
+def _date_order_search(result: CompareResult) -> DateOrderSearchFacts | None:
+    search = result.date_order_search
+    if search is None:
+        return None
+    names: list[tuple[Literal["reference", "start"], str]] = [
+        ("reference", result.reference.name)
+    ]
+    if result.repair is not None:
+        names.append(("start", result.repair.start.compared.name))
+
+    def proofs(files: Sequence[Proofs]) -> list[FileProofs]:
+        return [
+            FileProofs(
+                role=role,
+                label=label,
+                rows=entry.rows,
+                day_first_rows=entry.day_first,
+                month_first_rows=entry.month_first,
+                two_way_dates=entry.two_ways,
+            )
+            for (role, label), entry in zip(names, files, strict=True)
+        ]
+
+    return DateOrderSearchFacts(
+        outcome=search.outcome,
+        problem=search.problem,
+        asked_column=search.asked,
+        column=search.column,
+        date_order=search.date_order,
+        min_rows=MIN_PROOF_ROWS,
+        max_values=MAX_ORDER_VALUES,
+        files=proofs(search.files),
+        values=[
+            ValueOrderProofs(
+                value=entry.value,
+                date_order=entry.date_order,
+                files=proofs(entry.files),
+            )
+            for entry in search.values
+        ],
+        other_columns=list(search.others),
+        options=list(search.options),
+        options_text=options_text(search.options) or None,
+    )
+
+
 def default_labels(names: Sequence[str]) -> list[str]:
     """The name of each compared file, followed by its position when another one has the
     same name: ``orders.csv (1)`` and ``orders.csv (3)``. The folders stay unsaid."""
@@ -1648,6 +1779,7 @@ def build_document(
         across_files=_across(compared),
         mixed_dates=mixed_dates(results, labels),
         date_order_groups=date_order_groups(results, labels),
+        date_order_search=_date_order_search(result),
     )
 
 

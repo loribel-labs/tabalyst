@@ -8,7 +8,18 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 
-from tabalyst.compare.document import date_order_groups, default_labels, mixed_dates
+from tabalyst.compare.dateorders import (
+    MAX_ORDER_VALUES,
+    MIN_PROOF_ROWS,
+    DateOrderSearch,
+    Proofs,
+)
+from tabalyst.compare.document import (
+    date_order_groups,
+    default_labels,
+    mixed_dates,
+    options_text,
+)
 from tabalyst.compare.labels import NATURE_LABELS, STATUS_LABELS
 from tabalyst.compare.natures import NATURES, Nature
 from tabalyst.compare.result import (
@@ -31,6 +42,9 @@ FILES_BY_TABLE = 5
 another table."""
 MAX_MIXED_COLUMNS = 5
 """Columns with dates in both orders that the warning names."""
+MAX_LISTED_ORDERS = 12
+"""Values whose order the summary lists: a search can find hundreds of them, all in the
+document."""
 
 
 def _percent(part: int, whole: int) -> str:
@@ -125,9 +139,61 @@ def _scope_lines(result: CompareResult) -> list[str]:
     by = result.date_order_by
     if by is not None:
         orders = [f"{order} for {value!r}" for value, order in by.orders.items()]
+        if len(orders) > MAX_LISTED_ORDERS:
+            left = len(orders) - MAX_LISTED_ORDERS
+            orders = [*orders[:MAX_LISTED_ORDERS], f"and {left:,} more"]
         if result.date_order is not None:
             orders.append(f"{result.date_order} for the other values")
         lines.append(f"Date order   by column {by.column!r}: {', '.join(orders)}")
+    if result.date_order_search is not None:
+        lines += _search_lines(result.date_order_search)
+    return lines
+
+
+def _search_lines(search: DateOrderSearch) -> list[str]:
+    """What ``--date-order auto`` found, and the options that do without it."""
+    if search.outcome == "not_found":
+        return ["Date order   searched for, not found: the dates stay ambiguous"]
+    lines = []
+    if search.date_order is not None:
+        lines.append(f"Date order   {search.date_order} for every row")
+    lines.append("             found by --date-order auto")
+    if search.others:
+        lines.append(f"             other columns that fit: {', '.join(search.others)}")
+    by = search.by
+    if by is None or len(by.orders) <= MAX_LISTED_ORDERS:
+        lines.append(f"             same as {options_text(search.options)}")
+    return lines
+
+
+def _search_proofs(result: CompareResult) -> list[str]:
+    """The rows that prove each order found, or that prove none for the column asked for."""
+    search = result.date_order_search
+    if search is None:
+        return []
+    names = [result.reference.name]
+    if result.repair is not None:
+        names.append(result.repair.start.compared.name)
+
+    def files(proofs: Sequence[Proofs]) -> list[str]:
+        return [
+            _cells(f"  {name}", [f"{entry.day_first:,}", f"{entry.month_first:,}"])
+            for name, entry in zip(names, proofs, strict=True)
+        ]
+
+    lines = [
+        "",
+        "Proofs of the date order: rows with a date that reads in one order only",
+        _cells("", ["Day first", "Month first"]),
+    ]
+    if not search.values:
+        return [*lines, "  Every row", *files(search.files)]
+    for value in search.values[:MAX_LISTED_ORDERS]:
+        lines.append(f"  {value.value!r} ({value.date_order or 'no order'})")
+        lines += files(value.files)
+    left = len(search.values) - MAX_LISTED_ORDERS
+    if left > 0:
+        lines.append(f"  and {left:,} more values, in the document")
     return lines
 
 
@@ -209,11 +275,51 @@ def ambiguous_dates_note(results: Sequence[CompareResult]) -> str | None:
         return None
     said = f"{count:,} different values are dates that read in two ways, such as 03/04/2026. "
     by = results[0].date_order_by
+    search = results[0].date_order_search
+    if search is not None and search.problem == "no_column":
+        # One order for every row would read some of these dates wrong.
+        return said.rstrip()
     if by is None:
-        return said + "Use --date-order dmy or --date-order mdy to settle them."
+        said += "Use --date-order dmy or --date-order mdy to settle them"
+        # The search was made: its own warning says why it found nothing.
+        return f"{said}{'.' if search else ', or --date-order auto to search for the order.'}"
+    if search is not None:
+        return said + (
+            f"The value of {by.column!r} in their rows proves no order: give it with "
+            "--date-order VALUE=dmy or --date-order VALUE=mdy, beside the options that the "
+            "summary gives for the other values."
+        )
     return said + (
         f"The value of {by.column!r} in their rows has no order: add it with "
         "--date-order VALUE=dmy or --date-order VALUE=mdy."
+    )
+
+
+def date_order_search_warning(results: Sequence[CompareResult]) -> str | None:
+    """One sentence when ``--date-order auto`` found no order, with what to do."""
+    search = results[0].date_order_search
+    if search is None or search.problem is None:
+        return None
+    proof = "a date that reads in one order only, such as 25/12/2026"
+    reason = {
+        "no_proof": f"no row has {proof}",
+        "few_proofs": f"fewer than {MIN_PROOF_ROWS} rows of a file have {proof}",
+        "no_column": "the dates are written in both orders and no column explains them "
+        "without a contrary date",
+        "no_value": f"no value of column {search.asked!r} has {MIN_PROOF_ROWS} rows of a "
+        f"file with {proof}, and none in the other order",
+        "too_many_values": f"column {search.asked!r} has more than {MAX_ORDER_VALUES:,} "
+        "values",
+    }[search.problem]
+    said = (
+        f"--date-order auto found no order: {reason}. The dates such as 03/04/2026 stay "
+        "ambiguous."
+    )
+    if search.problem != "no_column":
+        return said
+    return said + (
+        " If you know the column, name it with --date-order-by COLUMN: the order of each "
+        "value is then searched for on its own."
     )
 
 
@@ -279,8 +385,15 @@ def mixed_dates_warning(
     if len(mixed) > MAX_MIXED_COLUMNS:
         columns += f"; and {len(mixed) - MAX_MIXED_COLUMNS:,} more"
     order = results[0].date_order
+    searched = results[0].date_order_search is not None
     advice = (
-        "--date-order would read some of the dates such as 03/04/2026 wrong: leave it out."
+        "--date-order dmy or mdy would read some of the dates such as 03/04/2026 wrong: "
+        "leave it out"
+        + (
+            "."
+            if searched
+            else ", or search for the column that gives the order with --date-order auto."
+        )
         if order is None
         else f"--date-order {order} reads every date such as 03/04/2026 in one order: some "
         "may be read wrong and count as another date. Leave the option out to keep them "
@@ -483,6 +596,7 @@ def render_text(results: Sequence[CompareResult], labels: Sequence[str]) -> str:
             for entry in result.column_differences
             if entry.largest_tolerated_gap is not None
         ]
+    lines += _search_proofs(results[0])
     lines += _date_orders(results, labels)
     lines += _repairs(results, [])
     if result.added_rows:
@@ -591,5 +705,6 @@ def _render_several(results: Sequence[CompareResult], labels: Sequence[str]) -> 
                 for same in tolerated
             ]
         lines += _repairs(part, numbers)
+    lines += _search_proofs(results[0])
     lines += _date_orders(results, labels)
     return "\n".join(lines) + "\n"

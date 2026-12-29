@@ -1094,6 +1094,143 @@
       "title": "DateOrderGroupFacts",
       "type": "object"
     },
+    "DateOrderSearchFacts": {
+      "additionalProperties": false,
+      "description": "What the search for the order of the dates found (``--date-order auto``), from every\ndate of the reference and of the starting file: the compared files prove nothing.\n\n``outcome`` is ``by_column`` when the value of ``column`` gives the order of a row,\n``one_order`` when ``date_order`` is the one of every row, and ``not_found``, with its\n``problem``, when the dates stay ambiguous. An order needs ``min_rows`` rows of one file\nwith a date that reads in this order only, and no contrary date: none in the whole\ncolumn, or none for the value when ``asked_column`` names the column to use.\n\n``values`` holds the values of ``column``, at most ``max_values``. ``other_columns``\nexplain the orders too, without a contrary date, but settle fewer dates or have more\nvalues. ``options`` are those that give the same orders without a search, one argument\nby entry, and ``options_text`` the same on one line, ``null`` when none was found.",
+      "properties": {
+        "outcome": {
+          "enum": [
+            "by_column",
+            "one_order",
+            "not_found"
+          ],
+          "title": "Outcome",
+          "type": "string"
+        },
+        "problem": {
+          "anyOf": [
+            {
+              "enum": [
+                "no_proof",
+                "few_proofs",
+                "no_column",
+                "no_value",
+                "too_many_values"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Problem"
+        },
+        "asked_column": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Asked Column"
+        },
+        "column": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Column"
+        },
+        "date_order": {
+          "anyOf": [
+            {
+              "enum": [
+                "dmy",
+                "mdy"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Date Order"
+        },
+        "min_rows": {
+          "minimum": 0,
+          "title": "Min Rows",
+          "type": "integer"
+        },
+        "max_values": {
+          "minimum": 0,
+          "title": "Max Values",
+          "type": "integer"
+        },
+        "files": {
+          "items": {
+            "$ref": "#/$defs/FileProofs"
+          },
+          "maxItems": 2,
+          "minItems": 1,
+          "title": "Files",
+          "type": "array"
+        },
+        "values": {
+          "items": {
+            "$ref": "#/$defs/ValueOrderProofs"
+          },
+          "title": "Values",
+          "type": "array"
+        },
+        "other_columns": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Other Columns",
+          "type": "array"
+        },
+        "options": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Options",
+          "type": "array"
+        },
+        "options_text": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Options Text"
+        }
+      },
+      "required": [
+        "outcome",
+        "problem",
+        "asked_column",
+        "column",
+        "date_order",
+        "min_rows",
+        "max_values",
+        "files",
+        "values",
+        "other_columns",
+        "options",
+        "options_text"
+      ],
+      "title": "DateOrderSearchFacts",
+      "type": "object"
+    },
     "Examples": {
       "additionalProperties": false,
       "description": "Examples of each kind of difference.",
@@ -1206,6 +1343,54 @@
         "keys"
       ],
       "title": "FileFacts",
+      "type": "object"
+    },
+    "FileProofs": {
+      "additionalProperties": false,
+      "description": "What the dates of one file prove, in the ``rows`` read: all of them, or those with\none value.\n\n``day_first_rows`` have a date that reads only with the day first (``25/12/2026``) and\n``month_first_rows`` one that reads only with the month first: a row may have both.\n``two_way_dates`` counts the dates, not the rows, that read in two ways. The dates of\nthe ignored columns are left out.",
+      "properties": {
+        "role": {
+          "enum": [
+            "reference",
+            "start"
+          ],
+          "title": "Role",
+          "type": "string"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "rows": {
+          "minimum": 0,
+          "title": "Rows",
+          "type": "integer"
+        },
+        "day_first_rows": {
+          "minimum": 0,
+          "title": "Day First Rows",
+          "type": "integer"
+        },
+        "month_first_rows": {
+          "minimum": 0,
+          "title": "Month First Rows",
+          "type": "integer"
+        },
+        "two_way_dates": {
+          "minimum": 0,
+          "title": "Two Way Dates",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "role",
+        "label",
+        "rows",
+        "day_first_rows",
+        "month_first_rows",
+        "two_way_dates"
+      ],
+      "title": "FileProofs",
       "type": "object"
     },
     "GroupFileDates": {
@@ -3141,7 +3326,7 @@
     },
     "Settings": {
       "additionalProperties": false,
-      "description": "What was asked for, the same for every compared file.\n\n``key`` is ``null`` when rows are matched by order. ``max_examples`` bounds the\nrows of each kind of difference, ``max_column_examples`` the changes of each nature\nof a column and ``max_transformations`` the repeated changes listed for a column.\n``min_similarity`` plays a part only when rows are matched by order.\n``date_order`` is how the dates that read in two ways were read, ``null`` when they\nwere left ambiguous. With ``date_order_by``, ``null`` when it was not asked for, the\norder depends on the row and ``date_order`` is only for the rows whose value is not\nlisted. The ``ignored_columns``, in the order of the files, are not\ncompared.",
+      "description": "What was asked for, the same for every compared file.\n\n``key`` is ``null`` when rows are matched by order. ``max_examples`` bounds the\nrows of each kind of difference, ``max_column_examples`` the changes of each nature\nof a column and ``max_transformations`` the repeated changes listed for a column.\n``min_similarity`` plays a part only when rows are matched by order.\n``date_order`` is how the dates that read in two ways were read, ``null`` when they\nwere left ambiguous. With ``date_order_by``, ``null`` when it was not asked for, the\norder depends on the row and ``date_order`` is only for the rows whose value is not\nlisted. Both hold what was found when the orders were searched for: see\n``date_order_search`` of the document. The ``ignored_columns``, in the order of the\nfiles, are not compared.",
       "properties": {
         "matching": {
           "enum": [
@@ -3362,6 +3547,45 @@
       "title": "ValueDateOrder",
       "type": "object"
     },
+    "ValueOrderProofs": {
+      "additionalProperties": false,
+      "description": "A value of the column in the reference, the order it proves, ``null`` when it proves\nnone, and its proofs in each file read.",
+      "properties": {
+        "value": {
+          "title": "Value",
+          "type": "string"
+        },
+        "date_order": {
+          "anyOf": [
+            {
+              "enum": [
+                "dmy",
+                "mdy"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Date Order"
+        },
+        "files": {
+          "items": {
+            "$ref": "#/$defs/FileProofs"
+          },
+          "title": "Files",
+          "type": "array"
+        }
+      },
+      "required": [
+        "value",
+        "date_order",
+        "files"
+      ],
+      "title": "ValueOrderProofs",
+      "type": "object"
+    },
     "Values": {
       "additionalProperties": false,
       "description": "The values of the reference file, ignored columns included, those checked one by\none (every other column of the matched rows) and, among these, those that differ and\nthose ``tolerated``: different texts whose gap is within the tolerance of their\ncolumn, never counted as different. Both shares are of the checked values.",
@@ -3426,7 +3650,7 @@
     }
   },
   "additionalProperties": false,
-  "description": "Document tabalyst.compare, format 0.2.0 revision 5: the rows deleted, modified and added between a reference CSV file and compared ones of the same structure, the nature of each difference and examples; with a starting file, what became of its differences.",
+  "description": "Document tabalyst.compare, format 0.2.0 revision 6: the rows deleted, modified and added between a reference CSV file and compared ones of the same structure, the nature of each difference and examples; with a starting file, what became of its differences.",
   "properties": {
     "format": {
       "const": "tabalyst.compare",
@@ -3441,7 +3665,7 @@
       "type": "string"
     },
     "format_revision": {
-      "const": 5
+      "const": 6
     },
     "generator": {
       "$ref": "#/$defs/ReportGenerator"
@@ -3493,6 +3717,16 @@
       },
       "title": "Date Order Groups",
       "type": "array"
+    },
+    "date_order_search": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/DateOrderSearchFacts"
+        },
+        {
+          "type": "null"
+        }
+      ]
     }
   },
   "required": [
@@ -3505,6 +3739,7 @@
     "across_files",
     "mixed_dates",
     "date_order_groups",
+    "date_order_search",
     "format",
     "format_version",
     "format_revision"

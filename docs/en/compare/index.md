@@ -155,7 +155,7 @@ tabalyst compare orders.csv orders-clean.csv --key id --date-order dmy
 - **Without it, these dates stay ambiguous.** The command counts them and names the option:
 
   ```text
-  Note: 2 different values are dates that read in two ways, such as 03/04/2026. Use --date-order dmy or --date-order mdy to settle them.
+  Note: 2 different values are dates that read in two ways, such as 03/04/2026. Use --date-order dmy or --date-order mdy to settle them, or --date-order auto to search for the order.
   ```
 
 - **One order for all the files**, the reference and the starting file included. When the order
@@ -170,7 +170,7 @@ tabalyst compare orders.csv orders-clean.csv --key id --date-order dmy
   are looked at.
 
   ```text
-  Warning: dates are written in both orders (column 'ordered': 1 day first and 1 month first in orders-mixed.csv). --date-order would read some of the dates such as 03/04/2026 wrong: leave it out.
+  Warning: dates are written in both orders (column 'ordered': 1 day first and 1 month first in orders-mixed.csv). --date-order dmy or mdy would read some of the dates such as 03/04/2026 wrong: leave it out, or search for the column that gives the order with --date-order auto.
   ```
 
 - **It settles only the dates that read in two ways.** `25/04/2026` has one reading and keeps
@@ -221,6 +221,57 @@ Dates by order, among those that differ from the reference
   `2026-04-03` has no such problem.
 - **The command stops before reading the rows** when the column is not in the header, when a value is
   given twice, or when a value is given without `--date-order-by`.
+
+### Let Compare search for the order
+
+When you do not know the orders, `--date-order auto` searches for them in the reference and in the
+starting file, before the comparison:
+
+```console
+tabalyst compare orders.csv orders-clean.csv --key id --date-order auto
+```
+
+```text
+Date order   by column 'source': dmy for 'east', mdy for 'west'
+             found by --date-order auto
+             same as --date-order-by source --date-order east=dmy --date-order west=mdy
+```
+
+- **Only the dates with one reading prove an order.** `25/04/2026` proves the day first and `04/26/2026` the
+  month first. An order needs 10 rows of one file that prove it, and no contrary date.
+- **One order when all the proofs agree.** It is then the order of every row, without a column.
+- **A column when both orders are there.** Compare keeps a column that explains them without a single
+  contrary date. When several columns do, it keeps the one that settles the most dates, then the one
+  with the fewest values, and names the others. The key, the columns of dates and those with more than
+  1,000 values are left out.
+- **The column that you know.** With `--date-order-by source --date-order auto`, only the order of each
+  value is searched for. A contrary date then leaves out its value, and not the others.
+- **The compared files prove nothing**: a cleaning may have swapped the day and the month. The dates of the
+  columns given to `--ignore` prove nothing either.
+
+The orders found are then used as if you had given them. The summary, the page and the JSON document show
+the rows that prove each order, and the options that give the same result without a search:
+
+```text
+Proofs of the date order: rows with a date that reads in one order only
+                                 Day first Month first
+  'east' (dmy)
+    orders.csv                          16           0
+  'west' (mdy)
+    orders.csv                           0          16
+```
+
+- **Nothing is found without enough proofs.** The dates stay ambiguous and are counted, and a warning says
+  why:
+
+  ```text
+  Warning: --date-order auto found no order: the dates are written in both orders and no column explains them without a contrary date. The dates such as 03/04/2026 stay ambiguous. If you know the column, name it with --date-order-by COLUMN: the order of each value is then searched for on its own.
+  ```
+
+- **The search reads the reference and the starting file once more**, about 20 seconds for a file of a
+  million rows and 50 columns. Without `auto`, nothing is searched for.
+- **An order that changes from one column of dates to another**, or that depends on two columns together, is
+  not found.
 
 ## Ignore a column or accept a gap
 
@@ -835,7 +886,7 @@ than the budget, the command asks before it starts; outside a terminal, it needs
 ## The JSON document
 
 `<name>.compare.json` has `format` `tabalyst.compare`, `format_version` `0.2.0`
-and `format_revision` 5. The format is experimental. It holds:
+and `format_revision` 6. The format is experimental. It holds:
 
 | Member | Content |
 | --- | --- |
@@ -847,6 +898,7 @@ and `format_revision` 5. The format is experimental. It holds:
 | `across_files` | The files taken together: the natures and the columns, with the number of `files` that have a difference |
 | `mixed_dates` | The columns whose dates are written in both orders of day and month, with the counts `day_first`, `month_first` and `contradicting` (contrary to the order of their row) of each file; empty when there is none. With `date_order_by`, only the columns with a contradicting date |
 | `date_order_groups` | For each value of `date_order_by`, then for the other rows (`value` is `null`): its order, its `rows` in the reference and, for each file, the dates `settled`, `ambiguous`, `day_first`, `month_first` and `contradicting`; empty without `--date-order-by` |
+| `date_order_search` | What `--date-order auto` found, `null` without it: the `outcome` (`by_column`, `one_order` or `not_found`, with its `problem`), the `column`, the `values` with their order and the rows that prove it in each file, the `other_columns` that explain the orders, and the `options` that give the same orders. The orders found are also in `settings` |
 
 An entry of `compared` holds:
 
@@ -1123,9 +1175,10 @@ and `shift` is the distribution shift since the previous file, from 0 to 1.
 | 2 | 0.8.8 | `compared` is a list and holds the results of each file; `across_files`, natures, repeated changes, repeated keys, positions, shares, notices and the starting file (`start`, `repair`) are added; `by_column` becomes `columns`, and the method moves from `settings` to `reading` |
 | 3 | 0.8.9 | The nature `ambiguous` becomes `ambiguous_number` and `ambiguous_date`. In `repair`, the status `reformatted` is no longer counted in `new`; the emptied values and the duplicates are added. `settings` has `date_order`, each notice has `values`, and `mixed_dates` is added |
 | 4 | 0.8.10 | `settings` has `ignored_columns` and `tolerances`; the ignored columns are left out of every list of columns but the first one. `unchanged_tolerated` in `rows`, `tolerated` in `values`, and `tolerance`, `tolerated` and `largest_tolerated_gap` in each column are added. In `repair`, the status `repaired_within_tolerance` is added. `probable_key_changes`, the notice `keys_probably_changed` and the `gaps` of each column are added |
-| 5 | From 0.8.11 | `settings` has `date_order_by`, `date_order_groups` is added, and each file of `mixed_dates` has `contradicting` |
+| 5 | 0.8.11 | `settings` has `date_order_by`, `date_order_groups` is added, and each file of `mixed_dates` has `contradicting` |
+| 6 | From 0.8.12 | `date_order_search` is added |
 
-A document of an earlier revision does not follow the schema of revision 5: run the
+A document of an earlier revision does not follow the schema of revision 6: run the
 comparison again.
 
 ## Limits
@@ -1133,7 +1186,7 @@ comparison again.
 - CSV files only: no Excel, JSON, folder or pattern.
 - The same columns in the same order. A column added, removed, renamed or moved
   stops the command with an error, except with `--columns`.
-- One column and exact values for `--date-order-by`: no pattern, and one order for a row in every file.
+- One column and exact values for `--date-order-by`, given or found by `--date-order auto`: no pattern, and one order for a row in every file.
 - One key column. Only the first row of a repeated key is compared.
 - A tolerance is an absolute gap between two numbers: none in percentage, none between two dates.
 - A changed key is only pointed at: the two rows are not compared with each other.
