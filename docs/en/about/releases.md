@@ -1,7 +1,22 @@
 ---
 title: Release notes
-description: A short summary of what changed in each Tabalyst release from 0.1.x to 0.8.11.
+description: A short summary of what changed in each Tabalyst release from 0.1.x to 0.8.12.
 ---
+
+## 0.8.12
+
+[Tabalyst Compare](../compare/index.md) can now find the order of the day and the month by
+itself. [`--date-order auto`](../compare/index.md#let-compare-search-for-the-order) reads the
+reference and the starting file before the comparison. It keeps one order when every date
+agrees, or finds the column that explains both orders, such as the source of the row. The
+results show the rows that prove each order, and the options that give the same result
+without a search. Without enough proof, the dates stay ambiguous and a warning says why.
+
+Nothing is searched for unless you ask, and the counts of the other comparisons do not change.
+
+The JSON document of the rows changes:
+[revision 6](../compare/index.md#format-revisions) does not read like the one of 0.8.11.
+Run earlier comparisons again. The document of `--columns` stays the same.
 
 ## 0.8.11
 

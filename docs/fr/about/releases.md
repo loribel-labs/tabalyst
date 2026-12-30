@@ -1,7 +1,22 @@
 ---
 title: "Notes de version"
-description: "Un court résumé de ce qui a changé dans chaque version de Tabalyst, de 0.1.x à 0.8.11."
+description: "Un court résumé de ce qui a changé dans chaque version de Tabalyst, de 0.1.x à 0.8.12."
 ---
+
+## 0.8.12
+
+[Tabalyst Compare](../compare/index.md) peut maintenant trouver seul l’ordre du jour et du mois.
+[`--date-order auto`](../compare/index.md#laisser-compare-chercher-lordre) lit la référence et le
+fichier de départ avant la comparaison. Il garde un seul ordre quand toutes les dates concordent, ou
+trouve la colonne qui explique les deux ordres, comme la source de la ligne. Les résultats montrent
+les lignes qui prouvent chaque ordre, et les options qui donnent le même résultat sans recherche.
+Sans preuve suffisante, les dates restent ambiguës et un avertissement dit pourquoi.
+
+Rien n’est cherché sans votre demande, et les comptes des autres comparaisons ne changent pas.
+
+Le document JSON des lignes change : la [révision 6](../compare/index.md#révisions-du-format) ne se lit
+pas comme celle de la 0.8.11. Relancez les comparaisons précédentes. Le document de `--columns` ne
+change pas.
 
 ## 0.8.11
 
