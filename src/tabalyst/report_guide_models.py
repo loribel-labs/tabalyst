@@ -2,8 +2,8 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-"""Serializable models of ``DatasetProfile.guide`` (Report revision 12): the plain
-reading of a dataset for someone who is not a data specialist.
+"""Serializable models of ``DatasetProfile.guide`` (Report revisions 12 and 13): the
+plain reading of a dataset for someone who is not a data specialist.
 
 Codes, numbers and column ids only, never a sentence: ``report_guide_labels`` words them
 when a page is rendered (contract ``docs/dev/report/guide.md``).
@@ -55,6 +55,8 @@ ColumnRole = Literal[
     "empty",
     "unknown",
 ]
+# What a column is used for, the roles in five groups.
+ColumnUse = Literal["identify", "group", "measure", "time", "describe"]
 NoteCode = Literal[
     "mostly_empty",
     "partly_empty",
@@ -79,6 +81,10 @@ ClueCode = Literal[
 # What a finding asks of the reader: correct a value proven wrong, decide with someone
 # who knows the source, clean with a safe rule, or look at a few unusual values.
 PriorityLevel = Literal["fix", "decide", "clean", "check"]
+
+ThemeCode = Literal["completeness", "uniqueness", "validity", "consistency", "rare_values"]
+# ``partial``: nothing found, by checks that did not cover every value they apply to.
+ThemeState = Literal["detected", "none_detected", "partial", "not_assessed", "not_applicable"]
 
 SectionCode = Literal[
     "summary_roles",
@@ -118,6 +124,8 @@ class ColumnReading(ResultModel):
 
     column_id: str
     role: ColumnRole
+    # ``None`` for a column without a use of its own (constant, mixed, empty, unknown).
+    use: ColumnUse | None = None
     params: dict[str, GuideParam] = Field(default_factory=dict)
     notes: list[ColumnNote] = Field(default_factory=list)
 
@@ -146,6 +154,38 @@ class Clue(ResultModel):
     params: dict[str, GuideParam] = Field(default_factory=dict)
 
 
+class UseGroup(ResultModel):
+    """The columns of one use, in the order of the file."""
+
+    use: ColumnUse
+    column_ids: list[str]
+
+
+class ThemeFinding(ResultModel):
+    """One kind of finding of a theme, summed over its columns in one unit."""
+
+    code: str
+    # ``information`` for the missing values, which are no Error nor Issue.
+    cls: str
+    total: int
+    unit: str
+    lower_bound: bool = False
+    # 0 for the duplicate records, which belong to no column.
+    columns: int
+
+
+class QualityTheme(ResultModel):
+    """What the checks found on one theme. The figures of two kinds are never added."""
+
+    theme: ThemeCode
+    state: ThemeState
+    findings: list[ThemeFinding] = Field(default_factory=list)
+    # The missing values: the most empty column first; the others by position.
+    column_ids: list[str] = Field(default_factory=list)
+    # Columns a check of the theme did not completely look at.
+    incomplete_columns: int = 0
+
+
 class SectionReading(ResultModel):
     """What one section of the report shows for this dataset, in one sentence."""
 
@@ -161,6 +201,8 @@ class DatasetGuide(ResultModel):
     rule_version: int
     brief: list[BriefItem] = Field(default_factory=list)
     columns: list[ColumnReading] = Field(default_factory=list)
+    uses: list[UseGroup] = Field(default_factory=list)
+    themes: list[QualityTheme] = Field(default_factory=list)
     priorities: list[Priority] = Field(default_factory=list)
     # The priorities shown before "Show more"; the others follow, folded.
     shown_priorities: int

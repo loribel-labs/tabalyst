@@ -307,8 +307,8 @@ def test_report_format_revision_is_7_and_schema_includes_relations(tmp_path: Pat
     rows = ["Mr,Male" if i % 2 == 0 else "Ms,Female" for i in range(120)]
     _, profile = _build_profile_with_deep(tmp_path, "title,gender", rows)
 
-    assert FORMAT_REVISION == 12
-    assert profile.format_revision == 12
+    assert FORMAT_REVISION == 13
+    assert profile.format_revision == 13
     rel = profile.report.datasets[0].relations
     assert rel is not None
     assert rel.status == "complete"

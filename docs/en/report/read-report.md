@@ -59,6 +59,7 @@ removed for that: every table and every exact figure stays in its place.
 | --- | --- | --- |
 | Summary | Top of the Dataset overview | What the data holds, how complete it is and what to look at first, in a few sentences. |
 | Reading of a column | [Column overview](#column-overview), under the factual sentence, and the column pages | What the column can be used for, and what its blanks or its values may mean. |
+| By theme | [Quality overview](#by-theme) | The findings in five questions, and what was not checked. |
 | Where to start | [Quality overview](#where-to-start) | The findings in the order to look at them, why each one matters and what to do. |
 | Worth a question | [Quality overview](#worth-a-question) | Unusual facts to check with someone who knows the source. |
 | In this file | Top of the detailed sections | The conclusion of the section for this dataset. |
@@ -181,6 +182,11 @@ dataset and its field `id`, never by its name alone.
 | Overview | One factual sentence about the field: distinct values, range, recognized formats, median length. | The sentence states no business meaning and never repeats an Error or an Issue. `at least` marks a figure that is a lower bound. Under it, a second text says what the column can be used for and what its blanks or values may mean. |
 | Details | A few values of the field on two lines at most. The hover (or focus, or a tap) holds the whole story: the values with their counts and shares, the groups of spelling variants with their spellings (the most frequent first) and the complementary measures. | A list can be complete or bounded. Sensitive values can be masked or hidden. |
 
+The buttons above the table keep the columns of one use: **Identify**, **Group**,
+**Measure**, **Place in time** or **Describe**. A use without a column has no button.
+A constant, mixed or empty column has no use and shows only under **All**. A whole
+number is under Measure, although it may be a code: its text says to check.
+
 The technical type of the field (`inferred_type`) is not a column of this table;
 it stays in the **Columns** table, in the JSON profile and on the column page.
 
@@ -238,6 +244,24 @@ Enter or Space; Escape closes it and gives the focus back) with the columns behi
   is listed after them as a *Dataset* row. A line says how many columns the checks
   did not completely cover, so that a zero is not read as a guarantee. Without any
   finding the card says that no Error and no Issue was detected.
+
+### By theme
+
+The findings in five rows, at the top of the Quality overview. A row gives each kind
+of finding with its count, the columns concerned and a link to the details:
+
+| Theme | What it gathers |
+| --- | --- |
+| Completeness | Missing values and empty columns. |
+| Uniqueness | Exact duplicate records and repeated identifiers. |
+| Validity | Dates that do not exist, invalid values, values outside the type of the column, mixed types. |
+| Consistency | Spelling variants, extra spaces, ambiguous dates and numbers. |
+| Rare values | Patterns and lengths unlike the others. |
+
+The five rows are always there. Without a finding, a row says **None detected** only
+when every check that applies looked at every value; otherwise it says **Partially
+assessed**, **Not assessed** or **Not applicable**. The counts of two kinds of finding
+are never added. A missing value has a neutral dot: it is no Error nor Issue.
 
 ### Where to start
 

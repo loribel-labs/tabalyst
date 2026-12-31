@@ -32,7 +32,7 @@ A shortened profile for a five-row `orders.csv`:
 {
   "format": "tabalyst.report",
   "format_version": "0.2.0",
-  "format_revision": 12,
+  "format_revision": 13,
   "engine": { "...": "versions of the engine and the detectors" },
   "status": "complete",
   "run": { "...": "start, duration and timings of the scan" },
@@ -714,7 +714,7 @@ report writes the sentences from them.
 
 ```json
 {
-  "rule_version": 1,
+  "rule_version": 2,
   "brief": [
     {
       "code": "contents",
@@ -726,10 +726,32 @@ report writes the sentences from them.
     {
       "column_id": "column_32",
       "role": "measure",
+      "use": "measure",
       "params": {},
       "notes": [
         { "code": "mostly_empty", "params": { "missing": 0.87187 } }
       ]
+    }
+  ],
+  "uses": [
+    { "use": "measure", "column_ids": ["column_32"] }
+  ],
+  "themes": [
+    {
+      "theme": "validity",
+      "state": "detected",
+      "findings": [
+        {
+          "code": "semantic.invalid",
+          "cls": "error",
+          "total": 28,
+          "unit": "occurrences",
+          "lower_bound": false,
+          "columns": 2
+        }
+      ],
+      "column_ids": ["column_16", "column_18"],
+      "incomplete_columns": 0
     }
   ],
   "priorities": [
@@ -777,6 +799,12 @@ report writes the sentences from them.
 | `brief[]` | Facts of the summary, in reading order: `contents`, `record_key`, `families`, `time_span`, `complete` or `completeness_concentrated` or `completeness_spread`, `duplicates`, `repeated_information`, `quality`, `start_with`. A fact that does not apply is absent |
 | `columns[].role` | What the column can be used for: `key`, `reference`, `category`, `yes_no`, `constant`, `measure`, `whole_number`, `date`, `time`, `contact`, `place`, `web`, `text`, `repeated_text`, `mixed`, `empty` or `unknown`. It follows from the [classification](../scan/format.md#classification) and never replaces it |
 | `columns[].notes[]` | `mostly_empty` (at least half of the cells without a value), `partly_empty` (at least 5%), `dominant_value` (one value holds at least 90%), `even_values`, `average_above` or `average_below` (the average is at least 1.25 times the median, or the reverse), `average_close`, `placeholder_date`, `withheld` (masked or hidden column) |
+| `columns[].use` | The role in five groups: `identify` (`key`, `reference`), `group` (`category`, `yes_no`, `repeated_text`, `place`), `measure` (`measure`, `whole_number`), `time` (`date`, `time`) or `describe` (`contact`, `web`, `text`); `null` for `constant`, `mixed`, `empty` and `unknown` |
+| `uses[]` | The columns of each use that has at least one |
+| `themes[]` | Always five, in this order: `completeness`, `uniqueness`, `validity`, `consistency`, `rare_values` |
+| `themes[].state` | `detected`, `none_detected` (every check that applies ran to its end), `partial` (nothing found, but some values were not checked), `not_assessed` or `not_applicable` |
+| `themes[].findings[]` | One entry per finding code, class and unit, never added together. `completeness` counts `missing.values` and `presence.empty_column` with the class `information`: a missing value is no Error nor Issue. `uniqueness` adds `records.duplicates`, whose `columns` is 0 |
+| `themes[].incomplete_columns` | Columns that a check of the theme did not completely look at |
 | `priorities[]` | One entry per finding code and unit of `table.signals`, plus `records.duplicates`; ordered by level, then by share, then by count |
 | `priorities[].level` | `fix` (an Error), `decide` (needs an answer about the source), `clean` (a simple rule is enough) or `check` (unusual, possibly right) |
 | `priorities[].share` | Share of the values checked; `null` for a finding counted in groups |

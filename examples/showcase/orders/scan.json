@@ -27,23 +27,23 @@
   },
   "status": "complete",
   "run": {
-    "started_at": "2026-12-30T08:00:04.647156Z",
-    "duration_seconds": 0.036908,
+    "started_at": "2026-12-31T18:10:57.839258Z",
+    "duration_seconds": 0.038222,
     "timings": {
-      "reading": 0.004183,
-      "analysis": 0.004142,
-      "finalize": 0.017751,
-      "derived": 0.010352,
-      "other": 0.000479
+      "reading": 0.00376,
+      "analysis": 0.004088,
+      "finalize": 0.019457,
+      "derived": 0.010468,
+      "other": 0.000449
     },
     "workers": 1,
-    "peak_memory_bytes": 88281088
+    "peak_memory_bytes": 87560192
   },
   "source": {
     "format": "json",
     "name": "orders.json",
     "size_bytes": 60720,
-    "modified_at": "2026-12-27T05:11:57.344825Z",
+    "modified_at": "2026-10-16T05:33:33.607029Z",
     "sha256": "ece53017421aa38fc11f6f7f07a7ad0168ffe606b098618c8fb1e69c59df1a59",
     "encoding": "utf-8",
     "shape": {

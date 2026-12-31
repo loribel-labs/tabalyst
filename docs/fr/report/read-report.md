@@ -60,6 +60,7 @@ cela : chaque tableau et chaque chiffre exact reste à sa place.
 | --- | --- | --- |
 | Résumé | En haut de la Vue d’ensemble | Ce que contiennent les données, à quel point elles sont remplies et ce qu’il faut regarder d’abord, en quelques phrases. |
 | Lecture d’une colonne | [Aperçu des colonnes](#aperçu-des-colonnes), sous la phrase factuelle, et pages de colonnes | À quoi peut servir la colonne, et ce que ses cellules vides ou ses valeurs peuvent vouloir dire. |
+| Par thème | [Bilan de qualité](#par-thème) | Les constats en cinq questions, et ce qui n’a pas été contrôlé. |
 | Par où commencer | [Bilan de qualité](#par-où-commencer) | Les constats dans l’ordre où les regarder, pourquoi chacun compte et quoi faire. |
 | À clarifier | [Bilan de qualité](#à-clarifier) | Des faits inhabituels à vérifier avec une personne qui connaît la source. |
 | Dans ce fichier | En haut des sections détaillées | La conclusion de la section pour ce jeu de données. |
@@ -180,6 +181,12 @@ données et son `id` de champ, jamais par son seul nom.
 | Aperçu | Une phrase factuelle sur le champ : valeurs distinctes, étendue, formats reconnus, longueur médiane. | La phrase n’énonce aucun sens métier et ne répète jamais une erreur ni un point à vérifier. `au moins` signale un chiffre qui est une borne inférieure. En dessous, un second texte dit à quoi peut servir la colonne et ce que ses cellules vides ou ses valeurs peuvent vouloir dire. |
 | Détails | Quelques valeurs du champ, sur deux lignes au plus. Le survol (ou le focus, ou un toucher) donne tout : les valeurs avec leurs nombres et leurs parts, les groupes de variantes avec leurs graphies (la plus fréquente d’abord) et les mesures complémentaires. | Une liste peut être complète ou bornée. Les valeurs sensibles peuvent être masquées ou cachées. |
 
+Les boutons au-dessus du tableau gardent les colonnes d’un seul usage : **Identifier**,
+**Regrouper**, **Mesurer**, **Situer dans le temps** ou **Décrire**. Un usage sans colonne n’a pas
+de bouton. Une colonne constante, mélangée ou vide n’a pas d’usage et n’apparaît que sous
+**Tout**. Un nombre entier est sous Mesurer, même s’il peut être un code : son texte invite à le
+vérifier.
+
 Le type technique du champ (`inferred_type`) n’est pas une colonne de ce tableau ; il reste dans
 le tableau **Colonnes**, dans le profil JSON et sur la page de la colonne.
 
@@ -245,6 +252,25 @@ focus) avec les colonnes concernées.
   dans une ligne *Jeu de données*. Une ligne dit combien de colonnes les contrôles n’ont pas
   entièrement couvertes, pour qu’un zéro ne soit pas lu comme une garantie. Sans aucun constat,
   la carte dit qu’aucune erreur ni aucun point à vérifier n’a été détecté.
+
+### Par thème
+
+Les constats en cinq lignes, en tête du Bilan de qualité. Une ligne donne chaque sorte de constat
+avec son nombre, les colonnes concernées et un lien vers les détails :
+
+| Thème | Ce qu’il regroupe |
+| --- | --- |
+| Complétude | Les valeurs manquantes et les colonnes vides. |
+| Unicité | Les enregistrements exactement en double et les identifiants répétés. |
+| Validité | Les dates qui n’existent pas, les valeurs invalides, les valeurs hors du type de la colonne, les types mélangés. |
+| Cohérence | Les variantes d’écriture, les espaces en trop, les dates et nombres ambigus. |
+| Valeurs rares | Les formes et les longueurs différentes des autres. |
+
+Les cinq lignes sont toujours là. Sans constat, une ligne dit **Rien détecté** seulement quand
+chaque contrôle applicable a examiné toutes les valeurs ; sinon elle dit **Évalué en partie**,
+**Non évalué** ou **Sans objet**. Les nombres de deux sortes de constats ne sont jamais
+additionnés. Une valeur manquante a un point neutre : ce n’est ni une erreur ni un point à
+vérifier.
 
 ### Par où commencer
 

@@ -21,7 +21,7 @@ Un outil qui lit les documents de scan lit aussi le profil : voir
 
 Le format est **expérimental** : il peut changer de façon incompatible d’une version à l’autre.
 Vérifiez toujours d’abord `format_version` et `format_revision`. Cette page décrit le format
-`0.2.0`, révision `12`.
+`0.2.0`, révision `13`.
 
 ## Exemple
 
@@ -31,7 +31,7 @@ Un profil abrégé pour un `orders.csv` de cinq lignes :
 {
   "format": "tabalyst.report",
   "format_version": "0.2.0",
-  "format_revision": 12,
+  "format_revision": 13,
   "engine": { "...": "versions of the engine and the detectors" },
   "status": "complete",
   "run": { "...": "start, duration and timings of the scan" },
@@ -712,7 +712,7 @@ que permet l’exposition, jamais une phrase : le rapport en tire ses phrases.
 
 ```json
 {
-  "rule_version": 1,
+  "rule_version": 2,
   "brief": [
     {
       "code": "contents",
@@ -724,10 +724,32 @@ que permet l’exposition, jamais une phrase : le rapport en tire ses phrases.
     {
       "column_id": "column_32",
       "role": "measure",
+      "use": "measure",
       "params": {},
       "notes": [
         { "code": "mostly_empty", "params": { "missing": 0.87187 } }
       ]
+    }
+  ],
+  "uses": [
+    { "use": "measure", "column_ids": ["column_32"] }
+  ],
+  "themes": [
+    {
+      "theme": "validity",
+      "state": "detected",
+      "findings": [
+        {
+          "code": "semantic.invalid",
+          "cls": "error",
+          "total": 28,
+          "unit": "occurrences",
+          "lower_bound": false,
+          "columns": 2
+        }
+      ],
+      "column_ids": ["column_16", "column_18"],
+      "incomplete_columns": 0
     }
   ],
   "priorities": [
@@ -775,6 +797,12 @@ que permet l’exposition, jamais une phrase : le rapport en tire ses phrases.
 | `brief[]` | Faits du résumé, dans l’ordre de lecture : `contents`, `record_key`, `families`, `time_span`, `complete` ou `completeness_concentrated` ou `completeness_spread`, `duplicates`, `repeated_information`, `quality`, `start_with`. Un fait qui ne s’applique pas est absent |
 | `columns[].role` | À quoi peut servir la colonne : `key`, `reference`, `category`, `yes_no`, `constant`, `measure`, `whole_number`, `date`, `time`, `contact`, `place`, `web`, `text`, `repeated_text`, `mixed`, `empty` ou `unknown`. Il découle de la [classification](../scan/format.md#classification) et ne la remplace jamais |
 | `columns[].notes[]` | `mostly_empty` (au moins la moitié des cellules sans valeur), `partly_empty` (au moins 5 %), `dominant_value` (une valeur en occupe au moins 90 %), `even_values`, `average_above` ou `average_below` (la moyenne vaut au moins 1,25 fois la médiane, ou l’inverse), `average_close`, `placeholder_date`, `withheld` (colonne masquée ou cachée) |
+| `columns[].use` | Le rôle en cinq groupes : `identify` (`key`, `reference`), `group` (`category`, `yes_no`, `repeated_text`, `place`), `measure` (`measure`, `whole_number`), `time` (`date`, `time`) ou `describe` (`contact`, `web`, `text`) ; `null` pour `constant`, `mixed`, `empty` et `unknown` |
+| `uses[]` | Les colonnes de chaque usage qui en a au moins une |
+| `themes[]` | Toujours cinq, dans cet ordre : `completeness`, `uniqueness`, `validity`, `consistency`, `rare_values` |
+| `themes[].state` | `detected`, `none_detected` (chaque contrôle applicable est allé au bout), `partial` (rien trouvé, mais des valeurs n’ont pas été contrôlées), `not_assessed` ou `not_applicable` |
+| `themes[].findings[]` | Une entrée par code, classe et unité de constat, jamais additionnées. `completeness` compte `missing.values` et `presence.empty_column` avec la classe `information` : une valeur manquante n’est ni une erreur ni un point à vérifier. `uniqueness` ajoute `records.duplicates`, dont `columns` vaut 0 |
+| `themes[].incomplete_columns` | Colonnes qu’un contrôle du thème n’a pas entièrement examinées |
 | `priorities[]` | Une entrée par code de constat et par unité de `table.signals`, plus `records.duplicates` ; ordonnées par niveau, puis par part, puis par nombre |
 | `priorities[].level` | `fix` (une erreur), `decide` (demande une réponse sur la source), `clean` (une règle simple suffit) ou `check` (inhabituel, peut-être juste) |
 | `priorities[].share` | Part des valeurs contrôlées ; `null` pour un constat compté en groupes |

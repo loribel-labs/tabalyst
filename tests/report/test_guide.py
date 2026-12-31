@@ -16,6 +16,7 @@ from typing import Any, get_args
 import pytest
 
 import tabalyst.report_guide as guide_module
+import tabalyst.report_themes as themes_module
 from tabalyst import generate_reports
 from tabalyst.report_guide import looks_like, near_misses, placeholder_year
 from tabalyst.report_guide_labels import (
@@ -26,11 +27,22 @@ from tabalyst.report_guide_labels import (
     GLOSSARY,
     LEVEL_WORDS,
     ROLE_WORDS,
+    THEME_HINTS,
+    THEME_TITLES,
+    USE_TITLES,
     about,
     plain_number,
 )
-from tabalyst.report_guide_models import BriefCode, ClueCode, ColumnRole, PriorityLevel
+from tabalyst.report_guide_models import (
+    BriefCode,
+    ClueCode,
+    ColumnRole,
+    ColumnUse,
+    PriorityLevel,
+    ThemeCode,
+)
 from tabalyst.report_labels import FINDING_NOUNS
+from tabalyst.report_themes import THEME_OF, USE_OF
 from tabalyst.reporting import build_dataset_views, load_profile, render_report
 
 ROWS = 400
@@ -274,3 +286,80 @@ def test_an_identifier_that_repeats_often_is_only_to_check(tmp_path: Path) -> No
         if item["code"] == "identifier.repetition"
     ]
     assert [item["level"] for item in found] == ["check"]
+
+
+def test_the_themes_are_always_the_same_five_and_repeat_the_findings(built) -> None:
+    _, document, _ = built
+    dataset = _dataset(document)
+    themes = {theme["theme"]: theme for theme in dataset["guide"]["themes"]}
+    assert list(themes) == list(get_args(ThemeCode))
+    found = {
+        (item["code"], item["unit"], item["total"])
+        for name, theme in themes.items()
+        if name != "completeness"
+        for item in theme["findings"]
+    }
+    assert found == {
+        (item["code"], item["unit"], item["total"]) for item in dataset["guide"]["priorities"]
+    }
+    ids = _ids(document)
+    assert ids["email"] in themes["validity"]["column_ids"]
+    missing = themes["completeness"]
+    assert missing["findings"][0]["total"] == dataset["summary"]["missing_count"]
+    assert set(missing["column_ids"]) == {ids["claim_date"], ids["claim_status"]}
+
+
+def test_every_finding_code_has_a_theme() -> None:
+    assert set(FINDING_NOUNS) - {"presence.empty_column", "values.constant_column"} == set(THEME_OF)
+    assert set(THEME_OF.values()) | {"completeness"} == set(get_args(ThemeCode))
+    assert set(THEME_TITLES) == set(THEME_HINTS) == set(get_args(ThemeCode))
+
+
+@pytest.mark.parametrize(
+    ("states", "expected"),
+    [
+        ({"none_detected", "not_applicable"}, "none_detected"),
+        ({"none_detected", "partial"}, "partial"),
+        ({"none_detected", "not_assessed"}, "partial"),
+        ({"not_assessed", "failed", "not_applicable"}, "not_assessed"),
+        ({"not_applicable"}, "not_applicable"),
+        (set(), "not_applicable"),
+    ],
+)
+def test_nothing_found_is_not_said_when_a_check_did_not_run(states, expected) -> None:
+    assert themes_module._state(False, states) == expected
+    assert themes_module._state(True, states) == "detected"
+
+
+def test_a_theme_says_when_the_duplicates_were_not_looked_for(built) -> None:
+    out, _, _ = built
+    dataset = load_profile(out / "r.json").report.datasets[0]
+    dataset.summary.duplicate_row_status = "disabled"
+    dataset.summary.duplicate_row_count = None
+    for column in dataset.columns:
+        column.summary.findings.issues.items = []
+        column.summary.findings.issues.assessments = []
+    uniqueness = themes_module.build_themes(dataset)[1]
+    assert (uniqueness.theme, uniqueness.state) == ("uniqueness", "not_assessed")
+
+
+def test_the_uses_group_the_roles_and_filter_the_column_overview(built) -> None:
+    _, document, html = built
+    guide = _dataset(document)["guide"]
+    assert set(USE_OF) == set(get_args(ColumnRole))
+    assert set(USE_TITLES) == set(get_args(ColumnUse))
+    uses = {item["use"]: item["column_ids"] for item in guide["uses"]}
+    for reading in guide["columns"]:
+        assert reading["use"] == USE_OF[reading["role"]]
+        assert (reading["column_id"] in uses.get(reading["use"], [])) == bool(reading["use"])
+    for use, ids in uses.items():
+        assert f'data-mode="use-{use}"' in html
+        for column_id in ids:
+            row = re.search(rf'<tr id="sum-{column_id}"[^>]*data-flags="([^"]*)"', html)
+            assert row and f"use-{use}" in row.group(1).split()
+
+
+def test_the_page_prints_the_five_themes_before_the_priorities(built) -> None:
+    _, _, html = built
+    assert html.count('<li class="theme ') == 5
+    assert html.index('id="quality"') < html.index('id="themes"') < html.index('id="priorities"')

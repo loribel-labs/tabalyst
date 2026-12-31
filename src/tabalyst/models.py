@@ -44,7 +44,7 @@ from tabalyst.summary_models import ColumnSummary, TableSummary
 
 FORMAT: Final = "tabalyst.report"
 FORMAT_VERSION: Final = "0.2.0"
-FORMAT_REVISION: Final = 12
+FORMAT_REVISION: Final = 13
 
 
 MeasureStatus = Literal["complete", "limited", "not_applicable", "disabled", "failed"]
@@ -379,7 +379,7 @@ class ReportProfile(ResultModel):
 
     format: Literal["tabalyst.report"] = FORMAT
     format_version: Literal["0.2.0"] = FORMAT_VERSION
-    format_revision: Literal[12] = FORMAT_REVISION
+    format_revision: Literal[13] = FORMAT_REVISION
     engine: EngineInfo
     status: Literal["complete", "partial"]
     run: RunInfo

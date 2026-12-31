@@ -50,6 +50,7 @@ from tabalyst.report_deep import column_analyses, second_pass_view
 from tabalyst.report_details import details_withheld, exposed_evidence, printed_details
 from tabalyst.report_finding_details import exposed_variant_groups
 from tabalyst.report_guide_labels import (
+    THEME_HINTS,
     brief_groups,
     brief_text,
     clue_questions,
@@ -63,6 +64,9 @@ from tabalyst.report_guide_labels import (
     relation_text,
     role_text,
     section_text,
+    theme_figure,
+    theme_titles,
+    use_titles,
 )
 from tabalyst.report_insights import (
     FAMILY_ORDER,
@@ -73,6 +77,8 @@ from tabalyst.report_insights import (
 from tabalyst.report_labels import (
     ACCURACY_TITLES,
     ACCURACY_WORDS,
+    ASSESSMENT_LABELS,
+    ASSESSMENT_TITLES,
     DEEP_REASONS,
     DETAILS_STATES,
     DETAILS_TITLES,
@@ -876,6 +882,12 @@ def _render_report(
         note_text=note_text,
         priority_view=priority_view,
         clue_titles=clue_titles(),
+        theme_titles=theme_titles(),
+        theme_hints=translated(THEME_HINTS),
+        assessment_labels=translated(ASSESSMENT_LABELS),
+        assessment_titles=translated(ASSESSMENT_TITLES),
+        theme_figure=theme_figure,
+        use_titles=use_titles(),
         clue_questions=clue_questions(),
         clue_text=clue_text,
         section_text=section_text,

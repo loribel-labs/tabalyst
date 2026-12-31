@@ -2984,6 +2984,25 @@
           "title": "Role",
           "type": "string"
         },
+        "use": {
+          "anyOf": [
+            {
+              "enum": [
+                "identify",
+                "group",
+                "measure",
+                "time",
+                "describe"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Use"
+        },
         "params": {
           "additionalProperties": {
             "anyOf": [
@@ -4193,6 +4212,20 @@
             "$ref": "#/$defs/ColumnReading"
           },
           "title": "Columns",
+          "type": "array"
+        },
+        "uses": {
+          "items": {
+            "$ref": "#/$defs/UseGroup"
+          },
+          "title": "Uses",
+          "type": "array"
+        },
+        "themes": {
+          "items": {
+            "$ref": "#/$defs/QualityTheme"
+          },
+          "title": "Themes",
           "type": "array"
         },
         "priorities": {
@@ -16544,6 +16577,59 @@
       "title": "QualitySummary",
       "type": "object"
     },
+    "QualityTheme": {
+      "additionalProperties": false,
+      "description": "What the checks found on one theme. The figures of two kinds are never added.",
+      "properties": {
+        "theme": {
+          "enum": [
+            "completeness",
+            "uniqueness",
+            "validity",
+            "consistency",
+            "rare_values"
+          ],
+          "title": "Theme",
+          "type": "string"
+        },
+        "state": {
+          "enum": [
+            "detected",
+            "none_detected",
+            "partial",
+            "not_assessed",
+            "not_applicable"
+          ],
+          "title": "State",
+          "type": "string"
+        },
+        "findings": {
+          "items": {
+            "$ref": "#/$defs/ThemeFinding"
+          },
+          "title": "Findings",
+          "type": "array"
+        },
+        "column_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Column Ids",
+          "type": "array"
+        },
+        "incomplete_columns": {
+          "default": 0,
+          "title": "Incomplete Columns",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "theme",
+        "state"
+      ],
+      "title": "QualityTheme",
+      "type": "object"
+    },
     "QualityView": {
       "additionalProperties": false,
       "description": "The quality of the columns: each column is in exactly one of three groups.\n\nA column with Errors counts under Errors even when it also has Issues, so the\nthree figures add up to the columns.",
@@ -21674,6 +21760,46 @@
       "title": "TextSettings",
       "type": "object"
     },
+    "ThemeFinding": {
+      "additionalProperties": false,
+      "description": "One kind of finding of a theme, summed over its columns in one unit.",
+      "properties": {
+        "code": {
+          "title": "Code",
+          "type": "string"
+        },
+        "cls": {
+          "title": "Cls",
+          "type": "string"
+        },
+        "total": {
+          "title": "Total",
+          "type": "integer"
+        },
+        "unit": {
+          "title": "Unit",
+          "type": "string"
+        },
+        "lower_bound": {
+          "default": false,
+          "title": "Lower Bound",
+          "type": "boolean"
+        },
+        "columns": {
+          "title": "Columns",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "code",
+        "cls",
+        "total",
+        "unit",
+        "columns"
+      ],
+      "title": "ThemeFinding",
+      "type": "object"
+    },
     "Timings": {
       "additionalProperties": false,
       "description": "Where ``RunInfo.duration_seconds`` went; the five parts add up to it.",
@@ -22366,6 +22492,36 @@
         }
       },
       "title": "UrlSettings",
+      "type": "object"
+    },
+    "UseGroup": {
+      "additionalProperties": false,
+      "description": "The columns of one use, in the order of the file.",
+      "properties": {
+        "use": {
+          "enum": [
+            "identify",
+            "group",
+            "measure",
+            "time",
+            "describe"
+          ],
+          "title": "Use",
+          "type": "string"
+        },
+        "column_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Column Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "use",
+        "column_ids"
+      ],
+      "title": "UseGroup",
       "type": "object"
     },
     "UuidSettings": {
@@ -23502,7 +23658,7 @@
     }
   },
   "additionalProperties": false,
-  "description": "Document tabalyst.report, format 0.2.0 revision 12: the Scan base at the same paths, plus the report block.",
+  "description": "Document tabalyst.report, format 0.2.0 revision 13: the Scan base at the same paths, plus the report block.",
   "properties": {
     "format": {
       "const": "tabalyst.report",
@@ -23517,7 +23673,7 @@
       "type": "string"
     },
     "format_revision": {
-      "const": 12
+      "const": 13
     },
     "engine": {
       "$ref": "#/$defs/EngineInfo"

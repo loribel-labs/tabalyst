@@ -37,6 +37,7 @@ A term added later is proposed here and reviewed with the lot that needs it.
 | Quality overview | Bilan de qualité | |
 | Column quality | Qualité par colonne | |
 | Observations | Observations | |
+| By theme | Par thème | |
 | Where to start | Par où commencer | V |
 | Worth a question | À clarifier | V |
 | In this file | Dans ce fichier | |
@@ -101,6 +102,20 @@ A term added later is proposed here and reviewed with the lot that needs it.
 | ID repetitions | Répétitions de l'identifiant | |
 | Surrounding whitespace | Espaces avant ou après le texte | |
 | Repeated whitespace | Espaces répétés | |
+
+## Themes and uses
+
+Accepted by the maintainer on 2026-12-31. Read in a context of their own (`theme`, `use`).
+
+| English | French | |
+| --- | --- | --- |
+| Completeness (theme) | Complétude | V |
+| Uniqueness | Unicité | V |
+| Validity | Validité | V |
+| Consistency | Cohérence | V |
+| Rare values | Valeurs rares | V |
+| Identify, Group, Measure | Identifier, Regrouper, Mesurer | V |
+| Place in time, Describe | Situer dans le temps, Décrire | V |
 
 ## Accuracy
 

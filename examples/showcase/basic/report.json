@@ -1,7 +1,7 @@
 {
   "format": "tabalyst.report",
   "format_version": "0.2.0",
-  "format_revision": 12,
+  "format_revision": 13,
   "engine": {
     "version": "0.8.12",
     "normalization_version": 1,
@@ -27,23 +27,23 @@
   },
   "status": "complete",
   "run": {
-    "started_at": "2026-12-30T07:58:31.435119Z",
-    "duration_seconds": 0.013144,
+    "started_at": "2026-12-31T08:22:58.561242Z",
+    "duration_seconds": 0.015062,
     "timings": {
-      "reading": 0.005945,
-      "analysis": 0.000434,
-      "finalize": 0.003741,
-      "derived": 0.002445,
-      "other": 0.000579
+      "reading": 0.000962,
+      "analysis": 0.000327,
+      "finalize": 0.008348,
+      "derived": 0.004735,
+      "other": 0.000691
     },
     "workers": 1,
-    "peak_memory_bytes": 84447232
+    "peak_memory_bytes": 86122496
   },
   "source": {
     "format": "csv",
     "name": "basic.csv",
     "size_bytes": 280,
-    "modified_at": "2026-12-27T05:11:57.340318Z",
+    "modified_at": "2026-10-16T05:33:33.607029Z",
     "sha256": "b61877840ba274ab79141efb362c0be213d9d9deea579d190452c30c64c8011a",
     "encoding": "utf-8-sig",
     "shape": {
@@ -6511,7 +6511,7 @@
   },
   "analyses": {
     "mode": "auto",
-    "outcome": "ran",
+    "outcome": "reused",
     "deep": {
       "format": "tabalyst.scan.deep",
       "format_version": "0.2.0",
@@ -6522,7 +6522,7 @@
         "engine_version": "0.8.12",
         "source_sha256": "b61877840ba274ab79141efb362c0be213d9d9deea579d190452c30c64c8011a",
         "config_sha256": "5207449bf6401632967c0f84560f9589c4b97c422a4f6be9431fe90325ebeb5e",
-        "facts_sha256": "0224c6858f24174bbb27a1a6f2f6500cd183eeb74cb965f65c686f0cbdb17145"
+        "facts_sha256": "5bd1ee48f217ea00eccbf51aa28e04c80efcdeed2c1acf2794c861d355b968f2"
       },
       "settings": {
         "bins": 100,
@@ -6663,13 +6663,13 @@
         "planner_version": 1,
         "utility_version": 1,
         "cost_model_version": 24,
-        "plan_id": "05b324783ebfceb41a30d1e9ac70f99070de1309c14258bf0de9b6f88ea7e489",
+        "plan_id": "54d0878f077e316c38540bf04d193aaec961fbc8f7a6f2c2962b2669bbbba1f1",
         "base": {
           "format_revision": 4,
           "engine_version": "0.8.12",
           "source_sha256": "b61877840ba274ab79141efb362c0be213d9d9deea579d190452c30c64c8011a",
           "config_sha256": "5207449bf6401632967c0f84560f9589c4b97c422a4f6be9431fe90325ebeb5e",
-          "facts_sha256": "0224c6858f24174bbb27a1a6f2f6500cd183eeb74cb965f65c686f0cbdb17145"
+          "facts_sha256": "5bd1ee48f217ea00eccbf51aa28e04c80efcdeed2c1acf2794c861d355b968f2"
         },
         "objective": {
           "automatic": true,
@@ -7671,21 +7671,21 @@
         ]
       },
       "run": {
-        "started_at": "2026-12-30T07:58:31.467120Z",
-        "duration_seconds": 0.003094,
+        "started_at": "2026-12-31T18:10:52.291648Z",
+        "duration_seconds": 0.000113,
         "timings": {
-          "reading": 0.000404,
-          "analysis": 6.3e-05,
-          "other": 0.002627
+          "reading": 0.0,
+          "analysis": 0.0,
+          "other": 0.000113
         },
         "workers": 1,
-        "peak_memory_bytes": 87330816,
-        "source_read": true,
-        "source_verified": true,
-        "records_read": 5,
-        "cells_read": 5,
-        "executed": 7,
-        "reused": 0,
+        "peak_memory_bytes": 86732800,
+        "source_read": false,
+        "source_verified": false,
+        "records_read": 0,
+        "cells_read": 0,
+        "executed": 0,
+        "reused": 7,
         "skipped": 0
       },
       "analyses": [
@@ -7708,7 +7708,7 @@
             "discovery_sha256": "aa00d12b8d965c42f6df97c24ed916a358e1649bc974df62ac6d207c8e51dacd"
           },
           "domain": "original",
-          "key": "1bb7ac72deca98ef37283f5d496532bcde49b0e1bb964a8bd856882e7deb871e",
+          "key": "7502c1d4c3da34a1152eb2b3e063cbf09c8e194aa5e8961dc4c80fec2a2a9ff0",
           "status": "complete",
           "result": {
             "kind": "pattern_counts",
@@ -7772,7 +7772,7 @@
             "discovery_sha256": "aa00d12b8d965c42f6df97c24ed916a358e1649bc974df62ac6d207c8e51dacd"
           },
           "domain": "original",
-          "key": "22881030e2ad5e40ab85965477a70f34a2d0c9df3185b89597d32bbd07a3981e",
+          "key": "95f3708b5f831ee9256365aa9d767b4a959c98e15ceb94ad9e87dfa9715cc674",
           "status": "complete",
           "result": {
             "kind": "pattern_counts",
@@ -7861,7 +7861,7 @@
             "discovery_sha256": "aa00d12b8d965c42f6df97c24ed916a358e1649bc974df62ac6d207c8e51dacd"
           },
           "domain": "original",
-          "key": "b2689159edd24ee54856b96e82dd1388d971715adfbb0664702c3fb46689b93e",
+          "key": "a7fb9bfe595ad9c8fb281cc0c0f7a0194dcbb1dd899405edc6123146fd245e7e",
           "status": "complete",
           "result": {
             "kind": "pattern_counts",
@@ -7925,7 +7925,7 @@
             "discovery_sha256": "aa00d12b8d965c42f6df97c24ed916a358e1649bc974df62ac6d207c8e51dacd"
           },
           "domain": "original",
-          "key": "073af53130cc83d5f7f9be9f81cf7d90a762628e9ce28b4b92b413adf602f42f",
+          "key": "305ee29b1ead89d29454f3f24486cefa7fd320c36d55efc64da1e14462dde42f",
           "status": "complete",
           "result": {
             "kind": "pattern_counts",
@@ -8019,7 +8019,7 @@
             "date_order": ""
           },
           "domain": "analytical",
-          "key": "56c915da6cb2a7f8b345c795681ab6c15b8fb77ddba777166a3d8fd916d89b9c",
+          "key": "6c1feaa477dacfe6a3f86a30e7974cf70c739212fa7ca521d270dbfd2450d410",
           "status": "complete",
           "result": {
             "kind": "periods",
@@ -8070,7 +8070,7 @@
             "records": 0
           },
           "domain": "mixed",
-          "key": "0e2c4173ddb41c949c5796bfd20279a53fd71586aec1db6ce314f10a22d9ba6a",
+          "key": "ad0167fb50b93240b87e9bd8b050231253627f00ab109ee497ab5129ff873bb3",
           "status": "complete",
           "result": {
             "kind": "residual_values",
@@ -8124,7 +8124,7 @@
             "records": 0
           },
           "domain": "analytical",
-          "key": "0400e5792689b0150c166100b517091b1573cc9c6d895c783162e0beb4059ea7",
+          "key": "36f347cec0a4e3493c8238676eea0b4b216178f9bea0fd86aff3c7d5fa535ad5",
           "status": "complete",
           "result": {
             "kind": "duplicates",
@@ -8155,12 +8155,12 @@
     }
   },
   "report": {
-    "generated_at": "2026-12-30T07:58:31.480120Z",
+    "generated_at": "2026-12-31T18:10:52.295640Z",
     "generator": {
       "name": "tabalyst",
       "version": "0.8.12"
     },
-    "processing_seconds": 0.0468,
+    "processing_seconds": 0.0494,
     "config": {
       "string_analysis": {
         "length_distribution_max_length": 50,
@@ -8191,7 +8191,7 @@
       "engine_version": "0.8.12",
       "source_sha256": "b61877840ba274ab79141efb362c0be213d9d9deea579d190452c30c64c8011a",
       "config_sha256": "5207449bf6401632967c0f84560f9589c4b97c422a4f6be9431fe90325ebeb5e",
-      "facts_sha256": "0224c6858f24174bbb27a1a6f2f6500cd183eeb74cb965f65c686f0cbdb17145"
+      "facts_sha256": "5bd1ee48f217ea00eccbf51aa28e04c80efcdeed2c1acf2794c861d355b968f2"
     },
     "datasets": [
       {
@@ -11281,7 +11281,7 @@
           }
         },
         "guide": {
-          "rule_version": 1,
+          "rule_version": 2,
           "brief": [
             {
               "code": "contents",
@@ -11377,6 +11377,7 @@
             {
               "column_id": "column_1",
               "role": "key",
+              "use": "identify",
               "params": {
                 "interpretation": "unique_after_row_deduplication"
               },
@@ -11385,12 +11386,14 @@
             {
               "column_id": "column_2",
               "role": "text",
+              "use": "describe",
               "params": {},
               "notes": []
             },
             {
               "column_id": "column_3",
               "role": "mixed",
+              "use": null,
               "params": {},
               "notes": [
                 {
@@ -11404,18 +11407,21 @@
             {
               "column_id": "column_4",
               "role": "date",
+              "use": "time",
               "params": {},
               "notes": []
             },
             {
               "column_id": "column_5",
               "role": "yes_no",
+              "use": "group",
               "params": {},
               "notes": []
             },
             {
               "column_id": "column_6",
               "role": "text",
+              "use": "describe",
               "params": {},
               "notes": [
                 {
@@ -11425,6 +11431,112 @@
                   }
                 }
               ]
+            }
+          ],
+          "uses": [
+            {
+              "use": "identify",
+              "column_ids": [
+                "column_1"
+              ]
+            },
+            {
+              "use": "group",
+              "column_ids": [
+                "column_5"
+              ]
+            },
+            {
+              "use": "time",
+              "column_ids": [
+                "column_4"
+              ]
+            },
+            {
+              "use": "describe",
+              "column_ids": [
+                "column_2",
+                "column_6"
+              ]
+            }
+          ],
+          "themes": [
+            {
+              "theme": "completeness",
+              "state": "detected",
+              "findings": [
+                {
+                  "code": "missing.values",
+                  "cls": "information",
+                  "total": 2,
+                  "unit": "positions",
+                  "lower_bound": false,
+                  "columns": 2
+                }
+              ],
+              "column_ids": [
+                "column_3",
+                "column_6"
+              ],
+              "incomplete_columns": 0
+            },
+            {
+              "theme": "uniqueness",
+              "state": "detected",
+              "findings": [
+                {
+                  "code": "identifier.repetition",
+                  "cls": "issue",
+                  "total": 1,
+                  "unit": "occurrences",
+                  "lower_bound": false,
+                  "columns": 1
+                },
+                {
+                  "code": "records.duplicates",
+                  "cls": "issue",
+                  "total": 1,
+                  "unit": "records",
+                  "lower_bound": false,
+                  "columns": 0
+                }
+              ],
+              "column_ids": [
+                "column_1"
+              ],
+              "incomplete_columns": 0
+            },
+            {
+              "theme": "validity",
+              "state": "detected",
+              "findings": [
+                {
+                  "code": "type.mixed",
+                  "cls": "issue",
+                  "total": 1,
+                  "unit": "occurrences",
+                  "lower_bound": false,
+                  "columns": 1
+                }
+              ],
+              "column_ids": [
+                "column_3"
+              ],
+              "incomplete_columns": 0
+            },
+            {
+              "theme": "consistency",
+              "state": "none_detected",
+              "findings": [],
+              "column_ids": [],
+              "incomplete_columns": 0
+            },
+            {
+              "theme": "rare_values",
+              "state": "none_detected",
+              "findings": [],
+              "column_ids": [],
+              "incomplete_columns": 0
             }
           ],
           "priorities": [

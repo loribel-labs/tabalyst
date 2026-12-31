@@ -9,7 +9,7 @@ Le profil JSON qu’écrit `tabalyst report` identifie son contrat expérimental
 {
   "format": "tabalyst.report",
   "format_version": "0.2.0",
-  "format_revision": 12
+  "format_revision": 13
 }
 ```
 
@@ -406,3 +406,18 @@ qui n’est pas spécialiste (voir [`guide`](json-profile.md#guide)).
 
 Aucun autre membre ne change. Un profil de la révision 11 ou d’une révision antérieure n’a pas
 de membre `guide`.
+
+## Version 0.2.0, révision 13
+
+Le membre [`guide`](json-profile.md#guide) de chaque jeu de données regroupe de deux nouvelles
+façons ce qu’il contient déjà. Aucun chiffre d’un autre membre ne change.
+
+- `themes` : les constats par thème (`completeness`, `uniqueness`, `validity`, `consistency`,
+  `rare_values`), chacun avec un état qui distingue « rien trouvé » de « non contrôlé ».
+- `columns[].use` et `uses` : le rôle de chaque colonne en cinq groupes (`identify`, `group`,
+  `measure`, `time`, `describe`).
+- `rule_version` vaut 2 : dans `sections`, la conclusion de l’Aperçu des colonnes compte les
+  colonnes par usage, donc un lieu compte désormais parmi les colonnes qui peuvent regrouper les
+  enregistrements.
+
+Un profil de la révision 12 ou d’une révision antérieure n’a aucun de ces membres.

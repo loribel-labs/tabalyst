@@ -17,6 +17,7 @@ and meets no unexplained word. The report stays as complete and detailed as befo
 | --- | --- |
 | `report_guide_models.py` | Closed lists of codes and the models of the block |
 | `report_guide.py` | The rules; thresholds as constants; `RULE_VERSION` |
+| `report_themes.py` | The findings by theme and the columns by use (sections 7 and 8) |
 | `report_guide_labels.py` | Every sentence, the advice per finding code, the glossary |
 
 `report_summary.attach_summaries` calls `build_guide` last, since it reads
@@ -62,6 +63,8 @@ No clue on its values, no average, no dominant value, no time span.
 | --- | --- |
 | Summary, three cards | Top of `overview` (`#brief`) |
 | Reading of a column | Under the sentence of the Column overview; identity block of the column and Insights pages |
+| By theme | Top of `quality` (`#themes`) |
+| Filter by use | Toolbar of `summary` |
 | Where to start | `quality` (`#priorities`) |
 | Worth a question | `quality` (`#clues`) |
 | In this file | First line of the body of a section |
@@ -71,3 +74,20 @@ No clue on its values, no average, no dominant value, no time span.
 
 The Understand group uses neutral colours only. The level of a priority is written; its
 colour only repeats it.
+
+## 7. Themes (revision 13)
+
+- Five, always all, in a fixed order. `THEME_OF` gives the theme of each finding code; a test
+  fails for a code without one. Ambiguous dates and numbers are in `consistency` (maintainer,
+  2026-12-31).
+- A theme adds no check and no Error nor Issue. Its figures come from the findings of every
+  column, not from `table.signals`, which is capped. Two kinds are never added.
+- `completeness` reads the missing values, class `information`, neutral dot (CA-16).
+- `none_detected` needs every applicable check complete; the duplicates count as a check of
+  `uniqueness`. A theme never replaces the priorities: one groups, the other orders.
+- Left out: structure and relationships, which have no finding code today.
+
+## 8. Uses (revision 13)
+
+- `USE_OF` groups the 17 roles in five uses; `constant`, `mixed`, `empty` and `unknown` have none.
+- The sentence of the Column overview and the filter read the same groups.

@@ -31,7 +31,7 @@ document with its tests.
 Out of scope: a new analyzer, a new CLI option, a change to the Scan, a script
 loaded by `report.html` (ADR `2026-11-11-report-chart-pages-echarts-cdn`),
 recommended actions, an analytical role of columns, themes of findings. (Actions and
-roles were opened on 2026-12-23 by another block, `guide`: contract `guide.md`.)
+roles were opened on 2026-12-23 by another block, `guide`: contract `guide.md`; themes on 2026-12-31, its section 7.)
 
 ## 2. Decisions
 

@@ -1,7 +1,7 @@
 {
   "format": "tabalyst.report",
   "format_version": "0.2.0",
-  "format_revision": 12,
+  "format_revision": 13,
   "engine": {
     "version": "0.8.12",
     "normalization_version": 1,
@@ -27,23 +27,23 @@
   },
   "status": "complete",
   "run": {
-    "started_at": "2026-12-30T08:00:07.083804Z",
-    "duration_seconds": 0.028699,
+    "started_at": "2026-12-31T08:25:59.521712Z",
+    "duration_seconds": 0.041086,
     "timings": {
-      "reading": 0.003676,
-      "analysis": 0.003326,
-      "finalize": 0.014074,
-      "derived": 0.007071,
-      "other": 0.000553
+      "reading": 0.006827,
+      "analysis": 0.00353,
+      "finalize": 0.022535,
+      "derived": 0.007583,
+      "other": 0.000612
     },
     "workers": 1,
-    "peak_memory_bytes": 87080960
+    "peak_memory_bytes": 90071040
   },
   "source": {
     "format": "excel",
     "name": "sales.xlsx",
     "size_bytes": 17717,
-    "modified_at": "2026-12-27T05:11:57.344825Z",
+    "modified_at": "2026-10-16T05:33:33.607029Z",
     "sha256": "5241c490e48405f13486fea429fe6ca22c5aabd07187fb9225357df94483a671",
     "encoding": null,
     "shape": {
@@ -10987,7 +10987,7 @@
   },
   "analyses": {
     "mode": "auto",
-    "outcome": "ran",
+    "outcome": "reused",
     "deep": {
       "format": "tabalyst.scan.deep",
       "format_version": "0.2.0",
@@ -10998,7 +10998,7 @@
         "engine_version": "0.8.12",
         "source_sha256": "5241c490e48405f13486fea429fe6ca22c5aabd07187fb9225357df94483a671",
         "config_sha256": "973ff681129cdbed346323df5d8e550985fae1d58d18eba09003330765bcc579",
-        "facts_sha256": "a2e18fc3200f34da57cbcd7d2b75ff0c95475d827f6f9091a2394f4692c7c406"
+        "facts_sha256": "800df421b8d4c10969a856ba6867ac911f032c605f66af14d630984d52aaf0db"
       },
       "settings": {
         "bins": 100,
@@ -11139,13 +11139,13 @@
         "planner_version": 1,
         "utility_version": 1,
         "cost_model_version": 24,
-        "plan_id": "b3a11b6213c8fd9275e29de52186284285a8b04e7f968fb7fd376113b845b9a3",
+        "plan_id": "d90a11fb439b13dff77946608e89a4eef258bcf7c5a1395f1ba80e2653ad21da",
         "base": {
           "format_revision": 4,
           "engine_version": "0.8.12",
           "source_sha256": "5241c490e48405f13486fea429fe6ca22c5aabd07187fb9225357df94483a671",
           "config_sha256": "973ff681129cdbed346323df5d8e550985fae1d58d18eba09003330765bcc579",
-          "facts_sha256": "a2e18fc3200f34da57cbcd7d2b75ff0c95475d827f6f9091a2394f4692c7c406"
+          "facts_sha256": "800df421b8d4c10969a856ba6867ac911f032c605f66af14d630984d52aaf0db"
         },
         "objective": {
           "automatic": true,
@@ -12795,21 +12795,21 @@
         ]
       },
       "run": {
-        "started_at": "2026-12-30T08:00:07.159454Z",
-        "duration_seconds": 0.015828,
+        "started_at": "2026-12-31T18:10:59.264535Z",
+        "duration_seconds": 0.000132,
         "timings": {
-          "reading": 0.003368,
-          "analysis": 0.005202,
-          "other": 0.007258
+          "reading": 0.0,
+          "analysis": 0.0,
+          "other": 0.000132
         },
         "workers": 1,
-        "peak_memory_bytes": 92626944,
-        "source_read": true,
-        "source_verified": true,
-        "records_read": 120,
-        "cells_read": 840,
-        "executed": 10,
-        "reused": 0,
+        "peak_memory_bytes": 89825280,
+        "source_read": false,
+        "source_verified": false,
+        "records_read": 0,
+        "cells_read": 0,
+        "executed": 0,
+        "reused": 10,
         "skipped": 0
       },
       "analyses": [
@@ -12825,7 +12825,7 @@
             "distinct": 120
           },
           "domain": "analytical",
-          "key": "9393ac2d37a03df8a44e28d4eae4d9d77f118dee1e1ed19f875f2cbd31cf46ff",
+          "key": "62eaaedb900b0528bb850301e64015bfb9e751299db5ee60cea3815f6d05c01e",
           "status": "complete",
           "result": {
             "kind": "frequencies",
@@ -13500,7 +13500,7 @@
             "distinct": 120
           },
           "domain": "analytical",
-          "key": "2f6de2f26f9a882fccae1024a669a4d57266d975e85161c36674dcad7c0ba78c",
+          "key": "a272cd03e784b697d8e4fdcf9c96d2212e37179c76696f4318d442a6128ea3ab",
           "status": "complete",
           "result": {
             "kind": "frequencies",
@@ -14175,7 +14175,7 @@
             "distinct": 119
           },
           "domain": "analytical",
-          "key": "4d0a36b335a71087098fe863867fdb4daa863c358d6a0304d3fed989d9d6d9e7",
+          "key": "cb4f62bbe405f389f62f51e2ee6cadc208dbb22a860667de6c6d7cd400ea5632",
           "status": "complete",
           "result": {
             "kind": "frequencies",
@@ -14800,7 +14800,7 @@
             "domain": 12
           },
           "domain": "analytical",
-          "key": "9cfd4ea041dcf5b663346f15c5271ff6dbbb4e37ed5f3ff560918b5b97156792",
+          "key": "01d3dd0a46f24dc81844bf01bfa57ad09064c951e9e7603540150f53b1413f26",
           "status": "complete",
           "result": {
             "kind": "dense_counts",
@@ -14909,7 +14909,7 @@
             "strategy": "linear"
           },
           "domain": "analytical",
-          "key": "6870ce5f4b1c7db3ac691307683fde5c7b88fe1255f54af446a1c89e0896cb84",
+          "key": "4c8b2f57178355666af13a2674da25e8ea1fb89e18f01a9dfe62893e2d76ced2",
           "status": "complete",
           "result": {
             "kind": "bins",
@@ -15193,7 +15193,7 @@
             "discovery_sha256": "aa00d12b8d965c42f6df97c24ed916a358e1649bc974df62ac6d207c8e51dacd"
           },
           "domain": "original",
-          "key": "18f9f176d58318417f0b74042a99355bf5a908d2c11d43e236143a947c86f631",
+          "key": "3a34639e46a034a0cc9ec92b614a55162e84504c318faceb7e9a08337abfe524",
           "status": "complete",
           "result": {
             "kind": "pattern_counts",
@@ -15326,7 +15326,7 @@
             "discovery_sha256": "aa00d12b8d965c42f6df97c24ed916a358e1649bc974df62ac6d207c8e51dacd"
           },
           "domain": "original",
-          "key": "2b26713005e1d3bc75d8e16fc7ac2797bb14c631fb8be51769fed4a80267925c",
+          "key": "d005d0c4e776d597c7f5d36c24630e927c8a9b99553d818b94fee782209df3d2",
           "status": "complete",
           "result": {
             "kind": "pattern_counts",
@@ -15486,7 +15486,7 @@
             "date_order": ""
           },
           "domain": "analytical",
-          "key": "cdaa944ba6e1231015911c46a8eac5deee8551386c19542362e2b5499e4271f0",
+          "key": "b162bd1a987f28820977d1e07e04e66ac8a4762bf35f3d06b7cf44a7fb7e5a79",
           "status": "complete",
           "result": {
             "kind": "periods",
@@ -15821,7 +15821,7 @@
             "records": 0
           },
           "domain": "mixed",
-          "key": "64873283fd4e3f9e8def1ca8b879380941a31a05873d6f077aca8e4f87a2328d",
+          "key": "ac0f590a6591daa6e384262120864ed26ccfa1d8307849543d0879a7068763c5",
           "status": "complete",
           "result": {
             "kind": "residual_values",
@@ -15869,7 +15869,7 @@
             "prefix_length": 2
           },
           "domain": "mixed",
-          "key": "2e1d858b8d27aeba94da1dee00bdd2a5fd7d529af945367e5f0006122a614266",
+          "key": "40618059b7ed06c51104dd95d64c9164bcd3b8c005e08351d7f07bc6337fbdf9",
           "status": "complete",
           "result": {
             "kind": "crosstab",
@@ -16963,12 +16963,12 @@
     }
   },
   "report": {
-    "generated_at": "2026-12-30T08:00:07.244233Z",
+    "generated_at": "2026-12-31T18:10:59.304555Z",
     "generator": {
       "name": "tabalyst",
       "version": "0.8.12"
     },
-    "processing_seconds": 0.1762,
+    "processing_seconds": 0.1116,
     "config": {
       "string_analysis": {
         "length_distribution_max_length": 50,
@@ -16999,7 +16999,7 @@
       "engine_version": "0.8.12",
       "source_sha256": "5241c490e48405f13486fea429fe6ca22c5aabd07187fb9225357df94483a671",
       "config_sha256": "973ff681129cdbed346323df5d8e550985fae1d58d18eba09003330765bcc579",
-      "facts_sha256": "a2e18fc3200f34da57cbcd7d2b75ff0c95475d827f6f9091a2394f4692c7c406"
+      "facts_sha256": "800df421b8d4c10969a856ba6867ac911f032c605f66af14d630984d52aaf0db"
     },
     "datasets": [
       {
@@ -23889,7 +23889,7 @@
           }
         },
         "guide": {
-          "rule_version": 1,
+          "rule_version": 2,
           "brief": [
             {
               "code": "contents",
@@ -23972,6 +23972,7 @@
             {
               "column_id": "column_1",
               "role": "key",
+              "use": "identify",
               "params": {
                 "interpretation": "raw_unique"
               },
@@ -23980,24 +23981,28 @@
             {
               "column_id": "column_2",
               "role": "date",
+              "use": "time",
               "params": {},
               "notes": []
             },
             {
               "column_id": "column_3",
               "role": "text",
+              "use": "describe",
               "params": {},
               "notes": []
             },
             {
               "column_id": "column_4",
               "role": "contact",
+              "use": "describe",
               "params": {},
               "notes": []
             },
             {
               "column_id": "column_5",
               "role": "repeated_text",
+              "use": "group",
               "params": {
                 "distinct": 5
               },
@@ -24006,6 +24011,7 @@
             {
               "column_id": "column_6",
               "role": "repeated_text",
+              "use": "group",
               "params": {
                 "distinct": 3
               },
@@ -24014,12 +24020,14 @@
             {
               "column_id": "column_7",
               "role": "whole_number",
+              "use": "measure",
               "params": {},
               "notes": []
             },
             {
               "column_id": "column_8",
               "role": "measure",
+              "use": "measure",
               "params": {},
               "notes": [
                 {
@@ -24034,6 +24042,7 @@
             {
               "column_id": "column_9",
               "role": "yes_no",
+              "use": "group",
               "params": {},
               "notes": [
                 {
@@ -24043,6 +24052,90 @@
                   }
                 }
               ]
+            }
+          ],
+          "uses": [
+            {
+              "use": "identify",
+              "column_ids": [
+                "column_1"
+              ]
+            },
+            {
+              "use": "group",
+              "column_ids": [
+                "column_5",
+                "column_6",
+                "column_9"
+              ]
+            },
+            {
+              "use": "measure",
+              "column_ids": [
+                "column_7",
+                "column_8"
+              ]
+            },
+            {
+              "use": "time",
+              "column_ids": [
+                "column_2"
+              ]
+            },
+            {
+              "use": "describe",
+              "column_ids": [
+                "column_3",
+                "column_4"
+              ]
+            }
+          ],
+          "themes": [
+            {
+              "theme": "completeness",
+              "state": "detected",
+              "findings": [
+                {
+                  "code": "missing.values",
+                  "cls": "information",
+                  "total": 13,
+                  "unit": "positions",
+                  "lower_bound": false,
+                  "columns": 1
+                }
+              ],
+              "column_ids": [
+                "column_9"
+              ],
+              "incomplete_columns": 0
+            },
+            {
+              "theme": "uniqueness",
+              "state": "none_detected",
+              "findings": [],
+              "column_ids": [],
+              "incomplete_columns": 0
+            },
+            {
+              "theme": "validity",
+              "state": "none_detected",
+              "findings": [],
+              "column_ids": [],
+              "incomplete_columns": 0
+            },
+            {
+              "theme": "consistency",
+              "state": "none_detected",
+              "findings": [],
+              "column_ids": [],
+              "incomplete_columns": 0
+            },
+            {
+              "theme": "rare_values",
+              "state": "partial",
+              "findings": [],
+              "column_ids": [],
+              "incomplete_columns": 1
             }
           ],
           "priorities": [],

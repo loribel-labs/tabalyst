@@ -10,7 +10,7 @@ contract with two fields:
 {
   "format": "tabalyst.report",
   "format_version": "0.2.0",
-  "format_revision": 12
+  "format_revision": 13
 }
 ```
 
@@ -376,3 +376,18 @@ who is not a specialist (see [`guide`](json-profile.md#guide)).
 
 No other member changes. A profile from revision 11 or earlier has no `guide`
 member.
+
+## Version 0.2.0, revision 13
+
+The [`guide`](json-profile.md#guide) member of each dataset groups what it already
+holds in two new ways. No figure of another member changes.
+
+- `themes`: the findings by theme (`completeness`, `uniqueness`, `validity`,
+  `consistency`, `rare_values`), each with a state that tells "nothing found" from
+  "not checked".
+- `columns[].use` and `uses`: the role of each column in five groups (`identify`,
+  `group`, `measure`, `time`, `describe`).
+- `rule_version` is 2: in `sections`, the conclusion of the Column overview counts the
+  columns by use, so a place now counts among the columns that can group the records.
+
+A profile from revision 12 or earlier has none of these members.

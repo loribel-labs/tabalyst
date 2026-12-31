@@ -27,23 +27,23 @@
   },
   "status": "complete",
   "run": {
-    "started_at": "2026-12-30T08:00:10.358125Z",
-    "duration_seconds": 0.028301,
+    "started_at": "2026-12-31T18:11:01.372354Z",
+    "duration_seconds": 0.028755,
     "timings": {
-      "reading": 0.004875,
-      "analysis": 0.002853,
-      "finalize": 0.013518,
-      "derived": 0.00646,
-      "other": 0.000596
+      "reading": 0.007961,
+      "analysis": 0.002612,
+      "finalize": 0.0121,
+      "derived": 0.005683,
+      "other": 0.000399
     },
     "workers": 1,
-    "peak_memory_bytes": 86646784
+    "peak_memory_bytes": 87080960
   },
   "source": {
     "format": "excel",
     "name": "sales.xlsx",
     "size_bytes": 17717,
-    "modified_at": "2026-12-27T05:11:57.344825Z",
+    "modified_at": "2026-10-16T05:33:33.607029Z",
     "sha256": "5241c490e48405f13486fea429fe6ca22c5aabd07187fb9225357df94483a671",
     "encoding": null,
     "shape": {

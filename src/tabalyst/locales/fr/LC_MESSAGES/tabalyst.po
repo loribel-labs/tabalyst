@@ -3406,6 +3406,88 @@ msgstr[0] "{names} est vide dans au moins la moitié de ses cellules."
 msgstr[1] "{names} sont vides dans au moins la moitié de leurs cellules."
 
 #: report_guide_labels.py
+msgctxt "theme"
+msgid "Completeness"
+msgstr "Complétude"
+
+#: report_guide_labels.py
+msgctxt "theme"
+msgid "Uniqueness"
+msgstr "Unicité"
+
+#: report_guide_labels.py
+msgctxt "theme"
+msgid "Validity"
+msgstr "Validité"
+
+#: report_guide_labels.py
+msgctxt "theme"
+msgid "Consistency"
+msgstr "Cohérence"
+
+#: report_guide_labels.py
+msgctxt "theme"
+msgid "Rare values"
+msgstr "Valeurs rares"
+
+#: report_guide_labels.py
+msgid "Is anything missing?"
+msgstr "Manque-t-il quelque chose ?"
+
+#: report_guide_labels.py
+msgid "Is anything counted twice?"
+msgstr "Quelque chose est-il compté deux fois ?"
+
+#: report_guide_labels.py
+msgid "Is any value wrong for its column?"
+msgstr "Une valeur est-elle fausse pour sa colonne ?"
+
+#: report_guide_labels.py
+msgid "Is the same thing always written the same way?"
+msgstr "La même chose est-elle toujours écrite de la même façon ?"
+
+#: report_guide_labels.py
+msgid "Does any value look unlike the others?"
+msgstr "Une valeur diffère-t-elle des autres par sa forme ?"
+
+#: report_guide_labels.py
+msgctxt "use"
+msgid "Identify"
+msgstr "Identifier"
+
+#: report_guide_labels.py
+msgctxt "use"
+msgid "Group"
+msgstr "Regrouper"
+
+#: report_guide_labels.py
+msgctxt "use"
+msgid "Measure"
+msgstr "Mesurer"
+
+#: report_guide_labels.py
+msgctxt "use"
+msgid "Place in time"
+msgstr "Situer dans le temps"
+
+#: report_guide_labels.py
+msgctxt "use"
+msgid "Describe"
+msgstr "Décrire"
+
+#: report_guide_labels.py
+msgid "missing value"
+msgid_plural "missing values"
+msgstr[0] "valeur manquante"
+msgstr[1] "valeurs manquantes"
+
+#: report_guide_labels.py
+msgid "empty column"
+msgid_plural "empty columns"
+msgstr[0] "colonne vide"
+msgstr[1] "colonnes vides"
+
+#: report_guide_labels.py
 msgid "column can group the records"
 msgid_plural "columns can group the records"
 msgstr[0] "colonne peut regrouper les enregistrements"
@@ -15118,6 +15200,23 @@ msgid "+%(count)s more"
 msgstr "+%(count)s autres"
 
 #: templates/report.html
+#, python-format
+msgid "%(num)s column not completely checked"
+msgid_plural "%(num)s columns not completely checked"
+msgstr[0] "%(num)s colonne contrôlée en partie"
+msgstr[1] "%(num)s colonnes contrôlées en partie"
+
+#: templates/report.html
+msgid "column concerned"
+msgid_plural "columns concerned"
+msgstr[0] "colonne concernée"
+msgstr[1] "colonnes concernées"
+
+#: templates/report.html
+msgid "See details"
+msgstr "Voir les détails"
+
+#: templates/report.html
 msgid "See the column"
 msgstr "Voir la colonne"
 
@@ -15509,6 +15608,10 @@ msgstr ""
 "%(link)s."
 
 #: templates/report.html
+msgid "Show columns by use"
+msgstr "Afficher les colonnes par usage"
+
+#: templates/report.html
 msgid "Type family"
 msgstr "Famille de type"
 
@@ -15606,6 +15709,14 @@ msgid ""
 msgstr ""
 "Ce que les contrôles ont trouvé et les colonnes concernées. Un contrôle qui n'a rien trouvé ne "
 "prouve pas que les valeurs sont valides."
+
+#: templates/report.html
+msgid "By theme"
+msgstr "Par thème"
+
+#: templates/report.html
+msgid "The same findings in five questions. A missing or rare value is not a mistake by itself."
+msgstr "Les mêmes constats en cinq questions. Une valeur manquante ou rare n’est pas une erreur en soi."
 
 #: templates/report.html
 #, python-format
@@ -15725,10 +15836,6 @@ msgstr "Ce que les contrôles ont trouvé, par sorte"
 #, python-format
 msgid "%(title)s: affected columns"
 msgstr "%(title)s : colonnes concernées"
-
-#: templates/report.html
-msgid "See details"
-msgstr "Voir les détails"
 
 #: templates/report.html
 msgid "See findings"

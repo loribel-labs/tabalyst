@@ -30,6 +30,7 @@ from tabalyst.report_guide_models import (
     PriorityLevel,
     SectionReading,
 )
+from tabalyst.report_themes import USE_OF, build_themes, build_uses
 from tabalyst.report_understand import MEASURE_TYPES, RECORD_KEYS, _share, _withheld
 from tabalyst.report_views import ColumnView, DatasetView
 from tabalyst.scanner.models import Complete
@@ -37,7 +38,7 @@ from tabalyst.scanner.secondpass.models import BinnedHistogram
 from tabalyst.summary_models import Signal
 
 # The identity of the rules of this module; a change of an order or a threshold bumps it.
-RULE_VERSION = 1
+RULE_VERSION = 2
 
 # Completeness: the few columns that carry the blanks are named when at most
 # ``MAX_CARRIERS`` of them, and at most a third of the columns, hold ``CARRIER_SHARE``.
@@ -289,7 +290,9 @@ def column_reading(column: _Column) -> ColumnReading:
             notes.append(
                 ColumnNote(code="placeholder_date", params=_placeholder_params(found))
             )
-    return ColumnReading(column_id=column.id, role=role, params=params, notes=notes)
+    return ColumnReading(
+        column_id=column.id, role=role, use=USE_OF[role], params=params, notes=notes
+    )
 
 
 # Clues ------------------------------------------------------------------------
@@ -856,17 +859,17 @@ def build_sections(
     readings: Sequence[ColumnReading],
 ) -> list[SectionReading]:
     """One conclusion per section that has something to say about this dataset."""
-    roles = Counter(reading.role for reading in readings)
+    uses = Counter(reading.use for reading in readings)
     normalized = [column.normalization for column in dataset.columns]
     found: list[SectionReading | None] = [
         SectionReading(
             section="summary",
             code="summary_roles",
             params={
-                "group": roles["category"] + roles["yes_no"] + roles["repeated_text"],
-                "measure": roles["measure"] + roles["whole_number"],
-                "date": roles["date"] + roles["time"],
-                "find": roles["key"] + roles["reference"],
+                "group": uses["group"],
+                "measure": uses["measure"],
+                "date": uses["time"],
+                "find": uses["identify"],
             },
         ),
         *_quality_sections(dataset, view),
@@ -941,6 +944,8 @@ def build_guide(dataset: DatasetProfile, view: DatasetView) -> DatasetGuide:
         rule_version=RULE_VERSION,
         brief=build_brief(dataset, columns, priorities),
         columns=readings,
+        uses=build_uses(readings),
+        themes=build_themes(dataset),
         priorities=priorities,
         shown_priorities=SHOWN_PRIORITIES,
         clues=clues[:MAX_CLUES],

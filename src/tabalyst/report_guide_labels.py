@@ -14,7 +14,7 @@ from typing import NamedTuple
 
 from markupsafe import Markup
 
-from tabalyst.i18n import N_, NP_, gettext, ngettext, num, num_text, word
+from tabalyst.i18n import N_, NC_, NP_, gettext, ngettext, num, num_text, pgettext, word
 from tabalyst.relations_models import CategoricalRelation
 from tabalyst.report_guide_models import (
     BriefItem,
@@ -25,6 +25,7 @@ from tabalyst.report_guide_models import (
     GuideParam,
     Priority,
     SectionReading,
+    ThemeFinding,
 )
 from tabalyst.report_labels import (
     SIGNAL_CLASS_WORDS,
@@ -697,6 +698,53 @@ def clue_text(clue: Clue, names: Mapping[str, str]) -> Markup:
             len(ids),
         )
     ).format(names=_all_names(ids, names) if len(ids) <= 6 else _names(ids, names))
+
+
+# Themes and uses --------------------------------------------------------------
+
+# Read in a context of their own: the same English words name other things in the report.
+THEME_TITLES = {
+    "completeness": NC_("theme", "Completeness"),
+    "uniqueness": NC_("theme", "Uniqueness"),
+    "validity": NC_("theme", "Validity"),
+    "consistency": NC_("theme", "Consistency"),
+    "rare_values": NC_("theme", "Rare values"),
+}
+THEME_HINTS = {
+    "completeness": N_("Is anything missing?"),
+    "uniqueness": N_("Is anything counted twice?"),
+    "validity": N_("Is any value wrong for its column?"),
+    "consistency": N_("Is the same thing always written the same way?"),
+    "rare_values": N_("Does any value look unlike the others?"),
+}
+USE_TITLES = {
+    "identify": NC_("use", "Identify"),
+    "group": NC_("use", "Group"),
+    "measure": NC_("use", "Measure"),
+    "time": NC_("use", "Place in time"),
+    "describe": NC_("use", "Describe"),
+}
+_THEME_NOUNS = {
+    "missing.values": NP_("missing value", "missing values"),
+    "presence.empty_column": NP_("empty column", "empty columns"),
+}
+
+
+def theme_titles() -> dict[str, str]:
+    """The names of the themes in the language of the page."""
+    return {code: pgettext("theme", title) for code, title in THEME_TITLES.items()}
+
+
+def use_titles() -> dict[str, str]:
+    """The names of the uses in the language of the page."""
+    return {code: pgettext("use", title) for code, title in USE_TITLES.items()}
+
+
+def theme_figure(item: ThemeFinding) -> str:
+    """The count of a finding of a theme with its noun: ``28 invalid values``."""
+    if item.code in _THEME_NOUNS:
+        return plural(item.total, *_THEME_NOUNS[item.code])
+    return priority_figure(item.code, item.total, item.unit, item.lower_bound)
 
 
 # Sections ---------------------------------------------------------------------

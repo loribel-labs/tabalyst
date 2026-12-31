@@ -83,6 +83,7 @@ support is not yet required. Record format changes in the relevant changelogs.
 - `src/tabalyst/report_guide.py`: the plain reading of a dataset for a reader who is not a specialist
   (`DatasetProfile.guide`: summary, role of each column, order of the findings, clues, one conclusion per
   section), built last by `report_summary.py`; `report_guide_models.py` holds its codes and
+  `report_themes.py` the findings by theme and the columns by use,
   `report_guide_labels.py` its sentences, the advice per finding code and the glossary. The contract is
   `docs/dev/report/guide.md` (ADR `2026-12-23-report-guide-plain-reading`).
 - `src/tabalyst/scan_reuse.py`: scan documents reused by the report, with the

@@ -37,6 +37,10 @@ def _datasets(name: str, **limits) -> list[dict]:
         dataset["table"] = None
         guide = dataset["guide"]
         guide["priorities"] = None
+        # Of the themes, only the rare values count the minority patterns.
+        guide["themes"] = [
+            item for item in guide["themes"] if item["theme"] != "rare_values"
+        ]
         guide["brief"] = [
             item for item in guide["brief"] if item["code"] not in FINDING_FACTS
         ]

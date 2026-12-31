@@ -3288,6 +3288,88 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: report_guide_labels.py
+msgctxt "theme"
+msgid "Completeness"
+msgstr ""
+
+#: report_guide_labels.py
+msgctxt "theme"
+msgid "Uniqueness"
+msgstr ""
+
+#: report_guide_labels.py
+msgctxt "theme"
+msgid "Validity"
+msgstr ""
+
+#: report_guide_labels.py
+msgctxt "theme"
+msgid "Consistency"
+msgstr ""
+
+#: report_guide_labels.py
+msgctxt "theme"
+msgid "Rare values"
+msgstr ""
+
+#: report_guide_labels.py
+msgid "Is anything missing?"
+msgstr ""
+
+#: report_guide_labels.py
+msgid "Is anything counted twice?"
+msgstr ""
+
+#: report_guide_labels.py
+msgid "Is any value wrong for its column?"
+msgstr ""
+
+#: report_guide_labels.py
+msgid "Is the same thing always written the same way?"
+msgstr ""
+
+#: report_guide_labels.py
+msgid "Does any value look unlike the others?"
+msgstr ""
+
+#: report_guide_labels.py
+msgctxt "use"
+msgid "Identify"
+msgstr ""
+
+#: report_guide_labels.py
+msgctxt "use"
+msgid "Group"
+msgstr ""
+
+#: report_guide_labels.py
+msgctxt "use"
+msgid "Measure"
+msgstr ""
+
+#: report_guide_labels.py
+msgctxt "use"
+msgid "Place in time"
+msgstr ""
+
+#: report_guide_labels.py
+msgctxt "use"
+msgid "Describe"
+msgstr ""
+
+#: report_guide_labels.py
+msgid "missing value"
+msgid_plural "missing values"
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_guide_labels.py
+msgid "empty column"
+msgid_plural "empty columns"
+msgstr[0] ""
+msgstr[1] ""
+
+#: report_guide_labels.py
 msgid "column can group the records"
 msgid_plural "columns can group the records"
 msgstr[0] ""
@@ -14304,6 +14386,23 @@ msgid "+%(count)s more"
 msgstr ""
 
 #: templates/report.html
+#, python-format
+msgid "%(num)s column not completely checked"
+msgid_plural "%(num)s columns not completely checked"
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/report.html
+msgid "column concerned"
+msgid_plural "columns concerned"
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/report.html
+msgid "See details"
+msgstr ""
+
+#: templates/report.html
 msgid "See the column"
 msgstr ""
 
@@ -14689,6 +14788,10 @@ msgid ""
 "examples. Missing values, Errors and Issues are under %(link)s."
 msgstr ""
 
+#: templates/report.html
+msgid "Show columns by use"
+msgstr ""
+
 #: templates/report.html templates/report_parts.html
 msgid "Filter columns by name"
 msgstr ""
@@ -14778,6 +14881,14 @@ msgstr ""
 msgid ""
 "What the checks found and the columns they affect. A check that found nothing does not prove the "
 "values valid."
+msgstr ""
+
+#: templates/report.html
+msgid "By theme"
+msgstr ""
+
+#: templates/report.html
+msgid "The same findings in five questions. A missing or rare value is not a mistake by itself."
 msgstr ""
 
 #: templates/report.html
@@ -14897,10 +15008,6 @@ msgstr ""
 #: templates/report.html
 #, python-format
 msgid "%(title)s: affected columns"
-msgstr ""
-
-#: templates/report.html
-msgid "See details"
 msgstr ""
 
 #: templates/report.html

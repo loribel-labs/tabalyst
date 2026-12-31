@@ -215,6 +215,21 @@ button.ct-chip[aria-pressed="true"]{color:var(--text);background:color-mix(in sr
 .pri-d dd{margin:1px 0 0;font-size:14px;line-height:1.5;color:var(--text)}
 .pri-c{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0;font-size:12.5px;color:var(--text-3)}
 .pri-c a:hover code{border-color:var(--line-strong);background:var(--s3)}
+/* The findings by theme: one row each, the class of a finding on its dot and in words. */
+.subh.subh-1{margin-top:0}
+.fl-dot.fl-information{background:var(--d2)}
+.themes{list-style:none;margin:12px 0 22px;padding:0;border:1px solid var(--line);border-radius:var(--r-md);background:var(--g-card);box-shadow:var(--hl)}
+.theme{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.3fr) minmax(0,1.6fr) auto;gap:6px 24px;align-items:start;padding:13px 18px}
+.theme+.theme{border-top:1px solid var(--line)}
+.th-n b{display:block;font-weight:600;font-size:15px;color:var(--text)}
+.th-n span,.th-i,.th-c>p:first-child{margin:0;font-size:12.5px;line-height:1.45;color:var(--text-3)}
+.th-f ul{list-style:none;margin:0;padding:0;display:grid;gap:3px;font-size:14px;color:var(--text)}
+.th-f li{display:flex;align-items:baseline;gap:8px}
+.th-f .fl-dot{flex:none}
+.th-s{margin:0;font-size:14px;color:var(--text-2)}
+.th-i{margin-top:4px}
+.th-c .pri-c{margin-top:4px}.th-c code{overflow-wrap:anywhere}
+.theme .hl-l{margin:0;white-space:nowrap}
 .clue{display:flex;flex-direction:column;gap:6px;border:1px dashed var(--line-strong);border-radius:var(--r-md);padding:14px 16px;min-width:0}
 .clue-q{margin:0;font-size:13.5px;line-height:1.45;color:var(--text-2)}
 .clues{margin-top:12px}
@@ -228,8 +243,9 @@ button.ct-chip[aria-pressed="true"]{color:var(--text);background:color-mix(in sr
 .gloss dt{font-weight:600;font-size:14px;color:var(--text)}
 .gloss dd{margin:2px 0 0;font-size:13.5px;line-height:1.5;color:var(--text-2)}
 @media (max-width:1080px){.brief{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:860px){.theme{grid-template-columns:minmax(0,1fr)}.theme .hl-l{justify-self:start}}
 @media (max-width:860px){.pri-d,.gloss{grid-template-columns:minmax(0,1fr)}}
-@media print{.pri,.clue,.brief-g,.gloss>div{break-inside:avoid}}
+@media print{.pri,.clue,.theme,.brief-g,.gloss>div{break-inside:avoid}}
 .rep-nav[hidden]{display:none}
 .ds{display:contents}
 .ds[hidden]{display:none}
@@ -370,7 +386,7 @@ h1 .ext{font-weight:400;color:var(--text-3)}
 .search svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;flex:none}
 .search input{border:0;outline:0;background:none;width:100%;font-size:13px;color:var(--text)}
 .search input::placeholder{color:var(--text-3)}
-.seg{display:inline-flex;border:1px solid var(--line-strong);border-radius:var(--r-sm);padding:2px;gap:2px}
+.seg{display:inline-flex;flex-wrap:wrap;max-width:100%;border:1px solid var(--line-strong);border-radius:var(--r-sm);padding:2px;gap:2px}
 .seg button{border:0;background:none;border-radius:6px;padding:0 10px;min-height:28px;font:500 12px/1 var(--f-body);color:var(--text-3)}
 .seg button[aria-pressed="true"]{background:var(--s3);color:var(--text)}
 .seg button .c{font-family:var(--f-mono);margin-left:4px}
@@ -1313,7 +1329,7 @@ h3.rcard-title,h4.rcard-title{font-family:var(--f-body)}
 <div class="metric"><dt>Agreed</dt><dd><span class="v">1,206<small> / 1,206</small></span><span class="s">No difference</span></dd></div>
 <div class="metric"><dt>Candidate pool</dt><dd><span class="v">903.9 KB</span><span class="s">3,516 rows held, 0 refused by the budget</span></dd></div>
 <div class="metric"><dt>Readings of the source</dt><dd><span class="v">1</span><span class="s">Selection only; the stored Scan was current</span></dd></div>
-<div class="metric"><dt>Duration</dt><dd><span class="v">6.2</span><span class="s">100,000 records read</span></dd></div>
+<div class="metric"><dt>Duration</dt><dd><span class="v">6.5</span><span class="s">100,000 records read</span></dd></div>
 </dl>
 
 </div>

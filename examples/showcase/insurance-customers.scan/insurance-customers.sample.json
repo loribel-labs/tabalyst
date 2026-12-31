@@ -30,7 +30,7 @@
     "format": "csv",
     "name": "insurance-customers-100k.csv",
     "size_bytes": 26315510,
-    "modified_at": "2026-12-27T05:14:09.629993Z",
+    "modified_at": "2026-12-03T23:38:41.615016Z",
     "sha256": "54b95b59720c792f4b1d32cf56073c44f0a6849d44536109b766468b60732327",
     "encoding": "utf-8-sig",
     "shape": {
@@ -103,14 +103,14 @@
     "order": "source"
   },
   "run": {
-    "started_at": "2026-12-30T07:59:41.714723Z",
-    "duration_seconds": 6.202923,
+    "started_at": "2026-12-31T18:20:11.863202Z",
+    "duration_seconds": 6.495654,
     "timings": {
-      "reading": 6.025688,
-      "selection": 0.03397,
-      "other": 0.143265
+      "reading": 6.306419,
+      "selection": 0.03825,
+      "other": 0.150985
     },
-    "peak_memory_bytes": 234364928,
+    "peak_memory_bytes": 234016768,
     "records_read": 100000,
     "cells_read": 3300000,
     "source_verified": true,
@@ -124,13 +124,13 @@
     "planner": "tabalyst.smart",
     "planner_version": 1,
     "weights_version": 1,
-    "plan_id": "4d9497b54ebc968c041a93f7aeccdcf8df52c405af9bbec96b5161d6c500e917",
+    "plan_id": "202751dcde2a293a1684ecf825a94e5ce553e6828e63f8f70f2f0bff805fc8a6",
     "base": {
       "format_revision": 4,
       "engine_version": "0.8.12",
       "source_sha256": "54b95b59720c792f4b1d32cf56073c44f0a6849d44536109b766468b60732327",
       "config_sha256": "5207449bf6401632967c0f84560f9589c4b97c422a4f6be9431fe90325ebeb5e",
-      "facts_sha256": "a5a2513520c33603878f50f975f9ef9c2e9e02580d8b272d89de9d049687ec74"
+      "facts_sha256": "00ce4d178816656c988fa19108791e0c8183df13181220c8e9df5e89d2075ce0"
     },
     "settings": {
       "max_enum_values": 100,
