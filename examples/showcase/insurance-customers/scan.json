@@ -3,7 +3,7 @@
   "format_version": "0.2.0",
   "format_revision": 4,
   "engine": {
-    "version": "0.8.12",
+    "version": "0.8.13",
     "normalization_version": 1,
     "detectors": {
       "number": 1,
@@ -27,23 +27,23 @@
   },
   "status": "complete",
   "run": {
-    "started_at": "2026-12-31T18:19:57.233637Z",
-    "duration_seconds": 2.304037,
+    "started_at": "2027-01-01T04:56:21.313972Z",
+    "duration_seconds": 2.497017,
     "timings": {
-      "reading": 0.321294,
-      "analysis": 0.637561,
-      "finalize": 0.756397,
-      "derived": 0.055774,
-      "other": 0.533011
+      "reading": 0.343948,
+      "analysis": 0.694521,
+      "finalize": 0.809417,
+      "derived": 0.056951,
+      "other": 0.59218
     },
     "workers": 6,
-    "peak_memory_bytes": 179064832
+    "peak_memory_bytes": 178499584
   },
   "source": {
     "format": "csv",
     "name": "insurance-customers-100k.csv",
     "size_bytes": 26315510,
-    "modified_at": "2026-12-03T23:38:41.615016Z",
+    "modified_at": "2026-12-27T05:14:09.629993Z",
     "sha256": "54b95b59720c792f4b1d32cf56073c44f0a6849d44536109b766468b60732327",
     "encoding": "utf-8-sig",
     "shape": {
