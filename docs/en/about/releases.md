@@ -1,7 +1,23 @@
 ---
 title: Release notes
-description: A short summary of what changed in each Tabalyst release from 0.1.x to 0.8.12.
+description: A short summary of what changed in each Tabalyst release from 0.1.x to 0.8.13.
 ---
+
+## 0.8.13
+
+The [Tabalyst Report](../report/index.md) page gets two shortcuts. At the top of the Quality
+overview, [By theme](../report/read-report.md#by-theme) sorts the findings into five questions:
+completeness, uniqueness, validity, consistency and rare values. A theme without a finding
+says whether everything was checked or only a part.
+
+Above the [Column overview](../report/read-report.md#column-overview), buttons keep the
+columns of one use: identify, group, measure, place in time or describe.
+
+Both are in English and in French. The findings and their counts do not change.
+
+The JSON profile moves to
+[revision 13](../report/profile-changelog.md#version-020-revision-13). This version does not read a
+`report.json` written by an earlier one: run `tabalyst report` again.
 
 ## 0.8.12
 

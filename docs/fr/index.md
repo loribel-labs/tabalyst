@@ -1,6 +1,6 @@
 ---
 title: "Documentation de Tabalyst"
-description: "Documentation de Tabalyst 0.8.12, la boîte à outils open source pour les rapports, Insights, les scans, les échantillons, Dedup, Compare et les données synthétiques."
+description: "Documentation de Tabalyst 0.8.13, la boîte à outils open source pour les rapports, Insights, les scans, les échantillons, Dedup, Compare et les données synthétiques."
 ---
 
 Tabalyst est une boîte à outils open source, locale d’abord, pour comprendre des données

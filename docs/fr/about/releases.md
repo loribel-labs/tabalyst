@@ -1,7 +1,23 @@
 ---
 title: "Notes de version"
-description: "Un court résumé de ce qui a changé dans chaque version de Tabalyst, de 0.1.x à 0.8.12."
+description: "Un court résumé de ce qui a changé dans chaque version de Tabalyst, de 0.1.x à 0.8.13."
 ---
+
+## 0.8.13
+
+La page de [Tabalyst Report](../report/index.md) gagne deux raccourcis. En tête du Bilan de qualité,
+[Par thème](../report/read-report.md#par-thème) range les constats en cinq questions : complétude,
+unicité, validité, cohérence et valeurs rares. Un thème sans constat dit si tout a été contrôlé ou
+seulement une partie.
+
+Au-dessus de l’[Aperçu des colonnes](../report/read-report.md#aperçu-des-colonnes), des boutons
+gardent les colonnes d’un seul usage : identifier, regrouper, mesurer, situer dans le temps ou
+décrire.
+
+Les deux existent en français et en anglais. Les constats et leurs nombres ne changent pas.
+
+Le profil JSON passe à la [révision 13](../report/profile-changelog.md#version-020-révision-13). Cette
+version ne lit pas un `report.json` écrit par une version précédente : relancez `tabalyst report`.
 
 ## 0.8.12
 
