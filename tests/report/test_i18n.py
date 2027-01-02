@@ -345,6 +345,16 @@ def test_the_catalogue_files_are_up_to_date():
     assert module.stale() == [], "run: python scripts/i18n_catalog.py all"
 
 
+def test_the_catalogue_files_do_not_name_the_version_of_babel():
+    """Another version of Babel that finds the same texts writes the same files."""
+    locales = SOURCES / "locales"
+    files = [path for path in locales.rglob("tabalyst.*") if path.suffix in {".pot", ".po", ".mo"}]
+
+    assert len(files) >= 3
+    for path in files:
+        assert re.search(rb"Generated-By: Babel \d", path.read_bytes()) is None, path.name
+
+
 def test_a_text_with_two_plural_forms_is_refused_and_a_plain_use_of_it_is_not():
     script = Path(tabalyst.__file__).parents[2] / "scripts" / "i18n_catalog.py"
     if not script.is_file():

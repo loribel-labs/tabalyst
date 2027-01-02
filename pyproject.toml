@@ -46,7 +46,9 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = [
-    "Babel>=2.14",
+    # Exact: the texts Babel finds in the code change between versions (2.19 dropped false ones),
+    # and a test compares them with the catalogue. Upgrade: docs/dev/report/i18n.md, section 7.
+    "Babel==2.19.0",
     "build>=1.2",
     "jsonschema>=4",
     "pytest>=8",

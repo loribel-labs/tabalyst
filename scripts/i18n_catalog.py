@@ -25,9 +25,14 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from babel.messages import Catalog
+from babel.messages import catalog as babel_catalog
 from babel.messages.extract import extract_from_dir
 from babel.messages.mofile import write_mo
 from babel.messages.pofile import read_po, write_po
+
+# Babel writes its version in the header of each file (``Generated-By``). Left out, so that
+# another version that finds the same texts writes the same files.
+babel_catalog.VERSION = ""
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = ROOT / "src" / "tabalyst"
